@@ -39,3 +39,12 @@ jobs:
           test "$(probe/SC-Cockpit-$V/sc-cockpit -version)" = "$V"
       - name: Veröffentlichen
         run: gh release create "v$V" dist/* --target "$GITHUB_SHA" --title "SC Cockpit $V" --notes-file "$RUNNER_TEMP/notizen.md"
+  # Ein mit dem GITHUB_TOKEN angelegtes Release löst keine weiteren Workflows aus, darum der direkte Aufruf.
+  discord:
+    needs: version
+    uses: ./.github/workflows/discord.yml
+    permissions:
+      contents: read
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+    secrets: inherit
