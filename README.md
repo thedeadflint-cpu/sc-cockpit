@@ -1,0 +1,264 @@
+# SC Cockpit 5.2
+
+A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
+shows it on a second monitor, tablet or phone. There are two views, both in German and English:
+
+- **MFD**: multi-function displays with fixed pages and six keys each.
+- **Classic**: the look from version 4 with free windows.
+
+Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
+non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.2
+
+- **Three profiles** that survive a restart. A profile remembers the view (MFD or classic),
+  the arrangement, the page selection or windows, color and all switches. They are saved in
+  the program, no longer in the browser, immediately on every change.
+- **English version** with a switch (Automatic, Deutsch, English).
+- **Shake on hits** as a switch of its own next to the animations, in both views.
+- MFD view:
+  - **Arrange displays freely**: move, resize, add, remove. The fixed layouts stay the default.
+  - SHIELD page: ship redrawn and centered in the shield ring.
+  - NAV page: the journey as a beam from origin to destination, as in the classic view.
+  - Prompt “Landed. Service?” as a card, as in the classic view.
+- The landing prompt now appears only in armistice zones by default (see below).
+
+**Updating from 5.1:** quit the program (right-click the tray icon, Quit), replace
+`SC-Cockpit.exe` in the existing folder, start it. Your 5.1 settings lived in the browser and
+are taken over once into the device's profile. This only works in the existing folder, because
+the dashboard's browser profile (`browser-profil`) is there.
+
+
+## Quick start
+
+1. In the game under Options (Comms, FOIP, VR & Head Tracking) set:
+   - Game Telemetry: Yes
+   - Game Telemetry Actions: Yes (needed for dashboard keys to trigger anything)
+   - Game Telemetry Debug Info: Yes (needed for server FPS, ping and PC values)
+   - Local Services Access: Local Only
+2. Double-click `SC-Cockpit.exe`.
+
+The program appears as an icon in the notification area (next to the clock) and opens the
+dashboard in a window of its own. With several monitors it takes the one in portrait, otherwise
+the secondary one, and goes full screen there. You do not have to type a passphrase: the
+program reads it from the game profile.
+
+On the very first start Windows will probably warn you (“Windows protected your PC”), because
+the program is not signed. “More info” and “Run anyway” continue. The complete source code is
+in the `quelltext` folder.
+
+| Tray icon | Effect |
+|---|---|
+| Left click | open the dashboard or bring it to the front |
+| Right click | menu: open dashboard, connect tablet, network mode, language, log, quit |
+
+
+## Language
+
+You can switch in three places: the menu of the MFD view, the options of the classic view,
+and the right-click menu of the tray icon.
+
+| Setting | Effect |
+|---|---|
+| Automatic (default) | each device by its browser language: German, otherwise English |
+| Deutsch, English | fixed for the program and all devices |
+
+The language belongs to the program, not to a profile. All open displays switch at once.
+Names of ships, weapons and items come from the game data and are English in both languages.
+
+
+## Profiles
+
+There are three profiles, named “Monitor”, “Tablet” and “Profile 3” by default. You can rename
+them. A profile remembers the view, the arrangement, the page selection (MFD) or the windows
+(classic), colors, animations, shake, update rate, sounds, the landing prompt setting and the
+pinned view.
+
+- **Choose** a profile with the button showing its name at the top right (MFD) or under
+  Options, Profile (classic).
+- **Saving** is automatic. Every change is in the profile at once.
+- **Each device remembers its profile.** A new device starts with “Monitor” on the PC and with
+  “Tablet” on the home network.
+- **Two devices on the same profile** show the same. Change something on one and the other
+  reloads and follows.
+- **Copy to** puts the current profile over another one. **Reset** empties the current
+  profile after a second press.
+
+The profiles are in `profile.json` next to the program.
+
+Switching between the views (the choice belongs to the profile):
+
+| From | How |
+|---|---|
+| MFD to classic | “Menu” at the top right, section Look, “Switch to the classic view” |
+| Classic to MFD | “Options” at the top right, section Look, “Switch to the MFD view” |
+
+
+## Missile warning, landing prompt, hits
+
+**Missile warning.** When the game reports an incoming missile, a red bar appears at the top,
+with a red frame (MFD) or red glow (classic) around the whole screen, the defense hint and the
+stock of Decoy and Noise. A mere lock gives an amber notice without the frame.
+
+**Landing prompt.** Two seconds after touchdown the dashboard asks whether service is due and
+names the reason: hull below 99.5 %, hydrogen or quantum fuel below 90 %, countermeasures
+below stock, or a fault light.
+
+| Setting | Effect |
+|---|---|
+| Only in armistice zones (default) | at stations, spaceports and landing zones |
+| Everywhere after landing | also in the wilderness, as in 5.1 |
+| Off | never |
+
+The game does not report whether a landing pad offers services. It does report whether you
+are in an armistice zone, and there they almost always exist. This is an approximation.
+
+“Open mobiGlas” opens the mobiGlas, where you book the service. “Later” closes the prompt
+until the next landing. The prompt appears in the pilot seat only.
+
+**Shake on hits.** When the hull loses 2 % or more at once, the picture jolts briefly. This
+is a switch of its own: off by default in the MFD view, on by default in the classic view.
+
+The dashboard never triggers anything by itself, not on a missile warning and not after
+landing. Every action needs a key press from you. Self-destruct is blocked; eject, emergency
+exit and jettisoning volatile cargo need a one-second hold.
+
+
+## MFD view
+
+The view bar is at the top. “Auto” follows the game: get out and the “On foot” view comes,
+switch to mining mode and “Mining” comes, land and “Ground” comes. Tapping another view pins
+it until you choose “Auto” again.
+
+Each display has six keys at the bottom. The left key “PAGE” opens the page selection for
+this display. The choice applies to the current view; the switch at the top right
+(“THIS VIEW ONLY” / “APPLIES TO ALL VIEWS”) puts a page on this place for all views, for
+example SERVER. The other five keys belong to the page.
+
+Pages: FLIGHT, SYSTEMS, SHIELD, NAV, IFCS, WEAPONS, DEFENSE, MISSILES, SCAN, MINING, SALVAGE,
+REFUEL, DOORS, LOCATION, CONTRACT, VITALS, EQUIPMENT, EMOTES, SERVER, SHIP DATA, GROUND,
+SESSION, LOG.
+
+### Arrange displays freely
+
+By default the dashboard picks a fixed layout that fits the window. Under “Layout” in the menu
+you can choose another one. If that is not enough: Menu, “Arrange displays freely”.
+
+| Action | Effect |
+|---|---|
+| Drag a display | moves it. It snaps to the edges of other displays |
+| Drag onto another display | the two swap places |
+| Drag the bottom right corner | changes the size. The aspect ratio stays, as on a real MFD |
+| × at the top right | removes the display |
+| “Add display” | puts another one into the first gap, twelve at most |
+| “Applies to all views” | toggle to an arrangement for the current view only |
+| “Default” | back to the fixed layouts, after a second press |
+| “Done” | ends arranging. Everything is saved by then |
+
+Portrait and landscape each have their own arrangement. The arrangement is always shown as
+large as possible as a whole, so nothing falls outside a smaller window. It works with mouse
+and finger.
+
+
+## Classic view
+
+As in version 4: the view bar with “Auto” at the top, the windows of the view below. Under
+“Options” you find profile, language, windows per view, arrangement (“Move windows” starts
+edit mode), automatic switching, appearance (color scheme, sounds, defense hint, shake on
+hits), the landing prompt, animations (Off, Subtle, Full), update rate, look and demo. On the
+PC also the program settings: network mode, full screen, actions, monitor, passphrase,
+connect tablet, diagnostics.
+
+
+## Performance
+
+Both views only draw when a data packet arrives, and only what has changed. The new functions
+of 5.2 cost nothing measurable. Measured on a test machine without a graphics card, 1080 ×
+1920, 10 data packets per second, both versions alternating, CPU load of the whole browser
+(one core is 100 %):
+
+| | 5.2 | 5.1 |
+|---|---|---|
+| MFD in flight | 7.1 and 7.5 % | 7.5 and 7.6 % |
+| Classic, Subtle, in flight | 20.8 and 20.2 % | 21.0 and 19.7 % |
+| MFD in quantum travel | 14.0 and 14.3 % | 13.4 and 14.1 % |
+| Classic, Subtle, in quantum travel | 53.0 % | 53.5 and 55.1 % |
+| MFD in English | 6.9 % | |
+| Classic in English | 19.5 % | |
+| MFD with a custom arrangement | 7.0 % | |
+
+The program itself needed 0.9 % and 16 MB. On the test machine the processor draws what your
+graphics card draws, so the absolute numbers are different on your PC. If you want it even
+lighter: update rate “Economical”, fewer displays, animation level “Off” in the classic view.
+
+
+## Tablet and phone
+
+1. Right-click the tray icon, “Connect tablet”. Switch network mode on.
+2. Windows asks once whether SC Cockpit may be reachable on the private network: allow it.
+3. Scan the QR code with the tablet.
+
+The address contains a key. Without it nobody gets in, and requests from outside the home
+network are rejected. The passphrase and the program settings can only be changed on the PC.
+From the tablet you can change profiles and language, that is, only what concerns the display.
+
+
+## What the game does not report
+
+These are missing in the 5.0 telemetry and cannot be shown or controlled: player counts,
+individual doors (only all together), the type of an incoming missile, launching
+countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing,
+and whether a landing pad offers services. Armor and weapons on foot are read from the
+`Game.log`. Ship, weapon and item values come from data version 4.10.3 and are stock values.
+
+
+## Troubleshooting
+
+- **“WAITING FOR GAME” or “No game”**: the game is not running or “Game Telemetry” is off.
+- **Passphrase rejected or missing**: enter the passphrase from the game options in the menu
+  (MFD) or under Options, Program (classic).
+- **Keys are pale**: enable “Game Telemetry Actions” in the game.
+- **Settings are gone after a restart**: should no longer happen. Check that a `profile.json`
+  appears next to `SC-Cockpit.exe`. If you start the program straight from the ZIP, it runs
+  from a temporary folder; it then keeps settings and profiles under `%APPDATA%\SC Cockpit`
+  and takes them over once you unpack the ZIP into a folder of its own.
+- **Wrong language**: Menu or Options, “Language”. “Automatic” follows the browser language.
+- **Port in use**: change `port` in `sc-cockpit.json`.
+
+Next to the program you will find `sc-cockpit.json` (program settings), `profile.json` (the
+three profiles), `sc-cockpit.log` (log) and `browser-profil` (a browser profile used only for
+the dashboard).
+
+
+## State of testing
+
+Tested against a rebuilt game with real mouse and touch input in a browser: profiles across
+a fresh browser and a program restart, two devices with separate and with shared profiles,
+free arrangement, landing prompt by place and setting, shake, language switching, takeover of
+5.1 settings, and all 24 MFD pages and nine classic views in German and English for
+untranslated text and overflow. The Windows program ran under Wine.
+
+Not testable without real Windows and the real game: the tray icon and its menu, remembering
+the window position (new, never run with a real Edge window), access from a tablet over a real
+home network as a whole, the load with a graphics card, and why exactly the tester's settings
+were lost. Two possible causes are removed and storage moved from the browser to the program.
+
+The English texts are my own translation using the game's terms. No native speaker has
+proofread them. The dictionary is `quelltext/ui/i18n/en.json`, one line per text.
+
+
+## Building it yourself
+
+In the `quelltext` folder: `bridge` is the program (Go 1.24 or newer), `bauen.bat` builds
+`SC-Cockpit.exe`. `ui/src` is the MFD view, `ui/klassik/klassik.html` the classic view,
+`ui/gemeinsam.js` the shared part (profiles, language), `ui/i18n/en.json` the dictionary.
+`python ui/build.py` assembles both views for the program.
+
+
+## Licenses
+
+See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612 Mono,
+Orbitron and Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
+golang.org/x/sys and Go (BSD). The program icon is drawn by myself. No graphics, logos or
+icons from the game are used.

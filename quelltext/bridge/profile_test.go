@@ -1,0 +1,251 @@
+package main
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestProfile(t *testing.T) {
+	an, aus := testApp(t, true), testApp(t, false)
+	pc, tablet, host, lh := "127.0.0.1:50000", "192.168.1.50:50000", "192.168.1.10:8942", "127.0.0.1:8942"
+	js := map[string]string{"Content-Type": "application/json"}
+	key := map[string]string{"Cookie": "sck=geheim123", "Content-Type": "application/json"}
+	get := func(a *App, remote, h string, hdr map[string]string, q string) map[string]any {
+		t.Helper()
+		w := call(a, "GET", "/api/profil"+q, remote, h, hdr, "")
+		var m map[string]any
+		if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &m) != nil {
+			t.Fatalf("GET /api/profil%s: %d %s", q, w.Code, w.Body.String())
+		}
+		return m
+	}
+	if m := get(an, pc, lh, nil, ""); m["profil"].(float64) != 1 || m["lokal"] != true {
+		t.Errorf("PC beginnt nicht mit Profil 1: %v", m)
+	}
+	if m := get(an, tablet, host, key, ""); m["profil"].(float64) != 2 || m["lokal"] != false {
+		t.Errorf("Tablet beginnt nicht mit Profil 2: %v", m)
+	}
+	cases := []struct {
+		name, remote, host string
+		a                  *App
+		hdr                map[string]string
+		body               string
+		want               int
+	}{
+		{"PC speichert", pc, lh, an, js, `{"n":1,"daten":{"look":"mfd","x":"</script><b>"},"von":"a1"}`, 200},
+		{"Tablet ohne Schlüssel", tablet, host, an, js, `{"n":1,"daten":{}}`, 403},
+		{"Tablet ohne Netzmodus", tablet, host, aus, key, `{"n":1,"daten":{}}`, 403},
+		{"Tablet mit Schlüssel speichert", tablet, host, an, key, `{"n":2,"daten":{"look":"klassik"}}`, 200},
+		{"Formular statt JSON", pc, lh, an, map[string]string{"Content-Type": "text/plain"}, `{"n":1,"daten":{}}`, 403},
+		{"fremde Herkunft", pc, lh, an, map[string]string{"Content-Type": "application/json", "Origin": "http://boese.example"}, `{"n":1,"daten":{}}`, 403},
+		{"Liste statt Objekt", pc, lh, an, js, `{"n":1,"daten":[1,2]}`, 400},
+		{"Profil 4 gibt es nicht", pc, lh, an, js, `{"n":4,"daten":{}}`, 400},
+		{"zu groß", pc, lh, an, js, `{"n":1,"daten":{"x":"` + strings.Repeat("a", maxProfil) + `"}}`, 400},
+		{"leere Anfrage", pc, lh, an, js, `{}`, 400},
+		{"Name mit Steuerzeichen und Überlänge", pc, lh, an, js, `{"n":3,"name":"  Kampf\u0007<b> und ein viel zu langer Name hier  "}`, 200},
+		{"Kopieren 1 nach 3", pc, lh, an, js, `{"kopiere":[1,3]}`, 200},
+		{"Kopieren auf sich selbst", pc, lh, an, js, `{"kopiere":[2,2]}`, 400},
+	}
+	for _, c := range cases {
+		if got := call(c.a, "POST", "/api/profil", c.remote, c.host, c.hdr, c.body).Code; got != c.want {
+			t.Errorf("%s: Code %d, erwartet %d", c.name, got, c.want)
+		}
+	}
+	m := get(an, pc, lh, nil, "?n=1")
+	if d := m["daten"].(map[string]any); d["look"] != "mfd" || m["rev"].(float64) != 1 {
+		t.Errorf("Profil 1 nicht gespeichert: %v", m)
+	}
+	if n := m["namen"].([]any)[2].(string); n != "Kampfb und ein viel zu la" && len([]rune(n)) > 24 || strings.ContainsAny(n, "<>\a") {
+		t.Errorf("Name nicht bereinigt: %q", n)
+	}
+	if d := get(an, pc, lh, nil, "?n=3")["daten"].(map[string]any); d["look"] != "mfd" {
+		t.Errorf("Kopie fehlt in Profil 3: %v", d)
+	}
+	// Ein neuer Name ändert die Daten nicht: ihr Stand zählt nur beim Kopieren hoch (1), nicht beim Umbenennen
+	if m3 := get(an, pc, lh, nil, "?n=3"); m3["rev"].(float64) != 1 {
+		t.Errorf("Umbenennen hat den Datenstand verändert: rev %v", m3["rev"])
+	}
+	var ren map[string]any
+	json.Unmarshal(call(an, "POST", "/api/profil", pc, lh, js, `{"n":2,"name":"Tablet Küche","von":"abc"}`).Body.Bytes(), &ren)
+	if l, _ := ren["namen"].([]any); len(l) != 3 || l[1] != "Tablet Küche" || ren["n"].(float64) != 0 {
+		t.Errorf("Antwort auf Umbenennen ohne Namensliste: %v", ren)
+	}
+	// Ein neues Gerät bekommt sein Profil gleich beim ersten Seitenaufruf mit: PC Profil 1, Tablet im Heimnetz Profil 2
+	if ck := call(an, "GET", "/", pc, lh, nil, "").Header().Get("Set-Cookie"); !strings.Contains(ck, "scp=1") {
+		t.Errorf("PC bekommt sein Profil nicht mit: %q", ck)
+	}
+	if ck := call(an, "GET", "/", tablet, host, key, "").Header().Get("Set-Cookie"); !strings.Contains(ck, "scp=2") {
+		t.Errorf("Tablet bekommt sein Profil nicht mit: %q", ck)
+	}
+	// Die Vorgabe für neue Geräte ändert nichts an einem Gerät, das sein Profil schon hat
+	if ck := call(an, "GET", "/", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=1"}, "").Header().Get("Set-Cookie"); !strings.Contains(ck, "scp=1") {
+		t.Errorf("Tablet mit eigenem Profil 1 verliert es: %q", ck)
+	}
+	// Das Tablet wählt Profil 3: Cookie für das Gerät, Vorgabe für das Heimnetz
+	w := call(an, "POST", "/api/profil", tablet, host, key, `{"waehle":3}`)
+	if w.Code != 200 || !strings.Contains(w.Header().Get("Set-Cookie"), "scp=3") {
+		t.Fatalf("Profilwahl: %d %q", w.Code, w.Header().Get("Set-Cookie"))
+	}
+	if m := get(an, tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=3"}, ""); m["profil"].(float64) != 3 {
+		t.Errorf("Tablet nutzt nach der Wahl nicht Profil 3: %v", m["profil"])
+	}
+	if m := get(an, tablet, host, key, ""); m["profil"].(float64) != 3 {
+		t.Errorf("Vorgabe fürs Heimnetz nicht auf 3: %v", m["profil"])
+	}
+	if m := get(an, pc, lh, nil, ""); m["profil"].(float64) != 1 {
+		t.Errorf("Wahl des Tablets hat den PC verstellt: %v", m["profil"])
+	}
+	if m := get(an, pc, lh, map[string]string{"Cookie": "scp=9"}, ""); m["profil"].(float64) != 1 {
+		t.Errorf("ungültiges Cookie nicht ignoriert: %v", m["profil"])
+	}
+	// Leeren, dann Neustart: alles steht in der Datei
+	if got := call(an, "POST", "/api/profil", pc, lh, js, `{"leere":3}`).Code; got != 200 {
+		t.Errorf("Leeren: %d", got)
+	}
+	an.prof.flush()
+	neu := newProfilStore(an.path("profile.json"))
+	var p1 map[string]any
+	if json.Unmarshal(neu.d.Profile[0].Daten, &p1) != nil || p1["look"] != "mfd" || p1["x"] != "</script><b>" {
+		t.Errorf("nach Neustart fehlt Profil 1: %s", neu.d.Profile[0].Daten)
+	}
+	if neu.look(1) != "mfd" || neu.look(2) != "klassik" || neu.look(7) != "mfd" {
+		t.Errorf("Ansicht aus dem Profil falsch gelesen")
+	}
+	// Die Startadresse liefert die Ansicht des Profils: Profil 2 (Tablet) steht auf klassisch
+	if b := call(an, "GET", "/", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=2"}, "").Body.String(); !strings.Contains(b, `id="canvas"`) {
+		t.Errorf("Profil mit klassischer Ansicht bekommt nicht die klassische Seite")
+	}
+	if b := call(an, "GET", "/?mfd", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=2"}, "").Body.String(); !strings.Contains(b, `id="modes"`) {
+		t.Errorf("?mfd erzwingt nicht die MFD-Ansicht")
+	}
+	if string(neu.d.Profile[2].Daten) != "{}" || neu.d.Netz != 3 || neu.d.PC != 1 || !strings.Contains(string(neu.d.Profile[1].Daten), "klassik") {
+		t.Errorf("nach Neustart falscher Stand: netz=%d pc=%d p2=%s p3=%s", neu.d.Netz, neu.d.PC, neu.d.Profile[1].Daten, neu.d.Profile[2].Daten)
+	}
+	// Die Seite bekommt ihre Startdaten eingebettet, und Profildaten können das Skript-Element nicht verlassen
+	body := call(an, "GET", "/", pc, lh, nil, "").Body.String()
+	i := strings.Index(body, `<script id="scc" type="application/json">`)
+	if i < 0 || strings.Contains(body, "<!--SCC-->") {
+		t.Fatalf("Startdaten nicht eingebettet")
+	}
+	blk := body[i+len(`<script id="scc" type="application/json">`):]
+	blk = blk[:strings.Index(blk, "</script>")]
+	var boot map[string]any
+	if err := json.Unmarshal([]byte(blk), &boot); err != nil || boot["profil"].(float64) != 1 || boot["v"] != version {
+		t.Fatalf("Startdaten unlesbar: %v %.200s", err, blk)
+	}
+	if boot["daten"].(map[string]any)["x"] != "</script><b>" || strings.Contains(blk, "<b>") {
+		t.Errorf("Profildaten nicht maskiert: %.200s", blk)
+	}
+	// defekte Datei: wird beiseitegelegt, das Programm startet mit leeren Profilen
+	p := filepath.Join(t.TempDir(), "profile.json")
+	os.WriteFile(p, []byte("{kaputt"), 0o600)
+	if s := newProfilStore(p); s.d.PC != 1 || s.d.Netz != 2 || string(s.d.Profile[0].Daten) != "{}" {
+		t.Errorf("defekte Datei nicht abgefangen: %+v", s.d)
+	}
+	if _, err := os.Stat(p + ".defekt"); err != nil {
+		t.Errorf("defekte Datei nicht aufbewahrt")
+	}
+}
+
+func TestSprache(t *testing.T) {
+	a := testApp(t, true)
+	pc, tablet, host, lh := "127.0.0.1:50000", "192.168.1.50:50000", "192.168.1.10:8942", "127.0.0.1:8942"
+	page := func(al string) string {
+		return call(a, "GET", "/", pc, lh, map[string]string{"Accept-Language": al}, "").Body.String()
+	}
+	for al, want := range map[string]string{"de-DE,de;q=0.9,en;q=0.8": `"lang":"de"`, "en-US,en;q=0.9,de;q=0.8": `"lang":"en"`, "fr-FR": `"lang":"en"`, "de": `"lang":"de"`} {
+		if b := page(al); !strings.Contains(b, want) {
+			t.Errorf("Accept-Language %q: %s fehlt", al, want)
+		}
+	}
+	if b := page("en-US"); !strings.Contains(b, `<html lang="en"`) {
+		t.Errorf("englische Seite ohne lang=en")
+	}
+	if b := page("de-DE"); !strings.Contains(b, `<html lang="de"`) {
+		t.Errorf("deutsche Seite ohne lang=de")
+	}
+	js := map[string]string{"Content-Type": "application/json", "Cookie": "sck=geheim123"}
+	if c := call(a, "POST", "/api/sprache", tablet, host, map[string]string{"Content-Type": "application/json"}, `{"s":"en"}`).Code; c != 403 {
+		t.Errorf("Sprache ohne Schlüssel: %d", c)
+	}
+	if c := call(a, "POST", "/api/sprache", tablet, host, js, `{"s":"en"}`).Code; c != 200 || a.conf().Sprache != "en" {
+		t.Errorf("Sprache umstellen: %d %q", c, a.conf().Sprache)
+	}
+	if b := page("de-DE"); !strings.Contains(b, `"lang":"en"`) || !strings.Contains(b, `"sprache":"en"`) {
+		t.Errorf("fest eingestelltes Englisch gilt nicht")
+	}
+	if b := call(a, "GET", "/verbinden", pc, lh, nil, "").Body.String(); !strings.Contains(b, "Connect a tablet or phone") || strings.Contains(b, "Tablet oder Handy") {
+		t.Errorf("Verbinden-Seite nicht englisch")
+	}
+	if b := call(a, "GET", "/api/info", tablet, host, nil, "").Body.String(); !strings.Contains(b, "Key missing") {
+		t.Errorf("Ablehnung nicht englisch: %s", b)
+	}
+	call(a, "POST", "/api/sprache", pc, lh, map[string]string{"Content-Type": "application/json"}, `{"s":"quatsch"}`)
+	if a.conf().Sprache != "auto" {
+		t.Errorf("unbekannte Sprache nicht auf auto: %q", a.conf().Sprache)
+	}
+	for de := range txEN {
+		if strings.TrimSpace(txEN[de]) == "" {
+			t.Errorf("leere Übersetzung für %q", de)
+		}
+	}
+}
+
+func TestUebernahme(t *testing.T) {
+	alt, neu := t.TempDir(), t.TempDir()
+	if adoptFrom(alt, neu) {
+		t.Errorf("ohne Vorlage darf nichts übernommen werden")
+	}
+	os.WriteFile(filepath.Join(alt, "sc-cockpit.json"), []byte(`{"port":8950}`), 0o644)
+	os.WriteFile(filepath.Join(alt, "profile.json"), []byte(`{"v":1}`), 0o644)
+	if !adoptFrom(alt, neu) {
+		t.Fatalf("Einstellungen aus dem Benutzerordner nicht übernommen")
+	}
+	if b, _ := os.ReadFile(filepath.Join(neu, "profile.json")); string(b) != `{"v":1}` {
+		t.Errorf("profile.json fehlt oder ist verändert: %q", b)
+	}
+	if _, err := os.Stat(filepath.Join(alt, "profile.json")); err != nil {
+		t.Errorf("die Vorlage muss liegen bleiben")
+	}
+	// ein schon eingerichteter Ordner wird nie überschrieben
+	os.WriteFile(filepath.Join(alt, "sc-cockpit.json"), []byte(`{"port":1}`), 0o644)
+	if adoptFrom(alt, neu) {
+		t.Errorf("eingerichteter Ordner wurde überschrieben")
+	}
+	if b, _ := os.ReadFile(filepath.Join(neu, "sc-cockpit.json")); string(b) != `{"port":8950}` {
+		t.Errorf("bestehende Einstellungen verändert: %q", b)
+	}
+}
+
+func TestOrdnerUndFenster(t *testing.T) {
+	if !underTemp(filepath.Join(os.TempDir(), "Temp1_SC-Cockpit.zip", "SC-Cockpit-5.2")) || !underTemp(os.TempDir()) {
+		t.Errorf("temporärer Ordner nicht erkannt")
+	}
+	if home, err := os.UserHomeDir(); err == nil && underTemp(filepath.Join(home, "Spiele", "SC-Cockpit")) && !strings.HasPrefix(strings.ToLower(home), strings.ToLower(os.TempDir())) {
+		t.Errorf("gewöhnlicher Ordner gilt als temporär")
+	}
+	if underTemp(os.TempDir() + "anders") {
+		t.Errorf("Namensanfang verwechselt")
+	}
+	works := [][4]int{{0, 0, 1920, 1040}, {1920, 0, 4080, 3840}}
+	for _, c := range []struct {
+		f    []int
+		want bool
+	}{
+		{[]int{100, 100, 800, 1000, 0}, true},
+		{[]int{2000, 200, 2000, 3000, 1}, true},
+		{[]int{-5000, 100, 800, 1000, 0}, false}, // Monitor abgezogen
+		{[]int{1900, 1000, 800, 600, 0}, true},   // ragt noch 20 px in den ersten, aber weit in den zweiten
+		{[]int{0, 1030, 800, 600, 0}, false},     // fast ganz unter dem Rand
+		{[]int{100, 100, 200, 100, 0}, false},    // unbrauchbar klein
+		{[]int{1, 2, 3}, false},
+		{nil, false},
+	} {
+		if got := rectVisible(c.f, works); got != c.want {
+			t.Errorf("rectVisible(%v) = %v, erwartet %v", c.f, got, c.want)
+		}
+	}
+}

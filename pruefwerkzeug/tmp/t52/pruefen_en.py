@@ -1,0 +1,185 @@
+"""Prüfung der englischen Fassung beider Ansichten gegen die deutsche:
+   - Texte, die noch deutsch sind (nicht durch die Übersetzung gelaufen oder ohne Eintrag)
+   - Überläufe und Überdeckungen, die es nur im Englischen gibt
+Aufruf: pruefen_en.py [mfd|klassik|beide]"""
+import asyncio, json, sys, os, time, re, urllib.request
+from playwright.async_api import async_playwright
+WAS = sys.argv[1] if len(sys.argv) > 1 else "beide"
+SRC = "/home/claude/sc5/bridge/assets/ui/"; DST = "/tmp/sc5run/ui/"
+HOOK_A = "  if (e === undefined) e = s;\n  if (TCACHE.size > 5000) TCACHE.clear();"
+HOOK_B = "  if (e === undefined) { e = s; (window.__miss || (window.__miss = new Set())).add(s); }\n  if (TCACHE.size > 5000) TCACHE.clear();"
+def variant(on):
+    os.makedirs(DST, exist_ok=True)
+    for f in ("index.html", "klassik.html"):
+        if not on:
+            if os.path.exists(DST + f): os.remove(DST + f)
+            continue
+        s = open(SRC + f, encoding="utf-8").read(); assert s.count(HOOK_A) == 1, f
+        open(DST + f, "w", encoding="utf-8").write(s.replace(HOOK_A, HOOK_B))
+def post(path, body):
+    r = urllib.request.Request("http://127.0.0.1:8942" + path, data=json.dumps(body).encode(), headers={"Content-Type": "application/json"}); return urllib.request.urlopen(r).read()
+def ctl(d):
+    while os.path.exists('/tmp/mock_ctl.json'): time.sleep(0.05)
+    open('/tmp/mock_ctl.json','w').write(json.dumps(d))
+BASE = {"foot":False,"space":False,"op":"FLIGHT","qt":"IDLE","misl":0,"landed":False,"gear":False,"cls":"DRAK_Cutlass_Black","name":"Drake Cutlass Black","doors":"CLOSED","lock":"LOCKED","arm":True,"hull":0.72,"loc":None,"ctr":0}
+LAGEN = [
+  ("Flug Cutlass", {}),
+  ("Kampf im Sprung mit Raketenwarnung", {"space":True,"qt":"TRAVELING","misl":2,"op":"COMBAT","ctr":1}),
+  ("Raketenmodus, Rakete erfasst", {"op":"MISSILE","misl":1,"cls":"AEGS_Gladius","name":"Aegis Gladius"}),
+  ("freier Raum, Ausrichten", {"space":True,"qt":"ALIGNING","op":"QUANTUM_NAVIGATION"}),
+  ("Abkühlen", {"space":True,"qt":"COOLDOWN"}),
+  ("MOLE gelandet, Türen offen", {"landed":True,"gear":True,"op":"MINING","cls":"ARGO_MOLE","name":"ARGO MOLE","doors":"OPENED","lock":"UNLOCKED"}),
+  ("Prospector Bergbau", {"op":"MINING","cls":"MISC_Prospector","name":"MISC Prospector"}),
+  ("Vulture Bergung", {"op":"SALVAGE","cls":"DRAK_Vulture","name":"Drake Vulture"}),
+  ("Starfarer Tanken", {"op":"REFUEL","cls":"MISC_Starfarer","name":"MISC Starfarer"}),
+  ("Scan", {"op":"SCANNING"}),
+  ("unbekanntes Schiff", {"cls":"XXXX_Unbekannt","name":"Unbekannt"}),
+  ("Wildnis gelandet", {"landed":True,"gear":True,"arm":False,"loc":["Stanton","Daymar"]}),
+  ("zu Fuß", {"foot":True}),
+]
+src = open('/home/claude/testing/shot5.py', encoding='utf-8').read()
+CHECK = re.search(r'CHECK = """(.*?)"""', src, re.S).group(1)
+# Texte der Seite, die genau einem deutschen Schlüssel entsprechen (also nicht übersetzt wurden)
+LEFT = """() => { const out = new Set(); if (LANG !== 'en') return [];
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (w.nextNode()) { const n = w.currentNode, p = n.parentElement; if (!p || p.closest('script,style')) continue; const k = n.nodeValue.trim(); if (k.length < 2) continue;
+    if (EN[k] !== undefined && EN[k] !== k) { const r = p.getBoundingClientRect(); out.add(k + (r.width ? '' : ' (unsichtbar)')); } }
+  for (const el of document.querySelectorAll('[title],[placeholder],[aria-label]')) for (const a of ['title','placeholder','aria-label']) { const v = el.getAttribute(a); if (v && EN[v] !== undefined && EN[v] !== v) out.add(a + '=' + v); }
+  return [...out]; }"""
+# Klassik: abgeschnittene Texte und überlaufende Fenster
+KOVER = """() => { const out = [];
+  for (const e of document.querySelectorAll('#canvas .pnl')) if (e.id !== 'hero' && e.offsetParent && (e.scrollHeight > e.clientHeight + 3 || e.scrollWidth > e.clientWidth + 3)) out.push('Fenster ' + e.id + ' +' + Math.max(e.scrollHeight - e.clientHeight, e.scrollWidth - e.clientWidth));
+  for (const e of document.querySelectorAll('#hdr *, #modebar *, #canvas *, #svc *, #thrCard *, #notice *')) {
+    if (!e.offsetParent || e.children.length || !e.textContent.trim()) continue;
+    const cs = getComputedStyle(e); if (cs.overflow === 'visible' && cs.textOverflow !== 'ellipsis') {
+      // läuft der Text über den Rand seines Fensters hinaus?
+      const p = e.closest('.pnl'); if (p) { const r = e.getBoundingClientRect(), q = p.getBoundingClientRect(); if (r.width && (r.right > q.right + 2 || r.left < q.left - 2)) out.push('ragt heraus: ' + (e.id || e.className || e.tagName) + ' „' + e.textContent.trim().slice(0, 40) + '“'); }
+      continue; }
+    if (e.scrollWidth > e.clientWidth + 1) out.push('abgeschnitten: ' + (e.id || e.className || e.tagName) + ' „' + e.textContent.trim().slice(0, 40) + '“');
+  }
+  return out; }"""
+GER = re.compile(r"[äöüßÄÖÜ]|\b(der|die|das|und|nicht|kein|keine|ist|für|mit|auf|von|im|ein|eine|wird|nur|aus|bei|nach|über|unter|vor|zum|zur|dem|den|des|oder|laut|noch|wenn|ohne|alle|alles|zu|an|am|ab|bis)\b")
+async def run(lang):
+    post("/api/sprache", {"s": lang}); R = {"miss": {"mfd": set(), "klassik": set()}, "over": {}, "left": {"mfd": set(), "klassik": set()}, "errs": []}
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-proxy-server"])
+        ctx = await b.new_context(viewport={"width":2160,"height":3840}, device_scale_factor=0.5, locale="en-GB" if lang == "en" else "de-DE")
+        async def grab(pg, key):
+            R["miss"][key] |= set(await pg.evaluate("[...(window.__miss||[])]")); R["left"][key] |= set(await pg.evaluate(LEFT))
+        if WAS in ("mfd", "beide"):
+            pg = await ctx.new_page(); pg.on("pageerror", lambda e: R["errs"].append("MFD " + str(e)[:300]))
+            ctl(BASE); await pg.goto("http://127.0.0.1:8942/?mfd"); await pg.wait_for_timeout(2500)
+            n = await pg.evaluate("ORDER.length")
+            for name, d in LAGEN:
+                st = dict(BASE); st.update(d); ctl(st); await pg.wait_for_timeout(4200 if d.get("landed") else 2200)
+                for part in range(0, n, 12):
+                    await pg.evaluate("(a)=>{const ids=ORDER.slice(a,a+12), o={}; ids.forEach((id,i)=>o[i]=id); CFG.assign={}; CFG.assign[ORI+'|'+ST.mode]=o; assignPages(true);}", part)
+                    await pg.wait_for_timeout(1200)
+                    info = await pg.evaluate(CHECK); ids = await pg.evaluate("MFDS.map(m=>m.pid)")
+                    for x in info["over"]: R["over"].setdefault("MFD %s | %s | Rand" % (name, ids[info["mfds"].index(x.split(': ')[0])] if x.split(': ')[0] in info["mfds"] else '?'), []).append(x)
+                    for x in info["clash"]: R["over"].setdefault("MFD %s | Kollision" % name, []).append(x)
+                    note = await pg.evaluate("(()=>{const e=document.getElementById('note'); return e.hidden? 0 : Math.round(e.scrollWidth-e.clientWidth)})()")
+                    if note > 1: R["over"].setdefault("MFD %s | Leiste" % name, []).append(str(note))
+                await grab(pg, "mfd")
+            ctl(BASE); await pg.wait_for_timeout(1500)
+            await pg.click("#bmenu"); await pg.wait_for_timeout(700); await grab(pg, "mfd")
+            mo = await pg.evaluate("[...document.querySelectorAll('#menu button, #menu label, #menu h3, #menu select')].filter(e=>e.offsetParent && e.scrollWidth > e.clientWidth + 2).map(e=>(e.id||e.tagName)+' „'+e.textContent.trim().slice(0,40)+'“')")
+            if mo: R["over"]["MFD Menü"] = mo
+            await pg.evaluate("document.getElementById('menu').close()")
+            await pg.evaluate("MFDS[0].all=true; MFDS[0].openPicker()"); await pg.wait_for_timeout(300)
+            info = await pg.evaluate(CHECK)
+            if info["over"] or info["clash"]: R["over"]["MFD Seitenwahl"] = info["over"] + info["clash"]
+            await grab(pg, "mfd"); await pg.evaluate("MFDS[0].closePicker(true)")
+            await pg.set_viewport_size({"width": 1080, "height": 1920}); await pg.wait_for_timeout(500)
+            await pg.evaluate("editStart()"); await pg.wait_for_timeout(300)
+            eb = await pg.evaluate("(()=>{const e=document.getElementById('edbar'); return [e.scrollWidth-e.clientWidth, [...e.querySelectorAll('button')].map(b=>b.textContent)]})()")
+            if eb[0] > 1: R["over"]["MFD Bearbeitungsleiste"] = [str(eb)]
+            await grab(pg, "mfd"); await pg.evaluate("editStop()")
+            for m in ["Profil umbenannt", "Nicht gespeichert", "Einstellung nicht gespeichert", "Passphrase gespeichert, verbinde neu", "Alle Seiten stehen wieder auf Standard"]: await pg.evaluate("s=>msg(s)", m)
+            await pg.evaluate("for (const k of Object.keys(ACT_TXT)) T(ACT_TXT[k]); for (const k of Object.keys(STATE_TXT)) STATE_TXT[k].forEach(x=>T(x)); for (const k of Object.keys(STATE_MENU)) T(STATE_MENU[k]);")
+            await pg.evaluate("onEvents({k:['ACTOR_DEAD','ACTOR_RESPAWN','ACTOR_DOWNED','ACTOR_SPAWN','ACTOR_ENTER_SEAT','ACTOR_LEAVE_SEAT'], t:Date.now()})"); await pg.wait_for_timeout(300)
+            await pg.evaluate("(()=>{const o={}; ['log','sitzung','srv','daten','auftrag','vital'].forEach((id,i)=>o[i]=id); CFG.assign={}; CFG.assign[ORI+'|'+ST.mode]=o; assignPages(true);})()"); await pg.wait_for_timeout(1500)
+            await grab(pg, "mfd")
+            # Karte und Leiste in schmalem Fenster
+            ctl({"landed": True, "gear": True}); await pg.wait_for_timeout(4200)
+            sv = await pg.evaluate("(()=>{const e=document.getElementById('svc'); if (e.hidden) return 'keine Karte'; const r=e.getBoundingClientRect(); return (r.right>innerWidth+1||r.left<-1)? 'Karte ragt heraus':''})()")
+            if sv: R["over"]["MFD Wartungskarte"] = [sv]
+            await grab(pg, "mfd"); ctl(BASE)
+            await pg.set_viewport_size({"width": 2160, "height": 3840})
+            await pg.goto("http://127.0.0.1:8942/?mfd&demo"); await pg.wait_for_timeout(2500)
+            for mode in await pg.evaluate("MODE_IDS"):
+                await pg.evaluate("m=>{ST.pin=m; demoScene(m); setMode(m);}", mode); await pg.wait_for_timeout(900)
+                for part in range(0, n, 12):
+                    await pg.evaluate("(a)=>{const ids=ORDER.slice(a,a+12), o={}; ids.forEach((id,i)=>o[i]=id); CFG.assign={}; CFG.assign[ORI+'|'+ST.mode]=o; assignPages(true);}", part); await pg.wait_for_timeout(800)
+                    info = await pg.evaluate(CHECK)
+                    for x in info["over"]: R["over"].setdefault("MFD Demo %s | Rand" % mode, []).append(x)
+                    for x in info["clash"]: R["over"].setdefault("MFD Demo %s | Kollision" % mode, []).append(x)
+            await grab(pg, "mfd"); await pg.close()
+        if WAS in ("klassik", "beide"):
+            for W, H, tag in ((1080, 1920, "hoch"), (1920, 1080, "quer")):
+                await ctx.close(); ctx = await b.new_context(viewport={"width":W,"height":H}, locale="en-GB" if lang == "en" else "de-DE")
+                pg = await ctx.new_page(); pg.on("pageerror", lambda e: R["errs"].append("Klassik " + str(e)[:300]))
+                ctl(BASE); await pg.goto("http://127.0.0.1:8942/klassik"); await pg.wait_for_timeout(3000)
+                views = await pg.evaluate("VIEWS.map(v=>v[0])")
+                for name, d in LAGEN:
+                    st = dict(BASE); st.update(d); ctl(st); await pg.wait_for_timeout(4500 if d.get("landed") else 2400)
+                    ov = await pg.evaluate(KOVER)
+                    if ov: R["over"]["Klassik %s %s" % (tag, name)] = ov
+                    await grab(pg, "klassik")
+                ctl(BASE); await pg.wait_for_timeout(1200)
+                # jede Ansicht mit allen Fenstern (alle Fenster der Ansicht eingeblendet)
+                for v in views:
+                    await pg.evaluate("v=>{ for (const [id] of viewIds(v)) (VIS[v]=VIS[v]||{})[id]=1; viewMode=v; layoutRev++; decideView(); applyLayout(false); renderModebar(); kick(); }", v); await pg.wait_for_timeout(1100)
+                    ov = await pg.evaluate(KOVER)
+                    ov = [x for x in ov if not x.startswith('Fenster')]  # mit allen Fenstern zugleich reicht der Platz nie, das ist kein Fehler der Sprache
+                    if ov: R["over"]["Klassik %s Ansicht %s (alle Fenster)" % (tag, v)] = ov
+                    await grab(pg, "klassik")
+                await pg.evaluate("viewMode='auto'; decideView()")
+                if tag == "hoch":
+                    await pg.click("#optBtn"); await pg.wait_for_timeout(700)
+                    for v in views:
+                        await pg.evaluate("v=>{optView=v; renderOpt();}", v); await pg.wait_for_timeout(100)
+                    oo = await pg.evaluate("[...document.querySelectorAll('#optBody .ochip, #optBody .btn, #optBody .orow span')].filter(e=>e.offsetParent && e.scrollWidth > e.clientWidth + 2).map(e=>e.textContent.trim().slice(0,50))")
+                    if oo: R["over"]["Klassik Optionen"] = oo
+                    await grab(pg, "klassik"); await pg.click("#optClose")
+                    await pg.evaluate("setEdit(true)"); await pg.wait_for_timeout(500); await grab(pg, "klassik"); await pg.evaluate("setEdit(false)")
+                    await pg.evaluate("(()=>{ const all=[]; const walk = v => { if (typeof v === 'string') all.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; for (const o of [TXT, ANN, COMP, PWR, IFCS, FLAGS, WSET, EMOTES, VIEWS, PN]) walk(o); all.forEach(s=>T(s)); })()")
+                    await pg.evaluate("onEvents({events:['ACTOR_DEAD','ACTOR_RESPAWN','ACTOR_DOWNED','ACTOR_SPAWN','ACTOR_ENTER_SEAT','ACTOR_LEAVE_SEAT'].map(k=>({type:'GAME_EVENT_TYPE_'+k})), wall:Date.now()})"); await pg.wait_for_timeout(400)
+                    ctl({"hull":0.5}); await pg.wait_for_timeout(1500); ctl({"hull":0.72}); await pg.wait_for_timeout(800); await grab(pg, "klassik")
+                    for off in (5, 38, 60, 80, 100, 112, 135, 160):
+                        await pg.goto("http://127.0.0.1:8942/klassik?demo=%d" % off); await pg.wait_for_timeout(3000)
+                        ov = await pg.evaluate(KOVER)
+                        if ov: R["over"]["Klassik Demo %d s" % off] = ov
+                        await grab(pg, "klassik")
+                await pg.close()
+        await b.close()
+    return R
+async def main():
+    variant(True)
+    try:
+        de = await run("de"); en = await run("en")
+    finally:
+        variant(False); post("/api/sprache", {"s": "de"}); ctl(BASE)
+    print("Skriptfehler de:", de["errs"] or "keine", "| en:", en["errs"] or "keine")
+    for k in ("mfd", "klassik"):
+        if WAS not in (k, "beide"): continue
+        miss = sorted(s for s in en["miss"][k] if GER.search(s))
+        print("\n=== %s: %d Texte ohne Eintrag, davon %d mit deutschen Merkmalen" % (k, len(en["miss"][k]), len(miss)))
+        shapes = {}
+        for s in miss: shapes.setdefault(re.sub(r'\d+([.,]\d+)?', '#', s), s)
+        print("~".join(shapes.values()))
+        print("--- unübersetzt im Dokument (Text entspricht einem deutschen Eintrag):", sorted(en["left"][k]) or "nichts")
+        other = sorted(s for s in en["miss"][k] if not GER.search(s)); sh2 = {}
+        for s in other: sh2.setdefault(re.sub(r'\d+([.,]\d+)?', '#', s), s)
+        json.dump(sorted(sh2.values()), open("en_rest_%s.json" % k, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print("\n=== Überläufe nur im Englischen")
+    n = 0
+    for key, lst in en["over"].items():
+        norm = lambda x: re.sub(r'„.*“|\d+', '', x)
+        base = {norm(x) for x in de["over"].get(key, [])}
+        neu = [x for x in lst if norm(x) not in base]
+        if neu: n += 1; print(" ", key, "→", sorted(set(neu))[:8])
+    print("  (%d Stellen)" % n)
+    print("=== Überläufe auch im Deutschen (zur Kenntnis):", sum(len(v) for v in de["over"].values()))
+    for key, lst in list(de["over"].items())[:12]: print("  ", key, "→", sorted(set(lst))[:4])
+asyncio.run(main())

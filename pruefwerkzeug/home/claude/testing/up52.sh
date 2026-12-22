@@ -1,0 +1,25 @@
+#!/bin/bash
+# Test-Spiel und Brücke (neu gebaut) starten. FRISCH=1 leert die Profile, MOCK=1 startet auch das Test-Spiel neu, SPRACHE=en stellt Englisch ein.
+set -e
+if [ "$MOCK" = "1" ] || ! pgrep -f mock_game3.py >/dev/null; then
+  M=$(cat /tmp/mock3.pid 2>/dev/null || true); [ -n "$M" ] && grep -qa mock_game3 /proc/$M/cmdline 2>/dev/null && kill $M || true; sleep 0.4
+  cd /home/claude/testing
+  setsid nohup python3 mock_game3.py /home/claude/sc-cockpit/proto pilot-vanguard-missile /home/claude/untrusted/repos/Sokren_sc-telemetry-deck/schema/actions.json 1 > /tmp/mock3.log 2>&1 < /dev/null &
+  echo $! > /tmp/mock3.pid
+  sleep 2.5
+fi
+cd /home/claude/sc5/ui && python3 build.py >/dev/null
+node -e "const fs=require('fs');for(const f of ['index.html','klassik.html']){const h=fs.readFileSync('/home/claude/sc5/bridge/assets/ui/'+f,'utf8');const m=h.match(/<script>([\s\S]*)<\/script>\s*<\/body>/);try{new Function(m[1])}catch(e){console.log('SYNTAXFEHLER in',f,e.message);process.exit(1)}}"
+cd /home/claude/sc5/bridge && export GOPROXY=direct GOSUMDB=off GOFLAGS=-mod=mod GOTOOLCHAIN=local PATH=$PATH:/usr/local/go/bin && go build -o /tmp/sc5bin/sc-cockpit .
+B=$(cat /tmp/sc5.pid 2>/dev/null || true); [ -n "$B" ] && grep -qa sc5bin /proc/$B/cmdline 2>/dev/null && kill $B || true; sleep 0.5
+mkdir -p /tmp/sc5run
+[ "$FRISCH" = "1" ] && rm -f /tmp/sc5run/profile.json
+python3 - <<PY
+import json,os
+p='/tmp/sc5run/sc-cockpit.json'
+c=json.load(open(p)) if os.path.exists(p) else {"port":8942,"sc_ordner":"/tmp/fakesc4/StarCitizen","oeffnen":"nein"}
+c["sprache"]=os.environ.get("SPRACHE","de"); c["netzmodus"]=False
+json.dump(c,open(p,'w'),indent=1)
+PY
+setsid nohup /tmp/sc5bin/sc-cockpit -ordner /tmp/sc5run -kein-fenster > /tmp/sc5run/out.txt 2>&1 < /dev/null &
+echo $! > /tmp/sc5.pid; sleep 1.3; echo "läuft"

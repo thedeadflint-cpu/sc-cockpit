@@ -1,0 +1,5 @@
+<Attributes Version="1">
+ <Attr name="AutoZoomOnSelectedTarget" value="1"/>
+ <Attr name="GameTelemetryPassphrase" value="pilot-vanguard-missile"/>
+ <Attr name="FOV" value="90"/>
+</Attributes>

@@ -1,0 +1,103 @@
+# SC Cockpit: Änderungen
+
+## 5.2 (22.12.2026), gegenüber 5.1
+
+### Neu
+
+- Drei Profile („Monitor“, „Tablet“, „Profil 3“, umbenennbar). Ein Profil merkt sich die Ansicht
+  (MFD oder Klassik), Anordnung, Seitenwahl oder Fenster, Farbe und alle Schalter.
+- Profile liegen im Programm (`profile.json`), nicht mehr im Browser. Jede Änderung wird sofort
+  gespeichert und übersteht Neustart, Update und Gerätewechsel.
+- Jedes Gerät merkt sich sein Profil. Zwei Geräte im selben Profil ziehen Änderungen sofort nach.
+- Profil kopieren und zurücksetzen.
+- Englische Fassung beider Ansichten, des Symbol-Menüs und der Seite „Tablet verbinden“.
+  Umschalter im Menü, in den Optionen und am Symbol: Automatisch, Deutsch, English.
+- Ruckeln bei Treffern als eigener Schalter, getrennt von den Animationen. MFD: neu, ab Werk aus.
+- MFD: Anzeigen frei anordnen. Verschieben, Größe ändern, Plätze tauschen, hinzufügen, entfernen.
+  Je Format (hoch, quer), auf Wunsch je Ansicht. Die festen Aufteilungen bleiben die Vorgabe.
+- MFD: Nachfrage „Gelandet. Wartung?“ als Karte wie in der klassischen Ansicht.
+- MFD, Seite NAV: die Reise als Strahl von Start zu Ziel mit Schiffsmarke.
+- MFD, Seitenwahl: Schalter „gilt in allen Ansichten“.
+- Das Fenster öffnet sich dort, wo es zuletzt stand (wenn es nicht im Vollbild läuft).
+
+### Geändert
+
+- Nachfrage nach der Landung: ab Werk nur noch in Waffenruhezonen (Stationen, Raumhäfen,
+  Landezonen). Umstellbar auf „überall“ oder „aus“.
+- MFD, Seite SCHILD: Schiff neu gezeichnet und mittig im Schildring. Es färbt sich mit dem Rumpf.
+- MFD: Die Seitenwahl gilt je Format und Ansicht, nicht mehr je Aufteilung.
+- Die festgehaltene Ansicht (statt „Auto“) gehört zum Profil und gilt nach dem Neustart.
+- Die Startadresse zeigt die Ansicht des Profils. `/klassik` und `/?mfd` gehen weiterhin.
+- Klassik: Raketentabelle und Schiffsdaten im Querformat ohne abgeschnittene Texte.
+
+### Behoben
+
+- Einstellungen gingen verloren, wenn das Programm direkt aus der ZIP gestartet wurde. Es legt
+  sie dann im Benutzerordner ab und übernimmt sie nach dem Entpacken.
+- MFD: Eine gewählte Seite schien verloren, wenn sich die Fenstergröße und damit die Aufteilung
+  änderte.
+
+### Leistung
+
+Gemessen im Testrechner ohne Grafikkarte, 10 Datenpakete pro Sekunde, 5.2 und 5.1 im Wechsel.
+
+- MFD im Flug: 7,1 und 7,5 % Prozessorlast (5.1: 7,5 und 7,6 %).
+- Klassik, Stufe Dezent, im Flug: 20,8 und 20,2 % (5.1: 21,0 und 19,7 %).
+- Englisch und eigene Anordnung kosten nichts messbar: 6,9 und 7,0 %.
+
+### Unverändert
+
+- Aktionen nur auf Tastendruck, Selbstzerstörung bleibt gesperrt.
+- Umstieg: `SC-Cockpit.exe` im alten Ordner ersetzen. Einstellungen aus 5.1 werden übernommen.
+
+## 5.1 (22.12.2026), gegenüber 5.0
+
+### Neu
+
+- Klassische Ansicht: die Optik aus Version 4 als zweite Ansicht im selben Programm.
+- Umschalten über „Menü“ (MFD) oder „Optionen“ (Klassik), Abschnitt Optik. Die Wahl gilt je Gerät.
+- Klassik: Animationen in drei Stufen: Aus, Dezent (Vorgabe), Voll.
+- Klassik: Bildrate mit 5, 10 oder 20 Datenpaketen pro Sekunde wählbar.
+- Klassik: Programm-Einstellungen (Netzmodus, Monitor, Passphrase, Diagnose) und Demo in den Optionen.
+- Quantensprung-Animation in beiden Ansichten. MFD: Sprungfenster mit Schiffsmarke auf der Seite NAV.
+- Raketenwarnung in beiden Ansichten: rot mit Rahmen bei Anflug, gelb bei bloßer Erfassung, dazu
+  Abwehrhinweis und Bestand an Decoy und Noise.
+- Nachfrage nach der Landung in beiden Ansichten: Reparatur, Tanken, Nachladen, mit
+  „mobiGlas öffnen“ und „Später“.
+- MFD: Schalter „Animationen“ für Sternstreifen und Warnblinken.
+
+### Behoben
+
+- Radarhöhe im freien Raum zeigt „--“ statt „3,4028e+29 Mio. km“, das Radarband verschwindet.
+- Ursache: Das Spiel meldet dort 3,4 · 10^38 statt „kein Wert“. Solche Riesenzahlen gelten jetzt
+  bei allen Werten als nicht vorhanden.
+- Luftdichte nahe null zeigt „VAKUUM“ oder „DÜNN“ statt „0,0 kg/m³“.
+- Boost-Wert „100 %“ stößt nicht mehr an den Balken.
+- Höhenband: Beschriftung gerundet.
+
+### Geändert
+
+- MFD, Seite BODEN: Die Zeile heißt „Wartung möglich“ und nutzt die Schwellen der Landungsnachfrage.
+- Schwellen: Rumpf unter 99,5 %, Treibstoff unter 90 %, Täuschkörper unter dem Bestand ab Werk.
+- Tester-Rückmeldungen aus 5.0 gelten auch in der klassischen Ansicht:
+  - Charakter und Ausrüstung in einem Fenster, neue Figur.
+  - Waffen mit Klarnamen, Alpha und DPS nur wenn bekannt.
+  - Bergbau ohne Frachtraum, Tempo, Radarhöhe und Wasserstoff, Modultasten passend zum Laser.
+  - Scanner: „Ping“, „Ping geladen (2 s)“, „Ziel scannen“.
+  - Server ohne „pub_“, „Server-Ruckler“ statt „Hänger“, keine Kachel „Spieler“.
+  - Kompass im freien Raum ausgeblendet.
+- Klassik: Eine eigene Fensteranordnung für „Zu Fuß“ aus Version 4 wird einmalig zurückgesetzt.
+- Datentabellen: Quantum-Tempo, Waffenschaden ab Werk und Raketentempo ergänzt.
+
+### Leistung
+
+Gemessen im Testrechner ohne Grafikkarte, Flugansicht, 10 Datenpakete pro Sekunde.
+
+- Klassik in den Stufen Aus und Dezent: rund 17 % Prozessorlast statt 134 % bei Version 4.
+- Klassik in der Stufe Voll: 127 %, also fast wie Version 4.
+- MFD unverändert bei rund 7 %.
+
+### Unverändert
+
+- Programm, Symbol im Infobereich, Netzmodus und Einstellungen. Umstieg: `SC-Cockpit.exe` ersetzen.
+- Aktionen nur auf Tastendruck, Selbstzerstörung bleibt gesperrt.

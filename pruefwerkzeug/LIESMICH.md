@@ -1,0 +1,48 @@
+# SC Cockpit 5.2: Prüfwerkzeug
+
+Skripte und Testdaten, mit denen Version 5.2 geprüft wurde. Nicht nötig, um SC Cockpit zu benutzen.
+Gedacht für die Weiterarbeit an der nächsten Version, zusammen mit `SC-Cockpit-5.2.zip`.
+
+## Einrichten (Linux)
+
+Die Skripte enthalten feste Pfade. Der Inhalt dieses Ordners ist deshalb so abgelegt, wie er liegen muss:
+`home/claude/...` gehört nach `/home/claude/...`, `tmp/...` nach `/tmp/...`.
+
+Zusätzlich:
+
+- Quelltext aus `SC-Cockpit-5.2.zip` (Ordner `quelltext`) nach `/home/claude/sc5` (also `/home/claude/sc5/bridge`, `/ui`, `/werkzeug`).
+- Go 1.24 unter `/usr/local/go/bin`, Python 3 mit `playwright`, `grpcio`, `grpcio-tools`, `protobuf`, `Pillow`, Node, Google Chrome unter `/usr/bin/google-chrome`.
+- Die Einstellungen des Testlaufs legt `up52.sh` in `/tmp/sc5run` an (Port 8942, Spielordner `/tmp/fakesc4/StarCitizen`).
+
+## Ablauf
+
+`FRISCH=1 MOCK=1 /home/claude/testing/up52.sh` baut beide Oberflächen und das Programm, startet das nachgebaute Spiel und das Programm.
+`FRISCH=1` leert die Profile, `MOCK=1` startet das Test-Spiel neu, `SPRACHE=en` stellt Englisch ein.
+Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile voraus und hinterlassen Einstellungen.
+
+| Datei | Zweck |
+|---|---|
+| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, hull |
+| `home/claude/testing/live5.py` | MFD, 25 Bedienschritte (startet das Test-Spiel selbst neu) |
+| `tmp/t52/m52.py` | MFD, 21 Schritte (Warnungen, Wartungskarte, Ansichtswechsel) |
+| `tmp/t52/mfd52.py` | MFD 5.2, 39 Schritte (Seitenwahl, Karte, Ruckeln, Profile) |
+| `tmp/t52/ed2.py`, `touch.py` | freie Anordnung mit Maus (21 Schritte) und Finger |
+| `tmp/t52/klive52.py` | Klassik, 20 Schritte |
+| `tmp/t52/k52.py` | Klassik 5.2, 28 Schritte (Profile, Ruckeln, Nachfrage, zwei Geräte) |
+| `tmp/t52/lang.py` | Sprache und Übernahme aus 5.1, 18 Schritte |
+| `tmp/t52/pruefen_en.py` | alle Seiten und Ansichten deutsch gegen englisch: unübersetzte Texte, Überläufe (rund 9 Minuten) |
+| `tmp/t52/sammeln.py` | sammelt Texte, die durch die Übersetzung laufen und keinen Eintrag haben |
+| `tmp/t52/datei.py` | beide Seiten ohne Programm als Datei öffnen |
+| `home/claude/testing/perf51.py` | Lastmessung: `perf51.py NAME ADRESSE [Start-JS]`, Umgebung `WARM`, `WIN` (Sekunden) |
+| `tmp/t52/clip.py`, `q.py`, `en2.py`, `tmp/vor52/vor.py` | Bildschirmfotos, Kurzabfragen, Vorschaubild |
+| `tmp/t52/ctx.py`, `home/claude/testing/k/rep.py` | Textstellen im Quelltext finden, klassische Ansicht gezielt ändern |
+| `tmp/fakesc4` | nachgebauter Spielordner mit Passphrase `pilot-vanguard-missile` und einer Game.log |
+
+Die Tests im Programm selbst laufen mit `go vet ./... && go test ./...` in `/home/claude/sc5/bridge`.
+
+## Fremde Dateien
+
+- `home/claude/sc-cockpit/proto`: Telemetrie-Schnittstelle des Spiels (Cloud Imperium, SDK-Lizenz, siehe `lizenzen` im Hauptpaket).
+- `home/claude/untrusted/repos/Sokren_sc-telemetry-deck/schema/actions.json`: Liste der Spielaktionen aus dem Projekt sc-telemetry-deck von Sokren, Mozilla Public License 2.0 (Lizenztext liegt daneben). Unverändert.
+
+Nicht enthalten: die Wine-Umgebung für den Probelauf des Windows-Programms und die Rohdaten für die Datentabellen (StarCitizenWiki/scunpacked-data).

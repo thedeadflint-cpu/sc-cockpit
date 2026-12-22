@@ -1,0 +1,91 @@
+// ---------------------------------------------------------------- Menü und Start
+const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
+const STATE_MENU = {connected: 'Verbunden mit dem Spiel.', game_offline: 'Wartet auf das Spiel.', need_passphrase: 'Keine Passphrase gefunden.', auth_failed: 'Das Spiel hat die Passphrase abgelehnt.', no_passphrase_yet: 'Das Spiel hat noch keine Passphrase erzeugt.',
+  schema_mismatch: 'Die Daten passen nicht zur Spielversion.', bridge_offline: 'Das Programm SC Cockpit ist nicht erreichbar.', starting: 'Startet.', demo: 'Demo.'};
+function fillLayouts() {
+  const g = $id('grid'), o = g.clientWidth >= g.clientHeight ? 'q' : 'h', sel = $id('olay');
+  const auto = CFG.lay[o] ? fitPresetAuto(o) : LAY;
+  sel.innerHTML = '<option value="">' + esc(T('Automatisch')) + ' (' + esc(T(auto.t)) + ')</option>' + PRESETS.filter(p => p.o === o).map(p => `<option value="${p.id}">${esc(T(p.t))}</option>`).join('')
+    + (CFG.frei[o] || Object.keys(CFG.frei).some(k => k.indexOf(o + '|') === 0) ? `<option value="frei">${esc(T('Eigene Anordnung'))}</option>` : '');
+  sel.value = CFG.lay[o] || '';
+  sel.onchange = () => { if (ST.edit) editStop(); if (sel.value) CFG.lay[o] = sel.value; else delete CFG.lay[o]; saveCfg(); applyLayout(); };
+}
+// Aufteilung, die die Automatik für dieses Format wählen würde (für die Beschriftung im Menü)
+function fitPresetAuto(o) { const keep = CFG.lay[o]; delete CFG.lay[o]; const b = gridBox(), p = fitPreset(b.W, b.H, b.rem); CFG.lay[o] = keep; return p; }
+function fillProfiles() {
+  $id('bprof').textContent = PROF.name(PROF.n);
+  $id('plist').innerHTML = [1, 2, 3].map(i => `<button type="button" data-n="${i}" class="${i === PROF.n ? 'on' : ''}">${esc(PROF.name(i))}</button>`).join('');
+  $id('pname').value = SCC.namen[PROF.n - 1] || '';
+  $id('pname').placeholder = PROF.name(PROF.n);
+  $id('pcopy').innerHTML = [1, 2, 3].filter(i => i !== PROF.n).map(i => `<option value="${i}">${esc(PROF.name(i))}</option>`).join('');
+}
+function fillInfo(j) {
+  ST.info = j;
+  $id('mlocal').hidden = !j.lokal; $id('mpass').hidden = !j.lokal; $id('mtemp').hidden = !j.temp;
+  const src = T({profil: 'Passphrase aus dem Spielprofil gelesen.', eingabe: 'Passphrase von Hand eingetragen.', keine: ''}[j.passphrase] || '');
+  $id('mstat').textContent = (ST.demo ? T('Demo-Daten aktiv.') + ' ' : '') + T(STATE_MENU[ST.state] || ST.state) + (src ? ' ' + src : '') + (j.kanaele && j.kanaele.length ? ' ' + T('Gefunden:') + ' ' + j.kanaele.join(', ') + '.' : '');
+  if (!j.lokal) return;
+  const mons = j.monitore || [];
+  $id('omon').innerHTML = '<option value="auto">' + esc(T('Automatisch (hochkant bevorzugt)')) + '</option>' + mons.map(m => `<option value="${m.i}">Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt ? ', ' + esc(T('Hauptmonitor')) : ''}</option>`).join('');
+  $id('omon').value = j.monitor || 'auto';
+  $id('ovoll').checked = !!j.vollbild; $id('oauto').checked = j.oeffnen !== 'nein'; $id('oakt').checked = !!j.aktionen; $id('onetz').checked = !!j.netz;
+}
+function openMenu() {
+  fillLayouts(); fillProfiles();
+  $id('ofs').value = CFG.fs; $id('ohz').value = String(CFG.hz); $id('oton').checked = !!CFG.ton; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
+  $id('oruck').checked = !!CFG.ruck; $id('oruck').disabled = CALM; $id('owart').value = CFG.wart === 'immer' || CFG.wart === 'aus' ? CFG.wart : 'zone'; $id('olang').value = SCC.sprache || 'auto';
+  $id('mabout').textContent = Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus StarCitizenWiki/scunpacked-data.', VER, STAND || T('unbekannt'));
+  $id('mstat').textContent = (ST.demo ? T('Demo-Daten aktiv.') + ' ' : '') + T(STATE_MENU[ST.state] || ST.state);
+  $id('menu').showModal();
+  if (location.protocol !== 'file:') fetch('/api/info').then(r => r.json()).then(fillInfo).catch(() => {});
+}
+function wireMenu() {
+  $id('bmenu').onclick = openMenu;
+  const setting = body => post('/api/einstellungen', body).then(fillInfo).catch(() => msg('Einstellung nicht gespeichert', 1));
+  $id('ofs').onchange = e => { CFG.fs = e.target.value; document.documentElement.dataset.fs = CFG.fs; saveCfg(); };
+  $id('ohz').onchange = e => { CFG.hz = +e.target.value || 10; saveCfg(); if (ST.demo) startDemo(); else connect(); };
+  $id('oton').onchange = e => { CFG.ton = e.target.checked; saveCfg(); if (CFG.ton) beep(); };
+  $id('oanim').onchange = e => { CFG.anim = e.target.checked; saveCfg(); for (const m of MFDS) { m.idle(); m.update(true); } };
+  $id('oruck').onchange = e => { CFG.ruck = e.target.checked; saveCfg(); if (CFG.ruck) shake(); };
+  $id('owart').onchange = e => { CFG.wart = e.target.value; saveCfg(); note(); };
+  $id('olang').onchange = e => { PROF.flush(); PROF.setLang(e.target.value); };
+  $id('bedit').onclick = () => { $id('menu').close(); editStart(); };
+  $id('blook').onclick = () => { if (SCC.ohne) return; PROF.d.look = 'klassik'; PROF.save(); PROF.go(); };
+  // Profile: wählen, umbenennen, kopieren, zurücksetzen
+  $id('bprof').onclick = openMenu;
+  PROF.hooks.push(fillProfiles); // ein anderes Gerät hat ein Profil umbenannt
+  $id('plist').onclick = e => { const b = e.target.closest('[data-n]'); if (b) PROF.select(+b.dataset.n); };
+  $id('pren').onclick = () => PROF.rename(PROF.n, $id('pname').value).then(() => { fillProfiles(); msg('Profil umbenannt'); }).catch(() => msg('Nicht gespeichert', 1));
+  $id('pcopyb').onclick = () => { const z = +$id('pcopy').value; PROF.flush().then(() => PROF.copy(PROF.n, z)).then(() => msg(Tf('Profil kopiert nach „{0}“', PROF.name(z)))).catch(() => msg('Nicht gespeichert', 1)); };
+  let rs = 0;
+  $id('preset').onclick = e => { // zweiter Druck bestätigt
+    if (!rs) { rs = setTimeout(() => { rs = 0; e.target.textContent = T('Dieses Profil zurücksetzen'); }, 3500); e.target.textContent = T('Wirklich zurücksetzen?'); return; }
+    clearTimeout(rs); rs = 0; clearTimeout(PROF.timer); PROF.timer = 0; PROF.reset(PROF.n);
+  };
+  // Die Karte fragt nur. Ausgelöst wird etwas erst durch diesen Tastendruck.
+  $id('svcGo').onclick = () => { SES.later = true; act('mobiglas'); note(); };
+  $id('svcLater').onclick = () => { SES.later = true; note(); };
+  $id('odemo').onchange = e => { if (e.target.checked) startDemo(); else stopDemo(); };
+  $id('bfull').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
+  $id('breset').onclick = () => { CFG.assign = {}; saveCfg(); assignPages(true); msg('Alle Seiten stehen wieder auf Standard'); };
+  $id('bpass').onclick = () => post('/api/passphrase', {p: $id('ipass').value}).then(j => { msg(j.ok ? 'Passphrase gespeichert, verbinde neu' : j.grund, !j.ok); if (j.ok) $id('ipass').value = ''; }).catch(() => msg('Nicht gespeichert', 1));
+  $id('omon').onchange = e => setting({monitor: e.target.value});
+  $id('ovoll').onchange = e => setting({vollbild: e.target.checked});
+  $id('oauto').onchange = e => setting({oeffnen: e.target.checked ? 'app' : 'nein'});
+  $id('oakt').onchange = e => setting({aktionen: e.target.checked});
+  $id('onetz').onchange = e => setting({netz: e.target.checked});
+}
+function boot() {
+  if (GONE) return; // diese Seite wird gerade durch die klassische Ansicht ersetzt
+  document.documentElement.dataset.fs = CFG.fs;
+  trDom(document.body); // feste Texte der Seite in der gewählten Sprache
+  $id('ver').textContent = 'SC Cockpit ' + VER;
+  buildModeBar(); wireMenu(); fillProfiles(); applyLayout(); modeBar();
+  offline.apply(null, STATE_TXT.starting);
+  loadData().then(() => { for (const m of MFDS) m.update(true); });
+  connect();
+  let rt = 0;
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applyLayout, 160); });
+  setInterval(topBar, 20000);
+}
+boot();

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0a0c0b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/icon.png">
+<title>SC Cockpit</title>
+<!--SCC-->
+<style>/*CSS*/</style>
+</head>
+<body>
+<header id="top">
+  <div id="ship"><b id="shipn">SC Cockpit</b><span id="shipr"></span></div>
+  <div id="loc"></div>
+  <div id="chips">
+    <span class="chip" id="csrv" title="Bilder pro Sekunde des Servers">SRV <b>--</b></span>
+    <span class="chip" id="cping" title="Laufzeit zum Server">PING <b>--</b></span>
+    <span class="chip" id="cshard" title="Server, auf dem du spielst"><b>--</b></span>
+    <span class="chip" id="clive"><b>START</b></span>
+    <span class="chip" id="cclock"><b>--:--</b></span>
+  </div>
+  <button id="bprof" type="button" title="Profil wechseln"></button>
+  <button id="bmenu" type="button">Menü</button>
+</header>
+<nav id="modes" aria-label="Ansicht"></nav>
+<div id="note" role="alert" hidden><b id="noteT"></b><span id="noteS"></span></div>
+<div id="svc" role="dialog" aria-labelledby="svcT" hidden>
+  <h2 id="svcT">GELANDET. WARTUNG?</h2>
+  <div id="svcL"></div>
+  <p>Reparieren, Auftanken und Aufmunitionieren geht im mobiGlas unter Fahrzeugwartung, solange du im Pilotensitz bleibst. Die Reparatur setzt das ganze Schiff auf einmal instand.</p>
+  <div class="row"><button type="button" id="svcGo">mobiGlas öffnen</button><button type="button" id="svcLater">Später</button></div>
+</div>
+<div id="alarm" aria-hidden="true"></div>
+<main id="grid"></main>
+<footer id="foot"><span id="ver"></span><span id="msg" role="status"></span></footer>
+
+<dialog id="menu" aria-labelledby="mh">
+  <form method="dialog" id="mform">
+    <div class="mhead"><h2 id="mh">Einstellungen</h2><button type="submit" class="mx">Schließen</button></div>
+    <div class="mbody">
+      <section><h3>Verbindung</h3>
+        <p id="mstat">–</p>
+        <p id="mtemp" class="hint warn" hidden>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus der ZIP. Entpacke die ZIP in einen eigenen Ordner und starte es von dort.</p>
+        <div id="mpass" hidden>
+          <label for="ipass">Telemetrie-Passphrase aus dem Spiel</label>
+          <div class="row"><input id="ipass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="wort-wort-wort"><button type="button" id="bpass">Speichern</button></div>
+          <p class="hint">Normalerweise liest SC Cockpit sie selbst aus dem Spielprofil. Nur eintragen, wenn die Verbindung abgelehnt wird. Du findest sie im Spiel unter Optionen, Comms, FOIP, VR &amp; Head Tracking.</p>
+        </div>
+        <label class="chk"><input type="checkbox" id="odemo"> Demo-Daten zeigen (ohne Spiel)</label>
+      </section>
+      <section><h3>Profil</h3>
+        <div class="prow" id="plist"></div>
+        <label for="pname">Name dieses Profils</label>
+        <div class="row"><input id="pname" type="text" autocomplete="off" spellcheck="false" maxlength="24"><button type="button" id="pren">Umbenennen</button></div>
+        <label for="pcopy">Dieses Profil kopieren nach</label>
+        <div class="row"><select id="pcopy"></select><button type="button" id="pcopyb">Kopieren</button></div>
+        <div class="row"><button type="button" id="preset">Dieses Profil zurücksetzen</button></div>
+        <p class="hint">Ein Profil merkt sich die Ansicht (MFD oder klassisch), die Anordnung, die Seitenwahl, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil, etwa „Monitor“ am PC und „Tablet“ am Tablet.</p>
+        <h3>Sprache</h3>
+        <label for="olang">Sprache des Programms</label><select id="olang"><option value="auto">Automatisch (Sprache des Browsers)</option><option value="de">Deutsch</option><option value="en">English</option></select>
+      </section>
+      <section><h3>Anzeige</h3>
+        <label for="olay">Aufteilung</label><select id="olay"></select>
+        <div class="row"><button type="button" id="bedit">Anzeigen frei anordnen</button></div>
+        <label for="ofs">Farbe der Anzeigen</label><select id="ofs"><option value="gruen">Grün</option><option value="cyan">Cyan</option><option value="weiss">Weiß</option></select>
+        <label for="ohz">Bildrate</label><select id="ohz"><option value="5">Sparsam, 5 pro Sekunde</option><option value="10">Normal, 10 pro Sekunde</option><option value="20">Flüssig, 20 pro Sekunde</option></select>
+        <label class="chk"><input type="checkbox" id="oton"> Warnton bei Raketenwarnung</label>
+        <label class="chk"><input type="checkbox" id="oanim"> Animationen: Sternstreifen im Quantensprung, Warnblinken</label>
+        <label class="chk"><input type="checkbox" id="oruck"> Ruckeln bei Treffern am Rumpf</label>
+        <label for="owart">Nachfrage „Gelandet. Wartung?“</label><select id="owart"><option value="zone">Nur in Waffenruhezonen (Stationen, Landezonen)</option><option value="immer">Überall nach der Landung</option><option value="aus">Aus</option></select>
+        <div class="row"><button type="button" id="bfull">Vollbild umschalten</button><button type="button" id="breset">Seiten zurücksetzen</button></div>
+        <p class="hint">Jede Anzeige wechselt mit der linken Taste „Seite“ ihren Inhalt. Die Auswahl gilt je Ansicht, auf Wunsch für alle Ansichten.</p>
+        <h3>Optik</h3>
+        <p>Dies ist die MFD-Ansicht. Die klassische Ansicht aus Version 4 gibt es weiterhin, mit Animationen in drei Stufen.</p>
+        <div class="row"><button type="button" id="blook">Zur klassischen Ansicht wechseln</button></div>
+        <p class="hint">Die Wahl gehört zum Profil.</p>
+      </section>
+      <section id="mlocal" hidden><h3>Start am PC</h3>
+        <label for="omon">Monitor für das Dashboard</label><select id="omon"></select>
+        <label class="chk"><input type="checkbox" id="ovoll"> Im Vollbild öffnen</label>
+        <label class="chk"><input type="checkbox" id="oauto"> Dashboard beim Programmstart öffnen</label>
+        <label class="chk"><input type="checkbox" id="oakt"> Tasten dürfen Spielaktionen auslösen</label>
+        <h3>Tablet und Handy</h3>
+        <label class="chk"><input type="checkbox" id="onetz"> Netzmodus: im Heimnetz erreichbar</label>
+        <div class="row"><a id="averb" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden (QR-Code)</a></div>
+        <h3>Hilfe bei Problemen</h3>
+        <div class="row"><a href="/api/diagnose" download>Diagnose speichern</a></div>
+        <p class="hint">Die Datei zeigt, was aus der Game.log erkannt wurde. Sie enthält keine Passphrase und keine Spielernamen.</p>
+      </section>
+      <section><h3>Über</h3>
+        <p id="mabout"></p>
+        <p class="hint">Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries. Nur für den privaten, nicht kommerziellen Gebrauch. Telemetrie bleibt auf diesem PC und im Heimnetz. Schrift: B612 Mono (SIL Open Font License).</p>
+      </section>
+    </div>
+  </form>
+</dialog>
+<script>/*JS*/</script>
+</body>
+</html>
