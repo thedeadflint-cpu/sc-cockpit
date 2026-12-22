@@ -257,7 +257,7 @@ function act(name, hold, confirm) {
   if (!name) return;
   if (ST.demo) { demoAct(name); msg('Demo: ' + name); return; }
   fetch('/api/aktion', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, hold: hold || 0, confirm: !!confirm})})
-    .then(r => r.json()).then(j => { msg(ACT_TXT[j.status] || j.status, j.status !== 'ok'); if (j.status !== 'ok') logAdd(name + ': ' + (ACT_TXT[j.status] || j.status), 'a'); })
+    .then(r => r.json()).then(j => { msg(ACT_TXT[j.status] || j.status, j.status !== 'ok'); if (j.status !== 'ok') logAdd(name + ': ' + T(ACT_TXT[j.status] || j.status), 'a'); })
     .catch(() => msg('Das Programm SC Cockpit antwortet nicht', 1));
 }
 const can = a => ST.demo || ST.acts.has(a);

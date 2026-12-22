@@ -1,5 +1,13 @@
 # SC Cockpit: Änderungen
 
+## Englische Texte (22.12.2026), Programm weiter 5.2.1
+
+- Englische Fassung überarbeitet: Begriffe wie im Spiel (Quantum travel, Docking collar, Starmap),
+  Türnamen, Kompass, „N/V“, Ausrüstung und Meldungen im Protokoll sind jetzt übersetzt, „50%“ ohne Leerzeichen.
+- Fehlerfenster beim Start und Diagnosebericht gibt es jetzt auch auf Englisch.
+- Menü der MFD-Ansicht: Die Quelle der Spieldaten kommt aus der Datentabelle und stimmt damit immer.
+- Die deutsche Fassung ist sonst unverändert. Ein Muttersprachler hat die Texte nicht gegengelesen.
+
 ## Spieldaten 5.0 (22.12.2026), Programm unverändert 5.2.1
 
 - Schiffs-, Waffen- und Gegenstandsdaten auf Star Citizen 5.0 LIVE (Build 13468618), bisher 4.10.3.

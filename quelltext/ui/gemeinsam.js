@@ -36,7 +36,8 @@ const T = LANG !== 'en' ? s => s : s => {
   if (typeof s !== 'string' || s.length < 2) return s;
   let e = TCACHE.get(s);
   if (e !== undefined) return e;
-  if (!RX_WORD.test(s)) return s; // Zahlen und Messwerte: nichts zu übersetzen, nichts zu merken
+  // Zahlen und Messwerte: nichts zu merken, nur „50 %“ wird englisch „50%“. Kürzel wie „N/V“ stehen im Wörterbuch.
+  if (!RX_WORD.test(s)) return EN[s] || (s.indexOf(' %') > 0 ? s.replace(/(\d) %/g, '$1%') : s);
   e = EN[s];
   if (e === undefined && s === s.toUpperCase() && s !== s.toLowerCase()) {
     const low = s.toLowerCase(), c = EN[low.charAt(0).toUpperCase() + low.slice(1)] || EN[low];

@@ -1375,7 +1375,7 @@ const WSET = [["gimbalsLocked","Gimbals fest","v_weapon_gimbals_state_toggle"],[
               ["useSinglePips","Einzel-Pip","v_weapon_pip_combination_type_toggle"],["useFadingPips","Fading-Pips","v_weapon_pip_fade_toggle"],["precisionLines","Präzisionslinien","v_weapon_pip_prec_line_toggle"],
               ["magnifiedUi","Große Waffen-UI","v_weapon_ui_scale_toggle"]];
 /* alle 34 Emotes laut Aktionsliste 5.0; die häufigsten zuerst */
-const EMOTES = [["emote_wave","Winken"],["emote_salute","Salut"],["emote_agree","Ja"],["emote_disagree","Nein"],["emote_cheer","Jubeln"],["emote_clap","Klatschen"],
+const EMOTES = [["emote_wave","Winken"],["emote_salute","Salut"],["emote_agree",LX("Ja","Agree")],["emote_disagree",LX("Nein","Disagree")],["emote_cheer","Jubeln"],["emote_clap","Klatschen"],
                 ["emote_point","Zeigen"],["emote_laugh","Lachen"],["emote_dance","Tanzen"],["emote_bow","Verbeugen"],["emote_sit","Sitzen"],["emote_flex","Posen"],
                 ["emote_greet","Grüßen"],["emote_come","Herkommen"],["emote_wait","Warten"],["emote_attention","Stillgestanden"],["emote_atease","Rührt euch"],["emote_whistle","Pfeifen"],
                 ["emote_gasp","Staunen"],["emote_cry","Weinen"],["emote_angry","Wütend"],["emote_bored","Gelangweilt"],["emote_sleep","Schlafen"],["emote_blah","Bla bla"],
@@ -1420,7 +1420,7 @@ function buildStatic(){
   for(let d=0; d<360; d+=5){
     const major=d%30===0, mid=d%10===0, len= major?22: mid?14:8;
     h+=`<line x1="500" y1="19" x2="500" y2="${19+len}" stroke="${major?"#eaf8ff":"var(--holo)"}" stroke-opacity="${major?1:.55}" stroke-width="${major?3:2}" transform="rotate(${d} 500 250)"/>`;
-    if(major){ const lab={0:"N",90:"O",180:"S",270:"W"}[d] ?? String(d/10); const card=d%90===0;
+    if(major){ const lab={0:"N",90:LX("O","E"),180:"S",270:"W"}[d] ?? String(d/10); const card=d%90===0;
       h+=`<text x="500" y="74" text-anchor="middle" class="${card?"svgLbl":"svgNum"}" font-size="${card?30:26}" fill="${card?"var(--holo)":"#9fc0d4"}" font-weight="${card?800:500}" transform="rotate(${d} 500 250)">${lab}</text>`; }
   }
   $("rose").innerHTML=h;

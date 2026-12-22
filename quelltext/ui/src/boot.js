@@ -34,7 +34,7 @@ function openMenu() {
   fillLayouts(); fillProfiles();
   $id('ofs').value = CFG.fs; $id('ohz').value = String(CFG.hz); $id('oton').checked = !!CFG.ton; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
   $id('oruck').checked = !!CFG.ruck; $id('oruck').disabled = CALM; $id('owart').value = CFG.wart === 'immer' || CFG.wart === 'aus' ? CFG.wart : 'zone'; $id('olang').value = SCC.sprache || 'auto';
-  $id('mabout').textContent = Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus StarCitizenWiki/scunpacked-data.', VER, STAND || T('unbekannt'));
+  $id('mabout').textContent = Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus {2}.', VER, STAND || T('unbekannt'), WD.meta && WD.meta.quelle || T('unbekannt'));
   $id('mstat').textContent = (ST.demo ? T('Demo-Daten aktiv.') + ' ' : '') + T(STATE_MENU[ST.state] || ST.state);
   $id('menu').showModal();
   if (location.protocol !== 'file:') fetch('/api/info').then(r => r.json()).then(fillInfo).catch(() => {});

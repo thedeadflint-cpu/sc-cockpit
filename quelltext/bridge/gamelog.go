@@ -346,14 +346,15 @@ func (g *GameLog) Run() {
 }
 
 // Report wertet die Datei einmal aus und beschreibt, was erkannt wurde (ohne Spielernamen).
-func (g *GameLog) Report() string {
+func (g *GameLog) Report(lang string) string {
+	t := func(de string) string { return tx(lang, de) }
 	path := g.find()
 	if path == "" {
-		return "Game.log nicht gefunden. Trage den Star-Citizen-Ordner in sc-cockpit.json unter „sc_ordner“ ein."
+		return t("Game.log nicht gefunden. Trage den Star-Citizen-Ordner in sc-cockpit.json unter „sc_ordner“ ein.")
 	}
 	f, err := os.Open(path)
 	if err != nil {
-		return "Game.log nicht lesbar: " + err.Error()
+		return t("Game.log nicht lesbar: ") + err.Error()
 	}
 	defer f.Close()
 	g.reset()
@@ -375,7 +376,7 @@ func (g *GameLog) Report() string {
 		g.handle(line)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "SC Cockpit %s – Auswertung der Game.log\nDatei: %s\nZeilen: %d, Ausrüstungszeilen: %d, Spieler mit Ausrüstung: %d\nNamenstabelle: %d Einträge, Stand %s\n\n",
+	fmt.Fprintf(&b, t("SC Cockpit %s – Auswertung der Game.log\nDatei: %s\nZeilen: %d, Ausrüstungszeilen: %d, Spieler mit Ausrüstung: %d\nNamenstabelle: %d Einträge, Stand %s\n\n"),
 		version, filepath.Base(filepath.Dir(path))+"/Game.log", total, g.seen, len(g.equip), len(g.app.items), g.app.meta)
 	best := ""
 	for p, s := range g.equip {
@@ -385,23 +386,25 @@ func (g *GameLog) Report() string {
 	}
 	if best != "" {
 		snap := g.snapshot(best)
-		b.WriteString("Erkannt für den Spieler mit den meisten Einträgen:\n")
+		b.WriteString(t("Erkannt für den Spieler mit den meisten Einträgen:\n"))
 		for _, k := range []string{"helm", "torso", "arme", "beine", "unter", "ruck"} {
 			if e, _ := snap["slots"].(map[string]any)[k].(map[string]any); e != nil {
-				fmt.Fprintf(&b, "  %-6s %v\n", k, e["n"])
+				fmt.Fprintf(&b, "  %-6s %v\n", t(k), e["n"])
 			} else {
-				fmt.Fprintf(&b, "  %-6s leer\n", k)
+				fmt.Fprintf(&b, t("  %-6s leer\n"), t(k))
 			}
 		}
 		for _, w := range snap["waffen"].([]map[string]any) {
-			fmt.Fprintf(&b, "  Waffe  %v (%v)\n", w["n"], w["ort"])
+			ort, nr, _ := strings.Cut(fmt.Sprint(w["ort"]), " ") // „Rücken 2“: nur das Wort übersetzen
+			ort = strings.TrimSpace(t(ort) + " " + nr)
+			fmt.Fprintf(&b, t("  Waffe  %v (%v)\n"), w["n"], ort)
 		}
 		for _, x := range snap["sonst"].([]map[string]any) {
-			fmt.Fprintf(&b, "  Sonst  %v× %v\n", x["anz"], x["n"])
+			fmt.Fprintf(&b, t("  Sonst  %v× %v\n"), x["anz"], x["n"])
 		}
-		fmt.Fprintf(&b, "  Verletzungen: %d\n", len(g.injuries))
+		fmt.Fprintf(&b, t("  Verletzungen: %d\n"), len(g.injuries))
 	}
-	b.WriteString("\nAlle Ports der Datei (zuletzt gesehene Klasse | Name | Art):\n")
+	b.WriteString(t("\nAlle Ports der Datei (zuletzt gesehene Klasse | Name | Art):\n"))
 	keys := make([]string, 0, len(ports))
 	for p := range ports {
 		keys = append(keys, p)

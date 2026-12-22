@@ -254,15 +254,15 @@ page('ausr', {
       b.T('c0', C.length ? cut(C.map(c => c.anz + '× ' + c.n).join(', '), 25) : (ok ? 'nichts erkannt' : '')); b.C('c0', 's1 b' + (C.length ? '' : ' f'));
       let cnt = 0; for (const sl of SLOTS) if (S[sl[0]]) cnt++;
       b.T('cnt', ok ? 'RÜSTUNG ' + cnt + ' VON 6' : ''); b.C('cnt', 's1 mi ' + (cnt === 6 ? 'd' : 'a'));
-      const il = Object.keys(inj).filter(k => INJ[k]).map(k => INJ[k][0] + ' ' + (SEV[inj[k].sev] || '') + ' (Stufe ' + inj[k].tier + ')');
+      const il = Object.keys(inj).filter(k => INJ[k]).map(k => INJ[k][0] + ' ' + (SEV[inj[k].sev] || '') + ' (Stufe ' + inj[k].tier + ')').map(T); // erst übersetzen, dann kürzen
       b.T('inj', !ok ? 'Game.log nicht gefunden, Ausrüstung nicht lesbar.' : il.length ? 'VERLETZT: ' + cut(il.join(', '), 46) : 'Keine Verletzung gemeldet. Quelle: Game.log.');
       b.C('inj', 's1 ' + (!ok || il.length ? 'a' : 'd'));
     };
   }
 });
 
-const EMO = {agree: 'JA', angry: 'WÜTEND', atease: 'RÜHREN', attention: 'ACHTUNG', blah: 'BLABLA', bored: 'LANGWEILE', bow: 'VERBEUGEN', burp: 'RÜLPSEN', cheer: 'JUBELN', chicken: 'HUHN', clap: 'KLATSCHEN', come: 'KOMM HER', cry: 'WEINEN', dance: 'TANZEN',
-  disagree: 'NEIN', failure: 'PATZER', flex: 'POSIEREN', flirt: 'FLIRTEN', gasp: 'SCHRECK', gloat: 'PRAHLEN', greet: 'GRÜSSEN', laugh: 'LACHEN', launch: 'STARTFREI', point: 'ZEIGEN', rude: 'FRECH', salute: 'SALUT', sit: 'SITZEN', sleep: 'SCHLAFEN',
+const EMO = {agree: LX('JA', 'AGREE'), angry: 'WÜTEND', atease: 'RÜHREN', attention: 'ACHTUNG', blah: 'BLABLA', bored: 'LANGWEILE', bow: 'VERBEUGEN', burp: 'RÜLPSEN', cheer: 'JUBELN', chicken: 'HUHN', clap: 'KLATSCHEN', come: 'KOMM HER', cry: 'WEINEN', dance: 'TANZEN',
+  disagree: LX('NEIN', 'DISAGREE'), failure: 'PATZER', flex: 'POSIEREN', flirt: 'FLIRTEN', gasp: 'SCHRECK', gloat: 'PRAHLEN', greet: 'GRÜSSEN', laugh: 'LACHEN', launch: 'STARTFREI', point: 'ZEIGEN', rude: 'FRECH', salute: 'SALUT', sit: 'SITZEN', sleep: 'SCHLAFEN',
   smell: 'RIECHEN', taunt: 'SPOTTEN', threaten: 'DROHEN', wait: 'WARTEN', wave: 'WINKEN', whistle: 'PFEIFEN'};
 page('emotes', {
   t: 'GESTEN', rate: 10, keys: COMMON,

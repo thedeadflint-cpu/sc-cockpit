@@ -275,8 +275,9 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		hub.mu.Lock()
 		state, frames := hub.state, hub.frames
 		hub.mu.Unlock()
-		fmt.Fprintf(rw, "Status: %s, ausgewertete Datenpakete: %d, Kanäle: %s\n\n", state, frames, strings.Join(channelNames(w.app.conf().SCOrdner), ", "))
-		io.WriteString(rw, newGameLog(w.app).Report())
+		lg := w.app.lang(r)
+		fmt.Fprintf(rw, tx(lg, "Status: %s, ausgewertete Datenpakete: %d, Kanäle: %s\n\n"), state, frames, strings.Join(channelNames(w.app.conf().SCOrdner), ", "))
+		io.WriteString(rw, newGameLog(w.app).Report(lg))
 	case p == "/verbinden" && who.local:
 		w.connectPage(rw, r)
 	case p == "/qr.png" && who.local:

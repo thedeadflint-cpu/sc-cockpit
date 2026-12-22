@@ -230,7 +230,7 @@ func (a *App) lang(r *http.Request) string {
 var txEN = map[string]string{
 	"Dashboard öffnen":                    "Open dashboard",
 	"Im Standardbrowser öffnen":           "Open in default browser",
-	"Tablet verbinden …":                  "Connect tablet …",
+	"Tablet verbinden …":                  "Connect tablet…",
 	"Netzmodus (Tablet, Handy)":           "Network mode (tablet, phone)",
 	"Protokoll anzeigen":                  "Show log",
 	"Programmordner öffnen":               "Open program folder",
@@ -268,6 +268,22 @@ var txEN = map[string]string{
 	"Die Adresse enthält einen Schlüssel. Gib sie nur an eigene Geräte. Telemetrie und Tasten bleiben im Heimnetz.": "The address contains a key. Only give it to your own devices. Telemetry and buttons stay on the home network.",
 	"Neuen Schlüssel erzeugen": "Create a new key",
 	"Netzmodus ausschalten":    "Switch network mode off",
+	// Fehlerfenster beim Start
+	"Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v": "Port %d is already in use. Change “port” in sc-cockpit.json.\n%v",
+	"Die .proto-Dateien sind nicht lesbar: ":                    "The .proto files cannot be read: ",
+	// Diagnosebericht
+	"Status: %s, ausgewertete Datenpakete: %d, Kanäle: %s\n\n":                                         "Status: %s, data packets processed: %d, channels: %s\n\n",
+	"Game.log nicht gefunden. Trage den Star-Citizen-Ordner in sc-cockpit.json unter „sc_ordner“ ein.": "Game.log not found. Enter the Star Citizen folder in sc-cockpit.json under “sc_ordner”.",
+	"Game.log nicht lesbar: ": "Game.log cannot be read: ",
+	"SC Cockpit %s – Auswertung der Game.log\nDatei: %s\nZeilen: %d, Ausrüstungszeilen: %d, Spieler mit Ausrüstung: %d\nNamenstabelle: %d Einträge, Stand %s\n\n": "SC Cockpit %s – Game.log analysis\nFile: %s\nLines: %d, equipment lines: %d, players with equipment: %d\nName table: %d entries, as of %s\n\n",
+	"Erkannt für den Spieler mit den meisten Einträgen:\n": "Recognized for the player with the most entries:\n",
+	"  %-6s leer\n":        "  %-6s empty\n",
+	"  Waffe  %v (%v)\n":   "  Weapon %v (%v)\n",
+	"  Sonst  %v× %v\n":    "  Other  %v× %v\n",
+	"  Verletzungen: %d\n": "  Injuries: %d\n",
+	"\nAlle Ports der Datei (zuletzt gesehene Klasse | Name | Art):\n": "\nAll ports in the file (last seen class | name | type):\n",
+	"helm": "helmet", "arme": "arms", "beine": "legs", "unter": "under", "ruck": "back",
+	"Rücken": "Back", "Werkzeug": "Tool", "Messer": "Knife", "Granate": "Grenade",
 }
 
 func tx(lang, de string) string {

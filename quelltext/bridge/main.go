@@ -617,7 +617,7 @@ func main() {
 	}
 	schema, err := loadSchema(app.dir)
 	if err != nil {
-		fatal("Die .proto-Dateien sind nicht lesbar: " + err.Error())
+		fatal(tx(app.lang(nil), "Die .proto-Dateien sind nicht lesbar: ") + err.Error())
 	}
 	app.schema = schema
 	if *decode != "" {
@@ -634,7 +634,7 @@ func main() {
 	app.loadItems()
 	app.glog = newGameLog(app)
 	if *diag {
-		rep := app.glog.Report()
+		rep := app.glog.Report(app.lang(nil))
 		os.WriteFile(app.path("gamelog-test.txt"), []byte(rep), 0o644)
 		fmt.Println(rep)
 		return
@@ -646,7 +646,7 @@ func main() {
 			openDashboard(app)
 			return
 		}
-		fatal(fmt.Sprintf("Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v", app.cfg.Port, err))
+		fatal(fmt.Sprintf(tx(app.lang(nil), "Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v"), app.cfg.Port, err))
 	}
 	app.saveConfig()
 	app.hub.set("k", map[string]any{"sprache": app.cfg.Sprache})
