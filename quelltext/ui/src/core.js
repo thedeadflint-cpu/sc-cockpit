@@ -594,6 +594,7 @@ function connect() {
   ES.addEventListener('a', e => { const j = JSON.parse(e.data); ST.acts = new Set((j.list || []).map(x => x[0])); ST.actWhy = j.on ? '' : ACT_TXT.disabled; for (const m of MFDS) m.keys(); });
   ES.addEventListener('g', e => { ST.glog = JSON.parse(e.data); ST.glogV++; });
   ES.addEventListener('e', e => onEvents(JSON.parse(e.data)));
+  ES.addEventListener('d', e => DC.meldung(JSON.parse(e.data)));    // Discord: Sprachkanal, Mikrofon, Teilen
   ES.addEventListener('p', e => PROF.onProfil(JSON.parse(e.data))); // ein anderes Gerät hat dieses Profil geändert
   ES.addEventListener('h', () => HD.meldung());                    // neue Buchung, neue Preise, anderer Ort
   ES.addEventListener('k', e => PROF.onKonf(JSON.parse(e.data)));   // Sprache umgestellt

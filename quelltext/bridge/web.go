@@ -264,6 +264,8 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		w.handel(rw, r, who)
 	case p == "/api/update":
 		w.update(rw, r, who)
+	case p == "/api/discord":
+		w.discord(rw, r, who)
 	case p == "/api/sprache":
 		w.sprache(rw, r, who)
 	case strings.HasPrefix(p, "/f/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".woff2"):
@@ -349,7 +351,7 @@ func (w *webServer) events(rw http.ResponseWriter, r *http.Request, who caller) 
 		return true
 	}
 	h.mu.Lock()
-	first := [][]byte{[]byte("retry: 1500\n\n"), h.status, h.konf, h.actions, h.gamelog, h.update}
+	first := [][]byte{[]byte("retry: 1500\n\n"), h.status, h.konf, h.actions, h.gamelog, h.update, h.discord}
 	if h.frame != nil {
 		first = append(first, h.frame)
 	}

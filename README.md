@@ -220,6 +220,22 @@ of date. They load only while you use the trading pages, at most once an hour, a
 sent. You can switch this off in the filters. The ledger is `handel.json` next to the program.
 
 
+## Discord
+
+See who is in your voice channel and who is speaking, switch mic and sound, leave the channel and share your
+screen, from any connected device. It needs the Discord desktop app on the gaming PC. Off by default.
+
+Set it up once, on the PC: “Set up Discord” in the menu (MFD) or options (classic), then “Set up”. Create an
+application in the [Discord Developer Portal](https://discord.com/developers/applications), add
+`http://127.0.0.1` under “OAuth2”, “Redirects”, copy “Client ID” and “Client Secret” into SC Cockpit and confirm
+the request in Discord. If Discord refuses, add yourself under “App Testers”. Without approval by Discord this only
+works for the owner of the application and its testers, so everyone creates their own.
+
+Screen sharing uses a command that Discord does not officially document, so a Discord update may break it. When SC
+Cockpit closes, Discord resets settings changed by other programs: a mic you muted here may be live again. Nothing
+from the game is sent to Discord. Client secret and sign-in are stored unencrypted in `sc-cockpit.json` and
+`discord-token.json` next to the program, so do not share these files.
+
 ## Performance
 
 Both views only draw when a data packet arrives, and only what has changed. The new functions

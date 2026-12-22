@@ -48,6 +48,8 @@ function fillUpdate(st) {
   $id('uauto').checked = !!st.auto;
 }
 function wireMenu() {
+  DC.start($id('bprof'));
+  $id('bdisc').onclick = () => { $id('menu').close(); DC.oeffnen(); };
   UPD.zeig = fillUpdate; UPD.hinweis = msg;
   $id('usuch').onclick = () => UPD.hole({tu: 'suchen'});
   $id('uinst').onclick = () => UPD.hole({tu: 'installieren'});
