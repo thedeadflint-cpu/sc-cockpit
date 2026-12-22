@@ -1,0 +1,21 @@
+# Fertige Programme (gehören in die Releases)
+/dist/
+SC-Cockpit.exe
+/sc-cockpit
+*.exe.alt
+*.exe.neu
+/sc-cockpit.alt
+/sc-cockpit.neu
+
+# Entsteht neben dem Programm. sc-cockpit.json enthält Passphrase und Netzschlüssel: niemals einchecken.
+sc-cockpit.json
+profile.json
+handel.json
+uex-cache.json
+sc-cockpit.log
+sc-cockpit.log.alt
+sc-cockpit-diagnose.txt
+gamelog-test.txt
+browser-profil/
+
+__pycache__/

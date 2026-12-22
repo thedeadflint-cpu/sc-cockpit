@@ -1,0 +1,24 @@
+name: Prüfen
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: quelltext/bridge/go.sum
+      - name: Oberflächen sind neu gebaut
+        run: python3 quelltext/ui/build.py && git diff --exit-code --stat
+      - name: Prüfen und testen
+        working-directory: quelltext/bridge
+        run: go vet ./... && go test ./...
+      - name: Windows-Programm lässt sich bauen
+        working-directory: quelltext/bridge
+        run: GOOS=windows go vet ./... && GOOS=windows go build -o /dev/null .
