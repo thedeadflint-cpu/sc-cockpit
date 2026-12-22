@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""SC Cockpit 5: baut die Tabellen waffen.json, schiffe.json und items.json.
+"""SC Cockpit 5: baut die Tabellen waffen.json, schiffe.json, items.json und waren.json.
 
 Quelle ist der Community-Datensatz https://github.com/StarCitizenWiki/scunpacked-data
-(ships.json, ship-items.json, fps-items.json).
+(ships.json, ship-items.json, fps-items.json und, für waren.json, resources/commodities.json).
 
-    python daten_bauen.py <Ordner mit den drei Dateien> "<Stand>" [Zielordner]
+    python daten_bauen.py <Ordner mit den Dateien> "<Stand>" [Zielordner]
 
 Die Werte sind Erwartungswerte laut Spieldaten, keine Messung aus dem Spiel.
 """
@@ -100,8 +100,15 @@ for it in load("fps-items.json"):
     art = ART.get(it.get("type")); name = (it.get("stdItem") or {}).get("Name") or it.get("name")
     if art and real(name) and it.get("className"): fps[it["className"].lower()] = [name.strip(), art]
 
+# Handelswaren: Kennung im Spielprotokoll -> Name (resources/commodities.json, darf fehlen)
+waren = {}
+if (SRC / "commodities.json").exists():
+    for it in load("commodities.json"):
+        if real(it.get("Name")): waren[it["UUID"].lower()] = re.sub(r"<[^>]*>", "", it["Name"]).strip()
+
 meta = {"stand": STAND, "quelle": "StarCitizenWiki/scunpacked-data"}
-for fn, data in (("waffen.json", {"k": guns, "n": by_name}), ("schiffe.json", {"d": ships}), ("items.json", {"d": fps})):
+for fn, data in (("waffen.json", {"k": guns, "n": by_name}), ("schiffe.json", {"d": ships}), ("items.json", {"d": fps}), ("waren.json", {"d": waren})):
+    if fn == "waren.json" and not waren: continue
     (OUT / fn).write_text(json.dumps({"meta": meta, **data}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(fn, (OUT / fn).stat().st_size // 1024, "KB")
 print(len(guns), "Waffen,", len(ships), "Schiffe,", len(fps), "Gegenstände")

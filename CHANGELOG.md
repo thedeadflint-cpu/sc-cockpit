@@ -1,5 +1,29 @@
 # SC Cockpit: Änderungen
 
+## 5.3 (22.12.2026), gegenüber 5.2.1
+
+### Neu
+
+- Reiter „Trading“ in beiden Ansichten, mit drei Teilen, die ineinandergreifen:
+  - Handelspotenzial (MFD: Seite HANDEL): lohnende Routen ab deinem Standort mit Preisen von UEX,
+    begrenzt durch Frachtraum, Guthaben, Lagerbestand und Nachfrage. Filtern, sortieren, planen.
+  - Trading-Logs (MFD: Seite HANDELSLOG): Käufe und Verkäufe am Terminal, aus der `Game.log`
+    gelesen, mit Dauer, Gewinn, Rendite, aUEC/h, Status und Bug-Knopf für verlorene Fracht.
+  - Finanzen (MFD: Seite FINANZEN): jede Kontobewegung mit Kategorie und Zweck, gebundenes
+    Kapital, Nettogewinn, Vermögensverlauf nach Tagen, Wochen und Monaten.
+- Neue Dateien neben dem Programm: `handel.json` (Kassenbuch) und `uex-cache.json` (Preise).
+
+### Geändert
+
+- Das Programm lädt jetzt etwas aus dem Internet: die Preise von `api.uexcorp.uk`. Nur solange du
+  die Trading-Seiten benutzt, höchstens einmal je Stunde, abschaltbar im Filter. Gesendet
+  werden keine Daten über dich.
+
+### Unverändert
+
+- Alles andere. Umstieg: `SC-Cockpit.exe` im alten Ordner ersetzen.
+- Enthalten sind auch die beiden folgenden Pakete: überarbeitete englische Texte und Spieldaten 5.0.
+
 ## Englische Texte (22.12.2026), Programm weiter 5.2.1
 
 - Englische Fassung überarbeitet: Begriffe wie im Spiel (Quantum travel, Docking collar, Starmap),

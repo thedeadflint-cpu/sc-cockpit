@@ -307,6 +307,7 @@ func (g *GameLog) Run() {
 		log.Printf("Lese Ausrüstung aus %s", path)
 		g.path = path
 		g.reset()
+		g.app.handel.logDatei(path)
 		r := bufio.NewReaderSize(f, 256<<10)
 		var pos int64
 		var partial string
@@ -316,7 +317,9 @@ func (g *GameLog) Run() {
 			line, err := r.ReadString('\n')
 			pos += int64(len(line))
 			if err == nil {
-				g.handle(partial + strings.TrimRight(line, "\r\n"))
+				partial += strings.TrimRight(line, "\r\n")
+				g.handle(partial)
+				g.app.handel.logZeile(partial)
 				partial = ""
 				continue
 			}
@@ -325,6 +328,7 @@ func (g *GameLog) Run() {
 				break
 			}
 			g.publish()
+			g.app.handel.logPause()
 			select {
 			case <-time.After(700 * time.Millisecond):
 			case <-g.app.quit:

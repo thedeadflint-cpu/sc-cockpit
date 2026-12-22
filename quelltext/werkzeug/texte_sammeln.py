@@ -4,7 +4,7 @@ Aufruf: python3 texte_sammeln.py [--fehlend]"""
 import json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "ui"
-FILES = [ROOT / "src" / n for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "demo.js", "boot.js", "index.html"]] + [ROOT / "klassik" / "klassik.html", ROOT / "gemeinsam.js"]
+FILES = [ROOT / "src" / n for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "demo.js", "boot.js", "index.html"]] + [ROOT / "klassik" / "klassik.html", ROOT / "gemeinsam.js", ROOT / "handel.js"]
 
 def literals(src):
     """Liefert (art, text) für jede Zeichenkette: ' " oder ` (Vorlagen mit ${…} als {0}, {1} …)."""

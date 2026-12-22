@@ -249,6 +249,8 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		w.page(rw, r, who, filepath.Join("ui", "klassik.html"), "assets/ui/klassik.html")
 	case p == "/api/profil":
 		w.profil(rw, r, who)
+	case p == "/api/handel" || p == "/api/handel/routen":
+		w.handel(rw, r, who)
 	case p == "/api/sprache":
 		w.sprache(rw, r, who)
 	case strings.HasPrefix(p, "/f/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".woff2"):

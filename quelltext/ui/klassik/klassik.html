@@ -525,6 +525,7 @@ body.lowmotion #grid>.pnl{transition:none}
   clip-path:polygon(.7rem 0,100% 0,100% calc(100% - .7rem),calc(100% - .7rem) 100%,0 100%,0 .7rem);transition:background .2s,color .2s}
 .mt svg{width:1.7rem;height:1.7rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mt span{font-family:var(--disp);font-weight:700;font-size:.92rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.L-hoch .mt{gap:.4rem}.L-hoch .mt span{letter-spacing:.05em;font-size:.88rem} /* elf Reiter auf 1080 Punkten */
 .mt:hover{color:var(--value);background:linear-gradient(180deg,rgb(var(--hr) / .18),rgb(var(--hr) / .05))}
 .mt.on{color:#04131c;background:var(--holo);border-bottom-color:var(--holo);box-shadow:0 0 1.6rem rgb(var(--hr) / .55)}
 .mt.on::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:250% 100%;animation:tabShine .7s ease-out}
@@ -537,6 +538,24 @@ body.lowmotion #grid>.pnl{transition:none}
 .L-mhoch #modebar,.L-mquer #modebar{height:4rem;overflow-x:auto;scrollbar-width:none;margin:0 -1.2rem;padding:0 1.2rem}
 .L-mhoch .mt,.L-mquer .mt{flex:0 0 auto;padding:0 1.1rem}
 @container (max-width:1px){.mt span{display:none}}
+
+/* ---------- Trading ---------- */
+.trd .body{display:flex;flex-direction:column}
+.trd .hdk{flex:none}.trd .hdl{flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgb(var(--hr) / .4) transparent;touch-action:pan-y}
+.L-mhoch .trd .hdl,.L-mquer .trd .hdl{max-height:34rem}
+.trz:empty{display:none}.trz{font-size:1.25rem;padding-top:.4rem}
+.tro{font-size:1.6rem;font-weight:600;color:var(--value);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trb{display:flex;flex-wrap:wrap;gap:.5rem;margin:.6rem 0}
+.trb select{font:inherit;font-size:1.25rem;color:var(--value);background:#04111a;border:1px solid rgb(var(--hr) / .45);padding:.4rem .6rem;min-height:2.4rem;max-width:100%;min-width:0;cursor:pointer}
+.trs{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}.trs small{display:block;font-size:1.2rem;color:var(--label)}.trs b{font-family:var(--num);font-stretch:75%;font-size:2.1rem;font-weight:600;color:var(--value);white-space:nowrap}.trs b.r{color:var(--red)}
+.trw{display:flex;border-bottom:1px solid rgb(var(--hr) / .18)}.trw .trr{border-bottom:0;min-width:0}.trr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;width:100%;font:inherit;font-size:1.35rem;text-align:left;color:var(--value);background:none;border:0;border-bottom:1px solid rgb(var(--hr) / .18);padding:.6rem .3rem;cursor:pointer;content-visibility:auto;contain-intrinsic-size:auto 6rem}
+.trr:hover{background:rgb(var(--hr) / .1)}.trr:focus-visible{outline:2px solid var(--holo);outline-offset:-2px}
+.trr>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trr>:nth-child(even){text-align:right}.trr b{font-weight:600;font-size:1.5rem}.trr small{font-size:1.2rem;font-weight:400;color:var(--label)}
+.trr .g{color:var(--green)}.trr .r{color:var(--red)}.trr .a{color:var(--amber)}.trr .c{color:var(--holo)}
+.trbug{color:var(--amber);border-color:currentColor;margin:0 .4rem;align-self:center}
+.trx{color:var(--label);font-size:1.4rem;line-height:1.5;padding:2rem .4rem;text-align:center}
+.trd1{display:block;width:100%;height:18rem;font-family:var(--num);--hdl:var(--label);--hdg:rgb(var(--hr) / .2);--hdr:var(--red)}
+.tra{font-size:1.25rem;color:var(--value);min-height:1.8rem;border-bottom:1px solid rgb(var(--hr) / .3);padding:.2rem 0 .5rem}
 
 /* ---------- Moduswechsel-Einblendung ---------- */
 #modefx{position:fixed;left:0;right:0;top:38%;height:22vh;z-index:54;pointer-events:none;display:none;align-items:center;justify-content:center;gap:2.4rem;
@@ -1283,11 +1302,26 @@ body.stale #canvas{opacity:.38}
     </div>
   </section>
 
+  <!-- ===== TRADING ===== -->
+  <section id="trp" class="pnl trd" data-view="trade">
+    <div class="ph"><span class="t">Handelspotenzial</span><span class="ln"></span><span class="n" id="trpN"></span></div>
+    <div class="body" id="trpB"></div>
+  </section>
+  <section id="trl" class="pnl trd" data-view="trade">
+    <div class="ph"><span class="t">Trading-Logs</span><span class="ln"></span><span class="n" id="trlN"></span></div>
+    <div class="body" id="trlB"></div>
+  </section>
+  <section id="trf" class="pnl trd" data-view="trade">
+    <div class="ph"><span class="t">Finanzen</span><span class="ln"></span><span class="n" id="trfN"></span></div>
+    <div class="body" id="trfB"></div>
+  </section>
+
 </div>
 
 <script>
 "use strict";
 /*GEMEINSAM*/
+/*HANDEL*/
 /* ======================================================================
    SC Cockpit 3 – Dashboard für die Star-Citizen-Telemetrie (inoffiziell)
    ====================================================================== */
@@ -2110,6 +2144,7 @@ function connect(){
   es.addEventListener("g", e=>{ GL=mapGL(JSON.parse(e.data)); kick(); });
   es.addEventListener("e", e=>{ const m=JSON.parse(e.data); onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); });
   es.addEventListener("p", e=>PROF.onProfil(JSON.parse(e.data)));
+  es.addEventListener("h", ()=>HD.meldung()); // neue Buchung, neue Preise, anderer Ort
   es.addEventListener("k", e=>PROF.onKonf(JSON.parse(e.data)));
   es.addEventListener("f", e=>{ if (demo) return; if (document.hidden){ rawPend=e.data; return; } onFrame(JSON.parse(e.data)); kick(1); });
   es.onerror=()=>{ if (++esFail>=2){ wsOpen=false; kick(); } };
@@ -2136,7 +2171,7 @@ function demoAction(n){
   return "ok";
 }
 function startDemo(){
-  if(demoTimer) return; demo=true; demoSince=performance.now(); conn={state:"demo",detail:""}; refreshActAvail();
+  if(demoTimer) return; demo=true; HD.setDemo(true); demoSince=performance.now(); conn={state:"demo",detail:""}; refreshActAvail();
   GL={ ok:true, file:"Game.log", known_player:true, namen:true, stand:"Demo", equip:{},
     slots:{helm:{n:"Morozov-SH Helmet Aftershock",c:"x"},torso:{n:"ORC-mkV Core Imperial",c:"x"},arme:{n:"ORC-mkX Arms",c:"x"},beine:{n:"ORC-mkV Legs Black",c:"x"},
       unter:{n:"Odyssey II Undersuit Black/Blue",c:"x"},ruck:{n:"Aril Backpack",c:"x"}},
@@ -2212,7 +2247,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.2.1";
+const VERSION = "5.3.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}, mods:{}}, jget("cfg",{}));
@@ -2266,7 +2301,7 @@ function absHp(fr, key){ const s=shipRec; return s&&s[key]&&fr!==undefined ? `<s
 
 /* ---------- Ansichten ---------- */
 const VIEWS = [["flight","Flug","Flugmodus"],["combat","Kampf","Kampfmodus"],["missile","Raketen","Raketenmodus"],["scan","Scan","Scanmodus"],["mining","Bergbau","Bergbaumodus"],
-               ["salvage","Bergung","Bergungsmodus"],["refuel","Tanken","Betankung"],["nav","Quantum","Quantennavigation"],["foot","Zu Fuß","Zu Fuß"]];
+               ["salvage","Bergung","Bergungsmodus"],["refuel","Tanken","Betankung"],["nav","Quantum","Quantennavigation"],["foot","Zu Fuß","Zu Fuß"],["trade","Trading","Trading"]];
 const OP2VIEW = {COMBAT:"combat",TURRET:"combat",MISSILE:"missile",SCANNING:"scan",MINING:"mining",SALVAGE:"salvage",REFUEL:"refuel",QUANTUM_NAVIGATION:"nav"};
 const VIEW_ACT = {flight:"v_set_flight_mode",combat:"v_set_guns_mode",scan:"v_set_scan_mode",mining:"v_set_mining_mode",salvage:"v_set_salvage_mode",refuel:"v_set_refuel_mode",nav:"v_set_quantum_mode"};
 const ICON = {
@@ -2280,10 +2315,11 @@ const ICON = {
   refuel:"M12 3C12 3 5 11 5 15.5A7 7 0 0 0 19 15.5C19 11 12 3 12 3ZM9 16a3 3 0 0 0 3 3",
   nav:"M3 12h4M17 12h4M12 3v4M12 17v4M12 8.5l3.5 3.5-3.5 3.5-3.5-3.5z",
   foot:"M12 2.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M8 21L10 14L8.5 11L9 8H15L15.5 11L14 14L16 21M9 8L6 12M15 8L18 12",
+  trade:"M3 18l5-6 4 3 8-10M15 5h5v5M3 21h18",
   gear:"M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" };
 const PN = {hero:"Fluginstrumente",def:"Schilde und Schäden",fuel:"Tanks",ann:"Warnpanel und Energie",qt:"Quantumantrieb",ifcs:"Flugsteuerung",weap:"Waffen",pil:"Pilot",doors:"Türen und Luken",
   threat:"Raketenabwehr",msl:"Raketen",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
-  act:"Aktionen",env:"Umgebung",loc:"Ort und Gesetz",ctr:"Auftrag",perf:"Leistung",srv:"Server",log:"Sitzung"};
+  trp:"Handelspotenzial",trl:"Trading-Logs",trf:"Finanzen",act:"Aktionen",env:"Umgebung",loc:"Ort und Gesetz",ctr:"Auftrag",perf:"Leistung",srv:"Server",log:"Sitzung"};
 
 /* Vorlagen. Hochformat: Zeilen [Höhe, [Fenster, Breite, 0 = anfangs aus]…] auf 24 Spalten und 80 Zeilen.
    Querformat: Spalten [Breite, [Fenster, Höhe]…] auf 48 Spalten und 42 Zeilen. "*" nimmt den Rest. */
@@ -2298,7 +2334,8 @@ const TPL_H = {
   salvage:[["*",["hero",24]],[25,["salv",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   refuel:[["*",["hero",24]],[19,["refuel",24]],[13,["def",15],["doors",9]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   nav:[["*",["hero",24]],[8,["qt",24]],[13,["fuel",9],["spec",15]],[8,["rec",24]],[6,["ann",24]],[7,["pil",24]],[13,["ifcs",15,0],["doors",9,0]],[9,["chk",24,0]],...TAIL],
-  foot:[["*",["char",24]],[5,["env",24]],[9,["act",24]],...TAIL] };
+  foot:[["*",["char",24]],[5,["env",24]],[9,["act",24]],...TAIL],
+  trade:[["*",["trp",24]],[25,["trl",24]],[28,["trf",24]]] };
 const QM = (id,call)=>[[20,[id,"*"],["ann",10]],[15,["hero",22],["loc",7],["ctr",7],["log",6]],[13,["def",14],[call,call==="doors"?12:7],["pil",9],["perf",8],["srv",7],["spec",9],["chk",8],["rec",8]]];
 const TPL_Q = {
   flight:[[19,["hero","*"],["qt",8],["loc",7],["ctr",7],["rec",8]],[14,["def",13],["fuel",7],["ann",10],["pil","*"],["threat",14],["chk",8]],[15,["ifcs",14],["doors",11],["weap",14],["spec",9],["perf",7],["srv",6],["log",4]]],
@@ -2306,7 +2343,8 @@ const TPL_Q = {
   missile:[[19,["hero","*"],["threat",14],["loc",7],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["msl","*"],["weap",14],["spec",9],["perf",8],["srv",6],["log",4]]],
   scan:QM("scan","fuel"), mining:QM("mine","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
   nav:[[19,["hero","*"],["qt",8],["rec",8]],[14,["fuel",7],["spec",13],["ann",10],["pil","*"]],[15,["loc",7],["ctr",8],["chk",8],["ifcs",14],["doors",11],["perf",8],["srv",6],["log","*"]]],
-  foot:[[24,["char","*"]],[12,["act","*"],["env",8],["log",4]],[12,["loc","*"],["ctr",9],["perf",10],["srv",9]]] };
+  foot:[[24,["char","*"]],[12,["act","*"],["env",8],["log",4]],[12,["loc","*"],["ctr",9],["perf",10],["srv",9]]],
+  trade:[[16,["trp","*"]],[16,["trl","*"]],[16,["trf","*"]]] };
 const GRID = {hoch:{C:24,R:80,mw:4,mh:3}, quer:{C:48,R:42,mw:7,mh:3}};
 let VIS=jget("vis",{}), CUS=jget("cus",{}), LAY={}, gridRows=80, MOUNTED=new Set(), editMode=false, layoutRev=0, layoutName="", builtKey="", drag=null;
 /* Aus Version 4 gespeicherte Anordnungen bleiben gültig. Nur „Zu Fuß“ beginnt neu, weil Charakter und Ausrüstung dort jetzt ein Fenster sind. */
@@ -2382,6 +2420,7 @@ function applyLayout(viewChanged){
     cv.appendChild($("ver"));
   }
   if (editMode) addHandles();
+  if (view==="trade"){ HD.zeigen(); renderTrade(); }
   if (viewChanged && !LOW){ document.body.classList.remove("viewswap"); void document.body.offsetWidth; document.body.classList.add("viewswap"); setTimeout(()=>document.body.classList.remove("viewswap"),1400); modeFx(view); }
   if (viewChanged) tone(520,.08,"sine",.04), tone(780,.1,"sine",.04,.08);
   $("shipName")._n=null; $("crumb")._k=null; sW=0; renderModebar(); if ($("opt").classList.contains("show")){ optView=view; renderOpt(); }
@@ -2415,7 +2454,7 @@ addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDra
 
 /* ---------- Ansicht wählen: automatisch nach Spielmodus oder fest ---------- */
 let viewMode = store.get("view") || "auto", view = "flight", viewCand = "flight", viewCandSince = 0;
-{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",raketen:"missile",missile:"missile",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav"}[params.get("view")];
+{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",raketen:"missile",missile:"missile",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade"}[params.get("view")];
   if (pv) viewMode=pv; if (!VIEWS.some(v=>v[0]===viewMode) && viewMode!=="auto") viewMode="auto"; }
 function gameView(){
   if (!F) return "flight";
@@ -2447,6 +2486,58 @@ function renderModebar(){
 }
 function modeFx(v){ const fx=$("modefx"), row=VIEWS.find(x=>x[0]===v); if(!row) return; fx.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICON[v]}"/></svg><b>${esc(T(row[2]))}</b>`;
   fx.classList.remove("show"); void fx.offsetWidth; fx.classList.add("show"); clearTimeout(fx._t); fx._t=setTimeout(()=>fx.classList.remove("show"),1050); }
+
+/* ---------- Trading: drei Fenster, die auch ohne Verbindung zum Spiel arbeiten ---------- */
+let trArt="", trBord=false;
+const TR_F=[["","Alle"],["laufend","Offen und geplant"],["fertig","Abgeschlossen"],["verloren","Mit Verlust"]];
+const TR_P={"":()=>true, laufend:v=>v.rest>0||v.status==="geplant", fertig:v=>v.status==="abgeschlossen", verloren:v=>v.weg>0};
+function trRahmen(id, kopf, fuss=""){ // Kopf und Liste getrennt, damit die Liste beim Aktualisieren ihre Rollstelle behält
+  const b=$(id); if (!b.firstChild) b.innerHTML='<div class="hdk"></div><div class="hdl"></div><div class="trz"></div>'; b.children[0].innerHTML=kopf; b.children[2].innerHTML=fuss; return b.children[1]; }
+const trBtn=(a,l,on="",c="")=>`<button class="btn sm always ${c}${on?" on":""}" type="button" data-tr="${a}">${esc(T(l))}</button>`;
+const trSel=(a,l,liste,v)=>`<select data-trs="${a}" aria-label="${esc(T(l))}">${liste.map(o=>`<option value="${esc(o[0])}"${o[0]===v?" selected":""}>${esc(o[2]||T(o[1]))}</option>`).join("")}</select>`;
+const trLeer=s=>`<p class="trx">${esc(T(s))}</p>`;
+function renderTrade(){
+  if (view!=="trade") return;
+  const z=HD.z, R=HD.r||{}, s=z&&z.summe||{}, demoT=HD.demo?T("Beispieldaten"):"";
+  if (MOUNTED.has("trp")){
+    const fr=(R.fracht||[]).filter(x=>x.ziele&&x.ziele.length), bord=trBord&&fr.length>0, L=bord? fr.flatMap(x=>x.ziele.map(q=>({...q,an:x.id}))) : R.routen||[];
+    setText("trpN", demoT||HD.standText());
+    const l=z&&z.schiffe||[], k=`<div class="tro">${esc(HD.ortText()||T("Standort unbekannt"))}</div><div class="trb">`
+      +(l.length? trSel("schiff","Schiff",l.map(x=>[x.cls,"",x.name+" ("+x.scu+" SCU)"]),HD.schiff()):"")+trSel("ab","Einkaufen",HD.AB,HD.f.ab)+trSel("sort","Sortieren nach",HD.SORT,HD.f.sort)
+      +trBtn("lager","Lager egal",HD.f.lager)+trBtn("bedarf","Nachfrage egal",HD.f.bedarf)+trBtn("filter","Filter")+(fr.length? `<button class="btn sm always${bord?" on":""}" type="button" data-tr="bord">${esc(T("An Bord"))} ${fr.length}</button>`:"")+`</div>`;
+    trRahmen("trpB",k).innerHTML = !L.length? trLeer(HD.leer()) : L.map((r,i)=>`<button type="button" class="trr" data-tr="${bord?"an":"route"}" data-i="${bord?r.an:i}">
+      <b>${esc(r.ware)} <small>${esc(HD.scu(r.scu))}</small></b><b class="${r.gewinn<0?"r":"g"}">${esc(HD.plus(r.gewinn))}</b>
+      <span>${esc((bord?"":r.von+" ")+"→ "+HD.mitSys(r.nach,r.nachSys))}</span><span>${bord? esc(HD.alter(r.t)) : r.stunde!=null? "≈ "+esc(HD.n0(r.stunde))+"/h":""}</span>
+      <small>${bord?"":esc(T("EK"))+" "+esc(HD.n0(r.kauf))+" · "}${esc(T("VK"))} ${esc(HD.n0(r.verkauf))} · ${esc(T(bord?"Erlös":"Investition"))} ${esc(HD.n0(bord?r.erloes:r.invest))}</small><small>${bord?"":esc(HD.proz(r.rendite))}</small></button>`).join("");
+    trRahmen._r=L;
+  }
+  if (MOUNTED.has("trl")){
+    const L=(z&&z.vorgaenge||[]).filter(TR_P[trArt]); setText("trlN", demoT||(z?z.kanal:""));
+    const k=`<div class="trs"><div><small>${esc(T("Gewinn aus Handel"))}</small><b class="${s.handel<0?"r":""}">${z?esc(HD.plus(s.handel)):"–"}</b></div><div><small>aUEC/h</small><b>${s.stunde!=null?esc(HD.n0(s.stunde)):"–"}</b></div><div><small>${esc(T("Abgeschlossen"))}</small><b>${z?s.fertig:"–"}</b></div></div>
+      <div class="trb">${trSel("art","Status",TR_F,trArt)}${trBtn("kauf","Einkauf eintragen")}</div>`;
+    trRahmen("trlB",k).innerHTML = !L.length? trLeer(!z? HD.fehler||"Lädt …" : trArt? "Kein Vorgang mit diesem Status." : "Noch kein Handel. Käufe und Verkäufe am Terminal erscheinen hier von selbst.") : L.map(v=>{
+      const vk=v.verkaeufe||[], p=v.plan, plan=v.status==="geplant", ziel=vk.length? vk[vk.length-1].ort : p? p.nach : "", farbe={verloren:"r",offen:"a",teilweise:"a",geplant:"c",abgeschlossen:"g"}[v.status];
+      return `<div class="trw"><button type="button" class="trr" data-tr="vorgang" data-i="${v.id}"><b>${esc(v.ware)} <small>${esc(HD.scu(plan?p.scu:v.scu))}</small></b><span class="${farbe}">${esc(T(HD.STATUS[v.status]))}</span>
+        <span>${esc(HD.wann(v.t))} · ${esc(plan?p.von:v.ohne?T("Einkauf unbekannt"):v.ort||"–")}${ziel?" → "+esc(ziel):""}</span><b class="${v.gewinn<0?"r":""}">${plan? esc(HD.plus(p.erloes-p.kauf)) : vk.length||v.weg? esc(HD.plus(v.gewinn)):""}</b>
+        <small>${plan? esc(T("Erwarteter Gewinn")) : (v.ohne?"":esc(T("EK"))+" "+esc(HD.n0(v.kosten))+" · ")+esc(T("Erlös"))+" "+esc(HD.n0(v.erloes))+(v.ohne?"":" · "+esc(HD.dauer(v.dauer)))}</small><small>${v.rendite!=null? esc(HD.proz(v.rendite)):""}${v.stunde!=null? " · "+esc(HD.kurz(v.stunde))+"/h":""}</small></button>${v.rest>0&&!plan? `<button type="button" class="btn sm always trbug" data-tr="bug" data-i="${v.id}" title="${esc(T("Fracht ausbuchen"))}">🐞 Bug</button>`:""}</div>`; }).join("");
+  }
+  if (MOUNTED.has("trf")){
+    const B=z&&z.buchungen||[], rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10, W=Math.round(Math.max(300,$("trfB").clientWidth/(18*rem)*250)||620); setText("trfN", demoT||(z?z.kanal:""));
+    const k=`<div class="trs"><div><small>${esc(T("Kontostand"))}</small><b>${z&&z.stand!=null?esc(HD.n0(z.stand)):"–"}</b></div><div><small>${esc(T("Gebundenes Kapital"))}</small><b>${z?esc(HD.n0(s.geb)):"–"}</b></div><div><small>${esc(T("Nettogewinn"))}</small><b class="${s.netto<0?"r":""}">${z?esc(HD.plus(s.netto)):"–"}</b></div></div>
+      <div class="trb">${HD.ZEIT.map(x=>trBtn("zeit:"+x[0],x[1],HD.f.zeit===x[0])).join("")}${trBtn("tab","Auswertung")}${trBtn("buchung","Buchung")}</div>${z?`<svg class="trd1" viewBox="0 0 ${W} 250" role="img" aria-label="${esc(T("Vermögensentwicklung"))}">${HD.diagramm(W,250,17)}</svg><div class="tra">${esc(HD.ablesen())}</div>`:""}`;
+    trRahmen("trfB",k,s.unklar? `<span class="a">${esc(Tf("{0} nicht zugeordnet",s.unklar))}</span>`:"").innerHTML = !B.length? trLeer(!z? HD.fehler||"Lädt …":"Noch keine Buchungen.") : B.map(x=>`<button type="button" class="trr" data-tr="buch" data-i="${x.id}"><span class="${HD.unklar(x)?"a":""}">${esc(T(HD.katName(x)))}${x.vermutet?" ?":""}</span><b class="${x.betrag<0?"":"g"}">${esc(HD.plus(x.betrag))}</b><small>${esc(T(x.zweck||(HD.unklar(x)?"Antippen und Kategorie wählen":"")))}</small><small>${esc(HD.wann(x.t))}</small></button>`).join("");
+    const d=$("trfB").querySelector("svg"); if (d) HD.lesbar(d,x=>{ $("trfB").querySelector(".tra").textContent=x; });
+  }
+}
+document.addEventListener("click",e=>{ const b=e.target.closest(".trd [data-tr]"); if (!b||editMode) return; const [a,w]=b.dataset.tr.split(":"), i=+b.dataset.i, V=()=>HD.z.vorgaenge.find(v=>v.id===i);
+  if (a==="lager"||a==="bedarf") HD.setze({[a]:!HD.f[a]}); else if (a==="zeit") HD.setze({zeit:w}); else if (a==="filter") HD.filter(); else if (a==="tab") HD.auswertung();
+  else if (a==="bord"){ trBord=!trBord; renderTrade(); } else if (a==="kauf") HD.kauf(); else if (a==="buchung") HD.buchung();
+  else if (a==="route"){ const r=trRahmen._r[i]; if (r) HD.route(r); } else if (a==="an"||a==="vorgang"){ const v=V(); if (v) HD.vorgang(v); } else if (a==="bug"){ const v=V(); if (v) HD.verlust(v); }
+  else if (a==="buch"){ const x=HD.z.buchungen.find(q=>q.id===i); if (x) HD.buchung(x); } });
+document.addEventListener("change",e=>{ const a=e.target.dataset&&e.target.dataset.trs, v=e.target.value; if (!a) return;
+  if (a==="art"){ trArt=v; renderTrade(); } else if (a==="schiff") HD.setze({schiff:v, schiffBei:(HD.z.schiffe[0]||{}).cls||""}); else HD.setze({[a]:v}); });
+HD.hooks.push(renderTrade);
+setInterval(()=>{ if (view==="trade"&&!document.hidden) HD.zeigen(); },1000);
 
 /* ---------- Farben, Töne ---------- */
 const THEMES = {cyan:["Cyan","#52d9ff"],blau:["Blau","#6aa8ff"],tuerkis:["Türkis","#3fe0c5"],eis:["Eis","#d8ecff"],sand:["Sand","#e9d6a0"],magenta:["Magenta","#ff86dc"],auto:["Nach Hersteller",""]};
@@ -2487,7 +2578,7 @@ function renderOpt(){
      <h4>Anordnung</h4><p>${cockpit? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."}</p>
      <div class="obtns"><button class="btn always" type="button" data-o="edit">Fenster verschieben</button><button class="btn always" type="button" data-o="autoarr">Automatisch anordnen</button><button class="btn always" type="button" data-o="reset">Alles zurücksetzen</button></div>
      <h4>Automatischer Wechsel</h4><p>Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist.</p>
-     ${VIEWS.filter(x=>x[0]!=="flight").map(([id,l])=>row("auto",id,l,CFG.auto[id]!==0)).join("")}
+     ${VIEWS.filter(x=>x[0]!=="flight"&&x[0]!=="trade").map(([id,l])=>row("auto",id,l,CFG.auto[id]!==0)).join("")}
      ${row("cfg","tabAct","Tabs schalten auch das Schiff um",!!CFG.tabAct)}
      <h4>Darstellung</h4><div class="ochips">${Object.entries(THEMES).map(([id,[l,hex]])=>`<button type="button" class="ochip${CFG.theme===id?" on":""}" data-o="theme" data-id="${id}"><i style="background:${hex||"conic-gradient(#e9d6a0,#3fe0c5,#6aa8ff,#ff86dc,#e9d6a0)"}"></i>${l}</button>`).join("")}</div>
      ${row("cfg","sound","Töne",!!CFG.sound," Warnton bei Raketen, Treffern und Moduswechsel")}${row("cfg","thrCard","Abwehrhinweis über den Instrumenten",!!CFG.thrCard)}

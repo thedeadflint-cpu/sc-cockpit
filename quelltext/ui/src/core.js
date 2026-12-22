@@ -4,8 +4,8 @@
 // Steht im Profil die klassische Ansicht, liefert das Programm sie unter derselben Adresse (mit ?mfd bleibt man hier).
 let GONE = false;
 if (PROF.d.look === 'klassik' && !SCC.ohne && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/')); }
-const VER = '5.2.1';
-const MODE_IDS = ['FLUG', 'KAMPF', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS'];
+const VER = '5.3.0';
+const MODE_IDS = ['FLUG', 'KAMPF', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -315,7 +315,7 @@ class Mfd {
   update(force) {
     const p = this.page, b = this.b;
     if (!p || this.picker) return;
-    if (!M.ok) { this.standby(SB[0], SB[1], SB[2]); this.keys(); return; }
+    if (!M.ok && !p.frei) { this.standby(SB[0], SB[1], SB[2]); this.keys(); return; }
     if (!force && (++this.n % (p.rate || 2))) return;
     if (p.need === 'v' && !M.vs) this.standby('KEIN FAHRZEUG', 'Diese Seite braucht ein Schiff oder Fahrzeug.');
     else {
@@ -327,7 +327,7 @@ class Mfd {
     this.keys();
   }
   keys() {
-    const p = this.page, b = this.b, ks = this.kst, live = M.ok && !(p.need === 'v' && !M.vs);
+    const p = this.page, b = this.b, ks = this.kst, live = (M.ok || p.frei) && !(p.need === 'v' && !M.vs);
     for (let i = 1; i < 6; i++) {
       const k = p.keys && p.keys[i - 1];
       let s = 3;
@@ -374,7 +374,7 @@ class Mfd {
     if (i === 0) return this.picker ? this.closePicker(true) : this.openPicker();
     if (this.picker) return;
     const k = this.page.keys && this.page.keys[i - 1];
-    if (!k || !M.ok || (this.page.need === 'v' && !M.vs) || (k.show && !k.show(M))) return;
+    if (!k || (!M.ok && !this.page.frei) || (this.page.need === 'v' && !M.vs) || (k.show && !k.show(M))) return;
     if (k.f) { k.f(M, this); this.update(true); return; }
     const a = typeof k.a === 'function' ? k.a(M) : k.a;
     if (!can(a)) { msg(ST.actWhy || ACT_TXT.unknown_action, 1); return; }
@@ -426,9 +426,10 @@ const SETS = {
   TANKEN: ['tanken', 'nav', 'sys', 'pfd', 'schild', 'tueren', 'ort', 'srv', 'auftrag', 'daten', 'sitzung', 'log'],
   QT: ['nav', 'pfd', 'sys', 'ort', 'schild', 'auftrag', 'srv', 'daten', 'ifcs', 'tueren', 'sitzung', 'log'],
   BODEN: ['boden', 'tueren', 'sys', 'nav', 'daten', 'ort', 'auftrag', 'srv', 'schild', 'vital', 'sitzung', 'log'],
-  FUSS: ['ausr', 'vital', 'ort', 'auftrag', 'emotes', 'srv', 'sitzung', 'log', 'aus', 'aus', 'aus', 'aus']
+  FUSS: ['ausr', 'vital', 'ort', 'auftrag', 'emotes', 'srv', 'sitzung', 'log', 'aus', 'aus', 'aus', 'aus'],
+  TRADING: ['handel', 'hlog', 'fin', 'ort', 'nav', 'auftrag', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log']
 };
-const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß']];
+const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading']];
 const MFDS = [];
 let LAY = PRESETS[1], ORI = 'h', TILES = null;
 // Freie Anordnung: ein Raster, 60 Einheiten breit. Eine Anzeige ist 1,08-mal so hoch wie breit.
@@ -551,7 +552,7 @@ function buildModeBar() {
     ST.pin = b.dataset.m === 'AUTO' ? null : b.dataset.m;
     CFG.pin = ST.pin; saveCfg(); // die festgehaltene Ansicht gehört zum Profil und gilt auch nach dem Neustart
     if (ST.demo) demoScene(ST.pin || 'FLUG');
-    if (ST.pin) setMode(ST.pin); else if (M.ok) setMode(M.auto);
+    if (ST.pin) setMode(ST.pin); else if (M.ok) setMode(M.auto); else if (ST.mode === 'TRADING') setMode('FLUG');
     modeBar();
   });
 }
@@ -593,6 +594,7 @@ function connect() {
   ES.addEventListener('g', e => { ST.glog = JSON.parse(e.data); ST.glogV++; });
   ES.addEventListener('e', e => onEvents(JSON.parse(e.data)));
   ES.addEventListener('p', e => PROF.onProfil(JSON.parse(e.data))); // ein anderes Gerät hat dieses Profil geändert
+  ES.addEventListener('h', () => HD.meldung());                    // neue Buchung, neue Preise, anderer Ort
   ES.addEventListener('k', e => PROF.onKonf(JSON.parse(e.data)));   // Sprache umgestellt
   ES.addEventListener('f', e => {
     if (ST.demo) return;

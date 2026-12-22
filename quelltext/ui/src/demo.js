@@ -80,7 +80,7 @@ function demoAct(a) {
 }
 let demoTimer = 0;
 function startDemo() {
-  ST.demo = true;
+  ST.demo = true; HD.setDemo(true);
   demoScene(ST.pin || 'FLUG');
   ST.glog = DEMO_GLOG; ST.glogV++;
   clearInterval(demoTimer);
@@ -89,7 +89,7 @@ function startDemo() {
   onFrame(demoFrame());
 }
 function stopDemo() {
-  clearInterval(demoTimer); ST.demo = false; ST.glog = null; ST.glogV++;
+  clearInterval(demoTimer); ST.demo = false; HD.setDemo(false); ST.glog = null; ST.glogV++;
   offline.apply(null, STATE_TXT.starting);
   connect();
 }

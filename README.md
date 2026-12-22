@@ -1,4 +1,4 @@
-# SC Cockpit 5.2.1
+# SC Cockpit 5.3
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. There are two views, both in German and English:
@@ -8,6 +8,13 @@ shows it on a second monitor, tablet or phone. There are two views, both in Germ
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.3
+
+The **Trading** tab in both views: trade routes with prices from UEX, a trade log that fills itself
+from the game, and a ledger. See “Trading”. To update, quit the program, replace `SC-Cockpit.exe` in
+the existing folder and start it.
 
 
 ## New in 5.2.1
@@ -145,7 +152,7 @@ example SERVER. The other five keys belong to the page.
 
 Pages: FLIGHT, SYSTEMS, SHIELD, NAV, IFCS, WEAPONS, DEFENSE, MISSILES, SCAN, MINING, SALVAGE,
 REFUEL, DOORS, LOCATION, CONTRACT, VITALS, EQUIPMENT, EMOTES, SERVER, SHIP DATA, GROUND,
-SESSION, LOG.
+SESSION, LOG, TRADING, TRADE LOG, FINANCES.
 
 ### Arrange displays freely
 
@@ -176,6 +183,26 @@ edit mode), automatic switching, appearance (color scheme, sounds, defense hint,
 hits), the landing prompt, animations (Off, Subtle, Full), update rate, look and demo. On the
 PC also the program settings: network mode, full screen, actions, monitor, passphrase,
 connect tablet, diagnostics.
+
+
+## Trading
+
+Tap “Trading” at the top. It also works while the game is not running. Tap a route and choose “Save as
+plan”. When you buy the goods in game, the plan fills in by itself; when you sell them, the log works
+out profit, return and aUEC/h, and the ledger records it. Trades without a plan are recorded too.
+
+- **Trade routes**: your location and last flown ship are preselected. Filter by quantity, budget,
+  systems, stock and demand; sort by profit, aUEC/h, return, investment or distance. aUEC/h is an
+  estimate: quantum flight time plus 15 minutes per trip, adjustable in the filters.
+- **Trade log**: planned, open, partly sold, completed or lost. “🐞 Bug” writes off vanished cargo as a
+  loss at its purchase cost, and this can be undone.
+- **Finances**: the game only reports the balance. SC Cockpit matches each change to a trade or a
+  finished contract; guesses carry a “?”. Anything else, such as a repair, is listed as “Other expenses ?”; tap it to choose a category. LIVE
+  and test versions of the game have separate ledgers.
+
+Prices come from [UEX](https://uexcorp.space) (`api.uexcorp.uk`), are reported by players and may be out
+of date. They load only while you use the trading pages, at most once an hour, and no data about you is
+sent. You can switch this off in the filters. The ledger is `handel.json` next to the program.
 
 
 ## Performance
@@ -246,7 +273,12 @@ free arrangement, landing prompt by place and setting, shake, language switching
 5.1 settings, and all 24 MFD pages and nine classic views in German and English for
 untranslated text and overflow. The Windows program ran under Wine.
 
-Not testable without real Windows and the real game: the tray icon and its menu, remembering
+Trading (5.3) was tested the same way, 24 steps per view; 60 routes with real UEX prices of 22 December
+2026 were recalculated independently without a difference.
+
+Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
+format comes from StarCargoTracker samples of October 2026), whether all in-game location names match
+those of UEX, the tray icon and its menu, remembering
 the window position (new, never run with a real Edge window), access from a tablet over a real
 home network as a whole, the load with a graphics card, and why exactly the tester's settings
 were lost. Two possible causes are removed and storage moved from the browser to the program.
@@ -267,5 +299,5 @@ In the `quelltext` folder: `bridge` is the program (Go 1.24 or newer), `bauen.ba
 
 See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612 Mono,
 Orbitron and Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
-golang.org/x/sys and Go (BSD). The program icon is drawn by myself. No graphics, logos or
+golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
 icons from the game are used.

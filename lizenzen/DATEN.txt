@@ -1,4 +1,4 @@
-Schiffs-, Waffen- und Gegenstandsdaten (quelltext/bridge/assets/daten/*.json)
+Schiffs-, Waffen-, Waren- und Gegenstandsdaten (quelltext/bridge/assets/daten/*.json)
 sind mit werkzeug/daten_bauen.py aus dem Projekt Azharran/sc-unpacked-data erzeugt
 (https://github.com/Azharran/sc-unpacked-data, Commit 750275f vom 19.12.2026),
 Stand 5.0 LIVE, Build 13468618. Das Format ist das von StarCitizenWiki/scunpacked-data.

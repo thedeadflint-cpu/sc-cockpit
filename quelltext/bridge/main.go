@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-const version = "5.2.1"
+const version = "5.3.0"
 
 //go:embed assets
 var assets embed.FS
@@ -62,6 +62,7 @@ type App struct {
 	items  map[string][2]string
 	meta   string
 	prof   *profilStore
+	handel *handel
 	pass   string // Passphrase, mit der der Datenstrom zuletzt lief; auch die Tasten nehmen sie
 	halt   bool   // neuer Monitor gewählt: die Lage des noch offenen Fensters nicht mehr merken
 	temp   bool   // Programm liegt in einem temporären Ordner (meist: direkt aus der ZIP gestartet)
@@ -418,6 +419,7 @@ func (a *App) telemetryLoop() {
 				a.hub.setStatus("schema_mismatch", "Die Daten des Spiels passen nicht zu den .proto-Dateien: "+err.Error())
 				return
 			}
+			a.handel.frame(m)
 			a.hub.publishFrame(m)
 		})
 		var ge *grpcErr
@@ -632,6 +634,8 @@ func main() {
 		return
 	}
 	app.loadItems()
+	app.handel = newHandel(app, app.path("handel.json"))
+	app.handel.uex.fertig = app.handel.preiseNeu
 	app.glog = newGameLog(app)
 	if *diag {
 		rep := app.glog.Report(app.lang(nil))
@@ -667,6 +671,7 @@ func main() {
 	rememberWindow(app)
 	closeDashboard()
 	app.prof.flush()
+	app.handel.flush()
 	log.Printf("beendet")
 }
 

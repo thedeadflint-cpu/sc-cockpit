@@ -1,4 +1,4 @@
-# SC Cockpit 5.2.1
+# SC Cockpit 5.3
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen zwei
@@ -9,6 +9,13 @@ Ansichten, beide auf Deutsch und Englisch:
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.3
+
+Der Reiter **Trading** in beiden Ansichten: Handelsrouten mit Preisen von UEX, ein Handelslog, das
+sich aus dem Spiel selbst füllt, und ein Kassenbuch. Beschreibung unter „Trading“. Umstieg:
+Programm beenden, `SC-Cockpit.exe` im bisherigen Ordner ersetzen, starten.
 
 
 ## Neu in 5.2.1
@@ -227,6 +234,7 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 | ORT, AUFTRAG | Standort, Rechtsraum, Umgebung; verfolgter Auftrag mit Restzeit |
 | VITAL, AUSRÜSTUNG, GESTEN | Körperwerte; Rüstung und getragene Waffen auf einer Seite; 34 Gesten |
 | SERVER | Server-FPS, Server-Ruckler, Ping, eigene FPS, Grafikspeicher |
+| HANDEL, HANDELSLOG, FINANZEN | siehe „Trading“ |
 | SCHIFFSDATEN, BODEN, SITZUNG, PROTOKOLL | Datenblatt, Zustand am Boden, Rekorde, Ereignisse |
 
 ### Anzeigen frei anordnen
@@ -302,6 +310,42 @@ Gegenüber Version 4 geändert, nach den Rückmeldungen der Tester:
 - Server: `EUW1B-100` statt `pub_euw1b_13459838_100`, „Server-Ruckler“ statt „Hänger“, keine
   Kachel „Spieler“.
 - Kompass: nur nahe einem Planeten. Im freien Raum ist er ausgeblendet.
+
+
+## Trading
+
+Tippe oben auf „Trading“. Der Reiter kommt nie von selbst und bleibt, bis du einen anderen
+wählst. Er funktioniert auch, wenn das Spiel nicht läuft.
+
+**So greift es ineinander:** Route antippen, „Als Plan übernehmen“. Kaufst du die Ware im Spiel,
+füllt sich der Plan mit Menge, Preis, Ort und Schiff. Verkaufst du sie, rechnet das Log Gewinn und
+aUEC/h aus, und das Kassenbuch bucht mit. Auch ohne Plan wird jeder Handel erfasst.
+
+**Handelspotenzial.** Standort und zuletzt geflogenes Schiff sind vorgewählt. Je Ware und Einkaufsort
+steht nur das beste Ziel in der Liste. Im Filter wählst du
+ein anderes bisher geflogenes Schiff, Menge, Budget, Systeme, Sortierung (Gewinn, aUEC/h, Rendite,
+Investition, Weg) und ob Lagerbestand oder Nachfrage ignoriert werden. „An Bord“ zeigt die besten
+Verkaufsorte für Fracht, die du schon hast. aUEC/h ist eine Schätzung: Flugzeit im Quantum plus
+15 Minuten je Fahrt, im Filter änderbar.
+
+**Trading-Logs.** Jeder Vorgang ist geplant, offen, teilweise verkauft, abgeschlossen oder verloren.
+Bei mehreren Käufen derselben Ware wird der älteste zuerst verkauft. „🐞 Bug“ bucht
+verschwundene Fracht aus; der Einkaufswert zählt dann als Verlust. Das lässt sich zurücknehmen.
+Was SC Cockpit verpasst, trägst du von Hand nach.
+
+**Finanzen.** Das Spiel meldet nur den Kontostand. SC Cockpit ordnet jede Änderung einem Kauf,
+Verkauf oder beendeten Auftrag zu. Vermutete Zuordnungen tragen ein „?“. Was übrig bleibt, etwa
+eine Reparatur, steht als „Sonstige Ausgaben“ da: antippen, Kategorie wählen. Die offizielle und die Testversion des Spiels
+haben getrennte Kassenbücher. Nettogewinn heißt Einnahmen minus Ausgaben, wobei offene Fracht mit
+ihrem Einkaufspreis zählt.
+
+**Internet.** Die Preise kommen von [UEX](https://uexcorp.space) (`api.uexcorp.uk`), wo Spieler sie
+melden; sie können veraltet sein, das Alter steht dabei. Geladen wird nur, solange du die
+Trading-Seiten benutzt, höchstens einmal je Stunde. Es werden keine Daten über dich gesendet.
+Abschalten: Filter, „Preise von uexcorp.space laden“.
+
+Das Kassenbuch liegt in `handel.json` neben dem Programm. „Neues Kassenbuch beginnen“ (unter
+„Auswertung“, nur am PC) legt das alte als Archivdatei daneben.
 
 
 ## Animationen und Leistung
@@ -487,7 +531,16 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   den Benutzerordner beim Start aus einem temporären Ordner und Übernahme danach,
   Aktionsregeln (Selbstzerstörung gesperrt, Schleudersitz nur mit Halten).
 
+- **Trading** (5.3, 24 Schritte je Ansicht): vom Plan über Kauf, Teilverkauf und Bug-Knopf bis zur
+  Kategorie im Kassenbuch, Eingaben von Hand, Filter nach dem Neuladen, Betrieb ohne Spiel. Mit
+  echten UEX-Preisen vom 22.12.2026: 60 Routen unabhängig nachgerechnet, keine Abweichung.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
+
+- das Handelslog mit deiner echten `Game.log`. Das Format der Zeilen stammt aus Beispielen des
+  Projekts StarCargoTracker vom Oktober 2026. Ändert das Spiel sie, fehlen Käufe und Verkäufe im
+  Log; der Kontostand läuft trotzdem mit,
+- ob die Ortsnamen des Spiels überall zu denen von UEX passen. Wenn nicht: „Ab diesem System“,
 
 - das Symbol im Infobereich mit seinem Menü, auch den neuen Eintrag für die Sprache,
 - das Merken von Fensterplatz und -größe. Das ist neu und nur unter Wine gebaut, nie mit
@@ -528,5 +581,5 @@ Im Ordner `quelltext`:
 
 Siehe Ordner `lizenzen`: Telemetrie-Schnittstelle (Cloud Imperium, SDK-Lizenz), Schriften
 B612 Mono, Orbitron und Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
-golang.org/x/sys und Go (BSD). Das Programmsymbol ist selbst gezeichnet. Es werden keine
+golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
 Grafiken, Logos oder Symbole aus dem Spiel verwendet.

@@ -45,7 +45,7 @@ def frame(seq, t):
     v.hunger.current, v.hunger.max = 70, 100; v.thirst.current, v.thirst.max = 55, 100
     v.body_temperature.current, v.body_temperature.max = 36.8, 42; v.heart_rate = 80 + 5 * math.sin(t); v.pressure = 1; v.gravity = 1
     s = a.state
-    s.uec_balance = 1_284_550; s.player_name = "Basti_Test"
+    s.uec_balance = S.get("bal", 1_284_550); s.player_name = "Basti_Test"
     for lid, name in [("Stanton", "Stanton"), ("Stanton4", "microTech"), ("NB", "New Babbage")]:
         ln = s.location.hierarchy.add(); ln.id = lid; ln.display_name = name
     with LOCK:
