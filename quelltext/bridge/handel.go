@@ -6,6 +6,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -13,6 +14,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -82,7 +84,8 @@ type buch struct {
 	Buchungen []*buchung       `json:"buchungen"`
 	Verlauf   [][2]int64       `json:"verlauf"` // Zeitpunkt, Kontostand
 	Schiffe   []*schiffNutzung `json:"schiffe"`
-	Gesehen   map[string]int64 `json:"gesehen"` // schon verbuchte Zeilen der Game.log
+	Gesehen   map[string]int64 `json:"gesehen"`       // schon verbuchte Zeilen der Game.log
+	Ort       []string         `json:"ort,omitempty"` // letzter bekannter Standort, gilt bis das Spiel einen neuen meldet
 }
 
 type handelDatei struct {
@@ -103,14 +106,16 @@ type kaufHinweis struct { // Einkauf im Laden laut Game.log, wird erst durch den
 }
 
 type handel struct {
-	app   *App
-	mu    sync.Mutex
-	path  string
-	d     handelDatei
-	kanal string
-	rev   int64
-	timer *time.Timer
-	uex   *uexStore
+	app    *App
+	mu     sync.Mutex
+	platte sync.Mutex // nur einer schreibt die Datei
+	kopie  bool       // Sicherung in dieser Sitzung schon angelegt
+	path   string
+	d      handelDatei
+	kanal  string
+	rev    int64
+	timer  *time.Timer
+	uex    *uexStore
 
 	// Zustand der laufenden Sitzung
 	begin      time.Time
@@ -143,15 +148,7 @@ func newHandel(a *App, path string) *handel {
 	h := &handel{app: a, path: path, kanal: "LIVE", jetzt: time.Now, schiffID: map[string]string{}, neuSitz: true}
 	h.begin = h.jetzt()
 	h.d = handelDatei{V: 1, Buecher: map[string]*buch{}}
-	if b, err := os.ReadFile(path); err == nil {
-		var d handelDatei
-		if err := json.Unmarshal(b, &d); err != nil {
-			log.Printf("Handelsdaten unlesbar, beginne neu (die alte Datei bleibt als .defekt liegen): %v", err)
-			os.Rename(path, path+".defekt")
-		} else {
-			h.d = d
-		}
-	}
+	h.d = ladeHandel(path)
 	h.d.V = 1
 	if h.d.Buecher == nil {
 		h.d.Buecher = map[string]*buch{}
@@ -164,6 +161,42 @@ func newHandel(a *App, path string) *handel {
 	h.uex = newUEXStore(filepath.Join(filepath.Dir(path), "uex-cache.json"))
 	h.loadFracht()
 	return h
+}
+
+// ladeHandel liest das Kassenbuch. Ist die Datei beschädigt, gilt die Sicherung vom letzten Programmstart. Lässt sie sich
+// nur gerade nicht öffnen (Virenscanner, Cloud-Abgleich), wird gewartet: sonst würde ein leeres Buch sie überschreiben.
+func ladeHandel(path string) handelDatei {
+	leer := handelDatei{V: 1, Buecher: map[string]*buch{}}
+	lies := func(p string) (d handelDatei, err error) {
+		var b []byte
+		for i := 0; i < 10; i++ {
+			if b, err = os.ReadFile(p); err == nil || errors.Is(err, os.ErrNotExist) {
+				break
+			}
+			time.Sleep(200 * time.Millisecond)
+		}
+		if err == nil {
+			err = json.Unmarshal(b, &d)
+		}
+		return
+	}
+	if path == "" {
+		return leer
+	}
+	d, err := lies(path)
+	if err == nil {
+		return d
+	}
+	if errors.Is(err, os.ErrNotExist) { // erster Start, oder jemand hat das Buch gelöscht
+		return leer
+	}
+	log.Printf("Handelsdaten unlesbar (die alte Datei bleibt als .defekt liegen): %v", err)
+	os.Rename(path, path+".defekt")
+	if d, err2 := lies(path + ".sicherung"); err2 == nil {
+		log.Printf("Handelsdaten aus der Sicherung geladen")
+		return d
+	}
+	return leer
 }
 
 // loadFracht liest die Frachträume aus der Schiffstabelle.
@@ -240,28 +273,66 @@ func (h *handel) vormerken() {
 }
 
 // stilllegen verhindert jedes weitere Schreiben, siehe profilStore.stilllegen.
-func (h *handel) stilllegen() { h.mu.Lock(); h.path = ""; h.mu.Unlock() }
+// Läuft gerade noch ein Schreibvorgang, wartet es ihn ab.
+func (h *handel) stilllegen() {
+	h.platte.Lock()
+	defer h.platte.Unlock()
+	h.mu.Lock()
+	h.path = ""
+	h.mu.Unlock()
+}
 
 func (h *handel) flush() {
+	h.platte.Lock()
+	defer h.platte.Unlock()
 	h.mu.Lock()
-	defer h.mu.Unlock()
 	if h.timer != nil {
 		h.timer.Stop()
 		h.timer = nil
 	}
 	if h.path == "" || len(h.d.Buecher) == 0 && !h.d.UEXAus {
+		h.mu.Unlock()
 		return
 	}
 	b, err := json.Marshal(h.d)
+	h.mu.Unlock() // die Platte kann langsam sein, darauf dürfen die Datenpakete des Spiels nicht warten
 	if err == nil {
-		tmp := h.path + ".neu"
-		if err = os.WriteFile(tmp, b, 0o600); err == nil {
-			err = os.Rename(tmp, h.path)
+		if !h.kopie { // der Stand beim Programmstart bleibt als Sicherung liegen
+			if alt, e := os.ReadFile(h.path); e == nil && json.Valid(alt) {
+				os.WriteFile(h.path+".sicherung", alt, 0o600)
+			}
+			h.kopie = true
 		}
+		err = schreibeSicher(h.path, b)
 	}
 	if err != nil {
-		log.Printf("Handelsdaten nicht gespeichert: %v", err)
+		log.Printf("Handelsdaten nicht gespeichert, neuer Versuch folgt: %v", err)
+		h.mu.Lock()
+		if h.timer == nil {
+			h.timer = time.AfterFunc(10*time.Second, h.flush)
+		}
+		h.mu.Unlock()
 	}
+}
+
+// schreibeSicher ersetzt eine Datei erst, wenn die neue vollständig auf der Platte liegt.
+func schreibeSicher(path string, b []byte) error {
+	tmp := path + ".neu"
+	f, err := os.OpenFile(tmp, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o600)
+	if err != nil {
+		return err
+	}
+	_, err = f.Write(b)
+	if e := f.Sync(); err == nil {
+		err = e
+	}
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if err == nil {
+		err = os.Rename(tmp, path)
+	}
+	return err
 }
 
 // ---------------------------------------------------------------- Rechnen
@@ -572,6 +643,10 @@ func (h *handel) frame(m map[string]any) {
 		return
 	}
 	b := h.buch()
+	if len(hier) > 0 && !slices.Equal(hier, b.Ort) { // für die Zeit ohne Spiel merken
+		b.Ort = hier
+		h.vormerken()
+	}
 	if vs := dig(m, "vehicle", "state"); vs != nil {
 		cls, _ := vs["className"].(string)
 		name, _ := vs["name"].(string)
@@ -585,6 +660,14 @@ func (h *handel) frame(m map[string]any) {
 		h.konto(b, bal, now)
 	}
 	h.abgleich(b, now)
+}
+
+// standort nennt den Ort laut Spiel. Meldet es gerade keinen (Hauptmenü, Laden, Spiel aus), gilt der letzte bekannte.
+func (h *handel) standort(b *buch, now time.Time) (ort []string, alt bool) { // mit Sperre
+	if len(h.hier) > 0 {
+		return h.hier, now.Sub(h.lastFrame) > 30*time.Second
+	}
+	return b.Ort, len(b.Ort) > 0
 }
 
 func (h *handel) logAn() bool { return h.app == nil || h.app.conf().GameLog }
@@ -864,7 +947,8 @@ func (h *handel) zustand(now time.Time) map[string]any { // mit Sperre
 	if zeit >= 60000 {
 		sum["stunde"] = int64(math.Round(float64(hg) / float64(zeit) * 3600000))
 	}
-	out := map[string]any{"rev": h.rev, "kanal": h.kanal, "kanaele": kan, "start": b.Start, "vorgaenge": vs, "buchungen": bu, "schiffe": schiffe, "ort": h.hier, "summe": sum,
+	ort, ortAlt := h.standort(b, now)
+	out := map[string]any{"rev": h.rev, "ortAlt": ortAlt, "kanal": h.kanal, "kanaele": kan, "start": b.Start, "vorgaenge": vs, "buchungen": bu, "schiffe": schiffe, "ort": ort, "summe": sum,
 		"statistik": map[string]any{"tag": b.perioden("tag", 14, now), "woche": b.perioden("woche", 12, now), "monat": b.perioden("monat", 12, now)},
 		"uexAn":     !h.d.UEXAus}
 	if b.Start > 0 {
@@ -1049,7 +1133,7 @@ func (h *handel) ausfuehren(q handelAuftrag, local bool) string {
 		if err := os.WriteFile(name, alt, 0o600); err != nil {
 			return "Das alte Kassenbuch ließ sich nicht sichern. Es bleibt unverändert."
 		}
-		h.d.Buecher[h.kanal] = &buch{Gesehen: b.Gesehen, Schiffe: b.Schiffe}
+		h.d.Buecher[h.kanal] = &buch{Gesehen: b.Gesehen, Schiffe: b.Schiffe, Ort: b.Ort}
 		h.spruenge = nil
 	default:
 		return "ungültige Anfrage"

@@ -653,7 +653,7 @@ body.edit #editbar{display:flex}
 /* Während der Raketenwarnung gehören Banner und Abwehrhinweis allein nach oben; Meldungen stehen weiter im Protokoll */
 body.mslOn #toasts,body.cardOn #toasts{display:none}
 /* Verbindung zum Spiel weg: die letzten Werte bleiben stehen, aber sichtbar abgedunkelt */
-body.stale #canvas{opacity:.38}
+body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){opacity:.8} /* Trading bleibt lesbar, es braucht kein laufendes Spiel */
 #threat.hot .srcNote,#threat.warm .srcNote{display:none}
 
 /* ---------- Türen ---------- */
@@ -1343,7 +1343,7 @@ function setAttrC(id, k, v){ const el=cel(id), kk="_a"+k; v=String(v); if (el &&
 /* Gezeichnet wird nur, wenn neue Daten da sind. */
 let kicked=false, wantFull=true;
 function kick(frame){ if (!frame) wantFull=true; if (kicked) return; kicked=true; setTimeout(flush,0); }
-function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2) snapAnim(); blinkTick(); }catch(e){ console.error(e); } }
+function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); }catch(e){ console.error(e); } }
 /* Blinken ohne Animation: Warnungen wechseln zweieinhalbmal pro Sekunde die Helligkeit. */
 const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,.bp.inj-severe,.ck.bad i";
 let blinkEls=[], blinkPh=-1;
@@ -2038,19 +2038,19 @@ function heroDraw(){
   setTextC("spdTxt", s); setTextC("spdUnit", u); setAttrC("spdTxt","font-size", s.length>5?100: s.length>3?118:140);
 }
 /* Dauerschleife: läuft nur mit „Animationen: Voll“ */
-const qtLive = () => anim.inVeh && (anim.qt==="TRAVELING" || anim.qt==="ALIGNING" || anim.warp>0.03);
-function loopWanted(){ return AN===2 || (AN===1 && MOUNTED.has("hero") && qtLive()); }
-function loopCheck(){ // Schleife bei Bedarf starten: immer bei „Voll“, bei „Dezent“ nur für den Quantensprung
+/* „Dezent“ zeigt im Quantensprung ein Standbild. Bis 5.3 liefen die Sterne dort mit, ausgerechnet dann, wenn das Spiel Prozessor und Grafikkarte am stärksten braucht. */
+let bremseBis=0, zaeh=0; // „Voll“ pausiert, wenn die Bilder nicht mehr nachkommen
+function loopWanted(){ return AN===2 && performance.now()>bremseBis; }
+function loopCheck(){ // Schleife bei Bedarf starten: nur bei „Voll“
   if (loopWanted() && !rafOn){ rafOn=true; lastA=0; document.body.classList.add("starsLive"); requestAnimationFrame(animate); }
 }
 function animate(ts){
   if (!loopWanted()){ rafOn=false; document.body.classList.remove("starsLive"); stSig=""; kick(); return; }
-  // „Dezent“ fordert nur etwa 24 Bilder pro Sekunde an, damit der Browser dazwischen nichts zu tun hat.
-  if (AN===1) setTimeout(()=>requestAnimationFrame(animate), 34); else requestAnimationFrame(animate);
-  const cap = AN===1? 0 : FPSCAP;
+  requestAnimationFrame(animate);
+  const cap = FPSCAP;
+  if (lastA && !document.hidden){ const l=ts-lastA; if (l>150 && l<5000) zaeh+=l; else if (l<=150) zaeh=Math.max(0,zaeh-l/2); if (zaeh>2500){ zaeh=0; bremseBis=performance.now()+30000; } }
   if (document.hidden || (cap && lastA && ts-lastA < 1000/cap - 1)) return;
   const dt=Math.min(0.1,(ts-(lastA||ts))/1000); lastA=ts;
-  if (AN===1){ if (MOUNTED.has("hero")) drawStars(dt); return; } // „Dezent“: nur die Sterne laufen, die Instrumente folgen den Datenpaketen
   animV4();
   if (MOUNTED.has("hero")){
     const dH=((anim.hdgT-anim.hdg+540)%360)-180; anim.hdg=(anim.hdg+dH*Math.min(1,dt*9)+360)%360;
@@ -2130,28 +2130,25 @@ function renderConn(){
   else if (st==="bridge_down"){ head="SC Cockpit nicht erreichbar"; body="Das Programm läuft nicht oder ist von diesem Gerät aus nicht erreichbar. Starte SC Cockpit, die Ansicht verbindet sich danach von selbst."; cls="err"; }
   else if (st!=="connected"){ head=txt; body=STATE_HELP[st]||conn.detail||""; cls= (st==="error"||st==="schema_mismatch")?"err":""; }
   const n=$("notice"); if (head){ setText("noticeHead",head); setText("noticeTxt",body); n.className="show "+cls; } else n.className="";
-  document.body.classList.toggle("stale", !!F && !demo && st!=="connected");
+  document.body.classList.toggle("stale", !!F && !demo && st!=="connected" && st!=="stalled"); document.body.classList.toggle("stumm", !!F && !demo && st==="stalled");
 }
 /* Verbindung zum Programm SC Cockpit: Datenstrom per Server-Sent Events, Aktionen per POST */
-let es=null, esFail=0, rawPend=null, HZ=10;
+let HZ=10;
 function mapGL(m){ const inj={}; for (const k in (m.verletzt||{})){ const v=m.verletzt[k]; inj[k]={sev:v.sev, tier:v.tier, atMs:v.at}; }
   return {ok:!!m.ok, slots:m.slots||{}, waffen:m.waffen||[], sonst:m.sonst||[], injuries:inj, known_player:!!m.spieler, namen:!!m.namen, stand:DATUM(m.stand||""), reason:m.grund||""}; }
+MESS.ansicht="klassik";
 function connect(){
-  if (es) es.close();
-  es=new EventSource("/events?hz="+HZ);
-  es.onopen=()=>{ wsOpen=true; esFail=0; };
-  es.addEventListener("s", e=>{ wsOpen=true; esFail=0; const m=JSON.parse(e.data); conn={state:m.state, detail:m.detail||""}; bridgeVer=m.v||""; PROF.onVersion(m.v); if(m.state==="demo") startDemo(); kick(); });
-  es.addEventListener("a", e=>{ const m=JSON.parse(e.data); onActions({list:(m.list||[]).map(a=>({name:a[0], holdable:!!a[1]})), enabled:!!m.on, reason:m.why||""}); kick(); });
-  es.addEventListener("g", e=>{ GL=mapGL(JSON.parse(e.data)); kick(); });
-  es.addEventListener("e", e=>{ const m=JSON.parse(e.data); onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); });
-  es.addEventListener("p", e=>PROF.onProfil(JSON.parse(e.data)));
-  es.addEventListener("h", ()=>HD.meldung()); // neue Buchung, neue Preise, anderer Ort
-  es.addEventListener("k", e=>PROF.onKonf(JSON.parse(e.data)));
-  es.addEventListener("u", e=>UPD.onMeldung(JSON.parse(e.data), $("optBtn")));
-  es.addEventListener("f", e=>{ if (demo) return; if (document.hidden){ rawPend=e.data; return; } onFrame(JSON.parse(e.data)); kick(1); });
-  es.onerror=()=>{ if (++esFail>=2){ wsOpen=false; kick(); } };
+  STROM.oeffne("/events?hz="+HZ, {
+    s:m=>{ wsOpen=true; conn={state:m.state, detail:m.detail||""}; bridgeVer=m.v||""; if(m.state==="demo") startDemo(); kick(); },
+    a:m=>{ onActions({list:(m.list||[]).map(a=>({name:a[0], holdable:!!a[1]})), enabled:!!m.on, reason:m.why||""}); kick(); },
+    g:m=>{ GL=mapGL(m); kick(); },
+    e:m=>{ onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); },
+    u:m=>UPD.onMeldung(m, $("optBtn")),
+    f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
+    weg:()=>{ wsOpen=false; kick(); } });
 }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden && rawPend && !demo){ const r=rawPend; rawPend=null; onFrame(JSON.parse(r)); kick(); } });
+// Schweigt das Spiel (vor allem in langen Quantensprüngen), läuft wenigstens der Countdown weiter.
+setInterval(()=>{ if (!demo && F && conn.state==="connected" && RESTZEIT.stumm()>2.5 && RESTZEIT.weiter(F)) kick(); },1000);
 
 /* ---------- Demodaten (gleiches Format wie die Bridge, Knöpfe wirken auf die Demo) ---------- */
 let demoTimer=null, demoSince=0;
@@ -2587,15 +2584,17 @@ function renderOpt(){
      ${row("cfg","shake","Ruckeln bei Treffern",!!CFG.shake && !CALM," das Bild ruckt kurz bei Rumpfschaden")}
      <h4>Nachfrage „Gelandet. Wartung?“</h4><div class="ochips">${[["zone","Nur in Waffenruhezonen"],["immer","Überall nach der Landung"],["aus","Aus"]].map(([id,l])=>`<button type="button" class="ochip${CFG.svc===id?" on":""}" data-o="svc" data-id="${id}">${l}</button>`).join("")}</div>
      <p>Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>
-     <h4>Animationen</h4><div class="ochips">${[["Aus","nichts bewegt sich von selbst"],["Dezent","Quantensprung, Warnungen, Übergänge"],["Voll","alles wie in Version 4"]].map(([l],i)=>`<button type="button" class="ochip${AN===i?" on":""}" data-o="anim" data-id="${i}">${l}</button>`).join("")}</div>
-     <p>${CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa beim Quantensprung oder bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit."][AN]}</p>
+     <h4>Animationen</h4><div class="ochips">${[["Aus","nichts bewegt sich von selbst"],["Dezent","Warnungen, Übergänge"],["Voll","alles wie in Version 4"]].map(([l],i)=>`<button type="button" class="ochip${AN===i?" on":""}" data-o="anim" data-id="${i}">${l}</button>`).join("")}</div>
+     <p>${CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit. Kommt der PC nicht nach, pausieren die Sterne."][AN]}</p>
      <h4>Bildrate</h4><div class="ochips">${[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]].map(([h,l])=>`<button type="button" class="ochip${HZ===h?" on":""}" data-o="hz" data-id="${h}">${l}</button>`).join("")}</div>
      <h4>Optik</h4><p>Dies ist die klassische Ansicht aus Version 4. Die MFD-Ansicht ist noch etwas sparsamer.</p><div class="obtns"><button class="btn always" type="button" data-o="look">Zur MFD-Ansicht wechseln</button></div>
      <h4>Demo</h4><p>${demo? "Gerade laufen Beispieldaten: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn." : "Beispieldaten ohne Spiel: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg."}</p><div class="obtns"><button class="btn always" type="button" data-o="demo">${demo? "Demo beenden":"Demo starten"}</button></div>
      ${PINFO&&PINFO.lokal? `<h4>Programm</h4>${row("prog","netz","Netzmodus",!!PINFO.netz," für Tablet und Handy im Heimnetz")}${row("prog","vollbild","Im Vollbild öffnen",!!PINFO.vollbild)}${row("prog","aktionen","Tasten dürfen Spielaktionen auslösen",!!PINFO.aktionen)}
        <select data-o="monitor"><option value="auto">Monitor: automatisch (hochkant bevorzugt)</option>${(PINFO.monitore||[]).map(m=>`<option value="${m.i}"${String(PINFO.monitor)===String(m.i)?" selected":""}>Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt?", Hauptmonitor":""}</option>`).join("")}</select>
        <div class="obtns"><input id="optPass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Passphrase aus dem Spiel (nur falls abgelehnt)"><button class="btn always" type="button" data-o="pass">Speichern</button></div>
-       <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>` : ""}
+       <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>
+       ${row("prog","messen","Messprotokoll",!!PINFO.messen," für die Suche nach Hängern")}<p>Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.</p>
+       <div class="obtns"><a class="btn always" href="/api/messung" download>Messprotokoll speichern</a></div>` : ""}
      ${UPD.st&&UPD.st.aktiv? `<h4>Updates</h4><p id="optUpd">${esc(UPD.text(UPD.st))}</p>
        <div class="obtns">${UPD.st.neu? `<button class="btn always" type="button" data-o="updinst"${UPD.st.phase?" disabled":""}>Jetzt aktualisieren</button>`:""}<button class="btn always" type="button" data-o="updsuch"${UPD.st.phase?" disabled":""}>Nach Updates suchen</button>${UPD.st.seite? `<a class="btn always" href="${esc(UPD.st.seite)}" target="_blank" rel="noopener">Was ist neu?</a>`:""}</div>
        ${row("updauto","auto","Beim Start und täglich nach Updates suchen",!!UPD.st.auto," Gefragt wird bei GitHub, Daten über dich werden nicht gesendet")}` : ""}
@@ -2901,7 +2900,7 @@ const FAST=new Set(["hero","def","threat","weap","msl"]);
 let rTick=0;
 function renderPanels(c){
   const full = wantFull || (++rTick % Math.max(1, Math.round(HZ/3.4)) === 0); wantFull=false;
-  for (const id of MOUNTED){ if (!full && !FAST.has(id)) continue; const fn=RENDER[id]; if (fn) fn(c); }
+  for (const id of MOUNTED){ if (!full && !FAST.has(id)) continue; const fn=RENDER[id]; if (fn) try{ fn(c); }catch(e){ MESS.fehler(e); } } // ein fehlerhaftes Fenster hält die anderen nicht an
   if (!full) return;
   renderModebar();
   if (!MOUNTED.has("hero")){ $("thrCard").classList.remove("show"); document.body.classList.remove("cardOn"); }

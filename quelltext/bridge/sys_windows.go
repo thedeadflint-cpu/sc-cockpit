@@ -257,7 +257,9 @@ func openDashboard(a *App) {
 	}
 	args := []string{"--app=" + target, "--user-data-dir=" + a.path("browser-profil"), "--no-first-run", "--no-default-browser-check",
 		"--disable-sync", "--disable-extensions", "--disable-background-networking", "--disable-component-update", "--no-pings",
-		"--disable-features=Translate,msEdgeSidebarV2,msHubApps", "--autoplay-policy=no-user-gesture-required"}
+		"--disable-features=Translate,msEdgeSidebarV2,msHubApps,CalculateNativeWinOcclusion", "--autoplay-policy=no-user-gesture-required",
+		// Das Spiel hat den Fokus, nicht das Dashboard: der Browser soll es trotzdem nicht als Hintergrund drosseln.
+		"--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows"}
 	ms := monitors()
 	mon, ok := pickMonitor(ms, c.Monitor)
 	full := false

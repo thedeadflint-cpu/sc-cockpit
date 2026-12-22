@@ -7,11 +7,24 @@
 - Updates per Klick: im Menü (MFD), unter Optionen (Klassik) oder am Symbol im Infobereich. SC Cockpit lädt die neue
   Version von GitHub, prüft sie, tauscht das Programm aus und startet neu. Einstellungen, Profile und Kassenbuch bleiben.
   Startet die neue Version nicht, kommt die bisherige von selbst zurück.
+- Messprotokoll zum Einschalten (Menü oder Optionen): schreibt mit, wie flüssig Spiel, Programm und Anzeigen laufen,
+  damit sich Hänger nachträglich zuordnen lassen. Bleibt auf dem PC, ohne Namen, Passphrase, Kontostand und Ort.
+- Trading merkt sich deinen letzten Standort. Die Routen bleiben nach einer Neuverbindung, nach einem Neustart und ohne
+  laufendes Spiel sichtbar, der alte Ort steht dann als „Zuletzt“ da.
+- Vom Kassenbuch bleibt beim Programmstart eine Sicherung liegen (`handel.json.sicherung`). Ist die Datei einmal beschädigt,
+  liest SC Cockpit die Sicherung.
 
 ### Geändert
 
 - Das Programm fragt beim Start und einmal am Tag bei GitHub nach einer neuen Version. Abschaltbar im Menü unter
   Updates. Gesendet werden keine Daten über dich.
+- Schweigt das Spiel für einige Sekunden, etwa in langen Quantensprüngen, bleiben die letzten Werte stehen, die Ankunftszeit
+  zählt weiter und die Verbindung bleibt bis zu drei Minuten offen. Bisher brach sie nach zehn Sekunden ab.
+- Hängt eine Anzeige, holt sie keine alten Messwerte mehr nach, sondern zeichnet gleich den neuesten Stand. Ereignisse und
+  Einstellungen gehen dabei nicht verloren. Eine tote Verbindung zum Programm wird nach spätestens 40 Sekunden erneuert.
+- Klassische Ansicht: Die Stufe „Dezent“ zeigt im Quantensprung ein stehendes Sternbild. Die laufenden Sterne waren dort die
+  größte Last. „Voll“ hält die Sterne für 30 Sekunden an, wenn die Bilder nicht nachkommen.
+- Der Browser drosselt das Dashboard-Fenster nicht mehr, wenn das Spiel es verdeckt.
 
 ## 5.3 für Linux (22.12.2026)
 

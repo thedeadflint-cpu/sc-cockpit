@@ -1,0 +1,278 @@
+package main
+
+// Messprotokoll (ab Werk aus): sammelt, wie flüssig alles läuft, damit sich Hänger nachträglich zuordnen lassen.
+// Es bleibt auf diesem PC. Es enthält weder Namen noch Passphrase, Kontostand, Ort oder Server.
+
+import (
+	"encoding/json"
+	"io"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+)
+
+const (
+	messTakt    = 5 * time.Second
+	messDatei   = 4 << 20 // Bytes je Datei, danach beginnt eine neue
+	messDateien = 5       // so viele Dateien bleiben liegen
+	messLuecke  = time.Second
+)
+
+type messung struct {
+	an  atomic.Bool
+	mu  sync.Mutex
+	dir string
+	f   *os.File
+	n   int64
+
+	// seit der letzten Zeile
+	seit     time.Time
+	letztes  time.Time // letztes Paket vom Spiel
+	stumm    bool      // die laufende Lücke ist schon vermerkt
+	pakete   int
+	luecke   time.Duration
+	rechnen  time.Duration
+	langsam  time.Duration
+	lage     map[string]any
+	clientsN func() (int, uint64)
+	jetzt    func() time.Time
+}
+
+func newMessung(dir string) *messung {
+	return &messung{dir: dir, jetzt: time.Now, clientsN: func() (int, uint64) { return 0, 0 }}
+}
+
+func (m *messung) dateien() []string { // die älteste zuerst
+	l, _ := filepath.Glob(filepath.Join(m.dir, "messung-*.jsonl"))
+	sort.Strings(l)
+	return l
+}
+
+func (m *messung) schalte(an bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.an.Load() == an {
+		return
+	}
+	now := m.jetzt()
+	if an {
+		m.seit, m.letztes, m.stumm, m.pakete, m.luecke, m.rechnen, m.langsam = now, time.Time{}, false, 0, 0, 0, 0
+		m.an.Store(true)
+		m.zeile("start", map[string]any{"v": version, "os": runtime.GOOS, "kerne": runtime.NumCPU()})
+		return
+	}
+	m.zeile("ende", nil)
+	m.an.Store(false)
+	if m.f != nil {
+		m.f.Close()
+		m.f = nil
+	}
+}
+
+// zeile schreibt eine Zeile. Aufruf mit Sperre.
+func (m *messung) zeile(art string, v map[string]any) {
+	if !m.an.Load() {
+		return
+	}
+	now := m.jetzt()
+	if m.f == nil || m.n > messDatei {
+		if m.f != nil {
+			m.f.Close()
+			m.f = nil
+		}
+		if err := os.MkdirAll(m.dir, 0o755); err != nil {
+			log.Printf("Messprotokoll nicht möglich: %v", err)
+			m.an.Store(false)
+			return
+		}
+		f, err := os.OpenFile(filepath.Join(m.dir, "messung-"+now.Format("2006-01-02-150405")+".jsonl"), os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o644)
+		if err != nil {
+			log.Printf("Messprotokoll nicht möglich: %v", err)
+			m.an.Store(false)
+			return
+		}
+		m.f, m.n = f, 0
+		if l := m.dateien(); len(l) > messDateien {
+			for _, alt := range l[:len(l)-messDateien] {
+				os.Remove(alt)
+			}
+		}
+	}
+	out := map[string]any{"t": now.Format("2006-01-02T15:04:05.000"), "art": art}
+	for k, x := range v {
+		out[k] = x
+	}
+	b, err := json.Marshal(out)
+	if err != nil {
+		return
+	}
+	n, _ := m.f.Write(append(b, '\n'))
+	m.n += int64(n)
+}
+
+func (m *messung) ereignis(art string, v map[string]any) {
+	if m == nil || !m.an.Load() {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.zeile(art, v)
+}
+
+func ms(d time.Duration) float64 { return float64(d.Microseconds()/100) / 10 }
+
+// paket zählt jedes Paket des Spiels, auch die nicht ausgewerteten.
+func (m *messung) paket() {
+	if m == nil || !m.an.Load() {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	now := m.jetzt()
+	if !m.letztes.IsZero() {
+		d := now.Sub(m.letztes)
+		m.luecke = max(m.luecke, d)
+		if d >= messLuecke {
+			m.zeile("spiel_wieder_da", mit(m.lage, "pause_s", d.Round(100*time.Millisecond).Seconds()))
+		}
+	}
+	m.letztes, m.stumm = now, false
+	m.pakete++
+}
+
+func mit(lage map[string]any, k string, v any) map[string]any {
+	out := map[string]any{k: v}
+	for a, b := range lage {
+		out[a] = b
+	}
+	return out
+}
+
+// ausgewertet merkt Rechenzeit und Lage des Spiels: Flug oder Sprung, Bildrate, Speicher. Nichts über den Spieler.
+func (m *messung) ausgewertet(f map[string]any, dauer time.Duration) {
+	if m == nil || !m.an.Load() {
+		return
+	}
+	lage := map[string]any{}
+	kurz := func(k string, v any, weg string) {
+		if s, _ := v.(string); s != "" {
+			lage[k] = strings.TrimPrefix(s, weg)
+		}
+	}
+	kurz("spiel", dig(f, "game")["state"], "GAME_STATE_")
+	kurz("qt", dig(f, "vehicle", "state", "quantumTravel")["state"], "QUANTUM_TRAVEL_STATE_")
+	d := dig(f, "game", "debug")
+	for k, feld := range map[string]string{"spiel_fps": "fps", "haupt_ms": "mainThreadMs", "render_ms": "renderThreadMs", "gpu_ms": "gpuMs"} {
+		if v, ok := d[feld]; ok && v != nil {
+			lage[k] = v
+		}
+	}
+	if v := dig(d, "vram"); v != nil {
+		lage["vram_mb"], lage["vram_max_mb"] = v["usedMb"], v["budgetMb"]
+	}
+	if v := dig(d, "server"); v != nil {
+		lage["server_fps"] = v["fps"]
+	}
+	if v := dig(d, "network"); v != nil {
+		lage["ping_ms"] = v["pingMs"]
+	}
+	m.mu.Lock()
+	m.rechnen += dauer
+	m.langsam = max(m.langsam, dauer)
+	m.lage = lage
+	m.mu.Unlock()
+}
+
+// takt schreibt regelmäßig eine Zeile und vermerkt, wenn das Spiel verstummt.
+func (m *messung) takt(quit chan struct{}) {
+	tick := time.NewTicker(500 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		select {
+		case <-quit:
+			m.schalte(false)
+			return
+		case <-tick.C:
+			if m.an.Load() {
+				m.schritt()
+			}
+		}
+	}
+}
+
+func (m *messung) schritt() {
+	n, ersetzt := m.clientsN() // vor der eigenen Sperre: der Verteiler hat eine eigene
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	now := m.jetzt()
+	if !m.letztes.IsZero() && !m.stumm && now.Sub(m.letztes) >= messLuecke {
+		m.stumm = true
+		m.zeile("spiel_stumm", m.lage)
+	}
+	if now.Sub(m.seit) < messTakt {
+		return
+	}
+	var mem runtime.MemStats
+	runtime.ReadMemStats(&mem)
+	v := mit(m.lage, "pakete", m.pakete)
+	v["sek"] = now.Sub(m.seit).Round(100 * time.Millisecond).Seconds()
+	v["luecke_ms"], v["rechnen_ms"], v["langsam_ms"] = ms(m.luecke), ms(m.rechnen), ms(m.langsam)
+	v["anzeigen"], v["ueberholt"], v["speicher_mb"], v["routinen"] = n, ersetzt, mem.Alloc>>20, runtime.NumGoroutine()
+	m.zeile("takt", v)
+	m.seit, m.pakete, m.luecke, m.rechnen, m.langsam = now, 0, 0, 0, 0
+}
+
+// Was eine Anzeige über sich meldet. Feste Felder, damit nichts anderes in die Datei gelangt.
+type messAnzeige struct {
+	Ansicht  string  `json:"ansicht"`
+	Pakete   int     `json:"pakete"`
+	Bilder   int     `json:"bilder"`
+	Hänger   int     `json:"haenger"`
+	MaxHang  float64 `json:"max_hang_ms"`
+	MaxBild  float64 `json:"max_bild_ms"`
+	Verdeckt bool    `json:"verdeckt"`
+	Neu      int     `json:"neu_verbunden"`
+	Speicher int     `json:"speicher_mb"`
+	Knoten   int     `json:"knoten"`
+	Fehler   string  `json:"fehler"`
+}
+
+// messen beantwortet /api/messung: GET am PC liefert alles bisher Gesammelte, POST nimmt Messwerte einer Anzeige an.
+func (w *webServer) messen(rw http.ResponseWriter, r *http.Request, who caller) {
+	m := w.app.mess
+	if r.Method == http.MethodGet && who.local {
+		rw.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		rw.Header().Set("Content-Disposition", `attachment; filename="sc-cockpit-messung.jsonl"`)
+		rw.Header().Set("Cache-Control", "no-store")
+		l := m.dateien()
+		if len(l) == 0 {
+			io.WriteString(rw, tx(w.app.lang(r), "Noch keine Messwerte. Schalte zuerst das Messprotokoll ein."))
+		}
+		for _, p := range l {
+			if f, err := os.Open(p); err == nil {
+				io.Copy(rw, f)
+				f.Close()
+			}
+		}
+		return
+	}
+	var q messAnzeige
+	if !postOK(r) || json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&q) != nil {
+		deny(rw, 400, tx(w.app.lang(r), "ungültige Anfrage"))
+		return
+	}
+	v := map[string]any{"ansicht": kurzText(q.Ansicht, 12), "pc": who.local, "pakete": q.Pakete, "bilder": q.Bilder, "haenger": q.Hänger, "max_hang_ms": q.MaxHang, "max_bild_ms": q.MaxBild,
+		"verdeckt": q.Verdeckt, "neu_verbunden": q.Neu, "speicher_mb": q.Speicher, "knoten": q.Knoten}
+	if q.Fehler != "" {
+		v["fehler"] = kurzText(q.Fehler, 300)
+	}
+	m.ereignis("anzeige", v)
+	writeJSON(rw, map[string]any{"ok": true})
+}

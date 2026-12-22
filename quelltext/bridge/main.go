@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -45,6 +46,7 @@ type Config struct {
 	BrowserOpts []string `json:"browser_optionen"`
 	Sprache     string   `json:"sprache"`           // auto | de | en
 	UpdateSuche bool     `json:"update_suche"`      // beim Start und täglich nach einer neuen Version fragen
+	Messen      bool     `json:"messprotokoll"`     // Leistung und Aussetzer mitschreiben, siehe messung.go
 	Fenster     []int    `json:"fenster,omitempty"` // zuletzt gesehene Lage des Dashboard-Fensters: x, y, Breite, Höhe, maximiert
 }
 
@@ -65,6 +67,8 @@ type App struct {
 	prof   *profilStore
 	handel *handel
 	upd    *updater
+	mess   *messung
+	aktNr  int    // zählt die Abfragen der Aktionsliste, nur die jüngste läuft weiter
 	pass   string // Passphrase, mit der der Datenstrom zuletzt lief; auch die Tasten nehmen sie
 	halt   bool   // neuer Monitor gewählt: die Lage des noch offenen Fensters nicht mehr merken
 	temp   bool   // Programm liegt in einem temporären Ordner (meist: direkt aus der ZIP gestartet)
@@ -107,14 +111,6 @@ func (a *App) conf() Config { a.mu.Lock(); defer a.mu.Unlock(); return a.cfg }
 
 // ---------------------------------------------------------------- Verteiler (SSE)
 
-type client struct {
-	ch       chan []byte
-	interval time.Duration
-	last     time.Time
-	ip       string
-	lastAct  time.Time
-}
-
 type Hub struct {
 	mu       sync.Mutex
 	clients  map[*client]struct{}
@@ -125,6 +121,7 @@ type Hub struct {
 	holdable map[string]bool
 	gamelog  []byte
 	update   []byte // neue Version des Programms verfügbar
+	mess     []byte // Messprotokoll an oder aus
 	konf     []byte // Sprache des Programms: Anzeigen laden neu, wenn sie sich ändert
 	frame    []byte
 	events   [][]byte
@@ -154,15 +151,13 @@ func newHub() *Hub {
 	h.gamelog = sse("g", map[string]any{"ok": false})
 	h.konf = sse("k", map[string]any{"sprache": "auto"})
 	h.update = sse("u", map[string]any{"neu": ""})
+	h.mess = sse("m", map[string]any{"an": false})
 	return h
 }
 
-func (h *Hub) broadcast(msg []byte) {
+func (h *Hub) broadcast(art string, msg []byte) {
 	for c := range h.clients {
-		select {
-		case c.ch <- msg:
-		default: // Empfänger hängt: diese Nachricht auslassen
-		}
+		c.lege(art, msg)
 	}
 }
 
@@ -180,7 +175,7 @@ func (h *Hub) setStatus(state, detail string) {
 		h.frame = nil
 	}
 	h.status = sse("s", map[string]any{"state": state, "detail": detail, "v": version})
-	h.broadcast(h.status)
+	h.broadcast("s", h.status)
 }
 
 func (h *Hub) set(kind string, payload any) {
@@ -196,8 +191,19 @@ func (h *Hub) set(kind string, payload any) {
 		h.konf = msg
 	case "u":
 		h.update = msg
+	case "m":
+		h.mess = msg
 	}
-	h.broadcast(msg)
+	h.broadcast(kind, msg)
+}
+
+func (h *Hub) zaehle() (n int, ersetzt uint64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	for c := range h.clients {
+		ersetzt += c.ersetzt
+	}
+	return len(h.clients), ersetzt
 }
 
 func (h *Hub) clientCount() int { h.mu.Lock(); defer h.mu.Unlock(); return len(h.clients) }
@@ -245,7 +251,7 @@ func (h *Hub) publishFrame(m map[string]any) {
 			if len(h.events) > 8 {
 				h.events = h.events[len(h.events)-8:]
 			}
-			h.broadcast(msg)
+			h.broadcast("e", msg)
 		}
 	}
 	delete(m, "events")
@@ -268,10 +274,7 @@ func (h *Hub) publishFrame(m map[string]any) {
 	for c := range h.clients {
 		if now.Sub(c.last) >= c.interval-4*time.Millisecond {
 			c.last = now
-			select {
-			case c.ch <- h.frame:
-			default:
-			}
+			c.lege("f", h.frame)
 		}
 	}
 }
@@ -377,6 +380,7 @@ func (a *App) telemetryLoop() {
 	resp := a.schema.Msgs["sc.game.telemetry.v1.TelemetryStreamResponse"]
 	rejected := map[string]time.Time{}
 	var lastIdle time.Time
+	var letztes atomic.Int64 // wann zuletzt ein Paket kam (Unix-Millisekunden)
 	for {
 		select {
 		case <-a.quit:
@@ -405,9 +409,11 @@ func (a *App) telemetryLoop() {
 			}
 			continue
 		}
-		first := true
-		err := a.game.Stream(context.Background(), "TelemetryStream", pass, nil, 10*time.Second, func(b []byte) {
+		first, fehler := true, 0
+		err := a.game.Stream(context.Background(), "TelemetryStream", pass, nil, 10*time.Second, func() bool { return a.nochWarten(pass, seit(&letztes)) }, func(b []byte) {
 			now := time.Now()
+			letztes.Store(now.UnixMilli())
+			a.mess.paket()
 			if first {
 				first = false
 				a.setPass(pass)
@@ -422,15 +428,26 @@ func (a *App) telemetryLoop() {
 			lastIdle = now
 			m, err := resp.Decode(b)
 			if err != nil {
+				if fehler++; fehler < 10 { // ein einzelnes kaputtes Paket ist kein Grund, die Anzeige anzuhalten
+					return
+				}
 				a.hub.setStatus("schema_mismatch", "Die Daten des Spiels passen nicht zu den .proto-Dateien: "+err.Error())
 				return
 			}
+			if fehler >= 10 {
+				a.hub.setStatus("connected", "")
+			}
+			fehler = 0
 			a.handel.frame(m)
+			a.mess.ausgewertet(m, time.Since(now))
 			a.hub.publishFrame(m)
 		})
 		var ge *grpcErr
 		var ne net.Error
+		a.mess.ereignis("strom_ende", map[string]any{"grund": fmt.Sprint(err)})
 		switch {
+		case errors.Is(err, errStumm) && seit(&letztes) < maxStumm: // das Spiel ist da, schickt aber nichts: Anzeige stehen lassen, neu verbinden
+			a.sleep(500 * time.Millisecond)
 		case errors.As(err, &ge) && ge.Code == codeUnauthenticated:
 			rejected[pass] = time.Now()
 			a.setPass("")
@@ -454,13 +471,38 @@ func (a *App) telemetryLoop() {
 	}
 }
 
+func seit(t *atomic.Int64) time.Duration { return time.Since(time.UnixMilli(t.Load())) }
+
+const maxStumm = 3 * time.Minute // so lange gilt ein Spiel, das nichts schickt, noch als verbunden
+
+// nochWarten entscheidet, wenn der Datenstrom zehn Sekunden schweigt. Bei langen Quantensprüngen und beim Laden ist das
+// Spiel manchmal so beschäftigt, dass es gar nicht antwortet. Dann hilft neu Verbinden nichts, es würde nur die Anzeige
+// leeren. Antwortet es auf eine kleine Anfrage, ist nur der Strom abgerissen, und eine neue Verbindung lohnt sich.
+func (a *App) nochWarten(pass string, stumm time.Duration) bool {
+	if stumm > maxStumm {
+		return false
+	}
+	_, err := a.game.Unary(context.Background(), "ListTriggerableActions", pass, nil)
+	return errors.Is(err, context.DeadlineExceeded)
+}
+
 // ---------------------------------------------------------------- Aktionen
 
 var blockedActions = map[string]bool{"v_self_destruct": true}
 var confirmActions = map[string]bool{"v_eject": true, "v_emergency_exit": true, "v_jettison_volatile_cargo": true}
 
 func (a *App) refreshActions(pass string) {
+	a.mu.Lock()
+	a.aktNr++
+	nr := a.aktNr
+	a.mu.Unlock()
 	for i := 0; ; i++ {
+		a.mu.Lock()
+		alt := nr != a.aktNr
+		a.mu.Unlock()
+		if alt { // eine neuere Abfrage hat übernommen
+			return
+		}
 		if !a.conf().Aktionen {
 			a.hub.set("a", map[string]any{"list": []any{}, "on": false, "why": "aus"})
 			return
@@ -471,7 +513,10 @@ func (a *App) refreshActions(pass string) {
 			if errors.As(err, &ge) && ge.Code == codeUnauthenticated {
 				return
 			}
-			if i == 0 {
+			a.hub.mu.Lock()
+			leer := len(a.hub.names) == 0 // eine schon bekannte Liste gilt weiter, wenn das Spiel gerade nicht antwortet
+			a.hub.mu.Unlock()
+			if i == 0 && leer {
 				a.hub.set("a", map[string]any{"list": []any{}, "on": false, "why": "Liste nicht abrufbar"})
 			}
 		} else if m, err := a.schema.Msgs["sc.game.telemetry.v1.ListTriggerableActionsResponse"].Decode(raw); err == nil {
@@ -659,6 +704,8 @@ func main() {
 	app.handel = newHandel(app, app.path("handel.json"))
 	app.handel.uex.fertig = app.handel.preiseNeu
 	app.glog = newGameLog(app)
+	app.mess = newMessung(app.path("messung"))
+	app.mess.clientsN = app.hub.zaehle
 	if *diag {
 		rep := app.glog.Report(app.lang(nil))
 		os.WriteFile(app.path("gamelog-test.txt"), []byte(rep), 0o644)
@@ -676,6 +723,8 @@ func main() {
 	}
 	app.saveConfig()
 	app.hub.set("k", map[string]any{"sprache": app.cfg.Sprache})
+	app.messSchalten(app.cfg.Messen)
+	go app.mess.takt(app.quit)
 	go watchWindow(app)
 	go app.upd.schleife()
 	if app.demo {
@@ -700,6 +749,7 @@ func main() {
 	app.srv.close() // vor dem Sichern: danach kommt keine Änderung mehr herein
 	app.prof.flush()
 	app.handel.flush()
+	app.mess.schalte(false)
 	log.Printf("beendet")
 	if neustart {
 		app.prof.stilllegen() // die Dateien gehören jetzt der neuen Version
@@ -716,6 +766,8 @@ func main() {
 // Im Benutzerordner landen sie, solange das Programm direkt aus der ZIP gestartet wurde. Wer danach richtig
 // entpackt, soll nicht von vorn anfangen. Die Vorlage bleibt liegen.
 func adoptFrom(alt, dir string) bool {
+	// Das Kassenbuch kommt auch dann mit, wenn der Ordner schon Einstellungen hat, aber noch kein eigenes Kassenbuch.
+	uebernehmeFehlende(alt, dir, "handel.json", "uex-cache.json")
 	names := []string{"sc-cockpit.json", "profile.json"}
 	for _, n := range names {
 		if _, err := os.Stat(filepath.Join(dir, n)); err == nil {
@@ -733,6 +785,24 @@ func adoptFrom(alt, dir string) bool {
 		}
 	}
 	return got
+}
+
+// uebernehmeFehlende kopiert Dateien, die es im Zielordner noch nicht gibt.
+func uebernehmeFehlende(alt, dir string, namen ...string) {
+	for _, n := range namen {
+		if _, err := os.Stat(filepath.Join(dir, n)); !errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if b, err := os.ReadFile(filepath.Join(alt, n)); err == nil && json.Valid(b) {
+			os.WriteFile(filepath.Join(dir, n), b, 0o600)
+		}
+	}
+}
+
+// messSchalten schaltet das Messprotokoll und sagt es den Anzeigen, die dann ihren Teil beitragen.
+func (a *App) messSchalten(an bool) {
+	a.mess.schalte(an)
+	a.hub.set("m", map[string]any{"an": an})
 }
 
 // underTemp meldet, ob ein Ordner im temporären Verzeichnis des Systems liegt.

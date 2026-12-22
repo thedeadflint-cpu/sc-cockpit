@@ -254,6 +254,7 @@ var txEN = map[string]string{
 	"Das Profil wurde inzwischen auf einem anderen Gerät geändert.":                       "The profile has meanwhile been changed on another device.",
 	"Nur im Heimnetz und nur mit eingeschaltetem Netzmodus.":                              "Only on the home network and only with network mode switched on.",
 	"Der Schlüssel stimmt nicht. Öffne am PC „Tablet verbinden“ und scanne den Code neu.": "The key is wrong. Open “Connect tablet” on the PC and scan the code again.",
+	"Noch keine Messwerte. Schalte zuerst das Messprotokoll ein.":                         "No measurements yet. Switch the measurement log on first.",
 	"Schlüssel fehlt. Öffne am PC „Tablet verbinden“ und scanne den Code.":                "Key missing. Open “Connect tablet” on the PC and scan the code.",
 	"Tablet verbinden – SC Cockpit":                                                       "Connect tablet – SC Cockpit",
 	"Tablet oder Handy verbinden":                                                         "Connect a tablet or phone",

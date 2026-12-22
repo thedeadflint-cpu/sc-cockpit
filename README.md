@@ -197,7 +197,7 @@ As in version 4: the view bar with “Auto” at the top, the windows of the vie
 edit mode), automatic switching, appearance (color scheme, sounds, defense hint, shake on
 hits), the landing prompt, animations (Off, Subtle, Full), update rate, look and demo. On the
 PC also the program settings: network mode, full screen, actions, monitor, passphrase,
-connect tablet, diagnostics.
+connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location).
 
 
 ## Trading
@@ -217,7 +217,8 @@ out profit, return and aUEC/h, and the ledger records it. Trades without a plan 
 
 Prices come from [UEX](https://uexcorp.space) (`api.uexcorp.uk`), are reported by players and may be out
 of date. They load only while you use the trading pages, at most once an hour, and no data about you is
-sent. You can switch this off in the filters. The ledger is `handel.json` next to the program.
+sent. You can switch this off in the filters. The ledger is `handel.json` next to the program. Your
+last location is kept too, so routes stay visible after a reconnect or restart.
 
 
 ## Performance

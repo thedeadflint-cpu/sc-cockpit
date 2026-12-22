@@ -50,7 +50,7 @@ func (w *webServer) listen() error {
 	if err != nil {
 		return err
 	}
-	srv := &http.Server{Handler: http.HandlerFunc(w.serve), ReadHeaderTimeout: 5 * time.Second, ErrorLog: log.New(io.Discard, "", 0)}
+	srv := &http.Server{Handler: http.HandlerFunc(w.serve), ReadHeaderTimeout: 5 * time.Second, ErrorLog: log.New(io.Discard, "", 0), ConnContext: kleinerSendepuffer}
 	w.mu.Lock()
 	w.srv = srv
 	w.mu.Unlock()
@@ -264,6 +264,8 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		w.handel(rw, r, who)
 	case p == "/api/update":
 		w.update(rw, r, who)
+	case p == "/api/messung":
+		w.messen(rw, r, who)
 	case p == "/api/sprache":
 		w.sprache(rw, r, who)
 	case strings.HasPrefix(p, "/f/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".woff2"):
@@ -332,14 +334,14 @@ func (w *webServer) events(rw http.ResponseWriter, r *http.Request, who caller) 
 	if hz < 1 || hz > 20 {
 		hz = 10
 	}
-	c := &client{ch: make(chan []byte, 24), interval: time.Second / time.Duration(hz), ip: who.ip}
+	c := newClient(time.Second/time.Duration(hz), who.ip)
 	h := w.app.hub
 	rw.Header().Set("Content-Type", "text/event-stream")
 	rw.Header().Set("Cache-Control", "no-store")
 	rw.Header().Set("X-Accel-Buffering", "no")
 	rc := http.NewResponseController(rw)
 	send := func(parts ...[]byte) bool {
-		rc.SetWriteDeadline(time.Now().Add(8 * time.Second))
+		rc.SetWriteDeadline(time.Now().Add(30 * time.Second)) // eine Anzeige darf eine Weile hängen, ohne die Verbindung zu verlieren
 		for _, p := range parts {
 			if _, err := rw.Write(p); err != nil {
 				return false
@@ -349,7 +351,7 @@ func (w *webServer) events(rw http.ResponseWriter, r *http.Request, who caller) 
 		return true
 	}
 	h.mu.Lock()
-	first := [][]byte{[]byte("retry: 1500\n\n"), h.status, h.konf, h.actions, h.gamelog, h.update}
+	first := [][]byte{[]byte("retry: 1500\n\n"), h.status, h.konf, h.mess, h.actions, h.gamelog, h.update}
 	if h.frame != nil {
 		first = append(first, h.frame)
 	}
@@ -366,22 +368,18 @@ func (w *webServer) events(rw http.ResponseWriter, r *http.Request, who caller) 
 	if !send(first...) {
 		return
 	}
-	tick := time.NewTicker(15 * time.Second)
+	tick := time.NewTicker(10 * time.Second)
 	defer tick.Stop()
 	for {
 		select {
 		case <-r.Context().Done():
 			return
-		case m := <-c.ch:
-			batch := [][]byte{m}
-			for n := len(c.ch); n > 0; n-- {
-				batch = append(batch, <-c.ch)
-			}
-			if !send(batch...) {
+		case <-c.neu:
+			if !send(h.nimm(c)...) {
 				return
 			}
 		case <-tick.C:
-			if !send([]byte(": ok\n\n")) {
+			if !send(sse("z", 1)) { // Lebenszeichen: bleibt es aus, verbindet die Anzeige neu
 				return
 			}
 		}
@@ -430,6 +428,7 @@ func (w *webServer) info(rw http.ResponseWriter, who caller) {
 		out["monitor"] = c.Monitor
 		out["oeffnen"] = c.Oeffnen
 		out["vollbild"] = c.Vollbild
+		out["messen"] = c.Messen
 		out["anzeigen"] = w.app.hub.clientCount()
 		out["update"] = w.app.upd.stand()
 		if c.Netz {
@@ -481,6 +480,7 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	var req struct {
 		Netz       *bool   `json:"netz"`
 		Aktionen   *bool   `json:"aktionen"`
+		Messen     *bool   `json:"messen"`
 		Monitor    *string `json:"monitor"`
 		Oeffnen    *string `json:"oeffnen"`
 		Vollbild   *bool   `json:"vollbild"`
@@ -503,6 +503,9 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	if req.Aktionen != nil {
 		a.cfg.Aktionen = *req.Aktionen
 	}
+	if req.Messen != nil {
+		a.cfg.Messen = *req.Messen
+	}
 	if req.Monitor != nil && len(*req.Monitor) < 16 {
 		if a.cfg.Monitor != *req.Monitor {
 			a.cfg.Fenster, a.halt = nil, true // neuer Monitor: die gemerkte Fensterlage gilt nicht mehr, auch die des offenen Fensters nicht
@@ -520,6 +523,9 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	}
 	a.mu.Unlock()
 	a.saveConfig()
+	if req.Messen != nil {
+		a.messSchalten(*req.Messen)
+	}
 	if req.Aktionen != nil {
 		if p := a.activePass(); p != "" && !a.demo {
 			go a.refreshActions(p)
