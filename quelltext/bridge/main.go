@@ -581,6 +581,7 @@ func main() {
 	noWin := flag.Bool("kein-fenster", false, "Dashboard beim Start nicht öffnen")
 	decode := flag.String("dekodiere", "", "Testhilfe: eine Telemetrie-Nachricht aus einer Datei als JSON ausgeben")
 	diag := flag.Bool("gamelog-test", false, "Game.log einmal auswerten und das Ergebnis in gamelog-test.txt schreiben")
+	befehl := systemFlags()
 	flag.Parse()
 
 	app := &App{hub: newHub(), wake: make(chan struct{}, 1), quit: make(chan struct{}), demo: *demoFlag}
@@ -613,6 +614,9 @@ func main() {
 		log.Printf("Das Programm läuft aus einem temporären Ordner (vermutlich direkt aus der ZIP). Einstellungen liegen deshalb in %s. Besser: ZIP entpacken.", app.dir)
 	}
 	app.loadConfig()
+	if befehl(app, *portFlag) { // Menüeintrag anlegen, laufendes Programm beenden (nur Linux)
+		return
+	}
 	app.prof = newProfilStore(app.path("profile.json"))
 	if *portFlag != 0 {
 		app.cfg.Port = *portFlag
@@ -647,7 +651,7 @@ func main() {
 	app.srv = newWebServer(app)
 	if err := app.srv.listen(); err != nil {
 		if alreadyRunning(app.cfg.Port) { // läuft schon: nur das Dashboard zeigen
-			openDashboard(app)
+			zeigeLaufendes(app)
 			return
 		}
 		fatal(fmt.Sprintf(tx(app.lang(nil), "Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v"), app.cfg.Port, err))

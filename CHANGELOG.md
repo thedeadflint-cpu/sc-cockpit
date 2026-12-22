@@ -1,5 +1,13 @@
 # SC Cockpit: Änderungen
 
+## 5.3 für Linux (22.12.2026)
+
+- Eigenes Programm für Linux (64 Bit, x86): Symbol im Infobereich, eigenes Fenster, Monitorwahl,
+  Vollbild und gemerkter Fensterplatz, dazu ein Eintrag fürs Startmenü (`-menueeintrag`).
+- Findet Star Citizen in den üblichen Wine-Ordnern (LUG-Helfer, Lutris, Steam, Bottles, Heroic).
+- Beenden auch ohne Symbol: über das Startmenü, die Seite „Tablet verbinden“ oder mit `-beenden`.
+- Firewall-Hinweis und drei Texte passend für beide Systeme. Am Funktionsumfang ändert sich nichts.
+
 ## 5.3 (22.12.2026), gegenüber 5.2.1
 
 ### Neu

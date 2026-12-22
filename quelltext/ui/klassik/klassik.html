@@ -2124,9 +2124,9 @@ function renderConn(){
   let st=conn.state; if(!demo && !wsOpen) st="bridge_down"; if(st==="connected" && performance.now()-lastFrameAt>3000) st="stalled";
   const [txt,col]=STATES[st]||[st,"var(--label)"]; setText("pillTxt", txt); $("pill").style.color=col;
   let head="", body="", cls="";
-  if (demo && performance.now()-demoSince<12000){ head="Demomodus"; body= location.protocol==="file:"? "Diese Datei zeigt Beispieldaten. Für echte Daten starte SC-Cockpit.exe." : "Beispieldaten, keine Verbindung zum Spiel. Knöpfe wirken nur auf die Demo."; cls="info"; }
+  if (demo && performance.now()-demoSince<12000){ head="Demomodus"; body= location.protocol==="file:"? "Diese Datei zeigt Beispieldaten. Für echte Daten starte SC Cockpit." : "Beispieldaten, keine Verbindung zum Spiel. Knöpfe wirken nur auf die Demo."; cls="info"; }
   else if (demo){}
-  else if (st==="bridge_down"){ head="SC Cockpit nicht erreichbar"; body="Das Programm läuft nicht oder ist von diesem Gerät aus nicht erreichbar. Starte SC-Cockpit.exe, die Ansicht verbindet sich danach von selbst."; cls="err"; }
+  else if (st==="bridge_down"){ head="SC Cockpit nicht erreichbar"; body="Das Programm läuft nicht oder ist von diesem Gerät aus nicht erreichbar. Starte SC Cockpit, die Ansicht verbindet sich danach von selbst."; cls="err"; }
   else if (st!=="connected"){ head=txt; body=STATE_HELP[st]||conn.detail||""; cls= (st==="error"||st==="schema_mismatch")?"err":""; }
   const n=$("notice"); if (head){ setText("noticeHead",head); setText("noticeTxt",body); n.className="show "+cls; } else n.className="";
   document.body.classList.toggle("stale", !!F && !demo && st!=="connected");
@@ -2594,7 +2594,7 @@ function renderOpt(){
        <select data-o="monitor"><option value="auto">Monitor: automatisch (hochkant bevorzugt)</option>${(PINFO.monitore||[]).map(m=>`<option value="${m.i}"${String(PINFO.monitor)===String(m.i)?" selected":""}>Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt?", Hauptmonitor":""}</option>`).join("")}</select>
        <div class="obtns"><input id="optPass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Passphrase aus dem Spiel (nur falls abgelehnt)"><button class="btn always" type="button" data-o="pass">Speichern</button></div>
        <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>` : ""}
-     ${PINFO&&PINFO.temp? `<h4>Hinweis</h4><p>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus der ZIP. Entpacke die ZIP in einen eigenen Ordner und starte es von dort.</p>` : ""}
+     ${PINFO&&PINFO.temp? `<h4>Hinweis</h4><p>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.</p>` : ""}
      <h4>Info</h4><p>${Tf("SC Cockpit {0}, klassische Ansicht.", VERSION)} ${DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", esc(DSTAND)) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")} ${T("Inoffizielles Community-Tool, nicht von CIG oder RSI.")}</p>`);
 }
 function initOpt(){

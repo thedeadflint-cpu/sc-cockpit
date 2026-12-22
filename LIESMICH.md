@@ -1,5 +1,8 @@
 # SC Cockpit 5.3
 
+**Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
+Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
+
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen zwei
 Ansichten, beide auf Deutsch und Englisch:

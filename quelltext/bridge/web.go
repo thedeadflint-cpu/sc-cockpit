@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -116,6 +117,8 @@ func (a *App) lanURLs() []string {
 	}
 	return out
 }
+
+const linuxFirewall = "Ist auf diesem PC eine Firewall aktiv (ufw, firewalld), gib den Port %d/TCP für dein Heimnetz frei. Wie das geht, steht in LIESMICH-LINUX.md."
 
 type caller struct {
 	local bool
@@ -270,6 +273,13 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		w.passphrase(rw, r, who)
 	case p == "/api/einstellungen":
 		w.settings(rw, r, who)
+	case p == "/api/beenden" && who.local && beendeSelbst != nil:
+		if !postOK(r) {
+			deny(rw, 400, "ungültige Anfrage")
+			return
+		}
+		writeJSON(rw, map[string]any{"ok": true})
+		time.AfterFunc(200*time.Millisecond, beendeSelbst)
 	case p == "/api/diagnose" && who.local:
 		rw.Header().Set("Content-Type", "text/plain; charset=utf-8")
 		rw.Header().Set("Content-Disposition", `attachment; filename="sc-cockpit-diagnose.txt"`)
@@ -523,9 +533,13 @@ func (w *webServer) connectPage(rw http.ResponseWriter, r *http.Request) {
 h1{font-size:1.6rem;font-weight:600;margin:0 0 .5rem}h2{font-size:1.1rem;margin:2rem 0 .5rem}code{font:15px ui-monospace,Consolas,monospace;color:#7ee2a8;word-break:break-all}
 img{display:block;width:17.5rem;height:17.5rem;background:#fff;margin:1rem 0;image-rendering:pixelated}button{font:inherit;padding:.6rem 1.1rem;background:#16201b;color:#7ee2a8;border:1px solid #3c5a4a;border-radius:4px;cursor:pointer}
 button:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}p{margin:.5rem 0}.leise{color:#8b958f}</style><main><h1>` + t("Tablet oder Handy verbinden") + `</h1>`)
+	firewall := t("Beim ersten Mal fragt die Windows-Firewall, ob SC Cockpit im privaten Netz erreichbar sein darf. Erlaube das für private Netze.")
+	if runtime.GOOS == "linux" {
+		firewall = html.EscapeString(fmt.Sprintf(tx(lg, linuxFirewall), c.Port))
+	}
 	if !c.Netz {
 		b.WriteString(`<p>` + t("Der Netzmodus ist aus. Das Dashboard ist nur auf diesem PC erreichbar.") + `</p><p><button id="an">` + t("Netzmodus einschalten") + `</button></p>
-<p class="leise">` + t("Beim ersten Mal fragt die Windows-Firewall, ob SC Cockpit im privaten Netz erreichbar sein darf. Erlaube das für private Netze.") + `</p>`)
+<p class="leise">` + firewall + `</p>`)
 	} else {
 		urls := w.app.lanURLs()
 		if len(urls) == 0 {
@@ -537,13 +551,19 @@ button:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}p{margin:.5rem
 			}
 			fmt.Fprintf(&b, `<img src="/qr.png?i=%d" alt="%s"><p><code>%s</code></p>`, i, t("QR-Code mit der Adresse"), html.EscapeString(u))
 		}
+		if runtime.GOOS == "linux" {
+			b.WriteString(`<p class="leise">` + firewall + `</p>`)
+		}
 		b.WriteString(`<h2>` + t("So geht es") + `</h2><p>` + t("1. Tablet ins gleiche WLAN wie den PC bringen.") + `</p><p>` + t("2. Code mit der Kamera scannen oder die Adresse im Browser eintippen.") + `</p>
 <p>` + t("3. Im Browser-Menü „Zum Startbildschirm hinzufügen“ wählen, dann startet es wie eine App.") + `</p>
 <p class="leise">` + t("Die Adresse enthält einen Schlüssel. Gib sie nur an eigene Geräte. Telemetrie und Tasten bleiben im Heimnetz.") + `</p>
 <p><button id="neu">` + t("Neuen Schlüssel erzeugen") + `</button> <button id="aus">` + t("Netzmodus ausschalten") + `</button></p>`)
 	}
+	if beendeSelbst != nil {
+		b.WriteString(`<h2>` + t("Programm") + `</h2><p><button id="ende">` + t("SC Cockpit beenden") + `</button></p>`)
+	}
 	b.WriteString(`<script>function s(o){fetch("/api/einstellungen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(){setTimeout(function(){location.reload()},900)})}
-var e;(e=document.getElementById("an"))&&(e.onclick=function(){s({netz:true})});(e=document.getElementById("aus"))&&(e.onclick=function(){s({netz:false})});(e=document.getElementById("neu"))&&(e.onclick=function(){s({neuerSchluessel:true})});</script></main></html>`)
+var e;(e=document.getElementById("an"))&&(e.onclick=function(){s({netz:true})});(e=document.getElementById("aus"))&&(e.onclick=function(){s({netz:false})});(e=document.getElementById("neu"))&&(e.onclick=function(){s({neuerSchluessel:true})});(e=document.getElementById("ende"))&&(e.onclick=function(){e.disabled=true;fetch("/api/beenden",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})});</script></main></html>`)
 	rw.Header().Set("Content-Type", "text/html; charset=utf-8")
 	rw.Header().Set("Cache-Control", "no-store")
 	rw.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'")

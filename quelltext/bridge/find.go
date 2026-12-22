@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
 	"sync"
@@ -63,15 +64,25 @@ func launcherRoots() []string {
 	}
 	var out []string
 	for _, rel := range []string{`rsilauncher/logs/log.log`, `rsilauncher/log.log`} {
-		b, err := os.ReadFile(filepath.Join(base, filepath.FromSlash(rel)))
-		if err != nil {
-			continue
-		}
-		if len(b) > 2<<20 {
-			b = b[len(b)-2<<20:]
-		}
-		text := strings.ReplaceAll(string(b), `\\`, `\`)
-		for _, m := range rxLauncher.FindAllString(text, -1) {
+		out = append(out, launcherPfade(filepath.Join(base, filepath.FromSlash(rel)))...)
+	}
+	return out
+}
+
+// launcherPfade sucht im Protokoll des RSI-Launchers nach Spielordnern (Windows-Pfade, jeder nur einmal).
+func launcherPfade(file string) []string {
+	b, err := os.ReadFile(file)
+	if err != nil {
+		return nil
+	}
+	if len(b) > 2<<20 {
+		b = b[len(b)-2<<20:]
+	}
+	var out []string
+	seen := map[string]bool{}
+	for _, m := range rxLauncher.FindAllString(strings.ReplaceAll(string(b), `\\`, `\`), -1) {
+		if !seen[m] {
+			seen[m] = true
 			out = append(out, m)
 		}
 	}
@@ -104,10 +115,16 @@ func channelDirs(custom string) []string {
 		}
 	}
 	roots = append(roots, launcherRoots()...)
+	roots = append(roots, extraRoots(custom)...)
 	seen := map[string]bool{}
 	var out []string
 	add := func(dir string) {
 		key := strings.ToLower(filepath.Clean(dir))
+		if runtime.GOOS == "linux" { // dort führen oft mehrere Verknüpfungen zum selben Ordner
+			if real, err := filepath.EvalSymlinks(dir); err == nil {
+				key = real
+			}
+		}
 		if !seen[key] {
 			seen[key] = true
 			out = append(out, dir)

@@ -11,7 +11,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -57,6 +56,20 @@ func systemLang() string {
 	return "en"
 }
 
+const trayIcon = "assets/icon.ico"
+
+// zeigeLaufendes: das Programm läuft schon, der zweite Start zeigt nur das Dashboard.
+func zeigeLaufendes(a *App) { openDashboard(a) }
+
+// extraRoots nennt weitere Spielordner. Unter Windows reichen Laufwerke und Launcher-Protokoll.
+func extraRoots(custom string) []string { return nil }
+
+// beendeSelbst gibt es nur unter Linux (nicht jeder Desktop zeigt ein Symbol mit Menü).
+var beendeSelbst func()
+
+// systemFlags meldet zusätzliche Startoptionen an. Hier gibt es keine.
+func systemFlags() func(*App, int) bool { return func(*App, int) bool { return false } }
+
 func consoleAttached() bool { return false }
 
 func fatal(msg string) {
@@ -92,24 +105,12 @@ func openURL(target string) {
 
 // ---------------------------------------------------------------- Monitore
 
-type winRect struct{ Left, Top, Right, Bottom int32 }
-
 type monitorInfo struct {
 	Size    uint32
 	Monitor winRect
 	Work    winRect
 	Flags   uint32
 }
-
-type monitor struct {
-	handle  uintptr
-	r, work winRect
-	primary bool
-	scale   float64
-}
-
-func (m monitor) w() int { return int(m.r.Right - m.r.Left) }
-func (m monitor) h() int { return int(m.r.Bottom - m.r.Top) }
 
 var (
 	enumMu      sync.Mutex
@@ -153,42 +154,6 @@ func monitors() []monitor {
 		return out[i].r.Top < out[j].r.Top
 	})
 	return out
-}
-
-func monitorList() []map[string]any {
-	var out []map[string]any
-	for i, m := range monitors() {
-		out = append(out, map[string]any{"i": i + 1, "w": m.w(), "h": m.h(), "x": m.r.Left, "y": m.r.Top, "haupt": m.primary})
-	}
-	return out
-}
-
-// pickMonitor wählt den Monitor fürs Dashboard: Wunsch aus den Einstellungen, sonst ein
-// hochkant stehender, sonst ein Zweitmonitor (jeweils der am weitesten rechts).
-func pickMonitor(ms []monitor, want string) (monitor, bool) {
-	if len(ms) == 0 {
-		return monitor{}, false
-	}
-	if n, err := strconv.Atoi(strings.TrimSpace(want)); err == nil && n >= 1 && n <= len(ms) {
-		return ms[n-1], true
-	}
-	best := -1
-	for i, m := range ms {
-		if m.h() > m.w() {
-			best = i
-		}
-	}
-	if best < 0 {
-		for i, m := range ms {
-			if !m.primary {
-				best = i
-			}
-		}
-	}
-	if best < 0 {
-		best = 0
-	}
-	return ms[best], true
 }
 
 // ---------------------------------------------------------------- Dashboard-Fenster
@@ -335,15 +300,6 @@ func openDashboard(a *App) {
 	}
 }
 
-// savedOK prüft, ob eine gemerkte Fensterlage noch auf einen angeschlossenen Monitor fällt.
-func savedOK(f []int, ms []monitor) bool {
-	works := make([][4]int, 0, len(ms))
-	for _, m := range ms {
-		works = append(works, [4]int{int(m.work.Left), int(m.work.Top), int(m.work.Right), int(m.work.Bottom)})
-	}
-	return rectVisible(f, works)
-}
-
 // restoreWindow setzt das frisch geöffnete Fenster genau auf die gemerkte Lage (in echten Bildpunkten, unabhängig von der Skalierung).
 func restoreWindow(f []int) {
 	for i := 0; i < 40; i++ {
@@ -387,49 +343,6 @@ func windowState() ([]int, bool) {
 		zi = 1
 	}
 	return []int{int(r.Left), int(r.Top), int(r.Right - r.Left), int(r.Bottom - r.Top), zi}, true
-}
-
-func sameInts(a, b []int) bool {
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range a {
-		if a[i] != b[i] {
-			return false
-		}
-	}
-	return true
-}
-
-// rememberWindow hält die Fensterlage in den Einstellungen fest, damit das Dashboard beim nächsten Start dort wieder aufgeht.
-func rememberWindow(a *App) {
-	st, ok := windowState()
-	if !ok {
-		return
-	}
-	if a.merkeFenster(st) {
-		a.saveConfig()
-	}
-}
-
-// watchWindow sieht alle paar Sekunden nach dem Fenster. Gespeichert wird erst, wenn die Lage zweimal gleich war.
-func watchWindow(a *App) {
-	var cand []int
-	for {
-		select {
-		case <-a.quit:
-			return
-		case <-time.After(4 * time.Second):
-		}
-		st, ok := windowState()
-		if !ok {
-			continue
-		}
-		if sameInts(st, cand) {
-			rememberWindow(a)
-		}
-		cand = st
-	}
 }
 
 // closeDashboard schließt beim Beenden das Dashboard-Fenster (WM_CLOSE).
