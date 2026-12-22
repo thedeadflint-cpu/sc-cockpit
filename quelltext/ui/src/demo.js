@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------- Demo: erzeugt Datenpakete im Format der Brücke, ganz ohne Spiel
 const DS = {};
-const DEMO_BASE = {op: 'FLIGHT', foot: false, landed: false, gear: 'RETRACTED', lights: true, doors: 'CLOSED', lock: 'LOCKED', mm: 'SCM', eng: true, wpn: true, shd: true, cls: 'DRAK_Cutlass_Black', name: 'Drake Cutlass Black', qt: 'IDLE', space: false, misl: 0,
+const DEMO_BASE = {op: 'FLIGHT', role: 'PILOT', foot: false, landed: false, gear: 'RETRACTED', lights: true, doors: 'CLOSED', lock: 'LOCKED', mm: 'SCM', eng: true, wpn: true, shd: true, cls: 'DRAK_Cutlass_Black', name: 'Drake Cutlass Black', qt: 'IDLE', space: false, misl: 0,
   ifcs: {ifcsCoupled: 1, ifcsEsp: 1, ifcsGSafe: 1, ifcsCruiseMode: 0, ifcsSpeedLimiter: 1, ifcsProximityAssist: 1, ifcsStability: 1, ifcsCore: 1, ifcsWindCompensation: 0, ifcsCommandBehaviour: 0, ifcsGravityCompensation: 1},
   ws: {gimbalsLocked: false, staggeredFire: false, useLagPips: true, useSinglePips: false, useFadingPips: true, precisionLines: false, magnifiedUi: false, fallbackConvergenceDistance: false}};
 const DEMO_SCN = {
-  FLUG: {}, KAMPF: {op: 'COMBAT', space: true, misl: 1}, RAK: {op: 'MISSILE', space: true}, SCAN: {op: 'SCANNING', space: true},
+  FLUG: {}, KAMPF: {op: 'COMBAT', space: true, misl: 1}, TURRET: {op: 'TURRET', role: 'GUNNER', qt: 'TRAVELING', mm: 'NAVIGATION', space: true}, RAK: {op: 'MISSILE', space: true}, SCAN: {op: 'SCANNING', space: true},
   BERGBAU: {op: 'MINING', cls: 'MISC_Prospector', name: 'MISC Prospector'}, BERGUNG: {op: 'SALVAGE', cls: 'DRAK_Vulture', name: 'Drake Vulture', space: true},
   TANKEN: {op: 'REFUEL', cls: 'MISC_Starfarer', name: 'MISC Starfarer', space: true}, QT: {op: 'QUANTUM_NAVIGATION', qt: 'TRAVELING', mm: 'NAVIGATION', space: true},
   BODEN: {landed: true, gear: 'DEPLOYED', doors: 'OPENED', lock: 'UNLOCKED'}, FUSS: {foot: true}
@@ -23,7 +23,7 @@ function demoFrame() {
       universeTimeUnixMs: Date.now() + 930 * 365.25 * 864e5, shardId: 'pub_euw1b_13459838_100', shardName: 'pub_euw1b_13459838_100'}},
     actor: {
       vitals: {health: {current: 92, max: 100}, oxygen: {current: 0.99, max: 1}, hunger: {current: 70, max: 100}, thirst: {current: 55, max: 100}, bodyTemperature: {current: 36.8, max: 42}, heartRate: 80 + 5 * s(t), gravity: 1, pressure: 1, intoxicationLevel: 0},
-      state: {locomotion: DS.foot ? 'ACTOR_LOCOMOTION_STATE_ON_FOOT' : 'ACTOR_LOCOMOTION_STATE_SEATED', crewRole: DS.foot ? 'ACTOR_CREW_ROLE_UNSPECIFIED' : 'ACTOR_CREW_ROLE_PILOT', seatName: DS.foot ? '' : 'pilot_seat', uecBalance: 1284550, crimeStat: 0, playerName: 'Demo_Pilot',
+      state: {locomotion: DS.foot ? 'ACTOR_LOCOMOTION_STATE_ON_FOOT' : 'ACTOR_LOCOMOTION_STATE_SEATED', crewRole: DS.foot ? 'ACTOR_CREW_ROLE_UNSPECIFIED' : 'ACTOR_CREW_ROLE_' + DS.role, seatName: DS.foot ? '' : DS.role === 'GUNNER' ? 'turret_seat' : 'pilot_seat', uecBalance: 1284550, crimeStat: 0, playerName: 'Demo_Pilot',
         location: {hierarchy: [{id: 'Stanton', displayName: 'Stanton'}, {id: 'Stanton4', displayName: 'microTech'}, {id: 'NB', displayName: 'New Babbage'}], jurisdiction: {id: 'UEE', displayName: 'UEE'}, armisticeZone: DS.landed || DS.foot},
         trackedContract: {revision: 3, details: {contractId: 'c1', title: 'Fracht nach Port Tressler', giverName: 'Covalex Shipping', currentObjective: {text: 'Liefere 12 SCU Titan am Frachtdeck von Port Tressler ab'}, objectivesCompleted: 1, objectivesTotal: 3, endsAtUnixMs: DS.t0 + 1500000}}},
       environment: {externalTemperature: DS.space ? -120 : 21, ambientRadiationRate: 0, breathableAtmosphere: !DS.space}

@@ -1,0 +1,20 @@
+{
+ "AFK-Erinnerung": "AFK reminder",
+ "Ton zur AFK-Erinnerung": "Sound with the AFK reminder",
+ "Erinnern nach Minuten": "Remind after minutes",
+ "Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.": "A reminder only: a card and a sound when SC Cockpit has not detected any input from you for a while. SC Cockpit never presses anything by itself, because RSI’s rules forbid automation. Whether waving or a ping prevents the kick is not confirmed. Moving yourself is the safe way.",
+ "Noch da?": "Still there?",
+ "Seit {0} Minuten hat SC Cockpit keine Eingabe von dir erkannt. Bewege dich kurz im Spiel, damit dich der Server nicht wegen Untätigkeit trennt.": "SC Cockpit has not detected any input from you for {0} minutes. Move briefly in game so the server does not disconnect you for inactivity.",
+ "Einmal winken": "Wave once",
+ "Einmal pingen": "Ping once",
+ "Bin da": "I’m here",
+ "Turret": "Turret",
+ "REISE": "TRAVEL",
+ "PANZERUNG": "ARMOR",
+ "Panzerung": "Armor",
+ "PANZER {0#} HP": "ARMOR {0} HP",
+ "AB WERK": "STOCK",
+ "Panzerung ab Werk {0} HP": "Stock armor {0} HP",
+ "TEMPO {0#} m/s": "SPEED {0} m/s",
+ "Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht.": "Stock value from the game data. The game does not report the current state of the armor."
+}

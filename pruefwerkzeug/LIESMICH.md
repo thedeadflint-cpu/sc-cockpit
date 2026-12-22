@@ -18,11 +18,14 @@ Zusätzlich:
 
 `FRISCH=1 MOCK=1 /home/claude/testing/up52.sh` baut beide Oberflächen und das Programm, startet das nachgebaute Spiel und das Programm.
 `FRISCH=1` leert die Profile, `MOCK=1` startet das Test-Spiel neu, `SPRACHE=en` stellt Englisch ein.
+Seit 5.4 ist die klassische Ansicht die Vorgabe. Die älteren Skripte erwarten die MFD-Ansicht und brauchen deshalb zusätzlich `LOOK=mfd`
+(alle außer `ansichten.py`, `trade53.py` und `klive52.py`).
 Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile voraus und hinterlassen Einstellungen.
 
 | Datei | Zweck |
 |---|---|
-| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, hull |
+| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, hull, role |
+| `home/claude/testing/ansichten.py` | beide Ansichten, 43 Schritte (Vorgabe Klassik, Turret, Panzerung, AFK-Erinnerung) |
 | `home/claude/testing/live5.py` | MFD, 25 Bedienschritte (startet das Test-Spiel selbst neu) |
 | `tmp/t52/m52.py` | MFD, 21 Schritte (Warnungen, Wartungskarte, Ansichtswechsel) |
 | `tmp/t52/mfd52.py` | MFD 5.2, 39 Schritte (Seitenwahl, Karte, Ruckeln, Profile) |

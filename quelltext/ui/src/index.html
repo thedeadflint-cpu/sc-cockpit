@@ -70,6 +70,10 @@
         <label class="chk"><input type="checkbox" id="oanim"> Animationen: Sternstreifen im Quantensprung, Warnblinken</label>
         <label class="chk"><input type="checkbox" id="oruck"> Ruckeln bei Treffern am Rumpf</label>
         <label for="owart">Nachfrage „Gelandet. Wartung?“</label><select id="owart"><option value="zone">Nur in Waffenruhezonen (Stationen, Landezonen)</option><option value="immer">Überall nach der Landung</option><option value="aus">Aus</option></select>
+        <label class="chk"><input type="checkbox" id="oafk"> AFK-Erinnerung</label>
+        <label for="oafkm">Erinnern nach Minuten</label><input id="oafkm" type="number" min="1" max="60" step="1" inputmode="numeric">
+        <label class="chk"><input type="checkbox" id="oafkt"> Ton zur AFK-Erinnerung</label>
+        <p class="hint">Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
         <div class="row"><button type="button" id="bfull">Vollbild umschalten</button><button type="button" id="breset">Seiten zurücksetzen</button></div>
         <p class="hint">Jede Anzeige wechselt mit der linken Taste „Seite“ ihren Inhalt. Die Auswahl gilt je Ansicht, auf Wunsch für alle Ansichten.</p>
         <h3>Optik</h3>

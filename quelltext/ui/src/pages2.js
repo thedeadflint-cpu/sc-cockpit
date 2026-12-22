@@ -320,16 +320,16 @@ page('daten', {
   t: 'SCHIFFSDATEN', rate: 10, need: 'v',
   sub: () => STAND ? 'Stand ' + STAND : '',
   make(g) {
-    const rows = ['ROLLE', 'BESATZUNG', 'LÄNGE × BREITE', 'MASSE', 'FRACHT', 'TEMPO SCM / BOOST / MAX', 'NICKEN / GIEREN / ROLLEN', 'WASSERSTOFFTANK', 'QUANTUMTANK', 'QT-SPULZEIT', 'RUMPF', 'SCHILD', 'DECOY / NOISE', 'RAKETEN'];
-    g.innerHTML = t(20, 132, '', 's3 b', 'n') + `<path class="lf" d="M20 156H980"/>` + rows.map((l, i) => t(20, 204 + i * 50, l, 's1 d') + t(980, 204 + i * 50, '', 's2 e', 'v' + i)).join('') + t(20, 900, '', 's1 d', 'nt');
+    const rows = ['ROLLE', 'BESATZUNG', 'LÄNGE × BREITE', 'MASSE', 'FRACHT', 'TEMPO SCM / BOOST / MAX', 'NICKEN / GIEREN / ROLLEN', 'WASSERSTOFFTANK', 'QUANTUMTANK', 'QT-SPULZEIT', 'RUMPF', 'PANZERUNG', 'SCHILD', 'DECOY / NOISE', 'RAKETEN'];
+    g.innerHTML = t(20, 132, '', 's3 b', 'n') + `<path class="lf" d="M20 156H980"/>` + rows.map((l, i) => t(20, 200 + i * 47, l, 's1 d') + t(980, 200 + i * 47, '', 's2 e', 'v' + i)).join('') + t(20, 900, '', 's1 d', 'nt');
     const b = bind(g);
     let last;
     return M => {
       if (M.ship === last) return;
       const S = last = M.ship, V = S ? [cut(S.role, 34), S.crew, f1(S.l) + ' × ' + f1(S.w) + ' m', grp(S.mass) + ' kg', S.cargo + ' SCU', S.scm + ' / ' + S.boost + ' / ' + S.max + ' m/s', S.pyr.join(' / ') + ' °/s', grp(S.h2), grp(S.qf), S.qspool ? f1(S.qspool) + ' s' : '--',
-        grp(S.hull) + ' HP', grp(S.shield) + ' HP', S.cm.join(' / '), S.msl.length ? S.msl.map(m => m[5] + '× S' + m[1]).join(', ') : 'keine'] : [];
+        grp(S.hull) + ' HP', S.armor ? grp(S.armor) + ' HP' : '--', grp(S.shield) + ' HP', S.cm.join(' / '), S.msl.length ? S.msl.map(m => m[5] + '× S' + m[1]).join(', ') : 'keine'] : [];
       b.T('n', S ? cut(S.n, 38) : cut(M.name, 38));
-      for (let i = 0; i < 14; i++) b.T('v' + i, S ? String(V[i] == null ? '--' : V[i]) : '');
+      for (let i = 0; i < 15; i++) b.T('v' + i, S ? String(V[i] == null ? '--' : V[i]) : '');
       b.T('nt', S ? 'Werte ab Werk. Umbauten kennt das Dashboard nicht.' : 'Für „' + cut(M.cls || M.name, 30) + '“ liegen keine Daten vor.');
     };
   }

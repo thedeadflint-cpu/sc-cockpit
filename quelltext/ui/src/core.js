@@ -5,7 +5,7 @@
 let GONE = false;
 if (PROF.d.look === 'klassik' && !SCC.ohne && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/')); }
 const VER = '5.3.0';
-const MODE_IDS = ['FLUG', 'KAMPF', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
+const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -131,8 +131,9 @@ function derive(f) {
 }
 function autoMode() {
   if (M.foot) return 'FUSS';
+  if (M.op === 'TURRET' || M.role === 'GUNNER') return 'TURRET';
   switch (M.op) {
-    case 'COMBAT': case 'TURRET': return 'KAMPF';
+    case 'COMBAT': return 'KAMPF';
     case 'MISSILE': return 'RAK';
     case 'SCANNING': return 'SCAN';
     case 'MINING': return 'BERGBAU';
@@ -419,6 +420,7 @@ const PRESETS = [
 const SETS = {
   FLUG: ['pfd', 'sys', 'nav', 'schild', 'ifcs', 'ort', 'tueren', 'srv', 'daten', 'auftrag', 'sitzung', 'log'],
   KAMPF: ['waffen', 'schild', 'abwehr', 'pfd', 'sys', 'raketen', 'ifcs', 'srv', 'nav', 'daten', 'sitzung', 'log'],
+  TURRET: ['turret', 'nav', 'waffen', 'schild', 'pfd', 'ort', 'auftrag', 'srv', 'daten', 'vital', 'sitzung', 'log'], // ohne Täuschkörper und Komponenten
   RAK: ['raketen', 'abwehr', 'schild', 'pfd', 'waffen', 'sys', 'ifcs', 'srv', 'nav', 'daten', 'sitzung', 'log'],
   SCAN: ['scan', 'pfd', 'nav', 'sys', 'ort', 'schild', 'ifcs', 'srv', 'auftrag', 'daten', 'sitzung', 'log'],
   BERGBAU: ['bergbau', 'sys', 'pfd', 'schild', 'nav', 'ort', 'tueren', 'srv', 'auftrag', 'daten', 'sitzung', 'log'],
@@ -429,7 +431,7 @@ const SETS = {
   FUSS: ['ausr', 'vital', 'ort', 'auftrag', 'emotes', 'srv', 'sitzung', 'log', 'aus', 'aus', 'aus', 'aus'],
   TRADING: ['handel', 'hlog', 'fin', 'ort', 'nav', 'auftrag', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log']
 };
-const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading']];
+const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['TURRET', 'Turret'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading']];
 const MFDS = [];
 let LAY = PRESETS[1], ORI = 'h', TILES = null;
 // Freie Anordnung: ein Raster, 60 Einheiten breit. Eine Anzeige ist 1,08-mal so hoch wie breit.

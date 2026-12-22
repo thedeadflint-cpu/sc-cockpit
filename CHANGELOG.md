@@ -7,11 +7,18 @@
 - Updates per Klick: im Menü (MFD), unter Optionen (Klassik) oder am Symbol im Infobereich. SC Cockpit lädt die neue
   Version von GitHub, prüft sie, tauscht das Programm aus und startet neu. Einstellungen, Profile und Kassenbuch bleiben.
   Startet die neue Version nicht, kommt die bisherige von selbst zurück.
+- Ansicht „Turret“ in beiden Ansichten, automatisch für Schützen und im Geschützturm: Reise mit Ankunftszeit
+  groß, dazu Schilde, Rumpf und Waffen. Ohne Täuschkörper, Warnpanel und Zustand der Komponenten.
+- Panzerung ab Werk neben dem Rumpf und in den Schiffsdaten. Den aktuellen Zustand meldet das Spiel nicht.
+- AFK-Erinnerung nach 8 Minuten ohne erkannte Eingabe, ab Werk aus. Sie sendet nichts von selbst.
 
 ### Geändert
 
 - Das Programm fragt beim Start und einmal am Tag bei GitHub nach einer neuen Version. Abschaltbar im Menü unter
   Updates. Gesendet werden keine Daten über dich.
+- Die klassische Ansicht ist die Vorgabe. Wer ausdrücklich zur MFD-Ansicht gewechselt hat, behält sie.
+- Handelspotenzial rechnet je Rundreise: Flugzeit hin und zurück plus 10 Minuten Be- und Entladen (einstellbar,
+  vorher 15 Minuten je einfacher Fahrt). Der Stundenverdienst steht überall in kaUEC/h.
 
 ## 5.3 für Linux (22.12.2026)
 

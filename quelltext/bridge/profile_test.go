@@ -111,7 +111,7 @@ func TestProfile(t *testing.T) {
 	if json.Unmarshal(neu.d.Profile[0].Daten, &p1) != nil || p1["look"] != "mfd" || p1["x"] != "</script><b>" {
 		t.Errorf("nach Neustart fehlt Profil 1: %s", neu.d.Profile[0].Daten)
 	}
-	if neu.look(1) != "mfd" || neu.look(2) != "klassik" || neu.look(7) != "mfd" {
+	if neu.look(1) != "mfd" || neu.look(2) != "klassik" || neu.look(3) != "klassik" || neu.look(7) != "klassik" {
 		t.Errorf("Ansicht aus dem Profil falsch gelesen")
 	}
 	// Die Startadresse liefert die Ansicht des Profils: Profil 2 (Tablet) steht auf klassisch

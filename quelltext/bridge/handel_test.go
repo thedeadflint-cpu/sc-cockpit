@@ -263,10 +263,25 @@ func TestRouten(t *testing.T) {
 	pruefe(t, "beste", []any{r[0].Nach, r[0].SCU, r[0].Invest, r[0].Erloes, r[0].Gewinn, r[0].Grenze}, []any{"Lorville", 30, 30000, 45000, 15000, "lager"})
 	q := float64(h.fracht["q:drak_cutlass_black"])
 	pruefe(t, "Frachtraum aus der Tabelle", h.fracht["drak_cutlass_black"], 46)
-	soll := 15 + 30*1e6/q/60
+	flug := 2 * 30 * 1e6 / q / 60 // hin und zurück
+	soll := 10 + flug
 	if d := *r[0].Minuten - soll; d > 0.06 || d < -0.06 {
 		t.Errorf("Minuten %v statt %v", *r[0].Minuten, soll)
 	}
+	if d := *r[0].Flug - flug; d > 0.06 || d < -0.06 {
+		t.Errorf("Flug %v statt %v", *r[0].Flug, flug)
+	}
+	if d := float64(*r[0].Stunde) - 15000 / *r[0].Minuten * 60; d > 1 || d < -1 {
+		t.Errorf("je Stunde %v", *r[0].Stunde)
+	}
+	kurz := *r[0].Minuten
+	for lade, soll := range map[float64]float64{25: kurz + 15, 0: kurz, 999: kurz} { // einstellbar; Unsinn fällt auf 10 zurück
+		f.Lade = lade
+		if d := *hol()[0].Minuten - soll; d > 0.06 || d < -0.06 {
+			t.Errorf("Ladezeit %v: %v statt %v", lade, *hol()[0].Minuten, soll)
+		}
+	}
+	f.Lade = 0
 	f.Lager, f.Bedarf = true, true
 	r = hol()
 	pruefe(t, "ohne Lager und Bedarf", []any{len(r), r[0].Ware, r[0].Nach, r[0].SCU, r[0].Gewinn, r[1].Ware, r[1].Leer, r[1].Voll}, []any{2, "Gold", "Lorville", 46, 46000, "Quartz", false, false})

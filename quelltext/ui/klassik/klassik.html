@@ -265,6 +265,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .facepct{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:17px}
 #defInfo{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto 1fr;gap:.4rem 1.6rem;min-height:0}
 #defInfo .big{font-size:4.4rem}
+#armor{font-size:1.35rem;line-height:1.2;color:var(--label);white-space:nowrap}
 #shRegen{grid-column:1/-1;font-size:1.35rem;color:var(--label)}
 #comps{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.05rem 1.6rem;font-size:1.3rem;align-content:start}
 #comps div{display:flex;justify-content:space-between;gap:.6rem;white-space:nowrap}
@@ -519,6 +520,23 @@ body.lowmotion #grid>.pnl{transition:none}
 #optBtn.neu::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.5em;border-radius:50%;background:var(--amber)}
 #optBtn svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2}
 
+/* ---------- Turret: Reise groß, ohne Täuschkörper, Moduswahl und Komponenten ---------- */
+body[data-view=turret] :is(#comps,#dmgLog,#cms,#opSeg,#shipZones .zone){display:none}
+:is(.L-hoch,.L-quer) body[data-view=turret] #qt .body{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:1rem 3rem;align-items:center}
+:is(.L-hoch,.L-quer) body[data-view=turret] #qtState{font-size:4.4rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] :is(#qtEta,#qtDist){font-size:12rem;line-height:1.1;text-align:left;white-space:nowrap}
+:is(.L-hoch,.L-quer) body[data-view=turret] #qtDist{font-size:6.4rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] #qt .body>div>.lbl{text-align:left!important}
+:is(.L-hoch,.L-quer) body[data-view=turret] #route{height:5.4rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] :is(#route .la,#route .lb){font-size:2.4rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] #def .body{grid-template-columns:34rem 1fr;align-items:center}
+:is(.L-hoch,.L-quer) body[data-view=turret] #defSvg{max-height:32rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] #defInfo{grid-template-rows:auto auto auto;row-gap:1.6rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] #defInfo .big{font-size:7rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] #defInfo .abs{display:block;margin:0}
+:is(.L-hoch,.L-quer) body[data-view=turret] :is(#armor,#shRegen){font-size:1.7rem}
+:is(.L-hoch,.L-quer) body[data-view=turret] .wrow:not(.wh){font-size:1.6rem;min-height:3rem}
+
 /* ---------- Modusleiste ---------- */
 #modebar{display:flex;gap:.35rem;flex:none;height:3.6rem;position:relative}
 .mt{flex:1 1 0;min-width:0;font:inherit;color:var(--label);background:linear-gradient(180deg,rgb(var(--hr) / .07),rgb(var(--hr) / .02));border:0;border-bottom:2px solid rgb(var(--hr) / .25);
@@ -526,7 +544,7 @@ body.lowmotion #grid>.pnl{transition:none}
   clip-path:polygon(.7rem 0,100% 0,100% calc(100% - .7rem),calc(100% - .7rem) 100%,0 100%,0 .7rem);transition:background .2s,color .2s}
 .mt svg{width:1.7rem;height:1.7rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mt span{font-family:var(--disp);font-weight:700;font-size:.92rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.L-hoch .mt{gap:.4rem}.L-hoch .mt span{letter-spacing:.05em;font-size:.88rem} /* elf Reiter auf 1080 Punkten */
+.L-hoch .mt{gap:.3rem}.L-hoch .mt svg{width:1.5rem;height:1.5rem}.L-hoch .mt span{letter-spacing:.02em;font-size:.82rem} /* zwölf Reiter auf 1080 Punkten */
 .mt:hover{color:var(--value);background:linear-gradient(180deg,rgb(var(--hr) / .18),rgb(var(--hr) / .05))}
 .mt.on{color:#04131c;background:var(--holo);border-bottom-color:var(--holo);box-shadow:0 0 1.6rem rgb(var(--hr) / .55)}
 .mt.on::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:250% 100%;animation:tabShine .7s ease-out}
@@ -631,7 +649,8 @@ body.edit #editbar{display:flex}
 .ochip i{width:1.2em;height:1.2em;display:block}
 .ochip.on{border-color:var(--holo);box-shadow:0 0 1rem rgb(var(--hr) / .4)}
 .obtns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
-#opt input[type=text]{font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem;flex:1 1 12rem;min-width:0}
+.obtns label{align-self:center;font-size:1.4rem}
+#opt input:is([type=text],[type=number]){font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem;flex:1 1 12rem;min-width:0}
 #opt input[type=text]::placeholder{color:var(--dim)}
 #opt .obtns select{width:auto;flex:1 1 12rem;min-width:0}
 
@@ -962,7 +981,7 @@ body.stale #canvas{opacity:.38}
       </svg>
       <div id="defInfo">
         <div><div class="lbl">Schilde gesamt</div><div class="big glow" id="shTot">—</div></div>
-        <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div></div>
+        <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div><div id="armor" title="Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht."></div></div>
         <div id="shRegen">&nbsp;</div>
         <div id="hullWarn">Rumpf schwer beschädigt. Lande und repariere über das mobiGlas.</div>
         <div id="comps"></div>
@@ -1538,7 +1557,7 @@ function watchComfort(f){
   if (an) for (const [k,l] of COMP){
     const s=en(an[k],"ANNUNCIATOR_STATE_"), cls= s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor":"";
     const prev=sess.prevAnn["c_"+k]||"";
-    if (cls && cls!==prev && (cls==="major" || prev==="")){ toast(`${cls==="major"?"Störung":"Hinweis"}: ${l}`, cls==="major"?"Bauteil prüfen, ggf. landen und reparieren":"", cls==="major"?"bad":"warn"); logDmg(`${l}: ${cls==="major"?"Störung":"Hinweis"}`); }
+    if (cls && cls!==prev && (cls==="major" || prev==="")){ if (view!=="turret" && !(viewMode==="auto" && gameView()==="turret")) toast(`${cls==="major"?"Störung":"Hinweis"}: ${l}`, cls==="major"?"Bauteil prüfen, ggf. landen und reparieren":"", cls==="major"?"bad":"warn"); logDmg(`${l}: ${cls==="major"?"Störung":"Hinweis"}`); }
     sess.prevAnn["c_"+k]=cls;
   }
   // Rumpftreffer
@@ -1808,6 +1827,7 @@ function renderDefense(vs){
   setHTML("shRegen", vs? regen : "\u00a0");
   const hp=num(get(vs,"health"));
   setHTML("hull", hp===undefined? "—" : `${pct(hp)}<span class="unit">%</span>${absHp(hp,"hull")}`); $("hull").style.color = hp===undefined? "" : colorFor(hp*100,50,25);
+  setText("armor", vs&&shipRec&&shipRec.armor? `Panzerung ab Werk ${NF0.format(shipRec.armor)} HP` : "");
   setAttr("hullBody","stroke", hp===undefined? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
   setAttr("hullCracks","opacity", hp===undefined? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
   $("hullWarn").classList.toggle("show", hp!==undefined && hp<0.4);
@@ -2302,14 +2322,15 @@ function wname(name){ const r=wstat(name); if (r) return r.n; const c=wclass(nam
 function absHp(fr, key){ const s=shipRec; return s&&s[key]&&fr!==undefined ? `<span class="abs">${NF0.format(clamp01(fr)*s[key])} HP</span>` : ""; }
 
 /* ---------- Ansichten ---------- */
-const VIEWS = [["flight","Flug","Flugmodus"],["combat","Kampf","Kampfmodus"],["missile","Raketen","Raketenmodus"],["scan","Scan","Scanmodus"],["mining","Bergbau","Bergbaumodus"],
+const VIEWS = [["flight","Flug","Flugmodus"],["combat","Kampf","Kampfmodus"],["turret","Turret","Turret"],["missile","Raketen","Raketenmodus"],["scan","Scan","Scanmodus"],["mining","Bergbau","Bergbaumodus"],
                ["salvage","Bergung","Bergungsmodus"],["refuel","Tanken","Betankung"],["nav","Quantum","Quantennavigation"],["foot","Zu Fuß","Zu Fuß"],["trade","Trading","Trading"]];
-const OP2VIEW = {COMBAT:"combat",TURRET:"combat",MISSILE:"missile",SCANNING:"scan",MINING:"mining",SALVAGE:"salvage",REFUEL:"refuel",QUANTUM_NAVIGATION:"nav"};
+const OP2VIEW = {COMBAT:"combat",TURRET:"turret",MISSILE:"missile",SCANNING:"scan",MINING:"mining",SALVAGE:"salvage",REFUEL:"refuel",QUANTUM_NAVIGATION:"nav"};
 const VIEW_ACT = {flight:"v_set_flight_mode",combat:"v_set_guns_mode",scan:"v_set_scan_mode",mining:"v_set_mining_mode",salvage:"v_set_salvage_mode",refuel:"v_set_refuel_mode",nav:"v_set_quantum_mode"};
 const ICON = {
   auto:"M4 12a8 8 0 0 1 14-5M20 4v4h-4M20 12a8 8 0 0 1-14 5M4 20v-4h4",
   flight:"M12 3L14.5 10L21 14V16L14.5 14.5L13.5 19L15.5 20.5V21.5L12 20.5L8.5 21.5V20.5L10.5 19L9.5 14.5L3 16V14L9.5 10Z",
   combat:"M12 2v6M12 16v6M2 12h6M16 12h6M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10",
+  turret:"M4 20H20M6 20V16H18V20M8 16A4 4 0 0 1 16 16M12 12L20 4M9.5 10.5L15 5",
   missile:"M14 4C18 3 21 6 20 10L11 19L5 13ZM5 13L3 17M11 19L7 21M5 19L8 16M15 9h.01",
   scan:"M12 12L18.5 5.5M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5",
   mining:"M6 3H18L21 9L12 21L3 9ZM3 9H21M9 3L7.5 9L12 21L16.5 9L15 3",
@@ -2330,6 +2351,7 @@ const EXTRA=[[9,["spec",14,0],["chk",10,0]],[8,["rec",24,0]]];
 const TPL_H = {
   flight:[["*",["hero",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["qt",24]],[13,["ifcs",15],["doors",9]],[15,["weap",14,0],["threat",10,0]],[7,["pil",24]],...EXTRA,...TAIL],
   combat:[["*",["hero",24]],[17,["weap",24]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,...TAIL],
+  turret:[["*",["qt",24]],[20,["def",24]],[23,["weap",24]],[8,["loc",14],["ctr",10]],[20,["hero",24,0]],[7,["pil",24,0]],[8,["fuel",24,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]],
   missile:[["*",["hero",24]],[14,["msl",24]],[14,["threat",10],["def",14]],[16,["weap",24,0]],[6,["ann",24]],[7,["pil",24]],...EXTRA,...TAIL],
   scan:[["*",["hero",24]],[22,["scan",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   mining:[["*",["hero",24]],[22,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
@@ -2342,6 +2364,7 @@ const QM = (id,call)=>[[20,[id,"*"],["ann",10]],[15,["hero",22],["loc",7],["ctr"
 const TPL_Q = {
   flight:[[19,["hero","*"],["qt",8],["loc",7],["ctr",7],["rec",8]],[14,["def",13],["fuel",7],["ann",10],["pil","*"],["threat",14],["chk",8]],[15,["ifcs",14],["doors",11],["weap",14],["spec",9],["perf",7],["srv",6],["log",4]]],
   combat:[[19,["hero","*"],["threat",14],["loc",7],["qt",8],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["weap","*"],["ifcs",14],["doors",11],["spec",9],["perf",8],["srv",6],["log",4]]],
+  turret:[[24,["qt","*"],["loc",9],["ctr",9]],[24,["def",20],["weap","*"]]],
   missile:[[19,["hero","*"],["threat",14],["loc",7],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["msl","*"],["weap",14],["spec",9],["perf",8],["srv",6],["log",4]]],
   scan:QM("scan","fuel"), mining:QM("mine","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
   nav:[[19,["hero","*"],["qt",8],["rec",8]],[14,["fuel",7],["spec",13],["ann",10],["pil","*"]],[15,["loc",7],["ctr",8],["chk",8],["ifcs",14],["doors",11],["perf",8],["srv",6],["log","*"]]],
@@ -2456,11 +2479,12 @@ addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDra
 
 /* ---------- Ansicht wählen: automatisch nach Spielmodus oder fest ---------- */
 let viewMode = store.get("view") || "auto", view = "flight", viewCand = "flight", viewCandSince = 0;
-{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",raketen:"missile",missile:"missile",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade"}[params.get("view")];
+{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",turret:"turret",raketen:"missile",missile:"missile",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade"}[params.get("view")];
   if (pv) viewMode=pv; if (!VIEWS.some(v=>v[0]===viewMode) && viewMode!=="auto") viewMode="auto"; }
 function gameView(){
   if (!F) return "flight";
   if (!get(F,"vehicle.state")) return F.actor? "foot":"flight";
+  if (en(get(F,"actor.state.crewRole"),"ACTOR_CREW_ROLE_")==="GUNNER") return "turret";
   return OP2VIEW[en(get(F,"actor.state.operatorMode"),"ACTOR_OPERATOR_MODE_")] || "flight";
 }
 function decideView(){
@@ -2509,19 +2533,19 @@ function renderTrade(){
       +trBtn("lager","Lager egal",HD.f.lager)+trBtn("bedarf","Nachfrage egal",HD.f.bedarf)+trBtn("filter","Filter")+(fr.length? `<button class="btn sm always${bord?" on":""}" type="button" data-tr="bord">${esc(T("An Bord"))} ${fr.length}</button>`:"")+`</div>`;
     trRahmen("trpB",k).innerHTML = !L.length? trLeer(HD.leer()) : L.map((r,i)=>`<button type="button" class="trr" data-tr="${bord?"an":"route"}" data-i="${bord?r.an:i}">
       <b>${esc(r.ware)} <small>${esc(HD.scu(r.scu))}</small></b><b class="${r.gewinn<0?"r":"g"}">${esc(HD.plus(r.gewinn))}</b>
-      <span>${esc((bord?"":r.von+" ")+"→ "+HD.mitSys(r.nach,r.nachSys))}</span><span>${bord? esc(HD.alter(r.t)) : r.stunde!=null? "≈ "+esc(HD.n0(r.stunde))+"/h":""}</span>
+      <span>${esc((bord?"":r.von+" ")+"→ "+HD.mitSys(r.nach,r.nachSys))}</span><span>${bord? esc(HD.alter(r.t)) : r.stunde!=null? "≈ "+esc(HD.kah(r.stunde)):""}</span>
       <small>${bord?"":esc(T("EK"))+" "+esc(HD.n0(r.kauf))+" · "}${esc(T("VK"))} ${esc(HD.n0(r.verkauf))} · ${esc(T(bord?"Erlös":"Investition"))} ${esc(HD.n0(bord?r.erloes:r.invest))}</small><small>${bord?"":esc(HD.proz(r.rendite))}</small></button>`).join("");
     trRahmen._r=L;
   }
   if (MOUNTED.has("trl")){
     const L=(z&&z.vorgaenge||[]).filter(TR_P[trArt]); setText("trlN", demoT||(z?z.kanal:""));
-    const k=`<div class="trs"><div><small>${esc(T("Gewinn aus Handel"))}</small><b class="${s.handel<0?"r":""}">${z?esc(HD.plus(s.handel)):"–"}</b></div><div><small>aUEC/h</small><b>${s.stunde!=null?esc(HD.n0(s.stunde)):"–"}</b></div><div><small>${esc(T("Abgeschlossen"))}</small><b>${z?s.fertig:"–"}</b></div></div>
+    const k=`<div class="trs"><div><small>${esc(T("Gewinn aus Handel"))}</small><b class="${s.handel<0?"r":""}">${z?esc(HD.plus(s.handel)):"–"}</b></div><div><small>kaUEC/h</small><b>${s.stunde!=null?esc(HD.ka(s.stunde)):"–"}</b></div><div><small>${esc(T("Abgeschlossen"))}</small><b>${z?s.fertig:"–"}</b></div></div>
       <div class="trb">${trSel("art","Status",TR_F,trArt)}${trBtn("kauf","Einkauf eintragen")}</div>`;
     trRahmen("trlB",k).innerHTML = !L.length? trLeer(!z? HD.fehler||"Lädt …" : trArt? "Kein Vorgang mit diesem Status." : "Noch kein Handel. Käufe und Verkäufe am Terminal erscheinen hier von selbst.") : L.map(v=>{
       const vk=v.verkaeufe||[], p=v.plan, plan=v.status==="geplant", ziel=vk.length? vk[vk.length-1].ort : p? p.nach : "", farbe={verloren:"r",offen:"a",teilweise:"a",geplant:"c",abgeschlossen:"g"}[v.status];
       return `<div class="trw"><button type="button" class="trr" data-tr="vorgang" data-i="${v.id}"><b>${esc(v.ware)} <small>${esc(HD.scu(plan?p.scu:v.scu))}</small></b><span class="${farbe}">${esc(T(HD.STATUS[v.status]))}</span>
         <span>${esc(HD.wann(v.t))} · ${esc(plan?p.von:v.ohne?T("Einkauf unbekannt"):v.ort||"–")}${ziel?" → "+esc(ziel):""}</span><b class="${v.gewinn<0?"r":""}">${plan? esc(HD.plus(p.erloes-p.kauf)) : vk.length||v.weg? esc(HD.plus(v.gewinn)):""}</b>
-        <small>${plan? esc(T("Erwarteter Gewinn")) : (v.ohne?"":esc(T("EK"))+" "+esc(HD.n0(v.kosten))+" · ")+esc(T("Erlös"))+" "+esc(HD.n0(v.erloes))+(v.ohne?"":" · "+esc(HD.dauer(v.dauer)))}</small><small>${v.rendite!=null? esc(HD.proz(v.rendite)):""}${v.stunde!=null? " · "+esc(HD.kurz(v.stunde))+"/h":""}</small></button>${v.rest>0&&!plan? `<button type="button" class="btn sm always trbug" data-tr="bug" data-i="${v.id}" title="${esc(T("Fracht ausbuchen"))}">🐞 Bug</button>`:""}</div>`; }).join("");
+        <small>${plan? esc(T("Erwarteter Gewinn")) : (v.ohne?"":esc(T("EK"))+" "+esc(HD.n0(v.kosten))+" · ")+esc(T("Erlös"))+" "+esc(HD.n0(v.erloes))+(v.ohne?"":" · "+esc(HD.dauer(v.dauer)))}</small><small>${v.rendite!=null? esc(HD.proz(v.rendite)):""}${v.stunde!=null? " · "+esc(HD.kah(v.stunde)):""}</small></button>${v.rest>0&&!plan? `<button type="button" class="btn sm always trbug" data-tr="bug" data-i="${v.id}" title="${esc(T("Fracht ausbuchen"))}">🐞 Bug</button>`:""}</div>`; }).join("");
   }
   if (MOUNTED.has("trf")){
     const B=z&&z.buchungen||[], rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10, W=Math.round(Math.max(300,$("trfB").clientWidth/(18*rem)*250)||620); setText("trfN", demoT||(z?z.kanal:""));
@@ -2587,6 +2611,9 @@ function renderOpt(){
      ${row("cfg","shake","Ruckeln bei Treffern",!!CFG.shake && !CALM," das Bild ruckt kurz bei Rumpfschaden")}
      <h4>Nachfrage „Gelandet. Wartung?“</h4><div class="ochips">${[["zone","Nur in Waffenruhezonen"],["immer","Überall nach der Landung"],["aus","Aus"]].map(([id,l])=>`<button type="button" class="ochip${CFG.svc===id?" on":""}" data-o="svc" data-id="${id}">${l}</button>`).join("")}</div>
      <p>Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>
+     <h4>AFK-Erinnerung</h4><p>Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
+     ${row("afk","an","AFK-Erinnerung",AFK.c.an)}${row("afk","ton","Ton zur AFK-Erinnerung",AFK.c.ton)}
+     <div class="obtns"><label for="optAfk">Erinnern nach Minuten</label><input id="optAfk" data-o="afkmin" type="number" min="1" max="60" step="1" inputmode="numeric" value="${AFK.c.min}"></div>
      <h4>Animationen</h4><div class="ochips">${[["Aus","nichts bewegt sich von selbst"],["Dezent","Quantensprung, Warnungen, Übergänge"],["Voll","alles wie in Version 4"]].map(([l],i)=>`<button type="button" class="ochip${AN===i?" on":""}" data-o="anim" data-id="${i}">${l}</button>`).join("")}</div>
      <p>${CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa beim Quantensprung oder bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit."][AN]}</p>
      <h4>Bildrate</h4><div class="ochips">${[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]].map(([h,l])=>`<button type="button" class="ochip${HZ===h?" on":""}" data-o="hz" data-id="${h}">${l}</button>`).join("")}</div>
@@ -2609,10 +2636,12 @@ function initOpt(){
   $("optBtn").addEventListener("click", ()=> $("opt").classList.contains("show")? closeOpt() : openOpt());
   $("optClose").addEventListener("click", closeOpt);
   $("opt").addEventListener("change", e=>{ if (e.target.dataset.o==="optview"){ optView=e.target.value; renderOpt(); }
+    else if (e.target.dataset.o==="afkmin"){ AFK.setze({min:e.target.value}); e.target.value=AFK.c.min; }
     else if (e.target.dataset.o==="lang"){ PROF.flush(); PROF.setLang(e.target.value); }
     else if (e.target.dataset.o==="monitor") progPost("/api/einstellungen",{monitor:e.target.value}).then(j=>{ PINFO=j; }).catch(()=>{}); });
-  $("opt").addEventListener("click", e=>{ const el=e.target.closest("[data-o]"); if(!el||el.tagName==="SELECT") return; const o=el.dataset.o, id=el.dataset.id, v=optView||view;
-    if (o==="vis") setVis(v,id,!isVis(v,id));
+  $("opt").addEventListener("click", e=>{ const el=e.target.closest("[data-o]"); if(!el||el.tagName==="SELECT"||el.tagName==="INPUT") return; const o=el.dataset.o, id=el.dataset.id, v=optView||view;
+    if (o==="afk") AFK.setze({[id]:!AFK.c[id]});
+    else if (o==="vis") setVis(v,id,!isVis(v,id));
     else if (o==="anim"){ CFG.anim=Number(id); saveCfg(); setAnim(CFG.anim); }
     else if (o==="hz"){ HZ=CFG.hz=Number(id); saveCfg(); if (demo){ clearInterval(demoTimer); demoTimer=null; startDemo(); } else connect(); }
     else if (o==="look"){ if (SCC.ohne) return; PROF.d.look="mfd"; PROF.save(); PROF.go(); return; }
@@ -2808,7 +2837,7 @@ function renderSpec(c){
   setText("specNote", sd? `${sd.role}${DSTAND? ", Stand "+DSTAND.split(" ")[0]:""}` : "");
   if (!sd){ setHTML("specTiles", `<div style="grid-column:1/-1;border:0;font-size:1.4rem" class="mut">${c.vs? "Für dieses Fahrzeug liegen keine Schiffsdaten vor." : "Schiffsdaten erscheinen, sobald du in einem Fahrzeug sitzt."}</div>`); return; }
   setHTML("specTiles", tiles([["SCM / Boost", `${sd.scm} / ${sd.boost} m/s`], ["Höchsttempo", NF0.format(sd.max)+" m/s"], ["Drehrate P/Y/R", sd.pyr.map(v=>NF0.format(v)).join("/")+" °/s"], ["Besatzung", String(sd.crew)],
-    ["Rumpf", NF0.format(sd.hull)+" HP"], ["Schild", NF0.format(sd.shield)+" HP"], ["DPS / Alpha ab Werk", sd.dps? `${NF0.format(sd.dps)} / ${NF0.format(sd.alpha)}`:"—"], ["Fracht", NF0.format(sd.cargo)+" SCU"],
+    ["Rumpf", NF0.format(sd.hull)+" HP"], ["Panzerung", sd.armor? NF0.format(sd.armor)+" HP":"—"], ["Schild", NF0.format(sd.shield)+" HP"], ["DPS / Alpha ab Werk", sd.dps? `${NF0.format(sd.dps)} / ${NF0.format(sd.alpha)}`:"—"], ["Fracht", NF0.format(sd.cargo)+" SCU"],
     ["Wasserstoff", NF0.format(sd.h2)], ["Quantentank", NF0.format(sd.qf)], ["Quantum-Reichweite", sd.qrange? NF0.format(sd.qrange)+" Gm":"—"], ["Quantum-Tempo", sd.qspeed? NF0.format(sd.qspeed/1000)+" Mm/s":"—"],
     ["Länge × Breite", `${NF0.format(sd.l)} × ${NF0.format(sd.w)} m`], ["Masse", NF0.format(sd.mass/1000)+" t"], ["Decoy / Noise", `${sd.cm[0]} / ${sd.cm[1]}`], ["Spool", sd.qspool? NF1.format(sd.qspool)+" s":"—"]].filter(t=>t[1]!=="—")));
 }
@@ -2930,6 +2959,7 @@ document.addEventListener("dblclick",e=>{ if(e.target.closest("[data-act],button
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && document.fullscreenElement) wake(); });
 const localHost=/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(location.host) || /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$/.test(location.host);
 if (location.protocol==="file:" || params.has("demo") || !localHost) startDemo(); else connect();
+AFK.start({daten:()=>F&&F.actor&&!["FRONT_END","LOADING"].includes(en(get(F,"game.state"),"GAME_STATE_"))&&(demo||conn.state==="connected")? F:null, zuFuss:()=>!get(F,"vehicle.state"), kann:n=>!controlsLocked&&actionAvailable(n), act:n=>sendAction(n,null)});
 setInterval(kick, 1000); // Uhr, Laufzeiten und Wartebilder auch ohne Daten
 /* Hintergrund (Verläufe, Wabenmuster, Rasterlinien) einmal als Bild berechnen. Sonst zeichnet der Browser ihn bei jeder
    Änderung in dem betroffenen Bereich neu. Nur in den Monitor-Layouts, dort scrollt die Seite nicht. */

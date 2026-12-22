@@ -337,7 +337,7 @@ type routenFilter struct {
 	Bedarf   bool     `json:"bedarf"`   // Nachfrage ignorieren
 	Illegal  bool     `json:"illegal"`  // auch verbotene Ware
 	Sort     string   `json:"sort"`     // gewinn | stunde | rendite | invest | weg
-	Minuten  float64  `json:"minuten"`  // Landen, Laden, Verkaufen je Fahrt
+	Lade     float64  `json:"lade"`     // Be- und Entladen in Minuten, zusammen für die ganze Rundreise
 }
 
 type route struct {
@@ -356,7 +356,8 @@ type route struct {
 	Gewinn   int64    `json:"gewinn"`
 	Rendite  float64  `json:"rendite"`
 	Gm       *float64 `json:"gm"`
-	Minuten  *float64 `json:"minuten"`
+	Flug     *float64 `json:"flug"`    // Quantumflug in Minuten, hin und zurück
+	Minuten  *float64 `json:"minuten"` // Flug und Ladezeit zusammen
 	Stunde   *int64   `json:"stunde"`
 	Lager    float64  `json:"lager"`
 	Bedarf   float64  `json:"bedarf"`
@@ -446,8 +447,8 @@ func (h *handel) routen(f routenFilter) map[string]any {
 	if f.SCU > 0 {
 		raum = f.SCU
 	}
-	if math.IsNaN(f.Minuten) || f.Minuten < 1 || f.Minuten > 240 {
-		f.Minuten = 15
+	if math.IsNaN(f.Lade) || f.Lade < 1 || f.Lade > 240 {
+		f.Lade = 10
 	}
 	budget := float64(f.Budget)
 	if budget <= 0 {
@@ -571,9 +572,12 @@ func (h *handel) routen(f routenFilter) map[string]any {
 				if g, ok := meter(von, nach); ok {
 					r.Gm = &g
 					if qs > 0 {
-						m := math.Round((f.Minuten+g*1e6/qs/60)*10) / 10
+						// UEX nennt nur Entfernungen. Die Flugzeit ist daraus gerechnet, zweimal: hin und zurück.
+						fl := 2 * g * 1e6 / qs / 60
+						m := math.Round((f.Lade+fl)*10) / 10
+						fl = math.Round(fl*10) / 10
 						st := int64(math.Round(float64(r.Gewinn) / m * 60))
-						r.Minuten, r.Stunde = &m, &st
+						r.Flug, r.Minuten, r.Stunde = &fl, &m, &st
 					}
 				}
 				if best == nil || besser(&r, best) {

@@ -7,8 +7,8 @@ Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie 
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen zwei
 Ansichten, beide auf Deutsch und Englisch:
 
+- **Klassik**: die Optik aus Version 4 mit freien Fenstern. Damit startet das Dashboard.
 - **MFD**: Mehrzweckanzeigen mit festen Seiten und sechs Tasten.
-- **Klassik**: die Optik aus Version 4 mit freien Fenstern.
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
@@ -111,7 +111,8 @@ Die Profile liegen in der Datei `profile.json` neben dem Programm. Wer sie siche
 einen anderen PC kopiert, nimmt seine Anordnungen mit. Der Browser braucht dafür keinen eigenen
 Speicher mehr, es ist also gleich, ob er Daten beim Schließen löscht.
 
-Zwischen den Ansichten wechselst du so, die Wahl gehört zum Profil:
+Ab Werk zeigt jedes Profil die klassische Ansicht. Wer schon einmal ausdrücklich zur MFD-Ansicht
+gewechselt hat, behält sie. Zwischen den Ansichten wechselst du so, die Wahl gehört zum Profil:
 
 | Von | Weg |
 |---|---|
@@ -213,6 +214,24 @@ Verlangt dein System reduzierte Bewegung, ruckelt nichts.
 Das Dashboard löst nie von selbst etwas aus, auch nicht bei einer Raketenwarnung oder nach der
 Landung. Jede Aktion braucht einen Tastendruck von dir.
 
+**AFK-Erinnerung.** Ab Werk aus. Eingeschaltet (MFD: Menü, Anzeige; Klassik: Optionen) erscheint nach
+8 Minuten ohne erkannte Eingabe eine Karte, auf Wunsch mit Ton; die Zeit ist einstellbar. „Einmal winken“
+(zu Fuß) oder „Einmal pingen“ (im Schiff) sendet genau einen Befehl, und nur, wenn du tippst.
+
+- Warum nicht automatisch: Die Lizenz der Telemetrie-Schnittstelle (`lizenzen/`, Abschnitt 4) erlaubt nur
+  Befehle, die der Spieler bewusst auslöst, und verbietet Automatisierung und Bots.
+- Lenken und Laufen sieht SC Cockpit nicht als Eingabe. Als Eingabe zählen Sitz, Modus, Fahrwerk, Licht und
+  Boost. Die Karte kann also auch kommen, während du fliegst.
+- Ob ein Gruß oder Ping aus dem Dashboard den AFK-Kick verhindert, ist nicht geprüft.
+
+**Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“:
+Reise mit Ziel, Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel
+und der Zustand der Komponenten fehlen dort bewusst.
+
+**Panzerung.** Neben dem Rumpf steht die Panzerung ab Werk aus den Spieldaten. Das ist nicht ihr aktueller
+Zustand, den meldet das Spiel nicht. Auch die Kühlleistung meldet es nicht in Prozent, nur ob die Kühler
+an sind und ob es eine Störung gibt.
+
 
 ## Bedienung: MFD-Ansicht
 
@@ -244,6 +263,7 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 | SYSTEME | zehn Warnleuchten, Energieverteilung, Rumpf, Schild, Tanks |
 | SCHILD | Schildseiten rund ums Schiff, Rumpf. Das Schiff wird gelb unter 40 % Rumpf, rot unter 20 % |
 | NAV | Sprungfenster, Reise als Strahl mit Schiffsmarke, Ziel, Ankunft, Reststrecke, Tanks |
+| TURRET | Reise, Schild, Rumpf, Panzerung ab Werk, Waffen mit Reichweite |
 | IFCS | elf Flughilfen zum Umschalten |
 | WAFFEN | Bordwaffen mit Klarnamen, Größe, Alpha, DPS, Reichweite; Zieleinstellungen |
 | ABWEHR | Raketenwarnung, Decoy und Noise, Merkhilfe zur Abwehr |
@@ -341,14 +361,18 @@ wählst. Er funktioniert auch, wenn das Spiel nicht läuft.
 
 **So greift es ineinander:** Route antippen, „Als Plan übernehmen“. Kaufst du die Ware im Spiel,
 füllt sich der Plan mit Menge, Preis, Ort und Schiff. Verkaufst du sie, rechnet das Log Gewinn und
-aUEC/h aus, und das Kassenbuch bucht mit. Auch ohne Plan wird jeder Handel erfasst.
+kaUEC/h aus, und das Kassenbuch bucht mit. Auch ohne Plan wird jeder Handel erfasst.
 
 **Handelspotenzial.** Standort und zuletzt geflogenes Schiff sind vorgewählt. Je Ware und Einkaufsort
 steht nur das beste Ziel in der Liste. Im Filter wählst du
-ein anderes bisher geflogenes Schiff, Menge, Budget, Systeme, Sortierung (Gewinn, aUEC/h, Rendite,
+ein anderes bisher geflogenes Schiff, Menge, Budget, Systeme, Sortierung (Gewinn, kaUEC/h, Rendite,
 Investition, Weg) und ob Lagerbestand oder Nachfrage ignoriert werden. „An Bord“ zeigt die besten
-Verkaufsorte für Fracht, die du schon hast. aUEC/h ist eine Schätzung: Flugzeit im Quantum plus
-15 Minuten je Fahrt, im Filter änderbar.
+Verkaufsorte für Fracht, die du schon hast. kaUEC/h (tausend aUEC je Stunde) ist eine
+Schätzung für die ganze Rundreise: Flugzeit hin und zurück plus 10 Minuten zum Be- und Entladen, im
+Filter änderbar. UEX nennt keine Flugzeiten, nur Entfernungen. Die Flugzeit ist daraus und aus dem
+Quantumtempo des Schiffs ab Werk gerechnet; Start, Landung und Sprungpunkte kommen dazu,
+und zwischen Orten am selben Planeten zählt UEX keine Strecke, die Schätzung ist dort also zu gut. Im
+Trading-Log zählt dagegen die gemessene Zeit vom Einkauf bis zum Verkauf, ohne Rückflug.
 
 **Trading-Logs.** Jeder Vorgang ist geplant, offen, teilweise verkauft, abgeschlossen oder verloren.
 Bei mehreren Käufen derselben Ware wird der älteste zuerst verkauft. „🐞 Bug“ bucht

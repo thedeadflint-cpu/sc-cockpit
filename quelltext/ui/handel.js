@@ -8,13 +8,14 @@ const HD = (() => {
     ['gebuehr', 'Gebühren'], ['strafe', 'Strafen'], ['transfer', 'Überweisungen'], ['sonst', 'Sonstiges']];
   const KAT = Object.fromEntries(KATS);
   const STATUS = {geplant: 'Geplant', offen: 'Offen', teilweise: 'Teilweise verkauft', abgeschlossen: 'Abgeschlossen', verloren: 'Verloren'};
-  const SORT = [['gewinn', 'Gewinn'], ['stunde', 'aUEC/h'], ['rendite', 'Rendite'], ['invest', 'Kleinste Investition'], ['weg', 'Kürzester Weg']];
+  const SORT = [['gewinn', 'Gewinn'], ['stunde', 'kaUEC/h'], ['rendite', 'Rendite'], ['invest', 'Kleinste Investition'], ['weg', 'Kürzester Weg']];
   const AB = [['hier', 'Ab hier'], ['system', 'Ab diesem System'], ['alle', 'Ab überall']];
   const GRENZE = {raum: 'Frachtraum', geld: 'Guthaben', lager: 'Lagerbestand', bedarf: 'Nachfrage'};
   const ZEIT = [['tag', 'Tage'], ['woche', 'Wochen'], ['monat', 'Monate']];
   // Filter gehören zum Profil des Geräts, das Kassenbuch gehört dem Programm
-  const VORGABE = {ab: 'hier', schiff: '', schiffBei: '', scu: 0, budget: 0, ohneGeld: false, systeme: [], lager: false, bedarf: false, illegal: false, sort: 'gewinn', minuten: 15, zeit: 'tag'};
+  const VORGABE = {ab: 'hier', schiff: '', schiffBei: '', scu: 0, budget: 0, ohneGeld: false, systeme: [], lager: false, bedarf: false, illegal: false, sort: 'gewinn', lade: 10, zeit: 'tag'};
   const f = PROF.d.handel = Object.assign({}, VORGABE, PROF.d.handel && typeof PROF.d.handel === 'object' ? PROF.d.handel : {});
+  delete f.minuten; // bis 5.3: Minuten je einfacher Fahrt, abgelöst durch lade
   if (!Array.isArray(f.systeme)) f.systeme = [];
   const H = {f, z: null, r: null, v: 0, fehler: '', demo: false, hooks: [], KATS, KAT, STATUS, SORT, AB, GRENZE, ZEIT};
 
@@ -28,6 +29,9 @@ const HD = (() => {
   H.scu = v => (typeof v === 'number' ? N2.format(v) : '–') + ' SCU';
   H.plus = v => typeof v === 'number' ? (v > 0 ? '+' : v < 0 ? '−' : '') + N0.format(Math.abs(v)) : '–';
   H.kurz = v => { const a = Math.abs(v), s = v < 0 ? '−' : ''; return a >= 1e9 ? s + N1.format(a / 1e9) + ' ' + T('Mrd.') : a >= 1e6 ? s + N1.format(a / 1e6) + ' ' + T('Mio.') : a >= 1e4 ? s + N0.format(a / 1e3) + 'k' : s + N0.format(a); };
+  // Verdienst je Stunde immer in Tausend: 121 oder 38,5
+  H.ka = v => typeof v === 'number' && isFinite(v) ? (Math.abs(v) < 99950 ? N1 : N0).format(v / 1000).replace('-', '−') : '–';
+  H.kah = v => H.ka(v) + ' kaUEC/h';
   H.dauer = s => { if (!(s >= 0)) return '–'; const m = Math.round(s / 60); return m < 60 ? m + ' min' : m < 2880 ? Math.floor(m / 60) + ' h ' + String(m % 60).padStart(2, '0') : Math.round(m / 1440) + ' ' + T('Tage'); };
   const MO = LX('2-digit', 'short'); // englisch 22 Dec, weil 12/11 je nach Land etwas anderes heißt
   const DT = new Intl.DateTimeFormat(LOC, {day: '2-digit', month: MO, hour: '2-digit', minute: '2-digit'}), DD = new Intl.DateTimeFormat(LOC, {day: '2-digit', month: MO}), DM = new Intl.DateTimeFormat(LOC, {month: 'short', year: '2-digit'});
@@ -52,7 +56,7 @@ const HD = (() => {
     laedt = true; zuletzt = Date.now();
     return fetch('/api/handel').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(z => {
       H.z = z;
-      return post('/api/handel/routen', {ab: f.ab, schiff: H.schiff(), scu: +f.scu || 0, budget: Math.round(+f.budget || 0), ohneGeld: !!f.ohneGeld, systeme: f.systeme, lager: !!f.lager, bedarf: !!f.bedarf, illegal: !!f.illegal, sort: f.sort, minuten: +f.minuten || 15});
+      return post('/api/handel/routen', {ab: f.ab, schiff: H.schiff(), scu: +f.scu || 0, budget: Math.round(+f.budget || 0), ohneGeld: !!f.ohneGeld, systeme: f.systeme, lager: !!f.lager, bedarf: !!f.bedarf, illegal: !!f.illegal, sort: f.sort, lade: +f.lade || 10});
     }).then(r => { if (!H.demo) { H.r = r; H.fehler = ''; } }).catch(() => { H.fehler = 'Das Programm SC Cockpit antwortet nicht'; })
       .then(() => { laedt = false; melden(); if (nochmal) { nochmal = false; laden(); } });
   }
@@ -177,14 +181,14 @@ const HD = (() => {
       + `<div class="h2"><div>${wahl('Einkaufen', 'ab', AB, f.ab)}</div><div>${wahl('Sortieren nach', 'sort', SORT, f.sort)}</div></div>`
       + (sy.length ? `<h3>${esc(T('Verkaufen in diesen Systemen'))}</h3>` + sy.map((s, i) => haken(s, 'sy' + i, !f.systeme.length || f.systeme.indexOf(s) >= 0)).join('') : '')
       + `<h3>${esc(T('Verfügbarkeit'))}</h3>` + haken('Lagerbestand beim Einkauf ignorieren', 'lager', f.lager) + haken('Nachfrage am Zielort ignorieren', 'bedarf', f.bedarf) + haken('Auch verbotene Ware zeigen', 'illegal', f.illegal)
-      + feld('Minuten je Fahrt für Landen, Laden und Verkaufen (für aUEC/h)', 'minuten', eingabe(+f.minuten || 15), num)
+      + feld('Minuten zum Be- und Entladen je Rundreise (für kaUEC/h)', 'lade', eingabe(+f.lade || 10), num)
       + `<h3>${esc(T('Preise'))}</h3>` + (SCC.lokal ? haken('Preise von uexcorp.space laden', 'uex', z.uexAn !== false) : '')
       + `<p>${esc(T('Die Preise melden Spieler an UEX, sie können veraltet sein. Geladen wird höchstens einmal je Stunde und nur, wenn du die Handelsseiten benutzt. Daten über dich werden nicht gesendet.'))}</p>`,
       taste('Übernehmen', 'ok', 'hp') + taste('Vorgaben', 'std')], () => tasten({
       ok() {
-        const scu = H.zahl(wert('scu')), budget = H.zahl(wert('budget')), min = H.zahl(wert('minuten'));
+        const scu = H.zahl(wert('scu')), budget = H.zahl(wert('budget')), min = H.zahl(wert('lade'));
         if (!zahlen(scu, budget, min)) return;
-        const an = sy.filter((s, i) => wert('sy' + i)), o = {scu, budget, minuten: Math.min(240, Math.max(1, min || 15)), ab: wert('ab'), sort: wert('sort'), ohneGeld: wert('ohneGeld'), lager: wert('lager'), bedarf: wert('bedarf'), illegal: wert('illegal'), systeme: an.length === sy.length ? [] : an};
+        const an = sy.filter((s, i) => wert('sy' + i)), o = {scu, budget, lade: Math.min(240, Math.max(1, min || 10)), ab: wert('ab'), sort: wert('sort'), ohneGeld: wert('ohneGeld'), lager: wert('lager'), bedarf: wert('bedarf'), illegal: wert('illegal'), systeme: an.length === sy.length ? [] : an};
         if (sy.length && !an.length) { zeige(T('Wähle mindestens ein System.')); return; }
         if (l.length) { o.schiff = wert('schiff'); o.schiffBei = l[0].cls; }
         const uex = wert('uex'), wechsel = SCC.lokal && uex !== (z.uexAn !== false);
@@ -196,9 +200,9 @@ const HD = (() => {
   H.route = r => {
     auf(r.ware, [zeilen([['Einkauf', H.mitSys(r.von, r.vonSys)], ['Terminal', r.vonTerm], ['Verkauf', H.mitSys(r.nach, r.nachSys)], ['Terminal', r.nachTerm], ['Einkaufspreis je SCU', H.n0(r.kauf)], ['Verkaufspreis je SCU', H.n0(r.verkauf)],
       ['Menge', H.scu(r.scu)], ['Begrenzt durch', T(GRENZE[r.grenze] || '')], ['Investition', H.n0(r.invest) + ' aUEC'], ['Erwarteter Erlös', H.n0(r.erloes) + ' aUEC'], ['Erwarteter Gewinn', H.plus(r.gewinn) + ' aUEC'], ['Rendite', H.proz(r.rendite)],
-      r.gm != null && ['Entfernung', H.n1(r.gm) + ' Gm'], r.minuten != null && ['Geschätzte Dauer', H.dauer(r.minuten * 60)], r.stunde != null && ['Geschätzt je Stunde', H.n0(r.stunde) + ' aUEC/h'],
+      r.gm != null && ['Entfernung', H.n1(r.gm) + ' Gm'], r.flug != null && ['Flugzeit hin und zurück', '≈ ' + H.dauer(r.flug * 60)], r.minuten != null && ['Dauer mit Be- und Entladen', '≈ ' + H.dauer(r.minuten * 60)], r.stunde != null && ['Geschätzt je Stunde', H.kah(r.stunde)],
       ['Lagerbestand beim Einkauf', r.lager > 0 ? H.scu(r.lager) : T(r.leer ? 'leer' : 'unbekannt')], ['Nachfrage am Ziel', r.bedarf > 0 ? H.scu(r.bedarf) : T(r.voll ? 'keine' : 'unbekannt')], ['Preise gemeldet', H.alter(r.t)]])
-      + (r.illegal ? `<p class="he">${esc(T('Diese Ware ist in manchen Gebieten verboten.'))}</p>` : '') + `<p>${esc(T('Als Plan übernommen, füllt sich der Eintrag beim Einkauf im Spiel von selbst.'))}</p>`, taste('Als Plan übernehmen', 'ok', 'hp')],
+      + (r.illegal ? `<p class="he">${esc(T('Diese Ware ist in manchen Gebieten verboten.'))}</p>` : '') + (r.flug != null ? `<p>${esc(T('Flugzeit: Entfernung laut UEX geteilt durch das Quantumtempo des Schiffs ab Werk. Start, Landung und Sprungpunkte kommen dazu.'))}</p>` : '') + `<p>${esc(T('Als Plan übernommen, füllt sich der Eintrag beim Einkauf im Spiel von selbst.'))}</p>`, taste('Als Plan übernehmen', 'ok', 'hp')],
     () => tasten({ok: () => tun({op: 'plan', ware: r.ware, scu: r.scu, ort: r.von, nach: r.nach, preis: r.invest, erloes: r.erloes, schiff: H.schiffName()})}));
   };
   H.kauf = v => {
@@ -218,7 +222,7 @@ const HD = (() => {
     const teile = (v.verkaeufe || []).map(x => [x.t, 'Verkauf', x.ort || '–', x.scu, x.erloes || 0]).concat((v.verluste || []).map(x => [x.t, 'Verlust', x.grund || '', x.scu, null])).sort((a, b) => a[0] - b[0]);
     auf(v.ware, [zeilen([['Status', T(STATUS[v.status])], p && ['Geplant', p.von + ' → ' + p.nach], p && ['Erwarteter Gewinn', H.plus(p.erloes - p.kauf) + ' aUEC'], !plan && !v.ohne && ['Einkauf', H.wann(v.t) + (v.ort ? ', ' + v.ort : '')], v.ohne && ['Einkauf', T('unbekannt')],
       ['Menge', H.scu(plan ? p.scu : v.scu)], !plan && !v.ohne && ['Einkaufspreis', H.n0(v.kosten) + ' aUEC (' + H.n0(v.scu ? v.kosten / v.scu : 0) + ' / SCU)'], v.schiff && ['Schiff', v.schiff], !plan && ['Noch offen', H.scu(v.rest)], !plan && ['Erlös bisher', H.n0(v.erloes) + ' aUEC'], v.weg > 0 && ['Verloren', H.scu(v.weg) + ', ' + H.n0(v.verlust) + ' aUEC'],
-      !plan && teile.length && ['Gewinn/Verlust', H.plus(v.gewinn) + ' aUEC'], v.rendite != null && ['Rendite', H.proz(v.rendite)], !plan && !v.ohne && ['Handelsdauer', H.dauer(v.dauer)], v.stunde != null && ['aUEC/h', H.n0(v.stunde)]])
+      !plan && teile.length && ['Gewinn/Verlust', H.plus(v.gewinn) + ' aUEC'], v.rendite != null && ['Rendite', H.proz(v.rendite)], !plan && !v.ohne && ['Handelsdauer', H.dauer(v.dauer)], v.stunde != null && ['kaUEC/h', H.ka(v.stunde)]])
       + (teile.length ? `<table><tr><th>${esc(T('Zeit'))}</th><th>${esc(T('Art'))}</th><th>${esc(T('Ort'))}</th><th>SCU</th><th>${esc(T('Erlös'))}</th></tr>${teile.map(x => `<tr><td>${esc(H.wann(x[0]))}</td><td>${esc(T(x[1]))}</td><td>${esc(x[1] === 'Verlust' ? T(x[2]) : x[2])}</td><td>${esc(N2.format(x[3]))}</td><td>${x[4] == null ? '–' : esc(H.n0(x[4]))}</td></tr>`).join('')}</table>` : ''),
     (plan ? taste('Einkauf eintragen', 'kauf', 'hp') : v.rest > 0 ? taste('Verkauf eintragen', 'vk', 'hp') + taste('🐞 Fracht ausbuchen', 'bug', 'hw') : '') + (v.verluste && v.verluste.length ? taste('Verlust zurücknehmen', 'zur') : '') + taste('Löschen', 'weg')], () => {
       tasten({kauf: () => H.kauf(v), vk: () => H.verkauf(v), bug: () => H.verlust(v), zur: () => tun({op: 'verlustZurueck', id: v.id})});
@@ -234,7 +238,7 @@ const HD = (() => {
   // Auswertung als Tabelle: dieselben Zahlen wie im Diagramm, dazu die Summen je Kategorie
   H.auswertung = () => {
     const z = H.z; if (!z) return; const s = z.summe, P = (z.statistik[f.zeit] || []).slice().reverse();
-    auf('Auswertung', [zeilen([['Kassenbuch', z.kanal + (z.start ? ', ' + T('seit') + ' ' + H.wann(z.start) : '')], ['Kontostand', z.stand != null ? H.n0(z.stand) + ' aUEC' : '–'], ['Gebundenes Kapital', H.n0(s.geb) + ' aUEC'], ['Einnahmen', H.n0(s.ein) + ' aUEC'], ['Ausgaben', H.n0(s.aus) + ' aUEC'], ['Nettogewinn', H.plus(s.netto) + ' aUEC'], ['Gewinn aus Handel', H.plus(s.handel) + ' aUEC'], s.stunde != null && ['Handel je Stunde', H.n0(s.stunde) + ' aUEC/h']])
+    auf('Auswertung', [zeilen([['Kassenbuch', z.kanal + (z.start ? ', ' + T('seit') + ' ' + H.wann(z.start) : '')], ['Kontostand', z.stand != null ? H.n0(z.stand) + ' aUEC' : '–'], ['Gebundenes Kapital', H.n0(s.geb) + ' aUEC'], ['Einnahmen', H.n0(s.ein) + ' aUEC'], ['Ausgaben', H.n0(s.aus) + ' aUEC'], ['Nettogewinn', H.plus(s.netto) + ' aUEC'], ['Gewinn aus Handel', H.plus(s.handel) + ' aUEC'], s.stunde != null && ['Handel je Stunde', H.kah(s.stunde)]])
       + `<p>${esc(T('Nettogewinn: Einnahmen minus Ausgaben, offene Fracht zählt mit ihrem Einkaufspreis. Überweisungen zählen nicht mit.'))}</p>`
       + `<h3>${esc(T('Nach Kategorie'))}</h3><table>${KATS.filter(k => s.kat[k[0]]).map(k => `<tr><td>${esc(T(k[1]))}</td><td>${esc(H.plus(s.kat[k[0]]))}</td></tr>`).join('') || `<tr><td>${esc(T('Noch keine Buchungen.'))}</td></tr>`}</table>`
       + `<h3>${esc(T(ZEIT.find(x => x[0] === f.zeit)[1]))}</h3><table><tr><th>${esc(T('Zeitraum'))}</th><th>${esc(LX('Ein', 'In'))}</th><th>${esc(LX('Aus', 'Out'))}</th><th>${esc(T('Netto'))}</th><th>${esc(T('Kontostand'))}</th></tr>${P.map(p => `<tr><td>${esc(H.periode(p, f.zeit))}</td><td>${esc(H.n0(p.ein))}</td><td>${esc(H.n0(p.aus))}</td><td>${esc(H.plus(p.netto))}</td><td>${p.bekannt ? esc(H.n0(p.stand)) : '–'}</td></tr>`).join('')}</table>`,
@@ -243,9 +247,9 @@ const HD = (() => {
 
   // ---- Beispieldaten für die Demo (erfundene Preise)
   function demoR() {
-    const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, min, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest; return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, minuten: min, stunde: Math.round(gewinn / min * 60), lager: 180, bedarf: 420, grenze, t: Date.now() - 5400000}; };
-    const l = [r('Gold', 'Port Tressler', 'Lorville', 'Stanton', 5800, 6630, 46, 38, 19, 'raum'), r('Titanium', 'Port Tressler', 'Area18', 'Stanton', 4100, 4720, 46, 41, 19, 'raum'), r('Medical Supplies', 'Port Tressler', 'Levski', 'Nyx', 1700, 2260, 46, 95, 27, 'raum'),
-      r('Quartz', 'Port Tressler', 'Orison', 'Stanton', 360, 520, 46, 52, 21, 'raum'), r('Agricultural Supplies', 'Port Tressler', 'New Babbage', 'Stanton', 95, 142, 32, 0, 15, 'lager')];
+    const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, weg, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest; return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, flug: 2 * weg, minuten: 2 * weg + 10, stunde: Math.round(gewinn / (2 * weg + 10) * 60), lager: 180, bedarf: 420, grenze, t: Date.now() - 5400000}; };
+    const l = [r('Gold', 'Port Tressler', 'Lorville', 'Stanton', 5800, 6630, 46, 38, 4, 'raum'), r('Titanium', 'Port Tressler', 'Area18', 'Stanton', 4100, 4720, 46, 41, 4.3, 'raum'), r('Medical Supplies', 'Port Tressler', 'Levski', 'Nyx', 1700, 2260, 46, 95, 10, 'raum'),
+      r('Quartz', 'Port Tressler', 'Orison', 'Stanton', 360, 520, 46, 52, 5.5, 'raum'), r('Agricultural Supplies', 'Port Tressler', 'New Babbage', 'Stanton', 95, 142, 32, 0, 0, 'lager')];
     const k = {gewinn: 'gewinn', stunde: 'stunde', rendite: 'rendite'}[f.sort]; if (k) l.sort((a, b) => b[k] - a[k]); else l.sort((a, b) => f.sort === 'weg' ? a.gm - b.gm : a.invest - b.invest);
     return {an: true, stand: Date.now() - 1500000, laedt: false, fehler: '', ort: ['Stanton', 'microTech', 'Port Tressler'], amOrt: 1, genau: true, raum: 46, budget: 1284550, mitGeld: true, routen: l, treffer: l.length, systeme: ['Nyx', 'Pyro', 'Stanton'],
       fracht: [{id: 3, ware: 'Gold', scu: 20, ziele: [{ware: 'Gold', nach: 'Lorville', nachSys: 'Stanton', nachTerm: 'TDD', verkauf: 6630, scu: 20, erloes: 132600, invest: 116000, gewinn: 16600, bedarf: 420, t: Date.now() - 5400000}]}]};

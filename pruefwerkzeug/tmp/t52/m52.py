@@ -17,7 +17,7 @@ async def main():
         pg.on("request", lambda r: r.method=="POST" and posts.append((r.url.split("/")[-1], r.post_data)))
         ctl({"foot":False,"space":False,"op":"FLIGHT","qt":"IDLE","misl":0,"landed":False,"gear":False,"cls":"DRAK_Cutlass_Black","name":"Drake Cutlass Black"})
         await pg.goto("http://127.0.0.1:8942/"); await pg.wait_for_timeout(2500)
-        check("Version 5.2.1 unten links", (await pg.inner_text("#ver")) == "SC Cockpit 5.2.1", await pg.inner_text("#ver"))
+        check("Version unten links", (await pg.inner_text("#ver")) == "SC Cockpit " + await pg.evaluate("VER"), await pg.inner_text("#ver"))
         check("ohne Anlass keine Leiste", (await pg.evaluate(NOTE))[0] is False)
         ctl({"misl":1}); await pg.wait_for_timeout(1200); n = await pg.evaluate(NOTE)
         check("Rakete erfasst: gelbe Leiste, kein Alarmrahmen", n == [True, "a", "RAKETE ERFASST UNS", False], n)

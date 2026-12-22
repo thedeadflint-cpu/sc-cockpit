@@ -35,6 +35,7 @@ function openMenu() {
   fillLayouts(); fillProfiles();
   $id('ofs').value = CFG.fs; $id('ohz').value = String(CFG.hz); $id('oton').checked = !!CFG.ton; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
   $id('oruck').checked = !!CFG.ruck; $id('oruck').disabled = CALM; $id('owart').value = CFG.wart === 'immer' || CFG.wart === 'aus' ? CFG.wart : 'zone'; $id('olang').value = SCC.sprache || 'auto';
+  $id('oafk').checked = AFK.c.an; $id('oafkm').value = AFK.c.min; $id('oafkt').checked = AFK.c.ton;
   $id('mabout').textContent = Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus {2}.', VER, STAND || T('unbekannt'), WD.meta && WD.meta.quelle || T('unbekannt'));
   $id('mstat').textContent = (ST.demo ? T('Demo-Daten aktiv.') + ' ' : '') + T(STATE_MENU[ST.state] || ST.state);
   $id('menu').showModal();
@@ -60,6 +61,8 @@ function wireMenu() {
   $id('oanim').onchange = e => { CFG.anim = e.target.checked; saveCfg(); for (const m of MFDS) { m.idle(); m.update(true); } };
   $id('oruck').onchange = e => { CFG.ruck = e.target.checked; saveCfg(); if (CFG.ruck) shake(); };
   $id('owart').onchange = e => { CFG.wart = e.target.value; saveCfg(); note(); };
+  const afk = () => { AFK.setze({an: $id('oafk').checked, min: +$id('oafkm').value || 8, ton: $id('oafkt').checked}); $id('oafkm').value = AFK.c.min; };
+  $id('oafk').onchange = $id('oafkm').onchange = $id('oafkt').onchange = afk;
   $id('olang').onchange = e => { PROF.flush(); PROF.setLang(e.target.value); };
   $id('bedit').onclick = () => { $id('menu').close(); editStart(); };
   $id('blook').onclick = () => { if (SCC.ohne) return; PROF.d.look = 'klassik'; PROF.save(); PROF.go(); };
@@ -99,5 +102,6 @@ function boot() {
   let rt = 0;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(applyLayout, 160); });
   setInterval(topBar, 20000);
+  AFK.start({daten: () => M.ok ? M.f : null, zuFuss: () => M.foot, kann: can, act});
 }
 boot();

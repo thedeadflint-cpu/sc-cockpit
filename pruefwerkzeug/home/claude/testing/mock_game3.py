@@ -69,7 +69,7 @@ def frame(seq, t):
     if st["foot"]:
         s.locomotion = types.ACTOR_LOCOMOTION_STATE_ON_FOOT
         return f
-    s.locomotion = types.ACTOR_LOCOMOTION_STATE_SEATED; s.crew_role = types.ACTOR_CREW_ROLE_PILOT; s.seat_name = "pilot_seat"
+    s.locomotion = types.ACTOR_LOCOMOTION_STATE_SEATED; s.crew_role = getattr(types, "ACTOR_CREW_ROLE_" + st.get("role", "PILOT")); s.seat_name = "pilot_seat" if st.get("role", "PILOT") == "PILOT" else "turret_seat"
     s.operator_mode = getattr(types, "ACTOR_OPERATOR_MODE_" + st.get("op","FLIGHT"))
     vs = f.vehicle.state
     vs.name = st.get("name", "Drake Cutlass Black"); vs.manufacturer = "Drake Interplanetary"; vs.type = types.VEHICLE_TYPE_SPACESHIP

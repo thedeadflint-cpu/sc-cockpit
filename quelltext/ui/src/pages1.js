@@ -142,7 +142,7 @@ page('schild', {
       + `<path class="gl" d="M500 318C512 336 518 356 518 378H482C482 356 488 336 500 318Z"/>`                                       // Kanzel
       + `<path class="en" d="M427 672H451L447 684H431ZM549 672H573L569 684H553ZM487 674H513L508 688H492Z"/></g></g>`;                    // Triebwerksschein
     g.innerHTML = `<g data-r="arcs"></g>` + ship
-      + t(20, 226, 'RUMPF', 's1 d') + t(20, 286, '', 's4 b', 'hv') + t(20, 106, 'SCHILD', 's1 d') + t(20, 166, '', 's4 b', 'sv') + t(980, 106, '', 's1 d e', 'sn') + t(980, 142, '', 's1 d e', 'sc')
+      + t(20, 226, 'RUMPF', 's1 d') + t(20, 286, '', 's4 b', 'hv') + t(20, 106, 'SCHILD', 's1 d') + t(20, 166, '', 's4 b', 'sv') + t(980, 106, '', 's1 d e', 'sn') + t(980, 142, '', 's1 d e', 'sc') + t(980, 178, '', 's1 d e', 'sa') + t(980, 210, '', 's1 d e', 'saw')
       + t(500, 905, '', 's1 mi a', 'note');
     const b = bind(g);
     let nf = -1, lens = [], fb = null;
@@ -165,7 +165,7 @@ page('schild', {
       b.T('hv', M.hull != null ? pc(M.hull) + ' %' : '--'); b.C('hv', 's4 b' + (M.hull != null ? lvl(M.hull) : ''));
       b.C('hull', 'ship' + (M.hull != null && M.hull < 0.2 ? ' r' : M.hull != null && M.hull < 0.4 ? ' a' : '') + (M.pw && M.pw.engines === false ? ' cold' : ''));
       const sr = M.ship;
-      b.T('sn', sr && sr.shield ? 'SCHILD ' + grp(sr.shield) + ' HP' : ''); b.T('sc', sr && sr.hull ? 'RUMPF ' + grp(sr.hull) + ' HP' : '');
+      b.T('sn', sr && sr.shield ? 'SCHILD ' + grp(sr.shield) + ' HP' : ''); b.T('sc', sr && sr.hull ? 'RUMPF ' + grp(sr.hull) + ' HP' : ''); b.T('sa', sr && sr.armor ? 'PANZER ' + grp(sr.armor) + ' HP' : ''); b.T('saw', sr && sr.armor ? 'AB WERK' : '');
       const off = M.pw && !M.pw.shieldGenerators;
       b.T('note', !S ? 'Dieses Fahrzeug hat keine Schilde.' : off ? 'Schildgeneratoren sind aus.' : '');
     };
@@ -239,6 +239,53 @@ const IFCS = [['ifcsCoupled', 'KOPPLUNG', 'v_ifcs_vector_decoupling_toggle'], ['
   ['ifcsCruiseMode', 'TEMPOMAT', 'v_ifcs_throttle_swap_mode'], ['ifcsSpeedLimiter', 'TEMPOLIMIT', 'v_ifcs_speed_limiter_toggle'], ['ifcsProximityAssist', 'NÄHE-ASSISTENT', 'v_ifcs_proximity_assist_toggle'],
   ['ifcsStability', 'STABILISIERUNG', 'v_ifcs_stability_toggle'], ['ifcsCore', 'IFCS-KERN', 'v_ifcs_core_toggle'], ['ifcsWindCompensation', 'WINDAUSGLEICH', 'v_ifcs_wind_compensation_toggle'],
   ['ifcsCommandBehaviour', 'KOMMANDO-MODUS', 'v_ifcs_command_toggle'], ['ifcsGravityCompensation', 'SCHWEREAUSGL.', 'v_ifcs_gravity_compensation_toggle']];
+// Alles für den Platz am Geschütz auf einen Blick: Reise groß, darunter Schild, Rumpf und Waffen. Bewusst ohne Täuschkörper und Komponenten.
+page('turret', {
+  t: 'TURRET', rate: 2, need: 'v',
+  keys: [{l: 'GIMBAL', a: 'v_weapon_gimbals_state_toggle', on: M => M.wp && M.wp.settings && M.wp.settings.gimbalsLocked}, {l: 'STAFFEL', a: 'v_weapon_staggered_fire_toggle', on: M => M.wp && M.wp.settings && M.wp.settings.staggeredFire},
+    {l: 'VORHALT', a: 'v_weapon_pip_toggle_lead_lag', on: M => M.wp && M.wp.settings && !M.wp.settings.useLagPips}],
+  sub: M => M.name,
+  make(g) {
+    const dia = (x, r) => `<path data-r="${r}" class="frm" d="M${x - 15} 342L${x} 327L${x + 15} 342L${x} 357Z"/>`;
+    const feld = (y, l, k) => t(20, y, l, 's1 d') + t(980, y + 4, '', 's3 e b', k + 't') + bar(250, y - 24, 520, 30, k);
+    let h = t(20, 108, 'REISE', 's1 d') + t(980, 110, '', 's2 e b', 'st') + t(20, 166, '', 's4 b m', 'dest')
+      + t(20, 216, 'ANKUNFT IN', 's1 d') + t(20, 296, '', 's5 b', 'eta') + t(980, 216, 'REST', 's1 d e') + t(980, 282, '', 's4 e b', 'rem')
+      + `<path class="ln" stroke-dasharray="14 10" d="M50 342H950"/><path class="rt" data-r="way" d="M50 342H50"/>` + dia(35, 'd0') + dia(965, 'd1') + `<path class="box" data-r="shp" d="M-12 -15L16 0L-12 15Z" transform="translate(50 342)"/>`
+      + t(20, 392, '', 's1 d', 'from') + t(980, 392, '', 's1 e d', 'tempo') + `<path class="lf" d="M20 416H980"/>`
+      + feld(462, 'SCHILD', 'sh') + feld(520, 'RUMPF', 'hu') + t(20, 578, 'PANZERUNG', 's1 d') + t(250, 578, 'ab Werk', 's1 d') + t(980, 582, '', 's3 e b', 'ar') + `<path class="lf" d="M20 606H980"/>`
+      + t(20, 648, '', 's1 d', 'pre') + t(980, 648, '', 's1 e b', 'rdy');
+    for (let i = 0; i < 4; i++) { const y = 706 + i * 62; h += rc(20, y - 26, 28, 28, 'frm f', 'l' + i, 3) + t(64, y, '', 's2', 'n' + i) + t(980, y, '', 's2 e', 'x' + i); }
+    g.innerHTML = h;
+    const b = bind(g);
+    let jumpMax = 0;
+    return M => {
+      const Q = M.qt || {}, d = Q.destination, trav = M.qts === 'TRAVELING', align = M.qts === 'ALIGNING', rem = isN(Q.remainingDistanceM) ? Q.remainingDistanceM : null;
+      b.T('st', QTS[M.qts] || 'KEIN ANTRIEB'); b.C('st', 's2 e b' + (trav ? ' m' : M.qts === 'COOLDOWN' ? ' a' : M.qts === 'OFF' || !M.qts ? ' d' : ''));
+      b.T('dest', d ? cut(d.displayName || d.id, 28) : 'KEIN ZIEL'); b.C('dest', 's4 b ' + (d ? 'm' : 'f'));
+      b.T('eta', isN(Q.etaSeconds) ? dur(Q.etaSeconds) : '--:--'); b.C('eta', 's5 b' + (isN(Q.etaSeconds) ? '' : ' f')); b.T('rem', rem != null ? dist(rem) : '--');
+      if (trav && rem != null) jumpMax = Math.max(jumpMax, rem); else if (!trav) jumpMax = 0;
+      const x = Math.round(66 + 868 * (trav && jumpMax && rem != null ? clamp(1 - rem / jumpMax, 0, 1) : 0));
+      b.A('way', 'd', 'M50 342H' + x); b.A('shp', 'transform', `translate(${x} 342)`); b.C('shp', trav || align ? 'box m' : 'off'); b.C('d0', 'frm ' + (trav || align ? 'i' : '')); b.C('d1', 'frm ' + (d ? 'mg' : ''));
+      const l = M.loc && M.loc.hierarchy || [], hier = l.length ? l[l.length - 1].displayName || l[l.length - 1].id || '' : '';
+      b.T('from', cut(trav || align ? SES.from || T('Start') : hier, 30));
+      b.T('tempo', M.ins && !trav ? 'TEMPO ' + i0(M.ins.speed) + ' m/s' : '');
+      const balken = (k, r) => { if (isN(r)) { b.W(k, r * 520); b.C(k, 'fil' + lvl(r)); b.T(k + 't', pc(r) + ' %'); b.C(k + 't', 's3 e b' + lvl(r)); } else { b.W(k, 0); b.T(k + 't', 'N/V'); b.C(k + 't', 's3 e d'); } };
+      balken('sh', M.sh ? M.sh.level : null); balken('hu', M.hull);
+      b.T('ar', M.ship && M.ship.armor ? grp(M.ship.armor) + ' HP' : 'N/V');
+      const W = M.wp, L = W && W.weapons || [], by = new Map(); // gleiche Waffen in einer Zeile
+      for (const w of L) { const n = wInfo(w.name).n, z = by.get(n) || [0, 0, 0, wInfo(w.name)]; z[0]++; if (w.readyToFire) z[1]++; if (w.isPowered) z[2]++; by.set(n, z); }
+      const R = [...by];
+      b.T('pre', L.length ? 'WAFFENGRUPPE ' + ((W.presetIndex || 0) + 1) + (W.presetName ? '  ' + cut(W.presetName, 26) : '') : 'Keine Bordwaffen gemeldet.');
+      b.T('rdy', L.length ? L.filter(w => w.readyToFire).length + ' / ' + L.length + ' ' + T('BEREIT') : '');
+      for (let i = 0; i < 4; i++) {
+        const r = R[i], z = r && r[1];
+        b.T('n' + i, r ? (z[0] > 1 ? z[0] + '× ' : '') + cut(r[0], 32) : ''); b.T('x' + i, z ? z[3].rng ? grp(z[3].rng) + ' m' : '' : '');
+        b.C('l' + i, !z ? 'off' : z[1] === z[0] ? 'box' : z[2] ? 'box a' : 'frm a');
+      }
+    };
+  }
+});
+
 page('ifcs', {
   t: 'IFCS', rate: 2, need: 'v',
   keys: [{l: 'LIMIT −', a: 'v_ifcs_speed_limiter_down'}, {l: 'LIMIT +', a: 'v_ifcs_speed_limiter_up'}, {l: 'G-MAX|RESET', a: 'v_ifcs_reset_gmeter_max'}, {l: 'HUD +', a: 'v_flight_advanced_hud_toggle', on: M => M.set && (M.mm === 'NAVIGATION' ? M.set.advancedHudEnabledNav : M.set.advancedHudEnabledScm)},

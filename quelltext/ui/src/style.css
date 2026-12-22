@@ -71,7 +71,7 @@ dialog p{margin:.35rem 0;line-height:1.45}
 dialog label{display:block;margin:.6rem 0 .2rem;color:#b3bcb6}
 dialog label.chk{display:flex;gap:.55rem;align-items:center;color:var(--wh);margin:.55rem 0;cursor:pointer}
 dialog input[type=checkbox]{width:1.15em;height:1.15em;accent-color:var(--ink)}
-dialog select,dialog input[type=text]{width:100%;background:#0b0d0c;border:1px solid var(--key2);border-radius:.25rem;padding:.5rem .6rem;color:var(--wh);-webkit-user-select:text;user-select:text}
+dialog select,dialog input:is([type=text],[type=number]){width:100%;background:#0b0d0c;border:1px solid var(--key2);border-radius:.25rem;padding:.5rem .6rem;color:var(--wh);-webkit-user-select:text;user-select:text}
 dialog button,dialog a{background:var(--key);border:1px solid var(--key2);border-radius:.25rem;padding:.5rem .9rem;color:var(--wh);cursor:pointer;text-decoration:none;display:inline-block}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}.row input{flex:1 1 10rem}
 #mupd [hidden]{display:none}

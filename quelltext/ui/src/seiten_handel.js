@@ -29,7 +29,7 @@ page('handel', {
     L.slice(b * je, b * je + je).forEach((r, i) => {
       const y = 166 + i * 118;
       h += t(20, y + 34, cut(r.ware, 26) + ' ' + HD.scu(r.scu), 's2 b' + (r.illegal ? ' a' : '')) + t(980, y + 34, HD.plus(r.gewinn), 's2 e b' + (r.gewinn < 0 ? ' r' : ''))
-        + t(20, y + 68, cut((bord ? '→ ' : r.von + ' → ') + HD.mitSys(r.nach, r.nachSys), 46), 's1') + t(980, y + 68, bord ? HD.alter(r.t) : r.stunde != null ? '≈ ' + HD.kurz(r.stunde) + '/h' : '', 's1 e')
+        + t(20, y + 68, cut((bord ? '→ ' : r.von + ' → ') + HD.mitSys(r.nach, r.nachSys), 46), 's1') + t(980, y + 68, bord ? HD.alter(r.t) : r.stunde != null ? '≈ ' + HD.kah(r.stunde) : '', 's1 e')
         + t(20, y + 100, (bord ? '' : T('EK') + ' ' + HD.n0(r.kauf) + ' · ') + T('VK') + ' ' + HD.n0(r.verkauf) + ' · ' + T(bord ? 'Erlös' : 'Investition') + ' ' + HD.n0(bord ? r.erloes : r.invest), 's1 d') + (bord ? '' : t(980, y + 100, HD.proz(r.rendite), 's1 d e'))
         + `<path class="lf" d="M20 ${y + 114}H980"/>` + hdZeile(b * je + i, y, 114, 'zeile');
     });
@@ -51,14 +51,14 @@ page('hlog', {
   make: hdSeite((g, mfd) => {
     const z = HD.z, s = z && z.summe || {}, art = mfd.hdArt || '', L = (z && z.vorgaenge || []).filter(hdPasst[art] || hdPasst['']), je = 6, b = hdBlatt(mfd, L.length, je);
     mfd.hdL = L;
-    let h = t(20, 98, 'GEWINN AUS HANDEL', 's1 d') + t(20, 142, z ? HD.plus(s.handel) : '–', 's3 b' + (s.handel < 0 ? ' r' : '')) + t(500, 98, 'aUEC/h', 's1 d') + t(500, 142, s.stunde != null ? HD.n0(s.stunde) : '–', 's3 b') + t(980, 98, 'ABGESCHLOSSEN', 's1 d e') + t(980, 142, z ? String(s.fertig) : '–', 's3 e b') + `<path class="lf" d="M20 162H980"/>`;
+    let h = t(20, 98, 'GEWINN AUS HANDEL', 's1 d') + t(20, 142, z ? HD.plus(s.handel) : '–', 's3 b' + (s.handel < 0 ? ' r' : '')) + t(500, 98, 'kaUEC/h', 's1 d') + t(500, 142, s.stunde != null ? HD.ka(s.stunde) : '–', 's3 b') + t(980, 98, 'ABGESCHLOSSEN', 's1 d e') + t(980, 142, z ? String(s.fertig) : '–', 's3 e b') + `<path class="lf" d="M20 162H980"/>`;
     if (!L.length) h += hdLeer(!z ? HD.fehler || 'Lädt …' : art ? 'Kein Vorgang mit diesem Status.' : 'Noch kein Handel. Käufe und Verkäufe am Terminal erscheinen hier von selbst.');
     const klein = v => { const vk = v.verkaeufe || [], o = vk.length ? vk[vk.length - 1].ort : v.plan ? v.plan.nach : ''; return (v.ohne ? T('Einkauf unbekannt') : v.status === 'geplant' ? v.plan.von : v.ort || '–') + (o ? ' → ' + o : ''); };
     L.slice(b * je, b * je + je).forEach((v, i) => {
       const y = 166 + i * 118, bug = v.rest > 0 && v.status !== 'geplant', plan = v.status === 'geplant';
       h += t(20, y + 34, cut(v.ware, 24) + ' ' + HD.scu(plan ? v.plan.scu : v.scu), 's2 b') + t(980, y + 34, HD.STATUS[v.status], 's1 e' + ({verloren: ' r', offen: ' a', teilweise: ' a', geplant: ' c'}[v.status] || ''))
         + t(20, y + 68, cut(HD.wann(v.t) + ' ' + klein(v), bug ? 48 : 60), 's1')
-        + t(20, y + 100, cut(plan ? T('Erwartet') + ' ' + HD.plus(v.plan.erloes - v.plan.kauf) : (v.ohne ? '' : T('EK') + ' ' + HD.kurz(v.kosten) + ' · ') + T('Erlös') + ' ' + HD.kurz(v.erloes) + ' · ' + HD.plus(v.gewinn) + (v.rendite != null ? ' · ' + HD.proz(v.rendite) : '') + (v.stunde != null && !bug ? ' · ' + HD.kurz(v.stunde) + '/h' : ''), bug ? 50 : 61), 's1 d')
+        + t(20, y + 100, cut(plan ? T('Erwartet') + ' ' + HD.plus(v.plan.erloes - v.plan.kauf) : (v.ohne ? '' : T('EK') + ' ' + HD.kurz(v.kosten) + ' · ') + T('Erlös') + ' ' + HD.kurz(v.erloes) + ' · ' + HD.plus(v.gewinn) + (v.rendite != null ? ' · ' + HD.proz(v.rendite) : '') + (v.stunde != null && !bug ? ' · ' + HD.kah(v.stunde) : ''), bug ? 50 : 61), 's1 d')
         + `<path class="lf" d="M20 ${y + 114}H980"/>` + hdZeile(b * je + i, y, 114, 'zeile') + (bug ? btn(850, y + 46, 130, 62, '🐞 BUG', `data-f="bug" data-i="${b * je + i}"`) : '');
     });
     g.innerHTML = h + hdFuss(mfd, T((HD_FILTER.find(x => x[0] === art) || HD_FILTER[0])[1]));

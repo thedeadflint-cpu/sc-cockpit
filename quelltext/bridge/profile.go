@@ -147,10 +147,10 @@ func cleanName(n string) string {
 	return strings.TrimSpace(b.String())
 }
 
-// look nennt die Ansicht, die in einem Profil steht: "klassik" oder (auch ohne Angabe) "mfd".
+// look nennt die Ansicht, die in einem Profil steht: "mfd" oder (auch ohne Angabe) "klassik".
 func (s *profilStore) look(n int) string {
 	if n < 1 || n > 3 {
-		return "mfd"
+		return "klassik"
 	}
 	var d struct {
 		Look string `json:"look"`
@@ -158,10 +158,10 @@ func (s *profilStore) look(n int) string {
 	s.mu.Lock()
 	json.Unmarshal(s.d.Profile[n-1].Daten, &d)
 	s.mu.Unlock()
-	if d.Look == "klassik" {
-		return "klassik"
+	if d.Look == "mfd" {
+		return "mfd"
 	}
-	return "mfd"
+	return "klassik"
 }
 
 // active nennt das Profil dieses Geräts: seine eigene Wahl (Cookie), sonst die Vorgabe für PC oder Heimnetz.

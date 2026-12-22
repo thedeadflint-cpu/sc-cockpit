@@ -84,7 +84,7 @@ for sh in load("ships.json"):
     rec = {"n": name, "m": mf.get("Code", ""), "role": sh.get("Role") or "", "crew": sh.get("Crew") or 0, "l": num(sh.get("Length"), 1), "w": num(sh.get("Width"), 1),
            "mass": num(sh.get("MassTotal") or sh.get("Mass")), "cargo": num(sh.get("Cargo")), "scm": num(ifcs.get("ScmSpeed")), "boost": num(ifcs.get("BoostSpeedForward")),
            "max": num(ifcs.get("MaxSpeed")), "pyr": [num(ifcs.get("Pitch")), num(ifcs.get("Yaw")), num(ifcs.get("Roll"))], "h2": num(prop.get("FuelCapacity")),
-           "qf": num(qt.get("FuelCapacity")), "qrange": num(float(qt.get("Range") or 0) / 1e9, 1), "qspool": num(qt.get("SpoolTime"), 1), "hull": num(sh.get("Health")),
+           "qf": num(qt.get("FuelCapacity")), "qrange": num(float(qt.get("Range") or 0) / 1e9, 1), "qspool": num(qt.get("SpoolTime"), 1), "hull": num(sh.get("Health")), "armor": num((sh.get("Armor") or {}).get("Health")),
            "shield": num(sh.get("ShieldHp")), "msl": [[*missiles[c][:5], n, missiles[c][5]] for c, n in msl.items()], "cm": cm, "doors": doors, "caps": sorted(caps),
            # nur für die klassische Ansicht: Quantum-Tempo in km/s, Schaden der Pilotenwaffen ab Werk; in "msl" steht hinten das Raketentempo in m/s
            "qspeed": num(float(qt.get("Speed") or 0) / 1000), "dps": num(wy.get("PilotDps")), "alpha": num(wy.get("PilotAlpha"))}

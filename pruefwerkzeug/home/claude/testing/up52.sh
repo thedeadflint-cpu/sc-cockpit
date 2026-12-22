@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test-Spiel und Brücke (neu gebaut) starten. FRISCH=1 leert die Profile, MOCK=1 startet auch das Test-Spiel neu, SPRACHE=en stellt Englisch ein.
+# Test-Spiel und Brücke (neu gebaut) starten. FRISCH=1 leert die Profile, MOCK=1 startet auch das Test-Spiel neu, SPRACHE=en stellt Englisch ein, LOOK=mfd stellt alle drei Profile auf die MFD-Ansicht.
 set -e
 if [ "$MOCK" = "1" ] || ! pgrep -f mock_game3.py >/dev/null; then
   M=$(cat /tmp/mock3.pid 2>/dev/null || true); [ -n "$M" ] && grep -qa mock_game3 /proc/$M/cmdline 2>/dev/null && kill $M || true; sleep 0.4
@@ -14,6 +14,7 @@ cd /home/claude/sc5/bridge && export GOPROXY=direct GOSUMDB=off GOFLAGS=-mod=mod
 B=$(cat /tmp/sc5.pid 2>/dev/null || true); [ -n "$B" ] && grep -qa sc5bin /proc/$B/cmdline 2>/dev/null && kill $B || true; sleep 0.5
 mkdir -p /tmp/sc5run
 [ "$FRISCH" = "1" ] && rm -f /tmp/sc5run/profile.json
+[ "$LOOK" = "mfd" ] && echo '{"v":1,"pc":1,"netz":2,"profile":[{"daten":{"look":"mfd"}},{"daten":{"look":"mfd"}},{"daten":{"look":"mfd"}}]}' > /tmp/sc5run/profile.json || true
 python3 - <<PY
 import json,os
 p='/tmp/sc5run/sc-cockpit.json'

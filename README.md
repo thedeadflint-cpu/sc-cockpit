@@ -6,8 +6,8 @@ Windows; views, profiles, trading and tablets work the same on Linux.
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. There are two views, both in German and English:
 
+- **Classic**: the look from version 4 with free windows. The dashboard starts with it.
 - **MFD**: multi-function displays with fixed pages and six keys each.
-- **Classic**: the look from version 4 with free windows.
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
@@ -154,6 +154,15 @@ landing. Every action needs a key press from you. Self-destruct is blocked; ejec
 exit and jettisoning volatile cargo need a one-second hold.
 
 
+**AFK reminder.** Off by default. After 8 minutes without detected input (adjustable) a card appears, with a sound
+if you like. “Wave once” or “Ping once” sends exactly one command, and only when you tap it: RSI's telemetry license
+forbids automation. Steering and walking are not detected as input. Whether this prevents the AFK kick is untested.
+
+**Turret view.** In a gunner seat or turret, “Auto” switches to a view with the journey, shields, hull and weapons,
+without countermeasures or component status. **Armor** is shown as the stock value; the game does not report its
+current state, nor cooling as a percentage.
+
+
 ## MFD view
 
 The view bar is at the top. “Auto” follows the game: get out and the “On foot” view comes,
@@ -204,11 +213,13 @@ connect tablet, diagnostics.
 
 Tap “Trading” at the top. It also works while the game is not running. Tap a route and choose “Save as
 plan”. When you buy the goods in game, the plan fills in by itself; when you sell them, the log works
-out profit, return and aUEC/h, and the ledger records it. Trades without a plan are recorded too.
+out profit, return and kaUEC/h, and the ledger records it. Trades without a plan are recorded too.
 
 - **Trade routes**: your location and last flown ship are preselected. Filter by quantity, budget,
-  systems, stock and demand; sort by profit, aUEC/h, return, investment or distance. aUEC/h is an
-  estimate: quantum flight time plus 15 minutes per trip, adjustable in the filters.
+  systems, stock and demand; sort by profit, kaUEC/h, return, investment or distance. kaUEC/h
+  (thousand aUEC per hour) is an estimate for the round trip: flight time there and back plus 10 minutes for
+  loading and unloading, adjustable in the filters. UEX lists distances, not flight times; they are calculated
+  from the ship’s stock quantum speed, without takeoff, landing or jump points.
 - **Trade log**: planned, open, partly sold, completed or lost. “🐞 Bug” writes off vanished cargo as a
   loss at its purchase cost, and this can be undone.
 - **Finances**: the game only reports the balance. SC Cockpit matches each change to a trade or a
