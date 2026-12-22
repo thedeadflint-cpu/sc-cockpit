@@ -217,7 +217,7 @@ These are missing in the 5.0 telemetry and cannot be shown or controlled: player
 individual doors (only all together), the type of an incoming missile, launching
 countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing,
 and whether a landing pad offers services. Armor and weapons on foot are read from the
-`Game.log`. Ship, weapon and item values come from data version 4.10.3 and are stock values.
+`Game.log`. Ship, weapon and item values come from data version 5.0 LIVE (build 13468618) and are stock values.
 
 
 ## Troubleshooting

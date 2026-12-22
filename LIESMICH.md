@@ -411,7 +411,7 @@ Spielerzahlen, einzelne Türen (nur alle gemeinsam), Typ der anfliegenden Rakete
 Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren.
 Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden aus der
 `Game.log` gelesen. Schiffs-, Waffen- und Gegenstandswerte stammen aus dem Datenstand
-4.10.3 (für 5.0 gibt es noch keinen) und gelten ab Werk.
+5.0 LIVE (Build 13468618) und gelten ab Werk.
 
 
 ## Wenn etwas nicht geht
@@ -519,7 +519,8 @@ Im Ordner `quelltext`:
   Wer einen Begriff ändern will, ändert ihn dort und baut neu. `ui\i18n\LIESMICH.md` erklärt
   den Aufbau, `python werkzeug\texte_sammeln.py --fehlend` zeigt Texte ohne Eintrag.
 - `werkzeug\daten_bauen.py` erzeugt die Tabellen aus
-  [StarCitizenWiki/scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data).
+  Rohdaten im Format von [StarCitizenWiki/scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data).
+  Der Stand 5.0 stammt aus [Azharran/sc-unpacked-data](https://github.com/Azharran/sc-unpacked-data), Anpassungen siehe `lizenzen\DATEN.txt`.
   Die drei Dateien kannst du auch als Ordner `daten` neben das Programm legen.
 
 

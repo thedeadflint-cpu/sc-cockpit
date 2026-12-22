@@ -1,5 +1,11 @@
 # SC Cockpit: Änderungen
 
+## Spieldaten 5.0 (22.12.2026), Programm unverändert 5.2.1
+
+- Schiffs-, Waffen- und Gegenstandsdaten auf Star Citizen 5.0 LIVE (Build 13468618), bisher 4.10.3.
+- Neu dabei sind unter anderem M60, Raptor, Pelican, Auxilia und MFC.
+- MPUV Cargo: Tempo und Drehraten fehlen in der Quelle und stehen auf 0.
+
 ## 5.2.1 (22.12.2026), gegenüber 5.2
 
 ### Behoben

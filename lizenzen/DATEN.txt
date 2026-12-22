@@ -1,6 +1,11 @@
 Schiffs-, Waffen- und Gegenstandsdaten (quelltext/bridge/assets/daten/*.json)
-sind mit werkzeug/daten_bauen.py aus dem Projekt StarCitizenWiki/scunpacked-data
-erzeugt (https://github.com/StarCitizenWiki/scunpacked-data), Stand 4.10.3 (10.12.2026).
+sind mit werkzeug/daten_bauen.py aus dem Projekt Azharran/sc-unpacked-data erzeugt
+(https://github.com/Azharran/sc-unpacked-data, Commit 750275f vom 19.12.2026),
+Stand 5.0 LIVE, Build 13468618. Das Format ist das von StarCitizenWiki/scunpacked-data.
+Angepasst gegenueber der Quelle: Piloten-DPS und -Alpha von 52 Schiffen (Zaehlweise wie bisher),
+Fracht der Nomad Teach's Special, Flugwerte der Scorpius Wikelo Sneak Special. 45 Namen von
+Gegenstaenden stammen weiter aus StarCitizenWiki/scunpacked-data, Stand 4.10.3
+(https://github.com/StarCitizenWiki/scunpacked-data).
 Enthalten sind nur Namen und Zahlenwerte, keine Grafiken, Logos oder Symbole.
 
 Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der
