@@ -39,7 +39,7 @@ const HD = (() => {
   H.alter = t => { if (!t) return T('unbekannt'); const m = Math.max(0, (Date.now() - t) / 60000); return m < 60 ? Tf('vor {0} min', Math.round(m)) : m < 2880 ? Tf('vor {0} h', Math.round(m / 60)) : Tf('vor {0} Tagen', Math.round(m / 1440)); };
   H.periode = (p, art) => art === 'monat' ? DM.format(new Date(p.t)) : art === 'woche' ? T('ab') + ' ' + DD.format(new Date(p.t)) : DD.format(new Date(p.t));
   H.mitSys = (ort, sys) => ort.indexOf('(' + sys + ')') >= 0 ? ort : ort + ' (' + sys + ')'; // „Terra Gateway (Stanton)“ nennt es schon
-  H.ortText = () => { const o = H.r && H.r.ort || H.z && H.z.ort || []; return o.length ? o.join(' › ') : ''; };
+  H.ortText = () => { const q = H.r && H.r.ort ? H.r : H.z || {}, o = q.ort || []; return o.length ? (q.ortAlt ? T('Zuletzt:') + ' ' : '') + o.join(' › ') : ''; };
 
   // ---- Laden
   let tick = 0, laedt = false, nochmal = false, zuletzt = 0, sichtbar = 0;
@@ -62,7 +62,8 @@ const HD = (() => {
   }
   H.laden = laden;
   H.zeigen = () => { sichtbar = Date.now(); if (!H.z && !laedt || Date.now() - zuletzt > 300000) laden(); }; // von sichtbaren Handelsseiten aufgerufen
-  H.meldung = () => { if (Date.now() - sichtbar > 20000) { if (H.z) zuletzt = 0; return; } clearTimeout(tick); tick = setTimeout(laden, 250); };
+  H.meldung = neu => { if (neu && !H.z && !H.fehler) return; // erste Verbindung: geladen wird, sobald eine Handelsseite sichtbar ist
+    if (Date.now() - sichtbar > 20000) { if (H.z) zuletzt = 0; return; } clearTimeout(tick); tick = setTimeout(laden, 250); };
   H.setDemo = an => { if (an === H.demo) return; H.demo = an; H.z = H.r = null; zuletzt = 0; if (sichtbar) laden(); };
   H.setze = o => { Object.assign(f, o); PROF.save(); laden(); };
   H.naechste = (feld, liste) => { const i = liste.findIndex(x => x[0] === f[feld]); H.setze({[feld]: liste[(i + 1) % liste.length][0]}); };
@@ -76,7 +77,7 @@ const HD = (() => {
     if (!r.an) return 'Die Preisabfrage ist ausgeschaltet (Filter).';
     if (!r.stand) return r.laedt ? 'Preise werden geladen …' : r.fehler || 'Noch keine Preise.';
     if (!(r.raum > 0)) return H.schiff() ? 'Dieses Schiff hat keinen Frachtraum. Menge im Filter eintragen.' : 'Noch kein Schiff bekannt. Menge im Filter eintragen.';
-    if (f.ab !== 'alle' && !r.ort.length) return 'Standort unbekannt. Wähle „Ab überall“.';
+    if (f.ab !== 'alle' && !(r.ort && r.ort.length)) return 'Standort unbekannt. Wähle „Ab überall“.';
     if (f.ab === 'hier' && !r.amOrt) return 'Hier gibt es kein Handelsterminal. Wähle „Ab diesem System“.';
     return 'Keine lohnende Route mit diesen Filtern.';
   };

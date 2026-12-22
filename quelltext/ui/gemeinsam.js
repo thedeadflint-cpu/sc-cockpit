@@ -171,3 +171,77 @@ const UPD = {
   } catch (e) {}
 })();
 addEventListener('pagehide', () => { PROF.flush(true); });
+
+// ---------------------------------------------------------------- Messprotokoll (ab Werk aus)
+// Zählt, wie flüssig diese Anzeige läuft, und meldet es alle zehn Sekunden an das Programm. Ausgeschaltet tut es nichts.
+const MESS = (() => {
+  const H = {an: false, ansicht: ''};
+  let timer = 0, soll = 0, seit = 0, z = {};
+  const leer = () => { z = {pakete: 0, bilder: 0, haenger: 0, max_hang_ms: 0, max_bild_ms: 0, neu_verbunden: 0, fehler: ''}; };
+  const tick = () => {
+    const t = performance.now(), spaet = t - soll; soll = t + 250;
+    if (!document.hidden && spaet > 300) z.haenger++; // die Seite konnte so lange auf nichts reagieren
+    if (!document.hidden && spaet > z.max_hang_ms) z.max_hang_ms = Math.round(spaet);
+    if (t - seit < 10000) return;
+    seit = t;
+    const m = performance.memory, o = Object.assign({ansicht: H.ansicht, verdeckt: document.hidden, speicher_mb: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, knoten: document.getElementsByTagName('*').length}, z);
+    leer();
+    fetch('/api/messung', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(o)}).catch(() => {});
+  };
+  leer();
+  H.schalte = an => { if (an === H.an) return; H.an = an; clearInterval(timer); if (an) { leer(); seit = performance.now(); soll = seit + 250; timer = setInterval(tick, 250); } };
+  H.paket = () => { z.pakete++; };
+  H.bild = ms => { z.bilder++; if (ms > z.max_bild_ms) z.max_bild_ms = Math.round(ms * 10) / 10; };
+  H.neu = () => { z.neu_verbunden++; };
+  H.fehler = e => { console.error(e); if (!z.fehler) z.fehler = String(e && e.stack || e).slice(0, 300); };
+  addEventListener('error', e => { if (!z.fehler) z.fehler = String(e.message || '').slice(0, 300); });
+  return H;
+})();
+
+// ---------------------------------------------------------------- Datenstrom vom Programm
+// Konnte die Seite eine Weile nichts tun, warten viele alte Pakete. Gezeichnet wird dann nur das neueste.
+// on: s, a, g, e, f (Datenpaket), weg (Programm nicht erreichbar)
+const STROM = (() => {
+  let es = null, roh = null, wartet = false, fehl = 0, zuletzt = 0, on = {}, url = '', offen = false;
+  const los = (k, d) => { try { on[k](d); } catch (e) { MESS.fehler(e); } }; // ein Fehler in einer Anzeige hält den Strom nicht an
+  const zeichne = () => {
+    wartet = false;
+    if (roh === null || document.hidden) return; // nicht sichtbar: aufheben, nichts rechnen
+    const r = roh, t = performance.now(); roh = null;
+    los('f', JSON.parse(r));
+    MESS.bild(performance.now() - t);
+  };
+  const plane = () => { if (wartet) return; wartet = true; setTimeout(zeichne, 0); };
+  function verbinde() {
+    if (es) es.close();
+    roh = null; zuletzt = performance.now();
+    const q = es = new EventSource(url), da = f => e => { if (q !== es) return; zuletzt = performance.now(); f(e.data); };
+    for (const k of ['s', 'a', 'g', 'e', 'u']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
+    q.addEventListener('f', da(d => { MESS.paket(); roh = d; plane(); }));
+    q.addEventListener('p', da(d => PROF.onProfil(JSON.parse(d)))); // ein anderes Gerät hat dieses Profil geändert
+    q.addEventListener('h', da(() => HD.meldung()));                 // neue Buchung, neue Preise, anderer Ort
+    q.addEventListener('k', da(d => PROF.onKonf(JSON.parse(d))));    // Sprache umgestellt
+    q.addEventListener('m', da(d => MESS.schalte(!!JSON.parse(d).an)));
+    q.addEventListener('z', da(() => {}));                           // Lebenszeichen
+    q.onerror = () => { if (q !== es) return; offen = false; MESS.neu(); if (++fehl >= 2) los('weg'); };
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && roh !== null) plane(); });
+  // Der Browser verbindet nach einem Abbruch von selbst neu, aber nicht immer (Ruhezustand, WLAN-Wechsel, Ablehnung).
+  setInterval(() => { if (es && (es.readyState === 2 || performance.now() - zuletzt > 35000)) { offen = false; MESS.neu(); if (++fehl >= 2) los('weg'); verbinde(); } }, 5000);
+  return {
+    oeffne(u, h) { url = u; on = h; offen = false; verbinde(); },
+    trenne() { if (es) es.close(); es = null; roh = null; } // für die Prüfskripte
+  };
+})();
+// Verstummt das Spiel im Quantensprung, läuft der Countdown nach der eigenen Uhr weiter, bis es sich wieder meldet.
+const RESTZEIT = {
+  t: 0, eta: null, weg: null,
+  neu(f) { const q = f && f.vehicle && f.vehicle.state && f.vehicle.state.quantumTravel; this.t = performance.now(); this.eta = q && q.state === 'QUANTUM_TRAVEL_STATE_TRAVELING' && typeof q.etaSeconds === 'number' ? q.etaSeconds : null; this.weg = q ? q.remainingDistanceM : null; },
+  stumm() { return this.t ? (performance.now() - this.t) / 1000 : 0; }, // Sekunden seit dem letzten Paket
+  weiter(f) { // rechnet Ankunft und Reststrecke im letzten Paket fort
+    if (this.eta === null || !(this.eta > 0)) return false;
+    const q = f.vehicle.state.quantumTravel, e = Math.max(0, this.eta - this.stumm());
+    q.etaSeconds = e; if (typeof this.weg === 'number') q.remainingDistanceM = this.weg * e / this.eta;
+    return true;
+  }
+};

@@ -29,7 +29,7 @@ function fillInfo(j) {
   const mons = j.monitore || [];
   $id('omon').innerHTML = '<option value="auto">' + esc(T('Automatisch (hochkant bevorzugt)')) + '</option>' + mons.map(m => `<option value="${m.i}">Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt ? ', ' + esc(T('Hauptmonitor')) : ''}</option>`).join('');
   $id('omon').value = j.monitor || 'auto';
-  $id('ovoll').checked = !!j.vollbild; $id('oauto').checked = j.oeffnen !== 'nein'; $id('oakt').checked = !!j.aktionen; $id('onetz').checked = !!j.netz;
+  $id('ovoll').checked = !!j.vollbild; $id('oauto').checked = j.oeffnen !== 'nein'; $id('oakt').checked = !!j.aktionen; $id('onetz').checked = !!j.netz; $id('omess').checked = !!j.messen;
 }
 function openMenu() {
   fillLayouts(); fillProfiles();
@@ -88,6 +88,7 @@ function wireMenu() {
   $id('ovoll').onchange = e => setting({vollbild: e.target.checked});
   $id('oauto').onchange = e => setting({oeffnen: e.target.checked ? 'app' : 'nein'});
   $id('oakt').onchange = e => setting({aktionen: e.target.checked});
+  $id('omess').onchange = e => setting({messen: e.target.checked});
   $id('onetz').onchange = e => setting({netz: e.target.checked});
 }
 function boot() {

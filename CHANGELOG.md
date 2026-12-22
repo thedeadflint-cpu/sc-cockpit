@@ -11,6 +11,12 @@
   groß, dazu Schilde, Rumpf und Waffen. Ohne Täuschkörper, Warnpanel und Zustand der Komponenten.
 - Panzerung ab Werk neben dem Rumpf und in den Schiffsdaten. Den aktuellen Zustand meldet das Spiel nicht.
 - AFK-Erinnerung nach 8 Minuten ohne erkannte Eingabe, ab Werk aus. Sie sendet nichts von selbst.
+- Messprotokoll zum Einschalten (Menü oder Optionen): schreibt mit, wie flüssig Spiel, Programm und Anzeigen laufen,
+  damit sich Hänger nachträglich zuordnen lassen. Bleibt auf dem PC, ohne Namen, Passphrase, Kontostand und Ort.
+- Trading merkt sich deinen letzten Standort. Die Routen bleiben nach einer Neuverbindung, nach einem Neustart und ohne
+  laufendes Spiel sichtbar, der alte Ort steht dann als „Zuletzt“ da.
+- Vom Kassenbuch bleibt beim Programmstart eine Sicherung liegen (`handel.json.sicherung`). Ist die Datei einmal beschädigt,
+  liest SC Cockpit die Sicherung.
 
 ### Geändert
 
@@ -19,6 +25,13 @@
 - Die klassische Ansicht ist die Vorgabe. Wer ausdrücklich zur MFD-Ansicht gewechselt hat, behält sie.
 - Handelspotenzial rechnet je Rundreise: Flugzeit hin und zurück plus 10 Minuten Be- und Entladen (einstellbar,
   vorher 15 Minuten je einfacher Fahrt). Der Stundenverdienst steht überall in kaUEC/h.
+- Schweigt das Spiel für einige Sekunden, etwa in langen Quantensprüngen, bleiben die letzten Werte stehen, die Ankunftszeit
+  zählt weiter und die Verbindung bleibt bis zu drei Minuten offen. Bisher brach sie nach zehn Sekunden ab.
+- Hängt eine Anzeige, holt sie keine alten Messwerte mehr nach, sondern zeichnet gleich den neuesten Stand. Ereignisse und
+  Einstellungen gehen dabei nicht verloren. Eine tote Verbindung zum Programm wird nach spätestens 40 Sekunden erneuert.
+- Klassische Ansicht: Die Stufe „Dezent“ zeigt im Quantensprung ein stehendes Sternbild. Die laufenden Sterne waren dort die
+  größte Last. „Voll“ hält die Sterne für 30 Sekunden an, wenn die Bilder nicht nachkommen.
+- Der Browser drosselt das Dashboard-Fenster nicht mehr, wenn das Spiel es verdeckt.
 
 ## 5.3 für Linux (22.12.2026)
 

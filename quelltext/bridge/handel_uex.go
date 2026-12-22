@@ -419,7 +419,8 @@ func (h *handel) routen(f routenFilter) map[string]any {
 	h.mu.Lock()
 	an := !h.d.UEXAus
 	b := h.buch()
-	hier := append([]string(nil), h.hier...)
+	ort, ortAlt := h.standort(b, now)
+	hier := append([]string(nil), ort...)
 	stand, bekannt := b.Stand, b.Start > 0
 	klasse := h.schiffKlasse(f.Schiff)
 	raum, qs := float64(h.fracht[klasse]), float64(h.fracht["q:"+klasse])
@@ -443,7 +444,7 @@ func (h *handel) routen(f routenFilter) map[string]any {
 	h.uex.mu.Lock()
 	defer h.uex.mu.Unlock()
 	u := h.uex
-	out := map[string]any{"an": an, "stand": u.d.PreiseT, "laedt": u.laeuft, "fehler": u.fehler, "ort": hier, "routen": []route{}, "systeme": u.d.systeme(), "fracht": []any{}}
+	out := map[string]any{"an": an, "stand": u.d.PreiseT, "laedt": u.laeuft, "fehler": u.fehler, "ort": hier, "ortAlt": ortAlt, "routen": []route{}, "systeme": u.d.systeme(), "fracht": []any{}}
 	if f.SCU > 0 {
 		raum = f.SCU
 	}

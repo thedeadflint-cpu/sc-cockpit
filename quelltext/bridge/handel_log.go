@@ -74,6 +74,13 @@ func (h *handel) logDatei(path string) {
 	}
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.logPfad != "" && len(h.antraege) > 0 { // Handel kurz vor dem Ende der alten Datei: ein Fehlschlag kommt nicht mehr
+		for _, a := range h.antraege {
+			a.rx = time.Time{}
+		}
+		h.bestaetige(time.Time{}, h.jetzt())
+	}
+	h.logPfad = path
 	h.logDa = false
 	h.antraege, h.logOrt, h.wahlID, h.schiffID = nil, "", "", map[string]string{}
 	k := strings.ToUpper(filepath.Base(filepath.Dir(path)))
@@ -81,7 +88,7 @@ func (h *handel) logDatei(path string) {
 		k = "LIVE"
 	}
 	if k != h.kanal {
-		h.kanal, h.neuSitz, h.spruenge, h.cls = k, true, nil, ""
+		h.kanal, h.neuSitz, h.spruenge, h.cls, h.hier = k, true, nil, "", nil
 		h.sessSeit = h.jetzt()
 		h.touch()
 	}

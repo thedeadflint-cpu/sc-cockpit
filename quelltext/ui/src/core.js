@@ -321,7 +321,7 @@ class Mfd {
     if (p.need === 'v' && !M.vs) this.standby('KEIN FAHRZEUG', 'Diese Seite braucht ein Schiff oder Fahrzeug.');
     else {
       b.C('sb', 'off'); b.C('pg', '');
-      if (this.upd) this.upd(M);
+      if (this.upd) try { this.upd(M); } catch (e) { MESS.fehler(e); } // eine fehlerhafte Seite hält die anderen nicht an
     }
     if (p.mode) { const on = M.op === p.mode.op; b.T('hmt', on ? 'MODUS AKTIV' : 'MODUS EINSCHALTEN'); b.C('hmb', on ? 'box' : 'frm'); b.C('hmt', on ? 's1 mi k b' : 's1 mi'); }
     else if (p.sub) b.T('hs', p.sub(M));
@@ -586,27 +586,27 @@ function onStatus(s) {
   if (s.state !== 'connected' && !ST.demo) { const x = STATE_TXT[s.state] || [s.state.toUpperCase(), s.detail || '']; offline(x[0], x[1], x[2]); }
   topBar();
 }
-let ES = null, esFail = 0;
+MESS.ansicht = 'mfd';
 function connect() {
-  if (ES) ES.close();
   if (location.protocol === 'file:') { startDemo(); return; }
-  ES = new EventSource('/events?hz=' + CFG.hz);
-  ES.addEventListener('s', e => { esFail = 0; const s = JSON.parse(e.data); onStatus(s); PROF.onVersion(s.v); });
-  ES.addEventListener('u', e => UPD.onMeldung(JSON.parse(e.data), $id('bmenu')));
-  ES.addEventListener('a', e => { const j = JSON.parse(e.data); ST.acts = new Set((j.list || []).map(x => x[0])); ST.actWhy = j.on ? '' : ACT_TXT.disabled; for (const m of MFDS) m.keys(); });
-  ES.addEventListener('g', e => { ST.glog = JSON.parse(e.data); ST.glogV++; });
-  ES.addEventListener('e', e => onEvents(JSON.parse(e.data)));
-  ES.addEventListener('p', e => PROF.onProfil(JSON.parse(e.data))); // ein anderes Gerät hat dieses Profil geändert
-  ES.addEventListener('h', () => HD.meldung());                    // neue Buchung, neue Preise, anderer Ort
-  ES.addEventListener('k', e => PROF.onKonf(JSON.parse(e.data)));   // Sprache umgestellt
-  ES.addEventListener('f', e => {
-    if (ST.demo) return;
-    if (document.hidden) { ST.raw = e.data; return; } // nicht sichtbar: nichts rechnen
-    onFrame(JSON.parse(e.data));
+  STROM.oeffne('/events?hz=' + CFG.hz, {
+    s: onStatus,
+    a: j => { ST.acts = new Set((j.list || []).map(x => x[0])); ST.actWhy = j.on ? '' : ACT_TXT.disabled; for (const m of MFDS) m.keys(); },
+    g: j => { ST.glog = j; ST.glogV++; },
+    e: onEvents,
+    u: m => UPD.onMeldung(m, $id('bmenu')),
+    f: f => { if (ST.demo) return; RESTZEIT.neu(f); onFrame(f); },
+    weg: () => { if (!ST.demo) { ST.state = 'bridge_offline'; offline.apply(null, STATE_TXT.bridge_offline); } }
   });
-  ES.onerror = () => { if (++esFail >= 2 && !ST.demo) { ST.state = 'bridge_offline'; offline.apply(null, STATE_TXT.bridge_offline); } };
 }
-document.addEventListener('visibilitychange', () => { if (!document.hidden && ST.raw && !ST.demo) { const r = ST.raw; ST.raw = null; onFrame(JSON.parse(r)); } });
+// Das Spiel schweigt manchmal für Sekunden, vor allem in langen Quantensprüngen. Die letzten Werte bleiben dann stehen,
+// die Kopfzeile sagt es, und der Countdown läuft weiter.
+const stumm = () => !ST.demo && ST.state === 'connected' && RESTZEIT.stumm() > 2.5;
+setInterval(() => {
+  if (document.hidden || !M.ok || !stumm()) return;
+  if (RESTZEIT.weiter(ST.frame)) { derive(ST.frame); for (const m of MFDS) m.update(true); }
+  topBar();
+}, 1000);
 
 // ---------------------------------------------------------------- Kopfzeile
 const topC = {};
@@ -630,6 +630,6 @@ function topBar() {
   setTop('csrv', isN(sf) ? i0(sf) : '--', isN(sf) ? (sf < 10 ? 'r' : sf < 20 ? 'a' : 'g') : '');
   setTop('cping', isN(pg) ? i0(pg) + ' ms' : '--', isN(pg) ? (pg > 200 ? 'r' : pg > 110 ? 'a' : 'g') : '');
   setTop('cshard', d ? shardShort(d.shardName || d.shardId) : '--', '');
-  setTop('clive', ST.demo ? 'DEMO' : live ? 'LIVE' : T('WARTE'), ST.demo ? 'a' : live ? 'g' : 'a');
+  setTop('clive', ST.demo ? 'DEMO' : live ? (stumm() ? T('SPIEL STUMM') + ' ' + Math.round(RESTZEIT.stumm()) + ' s' : 'LIVE') : T('WARTE'), ST.demo || stumm() ? 'a' : live ? 'g' : 'a');
   setTop('cclock', hhmm(new Date()), '');
 }

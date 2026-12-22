@@ -15,6 +15,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 )
 
@@ -136,15 +137,36 @@ func (c *gameClient) Unary(ctx context.Context, method, pass string, req []byte)
 	return msg, nil
 }
 
-// Stream ruft onMsg für jede Nachricht des Datenstroms auf. Kommt länger als stall nichts,
-// bricht der Aufruf ab, damit neu verbunden wird.
-func (c *gameClient) Stream(ctx context.Context, method, pass string, req []byte, stall time.Duration, onMsg func([]byte)) error {
+var errStumm = errors.New("keine Daten mehr vom Spiel")
+
+// Stream ruft onMsg für jede Nachricht des Datenstroms auf. Kommt länger als stall nichts, entscheidet warten,
+// ob der Aufruf weiter offen bleibt. Sonst bricht er mit errStumm ab, damit neu verbunden wird.
+func (c *gameClient) Stream(ctx context.Context, method, pass string, req []byte, stall time.Duration, warten func() bool, onMsg func([]byte)) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	watchdog := time.AfterFunc(stall, cancel)
+	// warten kann selbst einige Sekunden dauern. Kommt währenddessen doch etwas an, zählt das.
+	var nr, stumm atomic.Int64
+	var watchdog *time.Timer
+	bereit := make(chan struct{})
+	watchdog = time.AfterFunc(stall, func() {
+		<-bereit
+		vor := nr.Load()
+		if (warten != nil && warten()) || nr.Load() != vor {
+			if ctx.Err() == nil {
+				watchdog.Reset(stall)
+			}
+			return
+		}
+		stumm.Store(1)
+		cancel()
+	})
+	close(bereit)
 	defer watchdog.Stop()
 	resp, err := c.call(ctx, method, pass, req)
 	if err != nil {
+		if stumm.Load() != 0 {
+			return errStumm
+		}
 		return err
 	}
 	defer resp.Body.Close()
@@ -158,12 +180,13 @@ func (c *gameClient) Stream(ctx context.Context, method, pass string, req []byte
 			if errors.Is(err, io.EOF) {
 				return io.EOF
 			}
-			if ctx.Err() != nil {
-				return errors.New("keine Daten mehr vom Spiel")
+			if stumm.Load() != 0 {
+				return errStumm
 			}
 			return err
 		}
 		buf = msg[:0]
+		nr.Add(1)
 		watchdog.Reset(stall)
 		onMsg(msg)
 	}

@@ -11,6 +11,8 @@ SC-Cockpit.exe
 sc-cockpit.json
 profile.json
 handel.json
+handel.json.sicherung
+messung/
 uex-cache.json
 sc-cockpit.log
 sc-cockpit.log.alt

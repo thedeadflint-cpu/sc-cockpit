@@ -42,6 +42,7 @@ type injury struct {
 
 type GameLog struct {
 	app      *App
+	datei    os.FileInfo
 	equip    map[string]map[string]*gear // Spieler -> Port -> Gegenstand
 	injuries map[string]injury
 	seen     int
@@ -92,6 +93,26 @@ func (g *GameLog) lookup(cls string) (string, string) {
 		return it[0], it[1]
 	}
 	return prettyClass(cls), ""
+}
+
+// aufraeumen vergisst in langen Sitzungen die Ausrüstung fremder Spieler, die am längsten nicht mehr vorkam.
+func (g *GameLog) aufraeumen() {
+	if g.lastName == "" || len(g.equip) <= 200 {
+		return
+	}
+	weg, bis := "", time.Time{}
+	for p, slots := range g.equip {
+		var zuletzt time.Time
+		for _, it := range slots {
+			if it.At.After(zuletzt) {
+				zuletzt = it.At
+			}
+		}
+		if p != g.lastName && (weg == "" || zuletzt.Before(bis)) {
+			weg, bis = p, zuletzt
+		}
+	}
+	delete(g.equip, weg)
 }
 
 func lineTime(line string) time.Time {
@@ -145,7 +166,10 @@ func (g *GameLog) handle(line string) {
 		} else {
 			slots[port] = &gear{Cls: cls, ID: id, Name: name, Art: art, Port: port, At: lineTime(line)}
 		}
-		g.dirty = true
+		if g.lastName == "" || player == g.lastName { // Ausrüstung anderer Spieler ändert die Anzeige nicht
+			g.dirty = true
+		}
+		g.aufraeumen()
 	case strings.Contains(line, "<StoreItem>"):
 		if m := rxStore.FindStringSubmatch(line); m != nil {
 			cls := strings.TrimSpace(m[1])
@@ -306,6 +330,7 @@ func (g *GameLog) Run() {
 		}
 		log.Printf("Lese Ausrüstung aus %s", path)
 		g.path = path
+		g.datei, _ = f.Stat()
 		g.reset()
 		g.app.handel.logDatei(path)
 		r := bufio.NewReaderSize(f, 256<<10)
@@ -335,7 +360,7 @@ func (g *GameLog) Run() {
 				f.Close()
 				return
 			}
-			if st, err := os.Stat(path); err != nil || st.Size() < pos { // neue Sitzung: Datei wurde neu begonnen
+			if st, err := os.Stat(path); err != nil || st.Size() < pos || g.datei != nil && !os.SameFile(st, g.datei) { // neue Sitzung: Datei wurde neu begonnen
 				break follow
 			}
 			if time.Since(checked) > 15*time.Second {

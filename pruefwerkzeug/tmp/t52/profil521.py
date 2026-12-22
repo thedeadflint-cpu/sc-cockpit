@@ -14,10 +14,9 @@ SETZ = {"mfd": "([k,v])=>{ CFG[k]=v; saveCfg(); }", "klassik": "([k,v])=>{ KD.te
 LIES = "fetch('/api/profil?n=1').then(r=>r.json()).then(j=>j.daten)"
 async def fall(b, art):
     A, B = await page(b), await page(b)
-    es = "ES" if art == "mfd" else "es"
     teil = lambda d: d.get("mfd", {}) if art == "mfd" else d.get("klassik", {}).get("test", {})
     # 1: B schläft, A ändert, B ändert noch vor dem Wiederverbinden
-    await B.evaluate(f"{es}.close()"); await A.evaluate(SETZ[art], ["fs", "cyan"]); await A.wait_for_timeout(900)
+    await B.evaluate(f"STROM.trenne()"); await A.evaluate(SETZ[art], ["fs", "cyan"]); await A.wait_for_timeout(900)
     await B.evaluate(SETZ[art], ["ruck", True]); await B.wait_for_timeout(2500)
     d = teil(await A.evaluate(LIES)); chk(f"{art}: Änderung von A übersteht eine veraltete Eingabe an B", d.get("fs") == "cyan", d)
     chk(f"{art}: B zeigt danach den Stand von A", teil(await B.evaluate("PROF.d")).get("fs") == "cyan")
@@ -25,7 +24,7 @@ async def fall(b, art):
     await B.evaluate(SETZ[art], ["ruck", True]); await A.wait_for_timeout(2500)
     d = teil(await A.evaluate("PROF.d")); chk(f"{art}: nächste Eingabe an B gilt und kommt bei A an", d.get("fs") == "cyan" and d.get("ruck") is True, d)
     # 2: B schläft, A ändert, B wacht auf und verbindet sich neu
-    await B.evaluate(f"{es}.close()"); await A.evaluate(SETZ[art], ["fs", "gruen"]); await A.wait_for_timeout(900)
+    await B.evaluate(f"STROM.trenne()"); await A.evaluate(SETZ[art], ["fs", "gruen"]); await A.wait_for_timeout(900)
     await B.evaluate("connect()"); await B.wait_for_timeout(2500)
     d = teil(await B.evaluate("PROF.d")); chk(f"{art}: B zieht beim Aufwachen nach", d.get("fs") == "gruen" and d.get("ruck") is True, d)
     # 3: schnelle Folge am selben Gerät und kein Neuladen in Schleife

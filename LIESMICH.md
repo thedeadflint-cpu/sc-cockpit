@@ -311,7 +311,7 @@ Gut zu wissen:
 Rechts oben. Dort stellst du ein: Profil, Sprache, Aufteilung und freie Anordnung, Farbe,
 Bildrate, Warnton, Animationen (Sternstreifen im Sprung, Warnblinken), Ruckeln bei Treffern,
 Nachfrage nach der Landung, Vollbild, Optik. Am PC zusätzlich: Monitor für das Dashboard,
-Netzmodus, Passphrase von Hand, Diagnose.
+Netzmodus, Passphrase von Hand, Diagnose, Messprotokoll.
 
 Vollbild verlassen: F11. Fenster schließen: Alt+F4. Ein neu gewählter Monitor gilt ab dem
 nächsten Öffnen: Fenster schließen, dann links auf das Symbol im Infobereich klicken. Läuft das
@@ -391,7 +391,11 @@ Trading-Seiten benutzt, höchstens einmal je Stunde. Es werden keine Daten über
 Abschalten: Filter, „Preise von uexcorp.space laden“.
 
 Das Kassenbuch liegt in `handel.json` neben dem Programm. „Neues Kassenbuch beginnen“ (unter
-„Auswertung“, nur am PC) legt das alte als Archivdatei daneben.
+„Auswertung“, nur am PC) legt das alte als Archivdatei daneben. Der Stand vom letzten Programmstart liegt als
+`handel.json.sicherung` daneben und wird gelesen, wenn `handel.json` beschädigt ist.
+
+**Ohne Spiel.** Kassenbuch, Schiffe und letzter Standort sind gespeichert. Nach einer Neuverbindung oder einem Neustart
+zeigt der Reiter sie sofort wieder; „Zuletzt“ vor dem Ort heißt, dass das Spiel ihn gerade nicht meldet.
 
 
 ## Animationen und Leistung
@@ -405,11 +409,14 @@ Stufen der klassischen Ansicht:
 | Stufe | Was sich bewegt |
 |---|---|
 | Aus | nichts von selbst. Zeiger springen, Sterne stehen, Warnungen blinken im Takt der Daten |
-| Dezent (Vorgabe) | nur aus Anlass: Sterne im Quantensprung (rund 24 Bilder pro Sekunde), Raketenwarnung, Warnblinken, Meldungen, Übergänge beim Umschalten |
-| Voll | alles wie in Version 4: Sterne, Suchstrahlen, Schimmer, nachgleitende Zeiger und Balken, dauernd |
+| Dezent (Vorgabe) | nur aus Anlass: Raketenwarnung, Warnblinken, Meldungen, Übergänge beim Umschalten |
+| Voll | alles wie in Version 4: Sterne, Suchstrahlen, Schimmer, nachgleitende Zeiger und Balken, dauernd. Kommen die Bilder nicht nach, stehen die Sterne für 30 Sekunden |
 
 Die MFD-Ansicht kennt dafür einen Schalter (Menü, „Animationen“): Sternstreifen im Sprung und
 Warnblinken an oder aus. Das Ruckeln bei Treffern hat in beiden Ansichten seinen eigenen.
+
+**Seit 5.4** steht das Sternbild der Stufe „Dezent“ auch im Quantensprung. Im nachgebauten Sprung fiel die Rechenzeit des
+Hauptthreads dadurch von 120 auf 53 ms je Sekunde. Die Tabellen unten sind älter und enthalten das noch nicht.
 
 **Version 5.2 gegen 5.1.** Die neuen Funktionen sollten nichts kosten. Gemessen wie unten
 beschrieben, beide Versionen abwechselnd am selben Programm, je zwei Läufe von 22 Sekunden:
@@ -512,6 +519,12 @@ Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden
   Ordner, trage ihn in `sc-cockpit.json` unter `sc_ordner` ein, zum Beispiel
   `"D:\\Spiele\\StarCitizen"`.
 - **Tasten sind blass**: „Game Telemetry Actions“ im Spiel einschalten.
+- **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Menü oder Optionen, am PC), spielen, danach „Messprotokoll
+  speichern“. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Namen,
+  Passphrase, Kontostand, Ort und Server stehen nicht darin. Die Dateien liegen im Ordner `messung` neben dem Programm,
+  höchstens fünf zu je 4 MB. Gesendet wird nichts.
+- **„SPIEL STUMM“ in der Kopfzeile**: Das Spiel schickt gerade keine Daten, etwa in einem langen Quantensprung. Die
+  letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
 - **Rüstung bleibt leer**: „Diagnose speichern“ (Menü oder Optionen, Programm). Die Datei zeigt
   alle Ausrüstungszeilen der `Game.log` mit Platz und Gegenstand, ohne Passphrase und ohne
   Spielernamen. Schick sie mir, dann passe ich die Erkennung an.
