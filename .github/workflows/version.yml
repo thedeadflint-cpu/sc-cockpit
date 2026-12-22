@@ -1,0 +1,41 @@
+name: Version veröffentlichen
+# Von Hand unter „Actions“ starten. Danach bieten alle SC Cockpits die neue Version an.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: version
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      tag: ${{ steps.pruefen.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: quelltext/bridge/go.sum
+      - name: Version prüfen
+        id: pruefen
+        run: |
+          V=$(python3 quelltext/werkzeug/version.py)
+          python3 quelltext/werkzeug/version.py --notizen > "$RUNNER_TEMP/notizen.md"
+          if gh release view "v$V" >/dev/null 2>&1; then echo "::error::Version $V ist schon veröffentlicht"; exit 1; fi
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+      - name: Oberflächen sind neu gebaut
+        run: python3 quelltext/ui/build.py && git diff --exit-code --stat
+      - name: Testen
+        working-directory: quelltext/bridge
+        run: go vet ./... && go test ./...
+      - name: Pakete bauen
+        run: |
+          ./paket.sh
+          mkdir probe && tar xzf "dist/SC-Cockpit-$V-Linux.tar.gz" -C probe
+          test "$(probe/SC-Cockpit-$V/sc-cockpit -version)" = "$V"
+      - name: Veröffentlichen
+        run: gh release create "v$V" dist/* --target "$GITHUB_SHA" --title "SC Cockpit $V" --notes-file "$RUNNER_TEMP/notizen.md"

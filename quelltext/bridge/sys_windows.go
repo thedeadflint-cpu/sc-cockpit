@@ -17,6 +17,7 @@ import (
 	"time"
 	"unsafe"
 
+	"fyne.io/systray"
 	"golang.org/x/sys/windows"
 )
 
@@ -66,6 +67,9 @@ func extraRoots(custom string) []string { return nil }
 
 // beendeSelbst gibt es nur unter Linux (nicht jeder Desktop zeigt ein Symbol mit Menü).
 var beendeSelbst func()
+
+// programmEnde beendet das Programm so, wie es „Beenden“ am Symbol tut.
+func programmEnde() { systray.Quit() }
 
 // systemFlags meldet zusätzliche Startoptionen an. Hier gibt es keine.
 func systemFlags() func(*App, int) bool { return func(*App, int) bool { return false } }

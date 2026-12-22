@@ -71,6 +71,18 @@ in the `quelltext` folder.
 | Right click | menu: open dashboard, connect tablet, network mode, language, log, quit |
 
 
+## Updates
+
+When a new version is out, a dot appears on “Menu” (MFD) or “Options” (classic) and the tray menu offers to install it.
+Nothing is installed until you click, and only on the PC. Settings, profiles and the ledger are kept. If the new version
+does not start, the previous one comes back by itself; it also stays next to the program as `SC-Cockpit.exe.alt`.
+
+The program asks `api.github.com` for the latest version at startup and once a day. It sends no data about you; like any
+website, GitHub sees your IP address. Switch it off under Updates. Coming from 5.3 or older, replace the program by hand.
+
+All versions: https://github.com/thedeadflint-cpu/sc-cockpit/releases
+
+
 ## Language
 
 You can switch in three places: the menu of the MFD view, the options of the classic view,

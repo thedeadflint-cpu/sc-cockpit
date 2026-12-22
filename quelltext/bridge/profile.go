@@ -104,6 +104,9 @@ func (s *profilStore) flush() {
 	}
 }
 
+// stilllegen verhindert jedes weitere Schreiben: beim Update läuft dieses Programm noch kurz neben seinem Nachfolger.
+func (s *profilStore) stilllegen() { s.mu.Lock(); s.path = ""; s.mu.Unlock() }
+
 // stand meldet einer Anzeige beim Verbinden die aktuellen Stände. Hat sie eine Änderung verpasst (Tablet im Ruhezustand), lädt sie neu.
 func (s *profilStore) stand() []byte {
 	s.mu.Lock()
@@ -274,6 +277,9 @@ var txEN = map[string]string{
 	// Fehlerfenster beim Start
 	"Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v": "Port %d is already in use. Change “port” in sc-cockpit.json.\n%v",
 	"Die .proto-Dateien sind nicht lesbar: ":                    "The .proto files cannot be read: ",
+	// Updates; die übrigen Meldungen übersetzt die Oberfläche (ui/i18n/en_update.json)
+	"Update auf %s installieren": "Install update to %s",
+	"Das Update ist fehlgeschlagen. Benenne die Datei mit der Endung .alt im Programmordner um: ohne .alt ist sie das bisherige Programm.": "The update failed. Rename the file ending in .alt in the program folder: without .alt it is the previous program.",
 	// Diagnosebericht
 	"Status: %s, ausgewertete Datenpakete: %d, Kanäle: %s\n\n":                                         "Status: %s, data packets processed: %d, channels: %s\n\n",
 	"Game.log nicht gefunden. Trage den Star-Citizen-Ordner in sc-cockpit.json unter „sc_ordner“ ein.": "Game.log not found. Enter the Star Citizen folder in sc-cockpit.json under “sc_ordner”.",

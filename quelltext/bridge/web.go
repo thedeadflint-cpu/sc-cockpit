@@ -75,6 +75,14 @@ func (w *webServer) rebind() {
 	log.Printf("Der Port konnte nicht neu geöffnet werden")
 }
 
+func (w *webServer) close() {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	if w.srv != nil {
+		w.srv.Close()
+	}
+}
+
 func newKey() string {
 	b := make([]byte, 12)
 	rand.Read(b)
@@ -254,6 +262,8 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		w.profil(rw, r, who)
 	case p == "/api/handel" || p == "/api/handel/routen":
 		w.handel(rw, r, who)
+	case p == "/api/update":
+		w.update(rw, r, who)
 	case p == "/api/sprache":
 		w.sprache(rw, r, who)
 	case strings.HasPrefix(p, "/f/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".woff2"):
@@ -339,7 +349,7 @@ func (w *webServer) events(rw http.ResponseWriter, r *http.Request, who caller) 
 		return true
 	}
 	h.mu.Lock()
-	first := [][]byte{[]byte("retry: 1500\n\n"), h.status, h.konf, h.actions, h.gamelog}
+	first := [][]byte{[]byte("retry: 1500\n\n"), h.status, h.konf, h.actions, h.gamelog, h.update}
 	if h.frame != nil {
 		first = append(first, h.frame)
 	}
@@ -421,6 +431,7 @@ func (w *webServer) info(rw http.ResponseWriter, who caller) {
 		out["oeffnen"] = c.Oeffnen
 		out["vollbild"] = c.Vollbild
 		out["anzeigen"] = w.app.hub.clientCount()
+		out["update"] = w.app.upd.stand()
 		if c.Netz {
 			out["adressen"] = w.app.lanURLs()
 		}

@@ -25,6 +25,7 @@ function fillInfo(j) {
   const src = T({profil: 'Passphrase aus dem Spielprofil gelesen.', eingabe: 'Passphrase von Hand eingetragen.', keine: ''}[j.passphrase] || '');
   $id('mstat').textContent = (ST.demo ? T('Demo-Daten aktiv.') + ' ' : '') + T(STATE_MENU[ST.state] || ST.state) + (src ? ' ' + src : '') + (j.kanaele && j.kanaele.length ? ' ' + T('Gefunden:') + ' ' + j.kanaele.join(', ') + '.' : '');
   if (!j.lokal) return;
+  if (j.update) UPD.setze(j.update);
   const mons = j.monitore || [];
   $id('omon').innerHTML = '<option value="auto">' + esc(T('Automatisch (hochkant bevorzugt)')) + '</option>' + mons.map(m => `<option value="${m.i}">Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt ? ', ' + esc(T('Hauptmonitor')) : ''}</option>`).join('');
   $id('omon').value = j.monitor || 'auto';
@@ -39,7 +40,18 @@ function openMenu() {
   $id('menu').showModal();
   if (location.protocol !== 'file:') fetch('/api/info').then(r => r.json()).then(fillInfo).catch(() => {});
 }
+function fillUpdate(st) {
+  $id('mupd').hidden = !st.aktiv; if (!st.aktiv) return;
+  $id('ustat').textContent = UPD.text(st);
+  $id('uinst').hidden = !st.neu; $id('uinst').disabled = $id('usuch').disabled = !!st.phase;
+  $id('useite').hidden = !st.seite; if (st.seite) $id('useite').href = st.seite;
+  $id('uauto').checked = !!st.auto;
+}
 function wireMenu() {
+  UPD.zeig = fillUpdate; UPD.hinweis = msg;
+  $id('usuch').onclick = () => UPD.hole({tu: 'suchen'});
+  $id('uinst').onclick = () => UPD.hole({tu: 'installieren'});
+  $id('uauto').onchange = e => UPD.hole({auto: e.target.checked});
   $id('bmenu').onclick = openMenu;
   const setting = body => post('/api/einstellungen', body).then(fillInfo).catch(() => msg('Einstellung nicht gespeichert', 1));
   $id('ofs').onchange = e => { CFG.fs = e.target.value; document.documentElement.dataset.fs = CFG.fs; saveCfg(); };

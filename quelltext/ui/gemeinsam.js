@@ -118,7 +118,40 @@ const PROF = {
     // beim Verbinden: Stände aller Profile. Weicht der eigene ab, wurde eine Änderung verpasst (Gerät war im Ruhezustand)
     if (Array.isArray(m.revs) && !this.busy && m.revs[this.n - 1] !== this.rev) this.reload();
   },
+  // nach einem Update des Programms gehört auch die Seite erneuert
+  onVersion(v) { if (v && SCC.v && v !== SCC.v) { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => this.reload()); } },
   onKonf(m) { if (m && m.sprache && SCC.sprache && m.sprache !== SCC.sprache) location.reload(); }
+};
+// Updates des Programms: Zustand holen, anstoßen, in Worte fassen. Bedient wird das nur am PC.
+const UPD = {
+  st: null, timer: 0, neu: '', fehler: '',
+  // zeig(st) zeichnet den Abschnitt der jeweiligen Ansicht, hinweis(text, schlecht) zeigt eine kurze Meldung
+  zeig() {}, hinweis() {},
+  setze(st) {
+    this.st = st; this.zeig(st);
+    clearTimeout(this.timer);
+    if (st && st.phase) this.timer = setTimeout(() => this.hole(), 700); // läuft etwas, bleibt die Anzeige dran
+  },
+  hole(body) {
+    return fetch('/api/update', body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {}).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(st => this.setze(st)).catch(() => { if (this.st && this.st.phase) this.timer = setTimeout(() => this.hole(), 1500); });
+  },
+  text(st) {
+    if (st.phase === 'suchen') return T('Suche nach Updates …');
+    if (st.phase === 'laden') return Tf('Update wird geladen: {0} %', st.prozent || 0);
+    if (st.phase === 'neustart') return T('SC Cockpit startet neu …');
+    const f = st.fehler ? T(st.fehler) + ' ' : '';
+    if (st.neu) return f + Tf('Version {0} ist da, installiert ist {1}.', st.neu, SCC.v);
+    return f || (st.geprueft ? Tf('Version {0} ist aktuell.', SCC.v) : Tf('Installiert ist Version {0}.', SCC.v));
+  },
+  // Meldung des Programms: neue Version gefunden, oder ein Update ist gescheitert
+  onMeldung(m, knopf) {
+    if (!SCC.lokal || !m) return;
+    knopf.classList.toggle('neu', !!m.neu);
+    if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: im Menü unter Updates', m.neu));
+    if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
+    this.neu = m.neu || ''; this.fehler = m.fehler || '';
+  }
 };
 // Einstellungen aus Version 5.1 (im Browser gespeichert) einmalig in das noch leere Profil dieses Geräts holen
 (function () {

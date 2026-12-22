@@ -44,6 +44,7 @@ type Config struct {
 	Vollbild    bool     `json:"vollbild"`
 	BrowserOpts []string `json:"browser_optionen"`
 	Sprache     string   `json:"sprache"`           // auto | de | en
+	UpdateSuche bool     `json:"update_suche"`      // beim Start und täglich nach einer neuen Version fragen
 	Fenster     []int    `json:"fenster,omitempty"` // zuletzt gesehene Lage des Dashboard-Fensters: x, y, Breite, Höhe, maximiert
 }
 
@@ -63,6 +64,7 @@ type App struct {
 	meta   string
 	prof   *profilStore
 	handel *handel
+	upd    *updater
 	pass   string // Passphrase, mit der der Datenstrom zuletzt lief; auch die Tasten nehmen sie
 	halt   bool   // neuer Monitor gewählt: die Lage des noch offenen Fensters nicht mehr merken
 	temp   bool   // Programm liegt in einem temporären Ordner (meist: direkt aus der ZIP gestartet)
@@ -71,7 +73,7 @@ type App struct {
 func (a *App) path(name string) string { return filepath.Join(a.dir, name) }
 
 func (a *App) loadConfig() {
-	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto"}
+	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true}
 	if b, err := os.ReadFile(a.path("sc-cockpit.json")); err == nil {
 		if err := json.Unmarshal(b, &a.cfg); err != nil {
 			log.Printf("Einstellungen unlesbar, nutze Standardwerte: %v", err)
@@ -122,6 +124,7 @@ type Hub struct {
 	names    map[string]bool // Aktionen, die das Spiel anbietet
 	holdable map[string]bool
 	gamelog  []byte
+	update   []byte // neue Version des Programms verfügbar
 	konf     []byte // Sprache des Programms: Anzeigen laden neu, wenn sie sich ändert
 	frame    []byte
 	events   [][]byte
@@ -150,6 +153,7 @@ func newHub() *Hub {
 	h.actions = sse("a", map[string]any{"list": []any{}, "on": false, "why": "noch nicht geladen"})
 	h.gamelog = sse("g", map[string]any{"ok": false})
 	h.konf = sse("k", map[string]any{"sprache": "auto"})
+	h.update = sse("u", map[string]any{"neu": ""})
 	return h
 }
 
@@ -190,6 +194,8 @@ func (h *Hub) set(kind string, payload any) {
 		h.gamelog = msg
 	case "k":
 		h.konf = msg
+	case "u":
+		h.update = msg
 	}
 	h.broadcast(msg)
 }
@@ -581,8 +587,14 @@ func main() {
 	noWin := flag.Bool("kein-fenster", false, "Dashboard beim Start nicht öffnen")
 	decode := flag.String("dekodiere", "", "Testhilfe: eine Telemetrie-Nachricht aus einer Datei als JSON ausgeben")
 	diag := flag.Bool("gamelog-test", false, "Game.log einmal auswerten und das Ergebnis in gamelog-test.txt schreiben")
+	nurVersion := flag.Bool("version", false, "Version ausgeben und beenden")
+	updFehler := flag.String("update-fehlgeschlagen", "", "intern: das Update auf diese Version kam nicht hoch")
 	befehl := systemFlags()
 	flag.Parse()
+	if *nurVersion {
+		fmt.Println(version)
+		return
+	}
 
 	app := &App{hub: newHub(), wake: make(chan struct{}, 1), quit: make(chan struct{}), demo: *demoFlag}
 	app.dir = *dirFlag
@@ -638,6 +650,12 @@ func main() {
 		return
 	}
 	app.loadItems()
+	app.upd = newUpdater(app)
+	if *updFehler != "" {
+		app.upd.setze(func(st *updateInfo) {
+			st.Fehler = "Die neue Version ist nicht gestartet. Es läuft wieder die bisherige."
+		})
+	}
 	app.handel = newHandel(app, app.path("handel.json"))
 	app.handel.uex.fertig = app.handel.preiseNeu
 	app.glog = newGameLog(app)
@@ -659,6 +677,7 @@ func main() {
 	app.saveConfig()
 	app.hub.set("k", map[string]any{"sprache": app.cfg.Sprache})
 	go watchWindow(app)
+	go app.upd.schleife()
 	if app.demo {
 		app.hub.setStatus("demo", "")
 	} else {
@@ -673,10 +692,24 @@ func main() {
 	runTray(app) // blockiert bis „Beenden“
 	close(app.quit)
 	rememberWindow(app)
-	closeDashboard()
+	neustart := app.upd.bereit != ""
+	offen := app.hub.clientCount() > 0
+	if !neustart {
+		closeDashboard()
+	}
+	app.srv.close() // vor dem Sichern: danach kommt keine Änderung mehr herein
 	app.prof.flush()
 	app.handel.flush()
 	log.Printf("beendet")
+	if neustart {
+		app.prof.stilllegen() // die Dateien gehören jetzt der neuen Version
+		app.handel.stilllegen()
+		var extra []string
+		if offen || *noWin { // offene Anzeigen verbinden sich von selbst neu und laden die neue Fassung
+			extra = append(extra, "-kein-fenster")
+		}
+		app.upd.uebergeben(app.cfg.Port, extra)
+	}
 }
 
 // adoptFrom holt Einstellungen und Profile aus dem Benutzerordner in einen Programmordner, der noch keine hat.

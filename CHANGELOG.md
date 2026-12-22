@@ -1,5 +1,18 @@
 # SC Cockpit: Änderungen
 
+## 5.4 (in Arbeit)
+
+### Neu
+
+- Updates per Klick: im Menü (MFD), unter Optionen (Klassik) oder am Symbol im Infobereich. SC Cockpit lädt die neue
+  Version von GitHub, prüft sie, tauscht das Programm aus und startet neu. Einstellungen, Profile und Kassenbuch bleiben.
+  Startet die neue Version nicht, kommt die bisherige von selbst zurück.
+
+### Geändert
+
+- Das Programm fragt beim Start und einmal am Tag bei GitHub nach einer neuen Version. Abschaltbar im Menü unter
+  Updates. Gesendet werden keine Daten über dich.
+
 ## 5.3 für Linux (22.12.2026)
 
 - Eigenes Programm für Linux (64 Bit, x86): Symbol im Infobereich, eigenes Fenster, Monitorwahl,

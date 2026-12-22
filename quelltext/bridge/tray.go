@@ -35,6 +35,8 @@ func runSymbol(a *App) {
 		mLog := systray.AddMenuItem(tt("Protokoll anzeigen"), "")
 		mDir := systray.AddMenuItem(tt("Programmordner öffnen"), "")
 		systray.AddSeparator()
+		mUpd := systray.AddMenuItem("", "") // nur sichtbar, wenn es eine neue Version gibt
+		mUpd.Hide()
 		mQuit := systray.AddMenuItem(tt("Beenden"), "")
 		relabel := func() {
 			mOpen.SetTitle(tt("Dashboard öffnen"))
@@ -50,7 +52,7 @@ func runSymbol(a *App) {
 		go func() {
 			tick := time.NewTicker(2 * time.Second)
 			defer tick.Stop()
-			last := ""
+			last, neu := "", ""
 			for {
 				select {
 				case <-mOpen.ClickedCh:
@@ -89,6 +91,8 @@ func runSymbol(a *App) {
 					openURL(a.path("sc-cockpit.log"))
 				case <-mDir.ClickedCh:
 					openURL(a.dir)
+				case <-mUpd.ClickedCh:
+					go a.upd.installiere()
 				case <-mQuit.ClickedCh:
 					systray.Quit()
 					return
@@ -102,8 +106,16 @@ func runSymbol(a *App) {
 					st := a.hub.state
 					a.hub.mu.Unlock()
 					if l := a.lang(nil); l != lg {
-						lg, last = l, ""
+						lg, last, neu = l, "", ""
 						relabel()
+					}
+					if v := a.upd.stand().Neu; v != neu {
+						if neu = v; v != "" {
+							mUpd.SetTitle(fmt.Sprintf(tt("Update auf %s installieren"), v))
+							mUpd.Show()
+						} else {
+							mUpd.Hide()
+						}
 					}
 					if st != last {
 						last = st

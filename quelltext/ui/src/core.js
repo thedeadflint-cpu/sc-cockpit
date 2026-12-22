@@ -589,7 +589,8 @@ function connect() {
   if (ES) ES.close();
   if (location.protocol === 'file:') { startDemo(); return; }
   ES = new EventSource('/events?hz=' + CFG.hz);
-  ES.addEventListener('s', e => { esFail = 0; onStatus(JSON.parse(e.data)); });
+  ES.addEventListener('s', e => { esFail = 0; const s = JSON.parse(e.data); onStatus(s); PROF.onVersion(s.v); });
+  ES.addEventListener('u', e => UPD.onMeldung(JSON.parse(e.data), $id('bmenu')));
   ES.addEventListener('a', e => { const j = JSON.parse(e.data); ST.acts = new Set((j.list || []).map(x => x[0])); ST.actWhy = j.on ? '' : ACT_TXT.disabled; for (const m of MFDS) m.keys(); });
   ES.addEventListener('g', e => { ST.glog = JSON.parse(e.data); ST.glogV++; });
   ES.addEventListener('e', e => onEvents(JSON.parse(e.data)));

@@ -77,7 +77,14 @@
         <div class="row"><button type="button" id="blook">Zur klassischen Ansicht wechseln</button></div>
         <p class="hint">Die Wahl gehört zum Profil.</p>
       </section>
-      <section id="mlocal" hidden><h3>Start am PC</h3>
+      <section id="mlocal" hidden>
+        <div id="mupd" hidden><h3>Updates</h3>
+          <p id="ustat" role="status"></p>
+          <div class="row"><button type="button" id="uinst" hidden>Jetzt aktualisieren</button><button type="button" id="usuch">Nach Updates suchen</button><a id="useite" target="_blank" rel="noopener" hidden>Was ist neu?</a></div>
+          <label class="chk"><input type="checkbox" id="uauto"> Beim Start und täglich nach Updates suchen</label>
+          <p class="hint">Gefragt wird bei GitHub, Daten über dich werden nicht gesendet. Einstellungen, Profile und Kassenbuch bleiben erhalten.</p>
+        </div>
+        <h3>Start am PC</h3>
         <label for="omon">Monitor für das Dashboard</label><select id="omon"></select>
         <label class="chk"><input type="checkbox" id="ovoll"> Im Vollbild öffnen</label>
         <label class="chk"><input type="checkbox" id="oauto"> Dashboard beim Programmstart öffnen</label>

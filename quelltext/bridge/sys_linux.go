@@ -61,6 +61,8 @@ func openURL(target string) {
 // beendeSelbst fährt das Programm geordnet herunter (Einstellungen, Profile und Kassenbuch werden gesichert).
 var beendeSelbst = func() { syscall.Kill(os.Getpid(), syscall.SIGTERM) }
 
+func programmEnde() { beendeSelbst() }
+
 // ---------------------------------------------------------------- Startoptionen
 
 func systemFlags() func(*App, int) bool {

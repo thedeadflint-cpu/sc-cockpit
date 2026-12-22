@@ -239,6 +239,9 @@ func (h *handel) vormerken() {
 	}
 }
 
+// stilllegen verhindert jedes weitere Schreiben, siehe profilStore.stilllegen.
+func (h *handel) stilllegen() { h.mu.Lock(); h.path = ""; h.mu.Unlock() }
+
 func (h *handel) flush() {
 	h.mu.Lock()
 	defer h.mu.Unlock()

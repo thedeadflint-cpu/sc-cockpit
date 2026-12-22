@@ -122,6 +122,25 @@ Direkte Adressen, falls du sie brauchst: `/klassik` für die klassische Ansicht,
 MFD-Ansicht, `/klassik?demo` für die klassische Ansicht mit Beispieldaten.
 
 
+## Updates
+
+Gibt es eine neue Version, erscheint ein Punkt am Knopf „Menü“ (MFD) oder „Optionen“ (Klassik), und im Menü des
+Symbols steht „Update auf … installieren“. Eingebaut wird nur, wenn du es dort oder im Abschnitt „Updates“ anklickst,
+und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg und lädt sich dann selbst neu.
+
+- **Es bleibt alles erhalten**: Einstellungen, Profile, Kassenbuch. Erneuert werden Programm, Anleitungen und Lizenzen.
+- **Startet die neue Version nicht**, läuft nach höchstens einer halben Minute wieder die bisherige.
+- **Zurück zur vorigen Version**: Programm beenden, `SC-Cockpit.exe` löschen und `SC-Cockpit.exe.alt` in
+  `SC-Cockpit.exe` umbenennen (Linux: `sc-cockpit.alt` in `sc-cockpit`).
+- **Internet**: Beim Start und einmal am Tag fragt SC Cockpit bei `api.github.com` nach der neuesten Version. Daten über
+  dich sendet es nicht; GitHub sieht wie jede Webseite deine IP-Adresse. Abschalten: „Beim Start und täglich nach
+  Updates suchen“.
+- **Sicherheit**: Das geladene Paket muss zur Prüfsumme passen, die GitHub nennt. Das Programm ist nicht signiert.
+- Von 5.3 und älter kommst du nur von Hand hierher: neue Version laden, Programm beenden, Datei ersetzen.
+
+Alle Versionen: https://github.com/thedeadflint-cpu/sc-cockpit/releases
+
+
 ## Sprache
 
 Umschalten kannst du an drei Stellen: im Menü der MFD-Ansicht, in den Optionen der klassischen
@@ -509,6 +528,8 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Speicher und nach einem Neustart des Programms wieder da, in beiden Ansichten. Zwei Geräte
   mit verschiedenen Profilen bleiben getrennt, zwei im selben Profil ziehen nach. Umbenennen,
   Kopieren, Zurücksetzen. Übernahme der Einstellungen aus 5.1.
+- **Updates**: mit nachgebautem GitHub unter Linux und unter Wine: Einbau, beschädigter Download, neue Version stürzt ab
+  oder antwortet nicht (beide Male kommt die alte zurück), Daten bleiben erhalten. Nicht unter echtem Windows geprüft.
 - **MFD** (39 Schritte): Seitenwahl für alle Ansichten und nur für eine, auch nach einem
   Wechsel der Fenstergröße; festgehaltene Ansicht nach dem Neuladen; Wartungskarte in und
   außerhalb einer Waffenruhezone und in allen drei Einstellungen, „Später“, „mobiGlas öffnen“

@@ -50,6 +50,8 @@ func extraRoots(custom string) []string { return nil }
 
 var beendeSelbst func()
 
+func programmEnde() {} // für andere Systeme gibt es keine Pakete, also auch keine Updates
+
 // systemLang liest die Sprache aus der Umgebung (LC_ALL, LANG).
 func systemLang() string {
 	for _, k := range []string{"LC_ALL", "LC_MESSAGES", "LANG"} {

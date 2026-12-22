@@ -516,6 +516,7 @@ body.lowmotion #grid>.pnl{transition:none}
 
 /* ---------- Kopf rechts ---------- */
 #hdrTop .btn{min-height:2.6rem;padding:.35rem .9rem;font-size:.85rem}
+#optBtn.neu::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.5em;border-radius:50%;background:var(--amber)}
 #optBtn svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2}
 
 /* ---------- Modusleiste ---------- */
@@ -2139,13 +2140,14 @@ function connect(){
   if (es) es.close();
   es=new EventSource("/events?hz="+HZ);
   es.onopen=()=>{ wsOpen=true; esFail=0; };
-  es.addEventListener("s", e=>{ wsOpen=true; esFail=0; const m=JSON.parse(e.data); conn={state:m.state, detail:m.detail||""}; bridgeVer=m.v||""; if(m.state==="demo") startDemo(); kick(); });
+  es.addEventListener("s", e=>{ wsOpen=true; esFail=0; const m=JSON.parse(e.data); conn={state:m.state, detail:m.detail||""}; bridgeVer=m.v||""; PROF.onVersion(m.v); if(m.state==="demo") startDemo(); kick(); });
   es.addEventListener("a", e=>{ const m=JSON.parse(e.data); onActions({list:(m.list||[]).map(a=>({name:a[0], holdable:!!a[1]})), enabled:!!m.on, reason:m.why||""}); kick(); });
   es.addEventListener("g", e=>{ GL=mapGL(JSON.parse(e.data)); kick(); });
   es.addEventListener("e", e=>{ const m=JSON.parse(e.data); onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); });
   es.addEventListener("p", e=>PROF.onProfil(JSON.parse(e.data)));
   es.addEventListener("h", ()=>HD.meldung()); // neue Buchung, neue Preise, anderer Ort
   es.addEventListener("k", e=>PROF.onKonf(JSON.parse(e.data)));
+  es.addEventListener("u", e=>UPD.onMeldung(JSON.parse(e.data), $("optBtn")));
   es.addEventListener("f", e=>{ if (demo) return; if (document.hidden){ rawPend=e.data; return; } onFrame(JSON.parse(e.data)); kick(1); });
   es.onerror=()=>{ if (++esFail>=2){ wsOpen=false; kick(); } };
 }
@@ -2560,7 +2562,7 @@ let optView=null;
 let PINFO=null;
 const progPost=(url,body)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
 function openOpt(){ optView=view; $("opt").classList.add("show"); renderOpt();
-  if (location.protocol!=="file:") fetch("/api/info").then(r=>r.json()).then(j=>{ PINFO=j; if ($("opt").classList.contains("show")) renderOpt(); }).catch(()=>{}); }
+  if (location.protocol!=="file:") fetch("/api/info").then(r=>r.json()).then(j=>{ PINFO=j; if (j.update) UPD.setze(j.update); if ($("opt").classList.contains("show")) renderOpt(); }).catch(()=>{}); }
 function closeOpt(){ $("opt").classList.remove("show"); }
 function renderOpt(){
   const v=optView||view, cockpit=!!GRID[layoutName];
@@ -2594,10 +2596,16 @@ function renderOpt(){
        <select data-o="monitor"><option value="auto">Monitor: automatisch (hochkant bevorzugt)</option>${(PINFO.monitore||[]).map(m=>`<option value="${m.i}"${String(PINFO.monitor)===String(m.i)?" selected":""}>Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt?", Hauptmonitor":""}</option>`).join("")}</select>
        <div class="obtns"><input id="optPass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Passphrase aus dem Spiel (nur falls abgelehnt)"><button class="btn always" type="button" data-o="pass">Speichern</button></div>
        <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>` : ""}
+     ${UPD.st&&UPD.st.aktiv? `<h4>Updates</h4><p id="optUpd">${esc(UPD.text(UPD.st))}</p>
+       <div class="obtns">${UPD.st.neu? `<button class="btn always" type="button" data-o="updinst"${UPD.st.phase?" disabled":""}>Jetzt aktualisieren</button>`:""}<button class="btn always" type="button" data-o="updsuch"${UPD.st.phase?" disabled":""}>Nach Updates suchen</button>${UPD.st.seite? `<a class="btn always" href="${esc(UPD.st.seite)}" target="_blank" rel="noopener">Was ist neu?</a>`:""}</div>
+       ${row("updauto","auto","Beim Start und täglich nach Updates suchen",!!UPD.st.auto," Gefragt wird bei GitHub, Daten über dich werden nicht gesendet")}` : ""}
      ${PINFO&&PINFO.temp? `<h4>Hinweis</h4><p>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.</p>` : ""}
      <h4>Info</h4><p>${Tf("SC Cockpit {0}, klassische Ansicht.", VERSION)} ${DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", esc(DSTAND)) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")} ${T("Inoffizielles Community-Tool, nicht von CIG oder RSI.")}</p>`);
 }
 function initOpt(){
+  let updBild=""; // beim Laden nur den Text erneuern, sonst sprängen Eingaben und Rollstand der Optionen
+  UPD.zeig=st=>{ if (!$("opt").classList.contains("show")) return; const b=[st.phase&&1,st.neu,st.auto,st.aktiv].join(); if (b!==updBild||!$("optUpd")){ updBild=b; renderOpt(); } else setText("optUpd",UPD.text(st)); };
+  UPD.hinweis=(t,schlecht)=>toast("SC Cockpit",t,schlecht?"warn":"good");
   $("optBtn").addEventListener("click", ()=> $("opt").classList.contains("show")? closeOpt() : openOpt());
   $("optClose").addEventListener("click", closeOpt);
   $("opt").addEventListener("change", e=>{ if (e.target.dataset.o==="optview"){ optView=e.target.value; renderOpt(); }
@@ -2615,6 +2623,8 @@ function initOpt(){
     else if (o==="svc"){ CFG.svc=id; saveCfg(); }
     else if (o==="demo"){ if (location.protocol!=="file:") location.href= demo? "/klassik" : "/klassik?demo"; return; }
     else if (o==="prog"){ progPost("/api/einstellungen",{[id]:!PINFO[id]}).then(j=>{ PINFO=j; renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
+    else if (o==="updinst"||o==="updsuch"){ UPD.hole({tu:o==="updinst"?"installieren":"suchen"}); return; }
+    else if (o==="updauto"){ UPD.hole({auto:!(UPD.st&&UPD.st.auto)}); return; }
     else if (o==="pass"){ progPost("/api/passphrase",{p:$("optPass").value}).then(j=>toast(j.ok? "Passphrase gespeichert":"Nicht gespeichert", j.ok? "Verbinde neu":(j.grund||""), j.ok?"good":"warn")).catch(()=>toast("Nicht gespeichert","","warn")); return; }
     else if (o==="auto"){ CFG.auto[id]= CFG.auto[id]===0? 1:0; saveCfg(); }
     else if (o==="theme"){ CFG.theme=id; saveCfg(); THEME_HEX=""; applyTheme(); }
