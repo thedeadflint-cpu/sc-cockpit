@@ -29,25 +29,29 @@ var assets embed.FS
 // ---------------------------------------------------------------- Einstellungen
 
 type Config struct {
-	Port        int      `json:"port"`
-	Netz        bool     `json:"netzmodus"`
-	Schluessel  string   `json:"schluessel"`
-	Passphrase  string   `json:"passphrase"`
-	SCOrdner    string   `json:"sc_ordner"`
-	Kanal       string   `json:"kanal"`
-	Oeffnen     string   `json:"oeffnen"` // app | browser | nein
-	Monitor     string   `json:"monitor"` // auto | X,Y
-	Aktionen    bool     `json:"aktionen"`
-	GameLog     bool     `json:"gamelog"`
-	SpielHost   string   `json:"spiel_host"`
-	SpielPort   int      `json:"spiel_port"`
-	Browser     string   `json:"browser"`
-	Vollbild    bool     `json:"vollbild"`
-	BrowserOpts []string `json:"browser_optionen"`
-	Sprache     string   `json:"sprache"`           // auto | de | en
-	UpdateSuche bool     `json:"update_suche"`      // beim Start und täglich nach einer neuen Version fragen
-	Messen      bool     `json:"messprotokoll"`     // Leistung und Aussetzer mitschreiben, siehe messung.go
-	Fenster     []int    `json:"fenster,omitempty"` // zuletzt gesehene Lage des Dashboard-Fensters: x, y, Breite, Höhe, maximiert
+	Port          int      `json:"port"`
+	Netz          bool     `json:"netzmodus"`
+	Schluessel    string   `json:"schluessel"`
+	Passphrase    string   `json:"passphrase"`
+	SCOrdner      string   `json:"sc_ordner"`
+	Kanal         string   `json:"kanal"`
+	Oeffnen       string   `json:"oeffnen"` // app | browser | nein
+	Monitor       string   `json:"monitor"` // auto | X,Y
+	Aktionen      bool     `json:"aktionen"`
+	GameLog       bool     `json:"gamelog"`
+	SpielHost     string   `json:"spiel_host"`
+	SpielPort     int      `json:"spiel_port"`
+	Browser       string   `json:"browser"`
+	Vollbild      bool     `json:"vollbild"`
+	BrowserOpts   []string `json:"browser_optionen"`
+	Sprache       string   `json:"sprache"` // auto | de | en
+	Discord       bool     `json:"discord"` // Discord-App auf diesem PC bedienen
+	DiscordID     string   `json:"discord_id,omitempty"`
+	DiscordGeheim string   `json:"discord_geheim,omitempty"`
+	DiscordTeilen bool     `json:"discord_teilen"`    // auch Bildschirm teilen (undokumentierter Befehl)
+	UpdateSuche   bool     `json:"update_suche"`      // beim Start und täglich nach einer neuen Version fragen
+	Messen        bool     `json:"messprotokoll"`     // Leistung und Aussetzer mitschreiben, siehe messung.go
+	Fenster       []int    `json:"fenster,omitempty"` // zuletzt gesehene Lage des Dashboard-Fensters: x, y, Breite, Höhe, maximiert
 }
 
 type App struct {
@@ -68,7 +72,8 @@ type App struct {
 	handel *handel
 	upd    *updater
 	mess   *messung
-	aktNr  int    // zählt die Abfragen der Aktionsliste, nur die jüngste läuft weiter
+	aktNr  int // zählt die Abfragen der Aktionsliste, nur die jüngste läuft weiter
+	dc     *discord
 	pass   string // Passphrase, mit der der Datenstrom zuletzt lief; auch die Tasten nehmen sie
 	halt   bool   // neuer Monitor gewählt: die Lage des noch offenen Fensters nicht mehr merken
 	temp   bool   // Programm liegt in einem temporären Ordner (meist: direkt aus der ZIP gestartet)
@@ -77,7 +82,7 @@ type App struct {
 func (a *App) path(name string) string { return filepath.Join(a.dir, name) }
 
 func (a *App) loadConfig() {
-	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true}
+	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true, DiscordTeilen: true}
 	if b, err := os.ReadFile(a.path("sc-cockpit.json")); err == nil {
 		if err := json.Unmarshal(b, &a.cfg); err != nil {
 			log.Printf("Einstellungen unlesbar, nutze Standardwerte: %v", err)
@@ -122,6 +127,7 @@ type Hub struct {
 	gamelog  []byte
 	update   []byte // neue Version des Programms verfügbar
 	mess     []byte // Messprotokoll an oder aus
+	discord  []byte // Sprachkanal und Schalter von Discord
 	konf     []byte // Sprache des Programms: Anzeigen laden neu, wenn sie sich ändert
 	frame    []byte
 	events   [][]byte
@@ -152,6 +158,7 @@ func newHub() *Hub {
 	h.konf = sse("k", map[string]any{"sprache": "auto"})
 	h.update = sse("u", map[string]any{"neu": ""})
 	h.mess = sse("m", map[string]any{"an": false})
+	h.discord = sse("d", dcStand{Phase: "aus"})
 	return h
 }
 
@@ -193,6 +200,8 @@ func (h *Hub) set(kind string, payload any) {
 		h.update = msg
 	case "m":
 		h.mess = msg
+	case "d":
+		h.discord = msg
 	}
 	h.broadcast(kind, msg)
 }
@@ -696,6 +705,7 @@ func main() {
 	}
 	app.loadItems()
 	app.upd = newUpdater(app)
+	app.dc = newDiscord(app)
 	if *updFehler != "" {
 		app.upd.setze(func(st *updateInfo) {
 			st.Fehler = "Die neue Version ist nicht gestartet. Es läuft wieder die bisherige."
@@ -727,6 +737,7 @@ func main() {
 	go app.mess.takt(app.quit)
 	go watchWindow(app)
 	go app.upd.schleife()
+	go app.dc.schleife()
 	if app.demo {
 		app.hub.setStatus("demo", "")
 	} else {

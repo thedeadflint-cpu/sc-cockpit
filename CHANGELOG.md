@@ -17,6 +17,9 @@
   laufendes Spiel sichtbar, der alte Ort steht dann als „Zuletzt“ da.
 - Vom Kassenbuch bleibt beim Programmstart eine Sicherung liegen (`handel.json.sicherung`). Ist die Datei einmal beschädigt,
   liest SC Cockpit die Sicherung.
+- Discord im Cockpit: sehen, wer im Sprachkanal ist und spricht, Mikro und Ton schalten, Kanal verlassen, Bildschirm
+  teilen. In beiden Ansichten und auch vom Tablet aus. Ab Werk aus, einmalige Einrichtung im Menü (MFD) oder unter
+  Optionen (Klassik). Spieldaten gehen nicht an Discord.
 
 ### Geändert
 

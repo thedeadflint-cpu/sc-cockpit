@@ -2164,6 +2164,7 @@ function connect(){
     g:m=>{ GL=mapGL(m); kick(); },
     e:m=>{ onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); },
     u:m=>UPD.onMeldung(m, $("optBtn")),
+    d:m=>DC.meldung(m),
     f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
     weg:()=>{ wsOpen=false; kick(); } });
 }
@@ -2622,6 +2623,7 @@ function renderOpt(){
        <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>
        ${row("prog","messen","Messprotokoll",!!PINFO.messen," für die Suche nach Hängern")}<p>Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.</p>
        <div class="obtns"><a class="btn always" href="/api/messung" download>Messprotokoll speichern</a></div>` : ""}
+     ${PINFO&&PINFO.lokal? `<h4>Discord</h4><p>Sprachkanal, Mikrofon und Bildschirm teilen im Cockpit bedienen.</p><div class="obtns"><button class="btn always" type="button" data-o="discord">Discord einrichten</button></div>` : ""}
      ${UPD.st&&UPD.st.aktiv? `<h4>Updates</h4><p id="optUpd">${esc(UPD.text(UPD.st))}</p>
        <div class="obtns">${UPD.st.neu? `<button class="btn always" type="button" data-o="updinst"${UPD.st.phase?" disabled":""}>Jetzt aktualisieren</button>`:""}<button class="btn always" type="button" data-o="updsuch"${UPD.st.phase?" disabled":""}>Nach Updates suchen</button>${UPD.st.seite? `<a class="btn always" href="${esc(UPD.st.seite)}" target="_blank" rel="noopener">Was ist neu?</a>`:""}</div>
        ${row("updauto","auto","Beim Start und täglich nach Updates suchen",!!UPD.st.auto," Gefragt wird bei GitHub, Daten über dich werden nicht gesendet")}` : ""}
@@ -2629,6 +2631,7 @@ function renderOpt(){
      <h4>Info</h4><p>${Tf("SC Cockpit {0}, klassische Ansicht.", VERSION)} ${DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", esc(DSTAND)) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")} ${T("Inoffizielles Community-Tool, nicht von CIG oder RSI.")}</p>`);
 }
 function initOpt(){
+  DC.start($("optBtn"));
   let updBild=""; // beim Laden nur den Text erneuern, sonst sprängen Eingaben und Rollstand der Optionen
   UPD.zeig=st=>{ if (!$("opt").classList.contains("show")) return; const b=[st.phase&&1,st.neu,st.auto,st.aktiv].join(); if (b!==updBild||!$("optUpd")){ updBild=b; renderOpt(); } else setText("optUpd",UPD.text(st)); };
   UPD.hinweis=(t,schlecht)=>toast("SC Cockpit",t,schlecht?"warn":"good");
@@ -2651,6 +2654,7 @@ function initOpt(){
     else if (o==="svc"){ CFG.svc=id; saveCfg(); }
     else if (o==="demo"){ if (location.protocol!=="file:") location.href= demo? "/klassik" : "/klassik?demo"; return; }
     else if (o==="prog"){ progPost("/api/einstellungen",{[id]:!PINFO[id]}).then(j=>{ PINFO=j; renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
+    else if (o==="discord"){ closeOpt(); DC.oeffnen(); return; }
     else if (o==="updinst"||o==="updsuch"){ UPD.hole({tu:o==="updinst"?"installieren":"suchen"}); return; }
     else if (o==="updauto"){ UPD.hole({auto:!(UPD.st&&UPD.st.auto)}); return; }
     else if (o==="pass"){ progPost("/api/passphrase",{p:$("optPass").value}).then(j=>toast(j.ok? "Passphrase gespeichert":"Nicht gespeichert", j.ok? "Verbinde neu":(j.grund||""), j.ok?"good":"warn")).catch(()=>toast("Nicht gespeichert","","warn")); return; }

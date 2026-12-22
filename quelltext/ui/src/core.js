@@ -595,6 +595,7 @@ function connect() {
     g: j => { ST.glog = j; ST.glogV++; },
     e: onEvents,
     u: m => UPD.onMeldung(m, $id('bmenu')),
+    d: m => DC.meldung(m), // Discord: Sprachkanal, Mikrofon, Teilen
     f: f => { if (ST.demo) return; RESTZEIT.neu(f); onFrame(f); },
     weg: () => { if (!ST.demo) { ST.state = 'bridge_offline'; offline.apply(null, STATE_TXT.bridge_offline); } }
   });

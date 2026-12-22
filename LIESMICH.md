@@ -398,6 +398,34 @@ Das Kassenbuch liegt in `handel.json` neben dem Programm. „Neues Kassenbuch be
 zeigt der Reiter sie sofort wieder; „Zuletzt“ vor dem Ort heißt, dass das Spiel ihn gerade nicht meldet.
 
 
+
+## Discord
+
+Im Cockpit siehst du, wer im Sprachkanal ist und gerade spricht, schaltest Mikro und Ton, verlässt den Kanal und
+teilst den Bildschirm. Das geht auch vom Tablet aus. Nötig ist die Discord-App auf dem Spielrechner, im Browser
+reicht Discord nicht.
+
+**Einrichten, einmalig und nur am PC.** Im Menü (MFD) oder unter Optionen (Klassik) „Discord einrichten“, dann „Einrichten“:
+
+1. Im [Entwicklerportal von Discord](https://discord.com/developers/applications) mit „New Application“ eine Anwendung anlegen.
+2. Unter „OAuth2“ bei „Redirects“ `http://127.0.0.1` eintragen und speichern.
+3. „Client ID“ und „Client Secret“ von dort in SC Cockpit eintragen, „Speichern und verbinden“.
+4. Die Anfrage im Discord-Fenster bestätigen. Weist Discord sie ab, trage dich in der Anwendung unter „App Testers“ ein.
+
+Discord lässt das ohne eigene Freigabe nur für den Besitzer der Anwendung und eingetragene Tester zu. Darum legt
+jeder seine eigene an.
+
+**Bildschirm teilen.** „Spiel teilen“ nimmt das Fenster von Star Citizen, „Auswahl am PC“ überlässt Discord die Wahl.
+Discord beschreibt diesen Befehl nicht offiziell, er kann nach einem Discord-Update ausfallen. Alles andere läuft dann weiter.
+
+**Mikro.** Endet SC Cockpit, setzt Discord Einstellungen zurück, die ein anderes Programm geändert hat. Ein hier
+ausgeschaltetes Mikro kann dann wieder an sein.
+
+**Daten.** An Discord gehen nur Anmeldung und Befehle, nichts aus dem Spiel. Client Secret und Anmeldung liegen
+unverschlüsselt in `sc-cockpit.json` und `discord-token.json` neben dem Programm: gib diese Dateien nicht weiter.
+„Zugang löschen“ entfernt beides. Die Namen im Sprachkanal sehen auch verbundene Geräte im Heimnetz.
+
+
 ## Animationen und Leistung
 
 Version 4 hat dauernd animiert und damit den Browser bei 60 Bildern pro Sekunde gehalten. Das

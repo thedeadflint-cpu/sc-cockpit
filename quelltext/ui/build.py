@@ -24,14 +24,15 @@ assert gem_src.count('/*I18N*/"{}"') == 1
 # als Zeichenkette eingesetzt: der Browser liest sie nur im Englischen (JSON.parse), im Deutschen kostet sie nichts
 gem = gem_src.replace('/*I18N*/"{}"', json.dumps(json.dumps(en, ensure_ascii=False, separators=(",", ":")), ensure_ascii=False).replace("</", "<\\/"))
 handel = (here / "handel.js").read_text(encoding="utf-8") + "\n" + (here / "afk.js").read_text(encoding="utf-8")  # Trading und AFK-Erinnerung: gemeinsame Teile beider Ansichten
-js = gem + "\n" + handel + "\n" + "\n".join((src / n).read_text(encoding="utf-8") for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "demo.js", "boot.js"])
+discord = (here / "discord.js").read_text(encoding="utf-8")  # Discord: Bedienfeld beider Ansichten
+js = gem + "\n" + discord + "\n" + handel + "\n" + "\n".join((src / n).read_text(encoding="utf-8") for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "demo.js", "boot.js"])
 assert "</script" not in js.lower()
 out = html.replace("/*CSS*/", css).replace("/*JS*/", js)
 target = here.parent / "bridge" / "assets" / "ui" / "index.html"
 target.write_text(out, encoding="utf-8")
 print(f"{target} geschrieben, {len(out.encode()) // 1024} KB")
 
-klassik = (here / "klassik" / "klassik.html").read_text(encoding="utf-8").replace("/*GEMEINSAM*/", gem).replace("/*HANDEL*/", handel)
+klassik = (here / "klassik" / "klassik.html").read_text(encoding="utf-8").replace("/*GEMEINSAM*/", gem).replace("/*HANDEL*/", discord + "\n" + handel)
 assert "/*HANDEL*/" not in klassik
 assert "/*I18N*/" not in out and "/*I18N*/" not in klassik
 ktarget = target.with_name("klassik.html")
