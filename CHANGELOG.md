@@ -1,5 +1,22 @@
 # SC Cockpit: Änderungen
 
+## 5.2.1 (22.12.2026), gegenüber 5.2
+
+### Behoben
+
+- Tasten ohne Wirkung („Keine Verbindung zum Spiel“), obwohl die Anzeige lief: Bei mehreren bekannten
+  Passphrasen nahmen die Tasten immer die erste, zum Beispiel eine veraltete von Hand eingetragene.
+  Jetzt nehmen sie dieselbe wie die Anzeige.
+- Zwei Geräte im selben Profil: Hatte ein Gerät eine Änderung verpasst (Tablet im Ruhezustand),
+  überschrieb seine nächste Eingabe das ganze Profil mit dem alten Stand. Jetzt holt es beim Aufwachen
+  den aktuellen Stand. Eine Eingabe auf veraltetem Stand wird verworfen, die Seite lädt neu.
+- Neuer Monitor im Fenstermodus: Das Fenster öffnete sich wieder am alten Platz. Jetzt gilt die Wahl
+  ab dem nächsten Öffnen.
+
+### Unverändert
+
+- Funktionen, Einstellungen und Profile. Umstieg: `SC-Cockpit.exe` im alten Ordner ersetzen.
+
 ## 5.2 (22.12.2026), gegenüber 5.1
 
 ### Neu

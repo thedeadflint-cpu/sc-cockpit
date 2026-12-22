@@ -324,6 +324,9 @@ func openDashboard(a *App) {
 		return
 	}
 	log.Printf("Dashboard geöffnet mit %s", filepath.Base(exe))
+	a.mu.Lock()
+	a.halt = false // neues Fenster: ab jetzt gilt wieder seine Lage
+	a.mu.Unlock()
 	go cmd.Wait()
 	if saved != nil {
 		go restoreWindow(saved)
@@ -404,16 +407,7 @@ func rememberWindow(a *App) {
 	if !ok {
 		return
 	}
-	a.mu.Lock()
-	if st[4] == 1 && len(a.cfg.Fenster) == 5 { // maximiert: die Größe des normalen Fensters behalten
-		st = []int{a.cfg.Fenster[0], a.cfg.Fenster[1], a.cfg.Fenster[2], a.cfg.Fenster[3], 1}
-	}
-	changed := !sameInts(st, a.cfg.Fenster)
-	if changed {
-		a.cfg.Fenster = st
-	}
-	a.mu.Unlock()
-	if changed {
+	if a.merkeFenster(st) {
 		a.saveConfig()
 	}
 }

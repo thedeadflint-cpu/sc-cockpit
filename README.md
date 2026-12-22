@@ -1,4 +1,4 @@
-# SC Cockpit 5.2
+# SC Cockpit 5.2.1
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. There are two views, both in German and English:
@@ -8,6 +8,13 @@ shows it on a second monitor, tablet or phone. There are two views, both in Germ
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.2.1
+
+Three fixes: keys without effect when several passphrases are known, lost changes with two devices on
+the same profile, and a newly chosen monitor being ignored in window mode. To update from 5.2, quit the
+program, replace `SC-Cockpit.exe` in the existing folder and start it.
 
 
 ## New in 5.2

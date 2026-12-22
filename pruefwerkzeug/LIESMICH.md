@@ -1,7 +1,7 @@
-# SC Cockpit 5.2: Prüfwerkzeug
+# SC Cockpit 5.2.1: Prüfwerkzeug
 
-Skripte und Testdaten, mit denen Version 5.2 geprüft wurde. Nicht nötig, um SC Cockpit zu benutzen.
-Gedacht für die Weiterarbeit an der nächsten Version, zusammen mit `SC-Cockpit-5.2.zip`.
+Skripte und Testdaten, mit denen Version 5.2.1 geprüft wurde. Nicht nötig, um SC Cockpit zu benutzen.
+Gedacht für die Weiterarbeit an der nächsten Version, zusammen mit `SC-Cockpit-5.2.1.zip`.
 
 ## Einrichten (Linux)
 
@@ -10,7 +10,7 @@ Die Skripte enthalten feste Pfade. Der Inhalt dieses Ordners ist deshalb so abge
 
 Zusätzlich:
 
-- Quelltext aus `SC-Cockpit-5.2.zip` (Ordner `quelltext`) nach `/home/claude/sc5` (also `/home/claude/sc5/bridge`, `/ui`, `/werkzeug`).
+- Quelltext aus `SC-Cockpit-5.2.1.zip` (Ordner `quelltext`) nach `/home/claude/sc5` (also `/home/claude/sc5/bridge`, `/ui`, `/werkzeug`).
 - Go 1.24 unter `/usr/local/go/bin`, Python 3 mit `playwright`, `grpcio`, `grpcio-tools`, `protobuf`, `Pillow`, Node, Google Chrome unter `/usr/bin/google-chrome`.
 - Die Einstellungen des Testlaufs legt `up52.sh` in `/tmp/sc5run` an (Port 8942, Spielordner `/tmp/fakesc4/StarCitizen`).
 
@@ -29,6 +29,7 @@ Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile v
 | `tmp/t52/ed2.py`, `touch.py` | freie Anordnung mit Maus (21 Schritte) und Finger |
 | `tmp/t52/klive52.py` | Klassik, 20 Schritte |
 | `tmp/t52/k52.py` | Klassik 5.2, 28 Schritte (Profile, Ruckeln, Nachfrage, zwei Geräte) |
+| `tmp/t52/profil521.py` | 5.2.1: zwei Geräte im selben Profil, eines verpasst eine Änderung, 14 Schritte (beide Ansichten) |
 | `tmp/t52/lang.py` | Sprache und Übernahme aus 5.1, 18 Schritte |
 | `tmp/t52/pruefen_en.py` | alle Seiten und Ansichten deutsch gegen englisch: unübersetzte Texte, Überläufe (rund 9 Minuten) |
 | `tmp/t52/sammeln.py` | sammelt Texte, die durch die Übersetzung laufen und keinen Eintrag haben |
@@ -37,6 +38,8 @@ Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile v
 | `tmp/t52/clip.py`, `q.py`, `en2.py`, `tmp/vor52/vor.py` | Bildschirmfotos, Kurzabfragen, Vorschaubild |
 | `tmp/t52/ctx.py`, `home/claude/testing/k/rep.py` | Textstellen im Quelltext finden, klassische Ansicht gezielt ändern |
 | `tmp/fakesc4` | nachgebauter Spielordner mit Passphrase `pilot-vanguard-missile` und einer Game.log |
+
+Unter Wine braucht der Aufruf ein vorhandenes `/run/user/<Nutzernummer>`, sonst bricht der wineserver ab.
 
 Die Tests im Programm selbst laufen mit `go vet ./... && go test ./...` in `/home/claude/sc5/bridge`.
 

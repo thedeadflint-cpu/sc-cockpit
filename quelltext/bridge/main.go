@@ -20,7 +20,7 @@ import (
 	"time"
 )
 
-const version = "5.2.0"
+const version = "5.2.1"
 
 //go:embed assets
 var assets embed.FS
@@ -62,7 +62,9 @@ type App struct {
 	items  map[string][2]string
 	meta   string
 	prof   *profilStore
-	temp   bool // Programm liegt in einem temporären Ordner (meist: direkt aus der ZIP gestartet)
+	pass   string // Passphrase, mit der der Datenstrom zuletzt lief; auch die Tasten nehmen sie
+	halt   bool   // neuer Monitor gewählt: die Lage des noch offenen Fensters nicht mehr merken
+	temp   bool   // Programm liegt in einem temporären Ordner (meist: direkt aus der ZIP gestartet)
 }
 
 func (a *App) path(name string) string { return filepath.Join(a.dir, name) }
@@ -340,6 +342,22 @@ func (a *App) passphrases() []string {
 	return out
 }
 
+// activePass nennt die Passphrase für einzelne Aufrufe: die, mit der die Anzeige läuft, sonst die erste bekannte.
+func (a *App) activePass() string {
+	a.mu.Lock()
+	p := a.pass
+	a.mu.Unlock()
+	if p != "" {
+		return p
+	}
+	if ps := a.passphrases(); len(ps) > 0 {
+		return ps[0]
+	}
+	return ""
+}
+
+func (a *App) setPass(p string) { a.mu.Lock(); a.pass = p; a.mu.Unlock() }
+
 func (a *App) sleep(d time.Duration) {
 	select {
 	case <-time.After(d):
@@ -385,6 +403,7 @@ func (a *App) telemetryLoop() {
 			now := time.Now()
 			if first {
 				first = false
+				a.setPass(pass)
 				a.hub.setStatus("connected", "")
 				go a.refreshActions(pass)
 			}
@@ -406,6 +425,7 @@ func (a *App) telemetryLoop() {
 		switch {
 		case errors.As(err, &ge) && ge.Code == codeUnauthenticated:
 			rejected[pass] = time.Now()
+			a.setPass("")
 			a.sleep(1200 * time.Millisecond)
 		case errors.As(err, &ge) && ge.Code == codeUnavailable:
 			a.hub.setStatus("no_passphrase_yet", "Das Spiel hat noch keine Telemetrie-Passphrase. Öffne im Spiel die Optionen unter Comms, FOIP, VR & Head Tracking.")
@@ -506,11 +526,7 @@ func (a *App) trigger(name string, holdMs int, confirm bool, from string) (strin
 	if holdMs > 0 && canHold {
 		req = append(req, pbVarint(2, uint64(min(holdMs, 10000)))...)
 	}
-	pass := ""
-	if ps := a.passphrases(); len(ps) > 0 {
-		pass = ps[0]
-	}
-	raw, err := a.game.Unary(context.Background(), "TriggerGameAction", pass, req)
+	raw, err := a.game.Unary(context.Background(), "TriggerGameAction", a.activePass(), req)
 	if err != nil {
 		log.Printf("Aktion %s von %s: %v", name, from, err)
 		return "rpc_error", err.Error()

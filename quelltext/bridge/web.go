@@ -333,6 +333,7 @@ func (w *webServer) events(rw http.ResponseWriter, r *http.Request, who caller) 
 	h.clients[c] = struct{}{}
 	n := len(h.clients)
 	h.mu.Unlock()
+	first = append(first, w.app.prof.stand()) // erst nach dem Eintragen gelesen, damit keine Änderung dazwischen verloren geht
 	log.Printf("Anzeige verbunden (%s, %d Hz), jetzt %d", who.ip, hz, n)
 	defer func() {
 		h.mu.Lock()
@@ -480,7 +481,7 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	}
 	if req.Monitor != nil && len(*req.Monitor) < 16 {
 		if a.cfg.Monitor != *req.Monitor {
-			a.cfg.Fenster = nil // neuer Monitor: die gemerkte Fensterlage gilt nicht mehr
+			a.cfg.Fenster, a.halt = nil, true // neuer Monitor: die gemerkte Fensterlage gilt nicht mehr, auch die des offenen Fensters nicht
 		}
 		a.cfg.Monitor = *req.Monitor
 	}
@@ -496,8 +497,8 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	a.mu.Unlock()
 	a.saveConfig()
 	if req.Aktionen != nil {
-		if ps := a.passphrases(); len(ps) > 0 && !a.demo {
-			go a.refreshActions(ps[0])
+		if p := a.activePass(); p != "" && !a.demo {
+			go a.refreshActions(p)
 		}
 	}
 	w.info(rw, who)

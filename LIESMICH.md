@@ -1,4 +1,4 @@
-# SC Cockpit 5.2
+# SC Cockpit 5.2.1
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen zwei
@@ -9,6 +9,13 @@ Ansichten, beide auf Deutsch und Englisch:
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.2.1
+
+Drei Fehler behoben: Tasten ohne Wirkung bei mehreren Passphrasen, verlorene Änderungen bei zwei
+Geräten im selben Profil, neuer Monitor ohne Wirkung im Fenstermodus. Einzelheiten in `CHANGELOG.md`.
+Umstieg von 5.2: Programm beenden, `SC-Cockpit.exe` im bisherigen Ordner ersetzen, starten.
 
 
 ## Neu in 5.2
@@ -85,7 +92,8 @@ So gehst du damit um:
   gewählten Profil (ab Werk „Monitor“), im Heimnetz mit dem dort zuletzt gewählten (ab Werk
   „Tablet“). Danach bleibt es bei seinem Profil, bis du dort ein anderes wählst.
 - **Zwei Geräte im selben Profil** zeigen dasselbe. Änderst du an einem etwas, lädt das andere
-  die Seite kurz neu und zieht nach.
+  die Seite kurz neu und zieht nach. War ein Gerät im Ruhezustand, holt es den Stand beim Aufwachen.
+  Tippst du dort schneller, als es nachzieht, verfällt diese eine Eingabe.
 - **Kopieren nach** legt das aktuelle Profil über ein anderes. **Zurücksetzen** leert das
   aktuelle Profil, erst nach einem zweiten Druck zur Bestätigung.
 

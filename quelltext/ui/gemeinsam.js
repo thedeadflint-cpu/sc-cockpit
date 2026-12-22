@@ -83,12 +83,12 @@ const DATUM = LANG !== 'en' ? s => s : s => String(s == null ? '' : s).replace(/
 const DEC = LANG === 'en' ? '.' : ',', GRP = LANG === 'en' ? ',' : '.', LOC = LANG === 'en' ? 'en-GB' : 'de-DE';
 
 const PROF = {
-  n: SCC.profil, d: SCC.daten && typeof SCC.daten === 'object' && !Array.isArray(SCC.daten) ? SCC.daten : {}, rev: SCC.rev || 0, timer: 0, hooks: [],
+  n: SCC.profil, d: SCC.daten && typeof SCC.daten === 'object' && !Array.isArray(SCC.daten) ? SCC.daten : {}, rev: SCC.rev || 0, timer: 0, busy: 0, hooks: [],
   name(i) { return SCC.namen[i - 1] || (i === 1 ? 'Monitor' : i === 2 ? 'Tablet' : T('Profil') + ' 3'); },
   post(body, keep) {
     if (SCC.ohne) return Promise.resolve({ok: true});
     body.von = SCC.id; // damit dieses Gerät seine eigene Änderung nicht für eine fremde hält
-    return fetch('/api/profil', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), keepalive: !!keep}).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+    return fetch('/api/profil', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body), keepalive: !!keep}).then(r => { if (!r.ok) throw Object.assign(new Error('http ' + r.status), {status: r.status}); return r.json(); });
   },
   // save merkt das Profil vor; geschrieben wird kurz nach der letzten Änderung
   save() { clearTimeout(this.timer); this.timer = setTimeout(() => this.flush(), 300); },
@@ -96,7 +96,9 @@ const PROF = {
     if (!this.timer) return Promise.resolve();
     clearTimeout(this.timer); this.timer = 0;
     if (SCC.ohne) { try { localStorage.setItem('scc52', JSON.stringify(this.d)); } catch (e) {} return Promise.resolve(); }
-    return this.post({n: this.n, daten: this.d}, keep).then(j => { if (j && j.rev) this.rev = j.rev; }).catch(() => { this.timer = setTimeout(() => this.flush(), 4000); });
+    this.busy++;
+    // rev nennt den Stand, auf dem die Änderung beruht. Ist er veraltet (409), hat ein anderes Gerät das Profil geändert: dessen Stand holen.
+    return this.post({n: this.n, rev: this.rev, daten: this.d}, keep).finally(() => { this.busy--; }).then(j => { if (j && j.rev) this.rev = j.rev; }).catch(e => { if (e && e.status === 409) { this.reload(); return; } this.timer = setTimeout(() => this.flush(), 4000); });
   },
   // go lädt die Startseite neu; das Programm liefert dort die Ansicht, die im Profil steht
   go() { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => { location.href = '/'; }); },
@@ -105,11 +107,15 @@ const PROF = {
   copy(von, nach) { return this.post({kopiere: [von, nach]}); },
   reset(n) { return this.post({leere: n}).then(() => { if (n === this.n) location.href = '/'; }); },
   setLang(s) { return fetch('/api/sprache', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s})}).then(() => { location.reload(); }).catch(() => {}); },
+  // reload holt den Stand des Programms; eine noch nicht gesendete Änderung von hier entfällt
+  reload() { clearTimeout(this.timer); this.timer = 0; location.reload(); },
   // Meldungen des Programms: ein anderes Gerät hat dieses Profil geändert, oder die Sprache wurde umgestellt
   onProfil(m) {
     if (!m) return;
     if (Array.isArray(m.namen) && m.namen.join('\n') !== SCC.namen.join('\n')) { SCC.namen = m.namen; for (const h of this.hooks) h(); }
-    if (m.n === this.n && m.von !== SCC.id && m.rev !== this.rev) { clearTimeout(this.timer); this.timer = 0; location.reload(); }
+    if (m.n === this.n && m.von !== SCC.id && m.rev !== this.rev) this.reload();
+    // beim Verbinden: Stände aller Profile. Weicht der eigene ab, wurde eine Änderung verpasst (Gerät war im Ruhezustand)
+    if (Array.isArray(m.revs) && !this.busy && m.revs[this.n - 1] !== this.rev) this.reload();
   },
   onKonf(m) { if (m && m.sprache && SCC.sprache && m.sprache !== SCC.sprache) location.reload(); }
 };

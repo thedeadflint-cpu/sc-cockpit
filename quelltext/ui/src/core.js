@@ -4,7 +4,7 @@
 // Steht im Profil die klassische Ansicht, liefert das Programm sie unter derselben Adresse (mit ?mfd bleibt man hier).
 let GONE = false;
 if (PROF.d.look === 'klassik' && !SCC.ohne && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/')); }
-const VER = '5.2.0';
+const VER = '5.2.1';
 const MODE_IDS = ['FLUG', 'KAMPF', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));

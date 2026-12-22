@@ -11,6 +11,7 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -39,6 +40,7 @@ type profilStore struct {
 	path  string
 	d     profilDatei
 	timer *time.Timer
+	von   [3]string // welches Gerät ein Profil zuletzt geändert hat (nur im Speicher)
 }
 
 func isObject(raw []byte) bool {
@@ -100,6 +102,32 @@ func (s *profilStore) flush() {
 	if err := os.Rename(tmp, s.path); err != nil {
 		log.Printf("Profile nicht gespeichert: %v", err)
 	}
+}
+
+// stand meldet einer Anzeige beim Verbinden die aktuellen Stände. Hat sie eine Änderung verpasst (Tablet im Ruhezustand), lädt sie neu.
+func (s *profilStore) stand() []byte {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	p := s.d.Profile
+	return sse("p", map[string]any{"n": 0, "revs": []int{p[0].Rev, p[1].Rev, p[2].Rev}, "namen": []string{p[0].Name, p[1].Name, p[2].Name}})
+}
+
+// merkeFenster übernimmt die Lage des Dashboard-Fensters (x, y, Breite, Höhe, maximiert) in die Einstellungen und meldet, ob sich etwas geändert hat.
+// Nach der Wahl eines neuen Monitors ruht das, bis das Fenster neu geöffnet wird. Sonst käme die alte Lage gleich wieder hinein.
+func (a *App) merkeFenster(st []int) bool {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	if a.halt || len(st) != 5 {
+		return false
+	}
+	if alt := a.cfg.Fenster; st[4] == 1 && len(alt) == 5 { // maximiert: die Größe des normalen Fensters behalten
+		st = []int{alt[0], alt[1], alt[2], alt[3], 1}
+	}
+	if slices.Equal(st, a.cfg.Fenster) {
+		return false
+	}
+	a.cfg.Fenster = st
+	return true
 }
 
 func cleanName(n string) string {
@@ -220,6 +248,7 @@ var txEN = map[string]string{
 	"nicht gefunden":                      "not found",
 	"Nur am PC möglich.":                  "Only possible on the PC.",
 	"ungültige Anfrage":                   "invalid request",
+	"Das Profil wurde inzwischen auf einem anderen Gerät geändert.":                       "The profile has meanwhile been changed on another device.",
 	"Nur im Heimnetz und nur mit eingeschaltetem Netzmodus.":                              "Only on the home network and only with network mode switched on.",
 	"Der Schlüssel stimmt nicht. Öffne am PC „Tablet verbinden“ und scanne den Code neu.": "The key is wrong. Open “Connect tablet” on the PC and scan the code again.",
 	"Schlüssel fehlt. Öffne am PC „Tablet verbinden“ und scanne den Code.":                "Key missing. Open “Connect tablet” on the PC and scan the code.",
@@ -319,6 +348,7 @@ func (w *webServer) profil(rw http.ResponseWriter, r *http.Request, who caller) 
 	}
 	var req struct {
 		N       int             `json:"n"`
+		Rev     *int            `json:"rev"` // Stand, auf dem die Änderung beruht
 		Daten   json.RawMessage `json:"daten"`
 		Name    *string         `json:"name"`
 		Waehle  int             `json:"waehle"`
@@ -350,14 +380,24 @@ func (w *webServer) profil(rw http.ResponseWriter, r *http.Request, who caller) 
 	case len(req.Kopiere) == 2 && ok(req.Kopiere[0]) && ok(req.Kopiere[1]) && req.Kopiere[0] != req.Kopiere[1]:
 		changed = req.Kopiere[1]
 		s.d.Profile[changed-1].Daten = append(json.RawMessage(nil), s.d.Profile[req.Kopiere[0]-1].Daten...)
+		s.von[changed-1] = ""
 	case ok(req.Leere):
 		changed = req.Leere
 		s.d.Profile[changed-1].Daten = json.RawMessage("{}")
+		s.von[changed-1] = ""
 	case ok(req.N) && req.Name != nil:
 		// nur der Name: die Daten bleiben, wie sie sind, also auch ihr Stand (rev)
 		s.d.Profile[req.N-1].Name = cleanName(*req.Name)
 		s.touch()
 	case ok(req.N) && isObject(req.Daten) && len(req.Daten) <= maxProfil:
+		// Ein Gerät schickt immer das ganze Profil. Beruht es auf einem alten Stand, ginge die Änderung eines anderen Geräts verloren.
+		// Eigene schnelle Folgeänderungen sind erlaubt, auch wenn die Antwort auf die vorige noch aussteht.
+		if p := s.d.Profile[req.N-1]; req.Rev != nil && *req.Rev != p.Rev && (req.Von == "" || req.Von != s.von[req.N-1]) {
+			s.mu.Unlock()
+			deny(rw, 409, tx(a.lang(r), "Das Profil wurde inzwischen auf einem anderen Gerät geändert."))
+			return
+		}
+		s.von[req.N-1] = req.Von
 		changed = req.N
 		var buf bytes.Buffer
 		json.Compact(&buf, req.Daten)
