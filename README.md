@@ -218,12 +218,12 @@ out profit, return and kaUEC/h, and the ledger records it. Trades without a plan
 - **Trade routes**: your location and last flown ship are preselected. Filter by quantity, budget,
   systems, stock and demand; sort by profit, kaUEC/h, return, investment or distance. kaUEC/h
   (thousand aUEC per hour) is an estimate for the round trip: flight time there and back plus 10 minutes for
-  loading and unloading, adjustable in the filters. UEX lists distances, not flight times; they are calculated
-  from the ship’s stock quantum speed, without takeoff, landing or jump points.
+  loading and unloading, adjustable in the filters. Flight times are calculated
+  from the UEX distance and the speed and acceleration of the ship’s stock quantum drive, without takeoff, landing or jump points.
 - **Trade log**: planned, open, partly sold, completed or lost. “🐞 Bug” writes off vanished cargo as a
   loss at its purchase cost, and this can be undone.
 - **Finances**: the game only reports the balance. SC Cockpit matches each change to a trade or a
-  finished contract; guesses carry a “?”. Anything else, such as a repair, is listed as “Other expenses ?”; tap it to choose a category. LIVE
+  finished contract; uncertain matches carry a “?”, missions do not. Anything else, such as a repair, is listed as “Other expenses ?”; tap it to choose a category. LIVE
   and test versions of the game have separate ledgers.
 
 Prices come from [UEX](https://uexcorp.space) (`api.uexcorp.uk`), are reported by players and may be out

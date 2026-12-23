@@ -249,6 +249,22 @@ func testUEX(h *handel) {
 	h.uex.index()
 }
 
+func TestQuantumzeit(t *testing.T) {
+	// Sollwerte: TravelTime10GMSeconds aus dem Datensatz (Bolt, Eos, Allegro: mittel, klein, sehr groß)
+	for soll, q := range map[float64]antrieb{79: {231792, 5549.28, 7995.428}, 67: {199272.7, 7685.182, 20041.36}, 88: {1262910, 2404.215, 21945}} {
+		if d := q.sekunden(10e6) - soll; d > 0.55 || d < -0.55 {
+			t.Errorf("%v: %v statt %v s", q, q.sekunden(10e6), soll)
+		}
+	}
+	pruefe(t, "ohne Strecke, ohne Antrieb, ohne Beschleunigung", []any{antrieb{1, 1, 1}.sekunden(0), antrieb{}.sekunden(5), antrieb{v: 100}.sekunden(500)}, []any{0.0, 0.0, 5.0})
+	h, _ := testHandel(t)
+	for k, q := range h.antrieb {
+		if q.v > 0 && (q.a1 <= 0 || q.a2 < q.a1) {
+			t.Errorf("%s: Beschleunigung fehlt: %v", k, q)
+		}
+	}
+}
+
 func TestRouten(t *testing.T) {
 	h, u := testHandel(t)
 	lauf(h, u, 30, 1000000, "Stanton", "microTech", "Port Tressler")
@@ -261,9 +277,11 @@ func TestRouten(t *testing.T) {
 	}
 	// 30 SCU Lager nach Lorville: 15.000 Gewinn; nach Levski nimmt nur 10 SCU: 8.000
 	pruefe(t, "beste", []any{r[0].Nach, r[0].SCU, r[0].Invest, r[0].Erloes, r[0].Gewinn, r[0].Grenze}, []any{"Lorville", 30, 30000, 45000, 15000, "lager"})
-	q := float64(h.fracht["q:drak_cutlass_black"])
 	pruefe(t, "Frachtraum aus der Tabelle", h.fracht["drak_cutlass_black"], 46)
-	flug := 2 * 30 * 1e6 / q / 60 // hin und zurück
+	flug := 2 * h.antrieb["drak_cutlass_black"].sekunden(30e6) / 60   // hin und zurück
+	if d := *r[0].Eta - 4.32; d > 0.01 || d < -0.01 || r[0].Schnitt { // wie auf der UEX-Website: 30 Gm = 4m 19s
+		t.Errorf("ETA %v, Schnitt %v", *r[0].Eta, r[0].Schnitt)
+	}
 	soll := 10 + flug
 	if d := *r[0].Minuten - soll; d > 0.06 || d < -0.06 {
 		t.Errorf("Minuten %v statt %v", *r[0].Minuten, soll)

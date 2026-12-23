@@ -21,6 +21,7 @@ const HD = (() => {
 
   // Was sich nicht zuordnen lässt, steht als „Sonstige Ausgaben“ oder „Sonstige Einnahmen“ da, bis jemand eine Kategorie wählt
   H.unklar = x => x.kat === 'sonst' && !!x.vermutet;
+  H.fraglich = x => !!x.vermutet && x.kat !== 'mission'; // Missionen werden laut Praxistest richtig erkannt und tragen kein „?“
   H.katName = x => x.kat === 'sonst' ? x.betrag < 0 ? 'Sonstige Ausgaben' : 'Sonstige Einnahmen' : KAT[x.kat] || x.kat;
   // ---- Zahlen und Zeiten
   H.n0 = v => typeof v === 'number' && isFinite(v) ? N0.format(v).replace('-', '−') : '–';
@@ -201,9 +202,9 @@ const HD = (() => {
   H.route = r => {
     auf(r.ware, [zeilen([['Einkauf', H.mitSys(r.von, r.vonSys)], ['Terminal', r.vonTerm], ['Verkauf', H.mitSys(r.nach, r.nachSys)], ['Terminal', r.nachTerm], ['Einkaufspreis je SCU', H.n0(r.kauf)], ['Verkaufspreis je SCU', H.n0(r.verkauf)],
       ['Menge', H.scu(r.scu)], ['Begrenzt durch', T(GRENZE[r.grenze] || '')], ['Investition', H.n0(r.invest) + ' aUEC'], ['Erwarteter Erlös', H.n0(r.erloes) + ' aUEC'], ['Erwarteter Gewinn', H.plus(r.gewinn) + ' aUEC'], ['Rendite', H.proz(r.rendite)],
-      r.gm != null && ['Entfernung', H.n1(r.gm) + ' Gm'], r.flug != null && ['Flugzeit hin und zurück', '≈ ' + H.dauer(r.flug * 60)], r.minuten != null && ['Dauer mit Be- und Entladen', '≈ ' + H.dauer(r.minuten * 60)], r.stunde != null && ['Geschätzt je Stunde', H.kah(r.stunde)],
+      r.gm != null && ['Entfernung', H.n1(r.gm) + ' Gm'], r.eta > 0 && ['ETA laut UEX, einfache Strecke', '≈ ' + H.dauer(r.eta * 60)], r.flug != null && ['Flugzeit hin und zurück', '≈ ' + H.dauer(r.flug * 60)], r.minuten != null && ['Dauer mit Be- und Entladen', '≈ ' + H.dauer(r.minuten * 60)], r.stunde != null && ['Geschätzt je Stunde', H.kah(r.stunde)],
       ['Lagerbestand beim Einkauf', r.lager > 0 ? H.scu(r.lager) : T(r.leer ? 'leer' : 'unbekannt')], ['Nachfrage am Ziel', r.bedarf > 0 ? H.scu(r.bedarf) : T(r.voll ? 'keine' : 'unbekannt')], ['Preise gemeldet', H.alter(r.t)]])
-      + (r.illegal ? `<p class="he">${esc(T('Diese Ware ist in manchen Gebieten verboten.'))}</p>` : '') + (r.flug != null ? `<p>${esc(T('Flugzeit: Entfernung laut UEX geteilt durch das Quantumtempo des Schiffs ab Werk. Start, Landung und Sprungpunkte kommen dazu.'))}</p>` : '') + `<p>${esc(T('Als Plan übernommen, füllt sich der Eintrag beim Einkauf im Spiel von selbst.'))}</p>`, taste('Als Plan übernehmen', 'ok', 'hp')],
+      + (r.illegal ? `<p class="he">${esc(T('Diese Ware ist in manchen Gebieten verboten.'))}</p>` : '') + (r.flug != null ? `<p>${esc(T(r.schnitt ? 'Flugzeit: Schiff unbekannt, deshalb mit dem Durchschnittstempo von UEX gerechnet. Start, Landung und Sprungpunkte kommen dazu.' : 'Flugzeit: gerechnet mit Tempo und Beschleunigung des Quantumantriebs, den dein Schiff ab Werk hat. Die ETA von UEX gilt für alle Schiffe gleich. Start, Landung und Sprungpunkte kommen dazu.'))}</p>` : '') + `<p>${esc(T('Als Plan übernommen, füllt sich der Eintrag beim Einkauf im Spiel von selbst.'))}</p>`, taste('Als Plan übernehmen', 'ok', 'hp')],
     () => tasten({ok: () => tun({op: 'plan', ware: r.ware, scu: r.scu, ort: r.von, nach: r.nach, preis: r.invest, erloes: r.erloes, schiff: H.schiffName()})}));
   };
   H.kauf = v => {
@@ -231,7 +232,7 @@ const HD = (() => {
     });
   };
   H.buchung = x => {
-    if (x) auf('Buchung', [zeilen([['Zeit', H.wann(x.t)], ['Betrag', H.plus(x.betrag) + ' aUEC'], ['Herkunft', T({log: 'Game.log', konto: 'Kontostand', hand: 'Von Hand'}[x.quelle] || '')], x.vermutet && ['Zuordnung', T('vermutet, bitte prüfen')]]) + wahl('Kategorie', 'kat', KATS, x.kat) + feld('Verwendungszweck', 'zweck', x.zweck || '', 'maxlength="120"'), taste('Speichern', 'ok', 'hp') + (x.quelle === 'hand' ? taste('Löschen', 'weg') : '')],
+    if (x) auf('Buchung', [zeilen([['Zeit', H.wann(x.t)], ['Betrag', H.plus(x.betrag) + ' aUEC'], ['Herkunft', T({log: 'Game.log', konto: 'Kontostand', hand: 'Von Hand'}[x.quelle] || '')], H.fraglich(x) && ['Zuordnung', T('vermutet, bitte prüfen')]]) + wahl('Kategorie', 'kat', KATS, x.kat) + feld('Verwendungszweck', 'zweck', x.zweck || '', 'maxlength="120"'), taste('Speichern', 'ok', 'hp') + (x.quelle === 'hand' ? taste('Löschen', 'weg') : '')],
       () => { tasten({ok: () => tun({op: 'zuordnen', id: x.id, kat: wert('kat'), zweck: wert('zweck')})}); zweimal('weg', 'Löschen', () => tun({op: 'buchungWeg', id: x.id})); });
     else auf('Buchung von Hand', [`<p>${esc(T('Solange das Spiel läuft, erfasst SC Cockpit jede Kontobewegung selbst. Hier trägst du nur ein, was dabei fehlt.'))}</p>` + `<div class="h2"><div>${wahl('Art', 'art', [['aus', 'Ausgabe'], ['ein', 'Einnahme']], 'aus')}</div><div>${feld('Betrag in aUEC', 'betrag', '', num)}</div></div>` + wahl('Kategorie', 'kat', KATS, 'sonst') + feld('Verwendungszweck', 'zweck', '', 'maxlength="120"'), taste('Eintragen', 'ok', 'hp')],
       () => tasten({ok() { const b = ganz('betrag'); if (zahlen(b)) tun({op: 'buchung', betrag: wert('art') === 'aus' ? -b : b, kat: wert('kat'), zweck: wert('zweck')}); }}));
@@ -248,7 +249,7 @@ const HD = (() => {
 
   // ---- Beispieldaten für die Demo (erfundene Preise)
   function demoR() {
-    const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, weg, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest; return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, flug: 2 * weg, minuten: 2 * weg + 10, stunde: Math.round(gewinn / (2 * weg + 10) * 60), lager: 180, bedarf: 420, grenze, t: Date.now() - 5400000}; };
+    const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, weg, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest; return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, eta: gm * 1e6 / 115797 / 60, flug: 2 * weg, minuten: 2 * weg + 10, stunde: Math.round(gewinn / (2 * weg + 10) * 60), lager: 180, bedarf: 420, grenze, t: Date.now() - 5400000}; };
     const l = [r('Gold', 'Port Tressler', 'Lorville', 'Stanton', 5800, 6630, 46, 38, 4, 'raum'), r('Titanium', 'Port Tressler', 'Area18', 'Stanton', 4100, 4720, 46, 41, 4.3, 'raum'), r('Medical Supplies', 'Port Tressler', 'Levski', 'Nyx', 1700, 2260, 46, 95, 10, 'raum'),
       r('Quartz', 'Port Tressler', 'Orison', 'Stanton', 360, 520, 46, 52, 5.5, 'raum'), r('Agricultural Supplies', 'Port Tressler', 'New Babbage', 'Stanton', 95, 142, 32, 0, 0, 'lager')];
     const k = {gewinn: 'gewinn', stunde: 'stunde', rendite: 'rendite'}[f.sort]; if (k) l.sort((a, b) => b[k] - a[k]); else l.sort((a, b) => f.sort === 'weg' ? a.gm - b.gm : a.invest - b.invest);

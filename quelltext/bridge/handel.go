@@ -137,6 +137,7 @@ type handel struct {
 	auftragWeg time.Time
 	auftragAlt string
 	fracht     map[string]int
+	antrieb    map[string]antrieb // Quantumantrieb je Schiffsklasse
 	jetzt      func() time.Time
 }
 
@@ -201,12 +202,13 @@ func ladeHandel(path string) handelDatei {
 
 // loadFracht liest die Frachträume aus der Schiffstabelle.
 func (h *handel) loadFracht() {
-	h.fracht = map[string]int{}
+	h.fracht, h.antrieb = map[string]int{}, map[string]antrieb{}
 	var raw struct {
 		D map[string]struct {
-			N     string  `json:"n"`
-			Cargo float64 `json:"cargo"`
-			Q     float64 `json:"qspeed"`
+			N     string     `json:"n"`
+			Cargo float64    `json:"cargo"`
+			Q     float64    `json:"qspeed"`
+			QAcc  [2]float64 `json:"qacc"`
 		} `json:"d"`
 	}
 	var b []byte
@@ -222,7 +224,7 @@ func (h *handel) loadFracht() {
 	}
 	for k, s := range raw.D {
 		h.fracht[strings.ToLower(k)] = int(s.Cargo)
-		h.fracht["q:"+strings.ToLower(k)] = int(s.Q)
+		h.antrieb[strings.ToLower(k)] = antrieb{s.Q, s.QAcc[0], s.QAcc[1]}
 	}
 }
 
