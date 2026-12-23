@@ -31,6 +31,7 @@
 
 - MFD, Seite HANDEL: Ein langer Weg läuft nicht mehr in den Stundenverdienst daneben.
 - MFD, Seitenwahl: Die unterste Reihe „STANDARD“ liegt nicht mehr über der Beschriftung der Tasten.
+- MFD, Seite SCHILD: Der Hinweis „Schildgeneratoren sind aus.“ liegt nicht mehr über dem Heckwert.
 
 ## 5.4 (23.12.2026), gegenüber 5.3
 
