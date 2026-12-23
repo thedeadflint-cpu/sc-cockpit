@@ -308,7 +308,9 @@ func TestDiscordAblauf(t *testing.T) {
 	bis(t, "neuer Kanal", func() bool { return a.dc.lies().Kanal == "Neu" })
 
 	// Discord neu gestartet: mit der gespeicherten Anmeldung, ohne neue Frage
+	f.mu.Lock()
 	f.c.Close()
+	f.mu.Unlock()
 	bis(t, "Discord weg", func() bool { return a.dc.lies().Phase == "keine_app" })
 	a.dc.stoss()
 	bis(t, "wieder da", func() bool { return a.dc.lies().Phase == "bereit" })
