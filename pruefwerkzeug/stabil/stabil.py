@@ -36,6 +36,7 @@ BLOCK_S = 12     # so lange hängt die Seite
 HELL_MIN = 0.75  # dunkler als das gilt als abgedunkelt. Gemessen: 5.3 fiel auf 64 % (Klassik) und 55 % (MFD), 5.4 bleibt bei 89 und 100 %
 LAST_MAX = 1.5   # Last im Sprung, gemessen an der klassischen Ansicht im Flug. Gemessen: 5.3 lag beim 2,5-Fachen, 5.4 beim 0,95-Fachen
 RUHE_S = 10      # so lange darf sich bei mehreren Geräten im selben Profil nichts mehr tun
+UEX_S = 150      # so lange darf das erste Laden der Handelspreise dauern. Braucht UEX länger, vergleicht der Teil „handel“ die Routen nicht
 ALT_MAX = 2      # so viele Pakete von vor einem Hänger darf die Seite danach noch auswerten. Gemessen: 5.3 holte über 100 nach, 5.4 keines bis eines
 SAGT_ES = r"stumm|keine daten|sendet gerade nichts|schweigt|antwortet nicht|keine antwort"  # so nennt eine Ansicht ein Spiel, das nichts schickt
 
@@ -371,15 +372,25 @@ async def teil_handel(p, programm, ansichten, b, bilder):
         stand.spiel_start()
         stand.programm_start()
         stand.spiel(qt="IDLE", op="FLIGHT", space=False)
-        warte(lambda: (lambda s: s["ort"] and s["schiffe"] and not s["laedt"])(handel_sicht(stand)), 30, "Das Programm kennt nach 30 s weder Ort noch Schiff")
+        warte(lambda: (lambda s: s["ort"] and s["schiffe"])(handel_sicht(stand)), 30, "Das Programm kennt nach 30 s weder Ort noch Schiff")
         stand.post("/api/handel", {"op": "kauf", "ware": "Titanium", "scu": 10, "preis": 5000, "ort": "New Babbage", "schiff": "Drake Cutlass Black"})
-        try:  # die Preise kommen von UEX, das braucht einen Moment und das Internet
-            warte(lambda: handel_sicht(stand)["routen"] > 0, 20, "")
+        # Die Preise kommen von UEX. Ein frischer Ordner lädt Stammdaten, Preise und Entfernungen nacheinander, das braucht
+        # das Internet und an manchen Tagen über eine Minute. Erst wenn das Laden zu Ende ist, steht die Zahl der Routen fest.
+        felder = ["ort", "routen", "vorgaenge", "schiffe", "kanal"]
+        try:
+            warte(lambda: not handel_sicht(stand)["laedt"], UEX_S, "")
+            try:
+                warte(lambda: handel_sicht(stand)["routen"] > 0, 20, "")
+            except TimeoutError:
+                b.hinweis("Keine Routen: UEX ist nicht erreichbar oder nennt für New Babbage gerade keine. Geprüft wird dann nur Ort, Vorgang und Schiff.")
         except TimeoutError:
-            b.hinweis("Keine Routen: UEX ist nicht erreichbar oder nennt für New Babbage gerade keine. Geprüft wird dann nur Ort, Vorgang und Schiff.")
+            felder.remove("routen")  # sie können mitten im Lauf noch eintreffen
+            b.hinweis(f"UEX lädt nach {UEX_S} s noch. Die Routen werden in diesem Lauf nicht verglichen, geprüft wird nur Ort, Vorgang und Schiff.")
         vor = handel_sicht(stand)
+        if "routen" not in felder:
+            vor["ziele"] = []
         b.pruefe("Trading: Ausgangslage mit Ort, Schiff und gebuchtem Einkauf", vor["ort"][-1:] == ["New Babbage"] and vor["schiffe"] >= 1 and vor["vorgaenge"] >= 1, f"{' › '.join(vor['ort'])}, {vor['routen']} Routen")
-        gleich = lambda s: all(s[k] == vor[k] for k in ("ort", "routen", "vorgaenge", "schiffe", "kanal"))
+        gleich = lambda s: all(s[k] == vor[k] for k in felder)
         kurz = lambda s: f"{' › '.join(s['ort']) or 'kein Ort'}, {s['routen']} Routen, {s['vorgaenge']} Vorgänge, {s['schiffe']} Schiffe"
 
         browser = await starte_browser(p)

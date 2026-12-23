@@ -483,6 +483,81 @@ func TestSchiffeVonHand(t *testing.T) {
 	}
 }
 
+// Schweigt das Spiel, etwa in einem langen Quantensprung, sitzt der Spieler weiter in seinem Schiff. Die Liste hält sich
+// dabei an dieselbe Frist wie das übrige Programm (maxStumm) und weckt die Anzeigen, wenn sich daran etwas ändert.
+func TestSchiffeStummesSpiel(t *testing.T) {
+	iv, u, _ := testInventar(t)
+	cutlass := paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Crusader")
+	flug(iv, u, 30, cutlass)
+	lage := func() string { // an Bord, Standort
+		z := iv.zustand(u.t)
+		return werte(z["schiffe"].([]map[string]any)[0]["anBord"] == true, strings.Join(z["hier"].([]string), ">"))
+	}
+	pruefe(t, "im Flug", lage(), "true Stanton>Crusader")
+
+	// 100 Sekunden Stille mitten im Sprung: weiter an Bord, und die Aktion „Steht hier“ kennt den letzten Standort
+	rev := iv.rev
+	u.t = u.t.Add(100 * time.Second)
+	pruefe(t, "stumm im Sprung", lage(), "true Stanton>Crusader")
+	pruefe(t, "Stille allein meldet nichts", iv.rev, rev)
+	pruefe(t, "hier bei stummem Spiel", iv.ausfuehren(invAuftrag{Op: "schiffNeu", Name: "Leihschiff", Hier: true}, false), "")
+	pruefe(t, "Ort des Handeintrags", strings.Join(iv.buch().Schiffe[1].Ort, ">"), "Stanton>Crusader")
+	// die Pakete kommen wieder, der Ort ist ein anderer: die Anzeigen erfahren es
+	rev = iv.rev
+	flug(iv, u, 1, paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Hurston"))
+	pruefe(t, "neuer Standort nach der Stille", lage(), "true Stanton>Hurston")
+	if iv.rev == rev {
+		t.Errorf("neuer Standort weckt die Anzeigen nicht")
+	}
+
+	// länger still als maxStumm: Das Programm hält das Spiel für getrennt, die Liste auch
+	u.t = u.t.Add(maxStumm + time.Second)
+	pruefe(t, "zu lange stumm", lage(), "false ")
+	pruefe(t, "hier ohne Verbindung", iv.ausfuehren(invAuftrag{Op: "schiffAendern", ID: iv.buch().Schiffe[0].ID, Hier: true}, false), "Das Spiel meldet gerade keinen Standort.")
+	// das erste Paket danach weckt die Anzeigen, auch wenn sich am Ort nichts geändert hat
+	rev = iv.rev
+	flug(iv, u, 1, paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Hurston"))
+	pruefe(t, "wieder da", lage(), "true Stanton>Hurston")
+	if iv.rev == rev {
+		t.Errorf("die Rückkehr des Spiels weckt die Anzeigen nicht")
+	}
+	flug(iv, u, 30, paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Hurston")) // nach 20 s gilt der neue Ort auch für das Schiff
+	pruefe(t, "Ort des Schiffs nach der Stille", strings.Join(iv.buch().Schiffe[0].Ort, ">"), "Stanton>Hurston")
+	rev = iv.rev
+	flug(iv, u, 50, paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Hurston"))
+	pruefe(t, "danach ohne Änderung keine Meldung", iv.rev, rev)
+
+	// der Datenstrom endet wirklich (Spiel beendet): sofort nicht mehr an Bord, genau eine Meldung
+	iv.getrennt()
+	pruefe(t, "Strom zu Ende", lage(), "false ")
+	pruefe(t, "eine Meldung", iv.rev, rev+1)
+	iv.getrennt()
+	iv.getrennt()
+	pruefe(t, "Wiederholung meldet nichts", iv.rev, rev+1)
+	// Menü und Arena Commander zählen wie getrennt, auch wenn dort Pakete kommen
+	flug(iv, u, 40, paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Hurston"))
+	pruefe(t, "neue Sitzung", lage(), "true Stanton>Hurston")
+	menue := paketSchiff("", "", false, "", "Stanton")
+	menue["game"].(map[string]any)["state"] = "GAME_STATE_MAIN_MENU"
+	rev = iv.rev
+	flug(iv, u, 5, menue)
+	pruefe(t, "im Menü", lage(), "false ")
+	pruefe(t, "Menü meldet einmal", iv.rev, rev+1)
+	flug(iv, u, 40, paketSchiff("DRAK_Cutlass_Black", "Drake Cutlass Black", false, pilot, "Stanton", "Hurston"))
+	ac := paketSchiff("AEGS_Gladius", "Aegis Gladius", false, pilot, "Stanton")
+	ac["game"].(map[string]any)["gameMode"] = "EA_Duel"
+	flug(iv, u, 5, ac)
+	pruefe(t, "im Arena Commander", lage(), "false ")
+	pruefe(t, "kein Eintrag aus dem Arena Commander", len(iv.buch().Schiffe), 2)
+
+	// zu Fuß unterwegs: ein neuer Standort weckt die Anzeigen
+	flug(iv, u, 40, paketSchiff("", "", false, "", "Stanton", "Hurston", "Lorville"))
+	rev = iv.rev
+	flug(iv, u, 3, paketSchiff("", "", false, "", "Stanton", "Hurston", "Lorville", "Teasa Spaceport"))
+	pruefe(t, "Standort zu Fuß", strings.Join(iv.zustand(u.t)["hier"].([]string), ">"), "Stanton>Hurston>Lorville>Teasa Spaceport")
+	pruefe(t, "eine Meldung je Wechsel", iv.rev, rev+1)
+}
+
 // LIVE und PTU führen getrennte Listen. Kurz nach dem Start gilt noch nichts: die Game.log könnte die alte sein.
 // Die Game.log wird bei jedem Programmstart von vorn gelesen. Was der Spieler inzwischen berichtigt hat, bleibt stehen.
 func TestSchiffeNeustart(t *testing.T) {

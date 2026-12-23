@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.5.0"
+const version = "5.5.1"
 
 //go:embed assets
 var assets embed.FS
@@ -456,6 +456,9 @@ func (a *App) telemetryLoop() {
 		var ge *grpcErr
 		var ne net.Error
 		a.mess.ereignis("strom_ende", map[string]any{"grund": fmt.Sprint(err)})
+		if !(errors.Is(err, errStumm) && seit(&letztes) < maxStumm) {
+			a.inv.getrennt() // wirklich zu Ende, nicht bloß stumm: Im Inventar sitzt niemand mehr „an Bord“
+		}
 		switch {
 		case errors.Is(err, errStumm) && seit(&letztes) < maxStumm: // das Spiel ist da, schickt aber nichts: Anzeige stehen lassen, neu verbinden
 			a.sleep(500 * time.Millisecond)
