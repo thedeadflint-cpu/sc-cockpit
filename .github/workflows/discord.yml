@@ -24,6 +24,10 @@ on:
         description: Tag des Releases, leer = neuestes
         type: string
         required: false
+      nur_pruefen:
+        description: Nur die Zugänge prüfen, nichts melden
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -39,5 +43,6 @@ jobs:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           GH_TOKEN: ${{ github.token }}
+          NUR_PRUEFEN: ${{ inputs.nur_pruefen || false }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: python3 .github/discord/melden.py

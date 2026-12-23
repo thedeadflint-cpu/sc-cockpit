@@ -173,6 +173,64 @@ def pinne(nachricht, token, repo):
     return len(alte)
 
 
+RECHTE = {"Kanal anzeigen": 1 << 10, "Nachrichtenverlauf anzeigen": 1 << 16, "Nachrichten anpinnen": 1 << 51}
+
+
+def fehlende_rechte(kanal, rollen, mitglied, server):
+    """Rechnet die Rechte des Bots im Kanal aus: Rollen, dann Ausnahmen des Kanals für alle, für Rollen, für den Bot."""
+    seine = set(mitglied["roles"]) | {server}
+    r = 0
+    for x in rollen:
+        if x["id"] in seine:
+            r |= int(x["permissions"])
+    if r & 8:  # Administrator
+        return []
+    aus = {o["id"]: (int(o["allow"]), int(o["deny"])) for o in kanal.get("permission_overwrites") or []}
+    eigene_rollen = [aus[i] for i in seine - {server} if i in aus]
+    for an, ab in (aus.get(server, (0, 0)), (sum_oder(a for a, _ in eigene_rollen), sum_oder(b for _, b in eigene_rollen)), aus.get(mitglied["user"]["id"], (0, 0))):
+        r = r & ~ab | an
+    return [n for n, b in RECHTE.items() if not r & b]
+
+
+def sum_oder(l):
+    r = 0
+    for x in l:
+        r |= x
+    return r
+
+
+def pruefe(webhook, token):
+    """Prüft beide Zugänge, ohne etwas in den Kanal zu schreiben."""
+    try:
+        w = anfrage(webhook.partition("?")[0], methode="GET")
+    except Fehler as f:
+        raise Fehler(f"Der Webhook geht nicht: {f}", f.code) from None
+    print("Webhook in Ordnung.")
+    if not token:
+        print("::warning::Kein DISCORD_BOT_TOKEN hinterlegt, es wird nicht angepinnt.")
+        return
+    try:
+        ich = anfrage(DISCORD + "/users/@me", methode="GET", token=token)
+    except Fehler as f:
+        raise Fehler("Discord lehnt DISCORD_BOT_TOKEN ab." if f.code == 401 else str(f), f.code) from None
+    print("Bot-Token in Ordnung.")
+    server = w["guild_id"]
+    def hole(pfad, sonst):
+        try:
+            return anfrage(DISCORD + pfad, methode="GET", token=token)
+        except Fehler as f:
+            raise Fehler(sonst, f.code) if f.code in (403, 404) else f from None
+
+    fremd = "Der Bot ist nicht auf dem Server, zu dem der Webhook gehört."
+    rollen = hole(f"/guilds/{server}/roles", fremd)
+    mitglied = hole(f"/guilds/{server}/members/{ich['id']}", fremd)
+    kanal = hole(f"/channels/{w['channel_id']}", "Der Bot ist auf dem Server, sieht aber den Kanal des Webhooks nicht. Füge ihn in den Kanaleinstellungen unter Berechtigungen hinzu.")
+    fehlt = fehlende_rechte(kanal, rollen, mitglied, server)
+    if fehlt:
+        raise Fehler("Dem Bot fehlt in diesem Kanal: " + ", ".join(fehlt) + ".")
+    print("Der Bot darf in diesem Kanal anpinnen.")
+
+
 def main():
     webhook = os.environ.get("DISCORD_WEBHOOK", "").strip()
     if not webhook:
@@ -180,13 +238,16 @@ def main():
         return
     if not RX_WEBHOOK.fullmatch(webhook):
         raise Fehler("DISCORD_WEBHOOK ist keine Webhook-Adresse von Discord (https://discord.com/api/webhooks/…).")
+    token = re.sub(r"^Bot\s+", "", os.environ.get("DISCORD_BOT_TOKEN", "").strip())
+    if os.environ.get("NUR_PRUEFEN") == "true":
+        pruefe(webhook, token)
+        return
     r = hole_release(os.environ["GITHUB_REPOSITORY"], os.environ.get("TAG", "").strip(), os.environ.get("GH_TOKEN"))
     if r.get("draft"):
         print("::notice::Das Release ist noch ein Entwurf, es wird nichts gemeldet.")
         return
     nachricht = sende(webhook, meldung(r))
     print(f"{r['tag_name']} in Discord gemeldet.")
-    token = re.sub(r"^Bot\s+", "", os.environ.get("DISCORD_BOT_TOKEN", "").strip())
     if not token or r.get("prerelease"):  # eine Testversion verdrängt nicht die angepinnte fertige
         print("Nicht angepinnt: " + ("Testversion." if token else "kein DISCORD_BOT_TOKEN hinterlegt."))
         return
