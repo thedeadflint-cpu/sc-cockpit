@@ -1268,6 +1268,29 @@ header::after{width:14rem;background:#CDE8E0;box-shadow:none}
 .ochip.on{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;box-shadow:none}
 #editbar{background:#0E2A35;border:1px solid #86BFC1;border-radius:.3rem;box-shadow:0 .4rem 2rem rgba(0,0,0,.6)}
 
+/* ---------- Gemeinsame Bausteine ----------
+   Die Dialoge des Tradings (handel.js), die AFK-Erinnerung (afk.js) und das Discord-Feld (discord.js) bringen ihr Aussehen
+   selbst mit, gleich für alle Ansichten. Hier bekommen sie Schrift, Farben und Kanten des Leitstands. */
+body #hdlg{background:#0A2029;color:#D8F3EC;border-color:#86BFC1;border-radius:.2rem;font-family:'B612','Segoe UI',Arial,sans-serif;box-shadow:0 .6rem 2.4rem rgba(0,0,0,.6)}
+body #hdlg .hk,body #hdlg .hf,body #hdlg th,body #hdlg td{border-color:#1F4753}
+body #hdlg .hk h2{color:#D8F3EC;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+body #hdlg label,body #hdlg .hl span,body #hdlg th{color:#86BFC1}
+body #hdlg label.hc,body #hdlg h3{color:#D8F3EC}
+body #hdlg p{color:#A9D3D2}
+body #hdlg input:not([type=checkbox]),body #hdlg select{color:#D8F3EC;background:#0E2A35;border-color:#3E6B75;border-radius:.2rem}
+body #hdlg button{color:#D8F3EC;background:#0E2A35;border-color:#3E6B75;border-radius:.2rem}
+body #hdlg button.hp{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;font-weight:700}
+body #hdlg button.hw{border-color:#FFB347;color:#FFB347}
+body #hdlg button.on{border-color:#D8F3EC;color:#D8F3EC}
+body #hdlg .he{color:#FF8A66}
+body #afk{font-family:'B612','Segoe UI',Arial,sans-serif;color:#D8F3EC;background:#0A2029;border:1.5px solid #FFB347;border-radius:.2rem}
+body #afk b{color:#FFB347;letter-spacing:.06em;text-transform:uppercase}
+body #afk button{border-color:#FFB347;border-radius:.2rem;color:#FFB347}
+body #afk button.hp{background:#FFB347;color:#0A2029}
+body #dcp{background:#0A2029;border-color:#86BFC1;border-radius:.2rem}
+body #dcp button{border-radius:.2rem}
+body #dcp input[type=text],body #dcp input[type=password]{background:#0E2A35;border-color:#3E6B75;border-radius:.2rem}
+
 </style>
 </head>
 <body>
@@ -1871,6 +1894,16 @@ const PROF = {
   setLang(s) { return fetch('/api/sprache', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s})}).then(() => { location.reload(); }).catch(() => {}); },
   // reload holt den Stand des Programms; eine noch nicht gesendete Änderung von hier entfällt
   reload() { clearTimeout(this.timer); this.timer = 0; location.reload(); },
+  // Eine feste Adresse (/klassik, /mfd, /leitstand) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
+  // etwa weil ein anderes Gerät das Profil geändert hat, schreibt sie nicht noch einmal: Sonst laden sich zwei Geräte desselben
+  // Profils, die verschiedene Ansichten zeigen, endlos gegenseitig neu. Jedes behält dann seine Adresse und seine Ansicht,
+  // im Profil steht die zuletzt geöffnete.
+  merkeAnsicht(look) {
+    if (this.d.look === look || SCC.ohne) return;
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, alt = performance.navigation; // alt: ältere Browser (Safari vor 15)
+    if ((nav ? nav.type : alt ? ['navigate', 'reload', 'back_forward'][alt.type] : 'navigate') !== 'navigate') return;
+    this.d.look = look; this.save();
+  },
   // Meldungen des Programms: ein anderes Gerät hat dieses Profil geändert, oder die Sprache wurde umgestellt
   onProfil(m) {
     if (!m) return;
@@ -4511,8 +4544,9 @@ LS = (() => {
     zeig("Jur", !!jn); roh("Jur", jn);
     if (pe && pe._pk !== pk) { pe._pk = pk; let i = 0; do roh("Pfad", pf.slice(i).join(" › ")); while (pe.scrollWidth > pe.clientWidth + 1 && ++i <= pf.length); }
     const mm = get(vs, "masterMode"), gap = vs && (opm === "MINING" || opm === "SALVAGE") && CFG.pwWarn !== 0 ? powerGap(vs) : "";
+    // Fehlt im Bergbau oder bei der Bergung die Energie, gehört die Zeile unter dem Modus der Warnung allein: Neben „SCM“ passt sie nicht ganz hinein.
     tx("Modus", !a ? "—" : !vs ? "Zu Fuß" : crew === "GUNNER" && opm !== "TURRET" ? "Turret" : (MODUS[opm] || "—"), [30, 16]);
-    zeig("MM", !!mm); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
+    zeig("MM", !!mm && !gap); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
     kl("KM", "la lpl kM" + (gap === "pp" ? " x" : gap ? " w" : ""));
     /* Meldetafel */
     for (const [k] of MELD) { const s = an ? stufe(an[k]) : -2; kl("A_" + k, "lme" + (s === 2 ? " x" : s === 1 ? " w" : s === -1 ? " ab" : s === 0 ? "" : " n") + (an && blinkt(an[k]) ? " bl" : "")); }
@@ -4624,6 +4658,11 @@ LS = (() => {
       else if (e.target.closest("#lsDc")) DC.oeffnen();
       else if (e.target.closest("#lsSperre")) $("lockBtn").click();
     });
+    // Hauptschalter: Das Loslassen nach dem Halten ist kein neuer Tipp. Der Schalter stellt nach dem Ausschalten auf „Tipp genügt“ um,
+    // während der Finger noch darauf liegt. Ohne diese Sperre schaltete das Loslassen das Kraftwerk gleich wieder ein.
+    const q0 = root.querySelector("#lsQ0b");
+    q0.addEventListener("pointerdown", () => { q0._halt = q0.hasAttribute("data-confirm"); }, true);
+    q0.addEventListener("click", e => { if (q0._halt) { q0._halt = false; e.stopPropagation(); e.preventDefault(); } }, true);
     // Liegt ein Update bereit, trägt der Knopf „Optionen“ im Blatt denselben Punkt wie der Knopf über den Fenstern.
     const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) kl("Menu", "lt lm" + (m.neu ? " neu" : "")); };
     gSkala(6); leer = {f: null, a: null, vs: null, fl: null, ins: null, w: null};
@@ -4663,7 +4702,7 @@ LS = (() => {
   return {einbauen, zeige, merke, leiste, verbindung, passt, passe};
 })();
 
-if (PROF.d.look!==LOOK && !SCC.ohne){ PROF.d.look=LOOK; PROF.save(); } // wer diese Seite geöffnet hat, sieht diese Ansicht: so steht es dann auch im Profil
+PROF.merkeAnsicht(LOOK); // wer diese Seite geöffnet hat, sieht diese Ansicht: so steht es dann auch im Profil (nicht bei bloßem Neuladen, siehe dort)
 buildStatic(); initStars(); initV4(); applyLayout(false); watchStars(); setAnim(AN);
 trDom(document.body); // feste Texte der Seite in der gewählten Sprache, einmal beim Start
 document.fonts?.ready.then(()=>{ $("crumb")._k=null; $("shipName")._n=null; }); renderLock(); refreshActAvail();

@@ -7,11 +7,11 @@ zu kennen. Gedacht für jede Änderung am Datenstrom, am Trading und für jede n
 
 Der Aufruf baut das Programm aus `quelltext/bridge`, startet das nachgebaute Spiel und SC Cockpit in einem eigenen
 Ordner mit freien Ports und räumt danach auf. Mehrere Läufe können nebeneinander laufen, feste Pfade gibt es nicht.
-Ein Lauf dauert rund drei Minuten. Am Ende steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
+Ein Lauf dauert gut drei Minuten. Am Ende steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 | Schalter | Wirkung |
 |---|---|
-| `--teil sprung,handel,last` | nur einzelne Teile |
+| `--teil sprung,handel,last,geraete` | nur einzelne Teile |
 | `--ansicht NAME` oder `NAME=/adresse` | nur diese Ansichten, mehrfach möglich. Ohne Angabe: `klassik`, `mfd`, `leitstand`. Eine Adresse, die das Programm nicht kennt, wird übersprungen |
 | `--programm PFAD` | ein fertiges Programm prüfen, etwa eine ältere Version zum Vergleich |
 | `--bilder ORDNER` | Bildschirmfotos jeder Station ablegen |
@@ -41,8 +41,13 @@ wird aus ihr gelesen.
 **Last.** Im Quantumsprung braucht keine Ansicht mehr als das 1,5-Fache der klassischen Ansicht im Flug. In 5.3 lag die
 klassische Ansicht im Sprung beim 2,5-Fachen, das war dort die größte Last.
 
-Gegenprobe vom 23.12.2026: 5.4.0 besteht alle 54 Punkte, 5.3 fällt in jedem Teil durch (Sprung 20, Trading 11,
-Last 1 Fehler).
+**Mehrere Geräte.** Mehrere Geräte im selben Profil öffnen je eine andere Ansicht über deren feste Adresse (`/klassik`,
+`/mfd`, `/leitstand`). Dass eine Seite einmal neu lädt, wenn ein anderes Gerät ihr Profil ändert, ist gewollt. Danach
+darf 10 Sekunden lang keine Seite mehr neu laden und niemand das Profil schreiben, und alle zeigen laufend Daten.
+Schreibt jede feste Adresse ihre Ansicht beim Laden ins Profil, laden sich die Seiten sonst gegenseitig endlos neu.
+
+Gegenprobe vom 23.12.2026: 5.4.0 besteht alle 58 Punkte, 5.3 fällt in den Teilen Sprung, Trading und Last durch
+(20, 11 und 1 Fehler).
 
 ## Wie gemessen wird
 

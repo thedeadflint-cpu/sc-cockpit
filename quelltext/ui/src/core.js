@@ -5,7 +5,7 @@
 // merkt sich MFD; mit ?mfd bleibt man hier, ohne dass sich das Profil ändert.
 let GONE = false;
 if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
-else if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname === '/mfd') { PROF.d.look = 'mfd'; PROF.save(); } // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
+else if (location.pathname === '/mfd') PROF.merkeAnsicht('mfd'); // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
 const VER = '5.5.0';
 const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
 const $id = id => document.getElementById(id);

@@ -167,6 +167,10 @@ Direkte Adressen, falls du sie brauchst:
 | `/?mfd` | zeigt die MFD-Ansicht einmal, ohne sie zu merken |
 | `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo` | die Ansicht mit Beispieldaten |
 
+**Zwei Geräte, zwei Ansichten.** Tablets teilen sich ab Werk ein Profil. Sollen sie verschiedene Ansichten zeigen, gib
+jedem seine direkte Adresse, etwa dem einen `/leitstand` und dem anderen `/klassik`. Jedes bleibt dann bei seiner
+Ansicht. Im Profil steht die zuletzt geöffnete, sie gilt für die Startadresse ohne Zusatz.
+
 
 ## Updates
 
@@ -563,6 +567,23 @@ drei Stufen wie die klassische Ansicht.
 **Seit 5.4** steht das Sternbild der Stufe „Dezent“ auch im Quantensprung. Im nachgebauten Sprung fiel die Rechenzeit des
 Hauptthreads dadurch von 120 auf 53 ms je Sekunde. Die Tabellen unten sind älter und enthalten das noch nicht.
 
+**Leitstand (5.5).** Gemessen wie unten beschrieben, 1080 × 1920, 10 Datenpakete je Sekunde, je 22 Sekunden, alle am
+selben Programm. Wo zwei Werte stehen, sind es der kleinste und der größte aus zwei oder drei Läufen:
+
+| | Rechenzeit Hauptthread je Sekunde | Prozessorlast |
+|---|---|---|
+| Klassik im Flug | 59 bis 68 ms | 25 bis 29 % |
+| Leitstand, Blatt im Flug | 44 bis 50 ms | 18 bis 20 % |
+| Leitstand, Fenster der Ansicht Flug | 64 ms | 23 % |
+| MFD im Flug | 26 bis 27 ms | 10 bis 11 % |
+| Klassik im Quantensprung | 55 ms | 23 % |
+| Leitstand im Quantensprung (Auto zeigt die Fenster der Ansicht Quantum) | 46 ms | 18 % |
+| Leitstand, Blatt festgehalten, im Quantensprung | 35 ms | 16 % |
+| MFD im Quantensprung | 54 ms | 18 % |
+
+Das Blatt kostet also weniger als die klassische Ansicht: Es hat mehr Elemente, zeichnet aber weder Verläufe noch
+Schimmer. Die Fenster im Stil des Leitstands kosten so viel wie die klassischen.
+
 **Version 5.2 gegen 5.1.** Die neuen Funktionen sollten nichts kosten. Gemessen wie unten
 beschrieben, beide Versionen abwechselnd am selben Programm, je zwei Läufe von 22 Sekunden:
 
@@ -714,7 +735,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Kopieren, Zurücksetzen. Übernahme der Einstellungen aus 5.1.
 - **Updates**: mit nachgebautem GitHub unter Linux und unter Wine: Einbau, beschädigter Download, neue Version stürzt ab
   oder antwortet nicht (beide Male kommt die alte zurück), Daten bleiben erhalten. Nicht unter echtem Windows geprüft.
-- **MFD** (39 Schritte): Seitenwahl für alle Ansichten und nur für eine, auch nach einem
+- **MFD** (40 Schritte): Seitenwahl für alle Ansichten und nur für eine, auch nach einem
   Wechsel der Fenstergröße; festgehaltene Ansicht nach dem Neuladen; Wartungskarte in und
   außerhalb einer Waffenruhezone und in allen drei Einstellungen, „Später“, „mobiGlas öffnen“
   sendet genau diese eine Aktion; Ruckeln aus und ein, kleine Schäden und Reparatur lösen
@@ -725,7 +746,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 - **Klassik** (28 Schritte): Wechsel der Ansicht über das Profil, Ruckeln unabhängig von den
   Animationen, Nachfrage je nach Ort und Einstellung, Fenster, Farbe, feste Ansicht und eigene
   Anordnung nach dem Neustart.
-- **Sprache** (18 Schritte): automatische Erkennung, Umschalten in beiden Ansichten, zweites
+- **Sprache** (21 Schritte): automatische Erkennung, Umschalten in beiden Ansichten, zweites
   Gerät zieht nach, Zahlenformat. Dazu ein Durchlauf aller 24 MFD-Seiten und aller neun
   klassischen Ansichten in 13 Datenlagen, hochkant und quer, mit Menü, Optionen und Demo, auf
   Deutsch und Englisch: kein deutscher Text mehr im Englischen, kein Überlauf, den es nur im
@@ -742,9 +763,24 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 - **Trading** (5.3, 24 Schritte je Ansicht): vom Plan über Kauf, Teilverkauf und Bug-Knopf bis zur
   Kategorie im Kassenbuch, Eingaben von Hand, Filter nach dem Neuladen, Betrieb ohne Spiel. Mit
   echten UEX-Preisen vom 22.12.2026: 60 Routen unabhängig nachgerechnet, keine Abweichung.
+- **Leitstand und Auswahl beim Start** (5.5):
+  - Leitstand, 51 Schritte: das Blatt im Hoch- und Querformat, auf Tablet und Handy. Turret, Panzerung, Quantensprung,
+    AFK-Erinnerung und Trading mit kaUEC/h und Flugzeiten wie in den anderen Ansichten. Die Warnung ohne Energie sendet
+    nichts von selbst, ihre Taste genau einen Befehl. Der Hauptschalter schaltet nur mit Halten aus. Sperre, Raketenwarnung,
+    getrennte Einstellungen von Leitstand und klassischer Ansicht.
+  - Auswahl beim Start, 49 Schritte: drei Karten, „Nicht mehr fragen“, Tasten 1 bis 3, feste Adressen, die Optionen aller
+    drei Ansichten, zweites Gerät, Programm nicht erreichbar.
+  - Stabilität wie in 5.4, an allen drei Ansichten, 80 Punkte: Spiel schweigt im Quantensprung, Seite hängt,
+    Messprotokoll, Trading nach Neuverbindung und Neustart, Last. Dazu mehrere Geräte im selben Profil, die über die
+    festen Adressen verschiedene Ansichten zeigen.
+  - Trading in 24 Schritten auch im Leitstand. Alle älteren Prüfungen oben laufen weiter durch. Wo sie die Optionen
+    bedienen oder ein Profil zurücksetzen, sind sie an den neuen Aufbau und die Auswahl angepasst.
+  - Englisch: alle drei Ansichten und die Auswahl ohne deutschen Rest und ohne Überlauf, den es nur im Englischen gibt.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- den Leitstand, die Auswahl beim Start und die Warnung ohne Energie mit dem echten Spiel. Ob Bergbaulaser und
+  Bergungsköpfe im Spiel an der Waffenenergie hängen, weiß ich nicht: Die gelbe Warnung nennt deshalb nur den Zustand,
 - das Handelslog mit deiner echten `Game.log`. Das Format der Zeilen stammt aus Beispielen des
   Projekts StarCargoTracker vom Oktober 2026. Ändert das Spiel sie, fehlen Käufe und Verkäufe im
   Log; der Kontostand läuft trotzdem mit,
