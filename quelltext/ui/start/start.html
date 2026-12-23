@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0b">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/icon.png">
+<title>SC Cockpit</title>
+<!--SCC-->
+<style>
+/* Auswahl der Ansicht beim Start. Die Seite ist bewusst schlicht: Die drei Bilder zeigen die Ansichten, wie sie sind. */
+@font-face{font-family:"B612";src:url(/f/b612-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"B612";src:url(/f/b612-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+html{font-size:clamp(13px,.55vmin + 9px,22px)}
+html,body{height:100%;margin:0}
+body{background:#0a0c0b;color:#e4ece7;font-family:"B612","Segoe UI",system-ui,sans-serif;line-height:1.4;-webkit-tap-highlight-color:transparent}
+main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:1.5rem;padding:max(1.4rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1.6rem,env(safe-area-inset-left));margin:0 auto;
+  max-width:max(44rem,min(150rem,calc((100dvh - 15rem) * 5.3333)))} /* drei Bilder 16:9 nebeneinander, ohne dass die Seite rollen muss */
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 2rem}
+h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:.02em}
+header p{margin:0;color:#a9b4ae;max-width:60rem}
+#marke{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:#7e8a84;flex:1 0 100%}
+#wahl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+.karte{font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;background:#121514;border:1px solid #2d3331;border-radius:.5rem;overflow:hidden;position:relative;transition:border-color .15s,transform .15s}
+.karte:hover,.karte:focus-visible{border-color:#e4ece7;outline:none}
+.karte:focus-visible{box-shadow:0 0 0 3px rgba(228,236,231,.35)}
+.karte:active{transform:scale(.995)}
+/* Jede Karte zeigt die Ansicht als ganzen Bildschirm, im Format des Geräts: quer 16:9, hochkant 9:16 */
+.karte picture{display:block;flex:none;aspect-ratio:16/9;background:#050706;border-bottom:1px solid #2d3331}
+.karte img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
+.karte .kt{display:block;padding:.8rem 1rem 1rem}
+.karte b{display:flex;align-items:center;gap:.7rem;font-size:1.35rem;letter-spacing:.02em}
+.karte .kb{display:block;color:#a9b4ae;margin-top:.25rem}
+.karte .kv{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0a0c0b;background:#e4ece7;border-radius:.2rem;padding:.12rem .5rem}
+.karte .kv[hidden]{display:none}
+.karte.wartet{border-color:#e4ece7;opacity:.75;cursor:progress}
+#wahl.wartet .karte:not(.wartet){opacity:.4;pointer-events:none}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 2rem;color:#a9b4ae}
+.chk{display:flex;align-items:center;gap:.8rem;cursor:pointer;color:#e4ece7}
+.chk small{display:block;color:#a9b4ae;font-size:.88em}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;width:2.9em;height:1.5em;margin:0;border:1px solid #4a534f;border-radius:.2rem;background:#0b0d0c;position:relative;cursor:pointer}
+.chk input::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:42%;border-radius:.12rem;background:#4a534f}
+.chk input:checked{border-color:#e4ece7}
+.chk input:checked::after{left:calc(58% - 2px);background:#e4ece7}
+.chk input:focus-visible{outline:2px solid #e4ece7;outline-offset:2px}
+#fuss{font-size:.85rem;color:#7e8a84;text-align:right}
+#meld{flex:1 0 100%;margin:0;color:#ffb454} #meld[hidden]{display:none}
+@media (max-aspect-ratio:1/1){
+  main{max-width:max(22rem,calc((100dvh - 19rem) * 1.6875))}
+  .karte picture{aspect-ratio:9/16}
+}
+/* Handy hochkant: die drei Ansichten untereinander, Bild links, Text rechts */
+@media (max-aspect-ratio:1/1) and (max-width:719px){
+  main{max-width:none;justify-content:flex-start} #wahl{grid-template-columns:1fr}
+  .karte{flex-direction:row} .karte picture{flex:0 0 30%;border-bottom:0;border-right:1px solid #2d3331} .karte .kt{align-self:center}
+}
+@media (prefers-reduced-motion:reduce){ .karte{transition:none} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span id="marke">SC Cockpit</span>
+    <h1>Wähle deine Ansicht</h1>
+    <p>Alle drei zeigen dieselben Daten und können dasselbe. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.</p>
+  </header>
+  <div id="wahl">
+    <button type="button" class="karte" data-l="klassik"><picture><source media="(max-aspect-ratio:1/1)" srcset="/v/klassik-hoch.webp" width="720" height="1280"><img src="/v/klassik.webp" width="1280" height="720" alt="Vorschau der klassischen Ansicht"></picture><span class="kt"><b>Klassisch<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.</span></span></button>
+    <button type="button" class="karte" data-l="mfd"><picture><source media="(max-aspect-ratio:1/1)" srcset="/v/mfd-hoch.webp" width="720" height="1280"><img src="/v/mfd.webp" width="1280" height="720" alt="Vorschau der MFD-Ansicht"></picture><span class="kt"><b>MFD<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bildschirme mit Tasten wie im Cockpit, sparsam und gut für Tablets.</span></span></button>
+    <button type="button" class="karte" data-l="leitstand"><picture><source media="(max-aspect-ratio:1/1)" srcset="/v/leitstand-hoch.webp" width="720" height="1280"><img src="/v/leitstand.webp" width="1280" height="720" alt="Vorschau des Leitstands"></picture><span class="kt"><b>Leitstand<span class="kv" hidden>Vorgabe</span></b><span class="kb">Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.</span></span></button>
+  </div>
+  <footer>
+    <label class="chk"><input type="checkbox" id="merken"><span>Nicht mehr fragen<small>Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.</small></span></label>
+    <span id="fuss"></span>
+    <p id="meld" role="alert" hidden></p>
+  </footer>
+</main>
+<script>
+'use strict';
+/*GEMEINSAM*/
+// ---------------------------------------------------------------- Auswahl der Ansicht beim Start
+// Die Wahl gehört zum Profil des Geräts: look nennt die Ansicht, wahl:0 stellt die Frage ab.
+(() => {
+  const ANSICHTEN = ['klassik', 'mfd', 'leitstand'];
+  const vorgabe = ANSICHTEN.indexOf(PROF.d.look) >= 0 ? PROF.d.look : 'klassik'; // ohne Angabe gilt die klassische Ansicht
+  const wahl = document.getElementById('wahl'), merken = document.getElementById('merken');
+  trDom(document.body);
+  for (const k of wahl.children) {
+    if (k.dataset.l === vorgabe) { k.querySelector('.kv').hidden = false; k.setAttribute('aria-current', 'true'); }
+  }
+  document.getElementById('fuss').textContent = Tf('Profil „{0}“', PROF.name(PROF.n)) + (SCC.v ? ' · SC Cockpit ' + SCC.v : '');
+  const meld = document.getElementById('meld');
+  let fertig = false;
+  // Die Wahl kommt sofort ins Profil. Hat inzwischen ein anderes Gerät dasselbe Profil geändert (409), wird dessen Stand geholt
+  // und die Wahl darauf gesetzt: sonst ginge entweder die fremde Änderung oder die eigene Wahl verloren.
+  function schreibe(look, still, rest) {
+    PROF.d.look = look;
+    if (still) PROF.d.wahl = 0; // sonst fragt der nächste Start wieder
+    return PROF.post({n: PROF.n, rev: PROF.rev, daten: PROF.d}).catch(e => {
+      if (!e || e.status !== 409 || rest <= 0) throw e;
+      return fetch('/api/profil?n=' + PROF.n).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(j => {
+        PROF.d = j.daten && typeof j.daten === 'object' && !Array.isArray(j.daten) ? j.daten : {}; PROF.rev = j.rev || 0;
+        return schreibe(look, still, rest - 1);
+      });
+    });
+  }
+  function nimm(k) {
+    if (fertig || !k) return;
+    fertig = true; k.classList.add('wartet'); wahl.classList.add('wartet'); meld.hidden = true;
+    schreibe(k.dataset.l, merken.checked, 3).then(() => { location.href = '/?ansicht'; }, () => {
+      fertig = false; k.classList.remove('wartet'); wahl.classList.remove('wartet');
+      meld.textContent = T('Die Wahl ließ sich nicht speichern. Läuft SC Cockpit noch?'); meld.hidden = false;
+    });
+  }
+  wahl.addEventListener('click', e => nimm(e.target.closest('.karte')));
+  // Tasten 1 bis 3 wählen wie ein Tipp auf die Karte
+  document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '123'.indexOf(e.key); if (i >= 0 && e.key) nimm(wahl.children[i]); });
+  const k0 = wahl.querySelector('[data-l="' + vorgabe + '"]'); if (k0) k0.focus({preventScroll: true});
+  // Kommt die Seite über „Zurück“ aus dem Speicher des Browsers, gilt ihr Stand nicht mehr: neu laden
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+</body>
+</html>

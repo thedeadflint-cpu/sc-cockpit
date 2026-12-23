@@ -1,0 +1,13 @@
+{
+"Energie aus": "Power off",
+"Waffenenergie aus": "Weapon power off",
+"Energie einschalten": "Switch power on",
+"Waffenenergie einschalten": "Switch weapon power on",
+"WAFFEN EINSCHALTEN": "SWITCH WEAPONS ON",
+"Das Kraftwerk ist abgeschaltet. Ohne Strom arbeitet der Bergbaulaser nicht.": "The power plant is switched off. Without power the mining laser does not work.",
+"Das Kraftwerk ist abgeschaltet. Ohne Strom arbeiten die Bergungsköpfe nicht.": "The power plant is switched off. Without power the salvage heads do not work.",
+"Die Waffenenergie ist abgeschaltet. Prüfe, ob der Bergbaulaser Strom hat.": "Weapon power is switched off. Check whether the mining laser has power.",
+"Die Waffenenergie ist abgeschaltet. Prüfe, ob die Bergungsköpfe Strom haben.": "Weapon power is switched off. Check whether the salvage heads have power.",
+"Warnung bei Bergbau und Bergung ohne Energie": "Warning when mining or salvaging without power",
+"zeigt nur an, schaltet nichts": "display only, switches nothing"
+}

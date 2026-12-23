@@ -1,16 +1,32 @@
-# SC Cockpit 5.4
+# SC Cockpit 5.5
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
-shows it on a second monitor, tablet or phone. There are two views, both in German and English:
+shows it on a second monitor, tablet or phone. There are three views, all in German and English:
 
-- **Classic**: the look from version 4 with free windows. The dashboard starts with it.
+- **Classic**: the look from version 4 with free windows. It is the default.
 - **MFD**: multi-function displays with fixed pages and six keys each.
+- **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
+  the classic view.
+
+All three show the same data and can do the same. When it opens, the dashboard asks which one you want
+(see “Choosing a view”).
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.5
+
+- **Leitstand**, the third view: ship, shields, power, flight values, tanks, alerts and keys on one sheet, plus all
+  views from Flight to Trading. See “Leitstand view”.
+- **A chooser at startup** shows all three views with a preview. “Don’t ask again” fixes your choice.
+- **Options are laid out the same way in all views.** In the MFD view the menu is now called “Options”.
+- **Warning when mining or salvaging without power**, in all three views. It only shows the state and switches nothing.
+
+From 5.4 you get here with one click: Options, “Updates”. Details (in German) in `CHANGELOG.md`.
 
 
 ## New in 5.4
@@ -74,7 +90,7 @@ the dashboard's browser profile (`browser-profil`) is there.
 The program appears as an icon in the notification area (next to the clock) and opens the
 dashboard in a window of its own. With several monitors it takes the one in portrait, otherwise
 the secondary one, and goes full screen there. You do not have to type a passphrase: the
-program reads it from the game profile.
+program reads it from the game profile. First you choose the view: Classic, MFD or Leitstand.
 
 On the very first start Windows will probably warn you (“Windows protected your PC”), because
 the program is not signed. “More info” and “Run anyway” continue. The complete source code is
@@ -88,7 +104,7 @@ in the `quelltext` folder.
 
 ## Updates
 
-When a new version is out, a dot appears on “Menu” (MFD) or “Options” (classic) and the tray menu offers to install it.
+When a new version is out, a dot appears on “Options” and the tray menu offers to install it.
 Nothing is installed until you click, and only on the PC. Settings, profiles and the ledger are kept. If the new version
 does not start, the previous one comes back by itself; it also stays next to the program as `SC-Cockpit.exe.alt`.
 
@@ -100,8 +116,7 @@ All versions: https://github.com/thedeadflint-cpu/sc-cockpit/releases
 
 ## Language
 
-You can switch in three places: the menu of the MFD view, the options of the classic view,
-and the right-click menu of the tray icon.
+You can switch in two places: the options of every view and the right-click menu of the tray icon.
 
 | Setting | Effect |
 |---|---|
@@ -110,17 +125,19 @@ and the right-click menu of the tray icon.
 
 The language belongs to the program, not to a profile. All open displays switch at once.
 Names of ships, weapons and items come from the game data and are English in both languages.
+The name “Leitstand” stays as it is in English.
 
 
 ## Profiles
 
 There are three profiles, named “Monitor”, “Tablet” and “Profile 3” by default. You can rename
-them. A profile remembers the view, the arrangement, the page selection (MFD) or the windows
-(classic), colors, animations, shake, update rate, sounds, the landing prompt setting and the
-pinned view.
+them. A profile remembers the view and whether to ask for it at startup, the arrangement, the page
+selection (MFD) or the windows (classic, Leitstand), colors, animations, shake, update rate, sounds,
+the landing prompt setting and the pinned view. Classic and Leitstand have the same windows but keep
+their arrangement and switches separately.
 
-- **Choose** a profile with the button showing its name at the top right (MFD) or under
-  Options, Profile (classic).
+- **Choose** a profile under Options, Profile in any view, or with the button showing its name at the
+  top right (MFD).
 - **Saving** is automatic. Every change is in the profile at once.
 - **Each device remembers its profile.** A new device starts with “Monitor” on the PC and with
   “Tablet” on the home network.
@@ -131,18 +148,35 @@ pinned view.
 
 The profiles are in `profile.json` next to the program.
 
-Switching between the views (the choice belongs to the profile):
+### Choosing a view
 
-| From | How |
+When it opens, the dashboard shows the three views side by side, each with a preview. Tap a card (or press 1 to 3)
+to open that view; the profile remembers it. The view chosen last is marked “Default”, classic out of the box.
+
+- **Don’t ask again**: tick it, then choose. This profile starts with that view from now on.
+- **Ask again**: Options, section View, “Ask for the view at startup”.
+- **Switch later**: Options, section View. Classic, MFD and Leitstand are next to each other, in the same place in
+  all three views.
+- The question belongs to the profile, so monitor and tablet can start differently.
+- After updating from 5.4 every profile asks until you tick “Don’t ask again”. Your previous view is the default;
+  arrangements and switches are kept.
+
+| Address | Effect |
 |---|---|
-| MFD to classic | “Menu” at the top right, section Look, “Switch to the classic view” |
-| Classic to MFD | “Options” at the top right, section Look, “Switch to the MFD view” |
+| `/klassik`, `/mfd`, `/leitstand` | opens this view without asking and stores it in the profile |
+| `/start` | shows the chooser even when the question is switched off |
+| `/?mfd` | shows the MFD view once without storing it |
+| `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo` | the view with sample data |
+
+**Two devices, two views.** Tablets share one profile by default. If they should show different views, give each
+its direct address, for example `/leitstand` on one and `/klassik` on the other. Each then keeps its view. The
+profile holds the one opened last, which is what the plain start address shows.
 
 
 ## Missile warning, landing prompt, hits
 
 **Missile warning.** When the game reports an incoming missile, a red bar appears at the top,
-with a red frame (MFD) or red glow (classic) around the whole screen, the defense hint and the
+with a red frame (MFD) or red glow (classic, Leitstand) around the whole screen, the defense hint and the
 stock of Decoy and Noise. A mere lock gives an amber notice without the frame.
 
 **Landing prompt.** Two seconds after touchdown the dashboard asks whether service is due and
@@ -162,7 +196,7 @@ are in an armistice zone, and there they almost always exist. This is an approxi
 until the next landing. The prompt appears in the pilot seat only.
 
 **Shake on hits.** When the hull loses 2 % or more at once, the picture jolts briefly. This
-is a switch of its own: off by default in the MFD view, on by default in the classic view.
+is a switch of its own: off by default in the MFD view, on by default in the classic view and the Leitstand.
 
 The dashboard never triggers anything by itself, not on a missile warning and not after
 landing. Every action needs a key press from you. Self-destruct is blocked; eject, emergency
@@ -172,6 +206,15 @@ exit and jettisoning volatile cargo need a one-second hold.
 **AFK reminder.** Off by default. After 8 minutes without detected input (adjustable) a card appears, with a sound
 if you like. “Wave once” or “Ping once” sends exactly one command, and only when you tap it: RSI's telemetry license
 forbids automation. Steering and walking are not detected as input. Whether this prevents the AFK kick is untested.
+
+**Mining and salvage without power.** If you switch to mining or salvage mode while the power plant is still off,
+the dashboard warns in red with “Power off” and offers “Switch power on”. If only weapon power is off, an amber
+“Weapon power off” appears. Classic and Leitstand show it in the Mining or Salvage window and once as a notice, the
+Leitstand sheet in the “Mode” field and the alert list, the MFD view in the header of the MINING and SALVAGE pages.
+The warning only shows the state: power is switched on when you tap the key, one tap, one command. With sounds on,
+a warning tone comes with the power plant case. Switch it off under Options, Notices. I could not confirm that mining
+lasers and salvage heads depend on weapon power in the game, so the amber notice only states the fact and asks you to
+check.
 
 **Turret view.** In a gunner seat or turret, “Auto” switches to a view with the journey, shields, hull and weapons,
 without countermeasures or component status. **Armor** is shown as the stock value; the game does not report its
@@ -195,8 +238,8 @@ SESSION, LOG, TRADING, TRADE LOG, FINANCES.
 
 ### Arrange displays freely
 
-By default the dashboard picks a fixed layout that fits the window. Under “Layout” in the menu
-you can choose another one. If that is not enough: Menu, “Arrange displays freely”.
+By default the dashboard picks a fixed layout that fits the window. Under Options, “Arrangement”
+you can choose another one. If that is not enough: Options, “Arrange displays freely”.
 
 | Action | Effect |
 |---|---|
@@ -214,14 +257,53 @@ large as possible as a whole, so nothing falls outside a smaller window. It work
 and finger.
 
 
+### Options
+
+At the top right; up to 5.4 the button was called “Menu”. The sections come in the same order in all three views:
+Profile, Language, View, Displays (classic and Leitstand: Windows), Arrangement, Automatic switching, Appearance
+(color, update rate, animations, sounds, shake on hits, full screen), Notices (warning without power, landing prompt,
+AFK reminder), Connection and demo, and on the PC Program, Discord and Updates, then Info.
+
+
 ## Classic view
 
 As in version 4: the view bar with “Auto” at the top, the windows of the view below. Under
-“Options” you find profile, language, windows per view, arrangement (“Move windows” starts
-edit mode), automatic switching, appearance (color scheme, sounds, defense hint, shake on
-hits), the landing prompt, animations (Off, Subtle, Full), update rate, look and demo. On the
-PC also the program settings: network mode, full screen, actions, monitor, passphrase,
-connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location).
+“Options” you find profile, language, view, windows per view, arrangement (“Move windows” starts
+edit mode), automatic switching, appearance (color, animations Off, Subtle or Full, update rate,
+sounds, shake on hits), notices (defense hint, warning without power, landing prompt, AFK reminder),
+connection and demo. On the PC also the program settings: network mode, full screen, opening the
+dashboard when the program starts, actions, monitor, connect tablet, diagnostics, measurement log
+(off by default, stays on this PC, no names, balance or location), Discord and updates.
+
+
+## Leitstand view
+
+The Leitstand is the third view, new in 5.5. It has everything the classic view has: the same tabs from Flight to
+Trading, the same windows, keys, options, cards and warnings, in a style of its own. In front of them is the
+“Leitstand” tab with the sheet.
+
+**The sheet** shows on one page, like a technical drawing with frame and title block: the header (ship with
+dimensions, role and seat; location with jurisdiction; mode with the connection state), alerts, the system schematic
+(power plant, main switch and busbar with the circuits for coolers, shields, life support, thrusters, weapons,
+sensors, gravity and quantum drive), a top view of the ship with shield faces and hull, the instruments (speed,
+altitude, climb, g-force, boost, tanks, destination with arrival, contract) and keys for gear, lights, doors, locks,
+shields, weapons, thrusters and quantum.
+
+- **Auto** shows the sheet in flight instead of the Flight windows. Switch this off under Options, Automatic
+  switching, “Show the sheet in flight”. The windows are always on the “Flight” tab.
+- **Switching in the schematic**: tapping a circuit switches it where the game offers that. The main switch turns on
+  with one tap and must be held to turn off.
+- **The sheet is fixed.** Moving and hiding windows works in the views Flight to Trading, as in the classic view.
+- **Portrait and landscape** each have their own layout. The sheet is scaled as a whole. If it would get too small,
+  it takes the full width and the page scrolls. “Always show the whole sheet” (Options, Appearance) never scrolls,
+  at the price of smaller type.
+- **Phones**: below 640 points of width “Auto” shows the windows one below the other instead of the sheet.
+- **Colors** are fixed: amber means caution, glowing red means fault. Shield faces turn amber below 60 % and red below
+  25 %, the hull below 50 % and 25 %, the tanks at 40 % and 15 %.
+- **Font**: B612, designed for cockpit displays. It ships with the program; nothing is loaded from the net.
+
+The draft of the sheet shows two situations, near a planet and in open space. Landscape, tablet and all other states
+(landed, on foot, fault, no game) are derived from it.
 
 
 ## Trading
@@ -252,7 +334,7 @@ last location is kept too, so routes stay visible after a reconnect or restart.
 See who is in your voice channel and who is speaking, switch mic and sound, leave the channel and share your
 screen, from any connected device. It needs the Discord desktop app on the gaming PC. Off by default.
 
-Set it up once, on the PC: “Set up Discord” in the menu (MFD) or options (classic), then “Set up”. Create an
+Set it up once, on the PC: “Set up Discord” under Options, then “Set up”. Create an
 application in the [Discord Developer Portal](https://discord.com/developers/applications), add
 `http://127.0.0.1` under “OAuth2”, “Redirects”, copy “Client ID” and “Client Secret” into SC Cockpit and confirm
 the request in Discord. If Discord refuses, add yourself under “App Testers”. Without approval by Discord this only
@@ -265,7 +347,7 @@ from the game is sent to Discord. Client secret and sign-in are stored unencrypt
 
 ## Performance
 
-Both views only draw when a data packet arrives, and only what has changed. The new functions
+All views only draw when a data packet arrives, and only what has changed. The new functions
 of 5.2 cost nothing measurable. Measured on a test machine without a graphics card, 1080 ×
 1920, 10 data packets per second, both versions alternating, CPU load of the whole browser
 (one core is 100 %):
@@ -279,6 +361,22 @@ of 5.2 cost nothing measurable. Measured on a test machine without a graphics ca
 | MFD in English | 6.9 % | |
 | Classic in English | 19.5 % | |
 | MFD with a custom arrangement | 7.0 % | |
+
+Leitstand (5.5), measured the same way, 22 seconds each, lowest and highest of two or three runs:
+
+| | Main thread time per second | CPU load |
+|---|---|---|
+| Classic in flight | 59 to 68 ms | 25 to 29 % |
+| Leitstand, sheet in flight | 44 to 50 ms | 18 to 20 % |
+| Leitstand, windows of the Flight view | 64 ms | 23 % |
+| MFD in flight | 26 to 27 ms | 10 to 11 % |
+| Classic in quantum travel | 55 ms | 23 % |
+| Leitstand in quantum travel (Auto shows the Quantum windows) | 46 ms | 18 % |
+| Leitstand, sheet pinned, in quantum travel | 35 ms | 16 % |
+| MFD in quantum travel | 54 ms | 18 % |
+
+The sheet costs less than the classic view: it has more elements but draws no gradients or shimmer. The numbers of
+this table are from another day than the table above and only compare within the table.
 
 The program itself needed 0.9 % and 16 MB. On the test machine the processor draws what your
 graphics card draws, so the absolute numbers are different on your PC. If you want it even
@@ -308,14 +406,16 @@ and whether a landing pad offers services. Armor and weapons on foot are read fr
 ## Troubleshooting
 
 - **“WAITING FOR GAME” or “No game”**: the game is not running or “Game Telemetry” is off.
-- **Passphrase rejected or missing**: enter the passphrase from the game options in the menu
-  (MFD) or under Options, Program (classic).
+- **Passphrase rejected or missing**: enter the passphrase from the game options under Options,
+  “Connection and demo” (on the PC only).
 - **Keys are pale**: enable “Game Telemetry Actions” in the game.
 - **Settings are gone after a restart**: should no longer happen. Check that a `profile.json`
   appears next to `SC-Cockpit.exe`. If you start the program straight from the ZIP, it runs
   from a temporary folder; it then keeps settings and profiles under `%APPDATA%\SC Cockpit`
   and takes them over once you unpack the ZIP into a folder of its own.
-- **Wrong language**: Menu or Options, “Language”. “Automatic” follows the browser language.
+- **Wrong language**: Options, “Language”. “Automatic” follows the browser language.
+- **The view chooser appears at every start**: tick “Don’t ask again” there and choose the view.
+- **The chooser no longer appears but you want to switch**: Options, “View”, or the address `/start`.
 - **Port in use**: change `port` in `sc-cockpit.json`.
 
 Next to the program you will find `sc-cockpit.json` (program settings), `profile.json` (the
@@ -334,6 +434,14 @@ untranslated text and overflow. The Windows program ran under Wine.
 Trading (5.3) was tested the same way, 24 steps per view; 60 routes with real UEX prices of 22 December
 2026 were recalculated independently without a difference.
 
+Leitstand and the chooser (5.5): the Leitstand in 51 steps (sheet in portrait and landscape, on tablet and phone,
+turret, armor, quantum travel, AFK reminder, trading with kaUEC/h and flight times, the power warning sends nothing by
+itself and its button exactly one command, the main switch only switches off when held, lock, missile warning), the
+chooser in 49 steps, and the stability check of 5.4 on all three views plus several devices in one profile showing
+different views through the direct addresses (80 points). All older checks still pass, adapted to the new options
+layout and the chooser where they use them. Not tested with the real game: I do not know whether mining lasers and
+salvage heads depend on weapon power in the game, so the amber warning only states the condition.
+
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), whether all in-game location names match
 those of UEX, the tray icon and its menu, remembering
@@ -349,13 +457,16 @@ proofread them. The dictionary is `quelltext/ui/i18n/en.json`, one line per text
 
 In the `quelltext` folder: `bridge` is the program (Go 1.24 or newer), `bauen.bat` builds
 `SC-Cockpit.exe`. `ui/src` is the MFD view, `ui/klassik/klassik.html` the classic view,
-`ui/gemeinsam.js` the shared part (profiles, language), `ui/i18n/en.json` the dictionary.
-`python ui/build.py` assembles both views for the program.
+`ui/gemeinsam.js` the shared part (profiles, language, warning without power), `ui/start/start.html`
+the chooser at startup, `ui/i18n/en.json` and the `en_*.json` files next to it the dictionary. The
+Leitstand is generated from the classic view when building: `ui/leitstand` only holds what differs
+(sheet, style, color table), so a new window in the classic view appears in the Leitstand by itself.
+`python ui/build.py` assembles everything for the program.
 
 
 ## Licenses
 
-See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612 Mono,
+See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612, B612 Mono,
 Orbitron and Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
 golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
 icons from the game are used.

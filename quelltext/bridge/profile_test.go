@@ -114,8 +114,12 @@ func TestProfile(t *testing.T) {
 	if neu.look(1) != "mfd" || neu.look(2) != "klassik" || neu.look(3) != "klassik" || neu.look(7) != "klassik" {
 		t.Errorf("Ansicht aus dem Profil falsch gelesen")
 	}
-	// Die Startadresse liefert die Ansicht des Profils: Profil 2 (Tablet) steht auf klassisch
-	if b := call(an, "GET", "/", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=2"}, "").Body.String(); !strings.Contains(b, `id="canvas"`) {
+	// Die Startadresse fragt zuerst nach der Ansicht, solange das Profil das nicht abstellt. Mit ?ansicht kommt die Ansicht
+	// des Profils: Profil 2 (Tablet) steht auf klassisch. Alles Weitere dazu prüft TestAnsichtUndAuswahl.
+	if b := call(an, "GET", "/", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=2"}, "").Body.String(); !strings.Contains(b, `id="wahl"`) {
+		t.Errorf("Profil ohne feste Vorgabe bekommt nicht die Auswahl der Ansicht")
+	}
+	if b := call(an, "GET", "/?ansicht", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=2"}, "").Body.String(); !strings.Contains(b, `id="canvas"`) {
 		t.Errorf("Profil mit klassischer Ansicht bekommt nicht die klassische Seite")
 	}
 	if b := call(an, "GET", "/?mfd", tablet, host, map[string]string{"Cookie": "sck=geheim123; scp=2"}, "").Body.String(); !strings.Contains(b, `id="modes"`) {
@@ -147,6 +151,143 @@ func TestProfile(t *testing.T) {
 	}
 	if _, err := os.Stat(p + ".defekt"); err != nil {
 		t.Errorf("defekte Datei nicht aufbewahrt")
+	}
+}
+
+// Drei Ansichten, die Auswahl beim Start und die festen Adressen.
+func TestAnsichtUndAuswahl(t *testing.T) {
+	a := testApp(t, true)
+	pc, lh := "127.0.0.1:50000", "127.0.0.1:8942"
+	js := map[string]string{"Content-Type": "application/json"}
+	// Woran man die vier Seiten erkennt
+	art := func(body string) string {
+		switch {
+		case strings.Contains(body, `id="wahl"`):
+			return "start"
+		case strings.Contains(body, `const LOOK = "leitstand";`) && strings.Contains(body, `id="canvas"`):
+			return "leitstand"
+		case strings.Contains(body, `const LOOK = "klassik";`) && strings.Contains(body, `id="canvas"`):
+			return "klassik"
+		case strings.Contains(body, `id="modes"`) && !strings.Contains(body, `id="canvas"`):
+			return "mfd"
+		}
+		return "?"
+	}
+	seite := func(target string) string {
+		t.Helper()
+		w := call(a, "GET", target, pc, lh, nil, "")
+		if w.Code != 200 || !strings.Contains(w.Header().Get("Content-Type"), "text/html") || w.Header().Get("Cache-Control") != "no-store" {
+			t.Fatalf("%s: Status %d, Typ %q, Cache %q", target, w.Code, w.Header().Get("Content-Type"), w.Header().Get("Cache-Control"))
+		}
+		if !strings.Contains(w.Header().Get("Content-Security-Policy"), "frame-ancestors 'none'") || !strings.Contains(w.Header().Get("Set-Cookie"), "scp=1") {
+			t.Errorf("%s: Schutzkopf oder Profil-Cookie fehlt", target)
+		}
+		b := w.Body.String()
+		if strings.Contains(b, "<!--SCC-->") || !strings.Contains(b, `<script id="scc" type="application/json">`) {
+			t.Errorf("%s: Startdaten nicht eingebettet", target)
+		}
+		return art(b)
+	}
+	setze := func(daten string) {
+		t.Helper()
+		if w := call(a, "POST", "/api/profil", pc, lh, js, `{"n":1,"daten":`+daten+`}`); w.Code != 200 {
+			t.Fatalf("Profil speichern (%s): %d %s", daten, w.Code, w.Body.String())
+		}
+	}
+	// Feste Adressen zeigen immer ihre Seite, gleich was im Profil steht
+	for target, want := range map[string]string{"/klassik": "klassik", "/leitstand": "leitstand", "/mfd": "mfd", "/start": "start"} {
+		if got := seite(target); got != want {
+			t.Errorf("%s liefert %q, erwartet %q", target, got, want)
+		}
+	}
+	cases := []struct {
+		name, daten, target, want string
+	}{
+		{"leeres Profil fragt", `{}`, "/", "start"},
+		{"leeres Profil, /index.html", `{}`, "/index.html", "start"},
+		{"leeres Profil, Wechsel aus einer Ansicht", `{}`, "/?ansicht", "klassik"},
+		{"leeres Profil, Demo", `{}`, "/?demo=6", "klassik"},
+		{"leeres Profil, ?mfd", `{}`, "/?mfd", "mfd"},
+		{"Leitstand, fragt noch", `{"look":"leitstand"}`, "/", "start"},
+		{"Leitstand, fragt noch, Wechsel", `{"look":"leitstand"}`, "/?ansicht", "leitstand"},
+		{"Leitstand, Frage ausdrücklich an", `{"look":"leitstand","wahl":1}`, "/", "start"},
+		{"Leitstand als feste Vorgabe", `{"look":"leitstand","wahl":0}`, "/", "leitstand"},
+		{"Leitstand als feste Vorgabe, /index.html", `{"look":"leitstand","wahl":0}`, "/index.html", "leitstand"},
+		{"MFD als feste Vorgabe", `{"look":"mfd","wahl":0}`, "/", "mfd"},
+		{"klassisch als feste Vorgabe", `{"look":"klassik","wahl":0}`, "/", "klassik"},
+		{"feste Vorgabe ohne Ansicht: klassisch", `{"wahl":0}`, "/", "klassik"},
+		{"unbekannte Ansicht: klassisch", `{"look":"bordrechner","wahl":0}`, "/", "klassik"},
+		{"feste Vorgabe, ?mfd bleibt MFD", `{"look":"leitstand","wahl":0}`, "/?mfd", "mfd"},
+		{"feste Vorgabe, Demo", `{"look":"leitstand","wahl":0}`, "/?demo", "leitstand"},
+		{"wahl als Text zählt nicht: fragt", `{"look":"mfd","wahl":"0"}`, "/", "start"},
+		{"wahl als Text, Wechsel: die Ansicht bleibt lesbar", `{"look":"mfd","wahl":"0"}`, "/?ansicht", "mfd"},
+		{"wahl mit falschem Typ zählt nicht: fragt", `{"look":"leitstand","wahl":false}`, "/", "start"},
+		{"wahl leer zählt nicht: fragt", `{"look":"leitstand","wahl":null}`, "/", "start"},
+		{"look mit falschem Typ: klassisch, die Frage bleibt abgestellt", `{"look":7,"wahl":0}`, "/", "klassik"},
+	}
+	for _, c := range cases {
+		setze(c.daten)
+		if got := seite(c.target); got != c.want {
+			t.Errorf("%s: %s liefert %q, erwartet %q", c.name, c.target, got, c.want)
+		}
+	}
+	// ansicht(): Profilnummern außerhalb von 1 bis 3 und ein zurückgesetztes Profil
+	setze(`{"look":"leitstand","wahl":0}`)
+	if l, fragt := a.prof.ansicht(1); l != "leitstand" || fragt {
+		t.Errorf("ansicht(1) = %q, %v", l, fragt)
+	}
+	if l, fragt := a.prof.ansicht(2); l != "klassik" || !fragt {
+		t.Errorf("leeres Profil 2: ansicht = %q, %v", l, fragt)
+	}
+	for _, n := range []int{0, 4, -1} {
+		if l, fragt := a.prof.ansicht(n); l != "klassik" || !fragt {
+			t.Errorf("ansicht(%d) = %q, %v", n, l, fragt)
+		}
+	}
+	if a.prof.look(1) != "leitstand" {
+		t.Errorf("look(1) = %q", a.prof.look(1))
+	}
+	if w := call(a, "POST", "/api/profil", pc, lh, js, `{"leere":1}`); w.Code != 200 {
+		t.Fatalf("Leeren: %d", w.Code)
+	}
+	if got := seite("/"); got != "start" {
+		t.Errorf("nach dem Zurücksetzen des Profils fragt der Start nicht wieder: %q", got)
+	}
+	// Die Auswahl zeigt alle drei Ansichten, je mit einem Bild quer und einem hochkant; die Bilder liefert das Programm selbst
+	start := call(a, "GET", "/start", pc, lh, nil, "").Body.String()
+	for _, n := range []string{"klassik", "mfd", "leitstand"} {
+		if !strings.Contains(start, `data-l="`+n+`"`) {
+			t.Errorf("Auswahl ohne Karte für %s", n)
+		}
+		for _, f := range []string{n + ".webp", n + "-hoch.webp"} {
+			if !strings.Contains(start, `"/v/`+f+`"`) {
+				t.Errorf("Auswahl verweist nicht auf /v/%s", f)
+			}
+			w := call(a, "GET", "/v/"+f, pc, lh, nil, "")
+			if b := w.Body.Bytes(); w.Code != 200 || w.Header().Get("Content-Type") != "image/webp" || len(b) < 1000 || string(b[:4]) != "RIFF" || string(b[8:12]) != "WEBP" || w.Header().Get("Content-Encoding") != "" {
+				t.Errorf("/v/%s: Status %d, Typ %q, %d Bytes", f, w.Code, w.Header().Get("Content-Type"), w.Body.Len())
+			}
+		}
+	}
+	for _, fremd := range []string{`src="http`, `srcset="http`, `href="http`, `url(http`, `src="//`, `href="//`} {
+		if strings.Contains(start, fremd) {
+			t.Errorf("Auswahl lädt etwas von außen: %s", fremd)
+		}
+	}
+	for _, target := range []string{"/v/gibtsnicht.webp", "/v/../ui/klassik.html", "/v/a/b.webp", "/v/klassik.png", "/v/", "/starten", "/leitstand/"} {
+		if w := call(a, "GET", target, pc, lh, nil, ""); w.Code != 404 {
+			t.Errorf("%s: Status %d, erwartet 404", target, w.Code)
+		}
+	}
+	// Der Leitstand bringt seine Schrift mit
+	for _, f := range []string{"b612-latin-400-normal.woff2", "b612-latin-700-normal.woff2"} {
+		if w := call(a, "GET", "/f/"+f, pc, lh, nil, ""); w.Code != 200 || w.Header().Get("Content-Type") != "font/woff2" || string(w.Body.Bytes()[:4]) != "wOF2" {
+			t.Errorf("/f/%s: Status %d, Typ %q", f, w.Code, w.Header().Get("Content-Type"))
+		}
+	}
+	leit := call(a, "GET", "/leitstand", pc, lh, nil, "").Body.String()
+	if !strings.Contains(leit, "/f/b612-latin-400-normal.woff2") || !strings.Contains(leit, `id="ls"`) && !strings.Contains(leit, `root.id = "ls"`) {
+		t.Errorf("Leitstand ohne seine Schrift oder ohne das Blatt")
 	}
 }
 

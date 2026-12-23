@@ -1,5 +1,38 @@
 # SC Cockpit: Änderungen
 
+## 5.5 (23.12.2026), gegenüber 5.4
+
+### Neu
+
+- Dritte Ansicht „Leitstand“ neben Klassik und MFD: ein technisches Blatt mit Schiff, Schilden, Energie, Flugwerten,
+  Tanks, Meldungen und den wichtigsten Tasten auf einer Seite. Dazu alle Ansichten von Flug bis Trading mit denselben
+  Fenstern und Funktionen wie in der klassischen Ansicht, im Stil des Leitstands. Hoch- und Querformat, auf dem Handy
+  als Fenster untereinander.
+- Auswahl beim Start: Das Dashboard zeigt die drei Ansichten mit Vorschaubild. Mit „Nicht mehr fragen“ startet künftig
+  gleich die gewählte. Die Frage gehört zum Profil und lässt sich in den Optionen unter „Ansicht“ wieder einschalten.
+- Warnung bei Bergbau und Bergung ohne Energie, in allen drei Ansichten: Ist im Bergbau- oder Bergungsmodus das
+  Kraftwerk oder die Waffenenergie aus, steht das groß da, mit einer Taste zum Einschalten und auf Wunsch mit Ton. Die
+  Warnung schaltet nichts von selbst. Abschaltbar unter Optionen, „Hinweise“.
+- Feste Adressen `/klassik`, `/mfd`, `/leitstand` und `/start` für die Auswahl. Zwei Geräte im selben Profil können damit
+  verschiedene Ansichten zeigen.
+
+### Geändert
+
+- Die Optionen sind in allen drei Ansichten gleich aufgebaut, von „Profil“ bis „Info“ in derselben Reihenfolge. Jede
+  Ansicht behält ihren Stil und ihre Eigenheiten.
+- MFD-Ansicht: Das „Menü“ heißt jetzt „Optionen“ und öffnet sich als Leiste am Rand. Farbe, Bildrate und Nachfrage
+  wählst du mit Knöpfen statt aus Listen.
+- Klassische Ansicht: neuer Schalter „Dashboard beim Programmstart öffnen“, den es bisher nur im MFD gab.
+- Nach dem Update fragt jedes Profil beim Öffnen nach der Ansicht, bis du „Nicht mehr fragen“ ankreuzt. Deine bisherige
+  Ansicht ist als Vorgabe markiert, Einstellungen und Anordnungen bleiben.
+- Die Schrift B612 für den Leitstand liegt dem Programm bei, ihr Lizenztext im Ordner `lizenzen`.
+
+### Behoben
+
+- MFD, Seite HANDEL: Ein langer Weg läuft nicht mehr in den Stundenverdienst daneben.
+- MFD, Seitenwahl: Die unterste Reihe „STANDARD“ liegt nicht mehr über der Beschriftung der Tasten.
+- MFD, Seite SCHILD: Der Hinweis „Schildgeneratoren sind aus.“ liegt nicht mehr über dem Heckwert.
+
 ## 5.4 (23.12.2026), gegenüber 5.3
 
 ### Neu

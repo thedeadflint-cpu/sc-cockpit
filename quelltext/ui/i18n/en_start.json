@@ -1,0 +1,19 @@
+{
+"Drei Ansichten zeigen dieselben Daten: klassisch mit beweglichen Fenstern, MFD mit Bildschirmen und Tasten wie im Cockpit, Leitstand als technisches Blatt. Die Wahl gehört zum Profil.": "Three views show the same data: classic with movable windows, MFD with screens and keys like in the cockpit, Leitstand as a technical sheet. The choice belongs to the profile.",
+"Klassisch": "Classic",
+"Beim Start nach der Ansicht fragen": "Ask for the view at startup",
+"zeigt alle drei zur Auswahl": "shows all three to choose from",
+"Wähle deine Ansicht": "Choose your view",
+"Alle drei zeigen dieselben Daten und können dasselbe. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.": "All three show the same data and can do the same things. You can switch at any time in the options under “View”.",
+"Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.": "Movable windows, freely arranged, with animations in three levels.",
+"Bildschirme mit Tasten wie im Cockpit, sparsam und gut für Tablets.": "Screens with keys like in the cockpit, economical and good for tablets.",
+"Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.": "Technical sheet with system schematic, drawing and instruments, plus all windows in the same style.",
+"Vorgabe": "Default",
+"Nicht mehr fragen": "Don’t ask again",
+"Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.": "From now on the chosen view starts directly. You can switch the question back on in the options under “View”.",
+"Profil „{0}“": "Profile “{0}”",
+"Die Wahl ließ sich nicht speichern. Läuft SC Cockpit noch?": "The choice could not be saved. Is SC Cockpit still running?",
+"Vorschau der klassischen Ansicht": "Preview of the classic view",
+"Vorschau der MFD-Ansicht": "Preview of the MFD view",
+"Vorschau des Leitstands": "Preview of the Leitstand"
+}

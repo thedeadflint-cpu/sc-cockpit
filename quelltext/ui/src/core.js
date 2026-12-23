@@ -1,10 +1,12 @@
 'use strict';
 // SC Cockpit 5 – Oberfläche. Grundsätze für wenig Last: keine Dauer-Animationen, gezeichnet wird nur,
 // wenn ein Datenpaket kommt, und geschrieben wird nur, was sich geändert hat.
-// Steht im Profil die klassische Ansicht, liefert das Programm sie unter derselben Adresse (mit ?mfd bleibt man hier).
+// Steht im Profil eine andere Ansicht, liefert das Programm sie unter der Startadresse. Unter /mfd bleibt man hier und das Profil
+// merkt sich MFD; mit ?mfd bleibt man hier, ohne dass sich das Profil ändert.
 let GONE = false;
-if (PROF.d.look === 'klassik' && !SCC.ohne && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/')); }
-const VER = '5.4.0';
+if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
+else if (location.pathname === '/mfd') PROF.merkeAnsicht('mfd'); // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
+const VER = '5.5.0';
 const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -15,6 +17,7 @@ const isN = v => typeof v === 'number' && isFinite(v);
 // Alles hier gehört zum gewählten Profil und wird im Programm gespeichert, nicht im Browser.
 //   ruck: Ruckeln bei Treffern, wart: Nachfrage nach der Landung ('zone' nur in Waffenruhezonen, 'immer', 'aus')
 //   lay: Aufteilung je Format (h/q), frei: eigene Anordnungen, assign: Seitenwahl je Format und Ansicht, pin: festgehaltene Ansicht
+//   pw: Warnung bei Bergbau und Bergung ohne Energie (an, solange nicht false)
 const CFG = PROF.d.mfd = Object.assign({fs: 'gruen', hz: 10, ton: false, anim: true, ruck: false, wart: 'zone', lay: {}, assign: {}, frei: {}, mods: {}, pin: null}, PROF.d.mfd || {});
 for (const k of ['lay', 'assign', 'frei', 'mods']) if (!CFG[k] || typeof CFG[k] !== 'object') CFG[k] = {};
 // Bis 5.1 hing die Seitenwahl an der einzelnen Aufteilung (FLUG|H9). Änderte sich die Fenstergröße, wählte die Automatik
@@ -112,6 +115,7 @@ function derive(f) {
   const fl = v && v.flight || null;
   M.ins = fl && fl.instruments || null; M.set = fl && fl.settings || null; M.fst = fl && fl.state || null;
   M.pw = v && v.power || null; M.an = v && v.annunciators || null; M.sh = v && v.shields || null;
+  M.eg = CFG.pw !== false && v && ENERGIE.art(M.op) ? ENERGIE.luecke(v) : ''; // Bergbau oder Bergung gewählt, aber Energie aus: 'pp' oder 'wp'
   M.hull = v && isN(v.health) ? v.health : null;
   M.mm = v && v.masterMode ? en(v.masterMode.mode) : ''; M.mmSp = !!(v && v.masterMode && v.masterMode.spooled);
   M.qt = v && v.quantumTravel || null; M.qts = M.qt ? en(M.qt.state) : '';
@@ -178,6 +182,9 @@ function track() {
     if (M.misl.indexOf('MAJOR') === 0) { logAdd('Raketenwarnung', 'r'); beep(); } else if (M.misl.indexOf('MINOR') === 0) logAdd('Rakete erfasst uns', 'a');
     SES.misl = M.misl;
   }
+  // Energie-Warnung: einmal je Wechsel melden, auch wenn die Seite Bergbau oder Bergung gerade nicht zu sehen ist
+  const eg = M.eg ? M.eg + M.op : '';
+  if (eg !== SES.eg) { SES.eg = eg; if (M.eg) { const tx = ENERGIE.txt[M.eg][ENERGIE.art(M.op)]; logAdd(tx, M.eg === 'pp' ? 'r' : 'a'); msg(tx, 1); if (M.eg === 'pp') beep(); } }
 }
 const EV = {ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig'};
 function onEvents(e) { for (const k of e.k || []) { if (k === 'ACTOR_DEAD') SES.deaths++; logAdd(EV[k] || k, k === 'ACTOR_DEAD' || k === 'ACTOR_DOWNED' ? 'r' : ''); } }
@@ -251,7 +258,7 @@ function shake() {
 }
 
 // ---------------------------------------------------------------- Aktionen
-const ACT_TXT = {ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Menü oder Spieloption „Game Telemetry Actions“)', blocked: 'Diese Aktion ist gesperrt', confirm_required: 'Zum Bestätigen halten',
+const ACT_TXT = {ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optionen oder Spieloption „Game Telemetry Actions“)', blocked: 'Diese Aktion ist gesperrt', confirm_required: 'Zum Bestätigen halten',
   unknown_action: 'Das Spiel bietet diese Aktion nicht an', map_inactive: 'Gerade nicht möglich (falscher Sitz oder Modus)', rate_limited: 'Zu schnell hintereinander', failed: 'Das Spiel hat die Aktion abgelehnt',
   hold_not_allowed: 'Halten ist hier nicht erlaubt', filtered: 'Vom Spiel gesperrt', rpc_error: 'Keine Verbindung zum Spiel'};
 function act(name, hold, confirm) {
@@ -262,6 +269,7 @@ function act(name, hold, confirm) {
     .catch(() => msg('Das Programm SC Cockpit antwortet nicht', 1));
 }
 const can = a => ST.demo || ST.acts.has(a);
+const EG_KNOPF = {pp: 'ENERGIE EINSCHALTEN', wp: 'WAFFEN EINSCHALTEN'}; // Knopf im Kopf der Seiten Bergbau und Bergung
 
 // ---------------------------------------------------------------- Eine Anzeige (MFD)
 const PAGES = {}, ORDER = [];
@@ -281,7 +289,7 @@ class Mfd {
         + `<path class="lf" d="M${x + KW / 2} 1000v10"/>${rc(x + 12, 1014, KW - 24, 56, 'kc', 'c' + i, 8)}${hit(x, 930, KW, 150, '')}</g>`;
     }
     el.innerHTML = `<svg viewBox="0 0 1000 1080" preserveAspectRatio="xMidYMid meet" role="img">${rc(0, 0, 1000, 1000, 'scr', '', 12)}`
-      + `${rc(0, 0, 200, 56, 'hb', 'hb', 6)}<text class="ht" x="16" y="42" data-r="ht"></text>${t(984, 40, '', 's1 d e', 'hs')}`
+      + `${rc(0, 0, 200, 56, 'hb', 'hb', 6)}<text class="ht" x="16" y="42" data-r="ht"></text>${t(984, 40, '', 's1 d e', 'hs')}${t(584, 40, '', 's1 e b', 'hw')}`
       + `<g data-r="hm" class="off" data-f="mode">${rc(600, 6, 384, 46, 'frm', 'hmb', 4)}${t(792, 39, '', 's1 mi', 'hmt')}${hit(590, 0, 410, 62, '')}</g>`
       + `<path class="lf" d="M0 62H1000M0 928H1000"/><g data-r="pg"></g><g data-r="sb" class="off">${t(500, 440, '', 's4 mi d', 'sb1')}${t(500, 510, '', 's1 mi d', 'sb2')}${t(500, 550, '', 's1 mi d', 'sb3')}</g>`
       + `<g data-r="ks">${keys}</g><g data-r="ov" class="pk"></g></svg>`;
@@ -301,7 +309,7 @@ class Mfd {
     this.upd = p.make(this.pg, this) || null;
     const b = this.b;
     const title = T(p.t); b.T('ht', title); b.W('hb', 32 + title.length * 22.2);
-    b.C('hm', p.mode ? '' : 'off'); b.T('hs', '');
+    b.C('hm', p.mode ? '' : 'off'); b.T('hs', ''); b.T('hw', '');
     for (let i = 0; i < 6; i++) {
       const k = i ? p.keys && p.keys[i - 1] : {l: 'SEITE'};
       const parts = k ? T(k.l).split('|') : ['', ''];
@@ -323,7 +331,11 @@ class Mfd {
       b.C('sb', 'off'); b.C('pg', '');
       if (this.upd) try { this.upd(M); } catch (e) { MESS.fehler(e); } // eine fehlerhafte Seite hält die anderen nicht an
     }
-    if (p.mode) { const on = M.op === p.mode.op; b.T('hmt', on ? 'MODUS AKTIV' : 'MODUS EINSCHALTEN'); b.C('hmb', on ? 'box' : 'frm'); b.C('hmt', on ? 's1 mi k b' : 's1 mi'); }
+    if (p.mode) { // Kopf der Seite: Modus und, wenn er läuft, aber die Energie fehlt, die Warnung samt Knopf zum Einschalten
+      const on = M.ok && M.op === p.mode.op, eg = on ? M.eg : '';
+      b.T('hmt', eg ? EG_KNOPF[eg] : on ? 'MODUS AKTIV' : 'MODUS EINSCHALTEN'); b.C('hmb', eg ? 'box ' + (eg === 'pp' ? 'r' : 'a') : on ? 'box' : 'frm'); b.C('hmt', on ? 's1 mi k b' : 's1 mi');
+      b.T('hw', eg ? ENERGIE.kopf[eg].toUpperCase() : ''); b.C('hw', 's1 e b ' + (eg === 'pp' ? 'r' : 'a'));
+    }
     else if (p.sub) b.T('hs', p.sub(M));
     this.keys();
   }
@@ -350,7 +362,7 @@ class Mfd {
     if (el.hasAttribute('data-p')) return this.pick(el.getAttribute('data-p'));
     if (el.hasAttribute('data-f')) {
       const f = el.getAttribute('data-f');
-      if (f === 'mode') { if (this.page.mode) act(this.page.mode.act); return; }
+      if (f === 'mode') { const pm = this.page.mode; if (pm) act(M.ok && M.op === pm.op && M.eg ? ENERGIE.akt(M.eg, can) : pm.act); return; } // ein Tipp, eine Aktion
       if (this.page.fn && this.page.fn[f]) { this.page.fn[f](el, this); this.update(true); }
       return;
     }
@@ -385,10 +397,12 @@ class Mfd {
     let h = rc(0, 64, 1000, 862, 'scr') + t(24, 112, 'Seite für diese Anzeige wählen', 's1 d')
       + `<g class="${this.all ? 'on' : ''}" data-pa="1">${rc(560, 74, 420, 50, 'pb', '', 4)}${t(770, 109, this.all ? 'GILT IN ALLEN ANSICHTEN' : 'NUR IN DIESER ANSICHT', 's1 mi')}${hit(550, 66, 440, 62, '')}</g>`;
     const ids = ORDER.concat(['*']);
+    // Vier Spalten. Die Zeilen teilen sich die Höhe bis zur Tastenbeschriftung, damit auch eine achte Zeile nicht über die Tasten ragt.
+    const dy = Math.min(112, Math.floor(794 / Math.ceil(ids.length / 4))), hh = dy - 12;
     ids.forEach((id, i) => {
-      const x = 20 + (i % 4) * 242, y = 132 + Math.floor(i / 4) * 112;
+      const x = 20 + (i % 4) * 242, y = 132 + Math.floor(i / 4) * dy;
       const nm = T(id === '*' ? 'STANDARD' : PAGES[id].t);
-      h += `<g class="${id === this.pid ? 'on' : ''}" data-p="${id}">${rc(x, y, 232, 100, 'pb', '', 4)}${t(x + 116, y + 61, nm, (nm.length > 10 ? 's1 mi' : 's2 mi') + (id === '*' || id === 'aus' ? ' d' : ''))}${hit(x, y, 232, 100, '')}</g>`;
+      h += `<g class="${id === this.pid ? 'on' : ''}" data-p="${id}">${rc(x, y, 232, hh, 'pb', '', 4)}${t(x + 116, y + hh / 2 + 11, nm, (nm.length > 10 ? 's1 mi' : 's2 mi') + (id === '*' || id === 'aus' ? ' d' : ''))}${hit(x, y, 232, hh, '')}</g>`;
     });
     this.ov.innerHTML = h; this.picker = true; this.b.C('pg', 'off'); this.b.C('sb', 'off'); this.keys();
   }
@@ -576,7 +590,7 @@ function onFrame(f) {
 function offline(a, b, c) { M.ok = false; SB = [a, b || '', c || '']; for (const m of MFDS) m.update(true); note(); topBar(); }
 const STATE_TXT = {
   starting: ['START', 'Verbinde mit dem Programm.'], game_offline: ['WARTE AUF SPIEL', 'Starte Star Citizen und stelle in den Optionen', '„Game Telemetry“ auf Ja.'],
-  need_passphrase: ['PASSPHRASE FEHLT', 'Keine Passphrase im Spielprofil gefunden.', 'Trage sie im Menü unter Verbindung ein.'], auth_failed: ['PASSPHRASE ABGELEHNT', 'Das Spiel hat die Passphrase nicht angenommen.', 'Trage die aktuelle im Menü unter Verbindung ein.'],
+  need_passphrase: ['PASSPHRASE FEHLT', 'Keine Passphrase im Spielprofil gefunden.', 'Trage sie in den Optionen unter Verbindung ein.'], auth_failed: ['PASSPHRASE ABGELEHNT', 'Das Spiel hat die Passphrase nicht angenommen.', 'Aktuelle unter Optionen, Verbindung eintragen.'],
   no_passphrase_yet: ['SPIEL NICHT BEREIT', 'Das Spiel hat noch keine Passphrase erzeugt.', 'Öffne im Spiel die Optionen (Comms, FOIP, VR).'], schema_mismatch: ['DATEN UNLESBAR', 'Die Daten passen nicht zur Spielversion.', 'Ersetze die .proto-Dateien aus der aktuellen SDK.'],
   bridge_offline: ['KEINE VERBINDUNG', 'Das Programm SC Cockpit läuft nicht oder ist', 'von diesem Gerät aus nicht erreichbar.']
 };

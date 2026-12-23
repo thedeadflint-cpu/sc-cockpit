@@ -1,8 +1,8 @@
 """Trading-Reiter gegen das Test-Spiel: vom Plan über Kauf, Teilverkauf und Bug bis zur Finanzübersicht.
-Aufruf: trade53.py mfd|klassik   (vorher FRISCH=1 MOCK=1 up52.sh; handel.json und uex-cache.json legt das Skript selbst an, siehe start())"""
+Aufruf: trade53.py mfd|klassik|leitstand   (der Leitstand benutzt die Fenster der klassischen Ansicht; vorher FRISCH=1 MOCK=1 up52.sh; handel.json und uex-cache.json legt das Skript selbst an, siehe start())"""
 import asyncio, sys, json, time, os, datetime, subprocess, signal
 from playwright.async_api import async_playwright
-ART = sys.argv[1]; LOG = "/tmp/fakesc4/StarCitizen/LIVE/Game.log"; Q = "11111111-2222-3333-4444-555555555555"
+ART = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("mfd", "klassik", "leitstand") else sys.exit(__doc__); LOG = "/tmp/fakesc4/StarCitizen/LIVE/Game.log"; Q = "11111111-2222-3333-4444-555555555555"
 def ctl(d): open('/tmp/mock_ctl.json','w').write(json.dumps(d)); time.sleep(.5)
 def cache():
     n=int(time.time()*1000); Z=lambda i,o,s,**k: dict(id=i,id_orbit=o,id_star_system=s,is_available_live=1,**k)
@@ -35,7 +35,7 @@ async def main():
         b=await p.chromium.launch(executable_path="/usr/bin/google-chrome",args=["--no-proxy-server"]); errs=[]
         g=await b.new_page(viewport={"width":1080,"height":1920}); g.set_default_timeout(6000); g.on("pageerror",lambda e:errs.append(str(e)[:300]))
         async def auf():
-            await g.goto("http://127.0.0.1:8942/"+("?mfd" if ART=="mfd" else "klassik")); await g.wait_for_timeout(2500)
+            await g.goto("http://127.0.0.1:8942/"+("?mfd" if ART=="mfd" else ART)); await g.wait_for_timeout(2500)
             await g.evaluate("ST.pin='TRADING';setMode('TRADING')" if ART=="mfd" else "document.querySelector('.mt[data-v=trade]').click()")
         await auf()
         async def warte(js,t=40):

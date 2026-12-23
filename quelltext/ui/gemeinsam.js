@@ -101,15 +101,26 @@ const PROF = {
     // rev nennt den Stand, auf dem die Änderung beruht. Ist er veraltet (409), hat ein anderes Gerät das Profil geändert: dessen Stand holen.
     return this.post({n: this.n, rev: this.rev, daten: this.d}, keep).finally(() => { this.busy--; }).then(j => { if (j && j.rev) this.rev = j.rev; }).catch(e => { if (e && e.status === 409) { this.reload(); return; } this.timer = setTimeout(() => this.flush(), 4000); });
   },
-  // go lädt die Startseite neu; das Programm liefert dort die Ansicht, die im Profil steht
-  go() { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => { location.href = '/'; }); },
-  select(n) { if (n === this.n) return; const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => this.post({waehle: n})).then(() => { location.href = '/'; }).catch(() => {}); },
+  // go lädt die Startseite neu; das Programm liefert dort die Ansicht, die im Profil steht.
+  // Mit ?ansicht kommt die Auswahl der Ansicht nicht noch einmal: Sie gehört zum Start, nicht zum Wechsel.
+  go() { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => { location.href = '/?ansicht'; }); },
+  select(n) { if (n === this.n) return; const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => this.post({waehle: n})).then(() => { location.href = '/?ansicht'; }).catch(() => {}); },
   rename(n, name) { return this.post({n, name}).then(j => { if (j && Array.isArray(j.namen)) SCC.namen = j.namen; }); },
   copy(von, nach) { return this.post({kopiere: [von, nach]}); },
   reset(n) { return this.post({leere: n}).then(() => { if (n === this.n) location.href = '/'; }); },
   setLang(s) { return fetch('/api/sprache', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s})}).then(() => { location.reload(); }).catch(() => {}); },
   // reload holt den Stand des Programms; eine noch nicht gesendete Änderung von hier entfällt
   reload() { clearTimeout(this.timer); this.timer = 0; location.reload(); },
+  // Eine feste Adresse (/klassik, /mfd, /leitstand) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
+  // etwa weil ein anderes Gerät das Profil geändert hat, schreibt sie nicht noch einmal: Sonst laden sich zwei Geräte desselben
+  // Profils, die verschiedene Ansichten zeigen, endlos gegenseitig neu. Jedes behält dann seine Adresse und seine Ansicht,
+  // im Profil steht die zuletzt geöffnete.
+  merkeAnsicht(look) {
+    if (this.d.look === look || SCC.ohne) return;
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, alt = performance.navigation; // alt: ältere Browser (Safari vor 15)
+    if ((nav ? nav.type : alt ? ['navigate', 'reload', 'back_forward'][alt.type] : 'navigate') !== 'navigate') return;
+    this.d.look = look; this.save();
+  },
   // Meldungen des Programms: ein anderes Gerät hat dieses Profil geändert, oder die Sprache wurde umgestellt
   onProfil(m) {
     if (!m) return;
@@ -148,7 +159,7 @@ const UPD = {
   onMeldung(m, knopf) {
     if (!SCC.lokal || !m) return;
     knopf.classList.toggle('neu', !!m.neu);
-    if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: im Menü unter Updates', m.neu));
+    if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: in den Optionen unter Updates', m.neu));
     if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
     this.neu = m.neu || ''; this.fehler = m.fehler || '';
   }
@@ -244,4 +255,16 @@ const RESTZEIT = {
     q.etaSeconds = e; if (typeof this.weg === 'number') q.remainingDistanceM = this.weg * e / this.eta;
     return true;
   }
+};
+// Warnung „Bergbau oder Bergung gewählt, aber die Energie ist aus“, für alle Ansichten gleich. Sie zeigt nur an:
+// Geschaltet wird allein durch einen Tipp des Spielers auf den Knopf, den die Ansicht dazu anbietet.
+const ENERGIE = {
+  kopf: {pp: 'Energie aus', wp: 'Waffenenergie aus'},
+  knopf: {pp: 'Energie einschalten', wp: 'Waffenenergie einschalten'},
+  txt: {pp: {mine: 'Das Kraftwerk ist abgeschaltet. Ohne Strom arbeitet der Bergbaulaser nicht.', salv: 'Das Kraftwerk ist abgeschaltet. Ohne Strom arbeiten die Bergungsköpfe nicht.'},
+    wp: {mine: 'Die Waffenenergie ist abgeschaltet. Prüfe, ob der Bergbaulaser Strom hat.', salv: 'Die Waffenenergie ist abgeschaltet. Prüfe, ob die Bergungsköpfe Strom haben.'}},
+  art: op => op === 'MINING' ? 'mine' : op === 'SALVAGE' ? 'salv' : '', // Modus des Spielers, sonst leer
+  luecke(vs) { const p = vs && vs.power; return !p ? '' : !p.powerplants ? 'pp' : !p.weapons ? 'wp' : ''; }, // pp = Kraftwerk aus, wp = Waffenenergie aus
+  // Aktion zum Knopf: gezielt einschalten, wenn das Spiel das anbietet, sonst der Umschalter
+  akt(g, kann) { const [an, um] = g === 'pp' ? ['v_power_set_on', 'v_power_toggle'] : ['v_power_set_weapons_on', 'v_power_toggle_weapons']; return kann(an) ? an : um; }
 };

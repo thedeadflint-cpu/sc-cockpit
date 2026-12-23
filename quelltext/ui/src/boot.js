@@ -31,10 +31,13 @@ function fillInfo(j) {
   $id('omon').value = j.monitor || 'auto';
   $id('ovoll').checked = !!j.vollbild; $id('oauto').checked = j.oeffnen !== 'nein'; $id('oakt').checked = !!j.aktionen; $id('onetz').checked = !!j.netz; $id('omess').checked = !!j.messen;
 }
+// Auswahlreihen im Menü (Farbe, Bildrate, Nachfrage): ein Tipp wählt, die Reihe zeigt den Stand
+function wahlZeig(id, v) { for (const b of $id(id).children) { const on = b.dataset.v === String(v); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } }
+function wahlReihe(id, fn) { $id(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; wahlZeig(id, b.dataset.v); fn(b.dataset.v); }; }
 function openMenu() {
   fillLayouts(); fillProfiles();
-  $id('ofs').value = CFG.fs; $id('ohz').value = String(CFG.hz); $id('oton').checked = !!CFG.ton; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
-  $id('oruck').checked = !!CFG.ruck; $id('oruck').disabled = CALM; $id('owart').value = CFG.wart === 'immer' || CFG.wart === 'aus' ? CFG.wart : 'zone'; $id('olang').value = SCC.sprache || 'auto';
+  wahlZeig('ofs', CFG.fs); wahlZeig('ohz', CFG.hz); $id('oton').checked = !!CFG.ton; $id('owahl').checked = PROF.d.wahl !== 0; $id('opw').checked = CFG.pw !== false; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
+  $id('oruck').checked = !!CFG.ruck; $id('oruck').disabled = CALM; wahlZeig('owart', CFG.wart === 'immer' || CFG.wart === 'aus' ? CFG.wart : 'zone'); $id('olang').value = SCC.sprache || 'auto';
   $id('oafk').checked = AFK.c.an; $id('oafkm').value = AFK.c.min; $id('oafkt').checked = AFK.c.ton;
   $id('mabout').textContent = Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus {2}.', VER, STAND || T('unbekannt'), WD.meta && WD.meta.quelle || T('unbekannt'));
   $id('mstat').textContent = (ST.demo ? T('Demo-Daten aktiv.') + ' ' : '') + T(STATE_MENU[ST.state] || ST.state);
@@ -57,17 +60,20 @@ function wireMenu() {
   $id('uauto').onchange = e => UPD.hole({auto: e.target.checked});
   $id('bmenu').onclick = openMenu;
   const setting = body => post('/api/einstellungen', body).then(fillInfo).catch(() => msg('Einstellung nicht gespeichert', 1));
-  $id('ofs').onchange = e => { CFG.fs = e.target.value; document.documentElement.dataset.fs = CFG.fs; saveCfg(); };
-  $id('ohz').onchange = e => { CFG.hz = +e.target.value || 10; saveCfg(); if (ST.demo) startDemo(); else connect(); };
+  wahlReihe('ofs', v => { CFG.fs = v; document.documentElement.dataset.fs = CFG.fs; saveCfg(); });
+  wahlReihe('ohz', v => { CFG.hz = +v || 10; saveCfg(); if (ST.demo) startDemo(); else connect(); });
   $id('oton').onchange = e => { CFG.ton = e.target.checked; saveCfg(); if (CFG.ton) beep(); };
   $id('oanim').onchange = e => { CFG.anim = e.target.checked; saveCfg(); for (const m of MFDS) { m.idle(); m.update(true); } };
   $id('oruck').onchange = e => { CFG.ruck = e.target.checked; saveCfg(); if (CFG.ruck) shake(); };
-  $id('owart').onchange = e => { CFG.wart = e.target.value; saveCfg(); note(); };
+  wahlReihe('owart', v => { CFG.wart = v; saveCfg(); note(); });
+  $id('opw').onchange = e => { CFG.pw = e.target.checked; saveCfg(); if (M.ok) { derive(M.f); for (const m of MFDS) m.update(true); } };
   const afk = () => { AFK.setze({an: $id('oafk').checked, min: +$id('oafkm').value || 8, ton: $id('oafkt').checked}); $id('oafkm').value = AFK.c.min; };
   $id('oafk').onchange = $id('oafkm').onchange = $id('oafkt').onchange = afk;
   $id('olang').onchange = e => { PROF.flush(); PROF.setLang(e.target.value); };
   $id('bedit').onclick = () => { $id('menu').close(); editStart(); };
-  $id('blook').onclick = () => { if (SCC.ohne) return; PROF.d.look = 'klassik'; PROF.save(); PROF.go(); };
+  // Ansicht: gehört zum Profil. Die Seite der gewählten Ansicht liefert das Programm unter der Startadresse.
+  $id('llist').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || SCC.ohne || b.dataset.l === 'mfd') return; PROF.d.look = b.dataset.l; PROF.save(); PROF.go(); };
+  $id('owahl').onchange = e => { PROF.d.wahl = e.target.checked ? 1 : 0; PROF.save(); };
   // Profile: wählen, umbenennen, kopieren, zurücksetzen
   $id('bprof').onclick = openMenu;
   PROF.hooks.push(fillProfiles); // ein anderes Gerät hat ein Profil umbenannt

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- Demo: erzeugt Datenpakete im Format der Brücke, ganz ohne Spiel
 const DS = {};
-const DEMO_BASE = {op: 'FLIGHT', role: 'PILOT', foot: false, landed: false, gear: 'RETRACTED', lights: true, doors: 'CLOSED', lock: 'LOCKED', mm: 'SCM', eng: true, wpn: true, shd: true, cls: 'DRAK_Cutlass_Black', name: 'Drake Cutlass Black', qt: 'IDLE', space: false, misl: 0,
+const DEMO_BASE = {op: 'FLIGHT', role: 'PILOT', foot: false, landed: false, gear: 'RETRACTED', lights: true, doors: 'CLOSED', lock: 'LOCKED', mm: 'SCM', pp: true, eng: true, wpn: true, shd: true, cls: 'DRAK_Cutlass_Black', name: 'Drake Cutlass Black', qt: 'IDLE', space: false, misl: 0,
   ifcs: {ifcsCoupled: 1, ifcsEsp: 1, ifcsGSafe: 1, ifcsCruiseMode: 0, ifcsSpeedLimiter: 1, ifcsProximityAssist: 1, ifcsStability: 1, ifcsCore: 1, ifcsWindCompensation: 0, ifcsCommandBehaviour: 0, ifcsGravityCompensation: 1},
   ws: {gimbalsLocked: false, staggeredFire: false, useLagPips: true, useSinglePips: false, useFadingPips: true, precisionLines: false, magnifiedUi: false, fallbackConvergenceDistance: false}};
 const DEMO_SCN = {
@@ -43,8 +43,8 @@ function demoFrame() {
     annunciators: {pwr: N, wpn: DS.wpn ? N : 'ANNUNCIATOR_STATE_OFF', thr: 'ANNUNCIATOR_STATE_MINOR_ON', shld: DS.shd ? N : 'ANNUNCIATOR_STATE_OFF', cool: 'ANNUNCIATOR_STATE_MAJOR_ON', qdrv: N, radr: N, prox: N, hit: N,
       misl: DS.misl && (t % 24) > 16 ? 'ANNUNCIATOR_STATE_MAJOR_FLASHING' : DS.misl && (t % 24) > 10 ? 'ANNUNCIATOR_STATE_MINOR_ON' : N},
     flight: {state: {isLanded: DS.landed, gear: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_' + DS.gear, vtol: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED'}, settings: set, instruments: ins},
-    power: {powerplants: true, engines: DS.eng, weapons: DS.wpn, coolers: true, lifeSupport: true, gravityGenerators: true, sensors: true, shieldGenerators: DS.shd, shieldEmitters: DS.shd},
-    shields: {level: DS.shd ? 0.7 : 0, faces: DS.shd ? [0.9, 0.4 + 0.2 * s(t / 4), 0.8, 0.7] : [0, 0, 0, 0]}, health: 0.72,
+    power: {powerplants: DS.pp, engines: DS.pp && DS.eng, weapons: DS.pp && DS.wpn, coolers: DS.pp, lifeSupport: DS.pp, gravityGenerators: DS.pp, sensors: DS.pp, shieldGenerators: DS.pp && DS.shd, shieldEmitters: DS.pp && DS.shd},
+    shields: {level: DS.pp && DS.shd ? 0.7 : 0, faces: DS.pp && DS.shd ? [0.9, 0.4 + 0.2 * s(t / 4), 0.8, 0.7] : [0, 0, 0, 0]}, health: 0.72,
     masterMode: {mode: 'VEHICLE_MASTER_MODE_' + DS.mm, spooled: true},
     quantumTravel: trav ? {state: 'QUANTUM_TRAVEL_STATE_TRAVELING', spoolRatio: 1, calibrationRatio: 1, destination: {id: 'ArcCorp', displayName: 'ArcCorp'}, etaSeconds: 184 - ph, remainingDistanceM: 3.9e10 * (1 - ph / 184)} : {state: 'QUANTUM_TRAVEL_STATE_' + DS.qt, spoolRatio: 0, calibrationRatio: 0}}};
   const wn = DS.cls === 'DRAK_Cutlass_Black' ? ['KLWE_LaserRepeater_S3_834300373229', 'KLWE_LaserRepeater_S3_834300373230', 'BEHR_LaserCannon_S4_834300373301', 'BEHR_LaserCannon_S4_834300373302'] : [];
@@ -63,6 +63,11 @@ function demoAct(a) {
   else switch (a) {
     case 'v_toggle_landing_system': DS.gear = DS.gear === 'DEPLOYED' ? 'RETRACTED' : 'DEPLOYED'; break;
     case 'v_lights': DS.lights = !DS.lights; break;
+    case 'v_power_toggle': DS.pp = !DS.pp; break;
+    case 'v_power_set_on': DS.pp = true; break;
+    case 'v_power_set_off': DS.pp = false; break;
+    case 'v_power_set_weapons_on': DS.wpn = true; break;
+    case 'v_power_set_weapons_off': DS.wpn = false; break;
     case 'v_power_toggle_thrusters': DS.eng = !DS.eng; break;
     case 'v_power_toggle_weapons': DS.wpn = !DS.wpn; break;
     case 'v_power_toggle_shields': DS.shd = !DS.shd; break;

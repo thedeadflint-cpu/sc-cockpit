@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.4.0"
+const version = "5.5.0"
 
 //go:embed assets
 var assets embed.FS
@@ -405,9 +405,9 @@ func (a *App) telemetryLoop() {
 		}
 		if pass == "" {
 			if len(rejected) > 0 {
-				a.hub.setStatus("auth_failed", "Das Spiel hat die Passphrase abgelehnt. Trage die aktuelle im Menü unter Verbindung ein.")
+				a.hub.setStatus("auth_failed", "Das Spiel hat die Passphrase abgelehnt. Trage die aktuelle in den Optionen unter Verbindung ein.")
 			} else {
-				a.hub.setStatus("need_passphrase", "Keine Passphrase gefunden. Trage sie im Menü unter Verbindung ein.")
+				a.hub.setStatus("need_passphrase", "Keine Passphrase gefunden. Trage sie in den Optionen unter Verbindung ein.")
 			}
 			a.sleep(4 * time.Second)
 			if len(a.passphrases()) > len(rejected) {

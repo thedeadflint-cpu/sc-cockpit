@@ -62,18 +62,29 @@ text{fill:var(--ink);font-size:30px;dominant-baseline:alphabetic}
 
 dialog{background:#121514;color:var(--wh);border:1px solid var(--bez2);border-radius:.5rem;padding:0;width:min(46rem,94vw);max-height:92dvh;font-family:system-ui,"Segoe UI",sans-serif;font-size:max(15px,.95rem);-webkit-user-select:text;user-select:text}
 dialog::backdrop{background:rgba(0,0,0,.6)}
-#mform{display:flex;flex-direction:column;max-height:92dvh}
+#menu::backdrop{background:rgba(0,0,0,.3)} /* die Anzeigen bleiben sichtbar: Farbe und Aufteilung wirken sofort */
+/* Optionen: Leiste am rechten Rand, Abschnitte in derselben Reihenfolge wie in den anderen Ansichten */
+#menu{position:fixed;inset:0 0 0 auto;margin:0;width:min(100vw,max(320px,34rem));height:100dvh;max-height:100dvh;border-width:0 0 0 1px;border-radius:0}
+#mform{display:flex;flex-direction:column;height:100%}
 .mhead{display:flex;justify-content:space-between;align-items:center;padding:.8rem 1.1rem;border-bottom:1px solid #252a28}
-.mhead h2{margin:0;font-size:1.25em;font-weight:600}
-.mbody{overflow-y:auto;padding:.4rem 1.1rem 1.1rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:0 2rem}
-dialog h3{font-size:1em;font-weight:600;margin:1.1rem 0 .4rem;color:var(--ink)}
+.mhead h2{margin:0;font-size:1.25em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);font-family:"B612 Mono",ui-monospace,Consolas,monospace}
+.mbody{flex:1 1 0;min-height:0;overflow-y:auto;padding:.2rem 1.1rem 1.6rem;scrollbar-width:thin;scrollbar-color:var(--key2) transparent}
+dialog h3{font-family:"B612 Mono",ui-monospace,Consolas,monospace;font-size:.82em;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:1.5rem 0 .55rem;padding-bottom:.35rem;color:var(--ink);border-bottom:1px solid var(--faint)}
+dialog h4{font-family:"B612 Mono",ui-monospace,Consolas,monospace;font-size:.76em;font-weight:400;letter-spacing:.1em;text-transform:uppercase;margin:1rem 0 .4rem;color:#b3bcb6}
 dialog p{margin:.35rem 0;line-height:1.45}
 dialog label{display:block;margin:.6rem 0 .2rem;color:#b3bcb6}
-dialog label.chk{display:flex;gap:.55rem;align-items:center;color:var(--wh);margin:.55rem 0;cursor:pointer}
-dialog input[type=checkbox]{width:1.15em;height:1.15em;accent-color:var(--ink)}
+/* Schalterzeile: Text links, Schalter rechts */
+dialog label.chk{display:flex;gap:1rem;align-items:center;justify-content:space-between;color:var(--wh);margin:0;padding:.5rem .1rem;border-bottom:1px solid #1d2220;cursor:pointer}
+dialog label.chk small{color:#8a948e;font-size:.88em;margin-left:.6em}
+dialog input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:2.7em;height:1.4em;margin:0;border:1px solid var(--key2);border-radius:.2rem;background:#0b0d0c;position:relative;cursor:pointer}
+dialog input[type=checkbox]::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:42%;border-radius:.12rem;background:var(--key2)}
+dialog input[type=checkbox]:checked{border-color:var(--ink)}
+dialog input[type=checkbox]:checked::after{left:calc(58% - 2px);background:var(--ink)}
+dialog input[type=checkbox]:disabled{opacity:.45;cursor:default}
 dialog select,dialog input:is([type=text],[type=number]){width:100%;background:#0b0d0c;border:1px solid var(--key2);border-radius:.25rem;padding:.5rem .6rem;color:var(--wh);-webkit-user-select:text;user-select:text}
 dialog button,dialog a{background:var(--key);border:1px solid var(--key2);border-radius:.25rem;padding:.5rem .9rem;color:var(--wh);cursor:pointer;text-decoration:none;display:inline-block}
 .row{display:flex;gap:.5rem;flex-wrap:wrap;margin:.5rem 0}.row input{flex:1 1 10rem}
+.row>label{align-self:center;margin:0;flex:1 1 10rem}.row>label+input{flex:0 1 7rem}
 #mupd [hidden]{display:none}
 .hint{color:#8a948e;font-size:.88em}
 

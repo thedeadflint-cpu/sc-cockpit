@@ -147,21 +147,32 @@ func cleanName(n string) string {
 	return strings.TrimSpace(b.String())
 }
 
-// look nennt die Ansicht, die in einem Profil steht: "mfd" oder (auch ohne Angabe) "klassik".
+// look nennt die Ansicht, die in einem Profil steht: "mfd", "leitstand" oder (auch ohne Angabe) "klassik".
 func (s *profilStore) look(n int) string {
+	l, _ := s.ansicht(n)
+	return l
+}
+
+// ansicht nennt die Ansicht eines Profils und ob beim Start danach gefragt wird.
+// Gefragt wird, solange im Profil nicht "wahl":0 steht, also auch bei einem leeren Profil.
+func (s *profilStore) ansicht(n int) (string, bool) {
 	if n < 1 || n > 3 {
-		return "klassik"
+		return "klassik", true
 	}
+	// wahl bleibt roh: Nur die Zahl 0 stellt die Frage ab. Ein falscher Typ (etwa "0" als Text) zählt nicht,
+	// in einen *int gelesen ergäbe er aber eine 0.
 	var d struct {
-		Look string `json:"look"`
+		Look string          `json:"look"`
+		Wahl json.RawMessage `json:"wahl"`
 	}
 	s.mu.Lock()
 	json.Unmarshal(s.d.Profile[n-1].Daten, &d)
 	s.mu.Unlock()
-	if d.Look == "mfd" {
-		return "mfd"
+	fragt := string(bytes.TrimSpace(d.Wahl)) != "0"
+	if d.Look == "mfd" || d.Look == "leitstand" {
+		return d.Look, fragt
 	}
-	return "klassik"
+	return "klassik", fragt
 }
 
 // active nennt das Profil dieses Geräts: seine eigene Wahl (Cookie), sonst die Vorgabe für PC oder Heimnetz.
@@ -321,7 +332,7 @@ func (w *webServer) boot(r *http.Request, who caller, n int) map[string]any {
 		"profil": n, "namen": names, "rev": p.Rev, "daten": p.Daten, "temp": a.temp}
 }
 
-// page liefert eine der beiden Ansichten aus und bettet die Startdaten ein. So startet die Seite ohne Rückfrage
+// page liefert eine der drei Ansichten oder die Auswahl beim Start aus und bettet die Startdaten ein. So startet die Seite ohne Rückfrage
 // mit der richtigen Sprache und Anordnung, und nichts hängt am Speicher des Browsers.
 func (w *webServer) page(rw http.ResponseWriter, r *http.Request, who caller, override, embedded string) {
 	data, err := os.ReadFile(w.app.path(override))

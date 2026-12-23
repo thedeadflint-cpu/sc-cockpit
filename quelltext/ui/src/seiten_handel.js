@@ -27,9 +27,9 @@ page('handel', {
     mfd.hdL = L; mfd.hdBord = bord;
     if (!L.length) h += hdLeer(HD.leer());
     L.slice(b * je, b * je + je).forEach((r, i) => {
-      const y = 166 + i * 118;
+      const y = 166 + i * 118, re = bord ? HD.alter(r.t) : r.stunde != null ? '≈ ' + HD.kah(r.stunde) : ''; // rechts steht Alter oder Stundenverdienst: Der Weg links endet davor (die Zeile fasst 56 Zeichen)
       h += t(20, y + 34, cut(r.ware, 26) + ' ' + HD.scu(r.scu), 's2 b' + (r.illegal ? ' a' : '')) + t(980, y + 34, HD.plus(r.gewinn), 's2 e b' + (r.gewinn < 0 ? ' r' : ''))
-        + t(20, y + 68, cut((bord ? '→ ' : r.von + ' → ') + HD.mitSys(r.nach, r.nachSys), 46), 's1') + t(980, y + 68, bord ? HD.alter(r.t) : r.stunde != null ? '≈ ' + HD.kah(r.stunde) : '', 's1 e')
+        + t(20, y + 68, cut((bord ? '→ ' : r.von + ' → ') + HD.mitSys(r.nach, r.nachSys), Math.min(46, 54 - re.length)), 's1') + t(980, y + 68, re, 's1 e')
         + t(20, y + 100, (bord ? '' : T('EK') + ' ' + HD.n0(r.kauf) + ' · ') + T('VK') + ' ' + HD.n0(r.verkauf) + ' · ' + T(bord ? 'Erlös' : 'Investition') + ' ' + HD.n0(bord ? r.erloes : r.invest), 's1 d') + (bord ? '' : t(980, y + 100, HD.proz(r.rendite), 's1 d e'))
         + `<path class="lf" d="M20 ${y + 114}H980"/>` + hdZeile(b * je + i, y, 114, 'zeile');
     });

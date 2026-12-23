@@ -1,10 +1,10 @@
-"""Sammelt aus dem Quelltext beider Ansichten alle Zeichenketten, die wie sichtbarer deutscher Text aussehen.
+"""Sammelt aus dem Quelltext aller Ansichten alle Zeichenketten, die wie sichtbarer deutscher Text aussehen.
 Dient der englischen Fassung: was hier steht und nicht im Wörterbuch (ui/i18n/en.json), ist noch nicht übersetzt.
 Aufruf: python3 texte_sammeln.py [--fehlend]"""
 import json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "ui"
-FILES = [ROOT / "src" / n for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "demo.js", "boot.js", "index.html"]] + [ROOT / "klassik" / "klassik.html", ROOT / "gemeinsam.js", ROOT / "handel.js", ROOT / "afk.js"]
+FILES = [ROOT / "src" / n for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "demo.js", "boot.js", "index.html"]] + [ROOT / "klassik" / "klassik.html", ROOT / "leitstand" / "leitstand.js", ROOT / "start" / "start.html", ROOT / "gemeinsam.js", ROOT / "handel.js", ROOT / "afk.js"]
 
 def literals(src):
     """Liefert (art, text) für jede Zeichenkette: ' " oder ` (Vorlagen mit ${…} als {0}, {1} …)."""

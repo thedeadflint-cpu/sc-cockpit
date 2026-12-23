@@ -60,6 +60,18 @@ func TestZugriff(t *testing.T) {
 		{"Klassik-Ansicht: Tablet mit Cookie", an, "GET", "/klassik", tablet, host, cookie, "", 200},
 		{"Klassik-Ansicht: Tablet ohne Netzmodus", aus, "GET", "/klassik", tablet, host, cookie, "", 403},
 		{"Klassik-Schrift", an, "GET", "/f/orbitron.woff2", tablet, host, cookie, "", 200},
+		{"Leitstand am PC", aus, "GET", "/leitstand", pc, "127.0.0.1:8942", nil, "", 200},
+		{"Leitstand: Tablet ohne Schlüssel", an, "GET", "/leitstand", tablet, host, nil, "", 403},
+		{"Leitstand: Tablet mit Cookie", an, "GET", "/leitstand", tablet, host, cookie, "", 200},
+		{"Leitstand: Tablet ohne Netzmodus", aus, "GET", "/leitstand", tablet, host, cookie, "", 403},
+		{"MFD-Adresse: Tablet ohne Schlüssel", an, "GET", "/mfd", tablet, host, nil, "", 403},
+		{"MFD-Adresse: Tablet mit Cookie", an, "GET", "/mfd", tablet, host, cookie, "", 200},
+		{"Auswahl der Ansicht: Tablet ohne Schlüssel", an, "GET", "/start", tablet, host, nil, "", 403},
+		{"Auswahl der Ansicht: Tablet mit Cookie", an, "GET", "/start", tablet, host, cookie, "", 200},
+		{"Vorschaubild: Tablet ohne Schlüssel", an, "GET", "/v/leitstand.webp", tablet, host, nil, "", 403},
+		{"Vorschaubild: Tablet mit Cookie", an, "GET", "/v/leitstand.webp", tablet, host, cookie, "", 200},
+		{"Vorschaubild: Tablet ohne Netzmodus", aus, "GET", "/v/leitstand.webp", tablet, host, cookie, "", 403},
+		{"Leitstand-Schrift", an, "GET", "/f/b612-latin-700-normal.woff2", tablet, host, cookie, "", 200},
 		{"Tablet lädt Daten", an, "GET", "/daten/waffen.json", tablet, host, cookie, "", 200},
 		{"Tablet lädt Schrift", an, "GET", "/f/b612-mono-latin-400-normal.woff2", tablet, host, cookie, "", 200},
 		{"fremde Adresse aus dem Internet", an, "GET", "/?k=geheim123", "8.8.8.8:4000", host, nil, "", 403},
@@ -72,6 +84,7 @@ func TestZugriff(t *testing.T) {
 		{"Aktion von fremder Webseite", an, "POST", "/api/aktion", pc, "127.0.0.1:8942", map[string]string{"Content-Type": "application/json", "Origin": "http://boese.example"}, `{"name":"v_lights"}`, 400},
 		{"Aktion als Formular", an, "POST", "/api/aktion", pc, "127.0.0.1:8942", map[string]string{"Content-Type": "text/plain"}, `{"name":"v_lights"}`, 400},
 		{"Pfad außerhalb", an, "GET", "/f/../../main.go", pc, "127.0.0.1:8942", nil, "", 404},
+		{"Pfad außerhalb über die Vorschaubilder", an, "GET", "/v/../../main.go", pc, "127.0.0.1:8942", nil, "", 404},
 	}
 	for _, c := range cases {
 		if got := call(c.a, c.method, c.target, c.remote, c.host, c.hdr, c.body).Code; got != c.want {

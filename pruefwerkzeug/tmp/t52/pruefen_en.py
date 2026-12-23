@@ -1,7 +1,7 @@
-"""Prüfung der englischen Fassung beider Ansichten gegen die deutsche:
+"""Prüfung der englischen Fassung der Ansichten gegen die deutsche:
    - Texte, die noch deutsch sind (nicht durch die Übersetzung gelaufen oder ohne Eintrag)
    - Überläufe und Überdeckungen, die es nur im Englischen gibt
-Aufruf: pruefen_en.py [mfd|klassik|beide]"""
+Aufruf: pruefen_en.py [mfd|klassik|leitstand|start|beide|alle]   (beide = mfd und klassik, alle = dazu Leitstand und Auswahl beim Start)"""
 import asyncio, json, sys, os, time, re, urllib.request
 from playwright.async_api import async_playwright
 WAS = sys.argv[1] if len(sys.argv) > 1 else "beide"
@@ -10,7 +10,7 @@ HOOK_A = "  if (e === undefined) e = s;\n  if (TCACHE.size > 5000) TCACHE.clear(
 HOOK_B = "  if (e === undefined) { e = s; (window.__miss || (window.__miss = new Set())).add(s); }\n  if (TCACHE.size > 5000) TCACHE.clear();"
 def variant(on):
     os.makedirs(DST, exist_ok=True)
-    for f in ("index.html", "klassik.html"):
+    for f in ("index.html", "klassik.html", "leitstand.html", "start.html"):
         if not on:
             if os.path.exists(DST + f): os.remove(DST + f)
             continue
@@ -58,15 +58,33 @@ KOVER = """() => { const out = [];
     if (e.scrollWidth > e.clientWidth + 1) out.push('abgeschnitten: ' + (e.id || e.className || e.tagName) + ' „' + e.textContent.trim().slice(0, 40) + '“');
   }
   return out; }"""
+# Leitstand: das Blatt. Abgeschnittene Texte und Texte, die aus ihrem Kasten ragen
+LOVER = """() => { const out = [], B = document.getElementById('lsB'); if (!B || !B.isConnected) return out;
+  for (const e of B.querySelectorAll('*')) {
+    const cs = getComputedStyle(e); if (cs.display === 'none' || !e.getClientRects().length) continue;
+    if (e instanceof HTMLElement && e.children.length === 0 && e.textContent.trim() && cs.overflowX === 'hidden' && e.scrollWidth > e.clientWidth + 1) out.push('abgeschnitten: ' + (e.id || e.className) + ' „' + e.textContent.trim().slice(0, 40) + '“');
+  }
+  const kasten = '.lsp,.lpl,.lpap,.lc,.lmf,.lme,.lk,.lauf,.lsf>div,.ltank,.lleg,.labg,.lt';
+  for (const e of B.querySelectorAll('span,b,div,td,th,button')) {
+    if (e.children.length || !e.textContent.trim()) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || !e.getClientRects().length) continue;
+    const k = e.closest(kasten); if (!k || k === e) continue; const q = k.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect();
+    if (t.right > q.right + 1 || t.left < q.left - 1 || t.bottom > q.bottom + 2 || t.top < q.top - 2) out.push('ragt heraus: ' + (e.id || e.className) + ' „' + e.textContent.trim().slice(0, 40) + '“');
+  }
+  const t = B.querySelector('.ltabs'); if (t && t.scrollWidth > t.clientWidth + 1) out.push('Reiterleiste zu lang');
+  return out; }"""
 GER = re.compile(r"[äöüßÄÖÜ]|\b(der|die|das|und|nicht|kein|keine|ist|für|mit|auf|von|im|ein|eine|wird|nur|aus|bei|nach|über|unter|vor|zum|zur|dem|den|des|oder|laut|noch|wenn|ohne|alle|alles|zu|an|am|ab|bis)\b")
+SEITEN = ("mfd", "klassik", "leitstand", "start")
+# Lagen für die Warnung bei Bergbau und Bergung ohne Energie (Kraftwerk aus, nur Waffenenergie aus)
+ENERGIE = [("Bergbau ohne Kraftwerk", {"op":"MINING","cls":"MISC_Prospector","name":"MISC Prospector","pwr":False}), ("Bergbau ohne Waffenenergie", {"op":"MINING","cls":"MISC_Prospector","name":"MISC Prospector","pwr_wpn":False}),
+           ("Bergung ohne Kraftwerk", {"op":"SALVAGE","cls":"DRAK_Vulture","name":"Drake Vulture","pwr":False}), ("Bergung ohne Waffenenergie", {"op":"SALVAGE","cls":"DRAK_Vulture","name":"Drake Vulture","pwr_wpn":False})]
 async def run(lang):
-    post("/api/sprache", {"s": lang}); R = {"miss": {"mfd": set(), "klassik": set()}, "over": {}, "left": {"mfd": set(), "klassik": set()}, "errs": []}
+    post("/api/sprache", {"s": lang}); R = {"miss": {k: set() for k in SEITEN}, "over": {}, "left": {k: set() for k in SEITEN}, "errs": []}
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-proxy-server"])
         ctx = await b.new_context(viewport={"width":2160,"height":3840}, device_scale_factor=0.5, locale="en-GB" if lang == "en" else "de-DE")
         async def grab(pg, key):
             R["miss"][key] |= set(await pg.evaluate("[...(window.__miss||[])]")); R["left"][key] |= set(await pg.evaluate(LEFT))
-        if WAS in ("mfd", "beide"):
+        if WAS in ("mfd", "beide", "alle"):
             pg = await ctx.new_page(); pg.on("pageerror", lambda e: R["errs"].append("MFD " + str(e)[:300]))
             ctl(BASE); await pg.goto("http://127.0.0.1:8942/?mfd"); await pg.wait_for_timeout(2500)
             n = await pg.evaluate("ORDER.length")
@@ -115,7 +133,7 @@ async def run(lang):
                     for x in info["over"]: R["over"].setdefault("MFD Demo %s | Rand" % mode, []).append(x)
                     for x in info["clash"]: R["over"].setdefault("MFD Demo %s | Kollision" % mode, []).append(x)
             await grab(pg, "mfd"); await pg.close()
-        if WAS in ("klassik", "beide"):
+        if WAS in ("klassik", "beide", "alle"):
             for W, H, tag in ((1080, 1920, "hoch"), (1920, 1080, "quer")):
                 await ctx.close(); ctx = await b.new_context(viewport={"width":W,"height":H}, locale="en-GB" if lang == "en" else "de-DE")
                 pg = await ctx.new_page(); pg.on("pageerror", lambda e: R["errs"].append("Klassik " + str(e)[:300]))
@@ -152,6 +170,52 @@ async def run(lang):
                         if ov: R["over"]["Klassik Demo %d s" % off] = ov
                         await grab(pg, "klassik")
                 await pg.close()
+        if WAS in ("leitstand", "alle"):
+            for W, H, tag in ((1080, 1920, "hoch"), (1920, 1080, "quer")):
+                await ctx.close(); ctx = await b.new_context(viewport={"width":W,"height":H}, locale="en-GB" if lang == "en" else "de-DE")
+                pg = await ctx.new_page(); pg.on("pageerror", lambda e: R["errs"].append("Leitstand " + str(e)[:300]))
+                ctl(BASE); await pg.goto("http://127.0.0.1:8942/leitstand"); await pg.wait_for_timeout(3000)
+                views = await pg.evaluate("VIEWS.map(v=>v[0])")
+                for name, d in LAGEN + ENERGIE:
+                    st = dict(BASE); st.update({"pwr": True, "pwr_wpn": True}); st.update(d); ctl(st); await pg.wait_for_timeout(4500 if d.get("landed") else 2400)
+                    # was „Auto“ zeigt (das Blatt im Flug, sonst die Fenster der Ansicht) und danach immer auch das Blatt
+                    ov = await pg.evaluate(LOVER) + await pg.evaluate(KOVER)
+                    if ov: R["over"]["Leitstand %s %s" % (tag, name)] = ov
+                    await pg.evaluate("pickView('sheet')"); await pg.wait_for_timeout(900)
+                    ov = await pg.evaluate(LOVER)
+                    if ov: R["over"]["Leitstand %s %s (Blatt)" % (tag, name)] = ov
+                    await grab(pg, "leitstand"); await pg.evaluate("pickView('auto')"); await pg.wait_for_timeout(300)
+                st = dict(BASE); st.update({"pwr": True, "pwr_wpn": True}); ctl(st); await pg.wait_for_timeout(1200)
+                for v in views:
+                    if v == "sheet": continue
+                    await pg.evaluate("v=>{ for (const [id] of viewIds(v)) (VIS[v]=VIS[v]||{})[id]=1; viewMode=v; layoutRev++; decideView(); applyLayout(false); renderModebar(); kick(); }", v); await pg.wait_for_timeout(1100)
+                    ov = [x for x in await pg.evaluate(KOVER) if not x.startswith('Fenster')]
+                    if ov: R["over"]["Leitstand %s Ansicht %s (alle Fenster)" % (tag, v)] = ov
+                    await grab(pg, "leitstand")
+                await pg.evaluate("viewMode='auto'; decideView()")
+                if tag == "hoch":
+                    await pg.evaluate("openOpt()"); await pg.wait_for_timeout(700)
+                    for v in views:
+                        await pg.evaluate("v=>{optView=v; renderOpt();}", v); await pg.wait_for_timeout(100)
+                    oo = await pg.evaluate("[...document.querySelectorAll('#optBody .ochip, #optBody .btn, #optBody .orow span')].filter(e=>e.offsetParent && e.scrollWidth > e.clientWidth + 2).map(e=>e.textContent.trim().slice(0,50))")
+                    if oo: R["over"]["Leitstand Optionen"] = oo
+                    await grab(pg, "leitstand"); await pg.evaluate("closeOpt()")
+                    await pg.evaluate("pickView('flight'); setEdit(true)"); await pg.wait_for_timeout(500); await grab(pg, "leitstand"); await pg.evaluate("setEdit(false); pickView('sheet'); setEdit(true)"); await pg.wait_for_timeout(400); await grab(pg, "leitstand"); await pg.evaluate("pickView('auto')")
+                    for off in (5, 38, 60, 80, 100, 112, 135, 160):
+                        await pg.goto("http://127.0.0.1:8942/leitstand?demo=%d" % off); await pg.wait_for_timeout(3000)
+                        ov = await pg.evaluate(LOVER) + await pg.evaluate(KOVER)
+                        if ov: R["over"]["Leitstand Demo %d s" % off] = ov
+                        await grab(pg, "leitstand")
+                await pg.close()
+        if WAS in ("start", "alle"):
+            for W, H, tag in ((1920, 1080, "quer"), (1080, 1920, "hoch"), (390, 844, "Handy")):
+                await ctx.close(); ctx = await b.new_context(viewport={"width":W,"height":H}, locale="en-GB" if lang == "en" else "de-DE")
+                pg = await ctx.new_page(); pg.on("pageerror", lambda e: R["errs"].append("Start " + str(e)[:300]))
+                await pg.goto("http://127.0.0.1:8942/start"); await pg.wait_for_timeout(1500)
+                await pg.evaluate("(()=>{ const m = document.getElementById('meld'); m.textContent = T('Die Wahl ließ sich nicht speichern. Läuft SC Cockpit noch?'); m.hidden = false; })()")
+                ov = await pg.evaluate("[...document.querySelectorAll('main *')].filter(e=>e.offsetParent && !e.children.length && e.scrollWidth > e.clientWidth + 1).map(e=>'abgeschnitten: „'+e.textContent.trim().slice(0,40)+'“').concat(document.documentElement.scrollWidth > innerWidth + 1 ? ['Seite breiter als der Bildschirm'] : [])")
+                if ov: R["over"]["Start %s" % tag] = ov
+                await grab(pg, "start"); await pg.close()
         await b.close()
     return R
 async def main():
@@ -161,8 +225,8 @@ async def main():
     finally:
         variant(False); post("/api/sprache", {"s": "de"}); ctl(BASE)
     print("Skriptfehler de:", de["errs"] or "keine", "| en:", en["errs"] or "keine")
-    for k in ("mfd", "klassik"):
-        if WAS not in (k, "beide"): continue
+    for k in SEITEN:
+        if not (WAS == k or WAS == "alle" or (WAS == "beide" and k in ("mfd", "klassik"))): continue
         miss = sorted(s for s in en["miss"][k] if GER.search(s))
         print("\n=== %s: %d Texte ohne Eintrag, davon %d mit deutschen Merkmalen" % (k, len(en["miss"][k]), len(miss)))
         shapes = {}
