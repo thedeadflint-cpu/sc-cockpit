@@ -1,6 +1,6 @@
 # SC Cockpit: Änderungen
 
-## 5.5.1 (noch nicht veröffentlicht), gegenüber 5.5
+## 5.5.1 (23.12.2026), gegenüber 5.5
 
 ### Behoben
 
