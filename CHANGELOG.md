@@ -1,5 +1,33 @@
 # SC Cockpit: Änderungen
 
+## 5.5 (23.12.2026), gegenüber 5.4
+
+### Neu
+
+- Dritte Ansicht „Leitstand“ neben Klassik und MFD: ein technisches Blatt, das Schiff, Schilde, Energie, Flugwerte, Tanks,
+  Meldungen und die wichtigsten Tasten auf einer Seite zeigt. Dazu alle Ansichten von Flug bis Trading mit denselben
+  Fenstern und Funktionen wie in der klassischen Ansicht, im Stil des Leitstands. Hoch- und Querformat, auf dem Handy
+  als Fenster untereinander.
+- Auswahl beim Start: Das Dashboard zeigt die drei Ansichten mit Vorschaubild und fragt, welche es sein soll. Mit
+  „Nicht mehr fragen“ startet künftig gleich die gewählte Ansicht. Die Frage gehört zum Profil und lässt sich in den
+  Optionen unter „Ansicht“ wieder einschalten.
+- Warnung bei Bergbau und Bergung ohne Energie, in allen drei Ansichten: Ist das Schiff im Bergbau- oder Bergungsmodus
+  und das Kraftwerk oder die Waffenenergie aus, steht das groß da, mit einer Taste zum Einschalten und auf Wunsch mit
+  Ton. Die Warnung zeigt nur an und schaltet nichts von selbst. Abschaltbar unter Optionen, „Hinweise“.
+- Feste Adressen für jede Ansicht: `/klassik`, `/mfd`, `/leitstand`, dazu `/start` für die Auswahl.
+
+### Geändert
+
+- Die Optionen sind in allen drei Ansichten gleich aufgebaut: Profil, Sprache, Ansicht, Fenster (MFD: Anzeigen),
+  Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm, Discord, Updates, Info. Jede
+  Ansicht behält ihren Stil und ihre Eigenheiten.
+- MFD-Ansicht: Das „Menü“ heißt jetzt „Optionen“ und öffnet sich als Leiste am Rand. Farbe, Bildrate und Nachfrage wählst
+  du mit Knöpfen statt aus Listen. Die Ansicht wechselst du in allen dreien an derselben Stelle.
+- Klassische Ansicht: neuer Schalter „Dashboard beim Programmstart öffnen“, den es bisher nur im MFD gab.
+- Nach dem Update fragt jedes Profil beim Öffnen nach der Ansicht, bis du „Nicht mehr fragen“ ankreuzt. Deine bisherige
+  Ansicht ist dort als Vorgabe markiert, Einstellungen und Anordnungen bleiben.
+- Die Schrift B612 für den Leitstand liegt dem Programm bei, ihr Lizenztext im Ordner `lizenzen`.
+
 ## 5.4 (23.12.2026), gegenüber 5.3
 
 ### Neu

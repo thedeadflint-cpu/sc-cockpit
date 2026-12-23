@@ -1,0 +1,517 @@
+/* ======================================================================
+   Leitstand: das Blatt. Anlagenschema, Riss, Schild, Fluginstrumente.
+   Ein festes Blatt, das im Ganzen skaliert wird. Gebaut wird es einmal;
+   danach ändert die Anzeige nur, was sich geändert hat. Das Blatt lädt
+   nichts nach und sendet nichts. Tasten lösen genau eine Aktion je Klick
+   aus, über denselben Weg wie die Fenster (data-act).
+   Maße und Farben stammen aus dem Entwurf (Hochformat 1080 × 1920); das
+   Querformat ordnet dieselben Felder in zwei Spalten an.
+   ====================================================================== */
+LS = (() => {
+  const BG = "#0A2029", FELD = "#0E2A35", RASTER = "#1F4753", LINE = "#D8F3EC", MID = "#86BFC1", STILL = "#3E6B75", PAPER = "#CDE8E0", AMBER = "#FFB347", GLUT = "#FF6A3C", FLOW = "#62E6F2";
+  const MASS = {hoch: [1080, 1920], quer: [2092, 1054]};
+  // Felder mit Passermarken an den Ecken: Schema, Riss, Schild, vier Instrumente, Quantum, Schriftfeld
+  const FELDER = {hoch: [[46, 274, 988, 656], [46, 942, 566, 392], [624, 942, 410, 392], [46, 1346, 226, 262], [284, 1346, 226, 262], [522, 1346, 226, 262], [760, 1346, 274, 262], [46, 1620, 330, 176], [730, 1620, 304, 176]],
+                  quer: [[46, 274, 988, 656], [1058, 46, 566, 392], [1636, 46, 410, 392], [1058, 465, 226, 262], [1296, 465, 226, 262], [1534, 465, 226, 262], [1772, 465, 274, 262], [1058, 754, 330, 176], [1742, 754, 304, 176]]};
+  const MELD = [["pwr", "PWR", LX("Energie", "Power")], ["wpn", "WPN", "Waffen"], ["thr", "THR", "Schub"], ["shld", "SHLD", "Schild"], ["cool", "COOL", "Kühlung"],
+                ["qdrv", "QDRV", "Quantum"], ["radr", "RADR", "Radar"], ["prox", "PROX", "Nähe"], ["hit", "HIT", "Treffer"], ["misl", "MISL", "Rakete"]];
+  // Abgänge Q1 bis Q10: [Kürzel, Titel, Feld in vehicle.state.power, Meldung in annunciators, Aktion]. Links fünf, rechts fünf.
+  const ABG = [["cool", "Kühler", "coolers", "cool", ""], ["shg", "Schildgenerator", "shieldGenerators", "shld", "v_power_toggle_shields"], ["she", "Schildemitter", "shieldEmitters", "shld", ""],
+               ["life", "Lebenserhaltung", "lifeSupport", "", ""], ["thr", "Triebwerke", "engines", "thr", "v_power_toggle_thrusters"],
+               ["wpn", "Waffen", "weapons", "wpn", "v_power_toggle_weapons"], ["sens", "Sensoren", "sensors", "radr", ""], ["grav", "Schwerkraft", "gravityGenerators", "", ""],
+               ["res", "Reserve", "", "", ""], ["qd", "Quantumantrieb", "", "qdrv", ""]];
+  const REIHEN = [196, 278, 360, 442, 524];
+  const TASTEN = [["gear", LX("Fahrwerk", "Gear"), "v_toggle_landing_system"], ["licht", "Licht", "v_lights"], ["tuer", "Türen", "v_toggle_all_doors"], ["schloss", "Schlösser", "v_toggle_all_doorlocks"],
+                  ["shd", "Schilde", "v_power_toggle_shields"], ["wpn", "Waffen", "v_power_toggle_weapons"], ["thr", "Triebwerke", "v_power_toggle_thrusters"], ["qm", "Quantum", "v_set_quantum_mode"]];
+  // Rollen stehen in der Schiffstabelle englisch. Im deutschen Blatt stehen sie deutsch, unbekannte bleiben, wie sie sind.
+  const ROLLE = {"Anti-Air": "Flugabwehr", "Anti-Vehicle": "Fahrzeugabwehr", "Bomber": "Bomber", "Cargo": "Fracht", "Cleaning": "Reinigung", "Combat": "Kampf", "Corvette": "Korvette", "Destroyer": "Zerstörer",
+    "Dropship": "Landungsschiff", "Expedition": "Expedition", "Fabrication": "Fertigung", "Frigate": "Fregatte", "Generalist": "Allrounder", "Gun Ship": "Kanonenboot", "Gunship": "Kanonenboot",
+    "Heavy Bomber": "Schwerer Bomber", "Heavy Dropship": "Schweres Landungsschiff", "Heavy Fighter": "Schwerer Jäger", "Heavy Freight": "Schwerer Frachter", "Heavy Gunship": "Schweres Kanonenboot",
+    "Heavy Refueling": "Schwerer Tanker", "Heavy Salvage": "Schwere Bergung", "Heavy Tank": "Schwerer Panzer", "Interceptor": "Abfangjäger", "Interdiction": "Abfangschiff", "Light Carrier": "Leichter Träger",
+    "Light Fighter": "Leichter Jäger", "Light Freight": "Leichter Frachter", "Light Mining": "Leichter Bergbau", "Light Refueling": "Leichter Tanker", "Light Salvage": "Leichte Bergung",
+    "Light Science": "Leichte Forschung", "Light Tank": "Leichter Panzer", "Luxury Touring": "Luxusreisen", "Medical": "Medizin", "Medium Data": "Mittlerer Datentransport", "Medium Fighter": "Mittlerer Jäger",
+    "Medium Freight": "Mittlerer Frachter", "Medium Mining": "Mittlerer Bergbau", "Medium Salvage": "Mittlere Bergung", "Mining": "Bergbau", "Modular": "Modular", "Passenger": "Passagiere",
+    "Pathfinder": "Erkunder", "Racing": "Rennen", "Recovery": "Abschleppen", "Reporting": "Berichterstattung", "Snub Carrier": "Beiboot-Träger", "Snub Fighter": "Beiboot-Jäger", "Starter": "Einsteiger",
+    "Stealth Bomber": "Tarnbomber", "Stealth Fighter": "Tarnjäger", "Touring": "Reisen", "Transport": "Transport"};
+  /* Umrisse, halbes Fahrzeug, wird gespiegelt. Eigene Zeichnungen, kein Abbild eines bestimmten Schiffs.
+     lang und halb nennen die gezeichnete Länge und halbe Breite, damit der Umriss auf das Seitenverhältnis des Fahrzeugs gebracht werden kann. */
+  const UMRISS = {
+    schiff: {y0: -236, y1: 222, halb: 246, fy: 104, hx: 92,
+      rumpf: "M0 -236L10 -228L22 -176L30 -128L50 -104L56 -52L60 -36L118 -6L236 104L246 160L220 176L150 134L104 150L108 206L92 222L56 222L48 190L24 190L20 212L0 212",
+      linien: "M0 -200L12 -190L18 -146L12 -116L0 -110M0 -160H16M30 -128L24 -60L38 8L48 190M56 -52L40 20M118 -6L104 150M176 48L150 134M236 104L220 176M106 128L150 112L212 150M58 222L62 240H86L90 222",
+      arme: "M144 36H156V16H144ZM150 16V-48M196 84H204V136H196ZM182 72H190V124H182Z", flamme: "M66 248V262M74 248V272M82 248V262",
+      mitte: "M0 42L15.6 51V69L0 78L-15.6 69V51ZM-12 100H12V132H-12Z", bug: -214},
+    boden: {y0: -228, y1: 228, halb: 246, fy: -150, hx: 150,
+      rumpf: "M0 -228L96 -228L150 -196L164 -150L164 172L140 216L96 228L0 228",
+      linien: "M0 -170H120L140 -120V-40H0M0 40H140V170H0M164 -150H206V-64H164M164 84H206V170H164M206 -150H246V-64H206M206 84H246V170H206",
+      arme: "M40 -120H100V-70H40Z", flamme: "", mitte: "M-30 -10H30V26H-30ZM0 -10V-96", bug: -206}};
+  let root = null, blatt = null, lage = "", massstab = 1, rollt = false, zaehler = 0, frisch = true, leer = null;
+  const E = {};
+  const el = id => E[id] || (E[id] = document.getElementById("ls" + id));
+  // Dezimalkomma, Punkt und Doppelpunkt zwischen Ziffern rücken in der Festbreitenschrift enger zusammen
+  const eng = s => esc(s).replace(/(\d)([,.:])(?=\d)/g, '$1<span class="eg">$2</span>');
+  // Setzer: schreiben nur, wenn sich der Wert geändert hat
+  // passend = [größte, kleinste Schrift in Pixel]: Der Text schrumpft, bis er in sein Feld passt.
+  function fasse(e, passend) { let fs = passend[0]; e.style.fontSize = ""; while (e.scrollWidth > e.clientWidth + 1 && fs > passend[1]) { fs--; e.style.fontSize = fs + "px"; } }
+  function tx(id, t, passend) { const e = el(id); if (e && e._t !== t) { e._t = t; e.textContent = T(t); if (passend) fasse(e, passend); } }
+  function nm(id, t) { const e = el(id); if (e && e._t !== t) { e._t = t; e.innerHTML = eng(T(t)); } }
+  function ht(id, h) { const e = el(id); if (e && e._t !== h) { e._t = h; e.innerHTML = h; } }
+  function kl(id, k) { const e = el(id); if (e && e._k !== k) { e._k = k; e.setAttribute("class", k); } }
+  function at(id, a, v) { const e = el(id), kk = "_a" + a; if (e && e[kk] !== v) { e[kk] = v; e.setAttribute(a, v); } }
+  function sty(id, p, v) { const e = el(id), kk = "_s" + p; if (e && e[kk] !== v) { e[kk] = v; e.style.setProperty(p, v); } }
+  function zeig(id, an) { const e = el(id); if (!e || e._h === !an) return false; e._h = !an; e.toggleAttribute("hidden", !an); return true; } // als Attribut: an SVG-Elementen gibt es die Eigenschaft hidden nicht
+  function balken(id, v, art) { const e = el(id); if (!e) return; const w = v === undefined ? "0%" : (clamp01(v) * 100).toFixed(1) + "%", k = art || ""; if (e._w !== w) { e._w = w; e.style.width = w; } if (e._k !== k) { e._k = k; e.className = k; } }
+  const proz = v => v === undefined ? "—" : NF0.format(clamp01(v) * 100) + " %";
+  const stufe = v => { const s = en(v, "ANNUNCIATOR_STATE_"); return s.startsWith("MAJOR") ? 2 : s.startsWith("MINOR") ? 1 : s === "OFF" ? -1 : s === "NOMINAL" ? 0 : -2; };
+  const blinkt = v => en(v, "ANNUNCIATOR_STATE_").endsWith("FLASHING");
+
+  /* ---------- Bausteine ---------- */
+  const A = (x, y, w, h, kls, innen, mehr = "") => `<div class="la${kls ? " " + kls : ""}"${mehr} style="left:${x}px;top:${y}px${w != null ? `;width:${w}px` : ""}${h != null ? `;height:${h}px` : ""}">${innen}</div>`;
+  const reiter = (t, zusatz) => `<div class="ltab"><span>${t}</span>${zusatz ? `<span class="mo">${zusatz}</span>` : ""}</div>`;
+  const bar = id => `<div class="lbar"><i id="ls${id}"></i></div>`;
+  const kv = (a, id) => `<div class="kv"><span class="u">${a}</span><span id="ls${id}">—</span></div>`;
+  const marke = (x, y, id) => `<svg class="la ltri" id="lsT_${id}" hidden role="img" width="26" height="24" viewBox="0 0 26 24" style="left:${x}px;top:${y}px"><path d="M13 2L25 23H1Z" stroke="${BG}" stroke-width="1.5" stroke-linejoin="round"/><text x="13" y="20" font-size="12" font-weight="700" text-anchor="middle" fill="${BG}"></text></svg>`;
+
+  function rahmen(l) {
+    const [W, H] = MASS[l]; let m = "";
+    for (const [x, y, w, h] of FELDER[l]) for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) m += `M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}`;
+    return `<svg aria-hidden="true" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none"><rect x="10" y="10" width="${W - 20}" height="${H - 20}" stroke="${MID}" stroke-width="2"/><rect x="34" y="34" width="${W - 68}" height="${H - 68}" stroke="${MID}"/>`
+      + `<path d="M10 58V10H58M${W - 58} 10H${W - 10}V58M${W - 10} ${H - 58}V${H - 10}H${W - 58}M58 ${H - 10}H10V${H - 58}" stroke="${LINE}" stroke-width="4" stroke-linecap="square"/><path d="${m}" stroke="${LINE}"/></svg>`;
+  }
+
+  function kopf() {
+    const bahn = `<svg aria-hidden="true" width="46" height="46" viewBox="0 0 46 46" fill="none"><circle cx="23" cy="23" r="21" stroke="${STILL}"/><circle cx="23" cy="23" r="13" stroke="${MID}" stroke-dasharray="2 3"/><circle cx="23" cy="23" r="3.5" fill="${LINE}"/><circle cx="37.8" cy="8.2" r="4.5" fill="${FELD}" stroke="${LINE}" stroke-width="1.5"/><circle cx="37.8" cy="8.2" r="1.5" fill="${FLOW}"/></svg>`;
+    return A(0, 0, 500, 92, "lpap kS", `<div class="k1"><b class="u" id="lsArt">Schiff</b><span id="lsMasse"></span></div><div id="lsName" class="u">Kein Fahrzeug</div><div class="k3 mo"><span id="lsRolle" class="u"></span><span class="pl u" id="lsCrew" hidden></span><span class="pl u" id="lsLand" hidden>Gelandet</span></div>`)
+      + A(512, 0, 280, 92, "lpl kO", `<div class="ko"><div class="lb">Standort</div><div id="lsOrt" class="u">—</div></div>${bahn}<div class="k3 mo"><span id="lsPfad" class="u"></span><span class="pl2 u" id="lsJur" hidden></span></div>`)
+      + A(804, 0, 184, 92, "lpl kM", `<div class="k1 lb"><span>Modus</span><span id="lsLive" class="lv"><i></i><span id="lsLiveT">Starte</span></span></div><div id="lsModus" class="u">—</div><div class="k3 mo"><span class="pm" id="lsMM" hidden></span><span id="lsMMs" class="u"></span></div>`, ' id="lsKM"');
+  }
+
+  function leisteBau() {
+    const ic = 'aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
+    const t = [["auto", "Auto"], ...VIEWS.map(v => [v[0], v[1]])].map(([v, l]) => `<button type="button" class="lt" data-v="${v}">${l}</button>`).join("");
+    return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
+      + `<button type="button" class="lt lm" id="lsSperre" aria-label="Bedienung sperren" title="Bedienung sperren"><svg ${ic} width="18" height="18"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></button>`
+      + `<button type="button" class="lt lm" id="lsMenu" aria-label="Optionen" title="Optionen"><svg ${ic} width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
+  }
+
+  const meldBau = () => MELD.map(([k, code, l]) => `<div class="lme n" id="lsA_${k}"><div><span class="mc">${code}</span><i></i></div><span class="ml mo u">${l}</span></div>`).join("");
+
+  function schemaBau() {
+    const sch = (cx, cy) => `<path class="dr" d="M${cx - 22} ${cy}H${cx - 12}M${cx + 12} ${cy}H${cx + 22}"/><path class="b zu" d="M${cx - 12} ${cy}H${cx + 12}"/><path class="b auf" d="M${cx - 12} ${cy}L${cx + 9} ${cy - 11}"/><circle class="k" cx="${cx - 12}" cy="${cy}" r="4"/><circle class="k" cx="${cx + 12}" cy="${cy}" r="4"/>`;
+    const pumpe = (cx, cy, r) => `<circle cx="${cx}" cy="${cy}" r="11.5" fill="${FELD}" stroke="${LINE}" stroke-width="2"/><path d="M${cx + (r ? -4 : 4)} ${cy - 6.5}L${cx + (r ? 6 : -6)} ${cy}L${cx + (r ? -4 : 4)} ${cy + 6.5}Z" fill="${LINE}"/>`;
+    const ventil = (cx, cy) => `<path d="M${cx - 12} ${cy - 8}L${cx} ${cy}L${cx - 12} ${cy + 8}ZM${cx + 12} ${cy - 8}L${cx} ${cy}L${cx + 12} ${cy + 8}Z" fill="${FELD}" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/>`;
+    let s = `<svg class="la" aria-hidden="true" width="988" height="656" viewBox="0 0 988 656" fill="none" style="left:0;top:0">`;
+    s += `<g id="lsQ0" class="fd na"><path class="dr" d="M494 110V129M494 153V164"/><path class="b zu" d="M494 129V153"/><path class="b auf" d="M494 153L483 132"/><circle class="k" cx="494" cy="129" r="4"/><circle class="k" cx="494" cy="153" r="4"/></g>`;
+    REIHEN.forEach((y, i) => {
+      s += `<g id="lsQ${i + 1}" class="fd na"><path class="dr l" d="M490 ${y}H454M410 ${y}H358"/><path class="pf" d="M351 ${y}l8 -4v8Z"/>${sch(432, y)}</g><path class="mw" d="M150 ${y}H130"/>`;
+      s += `<g id="lsQ${i + 6}" class="fd na"><path class="dr l" d="M498 ${y}H534M578 ${y}H630"/><path class="pf" d="M637 ${y}l-8 -4v8Z"/>${sch(556, y)}</g>${i === 3 ? "" : `<path class="mw" d="M838 ${y}H858"/>`}`;
+    });
+    s += `<g id="lsFh" class="fl"><path class="fz" d="M372 604H250V567"/><path class="pf" d="M250 551l-8 16h16Z"/></g><g id="lsFq" class="fl"><path class="fz" d="M616 604H738V567"/><path class="pf" d="M738 551l-8 16h16Z"/></g>`;
+    s += `<g id="lsKk" class="kk"><path class="fz" d="M217 170V54H355M364 82H283V161"/><path class="pf" d="M363 54l-8 -4v8ZM283 169l-4 -8h8Z"/></g>`;
+    s += pumpe(336, 604, 0) + ventil(290, 604) + pumpe(652, 604, 1) + ventil(698, 604) + "</svg>";
+    const karte = (x, y, k, titel) => A(x, y - 26, 200, 52, "lc na", `<i class="lamp"></i><span class="ct mo"><b>${titel}</b><br><span id="lsCs_${k}" class="u">—</span></span>`, ` id="lsC_${k}"`);
+    const feld = (x, y, innen) => A(x, y - 26, 114, 52, "lmf mo", innen);
+    const mz = (a, id) => `<div class="mr"><span class="u">${a}</span><span id="ls${id}" class="mv">—</span></div>`;
+    const flaeche = i => `<div class="lfc" id="lsFc${i}"><div><i id="lsFb${i}"></i></div><span id="lsFn${i}"></span></div>`;
+    const links = [mz("Meldung", "M_coolk") + `<span id="lsM_cool" class="mv u">—</span>`, mz("Ab Werk", "M_shHp") + bar("M_sh"), `<div class="lfs">${[0, 1, 2, 3].map(flaeche).join("")}</div>`, mz("O₂", "M_o2") + bar("M_o2b"), mz("Boost", "M_bo") + bar("M_bob")];
+    const rechts = [mz("Bereit", "M_wr") + mz("Täuschk.", "M_cm"), mz("Radar", "M_radr") + mz(LX("Nähe", "Prox."), "M_prox"), mz("Feld", "M_g") + bar("M_gb"), null, mz("Spule", "M_sp") + mz("Kalibr.", "M_ka")];
+    let h = A(12, 556, 964, 92, "lband", "") + A(490, 164, 8, 368, "lbus na", "", ' id="lsBus"') + s;
+    REIHEN.forEach((y, i) => {
+      h += karte(150, y, ABG[i][0], ABG[i][1]) + feld(16, y, links[i]) + A(412, y - 33, 40, 16, "ltag mo", "Q" + (i + 1));
+      h += karte(638, y, ABG[i + 5][0], ABG[i + 5][1]) + (rechts[i] ? feld(858, y, rechts[i]) : "") + A(536, y - 33, 40, 16, "ltag mo", "Q" + (i + 6));
+      h += marke(337, y - 39, ABG[i][0]) + marke(825, y - 39, ABG[i + 5][0]);
+      for (const [n, cx] of [[i, 432], [i + 5, 556]]) if (ABG[n][4]) h += `<button type="button" class="la lq" data-act="${ABG[n][4]}" style="left:${cx - 26}px;top:${y - 16}px;width:52px;height:30px" title="${ABG[n][1]} schalten" aria-label="${ABG[n][1]} schalten"></button>`;
+    });
+    const reaktor = `<svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"><circle cx="22" cy="22" r="20" stroke-width="2"/><circle class="rt" cx="22" cy="22" r="13.5" stroke-width="3" stroke-dasharray="10 11.2"/><circle cx="22" cy="22" r="6" fill="currentColor" stroke="none"/></svg>`;
+    h += A(364, 26, 260, 84, "lc na", `${reaktor}<span class="ct mo"><b>Kraftwerk</b><br><span id="lsCs_pp" class="u">—</span></span>`, ' id="lsC_pp"') + marke(611, 13, "pp");
+    h += `<button type="button" class="la lq" id="lsQ0b" data-act="v_power_toggle" data-confirm="1500" style="left:472px;top:115px;width:44px;height:52px" title="Hauptschalter: zum Ausschalten gedrückt halten" aria-label="Hauptschalter: zum Ausschalten gedrückt halten"><i class="hp"></i></button>`;
+    h += A(372, 564, 112, 80, "ltank", `<span class="mo"><b>Wasserstoff</b><br><span id="lsH2">—</span></span>`, ' id="lsTh"') + A(504, 564, 112, 80, "ltank", `<span class="mo"><b>Quantum</b><br><span id="lsQf">—</span></span>`, ' id="lsTq"');
+    h += A(322, 571, 28, 16, "ltag mo", "P1") + A(276, 574, 28, 16, "ltag mo", "V1") + A(638, 571, 28, 16, "ltag mo", "P2") + A(684, 574, 28, 16, "ltag mo", "V2") + A(434, 133, 34, 16, "ltag mo", "Q0") + A(512, 133, 130, 16, "ltag li mo u", "Sammelschiene");
+    h += A(222, 30, 140, 16, "mo u", "", ' id="lsKkT"') + A(24, 562, 120, 18, "lb", "Treibstoff");
+    h += A(16, 44, 190, 76, "labg", `<span class="lb">Abgänge</span><div><div><b class="mo" id="lsNein">—</b><span class="mo u">Ein</span></div><div><b class="mo dm" id="lsNaus">—</b><span class="mo u">Aus</span></div><div><b class="mo dm">1</b><span class="mo u">Reserve</span></div></div>`);
+    const probe = (f, w, d) => `<svg aria-hidden="true" width="44" height="8" viewBox="0 0 44 8"><path d="M0 4H44" stroke="${f}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ""} fill="none"/></svg>`;
+    h += A(760, 26, 212, 98, "lleg", [[LINE, 2, "", LX("Energie", "Power")], [PAPER, 4, "12 6", "Treibstoff"], [FLOW, 2, "2 7", "Kühlung"], [MID, 1, "2 3", "Messwert"]].map(([f, w, d, t]) => `<div>${probe(f, w, d)}<span>${t}</span></div>`).join(""));
+    return reiter("Anlagenschema") + h;
+  }
+
+  function rissBau() {
+    return `<svg id="lsRissS" class="la gl" role="img" width="566" height="392" viewBox="0 0 566 392" style="left:0;top:0"></svg>` + reiter("Riss", "Draufsicht")
+      + A(140, 28, 100, 14, "rw", "", ' id="lsBreite"') + A(14, 366, 180, 14, "mo dm u", "Umriss schematisch") + A(0, 370, 60, 14, "dm", "", ' id="lsStab"')
+      + A(384, 36, 170, null, "rr", `<span class="lb">Rumpf</span><span class="mo g40" id="lsRumpf">—</span><div class="kvs mo">${kv("Ab Werk", "HullHp")}${kv("Panzerung", "Armor")}</div>`)
+      + A(384, 152, 170, null, "", `<table class="lmt mo"><thead><tr><th scope="col" style="width:16%">Nr</th><th scope="col">Meldung</th></tr></thead><tbody id="lsMl"></tbody></table>`)
+      + A(384, 278, 170, null, "rb mo", `<span class="lb">Bestand</span>${kv("Decoy", "Decoy")}${kv("Noise", "Noise")}<span class="lb" style="margin-top:6px">Raketen ab Werk</span><span id="lsMsl">—</span>`);
+  }
+
+  function polarBau() {
+    const cx = 205, cy = 206, R = 132; let p = "";
+    for (const r of [33, 66, 99]) p += `<circle cx="${cx}" cy="${cy}" r="${r}" stroke="${STILL}"/>`;
+    p += `<circle cx="${cx}" cy="${cy}" r="${R}" stroke="${MID}" stroke-width="1.2" stroke-dasharray="6 5"/><circle cx="${cx}" cy="${cy}" r="139" stroke="${MID}" stroke-width="7" stroke-dasharray="1.5 ${(2 * Math.PI * 139 / 72 - 1.5).toFixed(3)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+    let sp = "", t = "";
+    for (let k = 0; k < 12; k++) { const a = k * 30 * Math.PI / 180; sp += `M${(cx + 12 * Math.sin(a)).toFixed(1)} ${(cy - 12 * Math.cos(a)).toFixed(1)}L${(cx + R * Math.sin(a)).toFixed(1)} ${(cy - R * Math.cos(a)).toFixed(1)}`;
+      if (k % 3) t += `<text x="${(cx + 157 * Math.sin(a)).toFixed(1)}" y="${(cy - 157 * Math.cos(a) + 4).toFixed(1)}">${String(k * 30).padStart(3, "0")}</text>`; }
+    p += `<path d="${sp}" stroke="${STILL}"/><g id="lsSek"></g>`;
+    for (const [r, l] of [[33, "25"], [66, "50"], [99, "75"]]) t += `<text x="${(cx + r * .707 + 2).toFixed(1)}" y="${(cy + r * .707 + 13).toFixed(1)}" paint-order="stroke" stroke="${BG}" stroke-width="4" stroke-linejoin="round" fill="${LINE}">${l}</text>`;
+    p += `<g class="mo" font-size="12" text-anchor="middle" fill="${MID}">${t}</g><path class="sw" d="M${cx} ${cy}V${cy - R}" stroke="${FLOW}" stroke-width="1.5" opacity=".85"/><circle cx="${cx}" cy="${cy}" r="4" fill="${BG}" stroke="${LINE}" stroke-width="1.5"/>`;
+    const fl = (x, y, w, i, kls) => A(x, y, w, null, "lpf mo " + kls, `<span class="u" id="lsPn${i}"></span><b id="lsPv${i}"></b>`, ` id="lsPf${i}"`);
+    return `<svg id="lsPolarS" class="la gl" role="img" width="410" height="392" viewBox="0 0 410 392" fill="none" style="left:0;top:0">${p}</svg>` + reiter("Schild", "Polardiagramm")
+      + fl(cx - 70, cy - 174, 140, 0, "q") + fl(cx - 70, cy + 148, 140, 1, "q") + fl(cx - 205, cy - 17, 62, 2, "s") + fl(cx + 143, cy - 17, 62, 3, "s")
+      + marke(cx + 52, cy + 144, "f1") + marke(cx + 52, cy - 178, "f0") + marke(cx - 186, cy - 42, "f2") + marke(cx + 162, cy - 42, "f3")
+      + A(290, 30, 110, null, "pg", `<span class="lb">Gesamt</span><b class="mo" id="lsShG">—</b><span class="mo dm" id="lsShHp"></span>`);
+  }
+
+  function flugBau() {
+    const band = id => `<svg id="ls${id}" class="la mo" aria-hidden="true" width="64" height="216" viewBox="0 0 64 216" style="left:10px;top:34px"></svg>`;
+    const gross = (einheit, id, zeilen) => A(84, 40, 130, null, "fz1 mo", `<span class="dm" id="ls${id}u">${einheit}</span><span class="g52" id="ls${id}">—</span><div class="kvs">${zeilen}</div>`);
+    const p1 = band("TpV") + reiter("Tempo") + gross("m/s", "V", kv("SCM", "Scm") + kv("Max", "Vmax") + `<div class="nah zus">${kv("Boost", "Bo1")}${bar("Bo1b")}</div><div class="raum zus">${kv("Kopplung", "Kop")}${kv("Tempolimit", "Lim")}</div>`);
+    const p2 = `<div class="nah">${band("TpH")}${reiter("Höhe")}${gross("m", "Alt", kv("Radar", "Ralt") + kv("Steigen", "Vsi") + kv("Luft", "Rho"))}</div>`
+      + `<div class="raum">${band("TpB")}${reiter("Boost")}${gross("Reserve %", "Bo2", kv("Abgabe", "BoOut") + kv("Zustand", "BoSt"))}</div>`;
+    const cx = 113, cy = 112, R = 72; let gr = "", kl_ = "";
+    for (let b = 0; b < 360; b += 5) { const a = b * Math.PI / 180, r1 = R - (b % 30 === 0 ? 11 : b % 10 === 0 ? 7 : 4), d = `M${(cx + r1 * Math.sin(a)).toFixed(1)} ${(cy - r1 * Math.cos(a)).toFixed(1)}L${(cx + R * Math.sin(a)).toFixed(1)} ${(cy - R * Math.cos(a)).toFixed(1)}`; if (b % 30 === 0) gr += d; else kl_ += d; }
+    const rose = `<svg class="la" role="img" aria-label="Kursrose" width="226" height="200" viewBox="0 0 226 200" fill="none" style="left:0;top:0"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${FELD}" stroke="${LINE}" stroke-width="1.5"/><circle cx="${cx}" cy="${cy}" r="${R - 34}" stroke="${STILL}" stroke-dasharray="3 4"/>`
+      + `<g id="lsRose"><path d="${gr}" stroke="${LINE}" stroke-width="1.5"/><path d="${kl_}" stroke="${MID}"/></g><g font-size="14" font-weight="700" text-anchor="middle" fill="${LINE}">${[0, 1, 2, 3].map(i => `<text id="lsRb${i}">${[LX("N", "N"), LX("O", "E"), "S", "W"][i]}</text>`).join("")}</g><path d="M${cx} ${cy - R + 2}l-7 -12h14Z" fill="${FLOW}"/></svg>`;
+    const p3 = `<div class="nah">${rose}${reiter("Kurs")}${A(cx - 40, cy - 15, 80, 30, "mo g24", "—", ' id="lsHdg"')}${A(14, 202, 198, null, "kvs mo", kv("G-Kraft", "G1") + bar("G1b"))}</div>`
+      + `<div class="raum"><svg id="lsGd" class="la mo" role="img" aria-label="G-Kraft" width="226" height="204" viewBox="0 0 226 204" fill="none" style="left:0;top:0"></svg>${reiter("G-Kraft")}${A(53, 162, 120, 30, "mo g24", "—", ' id="lsG2"')}${A(14, 206, 198, null, "kvs mo", kv("Höchstwert", "Gmax") + kv("G-Safe", "Gsafe"))}</div>`;
+    const x0 = 44, y0 = 44, pw = 216, ph = 106, g2y = 196, g2h = 46; let netz = "";
+    for (let i = 0; i < 7; i++) netz += `M${(x0 + pw * i / 6).toFixed(1)} ${y0}V${y0 + ph}`;
+    for (let i = 0; i < 4; i++) netz += `M${x0} ${(y0 + ph * i / 3).toFixed(1)}H${x0 + pw}`;
+    const p4 = `<svg class="la mo" role="img" aria-label="Verlauf von Tempo und G-Kraft über 60 Sekunden" width="274" height="262" viewBox="0 0 274 262" fill="none" style="left:0;top:0"><path d="${netz}" stroke="${RASTER}"/><rect x="${x0}" y="${y0}" width="${pw}" height="${ph}" stroke="${STILL}"/>`
+      + `<polygon id="lsVa" fill="${LINE}" fill-opacity=".08"/><polyline id="lsVl" stroke="${LINE}" stroke-width="2" stroke-linejoin="round"/><circle id="lsVp" r="4" fill="${FLOW}" cx="-9" cy="-9"/>`
+      + `<path d="M${x0} ${g2y + g2h}H${x0 + pw}M${x0} ${g2y}V${g2y + g2h}" stroke="${STILL}"/><polyline id="lsGl" stroke="${MID}" stroke-width="1.5" stroke-linejoin="round"/><circle id="lsGp" r="3.5" fill="${FLOW}" cx="-9" cy="-9"/>`
+      + `<g font-size="12" fill="${MID}"><g text-anchor="end">${[0, 1, 2].map(i => `<text id="lsVy${i}" x="${x0 - 6}" y="${[y0 + 10, y0 + ph / 2 + 4, y0 + ph - 2][i]}"></text>`).join("")}</g><text x="${x0}" y="${y0 + ph + 16}">-60 s</text><text x="${x0 + pw / 2}" y="${y0 + ph + 16}" text-anchor="middle">-30 s</text><text class="u" x="${x0 + pw}" y="${y0 + ph + 16}" text-anchor="end">${LX("JETZT", "NOW")}</text></g></svg>`
+      + reiter("Verlauf", "60 s") + A(150, 27, 112, 14, "mo dm re", "", ' id="lsVe"') + A(8, 178, 120, 14, "mo dm u", "G-Kraft");
+    return A(0, 0, 226, 262, "lsp", p1) + A(238, 0, 226, 262, "lsp", p2) + A(476, 0, 226, 262, "lsp", p3) + A(714, 0, 274, 262, "lsp", p4);
+  }
+
+  function untenBau() {
+    const zl = (a, id, b) => `<div class="qz"><span class="u" id="ls${id}n">${a}</span>${b ? bar(id + "b") : "<span></span>"}<span id="ls${id}">—</span></div>`;
+    const q = reiter("Quantum") + A(14, 36, 302, null, "qk", `<div><span class="lb">Antrieb</span><b class="u" id="lsQs">—</b></div><div class="re"><span class="lb">Ziel</span><b class="mo u" id="lsQz">—</b></div>`)
+      + A(14, 92, 302, null, "qr mo", zl("Spule", "Qsp", 1) + zl("Kalibrierung", "Qka", 1) + zl("Treibstoff", "Qtr", 1) + `<div class="qz frei"><span class="u" id="lsQzeitn">Spulzeit</span><span id="lsQweg"></span><span id="lsQzeit">—</span></div>`);
+    const auf = `<div class="au1"><span class="lb2 u" id="lsAk">Verfolgter Auftrag</span><span id="lsAt">Kein Auftrag verfolgt</span><span id="lsAz"></span></div><div class="au2 mo"><span id="lsAq"></span><span id="lsAr"></span></div>`;
+    const z = (a, id, kls, innen) => `<div class="${kls}"><span class="lb">${a}</span><span${id ? ` id="ls${id}"` : ""}>${innen}</span></div>`;
+    const sf = z("Benennung", "Ben", "s1", "Anlagenschema Schiff") + z("Stand", "Stand", "s2", "—") + z("Blatt", "", "s3", "1 / 1") + z("Server", "Srv", "s4", "—") + z("Ping", "Ping", "s4", "—") + z("Profil", "Prof", "s5", "—");
+    return A(0, 0, 330, 176, "lsp", q) + A(342, 0, 330, 176, "lauf leer", auf, ' id="lsAuf"') + A(684, 0, 304, 176, "lsf mo", sf);
+  }
+
+  const tastenBau = () => TASTEN.map(([k, l, a]) => `<button type="button" class="lk" data-act="${a}"><i id="lsKl_${k}"></i><b>${l}</b><span class="mo u" id="lsKs_${k}">—</span></button>`).join("");
+
+  /* ---------- Zeichnungen, die von den Daten abhängen ---------- */
+  // x-Werte eines Pfads stauchen (nur M, L, H, V, Z in absoluten Koordinaten)
+  function stauche(d, k) {
+    const tok = d.match(/[MLHVZ]|-?\d+\.?\d*/g) || []; let aus = "", cmd = "";
+    for (let i = 0; i < tok.length;) { const t = tok[i];
+      if (/[MLHVZ]/.test(t)) { cmd = t; aus += t; i++; continue; }
+      const sep = /[MLHVZ]$/.test(aus) ? "" : " ";
+      if (cmd === "M" || cmd === "L") { aus += sep + (parseFloat(t) * k).toFixed(1) + " " + tok[i + 1]; i += 2; }
+      else if (cmd === "H") { aus += sep + (parseFloat(t) * k).toFixed(1); i++; }
+      else { aus += sep + t; i++; } }
+    return aus;
+  }
+  let rissBild = null;
+  function rissZeichne(vs, sd) {
+    const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", U = UMRISS[typ === "GROUND" ? "boden" : "schiff"], l = sd && num(sd.l) || 0, w = sd && num(sd.w) || 0, bild = (vs ? typ : "-") + "|" + l + "|" + w;
+    if (bild === rissBild) return; rissBild = bild;
+    const cx = 190, cy = 208, lang = U.y1 - U.y0, v = l && w ? Math.min(1.1, w / l) : typ === "GROUND" ? .55 : .7;
+    const s = Math.min(266 / lang, 290 / (v * lang)), k = v * lang / (2 * U.halb), f1 = n => n.toFixed(1), sw = n => (n / s).toFixed(2), P = d => stauche(d, k);
+    const X = u => cx + u * k * s, Y = u => cy + u * s, nase = Y(U.y0), heck = Y(U.y1), wl = X(-U.halb), wr = X(U.halb), wy = Y(U.fy), pxm = l ? lang * s / l : 0;
+    const halb = `<path d="${P(U.rumpf)}" fill="${FELD}" stroke="${LINE}" stroke-width="${sw(2)}"/><path d="${P(U.linien)}" stroke="${MID}" stroke-width="${sw(1.1)}"/><path d="${P(U.arme)}" stroke="${LINE}" stroke-width="${sw(1.4)}"/>` + (U.flamme ? `<path d="${P(U.flamme)}" stroke="${MID}" stroke-width="${sw(1.6)}"/>` : "");
+    let h = `<path d="M${cx} 58V384" stroke="${MID}" stroke-dasharray="14 4 2 4"/>`, stab = "", stabX = 0, spant = "";
+    if (pxm && w) {
+      h += `<path d="M${cx + 8} ${f1(nase)}H358M${f1(X(U.hx) + 6)} ${f1(heck)}H358M${f1(wl)} ${f1(wy - 6)}V40M${f1(wr)} ${f1(wy - 6)}V40" stroke="${MID}" stroke-width=".8"/>`
+        + `<path d="M352 ${f1(nase)}V${f1(heck)}M${f1(wl)} 48H${f1(wr)}" stroke="${LINE}" stroke-width="1.2"/><path d="M352 ${f1(nase)}l-4 10h8ZM352 ${f1(heck)}l-4 -10h8ZM${f1(wl)} 48l10 -4v8ZM${f1(wr)} 48l-10 -4v8Z" fill="${LINE}"/>`;
+      const m = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(n => n * pxm >= 30) || 500; stabX = 262 + m * pxm; stab = NF0.format(m) + " m";
+      h += `<path d="M262 376V384H${f1(stabX)}V376" stroke="${LINE}" stroke-width="1.2"/><text transform="translate(369 ${Math.round((nase + heck) / 2)}) rotate(-90)" text-anchor="middle" font-size="12" letter-spacing=".6" fill="${LINE}">${esc(NF1.format(l))} m</text>`;
+    }
+    for (let q = 1; q < 8; q++) spant += `M${cx - 5} ${f1(nase + (heck - nase) * q / 8)}H${cx + 5}`;
+    h += `<g transform="translate(${cx} ${cy}) scale(${s.toFixed(4)})" stroke-linejoin="round"><g>${halb}</g><g transform="scale(-1 1)">${halb}</g><path d="${P(U.mitte)}" stroke="${LINE}" stroke-width="${sw(1.2)}"/><circle cx="0" cy="${U.bug}" r="4" fill="${LINE}"/></g><path d="${spant}" stroke="${MID}"/>`;
+    const svg = el("RissS"); svg.setAttribute("fill", "none"); svg.innerHTML = h; svg.setAttribute("class", "la gl" + (vs ? "" : " blass"));
+    svg.setAttribute("aria-label", pxm && w ? Tf("Draufsicht, Länge {0} m, Breite {1} m", NF1.format(l), NF1.format(w)) : T("Draufsicht"));
+    nm("Breite", pxm && w ? NF1.format(w) + " m" : ""); nm("Stab", stab); if (stab) el("Stab").style.left = Math.round(stabX + 8) + "px";
+  }
+  let polBild = "";
+  function polarZeichne(fl) {
+    const n = fl.length, bild = fl.map(v => Math.round(clamp01(v) * 200)).join(","); if (bild === polBild) return; polBild = bild;
+    const cx = 205, cy = 206, R = 132, halb = n === 4 ? 43 : n === 2 ? 88 : 180, mitte = [0, 180, 270, 90]; let h = "";
+    fl.slice(0, 4).forEach((roh, i) => { const v = clamp01(roh), r = Math.max(3, v * R), warn = v < .25 ? 2 : v < .6 ? 1 : 0, f = warn === 2 ? GLUT : warn ? AMBER : LINE, fo = warn ? .3 : .16;
+      if (halb === 180) { h += `<circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${f}" fill-opacity="${fo}" stroke="${f}" stroke-width="2.5"${warn ? ' class="bl"' : ""}/>`; return; }
+      const a1 = (mitte[i] - halb) * Math.PI / 180, a2 = (mitte[i] + halb) * Math.PI / 180, pt = (a, rr) => `${(cx + rr * Math.sin(a)).toFixed(1)} ${(cy - rr * Math.cos(a)).toFixed(1)}`;
+      let hat = ""; for (let q = 1; q < 4; q++) { const rr = r * q / 4; hat += `M${pt(a1, rr)}A${rr.toFixed(1)} ${rr.toFixed(1)} 0 0 1 ${pt(a2, rr)}`; }
+      const d = `M${cx} ${cy}L${pt(a1, r)}A${r.toFixed(1)} ${r.toFixed(1)} 0 0 1 ${pt(a2, r)}Z`;
+      h += `<path d="${d}" fill="${f}" fill-opacity="${fo}"/><path d="${hat}" stroke="${f}" opacity=".45"/><path${warn ? ' class="bl"' : ""} d="${d}" stroke="${f}" stroke-width="2.5" stroke-linejoin="round"/>`; });
+    el("Sek").innerHTML = h;
+  }
+  // Senkrechtes Band 64 × 216 mit Zeiger in der Mitte. Gezeichnet wird neu, wenn der Zeiger um ein halbes Pixel gewandert ist.
+  function band(id, wert, jePx, gross, klein, vmin, vmax, text) {
+    const e = el(id), bild = wert === undefined ? "-" : Math.round(wert / jePx * 2) + "|" + jePx + "|" + text; if (!e || e._b === bild) return; e._b = bild;
+    const H = 216, m = 108, ax = 54; let dg = "", dk = "", t = "";
+    if (wert !== undefined) for (let i = Math.ceil((wert - m * jePx) / klein); i * klein <= wert + m * jePx; i++) {
+      const v = i * klein, y = m - (v - wert) / jePx; if (y < 4 || y > H - 4 || (vmin !== undefined && v < vmin) || (vmax !== undefined && v > vmax)) continue;
+      if (Math.abs(v / gross - Math.round(v / gross)) < 1e-6) { dg += `M${ax - 12} ${y.toFixed(1)}H${ax}`; if (Math.abs(y - m) > 16) t += `<text x="${ax - 16}" y="${(y + 4).toFixed(1)}">${Math.round(v * 10) / 10}</text>`; }
+      else dk += `M${ax - 6} ${y.toFixed(1)}H${ax}`; }
+    const oben = vmax !== undefined && wert !== undefined ? Math.max(2, m - (vmax - wert) / jePx) : 2, unten = vmin !== undefined && wert !== undefined ? Math.min(H - 2, m - (vmin - wert) / jePx) : H - 2;
+    e.innerHTML = `<path d="M${ax} ${oben.toFixed(1)}V${unten.toFixed(1)}" stroke="${wert === undefined ? STILL : LINE}" stroke-width="1.5" fill="none"/><path d="${dg}" stroke="${LINE}" stroke-width="1.5" fill="none"/><path d="${dk}" stroke="${MID}" fill="none"/><g font-size="12" text-anchor="end" fill="${MID}">${t}</g>`
+      + (wert === undefined ? "" : `<path d="M${ax - 2} ${m}l-9 -9h-39v18h39Z" fill="${PAPER}"/><text class="ng" x="${ax - 14}" y="${m + 4}" font-size="12" font-weight="700" text-anchor="end" fill="${BG}">${esc(text)}</text>`);
+  }
+  // Rundinstrument für die G-Kraft mit Schleppzeiger für den Höchstwert. Die Skala reicht bis 6 g, bei höheren Werten bis 12 g.
+  let gEnde = 0, gBild = "";
+  const GM = [113, 114, 74];
+  function gPunkt(v, r) { const a = (-135 + clamp01(v / gEnde) * 270) * Math.PI / 180; return [GM[0] + r * Math.sin(a), GM[1] - r * Math.cos(a)]; }
+  function gSkala(ende) {
+    gEnde = ende; gBild = ""; const [cx, cy, R] = GM, [x1, y1] = gPunkt(0, R), [x2, y2] = gPunkt(ende, R); let gr = "", kn = "", t = "";
+    for (let i = 0; i <= 12; i++) { const v = i * ende / 12, a = gPunkt(v, R - (i % 2 ? 6 : 11)), b = gPunkt(v, R), d = `M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}`; if (i % 2) kn += d; else gr += d;
+      if (i % 4 === 0) { const [x, y] = gPunkt(v, R - 24); t += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}">${v}</text>`; } }
+    el("Gd").innerHTML = `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}A${R} ${R} 0 1 1 ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${LINE}" stroke-width="1.5"/><path id="lsGpk" stroke="${STILL}" stroke-width="4"/><path d="${gr}" stroke="${LINE}" stroke-width="1.5"/><path d="${kn}" stroke="${MID}"/>`
+      + `<g font-size="12" text-anchor="middle" fill="${MID}">${t}</g><path id="lsGpz" fill="${FLOW}"/><path id="lsGn" stroke="${LINE}" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="${BG}" stroke="${LINE}" stroke-width="2"/>`;
+    delete E.Gpk; delete E.Gpz; delete E.Gn;
+  }
+  function gZeiger(g, spitze) {
+    const ende = Math.max(Math.abs(g || 0), spitze || 0) > 6 ? 12 : 6; if (ende !== gEnde) gSkala(ende);
+    const bild = g === undefined ? "-" : Math.round(Math.abs(g) * 40) + "|" + Math.round((spitze || 0) * 40); if (bild === gBild) return; gBild = bild;
+    const [cx, cy, R] = GM;
+    if (g === undefined) { at("Gn", "d", ""); at("Gpk", "d", ""); at("Gpz", "d", ""); return; }
+    const [nx, ny] = gPunkt(Math.abs(g), R - 16); at("Gn", "d", `M${cx} ${cy}L${nx.toFixed(1)} ${ny.toFixed(1)}`);
+    if (spitze === undefined || spitze <= 0) { at("Gpk", "d", ""); at("Gpz", "d", ""); return; }
+    const p = Math.min(spitze, gEnde), [ax, ay] = gPunkt(0, R - 3), [bx, by] = gPunkt(p, R - 3), w = (-135 + p / gEnde * 270) * Math.PI / 180, [tx_, ty] = gPunkt(p, R + 2);
+    at("Gpk", "d", `M${ax.toFixed(1)} ${ay.toFixed(1)}A${R - 3} ${R - 3} 0 ${p / gEnde * 270 > 180 ? 1 : 0} 1 ${bx.toFixed(1)} ${by.toFixed(1)}`);
+    at("Gpz", "d", `M${tx_.toFixed(1)} ${ty.toFixed(1)}L${(cx + (R + 14) * Math.sin(w - .1)).toFixed(1)} ${(cy - (R + 14) * Math.cos(w - .1)).toFixed(1)}L${(cx + (R + 14) * Math.sin(w + .1)).toFixed(1)} ${(cy - (R + 14) * Math.cos(w + .1)).toFixed(1)}Z`);
+  }
+  /* Verlauf über 60 Sekunden: Die Anzeige schreibt zweimal je Sekunde Tempo und G-Kraft mit. Das Spiel liefert keinen Verlauf. */
+  const HV = [], HG = []; let hZeit = 0, hNeu = true;
+  function merke(c) {
+    const t = performance.now(); if (t - hZeit < 500) return; hZeit = t;
+    const ins = c && c.vs ? c.ins : null; HV.push(ins ? num(ins.speed) : undefined); HG.push(ins ? num(get(ins, "gMeter.current")) : undefined);
+    if (HV.length > 121) { HV.shift(); HG.shift(); } hNeu = true;
+  }
+  function verlauf() {
+    if (!hNeu) return; hNeu = false;
+    const x0 = 44, y0 = 44, pw = 216, ph = 106, g2y = 196, g2h = 46, n = HV.length, X = i => x0 + pw * (120 - (n - 1 - i)) / 120;
+    const zug = (werte, lo, hi, oben, hoch) => { let d = "", fl = "", an = -1, lx = 0, ly = 0;
+      werte.forEach((v, i) => { if (v === undefined) { if (an >= 0) fl += `L${X(i - 1).toFixed(1)} ${oben + hoch}Z`; an = -1; return; }
+        const x = X(i), y = oben + (hi - Math.max(lo, Math.min(hi, v))) / (hi - lo) * hoch; d += (an < 0 ? "M" : "L") + x.toFixed(1) + " " + y.toFixed(1);
+        if (an < 0) { fl += `M${x.toFixed(1)} ${oben + hoch}L${x.toFixed(1)} ${y.toFixed(1)}`; an = i; } else fl += `L${x.toFixed(1)} ${y.toFixed(1)}`; lx = x; ly = y; });
+      if (an >= 0) fl += `L${X(n - 1).toFixed(1)} ${oben + hoch}Z`;
+      return [d, fl, werte[n - 1] === undefined ? null : [lx, ly]]; };
+    const vv = HV.filter(v => v !== undefined), gg = HG.filter(v => v !== undefined).map(Math.abs);
+    let lo = vv.length ? Math.min(...vv) : 0, hi = vv.length ? Math.max(...vv) : 100;
+    if (hi - lo < 40) { const m = (hi + lo) / 2; lo = m - 20; hi = m + 20; }
+    const schritt = hi - lo > 4000 ? 1000 : hi - lo > 400 ? 100 : 10; lo = Math.max(0, Math.floor((lo - (hi - lo) * .08) / schritt) * schritt); hi = Math.ceil((hi + (hi - lo) * .08) / schritt) * schritt;
+    const km = hi >= 10000, zahl = v => km ? NF0.format(v / 1000) : String(Math.round(v));
+    const [d1, f1, p1] = zug(HV, lo, hi, y0, ph);
+    at("Vl", "d", d1); at("Va", "d", f1); at("Vp", "cx", p1 ? p1[0].toFixed(1) : "-9"); at("Vp", "cy", p1 ? p1[1].toFixed(1) : "-9");
+    nm("Vy0", zahl(hi)); nm("Vy1", zahl((hi + lo) / 2)); nm("Vy2", zahl(lo)); tx("Ve", km ? "Tempo km/s" : "Tempo m/s");
+    const gh = Math.max(2, gg.length ? Math.ceil(Math.max(...gg)) : 2), [d2, , p2] = zug(HG.map(v => v === undefined ? undefined : Math.abs(v)), 0, gh, g2y, g2h);
+    at("Gl", "d", d2); at("Gp", "cx", p2 ? p2[0].toFixed(1) : "-9"); at("Gp", "cy", p2 ? p2[1].toFixed(1) : "-9");
+  }
+
+  /* ---------- Werte eintragen ---------- */
+  // Namen aus dem Spiel werden nie übersetzt.
+  function roh(id, t, passend) { const e = el(id); if (!e || e._t === t) return; e._t = t; e.textContent = t; if (passend) fasse(e, passend); }
+  const schalt = v => !v || !v.enabled ? "—" : v.active ? "Ein" : "Aus";
+
+  // Fluginstrumente: mit jedem Datenpaket
+  function schnell(c) {
+    const vs = c.vs, ins = vs ? c.ins : null, sd = vs ? shipRec : null;
+    const sp = ins ? num(ins.speed) : undefined, alt = ins ? num(ins.altitude) : undefined, nah = alt !== undefined && Math.abs(alt) < 1e6;
+    kl("Flug", "la " + (nah ? "nahe" : "frei"));
+    if (sp === undefined || sp >= 9999.5) { nm("V", sp === undefined ? "—" : NF0.format(sp / 1000)); tx("Vu", sp === undefined ? "m/s" : "km/s"); band("TpV", undefined, .5, 20, 10, 0, undefined, ""); }
+    else { const r = String(Math.round(sp)); nm("V", r); tx("Vu", "m/s"); band("TpV", sp, .5, 20, 10, 0, undefined, r); }
+    kl("V", "g52" + (el("V")._t.length > 4 ? " eng" : ""));
+    const b = get(ins, "boost"), res = b ? clamp01(num(b.reserves)) : undefined, g = ins ? num(get(ins, "gMeter.current")) : undefined, gmax = ins ? num(get(ins, "gMeter.max")) : undefined;
+    if (nah) {
+      const km = Math.abs(alt) >= 10000, w = km ? alt / 1000 : alt, weit = Math.abs(alt) >= 100000;
+      nm("Alt", km ? (weit ? NF0 : NF1).format(w) : String(Math.round(alt))); tx("Altu", km ? "km" : "m"); kl("Alt", "g52" + (el("Alt")._t.length > 4 ? " eng" : ""));
+      band("TpH", w, km ? (weit ? .2 : .02) : 2, km ? (weit ? 10 : 1) : 100, km ? (weit ? 5 : .5) : 50, undefined, undefined, km ? (weit ? NF0 : NF1).format(w) : String(Math.round(alt)));
+      const ra = num(ins.radarAltitude), vsi = num(ins.verticalSpeedIndicator) || 0, v = Math.abs(vsi) < .05 ? 0 : vsi, rho = num(ins.atmosphericDensity);
+      nm("Ralt", ra === undefined || Math.abs(ra) >= 1e6 ? "—" : fmtDist(ra)); nm("Vsi", (v > 0 ? "+" : "") + NF0.format(v) + " m/s"); if (rho >= .0005) nm("Rho", NF2.format(rho) + " kg/m³"); else tx("Rho", "Vakuum");
+      nm("Bo1", proz(res)); balken("Bo1b", res, b && b.critical ? "x" : "");
+      const hdg = num(ins.heading);
+      if (hdg === undefined) { nm("Hdg", "—"); } else {
+        const k = Math.round(hdg * 2) / 2, e = el("Rose"); nm("Hdg", String(Math.round(hdg) % 360).padStart(3, "0") + "°");
+        if (e._w !== k) { e._w = k; e.setAttribute("transform", `rotate(${-k} 113 112)`);
+          for (let i = 0; i < 4; i++) { const a = (i * 90 - k) * Math.PI / 180, t = el("Rb" + i); t.setAttribute("x", (113 + 50 * Math.sin(a)).toFixed(1)); t.setAttribute("y", (112 - 50 * Math.cos(a) + 5).toFixed(1)); } } }
+      nm("G1", g === undefined ? "—" : NF1.format(g) + " g" + (gmax !== undefined ? " / " + T("Max") + " " + NF1.format(gmax) : "")); balken("G1b", g === undefined ? undefined : Math.abs(g) / (Math.max(Math.abs(g), gmax || 0) > 6 ? 12 : 6), Math.abs(g) >= 7 ? "x" : Math.abs(g) >= 4 ? "w" : "");
+    } else {
+      const set = get(c.fl, "settings"); tx("Kop", schalt(get(set, "ifcsCoupled"))); tx("Lim", schalt(get(set, "ifcsSpeedLimiter")));
+      nm("Bo2", res === undefined ? "—" : NF0.format(res * 100)); band("TpB", res === undefined ? undefined : res * 100, .5, 20, 10, 0, 100, res === undefined ? "" : NF0.format(res * 100));
+      nm("BoOut", b ? proz(num(b.output)) : "—"); tx("BoSt", !b ? "—" : b.critical ? "Kritisch" : b.engaged ? "Aktiv" : "Bereit"); kl("BoSt", b && b.critical ? "u x" : "u");
+      gZeiger(vs ? g : undefined, gmax); nm("G2", g === undefined ? "—" : NF1.format(g) + " g"); nm("Gmax", gmax === undefined ? "—" : NF1.format(gmax) + " g"); tx("Gsafe", schalt(get(set, "ifcsGSafe")));
+    }
+    nm("Scm", sd && sd.scm ? NF0.format(sd.scm) : "—"); nm("Vmax", sd && sd.max ? NF0.format(sd.max) : "—");
+    verlauf();
+  }
+
+  const MTXT = {pwr: ["Energie prüfen", "Energie Störung"], wpn: ["Waffen prüfen", "Waffen Störung"], thr: ["Schub prüfen", "Schub Störung"], shld: ["Schild prüfen", "Schild Störung"], cool: ["Kühler prüfen", "Kühler Störung"],
+    qdrv: ["Quantum prüfen", "Quantum Störung"], radr: ["Radar Hinweis", "Radar Warnung"], prox: ["Nähe Hinweis", "Nähe Warnung"], hit: ["Treffer Hinweis", "Treffer Warnung"], misl: ["Rakete Hinweis", "Rakete im Anflug"]};
+  const MORT = {pwr: "pp", cool: "cool", thr: "thr", shld: "shg", wpn: "wpn", qdrv: "qd", radr: "sens"};
+  const MODUS = {INACTIVE: "Kein Modus", FLIGHT: "Flug", COMBAT: "Kampf", TURRET: "Turret", MISSILE: "Raketen", SCANNING: "Scan", MINING: "Bergbau", SALVAGE: "Bergung", REFUEL: "Tanken", QUANTUM_NAVIGATION: "Quantum", UNSPECIFIED: "—"};
+  const QT = {OFF: "Aus", IDLE: "Bereit", ALIGNING: "Richtet aus", TRAVELING: "Im Sprung", COOLDOWN: "Kühlt ab", UNSPECIFIED: "—"};
+  const FNAME = [["Vorn", "Heck", "Links", "Rechts"], [LX("V", "F"), LX("H", "B"), "L", "R"]];
+  const zwei = n => String(n).padStart(2, "0");
+
+  // Alles Übrige: etwa dreimal je Sekunde
+  function langsam(c) {
+    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = get(vs, "annunciators"), pw = get(vs, "power"), fs = get(c.fl, "state");
+    const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", opm = a ? en(get(a, "state.operatorMode"), "ACTOR_OPERATOR_MODE_") : "UNSPECIFIED", crew = en(get(a, "state.crewRole"), "ACTOR_CREW_ROLE_");
+    /* Kopf */
+    tx("Art", typ === "GROUND" || typ === "GRAVLEV" ? "Fahrzeug" : "Schiff");
+    roh("Name", vs ? (vs.name || vs.className || T("Unbekanntes Fahrzeug")) : T("Kein Fahrzeug"), [30, 15]);
+    nm("Masse", sd && sd.l && sd.w ? `${NF1.format(sd.l)} × ${NF1.format(sd.w)} m / ${NF1.format((sd.mass || 0) / 1000)} t / ${NF0.format(sd.cargo || 0)} SCU` : "");
+    roh("Rolle", sd && sd.role ? (LANG === "en" ? sd.role : sd.role.split(" / ").map(r => ROLLE[r] || r).join(" / ")) : vs ? T(TXT.vtype[typ] || "") : "");
+    zeig("Crew", !!vs && crew !== "UNSPECIFIED"); tx("Crew", TXT.role[crew] || ""); zeig("Land", !!(vs && fs && fs.isLanded));
+    const hier = (get(a, "state.location.hierarchy") || []).map(x => x.displayName || x.id).filter(Boolean), jur = get(a, "state.location.jurisdiction");
+    roh("Ort", hier.length ? hier[hier.length - 1] : a ? T("Ort unbekannt") : "—", [24, 13]);
+    // Der Pfad weicht der Gerichtsbarkeit: Passt er nicht ganz daneben, fällt vorn ein Glied weg. Passt keins, steht die Gerichtsbarkeit allein.
+    const pf = hier.slice(Math.max(0, hier.length - 3), -1), jn = jur ? String(jur.displayName || jur.id || "") : "", pe = el("Pfad"), pk = pf.join(" › ") + "\n" + jn;
+    zeig("Jur", !!jn); roh("Jur", jn);
+    if (pe && pe._pk !== pk) { pe._pk = pk; let i = 0; do roh("Pfad", pf.slice(i).join(" › ")); while (pe.scrollWidth > pe.clientWidth + 1 && ++i <= pf.length); }
+    const mm = get(vs, "masterMode"), gap = vs && (opm === "MINING" || opm === "SALVAGE") && CFG.pwWarn !== 0 ? powerGap(vs) : "";
+    tx("Modus", !a ? "—" : !vs ? "Zu Fuß" : crew === "GUNNER" && opm !== "TURRET" ? "Turret" : (MODUS[opm] || "—"), [30, 16]);
+    zeig("MM", !!mm); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
+    kl("KM", "la lpl kM" + (gap === "pp" ? " x" : gap ? " w" : ""));
+    /* Meldetafel */
+    for (const [k] of MELD) { const s = an ? stufe(an[k]) : -2; kl("A_" + k, "lme" + (s === 2 ? " x" : s === 1 ? " w" : s === -1 ? " ab" : s === 0 ? "" : " n") + (an && blinkt(an[k]) ? " bl" : "")); }
+    /* Anlagenschema */
+    const pp = pw ? !!pw.powerplants : null, sPwr = an ? stufe(an.pwr) : 0;
+    kl("Q0", "fd" + (pp === null ? " na" : pp ? "" : " off")); kl("Bus", "la lbus" + (pp ? "" : " na")); kl("C_pp", "la lc " + (pp === null ? "na" : sPwr === 2 ? "alarm" : sPwr === 1 ? "warn" : pp ? "paper" : "dim"));
+    tx("Cs_pp", pp === null ? "—" : sPwr === 2 ? "Störung" : sPwr === 1 ? "Prüfen" : pp ? "Ein / Schalter zu" : "Aus / Schalter offen");
+    // Hauptschalter: Ausschalten verlangt Halten, Einschalten genügt ein Tipp
+    { const b = el("Q0b"), aus = pp === false; if (b._c !== aus) { b._c = aus; b.toggleAttribute("data-confirm", !aus); if (!aus) b.setAttribute("data-confirm", "1500");
+        const t = T(aus ? "Hauptschalter: Energie einschalten" : "Hauptschalter: zum Ausschalten gedrückt halten"); b.title = t; b.setAttribute("aria-label", t); } }
+    const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : null; let ein = 0, aus = 0;
+    ABG.forEach(([k, , pk, ak], i) => {
+      if (k === "res") { kl("Q9", "fd na"); kl("C_res", "la lc hatch"); tx("Cs_res", "Nicht belegt"); return; }
+      const s = an && ak ? stufe(an[ak]) : 0; let o, sub;
+      if (k === "qd") { o = !q ? null : !(qs === "OFF" || s === -1); sub = !vs ? "—" : !q ? "Kein Antrieb" : o ? (QT[qs] || "—") : "Aus"; }
+      else { o = pw ? !!pw[pk] : null; sub = o === null ? "—" : o ? "Ein" : "Aus"; }
+      if (o !== null && s === 2) sub = o ? "Störung" : "Aus / Störung"; else if (o !== null && s === 1) sub = !o ? "Aus / Prüfen" : k === "thr" ? "Schub prüfen" : "Prüfen";
+      kl("Q" + (i + 1), "fd" + (o === null ? " na" : o ? "" : " off")); kl("C_" + k, "la lc " + (o === null ? (k === "qd" && vs ? "hatch" : "na") : s === 2 ? "alarm" : s === 1 ? "warn" : o ? "norm" : "dim")); tx("Cs_" + k, sub);
+      if (o) ein++; else if (o === false) aus++;
+    });
+    nm("Nein", pw ? String(ein) : "—"); nm("Naus", pw ? String(aus) : "—");
+    const sCool = an ? stufe(an.cool) : -2, kuehlt = pw ? !!pw.coolers : null;
+    roh("M_coolk", sCool > 0 ? "COOL" : "—"); kl("M_coolk", "mv" + (sCool === 2 ? " x" : sCool === 1 ? " w" : "")); tx("M_cool", sCool === 2 ? "Kritisch" : sCool === 1 ? "Hinweis" : sCool === -1 ? "Aus" : sCool === 0 ? "Keine" : "—"); kl("M_cool", "mv u" + (sCool === 2 ? " x" : sCool === 1 ? " w" : ""));
+    kl("Kk", "kk" + (kuehlt === null ? " na" : sCool === 2 || !kuehlt ? " steht" : " laeuft")); tx("KkT", kuehlt === null ? "" : sCool === 2 || !kuehlt ? "Kühlkreis steht" : "Kühlkreis läuft"); kl("KkT", "la mo u" + (kuehlt === null ? "" : sCool === 2 || !kuehlt ? " x" : " fl"));
+    const sh = get(vs, "shields"), lvl = num(get(sh, "level")), faces = sh ? (sh.faces || []).map(Number) : [], nf = faces.length;
+    nm("M_shHp", sd && sd.shield ? NF0.format(sd.shield) : "—"); balken("M_sh", sh ? lvl : undefined, lvl < .15 ? "x" : lvl < .4 ? "w" : "");
+    for (let i = 0; i < 4; i++) { const v = faces[i]; zeig("Fc" + i, i < Math.max(1, nf)); if (i >= Math.max(1, nf)) continue;
+      tx("Fn" + i, nf === 1 ? "∅" : FNAME[1][i]); sty("Fb" + i, "height", v === undefined ? "0px" : Math.round(clamp01(v) * 24) + "px"); kl("Fc" + i, "lfc" + (v === undefined ? " n" : v < .25 ? " x" : v < .6 ? " w" : "")); }
+    const ox = get(a, "vitals.oxygen"), o2 = ox && num(ox.max) ? num(ox.current) / num(ox.max) : undefined; nm("M_o2", proz(o2)); balken("M_o2b", o2, o2 < .3 ? "x" : o2 < .6 ? "w" : "");
+    const bo = get(ins, "boost"), res = bo ? clamp01(num(bo.reserves)) : undefined; nm("M_bo", proz(res)); balken("M_bob", res, bo && bo.critical ? "x" : "");
+    const waffen = get(c.w, "weapons") || [], cm = (get(c.w, "countermeasures") || []).reduce((n, x) => n + (num(x.amount) || 0), 0);
+    nm("M_wr", c.w && vs ? waffen.filter(x => x.readyToFire).length + " / " + waffen.length : "—"); nm("M_cm", c.w && vs && (c.w.countermeasures || []).length ? String(cm) : "—");
+    const wort = s => s === 2 ? "Alarm" : s === 1 ? "Hinweis" : s === -1 ? "Aus" : s === 0 ? "Frei" : "—", farbe = s => "mv u" + (s === 2 ? " x" : s === 1 ? " w" : "");
+    for (const k of ["radr", "prox"]) { const s = an ? stufe(an[k]) : -2; tx("M_" + k, wort(s)); kl("M_" + k, farbe(s)); }
+    const grav = num(get(a, "vitals.gravity")); nm("M_g", grav === undefined || !vs ? "—" : NF1.format(grav) + " g"); balken("M_gb", grav === undefined || !vs ? undefined : grav / 4, "");
+    nm("M_sp", q ? proz(num(q.spoolRatio)) : "—"); nm("M_ka", q ? proz(num(q.calibrationRatio)) : "—");
+    const h2 = ins ? num(ins.hydrogenFuel) : undefined, qf = ins ? num(ins.quantumFuel) : undefined, tank = (id, tid, v) => { nm(id, proz(v)); kl(tid, "la ltank" + (v === undefined ? " n" : v <= .15 ? " x" : v <= .4 ? " w" : "")); sty(tid, "--f", v === undefined ? "0%" : Math.round(clamp01(v) * 100) + "%"); };
+    tank("H2", "Th", h2); tank("Qf", "Tq", qf);
+    kl("Fh", "fl" + (h2 === undefined ? " na" : pw && pw.engines ? " an" : "")); kl("Fq", "fl" + (qf === undefined ? " na" : q && (qs === "ALIGNING" || qs === "TRAVELING") ? " an" : ""));
+    /* Riss, Meldeliste, Marken */
+    rissZeichne(vs, sd);
+    const hp = num(get(vs, "health")); nm("Rumpf", proz(hp)); kl("Rumpf", "mo g40" + (hp === undefined ? "" : hp < .25 ? " x" : hp < .5 ? " w" : ""));
+    nm("HullHp", sd && sd.hull ? NF0.format(sd.hull) + " HP" : "—"); nm("Armor", sd && sd.armor ? NF0.format(sd.armor) + " HP" : "—");
+    const cc = cmCounts(c.w); nm("Decoy", vs && cc.d !== undefined ? String(cc.d) : "—"); nm("Noise", vs && cc.n !== undefined ? String(cc.n) : "—");
+    roh("Msl", sd && sd.msl && sd.msl.length ? Object.entries(sd.msl.reduce((o, m) => { o[m[3]] = (o[m[3]] || 0) + (m[1] || 0); return o; }, {})).map(([g, n]) => `${n}× S${g}`).join(" / ") : vs && sd ? T("keine") : "—");
+    const ml = [];
+    if (gap) ml.push([gap === "pp" ? (opm === "MINING" ? "Bergbau ohne Strom" : "Bergung ohne Strom") : "Waffenenergie aus", gap === "pp" ? 2 : 1, gap === "pp" ? "pp" : "wpn"]);
+    if (an) for (const lv of [2, 1]) for (const [k] of MELD) if (stufe(an[k]) === lv) ml.push([MTXT[k][lv - 1], lv, MORT[k] || ""]);
+    if (sh && pw && !pw.shieldGenerators) ml.push(["Schild aus", 1, "shg"]);
+    else if (nf > 1) faces.slice(0, 4).forEach((v, i) => { if (v < .6) ml.push([T("Schild") + " " + T(FNAME[0][i]) + " " + T(proz(v)), v < .25 ? 2 : 1, "f" + i, 1]); });
+    else if (nf === 1 && faces[0] < .6) ml.push([T("Schild") + " " + T(proz(faces[0])), faces[0] < .25 ? 2 : 1, "f0", 1]);
+    ml.sort((x, y) => y[1] - x[1]); // Störungen vor Hinweisen, sonst in der Reihenfolge von oben
+    const orte = {}; ml.forEach(([, lv, ort], i) => { if (ort && !orte[ort]) orte[ort] = [i + 1, lv]; });
+    const zeilen = ml.length > 4 ? ml.slice(0, 3) : ml;
+    ht("Ml", !vs ? `<tr class="dm"><th scope="row">—</th><td>—</td></tr>` : !ml.length ? `<tr class="dm"><th scope="row">—</th><td>${esc(T("Keine"))}</td></tr>`
+      : zeilen.map(([t, lv, , fertig], i) => `<tr class="${lv === 2 ? "x" : "w"}"><th scope="row">${i + 1}</th><td>${eng(fertig ? t : T(t))}</td></tr>`).join("") + (ml.length > 4 ? `<tr class="dm"><th scope="row">+</th><td>${esc(Tf("{0} weitere", ml.length - 3))}</td></tr>` : ""));
+    for (const k of ["pp", "cool", "shg", "she", "life", "thr", "wpn", "sens", "grav", "res", "qd", "f0", "f1", "f2", "f3"]) { const o = orte[k], e = el("T_" + k); if (!e) continue; const bild = o ? o.join() : "";
+      if (e._b !== bild) { e._b = bild; e.toggleAttribute("hidden", !o); if (o) { e.lastChild.textContent = o[0]; e.firstChild.setAttribute("fill", o[1] === 2 ? GLUT : AMBER); e.setAttribute("aria-label", Tf("Meldung {0}", o[0])); } } }
+    /* Schild */
+    polarZeichne(faces); nm("ShG", sh ? proz(lvl) : "—"); nm("ShHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("PolarS", "la gl" + (sh ? "" : " blass"));
+    for (let i = 0; i < 4; i++) { const da = i < nf; zeig("Pf" + i, da || (i === 0 && !!vs)); if (!da) { if (i === 0) { tx("Pn0", vs ? "Kein Schild" : ""); nm("Pv0", ""); } continue; }
+      tx("Pn" + i, nf === 1 ? "Rundum" : FNAME[0][i]); nm("Pv" + i, proz(faces[i])); kl("Pv" + i, faces[i] < .25 ? "x" : faces[i] < .6 ? "w" : ""); }
+    /* Quantum */
+    const ziel = get(q, "destination"), unterwegs = qs === "TRAVELING" || qs === "ALIGNING";
+    tx("Qs", q ? (QT[qs] || "—") : vs ? "Kein Antrieb" : "—"); roh("Qz", ziel ? String(ziel.displayName || ziel.id || "") : q ? T("Kein Ziel") : "—"); kl("Qz", "mo u" + (ziel ? " da" : ""));
+    nm("Qsp", q ? proz(num(q.spoolRatio)) : "—"); balken("Qspb", q ? num(q.spoolRatio) : undefined, ""); nm("Qka", q ? proz(num(q.calibrationRatio)) : "—"); balken("Qkab", q ? num(q.calibrationRatio) : undefined, "");
+    const qk = qf === undefined ? "" : qf <= .15 ? "x" : qf <= .4 ? "w" : ""; nm("Qtr", proz(qf)); balken("Qtrb", qf, qk); kl("Qtr", qk); kl("Qtrn", "u" + (qk ? " " + qk : ""));
+    tx("Qzeitn", unterwegs && q.etaSeconds !== undefined ? "Ankunft in" : "Spulzeit"); nm("Qweg", unterwegs && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)) : "");
+    nm("Qzeit", unterwegs && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : sd && sd.qspool ? NF1.format(sd.qspool) + " s" : "—");
+    /* Auftrag */
+    const tc = get(a, "state.trackedContract"), det = get(tc, "details");
+    kl("Auf", "la lauf" + (det ? "" : " leer"));
+    if (det) { tx("At", det.title || "Auftrag"); tx("Az", get(det, "currentObjective.text") || ""); // wie in den Fenstern: Texte des Spiels bleiben, die der Demo finden ihre Übersetzung
+      const fertig = num(det.objectivesCompleted) || 0, alle = num(det.objectivesTotal) || 0, endet = num(det.endsAtUnixMs), jetzt = num(get(f, "header.gameTimeUnixMs")) || Date.now(); let k = "";
+      if (alle && alle <= 8) for (let i = 0; i < alle; i++) k += `<i${i < fertig ? ' class="voll"' : ""}></i>`;
+      ht("Aq", alle ? `${k}<b>${fertig} / ${alle}</b>` : ""); ht("Ar", endet ? `${esc(T("RESTZEIT"))} <b${endet - jetzt < 300000 ? ' class="eil"' : ""}>${eng(fmtDur((endet - jetzt) / 1000))}</b>` : "");
+    } else { tx("At", tc ? "Auftrag wird geladen" : "Kein Auftrag verfolgt"); tx("Az", ""); ht("Aq", ""); ht("Ar", ""); }
+    /* Schriftfeld */
+    const dbg = get(f, "game.debug"), uni = num(get(dbg, "universeTimeUnixMs")), zeit = new Date(uni || Date.now() - new Date().getTimezoneOffset() * 60000);
+    tx("Ben", typ === "GROUND" || typ === "GRAVLEV" ? "Anlagenschema Fahrzeug" : "Anlagenschema Schiff");
+    nm("Stand", `${zeit.getUTCFullYear()}-${zwei(zeit.getUTCMonth() + 1)}-${zwei(zeit.getUTCDate())} / ${zwei(zeit.getUTCHours())}:${zwei(zeit.getUTCMinutes())}:${zwei(zeit.getUTCSeconds())}`);
+    const sfps = num(get(dbg, "server.fps")), ping = num(get(dbg, "network.pingMs")); nm("Srv", sfps === undefined ? "—" : NF0.format(sfps) + " FPS"); nm("Ping", ping === undefined ? "—" : NF0.format(ping) + " ms");
+    roh("Prof", PROF.name(PROF.n));
+    /* Tasten */
+    const taste = (k, text, lampe) => { tx("Ks_" + k, text); kl("Kl_" + k, lampe); };
+    const gear = fs && fs.gear !== undefined ? en(fs.gear, "VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null, tuer = get(vs, "doors"), offen = tuer && en(tuer.openState, "DOOR_OPEN_STATE_"), zu = tuer && en(tuer.lockState, "DOOR_LOCK_STATE_");
+    taste("gear", gear ? TXT.dep[gear] : "—", gear === "DEPLOYED" ? "an" : gear && gear !== "RETRACTED" && gear !== "UNSPECIFIED" ? "w" : "");
+    taste("licht", vs ? (vs.lightsEnabled ? "An" : "Aus") : "—", vs && vs.lightsEnabled ? "an" : "");
+    taste("tuer", tuer ? ({OPENED: "Offen", CLOSED: "Zu"}[offen] || "—") : "—", offen === "OPENED" ? "w" : "");
+    taste("schloss", tuer ? ({LOCKED: "Verriegelt", UNLOCKED: "Offen"}[zu] || "—") : "—", zu === "LOCKED" ? "an" : "");
+    for (const [k, pk] of [["shd", "shieldGenerators"], ["wpn", "weapons"], ["thr", "engines"]]) taste(k, pw ? (pw[pk] ? "Ein" : "Aus") : "—", pw && pw[pk] ? "an" : "");
+    taste("qm", vs ? (opm === "QUANTUM_NAVIGATION" ? "Modus ein" : "Modus aus") : "—", opm === "QUANTUM_NAVIGATION" ? "an" : "");
+    /* Leiste: Discord und Sperre */
+    const d = typeof DC === "object" && DC && DC.st; if (zeig("Dc", !!(d && d.an))) leisteFasse(); nm("DcN", d && d.phase === "bereit" && d.kanal ? String((d.leute || []).length) : "");
+    kl("Sperre", "lt lm" + (controlsLocked ? " on" : ""));
+    ht("Marke", eng(Tf("SC Cockpit {0} / Leitstand", VERSION) + (demo ? " / Demo" : "")));
+  }
+
+  /* ---------- Blatt, Lage und Maßstab ---------- */
+  function bauen() {
+    root = document.createElement("div"); root.id = "ls";
+    root.innerHTML = trHTML(`<div id="lsS"><div id="lsB"><div class="la" id="lsRahmen"></div><div class="la" id="lsKopf">${kopf()}</div><div class="la" id="lsLeiste">${leisteBau()}</div><div class="la" id="lsMeld">${meldBau()}</div>`
+      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la lsp" id="lsRiss">${rissBau()}</div><div class="la lsp" id="lsPolar">${polarBau()}</div><div class="la frei" id="lsFlug">${flugBau()}</div>`
+      + `<div class="la" id="lsUnten">${untenBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div></div></div>`);
+    $("stash").appendChild(root); blatt = root.querySelector("#lsB");
+    root.addEventListener("click", e => {
+      const t = e.target.closest(".lt[data-v]"); if (t) { pickView(t.dataset.v, t); return; }
+      if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
+      else if (e.target.closest("#lsDc")) DC.oeffnen();
+      else if (e.target.closest("#lsSperre")) $("lockBtn").click();
+    });
+    // Liegt ein Update bereit, trägt der Knopf „Optionen“ im Blatt denselben Punkt wie der Knopf über den Fenstern.
+    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) kl("Menu", "lt lm" + (m.neu ? " neu" : "")); };
+    gSkala(6); leer = {f: null, a: null, vs: null, fl: null, ins: null, w: null};
+  }
+  // Passt das Blatt lesbar auf diesen Bildschirm? Auf sehr schmalen Geräten zeigt „Auto“ stattdessen die Fenster der Ansicht Flug.
+  const passt = () => innerWidth >= 640;
+  /* Das Blatt wird im Ganzen skaliert. Passt es im Hoch- oder Querformat nicht mehr lesbar auf den Bildschirm
+     (unter 72 Prozent), nimmt es die volle Breite und die Seite rollt. Mit „Blatt immer ganz zeigen“ rollt nichts,
+     dann gilt das Format, in dem das Blatt größer wird. */
+  function passe() {
+    const w = innerWidth, h = innerHeight, mq = Math.min(w / MASS.quer[0], h / MASS.quer[1]), mh = Math.min(w / MASS.hoch[0], h / MASS.hoch[1]);
+    let l = "hoch", m = mh; rollt = false;
+    if (CFG.blattGanz) { if (mq > mh) { l = "quer"; m = mq; } }
+    else if (w > h && mq >= .72) { l = "quer"; m = mq; }
+    else if (mh < .72) { m = Math.max(.6, Math.min(1, w / MASS.hoch[0])); rollt = true; }
+    if (l !== lage) { lage = l; blatt.className = l; el("Rahmen").innerHTML = rahmen(l); }
+    massstab = m; const [W, H] = MASS[l], s = root.firstChild.style;
+    s.width = Math.round(W * m) + "px"; s.height = Math.round(H * m) + "px"; blatt.style.transform = `scale(${m.toFixed(4)})`; root.classList.toggle("rollt", rollt);
+  }
+  // Die Reiter rücken zusammen, bis alle in die Zeile passen (längere Wörter im Englischen, Discord-Knopf daneben)
+  function leisteFasse() { const t = root.querySelector(".ltabs"); if (!t.isConnected) return; let p = 10; t.style.setProperty("--tp", p + "px"); while (t.scrollWidth > t.clientWidth + 1 && p > 2) t.style.setProperty("--tp", --p + "px"); }
+  function einbauen(cv) { cv.appendChild(root); passe(); leisteFasse(); frisch = true; for (const id of ["Name", "Ort", "Modus"]) { const e = el(id); if (e) e._t = null; } hNeu = true; } // Name, Ort und Modus: ihre Schrift wird am sichtbaren Blatt neu eingepasst
+  function zeige(c) {
+    if (!root.isConnected) return;
+    c = c || leer; schnell(c);
+    if (frisch || ++zaehler % 3 === 0) { frisch = false; langsam(c); }
+  }
+  function leiste(gv) {
+    root.querySelectorAll(".lt[data-v]").forEach(b => { const v = b.dataset.v, k = "lt" + (v === view ? " on" : "") + (v === "auto" && viewMode === "auto" ? " auto" : "") + (v === gv && v !== "auto" ? " live" : ""); if (b.className !== k) b.className = k; });
+  }
+  // Zustand der Verbindung: Lampe im Feld „Modus“, dazu bei Bedarf ein Hinweis in der Kopfzeile des Blatts
+  function verbindung(st, txt, kopfzeile, text, art) {
+    tx("LiveT", txt); kl("Live", "lv " + (st === "connected" ? "ok" : st === "demo" ? "demo" : st === "connecting" || st === "starting" ? "" : art === "err" ? "x" : "w"));
+    zeig("Hinweis", !!kopfzeile); tx("Hk", kopfzeile || ""); tx("Ht", text || ""); kl("Hinweis", "la ltab" + (art === "err" ? " x" : art === "info" ? "" : " w"));
+  }
+  bauen();
+  return {einbauen, zeige, merke, leiste, verbindung, passt, passe};
+})();

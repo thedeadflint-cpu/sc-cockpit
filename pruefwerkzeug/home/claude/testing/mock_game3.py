@@ -13,7 +13,7 @@ ACTS = json.load(open(ACTIONS_JSON))["actions"]
 
 S = {"gear": False, "lights": True, "coupled": True, "esp": True, "gsafe": True, "cruise": False, "limiter": True,
      "prox": True, "stab": True, "core": True, "wind": False, "cmd": False, "grav": True, "pwr_eng": True, "pwr_wpn": True,
-     "pwr_shd": True, "mm": "SCM", "doors": "CLOSED", "lock": "LOCKED", "gimbal_locked": False, "stagger": False, "lag": True,
+     "pwr_shd": True, "pwr": True, "mm": "SCM", "doors": "CLOSED", "lock": "LOCKED", "gimbal_locked": False, "stagger": False, "lag": True,
      "single": False, "fade": True, "prec": False, "mag": False, "landed": False, "vtol": False, "foot": False, "log": []}
 LOCK = threading.Lock()
 MAP = {"v_toggle_landing_system": "gear", "v_lights": "lights", "v_ifcs_vector_decoupling_toggle": "coupled",
@@ -21,7 +21,7 @@ MAP = {"v_toggle_landing_system": "gear", "v_lights": "lights", "v_ifcs_vector_d
        "v_ifcs_speed_limiter_toggle": "limiter", "v_ifcs_proximity_assist_toggle": "prox", "v_ifcs_stability_toggle": "stab",
        "v_ifcs_core_toggle": "core", "v_ifcs_wind_compensation_toggle": "wind", "v_ifcs_command_toggle": "cmd",
        "v_ifcs_gravity_compensation_toggle": "grav", "v_power_toggle_thrusters": "pwr_eng", "v_power_toggle_weapons": "pwr_wpn",
-       "v_power_toggle_shields": "pwr_shd", "v_weapon_gimbals_state_toggle": "gimbal_locked",
+       "v_power_toggle_shields": "pwr_shd", "v_power_toggle": "pwr", "v_weapon_gimbals_state_toggle": "gimbal_locked",
        "v_weapon_staggered_fire_toggle": "stagger", "v_weapon_pip_toggle_lead_lag": "lag",
        "v_weapon_pip_combination_type_toggle": "single", "v_weapon_pip_fade_toggle": "fade",
        "v_weapon_pip_prec_line_toggle": "prec", "v_weapon_ui_scale_toggle": "mag", "v_vtol_toggle": "vtol"}
@@ -49,13 +49,14 @@ def frame(seq, t):
     for lid, name in [("Stanton", "Stanton"), ("Stanton4", "microTech"), ("NB", "New Babbage")]:
         ln = s.location.hierarchy.add(); ln.id = lid; ln.display_name = name
     with LOCK:
-        arm = S.get("arm", True); loc = S.get("loc")
+        arm = S.get("arm", True); loc = S.get("loc"); jur = S.get("jur", "UEE")
     s.location.armistice_zone = bool(arm)
     if loc:  # anderer Ort: Liste von Namen, außen zuerst
         del s.location.hierarchy[:]
         for name in loc:
             ln = s.location.hierarchy.add(); ln.id = name.replace(" ", ""); ln.display_name = name
-    s.location.jurisdiction.id = "UEE"; s.location.jurisdiction.display_name = "UEE"; s.crime_stat = 0
+    if jur: s.location.jurisdiction.id = jur.replace(" ", ""); s.location.jurisdiction.display_name = jur  # "jur": "" lässt die Gerichtsbarkeit weg
+    s.crime_stat = 0
     a.environment.external_temperature = 21; a.environment.breathable_atmosphere = True
     with LOCK:
         st = dict(S)
@@ -107,10 +108,11 @@ def frame(seq, t):
         ins.radar_altitude = 3.4028234663852886e38  # so meldet es das echte Spiel im freien Raum
         ins.atmospheric_density = 0.00001
     p = vs.power
-    p.powerplants = True; p.engines = st["pwr_eng"]; p.weapons = st["pwr_wpn"]; p.coolers = True; p.life_support = True
-    p.gravity_generators = True; p.sensors = True; p.shield_generators = st["pwr_shd"]; p.shield_emitters = st["pwr_shd"]
-    vs.shields.level = 0.7 if st["pwr_shd"] else 0
-    vs.shields.faces.extend([0.9, 0.4, 0.8, 0.7] if st["pwr_shd"] else [0, 0, 0, 0])
+    on = st["pwr"]  # Kraftwerk (v_power_toggle oder {"pwr": false} in /tmp/mock_ctl.json): ohne Strom ist alles Übrige aus
+    p.powerplants = on; p.engines = on and st["pwr_eng"]; p.weapons = on and st["pwr_wpn"]; p.coolers = on; p.life_support = on
+    p.gravity_generators = on; p.sensors = on; p.shield_generators = on and st["pwr_shd"]; p.shield_emitters = on and st["pwr_shd"]
+    vs.shields.level = 0.7 if p.shield_generators else 0
+    vs.shields.faces.extend(st.get("faces", [0.9, 0.4, 0.8, 0.7]) if p.shield_generators else [0, 0, 0, 0])
     vs.health = st.get("hull", 0.72)
     vs.master_mode.mode = types.VEHICLE_MASTER_MODE_SCM if st["mm"] == "SCM" else types.VEHICLE_MASTER_MODE_NAVIGATION
     vs.master_mode.spooled = True
@@ -125,7 +127,7 @@ def frame(seq, t):
     ws_.gimbals_locked = st["gimbal_locked"]; ws_.staggered_fire = st["stagger"]; ws_.use_lag_pips = st["lag"]
     ws_.use_single_pips = st["single"]; ws_.use_fading_pips = st["fade"]; ws_.precision_lines = st["prec"]; ws_.magnified_ui = st["mag"]
     for nm in st.get("wpn", ["KLWE_LaserRepeater_S3_834300373229", "KLWE_LaserRepeater_S3_834300373230", "BEHR_LaserCannon_S4_834300373301", "BEHR_LaserCannon_S4_834300373302"]):
-        x = w.weapons.add(); x.name = nm; x.is_powered = st["pwr_wpn"]; x.ready_to_fire = st["pwr_wpn"]; x.contained_in_preset = True
+        x = w.weapons.add(); x.name = nm; x.is_powered = on and st["pwr_wpn"]; x.ready_to_fire = on and st["pwr_wpn"]; x.contained_in_preset = True
     cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_DECOY; cm.amount = 20
     cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_NOISE; cm.amount = 4
     return f
@@ -175,6 +177,10 @@ class Svc(services.GameTelemetryServiceServicer):
             elif name.startswith("v_operator_mode_cycle_"):
                 L = ["FLIGHT","COMBAT","MISSILE","SCANNING","MINING","SALVAGE","REFUEL","QUANTUM_NAVIGATION"]; i = L.index(S.get("op","FLIGHT"))
                 S["op"] = L[(i + (-1 if name.endswith("back") else 1)) % len(L)]
+            elif name.startswith("v_power_set_"):  # gezielt ein- oder ausschalten: v_power_set_on, v_power_set_weapons_off ...
+                teile = name[len("v_power_set_"):].split("_")
+                feld = {"": "pwr", "weapons": "pwr_wpn", "shields": "pwr_shd", "thrusters": "pwr_eng"}.get("_".join(teile[:-1]))
+                if feld and teile[-1] in ("on", "off"): S[feld] = teile[-1] == "on"
             elif name == "v_open_all_doors": S["doors"] = "OPENED"
             elif name == "v_close_all_doors": S["doors"] = "CLOSED"
             elif name == "v_lock_all_doors": S["lock"] = "LOCKED"

@@ -1,17 +1,32 @@
-# SC Cockpit 5.4
+# SC Cockpit 5.5
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
-deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen zwei
-Ansichten, beide auf Deutsch und Englisch:
+deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen drei
+Ansichten, alle auf Deutsch und Englisch:
 
-- **Klassik**: die Optik aus Version 4 mit freien Fenstern. Damit startet das Dashboard.
+- **Klassik**: die Optik aus Version 4 mit freien Fenstern. Sie ist die Vorgabe.
 - **MFD**: Mehrzweckanzeigen mit festen Seiten und sechs Tasten.
+- **Leitstand**: ein technisches Blatt mit Anlagenschema, dazu dieselben Fenster wie in der klassischen Ansicht.
+
+Alle drei zeigen dieselben Daten und können dasselbe. Beim Öffnen fragt das Dashboard, welche es sein soll
+(siehe „Ansicht wählen“).
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.5
+
+- **Leitstand**, die dritte Ansicht: Schiff, Schilde, Energie, Flugwerte, Tanks, Meldungen und Tasten auf einem Blatt,
+  dazu alle Ansichten von Flug bis Trading. Siehe „Bedienung: Leitstand“.
+- **Auswahl beim Start**: alle drei Ansichten mit Vorschaubild. „Nicht mehr fragen“ legt die Ansicht fest.
+- **Optionen in allen Ansichten gleich aufgebaut.** In der MFD-Ansicht heißt das Menü jetzt „Optionen“.
+- **Warnung bei Bergbau und Bergung ohne Energie** in allen drei Ansichten. Sie zeigt nur an und schaltet nichts.
+
+Von 5.4 kommst du per Klick hierher: Optionen, „Updates“. Alle Einzelheiten in `CHANGELOG.md`.
 
 
 ## Neu in 5.4
@@ -81,7 +96,7 @@ selbst mit.
 Das Programm erscheint als Symbol im Infobereich der Taskleiste (neben der Uhr) und öffnet das
 Dashboard als eigenes Fenster. Bei mehreren Monitoren nimmt es den, der hochkant steht, sonst
 den Zweitmonitor, und geht dort ins Vollbild. Eine Passphrase musst du nicht eintippen: das
-Programm liest sie aus dem Spielprofil.
+Programm liest sie aus dem Spielprofil. Als Erstes wählst du die Ansicht: Klassik, MFD oder Leitstand.
 
 Beim allerersten Start warnt Windows vermutlich („Der Computer wurde durch Windows geschützt“),
 weil das Programm nicht signiert ist. Über „Weitere Informationen“ und „Trotzdem ausführen“
@@ -100,18 +115,21 @@ Symbol im Infobereich:
 Es gibt drei Profile. Ab Werk heißen sie „Monitor“, „Tablet“ und „Profil 3“, du kannst sie
 umbenennen. Ein Profil merkt sich:
 
-| | MFD-Ansicht | Klassische Ansicht |
+| | MFD-Ansicht | Klassische Ansicht und Leitstand |
 |---|---|---|
-| Ansicht | MFD oder Klassik | MFD oder Klassik |
+| Ansicht | Klassik, MFD oder Leitstand, und ob beim Start gefragt wird | dasselbe |
 | Anordnung | Aufteilung oder eigene Anordnung, je Format (hoch, quer) | eigene Fensteranordnung je Ansicht |
 | Inhalt | Seitenwahl je Anzeige | ein- und ausgeblendete Fenster |
-| Aussehen | Farbe, Animationen, Ruckeln | Farbschema, Animationsstufe, Ruckeln |
+| Aussehen | Farbe, Animationen, Ruckeln | Farbschema (nur Klassik), Animationsstufe, Ruckeln |
 | Verhalten | Bildrate, Warnton, Nachfrage nach der Landung, festgehaltene Ansicht | dasselbe, dazu Töne, automatischer Wechsel, Sperre |
+
+Klassik und Leitstand haben dieselben Fenster, merken sich Anordnung und Schalter aber getrennt. Wer im Leitstand
+umräumt, ändert die klassische Ansicht nicht.
 
 So gehst du damit um:
 
-- **Wählen**: in der MFD-Ansicht die Taste mit dem Profilnamen oben rechts oder das Menü, in
-  der klassischen Ansicht „Optionen“, Abschnitt Profil.
+- **Wählen**: in jeder Ansicht „Optionen“, Abschnitt Profil. In der MFD-Ansicht zusätzlich die Taste mit dem
+  Profilnamen oben rechts.
 - **Speichern** musst du nicht. Jede Änderung steht sofort im Profil und gilt nach dem Neustart.
 - **Jedes Gerät merkt sich sein Profil.** Ein neues Gerät beginnt am PC mit dem dort zuletzt
   gewählten Profil (ab Werk „Monitor“), im Heimnetz mit dem dort zuletzt gewählten (ab Werk
@@ -126,21 +144,33 @@ Die Profile liegen in der Datei `profile.json` neben dem Programm. Wer sie siche
 einen anderen PC kopiert, nimmt seine Anordnungen mit. Der Browser braucht dafür keinen eigenen
 Speicher mehr, es ist also gleich, ob er Daten beim Schließen löscht.
 
-Ab Werk zeigt jedes Profil die klassische Ansicht. Wer schon einmal ausdrücklich zur MFD-Ansicht
-gewechselt hat, behält sie. Zwischen den Ansichten wechselst du so, die Wahl gehört zum Profil:
+### Ansicht wählen
 
-| Von | Weg |
+Beim Öffnen zeigt das Dashboard die drei Ansichten nebeneinander, jede mit einem Vorschaubild. Ein Tipp auf eine
+Karte (oder die Tasten 1 bis 3) öffnet die Ansicht und merkt sie im Profil. Die zuletzt gewählte trägt das Schild
+„Vorgabe“, ab Werk ist das die klassische.
+
+- **Nicht mehr fragen**: ankreuzen, dann die Ansicht wählen. Dieses Profil startet künftig gleich damit.
+- **Wieder fragen**: Optionen, Abschnitt Ansicht, „Beim Start nach der Ansicht fragen“.
+- **Später wechseln**: Optionen, Abschnitt Ansicht. Dort stehen Klassisch, MFD und Leitstand nebeneinander, in allen
+  drei Ansichten an derselben Stelle.
+- Die Frage gehört zum Profil. Monitor und Tablet können also verschieden starten, eines mit Frage, eines ohne.
+- Nach dem Update von 5.4 fragt jedes Profil, bis du „Nicht mehr fragen“ ankreuzt. Deine bisherige Ansicht ist
+  die Vorgabe, Anordnungen und Schalter bleiben.
+
+Direkte Adressen, falls du sie brauchst:
+
+| Adresse | Wirkung |
 |---|---|
-| MFD zu Klassik | „Menü“ oben rechts, Abschnitt Optik, „Zur klassischen Ansicht wechseln“ |
-| Klassik zu MFD | „Optionen“ oben rechts, Abschnitt Optik, „Zur MFD-Ansicht wechseln“ |
-
-Direkte Adressen, falls du sie brauchst: `/klassik` für die klassische Ansicht, `/?mfd` für die
-MFD-Ansicht, `/klassik?demo` für die klassische Ansicht mit Beispieldaten.
+| `/klassik`, `/mfd`, `/leitstand` | öffnet diese Ansicht ohne Frage und merkt sie im Profil |
+| `/start` | zeigt die Auswahl, auch wenn die Frage abgestellt ist |
+| `/?mfd` | zeigt die MFD-Ansicht einmal, ohne sie zu merken |
+| `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo` | die Ansicht mit Beispieldaten |
 
 
 ## Updates
 
-Gibt es eine neue Version, erscheint ein Punkt am Knopf „Menü“ (MFD) oder „Optionen“ (Klassik), und im Menü des
+Gibt es eine neue Version, erscheint ein Punkt am Knopf „Optionen“, und im Menü des
 Symbols steht „Update auf … installieren“. Eingebaut wird nur, wenn du es dort oder im Abschnitt „Updates“ anklickst,
 und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg und lädt sich dann selbst neu.
 
@@ -159,8 +189,8 @@ Alle Versionen: https://github.com/thedeadflint-cpu/sc-cockpit/releases
 
 ## Sprache
 
-Umschalten kannst du an drei Stellen: im Menü der MFD-Ansicht, in den Optionen der klassischen
-Ansicht und per Rechtsklick auf das Symbol im Infobereich.
+Umschalten kannst du an zwei Stellen: in den Optionen jeder Ansicht und per Rechtsklick auf das
+Symbol im Infobereich.
 
 | Einstellung | Wirkung |
 |---|---|
@@ -168,7 +198,8 @@ Ansicht und per Rechtsklick auf das Symbol im Infobereich.
 | Deutsch, English | fest für das Programm und alle Geräte |
 
 Die Sprache gilt für das Programm, nicht für ein Profil. Alle offenen Anzeigen stellen sich
-sofort um. Übersetzt sind beide Ansichten, das Menü am Symbol und die Seite „Tablet verbinden“.
+sofort um. Übersetzt sind alle drei Ansichten, die Auswahl beim Start, das Menü am Symbol und die
+Seite „Tablet verbinden“. Der Name „Leitstand“ bleibt auch im Englischen stehen.
 Im Englischen stehen Zahlen mit Punkt und Komma wie dort üblich (7,200 HP, 1.0 g), Entfernungen
 in Mm und Gm wie im Spiel. Namen von Schiffen, Waffen und Gegenständen kommen aus den
 Spieldaten und sind in beiden Sprachen englisch.
@@ -179,17 +210,18 @@ Spieldaten und sind in beiden Sprachen englisch.
 **Quantensprung.** Beim Ausrichten und im Sprung ziehen Sterne als Streifen vorbei. In der
 MFD-Ansicht geschieht das im Fenster oben auf der Seite NAV. Darunter liegt die Reise als
 Strahl: links der Start, rechts das Ziel, dazwischen wandert die Schiffsmarke. In der
-klassischen Ansicht laufen die Sterne hinter den Fluginstrumenten. Ist der Sprung vorbei, steht
-wieder alles still.
+klassischen Ansicht und in den Fenstern des Leitstands laufen die Sterne hinter den
+Fluginstrumenten. Das Blatt des Leitstands zeigt Ziel, Ankunft und Reststrecke im Feld „Ziel“. Ist der
+Sprung vorbei, steht wieder alles still.
 
 **Raketenwarnung.** Meldet das Spiel eine Rakete im Anflug, erscheint oben ein roter Balken,
-dazu ein roter Rahmen (MFD) oder ein roter Schein (Klassik) um den ganzen Bildschirm, mit dem
+dazu ein roter Rahmen (MFD) oder ein roter Schein (Klassik, Leitstand) um den ganzen Bildschirm, mit dem
 Hinweis zur Abwehr und dem Bestand an Decoy und Noise. Hat eine Rakete nur aufgeschaltet,
 bleibt es bei einem gelben Hinweis ohne Rahmen. Mit eingeschaltetem Warnton piept es dazu.
 Welche Lenkart die Rakete hat, meldet das Spiel nicht, deshalb bleibt der Rat allgemein.
 
 **Nachfrage nach der Landung.** Zwei Sekunden nach dem Aufsetzen fragt das Dashboard in
-beiden Ansichten mit einer Karte, ob Wartung ansteht, und nennt den Grund:
+allen Ansichten mit einer Karte, ob Wartung ansteht, und nennt den Grund:
 
 | Anlass | Schwelle |
 |---|---|
@@ -198,7 +230,7 @@ beiden Ansichten mit einer Karte, ob Wartung ansteht, und nennt den Grund:
 | Nachladen | Täuschkörper unter dem Bestand ab Werk, ohne Schiffsdaten unter 5 Stück |
 | Störungen | eine Warnleuchte steht auf Hinweis oder Störung |
 
-Wo gefragt wird, stellst du ein (MFD: Menü, „Nachfrage“; Klassik: Optionen, „Nachfrage“):
+Wo gefragt wird, stellst du ein (Optionen, Hinweise, „Nachfrage“):
 
 | Einstellung | Wirkung |
 |---|---|
@@ -211,8 +243,8 @@ Waffenruhezone bist, und dort gibt es Wartung fast immer. Das ist eine Näherung
 Außenposten ohne Waffenruhe bleibt die Frage aus, auch wenn er Wartung hätte.
 
 „mobiGlas öffnen“ öffnet das mobiGlas, dort buchst du die Wartung am Landeplatz. „Später“
-schließt die Frage bis zur nächsten Landung (mindestens drei Sekunden in der Luft). Die
-klassische Ansicht bietet zusätzlich „Flugbereit“ an, wenn die Triebwerke aus sind. Gefragt
+schließt die Frage bis zur nächsten Landung (mindestens drei Sekunden in der Luft). Klassik
+und Leitstand bieten zusätzlich „Flugbereit“ an, wenn die Triebwerke aus sind. Gefragt
 wird im Pilotensitz, nicht als Schütze oder Mitflieger. Reparieren selbst bietet das Spiel
 nicht als Aktion an.
 
@@ -221,15 +253,16 @@ kurz. Das ist jetzt ein eigener Schalter, unabhängig von den Animationen:
 
 | Ansicht | Schalter | Vorgabe |
 |---|---|---|
-| MFD | Menü, „Ruckeln bei Treffern am Rumpf“ | aus (neu in 5.2) |
+| MFD | Optionen, Darstellung, „Ruckeln bei Treffern“ | aus (neu in 5.2) |
 | Klassik | Optionen, Darstellung, „Ruckeln bei Treffern“ | ein. Aus, wenn in 5.1 die Animationen aus waren |
+| Leitstand | Optionen, Darstellung, „Ruckeln bei Treffern“ | ein |
 
 Verlangt dein System reduzierte Bewegung, ruckelt nichts.
 
 Das Dashboard löst nie von selbst etwas aus, auch nicht bei einer Raketenwarnung oder nach der
 Landung. Jede Aktion braucht einen Tastendruck von dir.
 
-**AFK-Erinnerung.** Ab Werk aus. Eingeschaltet (MFD: Menü, Anzeige; Klassik: Optionen) erscheint nach
+**AFK-Erinnerung.** Ab Werk aus. Eingeschaltet (Optionen, Hinweise) erscheint nach
 8 Minuten ohne erkannte Eingabe eine Karte, auf Wunsch mit Ton; die Zeit ist einstellbar. „Einmal winken“
 (zu Fuß) oder „Einmal pingen“ (im Schiff) sendet genau einen Befehl, und nur, wenn du tippst.
 
@@ -238,6 +271,22 @@ Landung. Jede Aktion braucht einen Tastendruck von dir.
 - Lenken und Laufen sieht SC Cockpit nicht als Eingabe. Als Eingabe zählen Sitz, Modus, Fahrwerk, Licht und
   Boost. Die Karte kann also auch kommen, während du fliegst.
 - Ob ein Gruß oder Ping aus dem Dashboard den AFK-Kick verhindert, ist nicht geprüft.
+
+**Bergbau und Bergung ohne Energie.** Schaltest du in den Bergbau- oder Bergungsmodus und das Kraftwerk ist
+noch aus, warnt das Dashboard rot mit „Energie aus“ und bietet „Energie einschalten“ an. Ist nur die Waffenenergie
+aus, steht dort gelb „Waffenenergie aus“.
+
+| Ansicht | Wo die Warnung steht |
+|---|---|
+| Klassik, Leitstand | im Fenster Bergbau oder Bergung über der Zeichnung, dazu einmal als Meldung |
+| Leitstand, Blatt | im Feld „Modus“ und in der Meldeliste |
+| MFD | im Kopf der Seiten BERGBAU und BERGUNG, das Feld oben rechts wird zur Taste; dazu Fußzeile und Protokoll |
+
+- Die Warnung zeigt nur an. Eingeschaltet wird erst, wenn du die Taste tippst: ein Tipp, ein Befehl.
+- Mit eingeschalteten Tönen kommt beim abgeschalteten Kraftwerk ein Warnton.
+- Abschalten: Optionen, Hinweise, „Warnung bei Bergbau und Bergung ohne Energie“.
+- Ob Bergbaulaser und Bergungsköpfe im Spiel an der Waffenenergie hängen, konnte ich nicht belegen. Der gelbe
+  Hinweis nennt deshalb nur den Zustand und rät zum Prüfen.
 
 **Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“:
 Reise mit Ziel, Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel
@@ -297,8 +346,8 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 ### Anzeigen frei anordnen
 
 Ab Werk wählt das Dashboard eine feste Aufteilung, die zum Fenster passt (zum Beispiel 2 × 3
-Anzeigen hochkant). Im Menü unter „Aufteilung“ kannst du eine andere festlegen. Wenn dir das
-nicht reicht: Menü, „Anzeigen frei anordnen“.
+Anzeigen hochkant). In den Optionen unter „Anordnung“ kannst du eine andere festlegen. Wenn dir das
+nicht reicht: Optionen, „Anzeigen frei anordnen“.
 
 | Handgriff | Wirkung |
 |---|---|
@@ -321,12 +370,24 @@ Gut zu wissen:
 - Solange du anordnest, bleibt die Ansicht stehen und die Tasten der Anzeigen ruhen.
 - Das geht mit Maus und Finger.
 
-### Menü
+### Optionen
 
-Rechts oben. Dort stellst du ein: Profil, Sprache, Aufteilung und freie Anordnung, Farbe,
-Bildrate, Warnton, Animationen (Sternstreifen im Sprung, Warnblinken), Ruckeln bei Treffern,
-Nachfrage nach der Landung, Vollbild, Optik. Am PC zusätzlich: Monitor für das Dashboard,
-Netzmodus, Passphrase von Hand, Diagnose, Messprotokoll.
+Rechts oben, bis 5.4 hieß der Knopf „Menü“. Die Abschnitte stehen in allen drei Ansichten in derselben Reihenfolge:
+
+| Abschnitt | Inhalt in der MFD-Ansicht |
+|---|---|
+| Profil | wählen, umbenennen, kopieren, zurücksetzen |
+| Sprache | Automatisch, Deutsch, English |
+| Ansicht | Klassisch, MFD, Leitstand; „Beim Start nach der Ansicht fragen“ |
+| Anzeigen | Seitenwahl zurücksetzen |
+| Anordnung | Aufteilung, „Anzeigen frei anordnen“ |
+| Automatischer Wechsel | was „Auto“ tut |
+| Darstellung | Farbe, Bildrate, Animationen (Sternstreifen im Sprung, Warnblinken), Töne, Ruckeln bei Treffern, Vollbild |
+| Hinweise | Warnung ohne Energie, Nachfrage nach der Landung, AFK-Erinnerung |
+| Verbindung und Demo | Zustand der Verbindung, am PC die Passphrase von Hand, Demo-Daten |
+| Programm (nur am PC) | Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor, Tablet verbinden, Diagnose, Messprotokoll |
+| Discord, Updates (nur am PC) | siehe die Abschnitte dazu |
+| Info | Version und Stand der Spieldaten |
 
 Vollbild verlassen: F11. Fenster schließen: Alt+F4. Ein neu gewählter Monitor gilt ab dem
 nächsten Öffnen: Fenster schließen, dann links auf das Symbol im Infobereich klicken. Läuft das
@@ -341,18 +402,20 @@ oben rechts schaltet alle Knöpfe ab. Doppelklick auf eine freie Stelle schaltet
 
 Unter „Optionen“:
 
-- **Profil** und **Sprache**: siehe oben.
+- **Profil**, **Sprache** und **Ansicht**: siehe oben.
 - **Fenster**: je Ansicht ein- und ausblenden. Ausgeblendete Fenster geben ihren Platz frei.
 - **Anordnung**: „Fenster verschieben“ startet den Bearbeiten-Modus. Dort ziehst du ein
   Fenster an eine andere Stelle und änderst an der Ecke unten rechts seine Größe.
   „Automatisch anordnen“ und „Alles zurücksetzen“ stellen die Vorgabe wieder her.
-- **Automatischer Wechsel**: welche Ansichten „Auto“ von selbst wählen darf.
-- **Darstellung**: Farbschema, Töne, Abwehrhinweis über den Instrumenten, Ruckeln bei Treffern.
-- **Nachfrage „Gelandet. Wartung?“**: nur in Waffenruhezonen, überall oder aus.
-- **Animationen**: Aus, Dezent, Voll (siehe unten).
-- **Bildrate**: 5, 10 oder 20 Datenpakete pro Sekunde.
-- **Optik**, **Demo**, am PC zusätzlich **Programm** (Netzmodus, Vollbild, Aktionen, Monitor,
-  Passphrase, Tablet verbinden, Diagnose).
+- **Automatischer Wechsel**: welche Ansichten „Auto“ von selbst wählen darf, und ob ein Tipp auf einen Reiter auch das
+  Schiff umschaltet.
+- **Darstellung**: Farbe, Animationen (Aus, Dezent, Voll, siehe unten), Bildrate (5, 10 oder 20 Datenpakete pro
+  Sekunde), Töne, Ruckeln bei Treffern.
+- **Hinweise**: Abwehrhinweis über den Instrumenten, Warnung bei Bergbau und Bergung ohne Energie, Nachfrage
+  „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung.
+- **Verbindung und Demo**: Zustand der Verbindung, am PC die Passphrase von Hand, „Demo starten“.
+- Am PC zusätzlich **Programm** (Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor,
+  Tablet verbinden, Diagnose, Messprotokoll), **Discord** und **Updates**.
 
 Gegenüber Version 4 geändert, nach den Rückmeldungen der Tester:
 
@@ -367,6 +430,43 @@ Gegenüber Version 4 geändert, nach den Rückmeldungen der Tester:
 - Server: `EUW1B-100` statt `pub_euw1b_13459838_100`, „Server-Ruckler“ statt „Hänger“, keine
   Kachel „Spieler“.
 - Kompass: nur nahe einem Planeten. Im freien Raum ist er ausgeblendet.
+
+
+## Bedienung: Leitstand
+
+Der Leitstand ist die dritte Ansicht, neu in 5.5. Er hat alles, was die klassische Ansicht hat: dieselben Reiter von
+Flug bis Trading, dieselben Fenster, Tasten, Optionen, Karten und Warnungen, nur in seinem eigenen Stil. Dazu kommt
+vorn der Reiter „Leitstand“ mit dem Blatt.
+
+**Das Blatt** zeigt auf einer Seite, wie ein technisches Blatt mit Rahmen und Schriftfeld:
+
+| Teil | Inhalt |
+|---|---|
+| Kopf | Schiff mit Maßen, Rolle und Sitz; Standort mit Gerichtsbarkeit; Modus mit Zustand der Verbindung |
+| Meldung | was gerade Aufmerksamkeit braucht: Raketen, Störungen, fehlende Energie |
+| Anlagenschema | Kraftwerk, Hauptschalter und Sammelschiene mit den Abgängen: Kühler, Schilde, Lebenserhaltung, Triebwerke, Waffen, Sensoren, Schwerkraft, Quantumantrieb |
+| Riss | das Schiff von oben mit den Schildseiten und dem Rumpf |
+| Instrumente | Tempo, Höhe, Steigen, G-Kraft, Boost, dazu Tanks, Ziel mit Ankunft und Auftrag |
+| Tasten | Fahrwerk, Licht, Türen, Schlösser, Schilde, Waffen, Triebwerke, Quantum |
+
+Gut zu wissen:
+
+- **Auto** zeigt im Flug das Blatt statt der Fenster der Ansicht Flug. Abstellen: Optionen, Automatischer Wechsel,
+  „Im Flug das Blatt zeigen“. Die Fenster erreichst du jederzeit über den Reiter „Flug“.
+- **Schalten im Schema**: Ein Tipp auf einen Abgang schaltet ihn, soweit das Spiel das anbietet. Der Hauptschalter
+  schaltet mit einem Tipp ein, zum Ausschalten musst du ihn halten.
+- **Das Blatt ist fest.** Verschieben und Ausblenden gibt es in den Ansichten Flug bis Trading, wie in der klassischen
+  Ansicht.
+- **Hoch- und Querformat** haben je eine eigene Aufteilung. Das Blatt wird als Ganzes passend verkleinert. Würde es
+  zu klein, nimmt es die volle Breite und die Seite rollt. Mit „Blatt immer ganz zeigen“ (Optionen, Darstellung) rollt
+  nichts, dafür wird die Schrift kleiner.
+- **Handy**: Unter 640 Punkten Breite zeigt „Auto“ die Fenster untereinander statt des Blatts.
+- **Farben** sind fest: Bernstein heißt Vorsicht, Glutrot heißt Störung. Schildseiten werden unter 60 % gelb und unter
+  25 % rot, der Rumpf unter 50 % und 25 %, die Tanks ab 40 % und 15 %.
+- **Schrift**: B612, entworfen für Anzeigen im Cockpit. Sie liegt dem Programm bei, es wird nichts aus dem Netz geladen.
+
+Der Entwurf des Blatts zeigt zwei Lagen, nahe einem Planeten und im freien Raum. Querformat, Tablet und alle übrigen
+Zustände (gelandet, zu Fuß, Störung, ohne Spiel) habe ich daraus abgeleitet.
 
 
 ## Trading
@@ -421,7 +521,7 @@ Im Cockpit siehst du, wer im Sprachkanal ist und gerade spricht, schaltest Mikro
 teilst den Bildschirm. Das geht auch vom Tablet aus. Nötig ist die Discord-App auf dem Spielrechner, im Browser
 reicht Discord nicht.
 
-**Einrichten, einmalig und nur am PC.** Im Menü (MFD) oder unter Optionen (Klassik) „Discord einrichten“, dann „Einrichten“:
+**Einrichten, einmalig und nur am PC.** Unter Optionen „Discord einrichten“, dann „Einrichten“:
 
 1. Im [Entwicklerportal von Discord](https://discord.com/developers/applications) mit „New Application“ eine Anwendung anlegen.
 2. Unter „OAuth2“ bei „Redirects“ `http://127.0.0.1` eintragen und speichern.
@@ -456,8 +556,9 @@ Stufen der klassischen Ansicht:
 | Dezent (Vorgabe) | nur aus Anlass: Raketenwarnung, Warnblinken, Meldungen, Übergänge beim Umschalten |
 | Voll | alles wie in Version 4: Sterne, Suchstrahlen, Schimmer, nachgleitende Zeiger und Balken, dauernd. Kommen die Bilder nicht nach, stehen die Sterne für 30 Sekunden |
 
-Die MFD-Ansicht kennt dafür einen Schalter (Menü, „Animationen“): Sternstreifen im Sprung und
-Warnblinken an oder aus. Das Ruckeln bei Treffern hat in beiden Ansichten seinen eigenen.
+Die MFD-Ansicht kennt dafür einen Schalter (Optionen, Darstellung, „Animationen“): Sternstreifen im Sprung und
+Warnblinken an oder aus. Das Ruckeln bei Treffern hat in allen Ansichten seinen eigenen. Der Leitstand hat dieselben
+drei Stufen wie die klassische Ansicht.
 
 **Seit 5.4** steht das Sternbild der Stufe „Dezent“ auch im Quantensprung. Im nachgebauten Sprung fiel die Rechenzeit des
 Hauptthreads dadurch von 120 auf 53 ms je Sekunde. Die Tabellen unten sind älter und enthalten das noch nicht.
@@ -535,7 +636,7 @@ weniger Anzeigen, in der klassischen Ansicht Fenster ausblenden.
 3. QR-Code mit dem Tablet scannen.
 
 Die Adresse enthält einen Schlüssel. Ohne ihn kommt niemand hinein, und von außerhalb des
-Heimnetzes wird jede Anfrage abgelehnt. Das gilt für beide Ansichten. Passphrase und
+Heimnetzes wird jede Anfrage abgelehnt. Das gilt für alle Ansichten. Passphrase und
 Einstellungen des Programms (Netzmodus, Monitor, Aktionen) lassen sich nur am PC ändern. Vom
 Tablet aus änderbar sind Profile und Sprache, also nur, was die Anzeige betrifft. Ohne
 Netzmodus ist das Programm von anderen Geräten aus gar nicht erreichbar.
@@ -558,18 +659,18 @@ Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden
 ## Wenn etwas nicht geht
 
 - **„WARTE AUF SPIEL“ oder „Kein Spiel“**: Spiel läuft nicht oder „Game Telemetry“ ist aus.
-- **Passphrase abgelehnt oder fehlt**: im Menü (MFD) oder unter Optionen, Programm (Klassik)
-  die Passphrase aus den Spieloptionen eintragen. Liegt das Spiel in einem ungewöhnlichen
+- **Passphrase abgelehnt oder fehlt**: unter Optionen, „Verbindung und Demo“ die Passphrase aus
+  den Spieloptionen eintragen (nur am PC). Liegt das Spiel in einem ungewöhnlichen
   Ordner, trage ihn in `sc-cockpit.json` unter `sc_ordner` ein, zum Beispiel
   `"D:\\Spiele\\StarCitizen"`.
 - **Tasten sind blass**: „Game Telemetry Actions“ im Spiel einschalten.
-- **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Menü oder Optionen, am PC), spielen, danach „Messprotokoll
+- **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Optionen, Programm, am PC), spielen, danach „Messprotokoll
   speichern“. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Namen,
   Passphrase, Kontostand, Ort und Server stehen nicht darin. Die Dateien liegen im Ordner `messung` neben dem Programm,
   höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„SPIEL STUMM“ in der Kopfzeile**: Das Spiel schickt gerade keine Daten, etwa in einem langen Quantensprung. Die
   letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
-- **Rüstung bleibt leer**: „Diagnose speichern“ (Menü oder Optionen, Programm). Die Datei zeigt
+- **Rüstung bleibt leer**: „Diagnose speichern“ (Optionen, Programm). Die Datei zeigt
   alle Ausrüstungszeilen der `Game.log` mit Platz und Gegenstand, ohne Passphrase und ohne
   Spielernamen. Schick sie mir, dann passe ich die Erkennung an.
 - **Wieder eine unsinnige Zahl**: Schick mir ein Foto und, wenn möglich, die Diagnose. Der
@@ -578,13 +679,15 @@ Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden
   im Programm liegen. Prüfe, ob neben `SC-Cockpit.exe` eine `profile.json` entsteht. Startest
   du das Programm direkt aus der ZIP, liegt es in einem temporären Ordner, den Windows leert.
   Das Programm merkt das, legt Einstellungen und Profile dann unter
-  `%APPDATA%\SC Cockpit` ab und weist im Menü darauf hin. Entpackst du die ZIP danach in einen
+  `%APPDATA%\SC Cockpit` ab und weist in den Optionen darauf hin. Entpackst du die ZIP danach in einen
   eigenen Ordner, übernimmt es sie beim ersten Start von dort.
-- **Falsche Sprache**: Menü oder Optionen, „Sprache“. „Automatisch“ richtet sich nach der
+- **Falsche Sprache**: Optionen, „Sprache“. „Automatisch“ richtet sich nach der
   Sprache des Browsers, nicht nach der von Windows.
-- **Die Anordnung ist verstellt**: MFD: Menü, „Anzeigen frei anordnen“, zweimal „Standard“.
-  Klassik: Optionen, „Automatisch anordnen“ oder „Alles zurücksetzen“. Oder das Profil
+- **Die Anordnung ist verstellt**: MFD: Optionen, „Anzeigen frei anordnen“, zweimal „Standard“.
+  Klassik und Leitstand: Optionen, „Automatisch anordnen“ oder „Alles zurücksetzen“. Oder das Profil
   zurücksetzen.
+- **Die Auswahl der Ansicht kommt bei jedem Start**: dort „Nicht mehr fragen“ ankreuzen und die Ansicht wählen.
+- **Die Auswahl kommt nicht mehr, du willst aber wechseln**: Optionen, „Ansicht“, oder die Adresse `/start`.
 - **Port belegt**: `port` in `sc-cockpit.json` ändern.
 - **Kein Fenster**: Ohne Edge oder Chrome öffnet sich das Dashboard im Standardbrowser.
   Mit `"browser": "C:\\Pfad\\zum\\browser.exe"` in `sc-cockpit.json` wählst du einen anderen.
@@ -596,9 +699,9 @@ nur für das Dashboard).
 Nach einem Spiel-Patch: die Ordner `sc/game/telemetry/v1` aus der neuen SDK nach
 `proto\sc\game\telemetry\v1\` neben das Programm legen, sie haben dann Vorrang.
 
-Zum Ausprobieren ohne Spiel: in der MFD-Ansicht im Menü „Demo-Daten zeigen“, in der
-klassischen Ansicht unter Optionen „Demo starten“. Die klassische Demo spielt in drei Minuten
-einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg durch.
+Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“. In der MFD-Ansicht heißt der Schalter
+„Demo-Daten zeigen“, in der klassischen Ansicht und im Leitstand „Demo starten“. Dort spielt die Demo in
+drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg durch.
 
 
 ## Stand der Prüfung
@@ -671,9 +774,11 @@ Im Ordner `quelltext`:
 
 - `bridge` ist das Programm (Go 1.24 oder neuer). `bauen.bat` baut `SC-Cockpit.exe`.
 - `ui\src` ist die MFD-Ansicht, `ui\klassik\klassik.html` die klassische Ansicht (eine Datei),
-  `ui\gemeinsam.js` der gemeinsame Teil (Profile, Sprache). `python ui\build.py` setzt beide
-  für das Programm zusammen.
-- `ui\i18n\en.json` ist das Wörterbuch Deutsch → Englisch, Schlüssel ist der deutsche Text.
+  `ui\gemeinsam.js` der gemeinsame Teil (Profile, Sprache, Warnung ohne Energie), `ui\start\start.html`
+  die Auswahl beim Start. Der Leitstand entsteht beim Bauen aus der klassischen Ansicht: `ui\leitstand`
+  enthält nur, was ihn unterscheidet (Blatt, Stil, Farbtabelle). Ein neues Fenster in der klassischen Ansicht
+  erscheint damit von selbst auch im Leitstand. `python ui\build.py` setzt alles für das Programm zusammen.
+- `ui\i18n\en.json` und die Dateien `en_*.json` daneben sind das Wörterbuch Deutsch → Englisch, Schlüssel ist der deutsche Text.
   Wer einen Begriff ändern will, ändert ihn dort und baut neu. `ui\i18n\LIESMICH.md` erklärt
   den Aufbau, `python werkzeug\texte_sammeln.py --fehlend` zeigt Texte ohne Eintrag.
 - `werkzeug\daten_bauen.py` erzeugt die Tabellen aus
@@ -685,6 +790,6 @@ Im Ordner `quelltext`:
 ## Lizenzen
 
 Siehe Ordner `lizenzen`: Telemetrie-Schnittstelle (Cloud Imperium, SDK-Lizenz), Schriften
-B612 Mono, Orbitron und Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
+B612, B612 Mono, Orbitron und Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
 golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
 Grafiken, Logos oder Symbole aus dem Spiel verwendet.

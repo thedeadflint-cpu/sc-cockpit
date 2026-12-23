@@ -22,7 +22,7 @@
     <span class="chip" id="cclock"><b>--:--</b></span>
   </div>
   <button id="bprof" type="button" title="Profil wechseln"></button>
-  <button id="bmenu" type="button">Menü</button>
+  <button id="bmenu" type="button">Optionen</button>
 </header>
 <nav id="modes" aria-label="Ansicht"></nav>
 <div id="note" role="alert" hidden><b id="noteT"></b><span id="noteS"></span></div>
@@ -38,9 +38,58 @@
 
 <dialog id="menu" aria-labelledby="mh">
   <form method="dialog" id="mform">
-    <div class="mhead"><h2 id="mh">Einstellungen</h2><button type="submit" class="mx">Schließen</button></div>
+    <div class="mhead"><h2 id="mh">Optionen</h2><button type="submit" class="mx">Schließen</button></div>
     <div class="mbody">
-      <section><h3>Verbindung</h3>
+      <section><h3>Profil</h3>
+        <p class="hint">Ein Profil merkt sich die Ansicht (klassisch, MFD oder Leitstand), die Anordnung, die Seitenwahl, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
+        <div class="prow" id="plist"></div>
+        <label for="pname">Name dieses Profils</label>
+        <div class="row"><input id="pname" type="text" autocomplete="off" spellcheck="false" maxlength="24"><button type="button" id="pren">Umbenennen</button></div>
+        <label for="pcopy">Dieses Profil kopieren nach</label>
+        <div class="row"><select id="pcopy"></select><button type="button" id="pcopyb">Kopieren</button></div>
+        <div class="row"><button type="button" id="preset">Dieses Profil zurücksetzen</button></div>
+      </section>
+      <section><h3>Sprache</h3>
+        <select id="olang" aria-label="Sprache des Programms"><option value="auto">Automatisch (Sprache des Browsers)</option><option value="de">Deutsch</option><option value="en">English</option></select>
+      </section>
+      <section><h3>Ansicht</h3>
+        <p class="hint">Drei Ansichten zeigen dieselben Daten: klassisch mit beweglichen Fenstern, MFD mit Bildschirmen und Tasten wie im Cockpit, Leitstand als technisches Blatt. Die Wahl gehört zum Profil.</p>
+        <div class="prow" id="llist"><button type="button" data-l="klassik">Klassisch</button><button type="button" data-l="mfd" class="on" aria-pressed="true">MFD</button><button type="button" data-l="leitstand">Leitstand</button></div>
+        <label class="chk"><span>Beim Start nach der Ansicht fragen<small>zeigt alle drei zur Auswahl</small></span><input type="checkbox" id="owahl"></label>
+      </section>
+      <section><h3>Anzeigen</h3>
+        <p class="hint">Jede Anzeige wechselt mit der linken Taste „Seite“ ihren Inhalt. Die Auswahl gilt je Ansicht, auf Wunsch für alle Ansichten.</p>
+        <div class="row"><button type="button" id="breset">Seiten zurücksetzen</button></div>
+      </section>
+      <section><h3>Anordnung</h3>
+        <label for="olay">Aufteilung</label><select id="olay"></select>
+        <div class="row"><button type="button" id="bedit">Anzeigen frei anordnen</button></div>
+      </section>
+      <section><h3>Automatischer Wechsel</h3>
+        <p class="hint">Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Ein Tipp auf eine andere Ansicht hält sie fest, auch über den Neustart hinweg.</p>
+      </section>
+      <section><h3>Darstellung</h3>
+        <h4>Farbe</h4>
+        <div class="prow" id="ofs"><button type="button" data-v="gruen">Grün</button><button type="button" data-v="cyan">Cyan</button><button type="button" data-v="weiss">Weiß</button></div>
+        <h4>Bildrate</h4>
+        <div class="prow" id="ohz"><button type="button" data-v="5">Sparsam, 5 pro Sekunde</button><button type="button" data-v="10">Normal, 10</button><button type="button" data-v="20">Flüssig, 20</button></div>
+        <label class="chk"><span>Animationen<small>Sternstreifen im Quantensprung, Warnblinken</small></span><input type="checkbox" id="oanim"></label>
+        <label class="chk"><span>Töne<small>Warnton bei Raketen und fehlender Energie</small></span><input type="checkbox" id="oton"></label>
+        <label class="chk"><span>Ruckeln bei Treffern<small>das Bild ruckt kurz bei Rumpfschaden</small></span><input type="checkbox" id="oruck"></label>
+        <div class="row"><button type="button" id="bfull">Vollbild umschalten</button></div>
+      </section>
+      <section><h3>Hinweise</h3>
+        <label class="chk"><span>Warnung bei Bergbau und Bergung ohne Energie<small>zeigt nur an, schaltet nichts</small></span><input type="checkbox" id="opw"></label>
+        <h4>Nachfrage „Gelandet. Wartung?“</h4>
+        <div class="prow" id="owart"><button type="button" data-v="zone">Nur in Waffenruhezonen</button><button type="button" data-v="immer">Überall nach der Landung</button><button type="button" data-v="aus">Aus</button></div>
+        <p class="hint">Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>
+        <h4>AFK-Erinnerung</h4>
+        <p class="hint">Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
+        <label class="chk"><span>AFK-Erinnerung</span><input type="checkbox" id="oafk"></label>
+        <label class="chk"><span>Ton zur AFK-Erinnerung</span><input type="checkbox" id="oafkt"></label>
+        <div class="row"><label for="oafkm">Erinnern nach Minuten</label><input id="oafkm" type="number" min="1" max="60" step="1" inputmode="numeric"></div>
+      </section>
+      <section><h3>Verbindung und Demo</h3>
         <p id="mstat">–</p>
         <p id="mtemp" class="hint warn" hidden>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.</p>
         <div id="mpass" hidden>
@@ -48,65 +97,30 @@
           <div class="row"><input id="ipass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="wort-wort-wort"><button type="button" id="bpass">Speichern</button></div>
           <p class="hint">Normalerweise liest SC Cockpit sie selbst aus dem Spielprofil. Nur eintragen, wenn die Verbindung abgelehnt wird. Du findest sie im Spiel unter Optionen, Comms, FOIP, VR &amp; Head Tracking.</p>
         </div>
-        <label class="chk"><input type="checkbox" id="odemo"> Demo-Daten zeigen (ohne Spiel)</label>
+        <label class="chk"><span>Demo-Daten zeigen<small>Beispieldaten ohne Spiel</small></span><input type="checkbox" id="odemo"></label>
       </section>
-      <section><h3>Profil</h3>
-        <div class="prow" id="plist"></div>
-        <label for="pname">Name dieses Profils</label>
-        <div class="row"><input id="pname" type="text" autocomplete="off" spellcheck="false" maxlength="24"><button type="button" id="pren">Umbenennen</button></div>
-        <label for="pcopy">Dieses Profil kopieren nach</label>
-        <div class="row"><select id="pcopy"></select><button type="button" id="pcopyb">Kopieren</button></div>
-        <div class="row"><button type="button" id="preset">Dieses Profil zurücksetzen</button></div>
-        <p class="hint">Ein Profil merkt sich die Ansicht (MFD oder klassisch), die Anordnung, die Seitenwahl, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil, etwa „Monitor“ am PC und „Tablet“ am Tablet.</p>
-        <h3>Sprache</h3>
-        <label for="olang">Sprache des Programms</label><select id="olang"><option value="auto">Automatisch (Sprache des Browsers)</option><option value="de">Deutsch</option><option value="en">English</option></select>
-      </section>
-      <section><h3>Anzeige</h3>
-        <label for="olay">Aufteilung</label><select id="olay"></select>
-        <div class="row"><button type="button" id="bedit">Anzeigen frei anordnen</button></div>
-        <label for="ofs">Farbe der Anzeigen</label><select id="ofs"><option value="gruen">Grün</option><option value="cyan">Cyan</option><option value="weiss">Weiß</option></select>
-        <label for="ohz">Bildrate</label><select id="ohz"><option value="5">Sparsam, 5 pro Sekunde</option><option value="10">Normal, 10 pro Sekunde</option><option value="20">Flüssig, 20 pro Sekunde</option></select>
-        <label class="chk"><input type="checkbox" id="oton"> Warnton bei Raketenwarnung</label>
-        <label class="chk"><input type="checkbox" id="oanim"> Animationen: Sternstreifen im Quantensprung, Warnblinken</label>
-        <label class="chk"><input type="checkbox" id="oruck"> Ruckeln bei Treffern am Rumpf</label>
-        <label for="owart">Nachfrage „Gelandet. Wartung?“</label><select id="owart"><option value="zone">Nur in Waffenruhezonen (Stationen, Landezonen)</option><option value="immer">Überall nach der Landung</option><option value="aus">Aus</option></select>
-        <label class="chk"><input type="checkbox" id="oafk"> AFK-Erinnerung</label>
-        <label for="oafkm">Erinnern nach Minuten</label><input id="oafkm" type="number" min="1" max="60" step="1" inputmode="numeric">
-        <label class="chk"><input type="checkbox" id="oafkt"> Ton zur AFK-Erinnerung</label>
-        <p class="hint">Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
-        <div class="row"><button type="button" id="bfull">Vollbild umschalten</button><button type="button" id="breset">Seiten zurücksetzen</button></div>
-        <p class="hint">Jede Anzeige wechselt mit der linken Taste „Seite“ ihren Inhalt. Die Auswahl gilt je Ansicht, auf Wunsch für alle Ansichten.</p>
-        <h3>Optik</h3>
-        <p>Dies ist die MFD-Ansicht. Die klassische Ansicht aus Version 4 gibt es weiterhin, mit Animationen in drei Stufen.</p>
-        <div class="row"><button type="button" id="blook">Zur klassischen Ansicht wechseln</button></div>
-        <p class="hint">Die Wahl gehört zum Profil.</p>
-      </section>
-      <section id="mlocal" hidden>
+      <section id="mlocal" hidden><h3>Programm</h3>
+        <label class="chk"><span>Netzmodus<small>für Tablet und Handy im Heimnetz</small></span><input type="checkbox" id="onetz"></label>
+        <label class="chk"><span>Im Vollbild öffnen</span><input type="checkbox" id="ovoll"></label>
+        <label class="chk"><span>Dashboard beim Programmstart öffnen</span><input type="checkbox" id="oauto"></label>
+        <label class="chk"><span>Tasten dürfen Spielaktionen auslösen</span><input type="checkbox" id="oakt"></label>
+        <label for="omon">Monitor für das Dashboard</label><select id="omon"></select>
+        <div class="row"><a id="averb" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a href="/api/diagnose" download>Diagnose speichern</a></div>
+        <p class="hint">Die Diagnose zeigt, was aus der Game.log erkannt wurde. Sie enthält keine Passphrase und keine Spielernamen.</p>
+        <label class="chk"><span>Messprotokoll<small>für die Suche nach Hängern</small></span><input type="checkbox" id="omess"></label>
+        <p class="hint">Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.</p>
+        <div class="row"><a href="/api/messung" download>Messprotokoll speichern</a></div>
+        <h3>Discord</h3>
+        <p class="hint">Sprachkanal, Mikrofon und Bildschirm teilen im Cockpit bedienen.</p>
+        <div class="row"><button type="button" id="bdisc">Discord einrichten</button></div>
         <div id="mupd" hidden><h3>Updates</h3>
           <p id="ustat" role="status"></p>
           <div class="row"><button type="button" id="uinst" hidden>Jetzt aktualisieren</button><button type="button" id="usuch">Nach Updates suchen</button><a id="useite" target="_blank" rel="noopener" hidden>Was ist neu?</a></div>
-          <label class="chk"><input type="checkbox" id="uauto"> Beim Start und täglich nach Updates suchen</label>
-          <p class="hint">Gefragt wird bei GitHub, Daten über dich werden nicht gesendet. Einstellungen, Profile und Kassenbuch bleiben erhalten.</p>
+          <label class="chk"><span>Beim Start und täglich nach Updates suchen<small>Gefragt wird bei GitHub, Daten über dich werden nicht gesendet</small></span><input type="checkbox" id="uauto"></label>
+          <p class="hint">Einstellungen, Profile und Kassenbuch bleiben bei einem Update erhalten.</p>
         </div>
-        <h3>Start am PC</h3>
-        <label for="omon">Monitor für das Dashboard</label><select id="omon"></select>
-        <label class="chk"><input type="checkbox" id="ovoll"> Im Vollbild öffnen</label>
-        <label class="chk"><input type="checkbox" id="oauto"> Dashboard beim Programmstart öffnen</label>
-        <label class="chk"><input type="checkbox" id="oakt"> Tasten dürfen Spielaktionen auslösen</label>
-        <h3>Tablet und Handy</h3>
-        <label class="chk"><input type="checkbox" id="onetz"> Netzmodus: im Heimnetz erreichbar</label>
-        <div class="row"><a id="averb" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden (QR-Code)</a></div>
-        <h3>Discord</h3>
-        <div class="row"><button type="button" id="bdisc">Discord einrichten</button></div>
-        <p class="hint">Sprachkanal, Mikrofon und Bildschirm teilen im Cockpit bedienen.</p>
-        <h3>Hilfe bei Problemen</h3>
-        <div class="row"><a href="/api/diagnose" download>Diagnose speichern</a></div>
-        <p class="hint">Die Datei zeigt, was aus der Game.log erkannt wurde. Sie enthält keine Passphrase und keine Spielernamen.</p>
-        <label class="chk"><input type="checkbox" id="omess"> Messprotokoll</label>
-        <div class="row"><a href="/api/messung" download>Messprotokoll speichern</a></div>
-        <p class="hint">Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.</p>
       </section>
-      <section><h3>Über</h3>
+      <section><h3>Info</h3>
         <p id="mabout"></p>
         <p class="hint">Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries. Nur für den privaten, nicht kommerziellen Gebrauch. Telemetrie bleibt auf diesem PC und im Heimnetz. Schrift: B612 Mono (SIL Open Font License).</p>
       </section>

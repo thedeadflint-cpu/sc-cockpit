@@ -221,7 +221,8 @@ func (w *webServer) asset(rw http.ResponseWriter, r *http.Request, override, emb
 	rw.Header().Set("Content-Type", ctype)
 	rw.Header().Set("Cache-Control", cache)
 	rw.Header().Set("X-Content-Type-Options", "nosniff")
-	if !fromFile && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && !strings.HasPrefix(ctype, "font/") {
+	// Schriften (woff2) und Vorschaubilder (webp) sind schon gepackt
+	if !fromFile && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && !strings.HasPrefix(ctype, "font/") && ctype != "image/webp" {
 		w.mu.Lock()
 		z, ok := w.gz[embedded]
 		if !ok {
@@ -242,6 +243,15 @@ func (w *webServer) asset(rw http.ResponseWriter, r *http.Request, override, emb
 
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
+// seite liefert eine der vier Seiten: die drei Ansichten und die Auswahl beim Start.
+func (w *webServer) seite(rw http.ResponseWriter, r *http.Request, who caller, name string) {
+	datei := map[string]string{"mfd": "index.html", "leitstand": "leitstand.html", "start": "start.html"}[name]
+	if datei == "" {
+		datei = "klassik.html"
+	}
+	w.page(rw, r, who, filepath.Join("ui", datei), "assets/ui/"+datei)
+}
+
 func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 	who, ok := w.guard(rw, r)
 	if !ok {
@@ -250,14 +260,26 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	switch {
 	case p == "/" || p == "/index.html":
-		// Die Startadresse zeigt die Ansicht, die im Profil des Geräts steht. Mit ?mfd bleibt es bei der MFD-Ansicht.
-		if _, force := r.URL.Query()["mfd"]; !force && w.app.prof.look(w.app.prof.active(r, who.local)) == "klassik" {
-			w.page(rw, r, who, filepath.Join("ui", "klassik.html"), "assets/ui/klassik.html")
-		} else {
-			w.page(rw, r, who, filepath.Join("ui", "index.html"), "assets/ui/index.html")
+		// Die Startadresse zeigt die Ansicht, die im Profil des Geräts steht. Solange das Profil es nicht abstellt,
+		// kommt davor die Auswahl mit allen drei Ansichten. Mit ?ansicht (so wechseln die Seiten untereinander)
+		// und ?demo entfällt die Frage, mit ?mfd bleibt es bei der MFD-Ansicht.
+		q := r.URL.Query()
+		look, fragt := w.app.prof.ansicht(w.app.prof.active(r, who.local))
+		_, mfd := q["mfd"]
+		_, direkt := q["ansicht"]
+		_, demo := q["demo"]
+		switch {
+		case mfd:
+			w.seite(rw, r, who, "mfd")
+		case fragt && !direkt && !demo:
+			w.seite(rw, r, who, "start")
+		default:
+			w.seite(rw, r, who, look)
 		}
-	case p == "/klassik":
-		w.page(rw, r, who, filepath.Join("ui", "klassik.html"), "assets/ui/klassik.html")
+	case p == "/klassik" || p == "/leitstand" || p == "/mfd" || p == "/start":
+		w.seite(rw, r, who, p[1:])
+	case strings.HasPrefix(p, "/v/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".webp"):
+		w.asset(rw, r, "", "assets/ui/v/"+p[3:], "image/webp", "public, max-age=86400")
 	case p == "/api/profil":
 		w.profil(rw, r, who)
 	case p == "/api/handel" || p == "/api/handel/routen":

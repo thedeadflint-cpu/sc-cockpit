@@ -44,7 +44,7 @@ Soll auf dem Spielrechner kein Fenster aufgehen: `"oeffnen": "nein"` in `sc-cock
 
 Gesucht wird in den Ordnern von LUG-Helfer, Lutris (`~/Games`), Steam, Bottles und Heroic, in `~/.wine` und auf
 eingehängten Platten. Liegt es woanders, trage in `sc-cockpit.json` unter `sc_ordner` den Ordner `StarCitizen` oder den
-Wine-Prefix ein. Ohne Spielordner läuft die Anzeige trotzdem, wenn du die Passphrase im Menü einträgst; Handelslog und
+Wine-Prefix ein. Ohne Spielordner läuft die Anzeige trotzdem, wenn du die Passphrase in den Optionen einträgst; Handelslog und
 Rüstung fehlen dann.
 
 Hilft das nicht: Mit laufendem Spiel zeigt `ss -ltn | grep 2942`, ob es Telemetrie anbietet. Was SC Cockpit tut, steht
