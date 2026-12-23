@@ -12,6 +12,9 @@ sc-cockpit.json
 profile.json
 handel.json
 handel.json.sicherung
+inventar.json
+inventar.json.sicherung
+inventar.json.defekt
 messung/
 discord-token.json
 uex-cache.json

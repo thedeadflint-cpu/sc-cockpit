@@ -25,8 +25,9 @@ assert gem_src.count('/*I18N*/"{}"') == 1
 # als Zeichenkette eingesetzt: der Browser liest sie nur im Englischen (JSON.parse), im Deutschen kostet sie nichts
 gem = gem_src.replace('/*I18N*/"{}"', json.dumps(json.dumps(en, ensure_ascii=False, separators=(",", ":")), ensure_ascii=False).replace("</", "<\\/"))
 handel = (here / "handel.js").read_text(encoding="utf-8") + "\n" + (here / "afk.js").read_text(encoding="utf-8")  # Trading und AFK-Erinnerung: gemeinsame Teile beider Ansichten
+handel += "\n" + (here / "inventar.js").read_text(encoding="utf-8")  # Inventar (Blueprints, Schiffsliste): nutzt die Dialoge aus handel.js
 discord = (here / "discord.js").read_text(encoding="utf-8")  # Discord: Bedienfeld beider Ansichten
-js = gem + "\n" + discord + "\n" + handel + "\n" + "\n".join((src / n).read_text(encoding="utf-8") for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "demo.js", "boot.js"])
+js = gem + "\n" + discord + "\n" + handel + "\n" + "\n".join((src / n).read_text(encoding="utf-8") for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "seiten_inventar.js", "demo.js", "boot.js"])
 assert "</script" not in js.lower()
 out = html.replace("/*CSS*/", css).replace("/*JS*/", js)
 target = here.parent / "bridge" / "assets" / "ui" / "index.html"

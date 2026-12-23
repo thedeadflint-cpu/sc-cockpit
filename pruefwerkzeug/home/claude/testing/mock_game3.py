@@ -42,7 +42,7 @@ def frame(seq, t):
     f.game.state = getattr(types, "GAME_STATE_" + (gs or "IN_GAME"))
     if gs:
         return f
-    f.game.game_mode = "SC_Default"
+    f.game.game_mode = S.get("mode", "SC_Default")  # "EA_FreeFlight" usw.: Arena Commander
     d = f.game.debug
     d.fps = 70 + 6 * math.sin(t / 3); d.frame_time_ms = 1000 / d.fps; d.main_thread_ms = 9.5; d.render_thread_ms = 8.1; d.gpu_ms = 11.9
     d.vram.used_mb = 14200; d.vram.budget_mb = 23800; d.network.ping_ms = 40 + 4 * math.sin(t / 2); d.network.packet_loss_percent = 0.2

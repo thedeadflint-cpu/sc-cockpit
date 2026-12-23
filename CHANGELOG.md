@@ -15,6 +15,14 @@
   und das Kraftwerk oder die Waffenenergie aus, steht das groß da, mit einer Taste zum Einschalten und auf Wunsch mit
   Ton. Die Warnung zeigt nur an und schaltet nichts von selbst. Abschaltbar unter Optionen, „Hinweise“.
 - Feste Adressen für jede Ansicht: `/klassik`, `/mfd`, `/leitstand`, dazu `/start` für die Auswahl.
+- Reiter „Inventar“ in allen drei Ansichten, mit den Listen „Blueprints“ und „Schiffe“. Er kommt nie von selbst und
+  läuft auch ohne Spiel. Die Listen liegen in `inventar.json` neben dem Programm, getrennt für LIVE und PTU, und gehen
+  nicht ins Internet.
+- Blueprints: SC Cockpit liest mit, wenn das Spiel einen erhaltenen Blueprint meldet, und durchsucht einmal die alten
+  Protokolle. Eine Abfrage bietet das Spiel nicht, Fehlendes trägst du von Hand nach.
+- Schiffe: eine eigene Liste, weil sich die des Spiels nicht auslesen lässt. Was du selbst steuerst, steht dort mit
+  dem letzten bekannten Ort und einem Vermerk, wenn es laut `Game.log` zerstört wurde. Je Schiffstyp ein Eintrag,
+  Schiffe und Orte lassen sich auch von Hand eintragen.
 
 ### Geändert
 

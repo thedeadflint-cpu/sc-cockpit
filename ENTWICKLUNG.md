@@ -64,5 +64,5 @@ Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update
 
 ## Nie einchecken
 
-`sc-cockpit.json` (Passphrase, Netzschlüssel, Discord-Zugang), `discord-token.json`, `profile.json`, `handel.json`, Protokolle und echte `Game.log`-Dateien.
+`sc-cockpit.json` (Passphrase, Netzschlüssel, Discord-Zugang), `discord-token.json`, `profile.json`, `handel.json`, `inventar.json`, Protokolle und echte `Game.log`-Dateien.
 Die üblichen Namen sperrt `.gitignore`. Die Passphrase im Prüfwerkzeug gehört zum nachgebauten Spiel.

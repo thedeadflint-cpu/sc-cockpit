@@ -217,10 +217,11 @@ const STROM = (() => {
     if (es) es.close();
     roh = null; zuletzt = performance.now();
     const q = es = new EventSource(url), da = f => e => { if (q !== es) return; zuletzt = performance.now(); f(e.data); };
-    for (const k of ['s', 'a', 'g', 'e', 'u', 'd']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
+    for (const k of ['s', 'a', 'g', 'e', 'u', 'd']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); INV.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
     q.addEventListener('f', da(d => { MESS.paket(); roh = d; plane(); }));
     q.addEventListener('p', da(d => PROF.onProfil(JSON.parse(d)))); // ein anderes Gerät hat dieses Profil geändert
     q.addEventListener('h', da(() => HD.meldung()));                 // neue Buchung, neue Preise, anderer Ort
+    q.addEventListener('i', da(() => INV.meldung()));                // Inventar: neuer Blueprint, Schiff an anderem Ort
     q.addEventListener('k', da(d => PROF.onKonf(JSON.parse(d))));    // Sprache umgestellt
     q.addEventListener('m', da(d => MESS.schalte(!!JSON.parse(d).an)));
     q.addEventListener('z', da(() => {}));                           // Lebenszeichen

@@ -19,7 +19,7 @@ Zusätzlich:
 `FRISCH=1 MOCK=1 /home/claude/testing/up52.sh` baut alle Oberflächen und das Programm, startet das nachgebaute Spiel und das Programm.
 `FRISCH=1` leert die Profile, `MOCK=1` startet das Test-Spiel neu, `SPRACHE=en` stellt Englisch ein.
 Seit 5.4 ist die klassische Ansicht die Vorgabe. Die älteren Skripte erwarten die MFD-Ansicht und brauchen deshalb zusätzlich `LOOK=mfd`
-(alle außer `ansichten.py`, `trade53.py` und `klive52.py`). `LOOK=leitstand` stellt alle Profile auf den Leitstand.
+(alle außer `ansichten.py`, `trade53.py`, `inventar55.py` und `klive52.py`). `LOOK=leitstand` stellt alle Profile auf den Leitstand.
 Seit 5.5 fragt ein Profil beim Start nach der Ansicht. `up52.sh` stellt die Frage in den Profilen ab (`"wahl": 0`), damit die
 Skripte unter `/` gleich die Ansicht bekommen; `WAHL=1` lässt sie an (nötig für `start55.py`).
 Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile voraus und hinterlassen Einstellungen.
@@ -27,8 +27,9 @@ Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile v
 | Datei | Zweck |
 |---|---|
 | `stabil/stabil.py` | Stabilität je Ansicht: Spiel schweigt im Quantumsprung, Seite hängt, Messprotokoll, Trading nach Neustart, Last. Braucht keine festen Pfade, siehe `stabil/LIESMICH.md` |
-| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, jur, hull, role, mm, pwr, pwr_wpn, pwr_shd, pwr_eng, gs, stall, ganz. Port und Steuerdatei lassen sich mit `MOCK_PORT` und `MOCK_CTL` umlegen |
+| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, jur, hull, role, mm, pwr, pwr_wpn, pwr_shd, pwr_eng, gs, stall, ganz, mode (Spielmodus, etwa `EA_FreeFlight` für Arena Commander). Port und Steuerdatei lassen sich mit `MOCK_PORT` und `MOCK_CTL` umlegen |
 | `home/claude/testing/ansichten.py` | beide Ansichten, 47 Schritte (Vorgabe Klassik, Turret, Panzerung, AFK-Erinnerung) |
+| `home/claude/testing/inventar55.py` | Reiter Inventar (5.5): `inventar55.py klassik` oder `leitstand` (je 69 Schritte) oder `mfd` (67). Legt alte Protokolle, Sprachdatei und `handel.json` selbst an, beendet am Ende das Test-Spiel |
 | `home/claude/testing/live5.py` | MFD, 25 Bedienschritte (startet das Test-Spiel selbst neu) |
 | `tmp/t52/m52.py` | MFD, 21 Schritte (Warnungen, Wartungskarte, Ansichtswechsel) |
 | `tmp/t52/mfd52.py` | MFD 5.2, 39 Schritte (Seitenwahl, Karte, Ruckeln, Profile) |
