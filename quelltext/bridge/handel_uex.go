@@ -340,6 +340,38 @@ type routenFilter struct {
 	Lade     float64  `json:"lade"`     // Be- und Entladen in Minuten, zusammen für die ganze Rundreise
 }
 
+// uexTempo ist das Durchschnittstempo in km/s, mit dem die UEX-Website ihre Spalte ETA rechnet, für jedes Schiff gleich
+// (Stand 22.12.2026, steht dort im Tooltip). Die UEX-Schnittstelle liefert keine Zeiten, nur Entfernungen.
+const uexTempo = 115797
+
+// antrieb beschreibt den Quantumantrieb eines Schiffs ab Werk: Höchsttempo in km/s, Beschleunigung am Anfang und am Ende in km/s².
+type antrieb struct{ v, a1, a2 float64 }
+
+// sekunden gibt die Dauer eines Quantumsprungs über km Kilometer an. Die Beschleunigung steigt gleichmäßig von a1 auf a2,
+// gebremst wird spiegelbildlich. Bei 10 Gm kommt für alle Antriebe die Zeit heraus, die der Datensatz nennt (TravelTime10GM).
+func (q antrieb) sekunden(km float64) float64 {
+	if q.v <= 0 || km <= 0 {
+		return 0
+	}
+	if q.a1 <= 0 || q.a2 <= 0 {
+		return km / q.v
+	}
+	voll := 2 * q.v / (q.a1 + q.a2) // so lange dauert es bis zum Höchsttempo
+	weg := func(t float64) float64 { return q.a1*t*t/2 + (q.a2-q.a1)/voll*t*t*t/6 }
+	if rest := km - 2*weg(voll); rest >= 0 {
+		return 2*voll + rest/q.v
+	}
+	lo, hi := 0.0, voll // zu kurz für das Höchsttempo
+	for range 50 {
+		if m := (lo + hi) / 2; 2*weg(m) < km {
+			lo = m
+		} else {
+			hi = m
+		}
+	}
+	return 2 * hi
+}
+
 type route struct {
 	Ware     string   `json:"ware"`
 	Von      string   `json:"von"`
@@ -358,6 +390,8 @@ type route struct {
 	Gm       *float64 `json:"gm"`
 	Flug     *float64 `json:"flug"`    // Quantumflug in Minuten, hin und zurück
 	Minuten  *float64 `json:"minuten"` // Flug und Ladezeit zusammen
+	Eta      *float64 `json:"eta"`     // die ETA der UEX-Website in Minuten, einfache Strecke
+	Schnitt  bool     `json:"schnitt"` // Schiff unbekannt: Flug mit dem Durchschnittstempo von UEX gerechnet
 	Stunde   *int64   `json:"stunde"`
 	Lager    float64  `json:"lager"`
 	Bedarf   float64  `json:"bedarf"`
@@ -422,7 +456,7 @@ func (h *handel) routen(f routenFilter) map[string]any {
 	hier := append([]string(nil), h.hier...)
 	stand, bekannt := b.Stand, b.Start > 0
 	klasse := h.schiffKlasse(f.Schiff)
-	raum, qs := float64(h.fracht[klasse]), float64(h.fracht["q:"+klasse])
+	raum, qt := float64(h.fracht[klasse]), h.antrieb[klasse]
 	type offen struct {
 		id   int64
 		ware string
@@ -571,9 +605,16 @@ func (h *handel) routen(f routenFilter) map[string]any {
 				r.Rendite = math.Round(float64(r.Gewinn)/float64(r.Invest)*1000) / 10
 				if g, ok := meter(von, nach); ok {
 					r.Gm = &g
-					if qs > 0 {
-						// UEX nennt nur Entfernungen. Die Flugzeit ist daraus gerechnet, zweimal: hin und zurück.
-						fl := 2 * g * 1e6 / qs / 60
+					eta := math.Round(g*1e6/uexTempo/60*100) / 100
+					r.Eta = &eta
+					fl := 0.0 // hin und zurück
+					switch {
+					case qt.v > 0:
+						fl = 2 * qt.sekunden(g*1e6) / 60
+					case klasse == "":
+						fl, r.Schnitt = 2*g*1e6/uexTempo/60, true
+					}
+					if qt.v > 0 || r.Schnitt {
 						m := math.Round((f.Lade+fl)*10) / 10
 						fl = math.Round(fl*10) / 10
 						st := int64(math.Round(float64(r.Gewinn) / m * 60))

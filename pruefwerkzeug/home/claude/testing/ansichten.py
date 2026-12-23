@@ -49,6 +49,13 @@ async def main():
         await g.close(); await m.close(); g=await neu("/klassik")
         await g.evaluate("PROF.d.handel={minuten:15,sort:'stunde'};PROF.save()"); await g.wait_for_timeout(900); await g.reload(); await g.wait_for_timeout(2500)
         check("altes Profil: 10 min Ladezeit, minuten weg", await g.evaluate("HD.f.lade==10&&!('minuten' in HD.f)&&HD.f.sort=='stunde'"))
+        # Finanzen: Missionen ohne Fragezeichen; Einzelheiten einer Route mit der ETA von UEX (Beispieldaten)
+        for n,x in (("Klassik",await neu("/klassik")),("MFD",await neu("/?mfd"))):
+            await x.evaluate("HD.setDemo(true)"); await x.click('[data-v="trade"]' if n=="Klassik" else '#modes >> text=Trading'); await x.wait_for_timeout(2500); await x.screenshot(path=f"/tmp/shots/trade_{n}.png")
+            t=await x.evaluate("[...document.querySelectorAll('body *')].filter(e=>!e.children.length&&/^(SCRIPT|STYLE)$/.test(e.tagName)==false).map(e=>e.textContent).join('\\n')")
+            check(n+": Missionen ohne Fragezeichen, Sonstige Ausgaben mit", "Missionen" in t and "Missionen ?" not in t and "Sonstige Ausgaben ?" in t)
+            await x.evaluate("HD.route({ware:'Gold',von:'A',vonSys:'Stanton',vonTerm:'A',nach:'B',nachSys:'Stanton',nachTerm:'B',kauf:1,verkauf:2,scu:1,invest:1,erloes:2,gewinn:1,rendite:100,gm:128,eta:18.42,flug:16.6,minuten:26.6,stunde:2,lager:1,bedarf:1,t:Date.now()})"); await x.wait_for_timeout(600)
+            t=await x.evaluate("document.body.innerText"); check(n+": ETA laut UEX neben der eigenen Flugzeit", "ETA laut UEX" in t and "Flugzeit hin und zurück" in t); await x.screenshot(path=f"/tmp/shots/route_{n}.png"); await x.close()
         # Wahl MFD bleibt
         await g.evaluate("PROF.d.look='mfd';PROF.save();PROF.go()"); await g.wait_for_timeout(3000); check("wer MFD wählt, bekommt MFD unter /", await g.evaluate("!document.getElementById('canvas')"))
         await g.evaluate("document.getElementById('blook').click()"); await g.wait_for_timeout(3000); check("und zurück auf Klassik", await g.evaluate("!!document.getElementById('canvas')"))

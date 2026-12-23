@@ -369,8 +369,9 @@ ein anderes bisher geflogenes Schiff, Menge, Budget, Systeme, Sortierung (Gewinn
 Investition, Weg) und ob Lagerbestand oder Nachfrage ignoriert werden. „An Bord“ zeigt die besten
 Verkaufsorte für Fracht, die du schon hast. kaUEC/h (tausend aUEC je Stunde) ist eine
 Schätzung für die ganze Rundreise: Flugzeit hin und zurück plus 10 Minuten zum Be- und Entladen, im
-Filter änderbar. UEX nennt keine Flugzeiten, nur Entfernungen. Die Flugzeit ist daraus und aus dem
-Quantumtempo des Schiffs ab Werk gerechnet; Start, Landung und Sprungpunkte kommen dazu,
+Filter änderbar. Die Flugzeit ist aus der Entfernung laut UEX und aus Tempo und Beschleunigung des
+Quantumantriebs gerechnet, den das Schiff ab Werk hat. Die ETA der UEX-Website steht zum Vergleich in den
+Einzelheiten einer Route; UEX rechnet sie für jedes Schiff mit demselben Durchschnittstempo. Start, Landung und Sprungpunkte kommen dazu,
 und zwischen Orten am selben Planeten zählt UEX keine Strecke, die Schätzung ist dort also zu gut. Im
 Trading-Log zählt dagegen die gemessene Zeit vom Einkauf bis zum Verkauf, ohne Rückflug.
 
@@ -380,7 +381,7 @@ verschwundene Fracht aus; der Einkaufswert zählt dann als Verlust. Das lässt s
 Was SC Cockpit verpasst, trägst du von Hand nach.
 
 **Finanzen.** Das Spiel meldet nur den Kontostand. SC Cockpit ordnet jede Änderung einem Kauf,
-Verkauf oder beendeten Auftrag zu. Vermutete Zuordnungen tragen ein „?“. Was übrig bleibt, etwa
+Verkauf oder beendeten Auftrag zu. Unsichere Zuordnungen tragen ein „?“, Missionen nicht. Was übrig bleibt, etwa
 eine Reparatur, steht als „Sonstige Ausgaben“ da: antippen, Kategorie wählen. Die offizielle und die Testversion des Spiels
 haben getrennte Kassenbücher. Nettogewinn heißt Einnahmen minus Ausgaben, wobei offene Fracht mit
 ihrem Einkaufspreis zählt.

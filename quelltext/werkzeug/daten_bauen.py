@@ -24,9 +24,12 @@ def kind(dmg):
     return {"Physical": "B", "Energy": "E", "Distortion": "D"}.get(max(d, key=d.get), "") if d else ""
 
 items = load("ship-items.json")
-guns, by_name, missiles, lasers, cms = {}, {}, {}, {}, {}
+guns, by_name, missiles, lasers, cms, qdrv = {}, {}, {}, {}, {}, {}
 for it in items:
     s = it.get("stdItem") or {}; cls = (s.get("ClassName") or "").lower(); name = s.get("Name"); typ = it.get("type")
+    if cls and typ == "QuantumDrive":  # auch Antriebe ohne Namen, sie stecken in Schiffen
+        q = (s.get("QuantumDrive") or {}).get("StandardJump") or {}
+        qdrv[cls] = [num(float(q.get(k) or 0) / 1000) for k in ("StageOneAccelRate", "StageTwoAccelRate")]
     if not cls or not real(name): continue
     if typ == "WeaponGun":
         w = s.get("Weapon") or {}; dm = w.get("Damage") or {}; am = s.get("Ammunition") or {}
@@ -66,10 +69,11 @@ for sh in load("ships.json"):
     cls = sh.get("ClassName"); name = sh.get("Name")
     if not cls or not real(name): continue
     ifcs = (sh.get("FlightCharacteristics") or {}).get("IFCS") or {}; prop = sh.get("Propulsion") or {}; qt = sh.get("QuantumTravel") or {}; wy = sh.get("Weaponry") or {}
-    msl, doors, lz, cm, caps = {}, [], [], [0, 0], set()
+    msl, doors, lz, cm, caps, qacc = {}, [], [], [0, 0], set(), None
     for p in walk(sh.get("Loadout")):
         t = p.get("Type") or ""; c = (p.get("ClassName") or "").lower()
         if t.startswith("Missile.") and c in missiles: msl[c] = msl.get(c, 0) + 1
+        elif c in qdrv: qacc = qacc or qdrv[c]
         elif t.startswith("Door."):
             d = door(p.get("HardpointName", ""))
             if d: doors.append(d)
@@ -89,6 +93,7 @@ for sh in load("ships.json"):
            # nur für die klassische Ansicht: Quantum-Tempo in km/s, Schaden der Pilotenwaffen ab Werk; in "msl" steht hinten das Raketentempo in m/s
            "qspeed": num(float(qt.get("Speed") or 0) / 1000), "dps": num(wy.get("PilotDps")), "alpha": num(wy.get("PilotAlpha"))}
     if lz: rec["laser"] = lz[0]; rec["lasers"] = len(lz)
+    if qacc and rec["qspeed"]: rec["qacc"] = qacc  # Beschleunigung des Quantumantriebs in km/s², Anfang und Ende
     ships[cls.lower()] = rec
 
 ART = {"Char_Armor_Helmet": "helm", "Char_Armor_Torso": "torso", "Char_Armor_Arms": "arme", "Char_Armor_Legs": "beine", "Char_Armor_Undersuit": "unter", "Suit": "unter",

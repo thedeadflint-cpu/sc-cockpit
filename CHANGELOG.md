@@ -19,6 +19,9 @@
 - Die klassische Ansicht ist die Vorgabe. Wer ausdrücklich zur MFD-Ansicht gewechselt hat, behält sie.
 - Handelspotenzial rechnet je Rundreise: Flugzeit hin und zurück plus 10 Minuten Be- und Entladen (einstellbar,
   vorher 15 Minuten je einfacher Fahrt). Der Stundenverdienst steht überall in kaUEC/h.
+- Die Flugzeit berücksichtigt jetzt die Beschleunigung des Quantumantriebs, vorher war sie vor allem auf kurzen
+  Strecken zu kurz. Die ETA von UEX steht zum Vergleich in den Einzelheiten einer Route.
+- Finanzen: Einnahmen aus Missionen tragen kein Fragezeichen mehr.
 
 ## 5.3 für Linux (22.12.2026)
 

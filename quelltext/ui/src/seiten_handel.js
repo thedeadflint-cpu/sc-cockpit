@@ -80,7 +80,7 @@ page('fin', {
     if (z && !B.length) h += t(500, 700, 'Noch keine Buchungen.', 's2 mi d');
     B.slice(b * je, b * je + je).forEach((x, i) => {
       const y = 552 + i * 65, un = HD.unklar(x);
-      h += t(20, y + 28, HD.wann(x.t) + ' ' + T(HD.katName(x)) + (x.vermutet ? ' ?' : ''), 's1' + (un ? ' a' : '')) + t(980, y + 32, HD.plus(x.betrag), 's2 e b' + (x.betrag < 0 ? '' : ' c')) + t(20, y + 56, cut(T(x.zweck || (un ? 'Antippen und Kategorie wählen' : '')), 50), 's1 d')
+      h += t(20, y + 28, HD.wann(x.t) + ' ' + T(HD.katName(x)) + (HD.fraglich(x) ? ' ?' : ''), 's1' + (un ? ' a' : '')) + t(980, y + 32, HD.plus(x.betrag), 's2 e b' + (x.betrag < 0 ? '' : ' c')) + t(20, y + 56, cut(T(x.zweck || (un ? 'Antippen und Kategorie wählen' : '')), 50), 's1 d')
         + `<path class="lf" d="M20 ${y + 63}H980"/>` + hdZeile(b * je + i, y, 63, 'zeile');
     });
     g.innerHTML = h + hdFuss(mfd, s.unklar ? Tf('{0} nicht zugeordnet', s.unklar) : '');
