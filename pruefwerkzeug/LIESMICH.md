@@ -24,7 +24,8 @@ Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile v
 
 | Datei | Zweck |
 |---|---|
-| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, hull, role |
+| `stabil/stabil.py` | Stabilität je Ansicht: Spiel schweigt im Quantumsprung, Seite hängt, Messprotokoll, Trading nach Neustart, Last. Braucht keine festen Pfade, siehe `stabil/LIESMICH.md` |
+| `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, hull, role, gs, stall, ganz. Port und Steuerdatei lassen sich mit `MOCK_PORT` und `MOCK_CTL` umlegen |
 | `home/claude/testing/ansichten.py` | beide Ansichten, 47 Schritte (Vorgabe Klassik, Turret, Panzerung, AFK-Erinnerung) |
 | `home/claude/testing/live5.py` | MFD, 25 Bedienschritte (startet das Test-Spiel selbst neu) |
 | `tmp/t52/m52.py` | MFD, 21 Schritte (Warnungen, Wartungskarte, Ansichtswechsel) |

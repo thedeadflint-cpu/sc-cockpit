@@ -14,6 +14,8 @@
    `quelltext/bridge/assets/ui` werden mit eingecheckt; bei einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...`
 3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`.
+4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
+   Es prüft an jeder Ansicht, was seit 5.4 für lange Sitzungen gilt, siehe `pruefwerkzeug/stabil/LIESMICH.md`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
