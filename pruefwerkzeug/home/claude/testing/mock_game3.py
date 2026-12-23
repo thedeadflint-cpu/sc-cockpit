@@ -1,7 +1,14 @@
 """Test-Spielserver v2: echtes Proto, Passphrase, Aktionsliste und Aktionen, die den Zustand ändern."""
-import json, math, sys, time, importlib, threading
+import json, math, os, sys, time, importlib, threading
 from concurrent import futures
 import grpc
+
+# Port und Steuerdatei lassen sich umlegen, damit mehrere Läufe nebeneinander gehen (siehe pruefwerkzeug/stabil).
+PORT = os.environ.get("MOCK_PORT", "2942")
+CTL = os.environ.get("MOCK_CTL", "/tmp/mock_ctl.json")
+# Steuerung „stall“: so viele Sekunden schweigt der Datenstrom. Mit „ganz“ antwortet das Spiel solange auf gar nichts,
+# wie in einem langen Quantensprung oder beim Laden.
+HALT = {"bis": 0.0, "ganz": False}
 
 sys.path.insert(0, sys.argv[1])
 PASS = sys.argv[2]
@@ -31,7 +38,10 @@ def frame(seq, t):
     f = protos.TelemetryStreamResponse()
     f.header.sequence = seq
     f.header.game_time_unix_ms = int(time.time() * 1000)
-    f.game.state = types.GAME_STATE_IN_GAME
+    gs = S.get("gs")  # etwa FRONT_END oder LOADING: dann meldet das Spiel weder Figur noch Schiff
+    f.game.state = getattr(types, "GAME_STATE_" + (gs or "IN_GAME"))
+    if gs:
+        return f
     f.game.game_mode = "SC_Default"
     d = f.game.debug
     d.fps = 70 + 6 * math.sin(t / 3); d.frame_time_ms = 1000 / d.fps; d.main_thread_ms = 9.5; d.render_thread_ms = 8.1; d.gpu_ms = 11.9
@@ -51,7 +61,7 @@ def frame(seq, t):
     with LOCK:
         arm = S.get("arm", True); loc = S.get("loc")
     s.location.armistice_zone = bool(arm)
-    if loc:  # anderer Ort: Liste von Namen, außen zuerst
+    if loc is not None:  # anderer Ort: Liste von Namen, außen zuerst. Leere Liste: das Spiel nennt (noch) keinen Ort
         del s.location.hierarchy[:]
         for name in loc:
             ln = s.location.hierarchy.add(); ln.id = name.replace(" ", ""); ln.display_name = name
@@ -136,16 +146,24 @@ class Svc(services.GameTelemetryServiceServicer):
         if dict(ctx.invocation_metadata()).get("authorization") != f"Bearer {PASS}":
             ctx.abort(grpc.StatusCode.UNAUTHENTICATED, "wrong passphrase")
 
+    def _haengt(self, ctx):  # das ganze Spiel steht
+        while HALT["ganz"] and time.time() < HALT["bis"] and ctx.is_active():
+            time.sleep(0.05)
+
     def TelemetryStream(self, req, ctx):
         self._auth(ctx)
+        self._haengt(ctx)
         seq, t0 = 0, time.time()
         while ctx.is_active():
+            while time.time() < HALT["bis"] and ctx.is_active():
+                time.sleep(0.05)
             seq += 1
             yield frame(seq, time.time() - t0)
             time.sleep(0.05)
 
     def ListTriggerableActions(self, req, ctx):
         self._auth(ctx)
+        self._haengt(ctx)
         r = protos.ListTriggerableActionsResponse()
         for a in ACTS:
             x = r.actions.add(); x.action_name = a["action_name"]; x.category = a["category"]; x.holdable = bool(a.get("holdable"))
@@ -153,6 +171,7 @@ class Svc(services.GameTelemetryServiceServicer):
 
     def TriggerGameAction(self, req, ctx):
         self._auth(ctx)
+        self._haengt(ctx)
         r = protos.TriggerGameActionResponse()
         name = req.action_name
         names = {a["action_name"] for a in ACTS}
@@ -185,12 +204,13 @@ class Svc(services.GameTelemetryServiceServicer):
 
 
 def control():  # Steuerung per Datei, um Szenarien umzuschalten (landed/foot)
-    import os
     while True:
-        time.sleep(0.3)
-        if os.path.exists("/tmp/mock_ctl.json"):
+        time.sleep(0.1)
+        if os.path.exists(CTL):
             try:
-                cmd = json.load(open("/tmp/mock_ctl.json")); os.remove("/tmp/mock_ctl.json")
+                cmd = json.load(open(CTL)); os.remove(CTL)
+                if "stall" in cmd:
+                    HALT["ganz"] = bool(cmd.pop("ganz", False)); HALT["bis"] = time.time() + float(cmd.pop("stall"))
                 with LOCK: S.update(cmd)
                 print("CTL", cmd, flush=True)
             except Exception as e:
@@ -200,7 +220,7 @@ def control():  # Steuerung per Datei, um Szenarien umzuschalten (landed/foot)
 threading.Thread(target=control, daemon=True).start()
 server = grpc.server(futures.ThreadPoolExecutor(8))
 services.add_GameTelemetryServiceServicer_to_server(Svc(), server)
-server.add_insecure_port("127.0.0.1:2942")
+server.add_insecure_port("127.0.0.1:" + PORT)
 server.start()
-print("mock game v2 on 2942", flush=True)
+print("mock game v2 on " + PORT, flush=True)
 server.wait_for_termination()

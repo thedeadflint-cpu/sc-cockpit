@@ -1,9 +1,11 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"net/http"
 	"os"
@@ -210,4 +212,54 @@ func TestFremdeAusruestungWaechstNicht(t *testing.T) {
 	pruefe(t, "Spieler", len(g.equip), 200)
 	pruefe(t, "eigene bleibt", len(g.equip["Ich"]), 1)
 	pruefe(t, "Anzeige unberührt", g.dirty, false)
+}
+
+// Jede Ansicht hängt am gemeinsamen Datenstrom STROM (ui/gemeinsam.js). Nur er zeichnet nach einem Hänger allein das
+// neueste Paket, erneuert tote Verbindungen und zählt für das Messprotokoll mit. Eine Ansicht mit eigenem EventSource
+// verlöre das alles, ohne dass ein anderer Test es merkt. Am Verhalten prüft es pruefwerkzeug/stabil/stabil.py.
+func TestAnsichtenNutzenGemeinsamenStrom(t *testing.T) {
+	if _, err := os.Stat("../ui/gemeinsam.js"); err != nil {
+		t.Skip("der Quelltext der Oberflächen liegt nicht daneben")
+	}
+	err := filepath.WalkDir("../ui", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || filepath.Base(p) == "gemeinsam.js" || (filepath.Ext(p) != ".js" && filepath.Ext(p) != ".html") {
+			return err
+		}
+		b, err := os.ReadFile(p)
+		if err == nil && bytes.Contains(b, []byte("new EventSource")) {
+			t.Errorf("%s öffnet einen eigenen Datenstrom. Nimm STROM.oeffne aus gemeinsam.js", p)
+		}
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	seiten, _ := filepath.Glob("assets/ui/*.html")
+	if len(seiten) == 0 {
+		t.Fatal("keine gebauten Seiten in assets/ui")
+	}
+	pflicht := [][2]string{
+		{"RESTZEIT.neu(", "im Handler für Datenpakete, damit die Ankunftszeit weiterzählt, wenn das Spiel schweigt"},
+		{"RESTZEIT.weiter(", "im Sekundentakt, solange das Spiel schweigt"},
+		{"MESS.ansicht", "der Name der Ansicht im Messprotokoll"},
+	}
+	mitStrom := 0
+	for _, p := range seiten {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Contains(b, []byte("STROM.oeffne(")) {
+			continue // eine Seite ohne Spieldaten
+		}
+		mitStrom++
+		for _, x := range pflicht {
+			if !bytes.Contains(b, []byte(x[0])) {
+				t.Errorf("%s: %s fehlt (%s)", p, x[0], x[1])
+			}
+		}
+	}
+	if mitStrom == 0 {
+		t.Error("keine gebaute Seite öffnet den Datenstrom mit STROM.oeffne")
+	}
 }
