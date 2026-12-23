@@ -19,27 +19,29 @@ Zusätzlich:
 `FRISCH=1 MOCK=1 /home/claude/testing/up52.sh` baut alle Oberflächen und das Programm, startet das nachgebaute Spiel und das Programm.
 `FRISCH=1` leert die Profile, `MOCK=1` startet das Test-Spiel neu, `SPRACHE=en` stellt Englisch ein.
 Seit 5.4 ist die klassische Ansicht die Vorgabe. Die älteren Skripte erwarten die MFD-Ansicht und brauchen deshalb zusätzlich `LOOK=mfd`
-(alle außer `ansichten.py`, `trade53.py`, `inventar55.py` und `klive52.py`). `LOOK=leitstand` stellt alle Profile auf den Leitstand.
+(alle außer `ansichten.py`, `trade53.py`, `klive52.py`, `inventar55.py`, `start55.py` und `leitstand55.py`). `LOOK=leitstand` stellt alle Profile auf den Leitstand.
 Seit 5.5 fragt ein Profil beim Start nach der Ansicht. `up52.sh` stellt die Frage in den Profilen ab (`"wahl": 0`), damit die
 Skripte unter `/` gleich die Ansicht bekommen; `WAHL=1` lässt sie an (nötig für `start55.py`).
 Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile voraus und hinterlassen Einstellungen.
 
 | Datei | Zweck |
 |---|---|
-| `stabil/stabil.py` | Stabilität je Ansicht: Spiel schweigt im Quantumsprung, Seite hängt, Messprotokoll, Trading nach Neustart, Last. Braucht keine festen Pfade, siehe `stabil/LIESMICH.md` |
+| `stabil/stabil.py` | Stabilität je Ansicht: Spiel schweigt im Quantumsprung, Seite hängt, Messprotokoll, Trading nach Neustart, Last, mehrere Geräte im selben Profil. Braucht keine festen Pfade, siehe `stabil/LIESMICH.md` |
 | `home/claude/testing/mock_game3.py` | nachgebautes Spiel (Telemetrie auf Port 2942). Steuerung über `/tmp/mock_ctl.json`, Schlüssel: foot, op, cls, name, landed, gear, space, misl, qt, ctr, doors, lock, arm, loc, jur, hull, role, mm, pwr, pwr_wpn, pwr_shd, pwr_eng, gs, stall, ganz, mode (Spielmodus, etwa `EA_FreeFlight` für Arena Commander). Port und Steuerdatei lassen sich mit `MOCK_PORT` und `MOCK_CTL` umlegen |
 | `home/claude/testing/ansichten.py` | beide Ansichten, 47 Schritte (Vorgabe Klassik, Turret, Panzerung, AFK-Erinnerung) |
 | `home/claude/testing/inventar55.py` | Reiter Inventar (5.5): `inventar55.py klassik` oder `leitstand` (je 69 Schritte) oder `mfd` (67). Legt alte Protokolle, Sprachdatei und `handel.json` selbst an, beendet am Ende das Test-Spiel |
 | `home/claude/testing/live5.py` | MFD, 25 Bedienschritte (startet das Test-Spiel selbst neu) |
 | `tmp/t52/m52.py` | MFD, 21 Schritte (Warnungen, Wartungskarte, Ansichtswechsel) |
-| `tmp/t52/mfd52.py` | MFD 5.2, 39 Schritte (Seitenwahl, Karte, Ruckeln, Profile) |
+| `tmp/t52/mfd52.py` | MFD 5.2, 40 Schritte (Seitenwahl, Karte, Ruckeln, Profile; nach dem Zurücksetzen eines Profils kommt seit 5.5 die Auswahl) |
 | `tmp/t52/ed2.py`, `touch.py` | freie Anordnung mit Maus (21 Schritte) und Finger |
 | `tmp/t52/klive52.py` | Klassik, 20 Schritte |
 | `tmp/t52/k52.py` | Klassik 5.2, 28 Schritte (Profile, Ruckeln, Nachfrage, zwei Geräte) |
 | `tmp/t52/profil521.py` | 5.2.1: zwei Geräte im selben Profil, eines verpasst eine Änderung, 14 Schritte (beide Ansichten) |
-| `tmp/t52/lang.py` | Sprache und Übernahme aus 5.1, 18 Schritte |
+| `tmp/t52/lang.py` | Sprache und Übernahme aus 5.1, 21 Schritte (seit 5.5 über die Auswahl beim Start) |
 | `tmp/t52/pruefen_en.py` | alle Seiten und Ansichten deutsch gegen englisch: unübersetzte Texte, Überläufe. Aufruf mit `mfd`, `klassik`, `leitstand`, `start`, `beide` (MFD und Klassik) oder `alle`, je Ansicht rund 9 Minuten |
 | `tmp/t52/start55.py` | 5.5: Auswahl beim Start, 49 Schritte (drei Karten, „Nicht mehr fragen“, Tastatur, feste Adressen, Optionen aller Ansichten, zweites Gerät, Programm weg). Vorher `FRISCH=1 WAHL=1 up52.sh` |
+| `tmp/t52/leitstand55.py` | 5.5: Leitstand, 51 Schritte (Blatt, Turret, Panzerung, Sprung, Warnung ohne Energie, Tasten und Hauptschalter, Sperre, AFK-Erinnerung, Trading mit kaUEC/h, Hoch- und Querformat, Tablet, Handy, Wechsel der Ansicht). Vorher `FRISCH=1 MOCK=1 up52.sh` |
+| `tmp/t52/trade53.py` | Trading vom Plan über Kauf, Teilverkauf und Bug bis zur Finanzübersicht, 24 Schritte. Aufruf mit `mfd`, `klassik` oder `leitstand`. Legt `handel.json` und `uex-cache.json` selbst an und beendet am Ende das Test-Spiel |
 | `home/claude/testing/vorschau.py` | erzeugt die sechs Vorschaubilder der Auswahl aus der Demo jeder Ansicht: `vorschau.py ZIELORDNER` |
 | `tmp/t52/sammeln.py` | sammelt Texte, die durch die Übersetzung laufen und keinen Eintrag haben |
 | `tmp/t52/datei.py` | Seiten ohne Programm als Datei öffnen |

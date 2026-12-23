@@ -88,7 +88,7 @@ async def main():
             if not e: raise Exception("fehlt " + sel)
             await e.click()
         taste = lambda i, n: tipp(i, '[data-k="%d"] .hit' % n)  # MFD: Taste unter der Anzeige
-        dlg = lambda s: g.locator("#hdlg " + s)
+        dlg = lambda s: g.locator("#hdlg " + s)  # Titel mit text_content lesen: Der Leitstand setzt Dialogtitel in Großbuchstaben, inner_text gäbe sie so zurück
         zu = lambda: g.evaluate("document.getElementById('hdlg').close()")
         J = lambda js: g.evaluate(js)
         namen = lambda: J("INV.plaene().map(p=>p.n)")
@@ -143,7 +143,7 @@ async def main():
         if not K and i >= 9: await taste(0, 5); await g.wait_for_timeout(400)  # MFD: der Eintrag steht auf dem zweiten Blatt
         t = await text(0); check("Text sicher dargestellt, als von Hand markiert", "Testplan <b>x</b>" in t and "von Hand" in t and not await J(F(0) + ".querySelector('b b, text b')"), t)
         await tipp(0, '.trr:nth-child(%d)' % (i + 1) if K else '[data-f="zeile"][data-i="%d"]' % i)
-        check("Tipp auf die Zeile öffnet den Blueprint", "Testplan" in await dlg("h2").inner_text() and "Von Hand" in await dlg(".hl").inner_text(), await dlg(".hb").inner_text())
+        check("Tipp auf die Zeile öffnet den Blueprint", "Testplan" in await dlg("h2").text_content() and "Von Hand" in await dlg(".hl").inner_text(), await dlg(".hb").inner_text())
         await dlg("[data-t=weg]").click(); check("Entfernen fragt nach", await J("INV.z.plaene.length==11") and "Wirklich" in await dlg("[data-t=weg]").inner_text())
         await dlg("[data-t=weg]").click(); check("entfernt", await warte("INV.z.plaene.length==10&&!document.getElementById('hdlg').open", 8))
         post("/api/inventar", {"op": "planNeu", "name": "Stronghold"}); zeile(plan("Stronghold", 61))
@@ -175,7 +175,7 @@ async def main():
         t = await text(1); check("Anzeige: Zerstört", "Zerstört" in t, t)
         M = schiff("MISC_Freelancer_MAX")
         await (tipp(1, '.trr') if K else tipp(1, '[data-f="zeile"][data-i="0"]'))
-        t = await dlg(".hb").inner_text(); check("Tipp auf das Schiff: Einzelheiten mit Grund", "MISC Freelancer MAX" in await dlg("h2").inner_text() and "Kampf" in t and "Telemetrie" in t and await dlg("[name=ort]").input_value() == "Stanton › ArcCorp › Area18", t)
+        t = await dlg(".hb").inner_text(); check("Tipp auf das Schiff: Einzelheiten mit Grund", "MISC Freelancer MAX" in await dlg("h2").text_content() and "Kampf" in t and "Telemetrie" in t and await dlg("[name=ort]").input_value() == "Stanton › ArcCorp › Area18", t)
         await g.screenshot(path=f"/tmp/bild/inv_{ART}_dlg_schiff.png")
         await dlg("[name=heil]").check(); await dlg("[data-t=ok]").click()
         check("„Ist ersetzt oder repariert“ nimmt nur den Vermerk weg, Ort und Stand bleiben", await warte("!" + M + ".kaputt&&" + M + ".stand=='gelandet'&&" + M + ".ort[2]=='Area18'", 8), await J("JSON.stringify(INV.z.schiffe)"))

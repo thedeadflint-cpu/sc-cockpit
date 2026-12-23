@@ -403,3 +403,26 @@ header::after{width:14rem;background:#CDE8E0;box-shadow:none}
 .ochip{background:#0E2A35;border-radius:.2rem}
 .ochip.on{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;box-shadow:none}
 #editbar{background:#0E2A35;border:1px solid #86BFC1;border-radius:.3rem;box-shadow:0 .4rem 2rem rgba(0,0,0,.6)}
+
+/* ---------- Gemeinsame Bausteine ----------
+   Die Dialoge des Tradings (handel.js), die AFK-Erinnerung (afk.js) und das Discord-Feld (discord.js) bringen ihr Aussehen
+   selbst mit, gleich für alle Ansichten. Hier bekommen sie Schrift, Farben und Kanten des Leitstands. */
+body #hdlg{background:#0A2029;color:#D8F3EC;border-color:#86BFC1;border-radius:.2rem;font-family:'B612','Segoe UI',Arial,sans-serif;box-shadow:0 .6rem 2.4rem rgba(0,0,0,.6)}
+body #hdlg .hk,body #hdlg .hf,body #hdlg th,body #hdlg td{border-color:#1F4753}
+body #hdlg .hk h2{color:#D8F3EC;font-size:17px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+body #hdlg label,body #hdlg .hl span,body #hdlg th{color:#86BFC1}
+body #hdlg label.hc,body #hdlg h3{color:#D8F3EC}
+body #hdlg p{color:#A9D3D2}
+body #hdlg input:not([type=checkbox]),body #hdlg select{color:#D8F3EC;background:#0E2A35;border-color:#3E6B75;border-radius:.2rem}
+body #hdlg button{color:#D8F3EC;background:#0E2A35;border-color:#3E6B75;border-radius:.2rem}
+body #hdlg button.hp{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;font-weight:700}
+body #hdlg button.hw{border-color:#FFB347;color:#FFB347}
+body #hdlg button.on{border-color:#D8F3EC;color:#D8F3EC}
+body #hdlg .he{color:#FF8A66}
+body #afk{font-family:'B612','Segoe UI',Arial,sans-serif;color:#D8F3EC;background:#0A2029;border:1.5px solid #FFB347;border-radius:.2rem}
+body #afk b{color:#FFB347;letter-spacing:.06em;text-transform:uppercase}
+body #afk button{border-color:#FFB347;border-radius:.2rem;color:#FFB347}
+body #afk button.hp{background:#FFB347;color:#0A2029}
+body #dcp{background:#0A2029;border-color:#86BFC1;border-radius:.2rem}
+body #dcp button{border-radius:.2rem}
+body #dcp input[type=text],body #dcp input[type=password]{background:#0E2A35;border-color:#3E6B75;border-radius:.2rem}

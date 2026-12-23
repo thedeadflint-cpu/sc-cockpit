@@ -364,8 +364,9 @@ LS = (() => {
     zeig("Jur", !!jn); roh("Jur", jn);
     if (pe && pe._pk !== pk) { pe._pk = pk; let i = 0; do roh("Pfad", pf.slice(i).join(" › ")); while (pe.scrollWidth > pe.clientWidth + 1 && ++i <= pf.length); }
     const mm = get(vs, "masterMode"), gap = vs && (opm === "MINING" || opm === "SALVAGE") && CFG.pwWarn !== 0 ? powerGap(vs) : "";
+    // Fehlt im Bergbau oder bei der Bergung die Energie, gehört die Zeile unter dem Modus der Warnung allein: Neben „SCM“ passt sie nicht ganz hinein.
     tx("Modus", !a ? "—" : !vs ? "Zu Fuß" : crew === "GUNNER" && opm !== "TURRET" ? "Turret" : (MODUS[opm] || "—"), [30, 16]);
-    zeig("MM", !!mm); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
+    zeig("MM", !!mm && !gap); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
     kl("KM", "la lpl kM" + (gap === "pp" ? " x" : gap ? " w" : ""));
     /* Meldetafel */
     for (const [k] of MELD) { const s = an ? stufe(an[k]) : -2; kl("A_" + k, "lme" + (s === 2 ? " x" : s === 1 ? " w" : s === -1 ? " ab" : s === 0 ? "" : " n") + (an && blinkt(an[k]) ? " bl" : "")); }
@@ -477,6 +478,11 @@ LS = (() => {
       else if (e.target.closest("#lsDc")) DC.oeffnen();
       else if (e.target.closest("#lsSperre")) $("lockBtn").click();
     });
+    // Hauptschalter: Das Loslassen nach dem Halten ist kein neuer Tipp. Der Schalter stellt nach dem Ausschalten auf „Tipp genügt“ um,
+    // während der Finger noch darauf liegt. Ohne diese Sperre schaltete das Loslassen das Kraftwerk gleich wieder ein.
+    const q0 = root.querySelector("#lsQ0b");
+    q0.addEventListener("pointerdown", () => { q0._halt = q0.hasAttribute("data-confirm"); }, true);
+    q0.addEventListener("click", e => { if (q0._halt) { q0._halt = false; e.stopPropagation(); e.preventDefault(); } }, true);
     // Liegt ein Update bereit, trägt der Knopf „Optionen“ im Blatt denselben Punkt wie der Knopf über den Fenstern.
     const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) kl("Menu", "lt lm" + (m.neu ? " neu" : "")); };
     gSkala(6); leer = {f: null, a: null, vs: null, fl: null, ins: null, w: null};

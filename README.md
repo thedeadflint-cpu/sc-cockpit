@@ -21,7 +21,7 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
 ## New in 5.5
 
 - **Leitstand**, the third view: ship, shields, power, flight values, tanks, alerts and keys on one sheet, plus all
-  views from Flight to Trading. See “Leitstand view”.
+  views from Flight to Inventory. See “Leitstand view”.
 - **A chooser at startup** shows all three views with a preview. “Don’t ask again” fixes your choice.
 - **Options are laid out the same way in all views.** In the MFD view the menu is now called “Options”.
 - **Warning when mining or salvaging without power**, in all three views. It only shows the state and switches nothing.
@@ -170,6 +170,10 @@ to open that view; the profile remembers it. The view chosen last is marked “D
 | `/?mfd` | shows the MFD view once without storing it |
 | `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo` | the view with sample data |
 
+**Two devices, two views.** Tablets share one profile by default. If they should show different views, give each
+its direct address, for example `/leitstand` on one and `/klassik` on the other. Each then keeps its view. The
+profile holds the one opened last, which is what the plain start address shows.
+
 
 ## Missile warning, landing prompt, hits
 
@@ -277,7 +281,7 @@ dashboard when the program starts, actions, monitor, connect tablet, diagnostics
 ## Leitstand view
 
 The Leitstand is the third view, new in 5.5. It has everything the classic view has: the same tabs from Flight to
-Trading, the same windows, keys, options, cards and warnings, in a style of its own. In front of them is the
+Inventory, the same windows, keys, options, cards and warnings, in a style of its own. In front of them is the
 “Leitstand” tab with the sheet.
 
 **The sheet** shows on one page, like a technical drawing with frame and title block: the header (ship with
@@ -291,7 +295,7 @@ shields, weapons, thrusters and quantum.
   switching, “Show the sheet in flight”. The windows are always on the “Flight” tab.
 - **Switching in the schematic**: tapping a circuit switches it where the game offers that. The main switch turns on
   with one tap and must be held to turn off.
-- **The sheet is fixed.** Moving and hiding windows works in the views Flight to Trading, as in the classic view.
+- **The sheet is fixed.** Moving and hiding windows works in the views Flight to Inventory, as in the classic view.
 - **Portrait and landscape** each have their own layout. The sheet is scaled as a whole. If it would get too small,
   it takes the full width and the page scrolls. “Always show the whole sheet” (Options, Appearance) never scrolls,
   at the price of smaller type.
@@ -390,6 +394,22 @@ of 5.2 cost nothing measurable. Measured on a test machine without a graphics ca
 | Classic in English | 19.5 % | |
 | MFD with a custom arrangement | 7.0 % | |
 
+Leitstand (5.5), measured the same way, 22 seconds each, lowest and highest of two or three runs:
+
+| | Main thread time per second | CPU load |
+|---|---|---|
+| Classic in flight | 59 to 68 ms | 25 to 29 % |
+| Leitstand, sheet in flight | 44 to 50 ms | 18 to 20 % |
+| Leitstand, windows of the Flight view | 64 ms | 23 % |
+| MFD in flight | 26 to 27 ms | 10 to 11 % |
+| Classic in quantum travel | 55 ms | 23 % |
+| Leitstand in quantum travel (Auto shows the Quantum windows) | 46 ms | 18 % |
+| Leitstand, sheet pinned, in quantum travel | 35 ms | 16 % |
+| MFD in quantum travel | 54 ms | 18 % |
+
+The sheet costs less than the classic view: it has more elements but draws no gradients or shimmer. The numbers of
+this table are from another day than the table above and only compare within the table.
+
 The program itself needed 0.9 % and 16 MB. On the test machine the processor draws what your
 graphics card draws, so the absolute numbers are different on your PC. If you want it even
 lighter: update rate “Economical”, fewer displays, animation level “Off” in the classic view.
@@ -447,10 +467,18 @@ untranslated text and overflow. The Windows program ran under Wine.
 Trading (5.3) was tested the same way, 24 steps per view; 60 routes with real UEX prices of 22 December
 2026 were recalculated independently without a difference.
 
+Leitstand and the chooser (5.5): the Leitstand in 51 steps (sheet in portrait and landscape, on tablet and phone,
+turret, armor, quantum travel, AFK reminder, trading with kaUEC/h and flight times, the power warning sends nothing by
+itself and its button exactly one command, the main switch only switches off when held, lock, missile warning), the
+chooser in 49 steps, and the stability check of 5.4 on all three views plus several devices in one profile showing
+different views through the direct addresses (80 points). All older checks still pass, adapted to the new options
+layout and the chooser where they use them. Not tested with the real game: I do not know whether mining lasers and
+salvage heads depend on weapon power in the game, so the amber warning only states the condition.
+
 The Inventory tab (5.5) was tested the same way, 69 steps each in the classic and Leitstand views and 67 in the
 MFD view: blueprints from the running `Game.log` and from old logs, entries by hand, clearing and reading again,
 ships with their location, destruction according to the `Game.log`, a program restart, and running without the game.
-A pass over all pages of all three views in German and English found no untranslated text and no overflow.
+The German/English pass over all pages of all three views includes the tab: no untranslated text, no overflow.
 
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines

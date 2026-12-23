@@ -40,7 +40,13 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
   Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu.
+- Die festen Adressen `/klassik`, `/mfd` und `/leitstand` merken ihre Ansicht im Profil über `PROF.merkeAnsicht`, und nur
+  wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite bei jedem Laden ins Profil, lüden sich zwei
+  Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig neu (`pruefwerkzeug/stabil/stabil.py`, Teil
+  `geraete`). Dasselbe gilt für alles andere, was eine Seite beim Laden von sich aus ins Profil schreibt.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel: eine Aktion je Tipp, Gefährliches nur mit Halten.
+- Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), `start55.py` (Auswahl), dazu die älteren für MFD und
+  Klassik. Welche es gibt und was sie brauchen, steht in `pruefwerkzeug/LIESMICH.md`.
 
 ## Neue Version veröffentlichen
 

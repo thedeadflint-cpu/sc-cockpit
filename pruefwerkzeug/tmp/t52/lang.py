@@ -1,5 +1,5 @@
 """Sprache umschalten (beide Ansichten, zwei Geräte), automatische Erkennung, Übernahme der Einstellungen aus 5.1."""
-import asyncio, json, subprocess, time, os, urllib.request
+import asyncio, json, re, subprocess, time, os, urllib.request
 from playwright.async_api import async_playwright
 OK = []; BAD = []
 def chk(name, cond, info=""):
@@ -23,7 +23,7 @@ async def main():
         ta, tb = await A.evaluate(MT), await B.evaluate(MT)
         chk("Seitentitel deutsch und englisch", ta[:4] == ["FLUG", "SYSTEME", "NAV", "SCHILD"] and tb[:4] == ["FLIGHT", "SYSTEMS", "NAV", "SHIELD"], (ta, tb))
         num = [await A.evaluate("[...document.querySelectorAll('.mfd text')].map(e=>e.textContent).find(s=>/HP$/.test(s))"), await B.evaluate("[...document.querySelectorAll('.mfd text')].map(e=>e.textContent).find(s=>/HP$/.test(s))")]
-        chk("Zahlen: deutsch 7.200, englisch 7,200", "7.200" in num[0] and "7,200" in num[1], num)
+        chk("Zahlen: deutsch mit Punkt (6.912), englisch mit Komma (6,912)", bool(re.search(r"\d\.\d{3} HP$", num[0]) and re.search(r"\d,\d{3} HP$", num[1])) and num[0].split()[-2].replace(".", ",") == num[1].split()[-2], num)
         # ---------- Umschalten im Menü: gilt für das Programm, alle Geräte ziehen nach
         await A.click("#bmenu"); await A.wait_for_timeout(300)
         chk("Menü zeigt „Automatisch“", await A.evaluate("document.getElementById('olang').value") == "auto")
@@ -44,7 +44,7 @@ async def main():
         n = await A.evaluate("document.getElementById('altTxt') ? document.getElementById('altTxt').textContent : ''")
         await A.click("#optBtn"); await A.wait_for_timeout(500)
         heads = await A.evaluate("[...document.querySelectorAll('#optBody h4')].map(x=>x.textContent)")
-        chk("Optionen englisch", heads[:3] == ["Profile", "Language", "Windows"], heads)
+        chk("Optionen englisch, in der gemeinsamen Reihenfolge", heads == ["Profile", "Language", "View", "Windows", "Arrangement", "Automatic switching", "Appearance", "Notices", "Connection and demo", "Program", "Discord", "Updates", "Info"], heads)
         await A.select_option('#optBody select[data-o="lang"]', "de"); await A.wait_for_timeout(3800)
         chk("Zurück auf Deutsch", await A.evaluate("LANG") == "de")
         chk("keine Skriptfehler", not A.errs and not B.errs, (A.errs, B.errs))
@@ -59,19 +59,26 @@ async def main():
           localStorage.setItem('scc_vis', JSON.stringify({flight:{perf:0}})); localStorage.setItem('scc_cus', '{}'); localStorage.setItem('scc_lv', '51'); localStorage.setItem('scc_view', 'combat');
           localStorage.setItem('scc5look', 'klassik'); } } catch (e) {}"""
         c1, A = await page(b, init=alt); await A.wait_for_timeout(1500)
+        # Seit 5.5 fragt das noch leere Profil zuerst nach der Ansicht. Die Vorgabe dort kommt aus den Einstellungen von 5.1.
+        chk("5.1 mit klassischer Ansicht: Auswahl beim Start, „Klassisch“ ist als Vorgabe markiert", await A.evaluate("!!document.querySelector('#wahl .karte[data-l=klassik][aria-current=true]')"), A.url)
+        await A.click("#wahl .karte[data-l=klassik]"); await A.wait_for_timeout(3500)
         st = await A.evaluate("({kl:!!document.getElementById('canvas'), theme:typeof CFG!=='undefined'&&CFG.theme, an:typeof AN!=='undefined'&&AN, shake:typeof CFG!=='undefined'&&CFG.shake, vm:typeof viewMode!=='undefined'&&viewMode, perf:typeof VIS!=='undefined'&&VIS.flight&&VIS.flight.perf, hz:typeof HZ!=='undefined'&&HZ})")
         chk("5.1 mit klassischer Ansicht: nach dem Update wieder klassisch, mit Farbe, Fenstern, Ansicht", st == {"kl": True, "theme": "sand", "an": 0, "shake": 0, "vm": "combat", "perf": 0, "hz": 5}, st)
         chk("Ruckeln bleibt aus, weil die Animationen in 5.1 aus waren", st.get("shake") == 0)
         disk = await A.evaluate("fetch('/api/profil?n=1').then(r=>r.json())")
         m = disk["daten"].get("mfd", {})
         chk("MFD-Einstellungen aus 5.1 übernommen, Seitenwahl auf das neue Schema gebracht", m.get("fs") == "cyan" and m.get("hz") == 20 and m.get("assign", {}).get("FLUG|H6") is not None or m.get("assign", {}).get("h|FLUG") is not None, m)
-        await A.click("#optBtn"); await A.wait_for_timeout(400); await A.click('#optBody [data-o="look"]'); await A.wait_for_timeout(3500)
+        await A.click("#optBtn"); await A.wait_for_timeout(400); await A.click('#optBody [data-o="look"][data-id="mfd"]'); await A.wait_for_timeout(3500)
         st = await A.evaluate("({mfd:!!document.getElementById('modes'), fs:CFG.fs, hz:CFG.hz, anim:CFG.anim, a:CFG.assign, p:MFDS.map(m=>m.pid), ruck:CFG.ruck})")
         chk("MFD-Ansicht danach: Farbe, Bildrate, Seitenwahl aus 5.1 gelten", st["mfd"] and st["fs"] == "cyan" and st["hz"] == 20 and st["anim"] is False and st["a"].get("h|FLUG", {}).get("5") == "srv" and st["p"][5] == "srv" and st["ruck"] is False, st)
         await c1.close()
         c1, A = await page(b)  # frischer Browser: nichts mehr im Browser nötig
+        chk("Frischer Browser: Auswahl beim Start, jetzt ist „MFD“ die Vorgabe", await A.evaluate("!!document.querySelector('#wahl .karte[data-l=mfd][aria-current=true]')"), A.url)
+        await A.check("#merken"); await A.click("#wahl .karte[data-l=mfd]"); await A.wait_for_timeout(3500)
         st = await A.evaluate("({mfd:!!document.getElementById('modes'), fs:CFG.fs, p5:MFDS[5].pid})")
         chk("Danach kommt alles aus dem Programm (frischer Browser)", st == {"mfd": True, "fs": "cyan", "p5": "srv"}, st)
+        await A.goto("http://127.0.0.1:8942/"); await A.wait_for_timeout(2600)
+        chk("Mit „Nicht mehr fragen“ öffnet die Startadresse gleich die MFD-Ansicht", await A.evaluate("typeof MFDS==='object'&&MFDS.length>0&&!document.getElementById('wahl')"), A.url)
         chk("keine Skriptfehler (2)", not A.errs, A.errs)
         await b.close()
     post("/api/sprache", {"s": "de"})
