@@ -18,7 +18,8 @@ Ein Lauf dauert gut drei Minuten. Am Ende steht `… bestanden, … fehlgeschlag
 
 Gebraucht werden Go, Python 3 mit `playwright`, `grpcio`, `grpcio-tools`, `protobuf` und `Pillow`, dazu Google Chrome
 (`/usr/bin/google-chrome`, sonst die Umgebungsvariable `CHROME`). Für den Teil Trading holt das Programm einmal Preise
-von UEX. Ohne Internet meldet die Prüfung das und prüft die Routen nicht mit.
+von UEX und wartet darauf bis zu 150 Sekunden. Ohne Internet, oder wenn UEX länger braucht, meldet die Prüfung das und
+prüft die Routen nicht mit.
 
 ## Was geprüft wird
 
