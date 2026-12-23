@@ -5,7 +5,7 @@
 ### Neu
 
 - Dritte Ansicht „Leitstand“ neben Klassik und MFD: ein technisches Blatt mit Schiff, Schilden, Energie, Flugwerten,
-  Tanks, Meldungen und den wichtigsten Tasten auf einer Seite. Dazu alle Ansichten von Flug bis Trading mit denselben
+  Tanks, Meldungen und den wichtigsten Tasten auf einer Seite. Dazu alle Ansichten von Flug bis Inventar mit denselben
   Fenstern und Funktionen wie in der klassischen Ansicht, im Stil des Leitstands. Hoch- und Querformat, auf dem Handy
   als Fenster untereinander.
 - Auswahl beim Start: Das Dashboard zeigt die drei Ansichten mit Vorschaubild. Mit „Nicht mehr fragen“ startet künftig
@@ -15,6 +15,14 @@
   Warnung schaltet nichts von selbst. Abschaltbar unter Optionen, „Hinweise“.
 - Feste Adressen `/klassik`, `/mfd`, `/leitstand` und `/start` für die Auswahl. Zwei Geräte im selben Profil können damit
   verschiedene Ansichten zeigen.
+- Reiter „Inventar“ in allen drei Ansichten, mit den Listen „Blueprints“ und „Schiffe“. Er kommt nie von selbst und
+  läuft auch ohne Spiel. Die Listen liegen in `inventar.json` neben dem Programm, getrennt für LIVE und PTU, und gehen
+  nicht ins Internet.
+- Blueprints: SC Cockpit liest mit, wenn das Spiel einen erhaltenen Blueprint meldet, und durchsucht einmal die alten
+  Protokolle. Eine Abfrage bietet das Spiel nicht, Fehlendes trägst du von Hand nach.
+- Schiffe: eine eigene Liste, weil sich die des Spiels nicht auslesen lässt. Was du selbst steuerst, steht dort mit
+  dem letzten bekannten Ort und einem Vermerk, wenn es laut `Game.log` zerstört wurde. Je Schiffstyp ein Eintrag,
+  Schiffe und Orte lassen sich auch von Hand eintragen.
 
 ### Geändert
 

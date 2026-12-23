@@ -21,10 +21,12 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
 ## New in 5.5
 
 - **Leitstand**, the third view: ship, shields, power, flight values, tanks, alerts and keys on one sheet, plus all
-  views from Flight to Trading. See “Leitstand view”.
+  views from Flight to Inventory. See “Leitstand view”.
 - **A chooser at startup** shows all three views with a preview. “Don’t ask again” fixes your choice.
 - **Options are laid out the same way in all views.** In the MFD view the menu is now called “Options”.
 - **Warning when mining or salvaging without power**, in all three views. It only shows the state and switches nothing.
+- **“Inventory” tab** in all three views: your blueprints, as far as the game reports them, and SC Cockpit's own
+  ship list with each ship's last known location. See “Inventory”.
 
 From 5.4 you get here with one click: Options, “Updates”. Details (in German) in `CHANGELOG.md`.
 
@@ -234,7 +236,7 @@ example SERVER. The other five keys belong to the page.
 
 Pages: FLIGHT, SYSTEMS, SHIELD, NAV, IFCS, WEAPONS, DEFENSE, MISSILES, SCAN, MINING, SALVAGE,
 REFUEL, DOORS, LOCATION, CONTRACT, VITALS, EQUIPMENT, EMOTES, SERVER, SHIP DATA, GROUND,
-SESSION, LOG, TRADING, TRADE LOG, FINANCES.
+SESSION, LOG, TRADING, TRADE LOG, FINANCES, BLUEPRINTS, SHIPS.
 
 ### Arrange displays freely
 
@@ -279,7 +281,7 @@ dashboard when the program starts, actions, monitor, connect tablet, diagnostics
 ## Leitstand view
 
 The Leitstand is the third view, new in 5.5. It has everything the classic view has: the same tabs from Flight to
-Trading, the same windows, keys, options, cards and warnings, in a style of its own. In front of them is the
+Inventory, the same windows, keys, options, cards and warnings, in a style of its own. In front of them is the
 “Leitstand” tab with the sheet.
 
 **The sheet** shows on one page, like a technical drawing with frame and title block: the header (ship with
@@ -293,7 +295,7 @@ shields, weapons, thrusters and quantum.
   switching, “Show the sheet in flight”. The windows are always on the “Flight” tab.
 - **Switching in the schematic**: tapping a circuit switches it where the game offers that. The main switch turns on
   with one tap and must be held to turn off.
-- **The sheet is fixed.** Moving and hiding windows works in the views Flight to Trading, as in the classic view.
+- **The sheet is fixed.** Moving and hiding windows works in the views Flight to Inventory, as in the classic view.
 - **Portrait and landscape** each have their own layout. The sheet is scaled as a whole. If it would get too small,
   it takes the full width and the page scrolls. “Always show the whole sheet” (Options, Appearance) never scrolls,
   at the price of smaller type.
@@ -327,6 +329,36 @@ Prices come from [UEX](https://uexcorp.space) (`api.uexcorp.uk`), are reported b
 of date. They load only while you use the trading pages, at most once an hour, and no data about you is
 sent. You can switch this off in the filters. The ledger is `handel.json` next to the program. Your
 last location is kept too, so routes stay visible after a reconnect or restart.
+
+
+## Inventory
+
+Tap “Inventory” at the top. The tab exists in all three views. It never appears by itself and also works while
+the game is not running.
+It shows two lists: your blueprints and your ships (the pages BLUEPRINTS and SHIPS in the MFD view).
+
+- **Blueprints**: the game offers no way to query which blueprints you own. It only writes a message to the
+  `Game.log` at the moment you receive one. SC Cockpit reads these messages and searches the old logs in the
+  `logbackups` folder once. Search the list, filter it by group (armor, clothing, personal weapons, ship weapons,
+  accessories, other) and sort it by name, date or group. Blueprints everyone has from the start, blueprints from
+  sessions on another PC and those whose log has already been deleted are not detected: add them with “Add”.
+  “Info” explains where the list comes from; on the PC it also offers “Read again” and “Clear list” (meant for
+  the time after a wipe). The message is detected in English, German, French, Italian, Portuguese and Korean,
+  and in the language of the language file you have installed.
+- **Ships**: the game's own ship list cannot be read. SC Cockpit therefore keeps its own: every ship you pilot
+  yourself is listed with the place where you last sat in it and whether it was landed. The `Game.log` adds
+  whether it has been destroyed since. Ships in which you are only a passenger or gunner do not count, nor do
+  Arena Commander flights. The game does not report retrieving, storing, insuring or selling a ship, so the
+  location may be out of date, and a replaced ship stays marked as destroyed until you pilot it again or tick it
+  off. Tap a ship to change its location or note; “It is here” fills in your current location. Add ships you
+  have not yet piloted while SC Cockpit was running with “Add”. Ships the ledger has known as flown since 5.3
+  are listed from the start with an unknown location.
+  There is one entry per ship type: SC Cockpit cannot tell two identical ships apart, because the game only
+  reports the type. Add a second one by hand under a name of its own, for example “Cutlass Black 2”; its
+  location then does not change by itself.
+
+Both lists are kept in `inventar.json` next to the program, separately for the LIVE and test versions of the
+game, with a backup from the last program start in `inventar.json.sicherung`. None of it is sent to the internet.
 
 
 ## Discord
@@ -400,7 +432,8 @@ These are missing in the 5.0 telemetry and cannot be shown or controlled: player
 individual doors (only all together), the type of an incoming missile, launching
 countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing,
 and whether a landing pad offers services. Armor and weapons on foot are read from the
-`Game.log`. Ship, weapon and item values come from data version 5.0 LIVE (build 13468618) and are stock values.
+`Game.log`. The game does not report which blueprints and ships you own at all; see “Inventory” for what
+SC Cockpit shows instead. Ship, weapon and item values come from data version 5.0 LIVE (build 13468618) and are stock values.
 
 
 ## Troubleshooting
@@ -419,8 +452,8 @@ and whether a landing pad offers services. Armor and weapons on foot are read fr
 - **Port in use**: change `port` in `sc-cockpit.json`.
 
 Next to the program you will find `sc-cockpit.json` (program settings), `profile.json` (the
-three profiles), `sc-cockpit.log` (log) and `browser-profil` (a browser profile used only for
-the dashboard).
+three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships), `sc-cockpit.log` (log)
+and `browser-profil` (a browser profile used only for the dashboard).
 
 
 ## State of testing
@@ -442,9 +475,15 @@ different views through the direct addresses (80 points). All older checks still
 layout and the chooser where they use them. Not tested with the real game: I do not know whether mining lasers and
 salvage heads depend on weapon power in the game, so the amber warning only states the condition.
 
+The Inventory tab (5.5) was tested the same way, 69 steps each in the classic and Leitstand views and 67 in the
+MFD view: blueprints from the running `Game.log` and from old logs, entries by hand, clearing and reading again,
+ships with their location, destruction according to the `Game.log`, a program restart, and running without the game.
+The German/English pass over all pages of all three views includes the tab: no untranslated text, no overflow.
+
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
-format comes from StarCargoTracker samples of October 2026), whether all in-game location names match
-those of UEX, the tray icon and its menu, remembering
+format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines
+for received blueprints and destroyed ships come from samples of other projects of December 2026), whether all
+in-game location names match those of UEX, the tray icon and its menu, remembering
 the window position (new, never run with a real Edge window), access from a tablet over a real
 home network as a whole, the load with a graphics card, and why exactly the tester's settings
 were lost. Two possible causes are removed and storage moved from the browser to the program.

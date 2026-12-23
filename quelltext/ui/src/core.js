@@ -7,7 +7,7 @@ let GONE = false;
 if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
 else if (location.pathname === '/mfd') PROF.merkeAnsicht('mfd'); // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
 const VER = '5.5.0';
-const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
+const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING', 'INVENTAR'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -443,9 +443,10 @@ const SETS = {
   QT: ['nav', 'pfd', 'sys', 'ort', 'schild', 'auftrag', 'srv', 'daten', 'ifcs', 'tueren', 'sitzung', 'log'],
   BODEN: ['boden', 'tueren', 'sys', 'nav', 'daten', 'ort', 'auftrag', 'srv', 'schild', 'vital', 'sitzung', 'log'],
   FUSS: ['ausr', 'vital', 'ort', 'auftrag', 'emotes', 'srv', 'sitzung', 'log', 'aus', 'aus', 'aus', 'aus'],
-  TRADING: ['handel', 'hlog', 'fin', 'ort', 'nav', 'auftrag', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log']
+  TRADING: ['handel', 'hlog', 'fin', 'ort', 'nav', 'auftrag', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log'],
+  INVENTAR: ['bp', 'flotte', 'ausr', 'ort', 'auftrag', 'nav', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log']
 };
-const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['TURRET', 'Turret'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading']];
+const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['TURRET', 'Turret'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading'], ['INVENTAR', 'Inventar']];
 const MFDS = [];
 let LAY = PRESETS[1], ORI = 'h', TILES = null;
 // Freie Anordnung: ein Raster, 60 Einheiten breit. Eine Anzeige ist 1,08-mal so hoch wie breit.
@@ -568,7 +569,7 @@ function buildModeBar() {
     ST.pin = b.dataset.m === 'AUTO' ? null : b.dataset.m;
     CFG.pin = ST.pin; saveCfg(); // die festgehaltene Ansicht gehört zum Profil und gilt auch nach dem Neustart
     if (ST.demo) demoScene(ST.pin || 'FLUG');
-    if (ST.pin) setMode(ST.pin); else if (M.ok) setMode(M.auto); else if (ST.mode === 'TRADING') setMode('FLUG');
+    if (ST.pin) setMode(ST.pin); else if (M.ok) setMode(M.auto); else if (ST.mode === 'TRADING' || ST.mode === 'INVENTAR') setMode('FLUG');
     modeBar();
   });
 }

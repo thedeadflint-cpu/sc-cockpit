@@ -247,6 +247,9 @@ const HD = (() => {
       SCC.lokal ? taste('Neues Kassenbuch beginnen', 'neu') : ''], () => zweimal('neu', 'Neues Kassenbuch beginnen', () => tun({op: 'neu'})));
   };
 
+  // Dieselben Dialog-Bausteine nutzt der Reiter Inventar (inventar.js)
+  H.dlg = {auf, feld, wahl, haken, taste, zeilen, tasten, zweimal, wert, zeige, q, esc, zu: () => { if (dlg) dlg.close(); }};
+
   // ---- Beispieldaten für die Demo (erfundene Preise)
   function demoR() {
     const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, weg, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest; return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, eta: gm * 1e6 / 115797 / 60, flug: 2 * weg, minuten: 2 * weg + 10, stunde: Math.round(gewinn / (2 * weg + 10) * 60), lager: 180, bedarf: 420, grenze, t: Date.now() - 5400000}; };

@@ -21,10 +21,12 @@ Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `REA
 ## Neu in 5.5
 
 - **Leitstand**, die dritte Ansicht: Schiff, Schilde, Energie, Flugwerte, Tanks, Meldungen und Tasten auf einem Blatt,
-  dazu alle Ansichten von Flug bis Trading. Siehe „Bedienung: Leitstand“.
+  dazu alle Ansichten von Flug bis Inventar. Siehe „Bedienung: Leitstand“.
 - **Auswahl beim Start**: alle drei Ansichten mit Vorschaubild. „Nicht mehr fragen“ legt die Ansicht fest.
 - **Optionen in allen Ansichten gleich aufgebaut.** In der MFD-Ansicht heißt das Menü jetzt „Optionen“.
 - **Warnung bei Bergbau und Bergung ohne Energie** in allen drei Ansichten. Sie zeigt nur an und schaltet nichts.
+- **Reiter „Inventar“** in allen drei Ansichten: deine Blueprints, soweit das Spiel sie meldet, und eine eigene
+  Schiffsliste mit dem letzten bekannten Ort jedes Schiffs. Siehe „Inventar“.
 
 Von 5.4 kommst du per Klick hierher: Optionen, „Updates“. Alle Einzelheiten in `CHANGELOG.md`.
 
@@ -345,6 +347,7 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 | VITAL, AUSRÜSTUNG, GESTEN | Körperwerte; Rüstung und getragene Waffen auf einer Seite; 34 Gesten |
 | SERVER | Server-FPS, Server-Ruckler, Ping, eigene FPS, Grafikspeicher |
 | HANDEL, HANDELSLOG, FINANZEN | siehe „Trading“ |
+| BLUEPRINTS, SCHIFFE | siehe „Inventar“ |
 | SCHIFFSDATEN, BODEN, SITZUNG, PROTOKOLL | Datenblatt, Zustand am Boden, Rekorde, Ereignisse |
 
 ### Anzeigen frei anordnen
@@ -439,7 +442,7 @@ Gegenüber Version 4 geändert, nach den Rückmeldungen der Tester:
 ## Bedienung: Leitstand
 
 Der Leitstand ist die dritte Ansicht, neu in 5.5. Er hat alles, was die klassische Ansicht hat: dieselben Reiter von
-Flug bis Trading, dieselben Fenster, Tasten, Optionen, Karten und Warnungen, nur in seinem eigenen Stil. Dazu kommt
+Flug bis Inventar, dieselben Fenster, Tasten, Optionen, Karten und Warnungen, nur in seinem eigenen Stil. Dazu kommt
 vorn der Reiter „Leitstand“ mit dem Blatt.
 
 **Das Blatt** zeigt auf einer Seite, wie ein technisches Blatt mit Rahmen und Schriftfeld:
@@ -459,7 +462,7 @@ Gut zu wissen:
   „Im Flug das Blatt zeigen“. Die Fenster erreichst du jederzeit über den Reiter „Flug“.
 - **Schalten im Schema**: Ein Tipp auf einen Abgang schaltet ihn, soweit das Spiel das anbietet. Der Hauptschalter
   schaltet mit einem Tipp ein, zum Ausschalten musst du ihn halten.
-- **Das Blatt ist fest.** Verschieben und Ausblenden gibt es in den Ansichten Flug bis Trading, wie in der klassischen
+- **Das Blatt ist fest.** Verschieben und Ausblenden gibt es in den Ansichten Flug bis Inventar, wie in der klassischen
   Ansicht.
 - **Hoch- und Querformat** haben je eine eigene Aufteilung. Das Blatt wird als Ganzes passend verkleinert. Würde es
   zu klein, nimmt es die volle Breite und die Seite rollt. Mit „Blatt immer ganz zeigen“ (Optionen, Darstellung) rollt
@@ -517,6 +520,45 @@ Das Kassenbuch liegt in `handel.json` neben dem Programm. „Neues Kassenbuch be
 **Ohne Spiel.** Kassenbuch, Schiffe und letzter Standort sind gespeichert. Nach einer Neuverbindung oder einem Neustart
 zeigt der Reiter sie sofort wieder; „Zuletzt“ vor dem Ort heißt, dass das Spiel ihn gerade nicht meldet.
 
+
+
+## Inventar
+
+Tippe oben auf „Inventar“. Den Reiter gibt es in allen drei Ansichten. Er kommt nie von selbst und funktioniert
+auch, wenn das Spiel nicht läuft.
+Er zeigt zwei Listen: deine Blueprints und deine Schiffe (in der MFD-Ansicht die Seiten BLUEPRINTS und SCHIFFE).
+
+**Blueprints.** Das Spiel bietet keine Abfrage, welche Blueprints du besitzt. Es schreibt nur in dem Moment eine
+Meldung in die `Game.log`, in dem du einen erhältst. SC Cockpit liest diese Meldungen mit und durchsucht einmal die
+alten Protokolle im Ordner `logbackups`. Die Liste lässt sich durchsuchen, nach Gruppe filtern (Rüstung, Kleidung,
+Handwaffen, Bordwaffen, Zubehör, Sonstiges) und nach Name, Datum oder Gruppe sortieren. Die Gruppe richtet sich nach
+dem Namen; was SC Cockpit nicht zuordnen kann, etwa Komponenten, steht unter „Sonstiges“.
+
+Nicht erkannt werden Blueprints, die jeder von Anfang an hat, Blueprints aus Sitzungen an einem anderen PC und
+solche, deren Protokoll schon gelöscht ist. Die trägst du über „Eintragen“ von Hand nach. Ein Tipp auf einen
+Blueprint zeigt, wann und woher er kam, und entfernt ihn auf Wunsch aus der Liste. „Info“ erklärt die Herkunft; am
+PC stehen dort zusätzlich „Neu einlesen“ (durchsucht alle Protokolle noch einmal) und „Liste leeren“ (für die Zeit
+nach einem Wipe: ältere Meldungen zählen danach nicht mehr). Die Meldung erkennt SC Cockpit auf Englisch, Deutsch,
+Französisch, Italienisch, Portugiesisch und Koreanisch, dazu in der Sprache der Sprachdatei, die bei dir installiert ist.
+
+**Schiffe.** Die Schiffsliste des Spiels lässt sich nicht auslesen. SC Cockpit führt deshalb eine eigene: Jedes
+Schiff, das du selbst steuerst, steht dort mit dem Ort, an dem du zuletzt darin gesessen hast, und ob es dabei
+gelandet war. Die `Game.log` ergänzt, ob es seither zerstört wurde. Schiffe, in denen du nur mitfliegst oder am
+Geschütz sitzt, zählen nicht, Flüge im Arena Commander auch nicht. Abrufen, Einlagern, Versichern und Verkaufen
+meldet das Spiel nicht: Der Ort kann also veraltet sein, und ein ersetztes Schiff bleibt als zerstört vermerkt, bis
+du es wieder steuerst oder den Vermerk abhakst.
+
+Ein Tipp auf ein Schiff öffnet Ort und Notiz zum Ändern; „Steht hier“ setzt deinen aktuellen Standort ein. Schiffe,
+die du mit laufendem SC Cockpit noch nicht gesteuert hast, trägst du über „Eintragen“ ein. Schiffe, die das
+Kassenbuch seit 5.3 als geflogen kennt, stehen von Anfang an in der Liste, ihr Ort ist unbekannt.
+
+Je Schiffstyp gibt es einen Eintrag: Zwei gleiche Schiffe kann SC Cockpit nicht unterscheiden, weil das Spiel nur den
+Typ meldet. Ein zweites trägst du bei Bedarf unter eigenem Namen von Hand ein, etwa „Cutlass Black 2“. Sein Ort ändert
+sich dann nicht von selbst.
+
+Beide Listen liegen in `inventar.json` neben dem Programm, getrennt für die offizielle und die Testversion des
+Spiels. Der Stand vom letzten Programmstart liegt als `inventar.json.sicherung` daneben. SC Cockpit sendet nichts
+davon ins Internet.
 
 
 ## Discord
@@ -673,7 +715,8 @@ Diese Dinge fehlen in der Telemetrie 5.0 und lassen sich deshalb nicht anzeigen 
 Spielerzahlen, einzelne Türen (nur alle gemeinsam), Typ der anfliegenden Rakete, Auslösen von
 Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren.
 Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden aus der
-`Game.log` gelesen. Schiffs-, Waffen- und Gegenstandswerte stammen aus dem Datenstand
+`Game.log` gelesen. Welche Blueprints und welche Schiffe du besitzt, meldet das Spiel gar nicht; was
+SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und Gegenstandswerte stammen aus dem Datenstand
 5.0 LIVE (Build 13468618) und gelten ab Werk.
 
 
@@ -714,8 +757,8 @@ Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden
   Mit `"browser": "C:\\Pfad\\zum\\browser.exe"` in `sc-cockpit.json` wählst du einen anderen.
 
 Neben dem Programm entstehen `sc-cockpit.json` (Einstellungen des Programms), `profile.json`
-(die drei Profile), `sc-cockpit.log` (Protokoll) und `browser-profil` (eigenes Browserprofil
-nur für das Dashboard).
+(die drei Profile), `handel.json` (Kassenbuch), `inventar.json` (Blueprints und Schiffe), `sc-cockpit.log`
+(Protokoll) und `browser-profil` (eigenes Browserprofil nur für das Dashboard).
 
 Nach einem Spiel-Patch: die Ordner `sc/game/telemetry/v1` aus der neuen SDK nach
 `proto\sc\game\telemetry\v1\` neben das Programm legen, sie haben dann Vorrang.
@@ -776,6 +819,12 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Trading in 24 Schritten auch im Leitstand. Alle älteren Prüfungen oben laufen weiter durch. Wo sie die Optionen
     bedienen oder ein Profil zurücksetzen, sind sie an den neuen Aufbau und die Auswahl angepasst.
   - Englisch: alle drei Ansichten und die Auswahl ohne deutschen Rest und ohne Überlauf, den es nur im Englischen gibt.
+- **Inventar** (5.5, 69 Schritte in Klassik und im Leitstand, 67 im MFD): Blueprints aus der laufenden `Game.log` und
+  aus alten Protokollen, auf Englisch, Deutsch und mit dem Text aus der Sprachdatei; Wiederholungen der Meldung zählen
+  nicht; Suche, Gruppen, Sortierung, Einträge von Hand, Leeren und neu Einlesen. Schiffe mit Ort aus der Telemetrie;
+  am Geschütz und im Arena Commander entsteht kein Eintrag; zerstört laut `Game.log`, auch über einen Neustart des
+  Programms hinweg; Einträge von Hand, Übernahme aus dem Kassenbuch, Englisch, Betrieb ohne Spiel. Der Durchlauf
+  auf Deutsch und Englisch schließt den Reiter in allen drei Ansichten ein.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
@@ -785,6 +834,10 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   Projekts StarCargoTracker vom Oktober 2026. Ändert das Spiel sie, fehlen Käufe und Verkäufe im
   Log; der Kontostand läuft trotzdem mit,
 - ob die Ortsnamen des Spiels überall zu denen von UEX passen. Wenn nicht: „Ab diesem System“,
+- das Inventar mit deiner echten `Game.log`. Die Zeilen für erhaltene Blueprints und zerstörte Schiffe stammen aus
+  Beispielen anderer Projekte vom Dezember 2026, nicht aus einem eigenen Spiel. Ändert das Spiel sie, kommt nichts
+  Neues mehr in die Listen, und du trägst von Hand nach. Ungeprüft ist auch, wie lange das erste Durchsuchen dauert,
+  wenn im Ordner `logbackups` mehrere hundert Protokolle liegen,
 
 - das Symbol im Infobereich mit seinem Menü, auch den neuen Eintrag für die Sprache,
 - das Merken von Fensterplatz und -größe. Das ist neu und nur unter Wine gebaut, nie mit

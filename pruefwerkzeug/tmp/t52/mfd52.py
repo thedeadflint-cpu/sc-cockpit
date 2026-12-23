@@ -33,7 +33,7 @@ async def main():
         chk("Schalter stellt um auf „gilt in allen Ansichten“", lab == "GILT IN ALLEN ANSICHTEN", lab)
         await tap("[data-p=srv]")
         st = await pg.evaluate("({a:CFG.assign, p:MFDS.map(m=>m.pid), picker:MFDS[5].picker})")
-        chk("Seite SERVER liegt auf Anzeige 6, in allen 12 Ansichten gemerkt", st["p"][5] == "srv" and len([k for k in st["a"] if k.startswith("h|") and st["a"][k].get("5") == "srv"]) == 12, st)
+        chk("Seite SERVER liegt auf Anzeige 6, in allen 13 Ansichten gemerkt", st["p"][5] == "srv" and len([k for k in st["a"] if k.startswith("h|") and st["a"][k].get("5") == "srv"]) == 13, st)  # 13 seit 5.5: Inventar kam dazu
         # Ansicht wechseln (Auto folgt dem Spiel): zu Fuß
         ctl({"foot": True}); await pg.wait_for_timeout(2500)
         st = await pg.evaluate("({mode:ST.mode, p:MFDS.map(m=>m.pid)})")

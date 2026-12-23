@@ -284,6 +284,8 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		w.profil(rw, r, who)
 	case p == "/api/handel" || p == "/api/handel/routen":
 		w.handel(rw, r, who)
+	case p == "/api/inventar":
+		w.inventar(rw, r, who)
 	case p == "/api/update":
 		w.update(rw, r, who)
 	case p == "/api/messung":

@@ -333,6 +333,7 @@ func (g *GameLog) Run() {
 		g.datei, _ = f.Stat()
 		g.reset()
 		g.app.handel.logDatei(path)
+		g.app.inv.logDatei(path)
 		r := bufio.NewReaderSize(f, 256<<10)
 		var pos int64
 		var partial string
@@ -345,6 +346,7 @@ func (g *GameLog) Run() {
 				partial += strings.TrimRight(line, "\r\n")
 				g.handle(partial)
 				g.app.handel.logZeile(partial)
+				g.app.inv.logZeile(partial)
 				partial = ""
 				continue
 			}
@@ -354,6 +356,7 @@ func (g *GameLog) Run() {
 			}
 			g.publish()
 			g.app.handel.logPause()
+			g.app.inv.logPause()
 			select {
 			case <-time.After(700 * time.Millisecond):
 			case <-g.app.quit:

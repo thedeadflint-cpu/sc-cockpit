@@ -12,7 +12,7 @@ def ctl(**d):
     x = dict(BASIS); x.update(d); json.dump(x, open("/tmp/mock_ctl.json.tmp", "w")); os.replace("/tmp/mock_ctl.json.tmp", "/tmp/mock_ctl.json"); time.sleep(.7)
 def check(n, c, i=""):
     global ok, bad; ok += bool(c); bad += not c; print(("  ok     " if c else "  FEHLER ") + n + ("" if c else "  " + str(i)[:500]), flush=True)
-REITER = "auto sheet flight combat turret missile scan mining salvage refuel nav foot trade"
+REITER = "auto sheet flight combat turret missile scan mining salvage refuel nav foot trade inv"
 OPTIONEN = "Profil · Sprache · Ansicht · Fenster · Anordnung · Automatischer Wechsel · Darstellung · Hinweise · Verbindung und Demo · Programm · Discord · Updates · Info"
 ROUTE = "HD.route({ware:'Gold',von:'A',vonSys:'Stanton',vonTerm:'A',nach:'B',nachSys:'Stanton',nachTerm:'B',kauf:1,verkauf:2,scu:1,invest:1,erloes:2,gewinn:1,rendite:100,gm:128,eta:18.42,flug:16.6,minuten:26.6,stunde:2,lager:1,bedarf:1,t:Date.now()})"
 RAND = "document.documentElement.scrollWidth<=innerWidth+1"

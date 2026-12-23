@@ -70,6 +70,7 @@ type App struct {
 	meta   string
 	prof   *profilStore
 	handel *handel
+	inv    *inventar
 	upd    *updater
 	mess   *messung
 	aktNr  int // zählt die Abfragen der Aktionsliste, nur die jüngste läuft weiter
@@ -448,6 +449,7 @@ func (a *App) telemetryLoop() {
 			}
 			fehler = 0
 			a.handel.frame(m)
+			a.inv.frame(m)
 			a.mess.ausgewertet(m, time.Since(now))
 			a.hub.publishFrame(m)
 		})
@@ -713,6 +715,7 @@ func main() {
 	}
 	app.handel = newHandel(app, app.path("handel.json"))
 	app.handel.uex.fertig = app.handel.preiseNeu
+	app.inv = newInventar(app, app.path("inventar.json"))
 	app.glog = newGameLog(app)
 	app.mess = newMessung(app.path("messung"))
 	app.mess.clientsN = app.hub.zaehle
@@ -760,11 +763,13 @@ func main() {
 	app.srv.close() // vor dem Sichern: danach kommt keine Änderung mehr herein
 	app.prof.flush()
 	app.handel.flush()
+	app.inv.flush()
 	app.mess.schalte(false)
 	log.Printf("beendet")
 	if neustart {
 		app.prof.stilllegen() // die Dateien gehören jetzt der neuen Version
 		app.handel.stilllegen()
+		app.inv.stilllegen()
 		var extra []string
 		if offen || *noWin { // offene Anzeigen verbinden sich von selbst neu und laden die neue Fassung
 			extra = append(extra, "-kein-fenster")
@@ -778,7 +783,7 @@ func main() {
 // entpackt, soll nicht von vorn anfangen. Die Vorlage bleibt liegen.
 func adoptFrom(alt, dir string) bool {
 	// Das Kassenbuch kommt auch dann mit, wenn der Ordner schon Einstellungen hat, aber noch kein eigenes Kassenbuch.
-	uebernehmeFehlende(alt, dir, "handel.json", "uex-cache.json")
+	uebernehmeFehlende(alt, dir, "handel.json", "uex-cache.json", "inventar.json")
 	names := []string{"sc-cockpit.json", "profile.json"}
 	for _, n := range names {
 		if _, err := os.Stat(filepath.Join(dir, n)); err == nil {
