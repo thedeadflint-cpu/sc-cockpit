@@ -2136,7 +2136,7 @@ page('schild', {
       + `<path class="en" d="M427 672H451L447 684H431ZM549 672H573L569 684H553ZM487 674H513L508 688H492Z"/></g></g>`;                    // Triebwerksschein
     g.innerHTML = `<g data-r="arcs"></g>` + ship
       + t(20, 226, 'RUMPF', 's1 d') + t(20, 286, '', 's4 b', 'hv') + t(20, 106, 'SCHILD', 's1 d') + t(20, 166, '', 's4 b', 'sv') + t(980, 106, '', 's1 d e', 'sn') + t(980, 142, '', 's1 d e', 'sc') + t(980, 178, '', 's1 d e', 'sa') + t(980, 210, '', 's1 d e', 'saw')
-      + t(500, 905, '', 's1 mi a', 'note');
+      + t(500, 910, '', 's1 mi a', 'note');
     const b = bind(g);
     let nf = -1, lens = [], fb = null;
     return M => {
@@ -2146,7 +2146,7 @@ page('schild', {
         const L = FACES[nf] || [];
         lens = L.map(f => 300 * (f[1] - f[0]) * Math.PI / 180);
         b.E.arcs.innerHTML = L.map((f, i) => `<path class="lf" stroke-width="30" style="stroke-width:30px" d="${arc(500, 482, 300, f[0], f[1])}"/><path data-r="f${i}" class="st-ok" fill="none" style="stroke-width:30px" d="${arc(500, 482, 300, f[0], f[1])}"/>`
-          + t(f[3], f[4], f[2], 's1 mi d') + t(f[3], f[4] + 42, '', 's3 mi b', 'f' + i + 't')).join('');
+          + t(f[3], f[4], f[2], 's1 mi d', 'f' + i + 'l') + t(f[3], f[4] + 42, '', 's3 mi b', 'f' + i + 't')).join('');
         fb = bind(b.E.arcs);
       }
       for (let i = 0; i < lens.length; i++) {
@@ -2159,8 +2159,10 @@ page('schild', {
       b.C('hull', 'ship' + (M.hull != null && M.hull < 0.2 ? ' r' : M.hull != null && M.hull < 0.4 ? ' a' : '') + (M.pw && M.pw.engines === false ? ' cold' : ''));
       const sr = M.ship;
       b.T('sn', sr && sr.shield ? 'SCHILD ' + grp(sr.shield) + ' HP' : ''); b.T('sc', sr && sr.hull ? 'RUMPF ' + grp(sr.hull) + ' HP' : ''); b.T('sa', sr && sr.armor ? 'PANZER ' + grp(sr.armor) + ' HP' : ''); b.T('saw', sr && sr.armor ? 'AB WERK' : '');
-      const off = M.pw && !M.pw.shieldGenerators;
-      b.T('note', !S ? 'Dieses Fahrzeug hat keine Schilde.' : off ? 'Schildgeneratoren sind aus.' : '');
+      const off = M.pw && !M.pw.shieldGenerators, hin = !S ? 'Dieses Fahrzeug hat keine Schilde.' : off ? 'Schildgeneratoren sind aus.' : '';
+      b.T('note', hin);
+      // Der Hinweis steht unter dem Heckwert. Der rückt dafür ein Stück an den Ring, sonst lägen beide ineinander.
+      (FACES[nf] || []).forEach((f, i) => { if (f[4] > 800) { const y = f[4] - (hin ? 14 : 0); fb.A('f' + i + 'l', 'y', y); fb.A('f' + i + 't', 'y', y + 42); } });
     };
   }
 });
