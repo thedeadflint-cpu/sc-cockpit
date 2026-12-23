@@ -215,14 +215,16 @@ def pruefe(webhook, token):
         raise Fehler("Discord lehnt DISCORD_BOT_TOKEN ab." if f.code == 401 else str(f), f.code) from None
     print("Bot-Token in Ordnung.")
     server = w["guild_id"]
-    try:
-        kanal = anfrage(f"{DISCORD}/channels/{w['channel_id']}", methode="GET", token=token)
-        rollen = anfrage(f"{DISCORD}/guilds/{server}/roles", methode="GET", token=token)
-        mitglied = anfrage(f"{DISCORD}/guilds/{server}/members/{ich['id']}", methode="GET", token=token)
-    except Fehler as f:
-        if f.code in (403, 404):
-            raise Fehler("Der Bot sieht den Kanal des Webhooks nicht. Ist er auf dem Server und darf er in den Kanal?", f.code) from None
-        raise
+    def hole(pfad, sonst):
+        try:
+            return anfrage(DISCORD + pfad, methode="GET", token=token)
+        except Fehler as f:
+            raise Fehler(sonst, f.code) if f.code in (403, 404) else f from None
+
+    fremd = "Der Bot ist nicht auf dem Server, zu dem der Webhook gehört."
+    rollen = hole(f"/guilds/{server}/roles", fremd)
+    mitglied = hole(f"/guilds/{server}/members/{ich['id']}", fremd)
+    kanal = hole(f"/channels/{w['channel_id']}", "Der Bot ist auf dem Server, sieht aber den Kanal des Webhooks nicht. Füge ihn in den Kanaleinstellungen unter Berechtigungen hinzu.")
     fehlt = fehlende_rechte(kanal, rollen, mitglied, server)
     if fehlt:
         raise Fehler("Dem Bot fehlt in diesem Kanal: " + ", ".join(fehlt) + ".")

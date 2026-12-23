@@ -152,6 +152,24 @@ class Rechte(unittest.TestCase):
         self.assertEqual(melden.fehlende_rechte({"permission_overwrites": [o(S, ab=alle)]}, rollen, {"user": {"id": "7"}, "roles": ["30"]}, S), [])
 
 
+    def test_pruefe(self):
+        def lauf(sperre):
+            def a(url, methode, token=None):
+                self.assertEqual(methode, "GET")
+                if sperre and sperre in url:
+                    raise melden.Fehler("x", 403)
+                if "/webhooks/" in url:
+                    return {"guild_id": "10", "channel_id": "5"}
+                return {"@me": {"id": "7"}, "roles": [{"id": "10", "permissions": str(sum(melden.RECHTE.values()))}], "7": {"user": {"id": "7"}, "roles": []}, "5": {}}[url.rsplit("/", 1)[1]]
+            with mock.patch.object(melden, "anfrage", a), contextlib.redirect_stdout(io.StringIO()) as aus:
+                melden.pruefe("https://discord.com/api/webhooks/1/a?thread_id=3", "tok")
+            return aus.getvalue()
+        self.assertIn("darf in diesem Kanal anpinnen", lauf(""))
+        for sperre, wort in (("/guilds/", "nicht auf dem Server"), ("/channels/", "sieht aber den Kanal")):
+            with self.assertRaisesRegex(melden.Fehler, wort):
+                lauf(sperre)
+
+
 class Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
