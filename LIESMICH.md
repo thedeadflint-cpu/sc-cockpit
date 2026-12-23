@@ -10,8 +10,10 @@ Ansichten, beide auf Deutsch und Englisch:
 - **Klassik**: die Optik aus Version 4 mit freien Fenstern. Damit startet das Dashboard.
 - **MFD**: Mehrzweckanzeigen mit festen Seiten und sechs Tasten.
 
-Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
-Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+Dieses Projekt ist inoffiziell und unabhängig. Es wird von Roberts Space Industries und Cloud Imperium Games
+weder gebilligt noch unterstützt. Es ist kostenlos und nur für den privaten, nicht kommerziellen Gebrauch.
+Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der Cloud Imperium Rights LLC.
+Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“. An English guide is in `README.md`.
 
 
 ## Neu in 5.4
@@ -680,6 +682,22 @@ Im Ordner `quelltext`:
   Rohdaten im Format von [StarCitizenWiki/scunpacked-data](https://github.com/StarCitizenWiki/scunpacked-data).
   Der Stand 5.0 stammt aus [Azharran/sc-unpacked-data](https://github.com/Azharran/sc-unpacked-data), Anpassungen siehe `lizenzen\DATEN.txt`.
   Die drei Dateien kannst du auch als Ordner `daten` neben das Programm legen.
+
+
+## Datenschutz und Kontakt
+
+SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik. Der Autor bekommt keine Daten von dir.
+
+- **Spieldaten** (Telemetrie, `Game.log`) bleiben auf deinem PC. Im Netzmodus erscheinen sie auch auf den Geräten, die du
+  im Heimnetz verbindest.
+- **Dateien:** Einstellungen, Profile, Kassenbuch, letzter Standort und Protokolle liegen neben dem Programm, beim Start
+  direkt aus dem ZIP unter `%APPDATA%\SC Cockpit`. Sie bleiben, bis du sie löschst. Das Protokoll kann Adressen von Geräten im Heimnetz enthalten.
+- **Internet:** GitHub wird nach Updates gefragt, UEX nach Preisen. Beide sehen wie jede Webseite deine IP-Adresse, beides
+  ist abschaltbar. Spieldaten werden nicht gesendet.
+- **Discord** wird nur angesprochen, wenn du es einrichtest. Namen aus dem Sprachkanal werden angezeigt, nicht gespeichert.
+
+Fragen, Probleme und Datenschutz: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Dort ist alles öffentlich, also
+bitte keine Protokolle, Passphrasen oder andere private Daten hineinstellen.
 
 
 ## Lizenzen
