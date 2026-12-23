@@ -2,7 +2,7 @@
 """Prüft an jeder Ansicht, was SC Cockpit seit 5.4 für lange Sitzungen zusichert.
 
     python3 pruefwerkzeug/stabil/stabil.py                      alles, an allen Ansichten
-    python3 pruefwerkzeug/stabil/stabil.py --teil sprung        nur ein Teil: sprung, handel, last
+    python3 pruefwerkzeug/stabil/stabil.py --teil sprung        nur ein Teil: sprung, handel, last, geraete
     python3 pruefwerkzeug/stabil/stabil.py --ansicht klassik    nur eine Ansicht (mehrfach möglich, auch NAME=/adresse)
     python3 pruefwerkzeug/stabil/stabil.py --programm PFAD      fertiges Programm statt Bau aus quelltext/bridge
     python3 pruefwerkzeug/stabil/stabil.py --bilder ORDNER      Bildschirmfotos der Stationen ablegen
@@ -35,6 +35,7 @@ STUMM_S = 18     # so lange schweigt das Spiel
 BLOCK_S = 12     # so lange hängt die Seite
 HELL_MIN = 0.75  # dunkler als das gilt als abgedunkelt. Gemessen: 5.3 fiel auf 64 % (Klassik) und 55 % (MFD), 5.4 bleibt bei 89 und 100 %
 LAST_MAX = 1.5   # Last im Sprung, gemessen an der klassischen Ansicht im Flug. Gemessen: 5.3 lag beim 2,5-Fachen, 5.4 beim 0,95-Fachen
+RUHE_S = 10      # so lange darf sich bei mehreren Geräten im selben Profil nichts mehr tun
 ALT_MAX = 2      # so viele Pakete von vor einem Hänger darf die Seite danach noch auswerten. Gemessen: 5.3 holte über 100 nach, 5.4 keines bis eines
 SAGT_ES = r"stumm|keine daten|sendet gerade nichts|schweigt|antwortet nicht|keine antwort"  # so nennt eine Ansicht ein Spiel, das nichts schickt
 
@@ -496,12 +497,63 @@ async def teil_last(p, programm, ansichten, b, bilder):
                 b.hinweis(f"{name} im Quantumsprung: {wert} (ohne klassische Ansicht kein Bezug)")
 
 
-TEILE = {"sprung": teil_sprung, "handel": teil_handel, "last": teil_last}
+async def teil_geraete(p, programm, ansichten, b, bilder):
+    """Mehrere Geräte im selben Profil, jedes öffnet eine andere Ansicht über deren feste Adresse."""
+    print("\n== Mehrere Geräte im selben Profil", flush=True)
+    with Stand(programm) as stand:
+        stand.spiel_start()
+        stand.programm_start()
+        stand.spiel(qt="IDLE", op="FLIGHT", space=False)
+        adressen = dict(ansichten)
+        if "mfd" in adressen and stand.gibt_es("/mfd"):
+            adressen["mfd"] = "/mfd"  # diese Adresse merkt sich die Ansicht im Profil, /?mfd tut das nicht
+        if len(adressen) < 2:
+            b.hinweis("Übersprungen: Dafür braucht es mindestens zwei Ansichten.")
+            return
+        browser = await starte_browser(p)
+        seiten = []
+        for name, pfad in adressen.items():  # alle im selben Profil, nacheinander wie im Alltag
+            s = await Seite(name, pfad, EIGENHEITEN.get(name, {})).oeffne(browser, stand, 2)
+            s.geladen = s.geschrieben = 0
+
+            def geladen(frame, s=s):
+                if frame == s.pg.main_frame:
+                    s.geladen += 1
+
+            def geschrieben(anfrage, s=s):
+                if anfrage.method == "POST" and anfrage.url.endswith("/api/profil"):
+                    s.geschrieben += 1
+            s.pg.on("framenavigated", geladen)
+            s.pg.on("request", geschrieben)
+            seiten.append(s)
+            await asyncio.sleep(2)
+        # Dass eine Seite neu lädt, wenn ein anderes Gerät ihr Profil ändert, ist gewollt. Danach muss Ruhe sein.
+        await asyncio.sleep(6)
+        for s in seiten:
+            s.geladen = s.geschrieben = 0
+        await asyncio.sleep(RUHE_S)
+        wer = " und ".join(adressen.values())
+        b.pruefe(f"{wer} im selben Profil: keine Seite lädt die andere dauernd neu", all(s.geladen <= 1 for s in seiten),
+                 f"in {RUHE_S} s neu geladen: " + ", ".join(f"{s.name} {s.geladen}-mal" for s in seiten))
+        b.pruefe(f"{wer} im selben Profil: das Profil wird nicht dauernd geschrieben", sum(s.geschrieben for s in seiten) <= 1,
+                 f"in {RUHE_S} s geschrieben: " + ", ".join(f"{s.name} {s.geschrieben}-mal" for s in seiten))
+        for s in seiten:
+            try:
+                a = await s.pg.evaluate("() => window.__stabil ? __stabil.n : 0")
+                await asyncio.sleep(1.5)
+                n = await s.pg.evaluate("() => window.__stabil ? __stabil.n : 0") - a
+            except Exception:  # die Seite lädt gerade neu
+                n = 0
+            b.pruefe(f"{s.name}: zeigt dabei laufend Daten", n >= 5, f"{n} Pakete in 1,5 s")
+        await browser.close()
+
+
+TEILE = {"sprung": teil_sprung, "handel": teil_handel, "last": teil_last, "geraete": teil_geraete}
 
 
 async def main():
     ap = argparse.ArgumentParser(description="Stabilität je Ansicht prüfen", epilog="Beschreibung: pruefwerkzeug/stabil/LIESMICH.md")
-    ap.add_argument("--teil", default=",".join(TEILE), help="sprung, handel, last (mit Komma getrennt)")
+    ap.add_argument("--teil", default=",".join(TEILE), help="sprung, handel, last, geraete (mit Komma getrennt)")
     ap.add_argument("--ansicht", action="append", metavar="NAME[=ADRESSE]", help="statt aller Ansichten, mehrfach möglich")
     ap.add_argument("--programm", help="fertiges Programm statt Bau aus quelltext/bridge")
     ap.add_argument("--bilder", help="Ordner für Bildschirmfotos")
