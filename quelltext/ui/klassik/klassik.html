@@ -2840,10 +2840,10 @@ function renderSpec(c){
   const sd=shipRec;
   setText("specNote", sd? `${sd.role}${DSTAND? ", Stand "+DSTAND.split(" ")[0]:""}` : "");
   if (!sd){ setHTML("specTiles", `<div style="grid-column:1/-1;border:0;font-size:1.4rem" class="mut">${c.vs? "Für dieses Fahrzeug liegen keine Schiffsdaten vor." : "Schiffsdaten erscheinen, sobald du in einem Fahrzeug sitzt."}</div>`); return; }
-  setHTML("specTiles", tiles([["SCM / Boost", `${sd.scm} / ${sd.boost} m/s`], ["Höchsttempo", NF0.format(sd.max)+" m/s"], ["Drehrate P/Y/R", sd.pyr.map(v=>NF0.format(v)).join("/")+" °/s"], ["Besatzung", String(sd.crew)],
-    ["Rumpf", NF0.format(sd.hull)+" HP"], ["Panzerung", sd.armor? NF0.format(sd.armor)+" HP":"—"], ["Schild", NF0.format(sd.shield)+" HP"], ["DPS / Alpha ab Werk", sd.dps? `${NF0.format(sd.dps)} / ${NF0.format(sd.alpha)}`:"—"], ["Fracht", NF0.format(sd.cargo)+" SCU"],
-    ["Wasserstoff", NF0.format(sd.h2)], ["Quantentank", NF0.format(sd.qf)], ["Quantum-Reichweite", sd.qrange? NF0.format(sd.qrange)+" Gm":"—"], sd.qspeed&&sd.qspool? ["Quantum-Tempo / Spool", `${NF0.format(sd.qspeed/1000)} Mm/s / ${NF1.format(sd.qspool)} s`] : ["Quantum-Tempo", sd.qspeed? NF0.format(sd.qspeed/1000)+" Mm/s":"—"],
-    ["Länge × Breite", `${NF0.format(sd.l)} × ${NF0.format(sd.w)} m`], ["Masse", NF0.format(sd.mass/1000)+" t"], ["Decoy / Noise", `${sd.cm[0]} / ${sd.cm[1]}`], ["Spool", sd.qspool&&!sd.qspeed? NF1.format(sd.qspool)+" s":"—"]].filter(t=>t[1]!=="—")));
+  setHTML("specTiles", tiles([["SCM / Boost", `${sd.scm} / ${sd.boost} m/s`], ["Höchsttempo", NF0.format(sd.max)+" m/s"], ["Drehrate P/Y/R", sd.pyr.map(v=>NF0.format(v)).join("/")+" °/s"], ["Crew / Fracht", `${sd.crew} / ${NF0.format(sd.cargo)} SCU`], // zusammen, damit die Panzerung keine fünfte Zeile braucht
+    ["Rumpf", NF0.format(sd.hull)+" HP"], ["Panzerung", sd.armor? NF0.format(sd.armor)+" HP":"—"], ["Schild", NF0.format(sd.shield)+" HP"], ["DPS / Alpha ab Werk", sd.dps? `${NF0.format(sd.dps)} / ${NF0.format(sd.alpha)}`:"—"], 
+    ["Wasserstoff", NF0.format(sd.h2)], ["Quantentank", NF0.format(sd.qf)], ["Quantum-Reichweite", sd.qrange? NF0.format(sd.qrange)+" Gm":"—"], ["Quantum-Tempo", sd.qspeed? NF0.format(sd.qspeed/1000)+" Mm/s":"—"],
+    ["Länge × Breite", `${NF0.format(sd.l)} × ${NF0.format(sd.w)} m`], ["Masse", NF0.format(sd.mass/1000)+" t"], ["Decoy / Noise", `${sd.cm[0]} / ${sd.cm[1]}`], ["Spool", sd.qspool? NF1.format(sd.qspool)+" s":"—"]].filter(t=>t[1]!=="—")));
 }
 function renderChk(c){
   const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=get(vs,"annunciators")||{}, dr=get(vs,"doors");
