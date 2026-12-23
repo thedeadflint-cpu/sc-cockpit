@@ -3,14 +3,14 @@
 | Ordner | Inhalt |
 |---|---|
 | `quelltext/bridge` | Programm (Go), für Windows und Linux |
-| `quelltext/ui` | beide Ansichten, Wörterbuch `i18n`, Bauskript `build.py` |
+| `quelltext/ui` | die drei Ansichten und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, `*.md` | gehören ins fertige Paket |
 
 ## Ändern
 
-1. Nach Änderungen in `quelltext/ui` immer `python3 quelltext/ui/build.py`. Die beiden erzeugten Seiten in
+1. Nach Änderungen in `quelltext/ui` immer `python3 quelltext/ui/build.py`. Die vier erzeugten Seiten in
    `quelltext/bridge/assets/ui` werden mit eingecheckt; bei einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...`
 3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`.
@@ -18,6 +18,29 @@
    Es prüft an jeder Ansicht, was seit 5.4 für lange Sitzungen gilt, siehe `pruefwerkzeug/stabil/LIESMICH.md`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
+
+## Die drei Ansichten
+
+| Ansicht | Quelle | Seite |
+|---|---|---|
+| Klassik | `ui/klassik/klassik.html` | `klassik.html` |
+| MFD | `ui/src` | `index.html` |
+| Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
+| Auswahl beim Start | `ui/start/start.html` | `start.html` |
+
+- Der Leitstand ist die klassische Ansicht mit anderem Stil und einem zusätzlichen Reiter. `build.py` setzt dafür in der
+  klassischen Quelle `LOOK` auf `"leitstand"`, tauscht die Farben nach `ui/leitstand/farben.json` und hängt
+  `leitstand.css` und `leitstand.js` an. Ein neues Fenster oder ein neuer Reiter in der klassischen Ansicht (`VIEWS`,
+  `TPL_H`, `TPL_Q`) erscheint damit von selbst im Leitstand. Prüfe danach, ob die Reiterleiste des Blatts noch passt.
+- Was nur eine der beiden betrifft, hängt in der klassischen Quelle an `LOOK` oder am Objekt `LS`.
+- Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit die MFD-Ansicht
+  es mitbekommt.
+- Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
+  Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
+  Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.
+- Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
+  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu.
+- Keine Ansicht sendet von selbst einen Befehl an das Spiel: eine Aktion je Tipp, Gefährliches nur mit Halten.
 
 ## Neue Version veröffentlichen
 

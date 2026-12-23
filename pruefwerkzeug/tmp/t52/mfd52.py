@@ -95,11 +95,11 @@ async def main():
         await pg.evaluate("CFG.wart='zone'; note()")
         # Menüschalter vorhanden und wirksam
         await pg.click("#bmenu"); await pg.wait_for_timeout(300)
-        st = await pg.evaluate("({w:document.getElementById('owart').value, r:document.getElementById('oruck').checked, l:document.getElementById('olang').value, a:document.getElementById('oanim').checked})")
+        st = await pg.evaluate("({w:(document.querySelector('#owart .on')||{dataset:{}}).dataset.v, r:document.getElementById('oruck').checked, l:document.getElementById('olang').value, a:document.getElementById('oanim').checked})")
         chk("Menü zeigt die Vorgaben: Zone, Ruckeln aus, Sprache Deutsch", st == {"w": "zone", "r": False, "l": "de", "a": True}, st)
-        await pg.select_option("#owart", "immer"); await pg.wait_for_timeout(200)
+        await pg.click("#owart [data-v=immer]"); await pg.wait_for_timeout(200)
         chk("Menü: Nachfrage „überall“ wird übernommen", await pg.evaluate("CFG.wart") == "immer" and await pg.evaluate(vis))
-        await pg.select_option("#owart", "zone"); await pg.evaluate("document.getElementById('menu').close()")
+        await pg.click("#owart [data-v=zone]"); await pg.evaluate("document.getElementById('menu').close()")
         # ---------- Ruckeln
         ctl({"landed": False, "gear": False, "arm": True, "loc": None}); await pg.wait_for_timeout(1500)
         await pg.evaluate("window.__r=0; new MutationObserver(()=>{ if(document.getElementById('grid').classList.contains('ruck')) window.__r++; }).observe(document.getElementById('grid'),{attributes:true,attributeFilter:['class']})")
@@ -126,7 +126,7 @@ async def main():
         await pg.click("#plist [data-n='2']"); await pg.wait_for_timeout(2500)
         st = await pg.evaluate("({n:PROF.n, ruck:CFG.ruck, a:CFG.assign, btn:document.getElementById('bprof').textContent, p:MFDS.map(m=>m.pid), ck:document.cookie})")
         chk("Profil 2 „Tablet“ gewählt: eigene (leere) Einstellungen", st["n"] == 2 and st["ruck"] is False and st["a"] == {} and st["btn"] == "Tablet" and st["p"][5] == "ort", st)
-        await pg.click("#bmenu"); await pg.wait_for_timeout(200); await pg.select_option("#ofs", "cyan"); await pg.wait_for_timeout(200)
+        await pg.click("#bmenu"); await pg.wait_for_timeout(200); await pg.click("#ofs [data-v=cyan]"); await pg.wait_for_timeout(200)
         await pg.fill("#pname", "Rechts <4K>"); await pg.click("#pren"); await pg.wait_for_timeout(500)
         st = await pg.evaluate("({btn:document.getElementById('bprof').textContent, l:[...document.querySelectorAll('#plist button')].map(b=>b.textContent)})")
         chk("Umbenennen (Sonderzeichen werden entfernt)", st["btn"] == "Rechts 4K" and st["l"] == ["Monitor", "Rechts 4K", "Profil 3"], st)

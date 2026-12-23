@@ -279,7 +279,7 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 	case p == "/klassik" || p == "/leitstand" || p == "/mfd" || p == "/start":
 		w.seite(rw, r, who, p[1:])
 	case strings.HasPrefix(p, "/v/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".webp"):
-		w.asset(rw, r, "", "assets/ui/v/"+p[3:], "image/webp", "public, max-age=86400")
+		w.asset(rw, r, "", "assets/ui/v/"+p[3:], "image/webp", "no-cache") // nach einem Update gleich die neuen Bilder
 	case p == "/api/profil":
 		w.profil(rw, r, who)
 	case p == "/api/handel" || p == "/api/handel/routen":

@@ -6,7 +6,7 @@
 let GONE = false;
 if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
 else if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname === '/mfd') { PROF.d.look = 'mfd'; PROF.save(); } // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
-const VER = '5.4.0';
+const VER = '5.5.0';
 const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -397,10 +397,12 @@ class Mfd {
     let h = rc(0, 64, 1000, 862, 'scr') + t(24, 112, 'Seite für diese Anzeige wählen', 's1 d')
       + `<g class="${this.all ? 'on' : ''}" data-pa="1">${rc(560, 74, 420, 50, 'pb', '', 4)}${t(770, 109, this.all ? 'GILT IN ALLEN ANSICHTEN' : 'NUR IN DIESER ANSICHT', 's1 mi')}${hit(550, 66, 440, 62, '')}</g>`;
     const ids = ORDER.concat(['*']);
+    // Vier Spalten. Die Zeilen teilen sich die Höhe bis zur Tastenbeschriftung, damit auch eine achte Zeile nicht über die Tasten ragt.
+    const dy = Math.min(112, Math.floor(794 / Math.ceil(ids.length / 4))), hh = dy - 12;
     ids.forEach((id, i) => {
-      const x = 20 + (i % 4) * 242, y = 132 + Math.floor(i / 4) * 112;
+      const x = 20 + (i % 4) * 242, y = 132 + Math.floor(i / 4) * dy;
       const nm = T(id === '*' ? 'STANDARD' : PAGES[id].t);
-      h += `<g class="${id === this.pid ? 'on' : ''}" data-p="${id}">${rc(x, y, 232, 100, 'pb', '', 4)}${t(x + 116, y + 61, nm, (nm.length > 10 ? 's1 mi' : 's2 mi') + (id === '*' || id === 'aus' ? ' d' : ''))}${hit(x, y, 232, 100, '')}</g>`;
+      h += `<g class="${id === this.pid ? 'on' : ''}" data-p="${id}">${rc(x, y, 232, hh, 'pb', '', 4)}${t(x + 116, y + hh / 2 + 11, nm, (nm.length > 10 ? 's1 mi' : 's2 mi') + (id === '*' || id === 'aus' ? ' d' : ''))}${hit(x, y, 232, hh, '')}</g>`;
     });
     this.ov.innerHTML = h; this.picker = true; this.b.C('pg', 'off'); this.b.C('sb', 'off'); this.keys();
   }

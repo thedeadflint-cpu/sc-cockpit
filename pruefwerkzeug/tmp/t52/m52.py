@@ -60,7 +60,7 @@ async def main():
         check("mobiGlas öffnen sendet genau die Aktion mobiglas", len(sent)==1 and sent[0]["name"]=="mobiglas", sent)
         ctl({"landed":False,"gear":False}); await pg.wait_for_timeout(800)
         # Optik-Wechsel
-        await pg.click("#bmenu"); await pg.wait_for_timeout(300); await pg.click("#blook"); await pg.wait_for_timeout(3000)
+        await pg.click("#bmenu"); await pg.wait_for_timeout(300); await pg.click("#llist [data-l=klassik]"); await pg.wait_for_timeout(3000)
         check("Wechsel zur klassischen Ansicht (gleiche Adresse)", pg.url.rstrip("/").endswith(":8942") and await pg.evaluate("typeof view==='string' && !!document.getElementById('canvas')"), pg.url)
         await pg.goto("http://127.0.0.1:8942/"); await pg.wait_for_timeout(2500)
         check("Startadresse zeigt jetzt die klassische Ansicht", await pg.evaluate("!!document.getElementById('canvas')"), pg.url)

@@ -29,7 +29,7 @@ async def main():
         chk("Menü zeigt „Automatisch“", await A.evaluate("document.getElementById('olang').value") == "auto")
         await A.select_option("#olang", "en"); await A.wait_for_timeout(3500); await B.wait_for_timeout(500)
         st = [await A.evaluate("[LANG, document.title, document.querySelector('#modes [data-m=FLUG]').textContent, document.getElementById('bmenu').textContent]"), await B.evaluate("LANG")]
-        chk("„English“ gewählt: dieses Gerät ist englisch, Fenstertitel bleibt „SC Cockpit“", st[0] == ["en", "SC Cockpit", "Flight", "Menu"] and st[1] == "en", st)
+        chk("„English“ gewählt: dieses Gerät ist englisch, Fenstertitel bleibt „SC Cockpit“", st[0] == ["en", "SC Cockpit", "Flight", "Options"] and st[1] == "en", st)
         cfg = json.load(open("/tmp/sc5run/sc-cockpit.json"))
         chk("Die Sprache steht in den Einstellungen des Programms", cfg.get("sprache") == "en", cfg.get("sprache"))
         await A.click("#bmenu"); await A.wait_for_timeout(300); await A.select_option("#olang", "de"); await A.wait_for_timeout(3500)

@@ -28,6 +28,11 @@
   Ansicht ist dort als Vorgabe markiert, Einstellungen und Anordnungen bleiben.
 - Die Schrift B612 für den Leitstand liegt dem Programm bei, ihr Lizenztext im Ordner `lizenzen`.
 
+### Behoben
+
+- MFD-Ansicht, Seite HANDEL: Ein langer Weg läuft nicht mehr in den Stundenverdienst rechts daneben.
+- MFD-Ansicht, Seitenwahl: Die unterste Reihe mit „STANDARD“ liegt nicht mehr über der Beschriftung der Tasten.
+
 ## 5.4 (23.12.2026), gegenüber 5.3
 
 ### Neu
