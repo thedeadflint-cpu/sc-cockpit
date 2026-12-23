@@ -135,6 +135,23 @@ class Pinnen(unittest.TestCase):
         self.assertNotIn("tok", aus)
 
 
+class Rechte(unittest.TestCase):
+    def test_rechnung(self):
+        alle, S = sum(melden.RECHTE.values()), "10"
+        m = {"user": {"id": "7"}, "roles": ["20"]}
+        rollen = [{"id": S, "permissions": str(1 << 10)}, {"id": "20", "permissions": str(alle)}, {"id": "30", "permissions": "8"}]
+        o = lambda i, an=0, ab=0: {"id": i, "allow": str(an), "deny": str(ab)}
+        f = lambda *a: melden.fehlende_rechte({"permission_overwrites": list(a)}, rollen, m, S)
+        self.assertEqual(f(), [])
+        self.assertEqual(f(o(S, ab=1 << 10)), ["Kanal anzeigen"])                       # privater Kanal
+        self.assertEqual(f(o(S, ab=1 << 10), o("20", an=1 << 10)), [])                  # Rolle zugelassen
+        self.assertEqual(f(o(S, ab=1 << 10), o("7", an=1 << 10)), [])                   # Bot zugelassen
+        self.assertEqual(f(o("20", ab=1 << 51)), ["Nachrichten anpinnen"])
+        self.assertEqual(f(o("30", ab=alle)), [])                                       # fremde Rolle zählt nicht
+        self.assertEqual(len(melden.fehlende_rechte({}, rollen[:1], m, S)), 2)
+        self.assertEqual(melden.fehlende_rechte({"permission_overwrites": [o(S, ab=alle)]}, rollen, {"user": {"id": "7"}, "roles": ["30"]}, S), [])
+
+
 class Test(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
