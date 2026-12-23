@@ -1,5 +1,14 @@
 # SC Cockpit: Änderungen
 
+## 5.5.1 (noch nicht veröffentlicht), gegenüber 5.5
+
+### Behoben
+
+- Inventar, Schiffe: In langen Quantensprüngen schickt das Spiel eine Weile nichts. Nach 30 Sekunden fehlten dann
+  „An Bord“ und „Du bist hier“, bis sich Ort oder Stand änderten. Beide bleiben jetzt bis zu drei Minuten stehen, wie
+  die übrigen Anzeigen. Endet das Spiel oder gehst du ins Menü, verschwinden sie sofort.
+- Inventar, Schiffe: „Du bist hier“ folgt dem Standort auch zu Fuß sofort. Bisher konnte das bis zu fünf Minuten dauern.
+
 ## 5.5 (23.12.2026), gegenüber 5.4
 
 ### Neu

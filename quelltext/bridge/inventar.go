@@ -111,6 +111,7 @@ type inventar struct {
 	// Zustand der laufenden Sitzung
 	begin      time.Time
 	lastFrame  time.Time
+	weg        bool // nicht mehr im Universum: Datenstrom zu Ende, Menü oder Arena Commander (nicht bloß stumm)
 	sessSeit   time.Time
 	logDa      bool
 	logDir     string       // Kanalordner der gelesenen Game.log
@@ -368,6 +369,28 @@ func (iv *inventar) melde() {
 	}
 }
 
+// live sagt, ob das Spiel als verbunden gilt. Wie im übrigen Programm zählt es auch dann noch, wenn es bis zu maxStumm lang
+// nichts schickt: In langen Quantensprüngen schweigt es, und der Spieler sitzt weiter in seinem Schiff. Aufruf mit Sperre.
+func (iv *inventar) live(now time.Time) bool {
+	return !iv.weg && !iv.lastFrame.IsZero() && now.Sub(iv.lastFrame) < maxStumm
+}
+
+// getrennt vermerkt, dass der Spieler nicht mehr im Universum ist: Der Datenstrom ist zu Ende, oder das Spiel meldet Menü,
+// Ladebildschirm oder Arena Commander. „An Bord“ und „Du bist hier“ gelten dann sofort nicht mehr.
+func (iv *inventar) getrennt() {
+	if iv == nil {
+		return
+	}
+	iv.mu.Lock()
+	defer iv.mu.Unlock()
+	if iv.weg || !iv.live(iv.jetzt()) {
+		iv.weg = true
+		return // für die Anzeigen ändert sich nichts
+	}
+	iv.weg = true
+	iv.melde()
+}
+
 func (iv *inventar) vormerken() {
 	iv.offen = true
 	if iv.timer == nil && iv.path != "" {
@@ -483,9 +506,11 @@ func (iv *inventar) frame(m map[string]any) {
 	}
 	g := dig(m, "game")
 	if s, _ := g["state"].(string); s != "GAME_STATE_IN_GAME" {
+		iv.getrennt() // im Menü oder beim Laden sitzt niemand in seinem Schiff
 		return
 	}
 	if gm, _ := g["gameMode"].(string); strings.HasPrefix(gm, "EA_") { // Arena Commander: geliehene Schiffe, kein Ort im Universum
+		iv.getrennt()
 		return
 	}
 	st := dig(m, "actor", "state")
@@ -495,13 +520,15 @@ func (iv *inventar) frame(m map[string]any) {
 	iv.mu.Lock()
 	defer iv.mu.Unlock()
 	now := iv.jetzt()
+	war := iv.live(now)
 	if now.Sub(iv.lastFrame) > 30*time.Second { // neue Sitzung
 		iv.sessSeit = now
 	}
-	iv.lastFrame = now
+	iv.lastFrame, iv.weg = now, false
 	hier := ortAus(st)
-	if !slices.Equal(hier, iv.hier) {
+	if !war || !slices.Equal(hier, iv.hier) { // das Spiel ist wieder da oder der Standort ist ein anderer: Die Anzeigen holen „An Bord“ und „Du bist hier“ neu
 		iv.hier = hier
+		iv.melde()
 	}
 	// Erst wenn der Kanal feststeht: die Game.log nennt ihn. Kurz nach dem Start könnte sie noch die alte sein.
 	if now.Sub(iv.sessSeit) < 20*time.Second || (!iv.logDa && iv.logAn() && now.Sub(iv.begin) < 60*time.Second) {
@@ -625,7 +652,7 @@ func (iv *inventar) zustand(now time.Time) map[string]any { // mit Sperre
 		}
 		plaene = append(plaene, e)
 	}
-	live := now.Sub(iv.lastFrame) < 30*time.Second
+	live := iv.live(now)
 	schiffe := make([]map[string]any, 0, len(b.Schiffe))
 	for _, s := range b.Schiffe {
 		e := map[string]any{"id": s.ID, "name": s.Name, "ort": s.Ort, "t": s.T, "seit": s.Seit, "stand": s.Stand}
@@ -760,7 +787,7 @@ func (iv *inventar) auftrag(q invAuftrag, local bool) (grund string, lesen bool)
 		}
 		s := b.neuesSchiff(cls, q.Name)
 		s.Hand, s.Notiz, s.T = true, q.Notiz, t
-		if q.Hier && len(iv.hier) > 0 && now.Sub(iv.lastFrame) < 30*time.Second {
+		if q.Hier && len(iv.hier) > 0 && iv.live(now) {
 			s.Ort = slices.Clone(iv.hier)
 		} else {
 			s.Ort = ortTeile(q.Ort)
@@ -776,7 +803,7 @@ func (iv *inventar) auftrag(q invAuftrag, local bool) (grund string, lesen bool)
 		s.Notiz = q.Notiz
 		neu := ortTeile(q.Ort)
 		if q.Hier {
-			if len(iv.hier) == 0 || now.Sub(iv.lastFrame) >= 30*time.Second {
+			if len(iv.hier) == 0 || !iv.live(now) {
 				return "Das Spiel meldet gerade keinen Standort.", false
 			}
 			neu = slices.Clone(iv.hier)
