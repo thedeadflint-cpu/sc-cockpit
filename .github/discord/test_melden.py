@@ -6,6 +6,7 @@ import json
 import os
 import threading
 import unittest
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
@@ -36,6 +37,102 @@ def release(**k):
          "prerelease": False, "published_at": "2026-12-23T10:00:00Z", "assets": []}
     r.update(k)
     return r
+
+
+class Kanal(BaseHTTPRequestHandler):
+    """Nachgebauter Kanal mit angepinnten Nachrichten, das neueste zuerst wie bei Discord."""
+    pins, log, verbot = [], [], 0
+
+    def antwort(self, code, inhalt=None):
+        b = json.dumps(inhalt).encode() if inhalt is not None else b""
+        self.send_response(code)
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+
+    def tu(self):
+        k = type(self)
+        k.log.append((self.command, self.path, self.headers["Authorization"]))
+        pfad, _, frage = self.path.partition("?")
+        if k.verbot:
+            return self.antwort(k.verbot, {"message": "Missing Permissions"})
+        if self.command == "GET":
+            vor = urllib.parse.parse_qs(frage).get("before", [""])[0]
+            l = [p for p in k.pins if not vor or p["pinned_at"] < vor]
+            return self.antwort(200, {"items": l[:50], "has_more": len(l) > 50})
+        nr = pfad.rsplit("/", 1)[1]
+        if self.command == "PUT":
+            k.pins.insert(0, {"pinned_at": "2026-12-31T00:00:00+00:00", "message": {"id": nr, "webhook_id": "1"}})
+        else:
+            k.pins[:] = [p for p in k.pins if p["message"]["id"] != nr]
+        self.antwort(204)
+
+    do_GET = do_PUT = do_DELETE = tu
+
+    def log_message(self, *a):
+        pass
+
+
+class Pinnen(unittest.TestCase):
+    NEU = {"id": "900", "channel_id": "5", "webhook_id": "1"}
+
+    def setUp(self):
+        srv = HTTPServer(("127.0.0.1", 0), Kanal)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        p = mock.patch.object(melden, "DISCORD", f"http://127.0.0.1:{srv.server_port}/api/v10")
+        p.start()
+        self.addCleanup(p.stop)
+        Kanal.log.clear()
+        Kanal.verbot = 0
+        Kanal.pins[:] = []
+
+    def pin(self, nr, **k):
+        Kanal.pins.append({"pinned_at": f"2026-11-01T00:{59 - len(Kanal.pins) // 60:02}:{59 - len(Kanal.pins) % 60:02}+00:00", "message": dict({"id": nr}, **k)})
+
+    def test_loest_nur_eigene(self):
+        self.pin("1", webhook_id="1", embeds=[])                                                          # frühere Meldung, Inhalt verborgen
+        self.pin("2")                                                                                     # von einem Menschen
+        self.pin("3", webhook_id="2")                                                                     # anderer Webhook
+        self.pin("4", webhook_id="1", embeds=[{"url": "https://github.com/X/y/releases/tag/v5.3.0"}])     # frühere Meldung
+        self.pin("5", webhook_id="1", embeds=[{"url": "https://example.com"}])                            # gleicher Webhook, anderer Zweck
+        self.assertEqual(melden.pinne(self.NEU, "tok", "x/y"), 2)
+        self.assertEqual([p["message"]["id"] for p in Kanal.pins], ["900", "2", "3", "5"])
+        self.assertEqual(Kanal.log[0], ("PUT", "/api/v10/channels/5/messages/pins/900", "Bot tok"))       # erst anpinnen, dann lösen
+
+    def test_viele(self):
+        for i in range(120):
+            self.pin(str(i), **({"webhook_id": "1"} if i == 110 else {}))
+        self.assertEqual(melden.pinne(self.NEU, "tok", "x/y"), 1)
+        self.assertEqual(len(Kanal.pins), 120)
+
+    def test_verboten(self):
+        self.pin("1", webhook_id="1")
+        for code, wort in ((403, "darf"), (401, "DISCORD_BOT_TOKEN")):
+            Kanal.verbot = code
+            with self.assertRaisesRegex(melden.Fehler, wort) as f:
+                melden.pinne(self.NEU, "geheimerBot", "x/y")
+            self.assertNotIn("geheimerBot", str(f.exception))
+        self.assertEqual(len(Kanal.pins), 1)  # die alte bleibt, wenn die neue nicht angepinnt werden kann
+
+    def test_main(self):
+        def lauf(token, **k):
+            aus = io.StringIO()
+            with mock.patch.dict(os.environ, {"DISCORD_WEBHOOK": "https://discord.com/api/webhooks/1/a", "GITHUB_REPOSITORY": "x/y", "TAG": "", "DISCORD_BOT_TOKEN": token}), \
+                    mock.patch.object(melden, "hole_release", return_value=release(**k)), mock.patch.object(melden, "sende", return_value=self.NEU), \
+                    contextlib.redirect_stdout(aus):
+                melden.main()
+            return aus.getvalue()
+        self.assertIn("Nicht angepinnt", lauf(""))
+        self.assertIn("Testversion", lauf("tok", prerelease=True))
+        self.assertEqual(Kanal.log, [])
+        self.assertIn("Angepinnt, 0", lauf(" Bot tok\n"))
+        self.assertEqual(Kanal.log[0][2], "Bot tok")
+        Kanal.verbot = 403
+        aus = lauf("tok")  # nur eine Warnung, kein Abbruch
+        self.assertIn("::warning::", aus)
+        self.assertNotIn("tok", aus)
 
 
 class Test(unittest.TestCase):
