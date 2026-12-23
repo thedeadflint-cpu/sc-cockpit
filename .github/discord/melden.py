@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Meldet ein GitHub-Release in einem Discord-Kanal. Aufgerufen von .github/workflows/discord.yml.
 
-Umgebung: DISCORD_WEBHOOK (geheim), GITHUB_REPOSITORY, TAG (leer = neuestes Release), GH_TOKEN.
+Umgebung: DISCORD_WEBHOOK (geheim), DISCORD_BOT_TOKEN (geheim, nur zum Anpinnen), GITHUB_REPOSITORY, TAG (leer = neuestes Release), GH_TOKEN.
 """
 import json
 import os
@@ -14,12 +14,15 @@ import urllib.request
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 RX_WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+(?:\?thread_id=\d+)?")
+DISCORD = "https://discord.com/api/v10"
 TEXT_MAX = 3000  # Discord erlaubt 4096 Zeichen im Text und 6000 in der ganzen Meldung
 NEBENDATEI = (".sha256", ".sha512", ".sig", ".asc", ".minisig", ".json", ".txt")
 
 
 class Fehler(Exception):
-    pass
+    def __init__(self, text, code=0):
+        super().__init__(text)
+        self.code = code
 
 
 def hole_release(repo, tag, token):
@@ -97,17 +100,19 @@ def meldung(r):
     return {"embeds": [e], "allowed_mentions": {"parse": []}}
 
 
-def sende(webhook, inhalt, versuche=4):
-    """Schickt die Meldung. Die Adresse darf in keiner Ausgabe stehen: wer sie kennt, kann in den Kanal schreiben."""
-    url = webhook + ("&" if "?" in webhook else "?") + "wait=true"
-    daten = json.dumps(inhalt).encode()
+def anfrage(url, inhalt=None, methode="POST", token=None, versuche=4):
+    """Eine Anfrage an Discord. Adresse und Token dürfen in keiner Ausgabe stehen: wer sie kennt, kann in den Kanal schreiben."""
+    kopf = {"User-Agent": "DiscordBot (https://github.com/thedeadflint-cpu/sc-cockpit, 1.0)"}
+    daten = None
+    if inhalt is not None:
+        daten, kopf["Content-Type"] = json.dumps(inhalt).encode(), "application/json"
+    if token:
+        kopf["Authorization"] = "Bot " + token
     for n in range(versuche):
-        req = urllib.request.Request(url, data=daten, headers={
-            "Content-Type": "application/json", "User-Agent": "DiscordBot (https://github.com/thedeadflint-cpu/sc-cockpit, 1.0)"})
         try:
-            with urllib.request.urlopen(req, timeout=30) as r:
-                r.read()
-                return
+            with urllib.request.urlopen(urllib.request.Request(url, data=daten, headers=kopf, method=methode), timeout=30) as r:
+                b = r.read()
+                return json.loads(b) if b.strip() else {}
         except urllib.error.HTTPError as e:
             grund = e.read(600).decode("utf-8", "replace")
             if e.code == 429 and n + 1 < versuche:
@@ -117,12 +122,55 @@ def sende(webhook, inhalt, versuche=4):
                     warte = 5
                 time.sleep(min(max(warte, 0), 60))
                 continue
-            if e.code in (401, 404):
-                raise Fehler("Discord kennt den Webhook nicht mehr. Neuen anlegen und DISCORD_WEBHOOK ersetzen.") from None
-            raise Fehler(f"Discord antwortet mit {e.code}: {grund}") from None
+            raise Fehler(f"Discord antwortet mit {e.code}: {grund}", e.code) from None
         except (urllib.error.URLError, OSError) as e:
             # Kein neuer Versuch: die Meldung könnte schon angekommen sein und stünde dann doppelt da.
             raise Fehler(f"Discord nicht erreichbar ({type(e).__name__}).") from None
+        except ValueError:
+            raise Fehler("Unlesbare Antwort von Discord.") from None
+
+
+def sende(webhook, inhalt):
+    """Schickt die Meldung und gibt die Nachricht zurück, wie Discord sie angelegt hat."""
+    try:
+        return anfrage(webhook + ("&" if "?" in webhook else "?") + "wait=true", inhalt)
+    except Fehler as f:
+        if f.code in (401, 404):
+            raise Fehler("Discord kennt den Webhook nicht mehr. Neuen anlegen und DISCORD_WEBHOOK ersetzen.", f.code) from None
+        raise
+
+
+def eigene(n, webhook_id, repo):
+    """Ist das eine frühere Versionsmeldung? Angepinntes von Menschen, Bots und anderen Webhooks bleibt unberührt."""
+    if not webhook_id or n.get("webhook_id") != webhook_id:
+        return False
+    # Den Inhalt sieht ein Bot nur mit einem Sonderrecht. Ist er da, muss er auf ein Release zeigen.
+    inhalt = n.get("embeds")
+    return not inhalt or any(f"github.com/{repo}/releases/".lower() in (e.get("url") or "").lower() for e in inhalt)
+
+
+def pinne(nachricht, token, repo):
+    """Pinnt die neue Meldung an und löst danach die früheren. Ein Webhook darf das nicht, darum der Bot."""
+    pins = f"{DISCORD}/channels/{nachricht['channel_id']}/messages/pins"
+    try:
+        anfrage(f"{pins}/{nachricht['id']}", methode="PUT", token=token)
+    except Fehler as f:
+        if f.code == 401:
+            raise Fehler("Discord lehnt DISCORD_BOT_TOKEN ab.", 401) from None
+        if f.code in (403, 404):
+            raise Fehler("Der Bot darf in diesem Kanal nicht anpinnen. Er braucht dort „Kanal anzeigen“, „Nachrichtenverlauf anzeigen“ und „Nachrichten anpinnen“.", f.code) from None
+        raise
+    alte, vor = [], ""
+    for _ in range(10):
+        seite = anfrage(f"{pins}?limit=50" + (f"&before={urllib.parse.quote(vor)}" if vor else ""), methode="GET", token=token)
+        eintraege = seite.get("items") or []
+        alte += [e["message"]["id"] for e in eintraege if e["message"]["id"] != nachricht["id"] and eigene(e["message"], nachricht.get("webhook_id"), repo)]
+        if not seite.get("has_more") or not eintraege:
+            break
+        vor = eintraege[-1]["pinned_at"]
+    for i in alte:
+        anfrage(f"{pins}/{i}", methode="DELETE", token=token)
+    return len(alte)
 
 
 def main():
@@ -136,8 +184,17 @@ def main():
     if r.get("draft"):
         print("::notice::Das Release ist noch ein Entwurf, es wird nichts gemeldet.")
         return
-    sende(webhook, meldung(r))
+    nachricht = sende(webhook, meldung(r))
     print(f"{r['tag_name']} in Discord gemeldet.")
+    token = re.sub(r"^Bot\s+", "", os.environ.get("DISCORD_BOT_TOKEN", "").strip())
+    if not token or r.get("prerelease"):  # eine Testversion verdrängt nicht die angepinnte fertige
+        print("Nicht angepinnt: " + ("Testversion." if token else "kein DISCORD_BOT_TOKEN hinterlegt."))
+        return
+    try:
+        print(f"Angepinnt, {pinne(nachricht, token, os.environ['GITHUB_REPOSITORY'])} frühere Meldung(en) gelöst.")
+    except (Fehler, KeyError, TypeError) as f:
+        # Nur warnen: die Meldung steht schon im Kanal, ein neuer Lauf würde sie verdoppeln.
+        print(f"::warning::Gemeldet, aber Anpinnen unvollständig: {f if isinstance(f, Fehler) else 'unerwartete Antwort von Discord.'}")
 
 
 if __name__ == "__main__":

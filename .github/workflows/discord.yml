@@ -1,6 +1,7 @@
 name: Discord-Meldung
 # Meldet eine neue Version im Discord-Kanal. Die Adresse des Webhooks steht als Geheimnis DISCORD_WEBHOOK
 # in den Einstellungen des Repositorys, nie in einer Datei. Fehlt sie, passiert nichts.
+# Mit dem Geheimnis DISCORD_BOT_TOKEN wird die Meldung auch angepinnt und die vorige gelöst (Webhooks dürfen das nicht).
 on:
   release:
     types: [published]
@@ -14,6 +15,8 @@ on:
         required: true
     secrets:
       DISCORD_WEBHOOK:
+        required: false
+      DISCORD_BOT_TOKEN:
         required: false
   workflow_dispatch:
     inputs:
@@ -34,6 +37,7 @@ jobs:
       - name: Release melden
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.event.release.tag_name }}
         run: python3 .github/discord/melden.py
