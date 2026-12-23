@@ -1,6 +1,6 @@
 # SC Cockpit: Änderungen
 
-## 5.4 (in Arbeit)
+## 5.4 (23.12.2026), gegenüber 5.3
 
 ### Neu
 

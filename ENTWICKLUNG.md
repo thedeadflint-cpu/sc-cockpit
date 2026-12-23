@@ -19,8 +19,8 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
 ## Neue Version veröffentlichen
 
-1. In `CHANGELOG.md` den Abschnitt `## 5.4` abschließen. Er wird zum Text der Version auf GitHub.
-2. `python3 quelltext/werkzeug/version.py 5.4.0` setzt die Nummer an allen Stellen. Einchecken, nach `main` bringen.
+1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub.
+2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen. Einchecken, nach `main` bringen.
 3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Das prüft, baut beide Pakete und legt Marke und Release an.
 
 Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselben Pakete zum Ausprobieren nach `dist/`.

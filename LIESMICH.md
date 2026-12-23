@@ -1,4 +1,4 @@
-# SC Cockpit 5.3
+# SC Cockpit 5.4
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -12,6 +12,21 @@ Ansichten, beide auf Deutsch und Englisch:
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.4
+
+- **Updates per Klick.** Künftige Versionen bietet SC Cockpit selbst an, siehe „Updates“. Von 5.3 kommst du noch einmal
+  von Hand hierher: Programm beenden, `SC-Cockpit.exe` im bisherigen Ordner ersetzen, starten.
+- **Klassik ist die Vorgabe**, dazu die neue Ansicht **Turret** für Schützen und die Panzerung ab Werk.
+- **Trading:** kaUEC/h für die ganze Rundreise mit Flugzeit hin und zurück und einstellbarer Ladezeit. Routen und Kassenbuch
+  bleiben nach Neuverbindung und Neustart sichtbar.
+- **Lange Sitzungen:** Schweigt das Spiel in langen Quantensprüngen, bleibt die Anzeige stehen und zählt weiter, statt zu
+  hängen. Ein Messprotokoll zum Einschalten hilft, Hänger nachträglich zuzuordnen.
+- **AFK-Erinnerung** nach 8 Minuten ohne Eingabe, ab Werk aus. Sie erinnert nur und sendet nichts von selbst.
+- **Discord** im Cockpit: Sprachkanal sehen, Mikro und Ton schalten, Bildschirm teilen. Ab Werk aus, siehe „Discord“.
+
+Alle Einzelheiten in `CHANGELOG.md`.
 
 
 ## Neu in 5.3

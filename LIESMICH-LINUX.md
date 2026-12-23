@@ -1,4 +1,4 @@
-# SC Cockpit 5.3 für Linux
+# SC Cockpit 5.4 für Linux
 
 Läuft auf dem Rechner, auf dem du Star Citizen spielst, und zeigt das Cockpit dort und auf jedem Gerät im
 Heimnetz: zweiter PC, Tablet, Handy. Dort genügt ein Browser. Bedienung, Profile und Trading stehen in `LIESMICH.md`.

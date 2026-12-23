@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.3.0"
+const version = "5.4.0"
 
 //go:embed assets
 var assets embed.FS

@@ -1,4 +1,4 @@
-# SC Cockpit 5.3
+# SC Cockpit 5.4
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -11,6 +11,21 @@ shows it on a second monitor, tablet or phone. There are two views, both in Germ
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.4
+
+- **One-click updates.** SC Cockpit offers future versions itself, see “Updates”. Coming from 5.3, update by hand once
+  more: quit the program, replace `SC-Cockpit.exe` in the existing folder and start it.
+- **Classic is the default view**, plus a new **Turret** view for gunners and stock armor values.
+- **Trading:** kaUEC/h for the whole round trip with flight time both ways and adjustable loading time. Routes and
+  ledger stay visible after a reconnect or restart.
+- **Long sessions:** when the game goes silent during long quantum jumps the display holds and keeps counting instead
+  of freezing. An optional measurement log helps to trace stutters afterwards.
+- **AFK reminder** after 8 minutes without input, off by default. It only reminds and never sends anything by itself.
+- **Discord** in the cockpit: see your voice channel, switch mic and sound, share your screen. Off by default, see “Discord”.
+
+Details (in German) in `CHANGELOG.md`.
 
 
 ## New in 5.3
