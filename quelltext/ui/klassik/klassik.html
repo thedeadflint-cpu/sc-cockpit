@@ -2458,8 +2458,8 @@ function applyLayout(viewChanged){
   document.body.appendChild($("ver")); cv.innerHTML=""; cv.append($("hdr"),$("modebar"));
   const ids= blattAn? LS.fenster(view) : visIds(view); let i=0; MOUNTED=new Set(ids);
   const put=(parent,id)=>{ const el=$(id); el.style.setProperty("--i",i++); parent.appendChild(el); };
+  if (LS && !blattAn) LS.zurueck(); // Leitstand ohne Blatt (schmales Gerät): Die Karten gehen an ihren Platz zurück, die Fenster stehen wie in der klassischen Ansicht
   if (blattAn){ if (editMode) setEdit(false); LAY={}; LS.einbauen(cv,view); cv.appendChild($("ver")); }
-  else if (LS) LS.zurueck();
   else if (GRID[L]){
     const g=document.createElement("div"); g.id="grid"; cv.appendChild(g); LAY=currentLayout(L,view);
     Object.keys(LAY).sort((a,b)=>LAY[a][1]-LAY[b][1]||LAY[a][0]-LAY[b][0]).forEach(id=>put(g,id)); place(); document.body.appendChild($("ver"));
