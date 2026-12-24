@@ -32,7 +32,7 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   nach `ui/leitstand/farben.json` und hängt `leitstand.css` und `leitstand.js` an.
 - Seit 5.6 ist im Leitstand jeder Reiter ein festes Blatt (`leitstand.js`, Tabelle `SEITEN`). Ein Blatt hat links die
   Hauptanzeige (Kopf, Reiterleiste, Meldungen, Anlagenschema) und rechts Zeilen von Feldern. Ein Feld ist entweder
-  gezeichnet (`riss`, `polar`, `inst`, `quant`, `zust`, `konto`, `auf`, `schrift`) oder ein Fenster der klassischen
+  gezeichnet (`riss`, `lage`, `polar`, `inst`, `quant`, `zust`, `konto`, `auf`, `schrift`) oder ein Fenster der klassischen
   Ansicht (`f:<Kennung>`). Fenster hängen in einer Hülle `.gw`, die so skaliert ist, dass ein rem des Fensters zehn Pixel
   des Blatts misst (`REM`, `passe`). Die klassischen Zeichenroutinen füllen sie unverändert, sie stehen in `MOUNTED`.
 - Ein neues Fenster oder ein neuer Reiter der klassischen Ansicht (`VIEWS`, `TPL_H`, `TPL_Q`) erscheint im Leitstand nur
@@ -61,6 +61,28 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 - Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
   `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
   stimmen nicht, sobald der Spieler etwas anderes einbaut.
+- Seit 5.7 zeigen die Schiffsansichten das geflogene Fahrzeug von oben. Das Spiel meldet nur den Klassennamen
+  (`vehicle.state.className`), die Form kommt aus `ui/umrisse.json`. `build.py` prüft die Tabelle und setzt sie in
+  `ui/umrisse.js` ein (Baustein `RISS`), der in allen drei Ansichten steckt. Wer ein Fahrzeug zeichnet, fragt
+  `RISS.form(klasse)` und `RISS.zeichnung(form, cx, cy, lang, breit, kreis)`: Ohne Eintrag kommt `null` zurück, dann
+  zeichnet jede Ansicht ihren allgemeinen Umriss wie bisher. Es zeichnen: `umriss`, `rissZeichne` und `lageZeichne` in
+  `leitstand.js` (Felder `riss` und `lage`), `defV4` und `renderDoors` in `klassik.html`, die Seite `schild` in
+  `src/pages1.js`.
+- Die Tabelle hat einen Eintrag je Baureihe. Schlüssel ist der Anfang des Klassennamens, klein geschrieben und bis zu
+  einem Unterstrich (`drak_cutlass` gilt für `DRAK_Cutlass_Black`, nicht für `drak_cutlassx`); der längste passende
+  gewinnt. Ein Text als Wert verweist auf einen anderen Schlüssel (`"orig_350r": "orig_300i"`), ein leerer Text nimmt
+  eine Variante aus, deren Form nicht zur Baureihe passt. Die Maße stehen im Kopf von `umrisse.js`: y von 0 (Bug) bis
+  1000 (Heck), x ab der Mittellinie; `r` rechte Hälfte, `l` linke nur bei ungleichen Hälften, `t` abgesetzte Teile,
+  `d` und `m` Linien. Die Zeichnung behält ihre eigenen Verhältnisse: Länge und Breite aus `schiffe.json` zählen teils
+  anders (eingeklappte Flügel, Fahrwerk) und verzerrten sie nur.
+- Ein neuer Umriss: eine Zeile in `umrisse.json`, dann `python3 quelltext/werkzeug/umrisse.py` (zählt, und meldet
+  Schlüssel, die kein Fahrzeug der Schiffsdaten erreichen), `python3 quelltext/werkzeug/umrisse.py blatt.svg` (alle
+  Zeichnungen auf einem Blatt zum Ansehen) und `pruefwerkzeug/home/claude/testing/umriss57.py`. Die Zeichnungen sind
+  eigene Arbeit nach Augenmaß. Bilder, Renderings oder Modelle aus dem Spiel oder von Dritten kommen nicht ins
+  Repository, auch nicht als Vorlage oder Zwischenstand, und nichts wird maschinell abgepaust (`lizenzen/UMRISSE.txt`).
+- `RISS.zonen` legt die Bereiche der Anlagen für „Schilde und Schäden“ in den Umriss. Sie werden an der Kontur
+  beschnitten, deshalb richten sie sich nach der Strecke, auf der der Rumpf die Mittellinie deckt, und zwei von ihnen
+  (Radar, Waffen) nach der Fläche, die nach dem Beschneiden bleibt. `umriss57.py` misst das für jede Zeichnung nach.
 - Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
   Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
   Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.

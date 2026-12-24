@@ -1,4 +1,4 @@
-# SC Cockpit 5.6.1
+# SC Cockpit 5.7.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -16,6 +16,17 @@ Alle drei zeigen dieselben Daten und können dasselbe. Beim Öffnen fragt das Da
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.7
+
+- **Draufsicht des geflogenen Schiffs.** Die Schiffsansichten zeigen dein Schiff von oben statt eines allgemeinen
+  Umrisses: im Leitstand im Riss und neu auf dem Blatt Kampf, in der klassischen Ansicht in „Schilde und Schäden“ und
+  „Türen und Luken“, im MFD auf der Seite SCHILD. 69 eigene Zeichnungen decken 232 der 343 Schiffe und Fahrzeuge ab,
+  alle übrigen zeigen weiter den allgemeinen Umriss. Siehe „Draufsicht des Schiffs“.
+- **Leitstand, Blatt Kampf:** Statt des Polardiagramms steht das Schiff im Ring seiner Schildflächen.
+- **Leitstand auf dem Handy:** Die Reiter Flug bis Inventar zeigen wieder ihre Fenster. Seit 5.6 blieb die Seite dort
+  unter der Reiterleiste leer.
 
 
 ## Neu in 5.6.1
@@ -353,6 +364,36 @@ des Spiels die gelbe Leuchte an ist. Ob einer Waffe etwas fehlt, sagt die Waffen
 Zustand, den meldet das Spiel nicht. Auch die Kühlleistung meldet es nicht in Prozent, nur ob die Kühler
 an sind und ob es eine Störung gibt.
 
+**Draufsicht des Schiffs.** Das Spiel meldet vom Schiff nur den Namen seiner Klasse, keine Form. SC Cockpit bringt
+deshalb seit 5.7 eigene, vereinfachte Umrisse mit: die Kontur von oben, Bug oben, dazu wenige Linien. Sie stehen hier:
+
+| Ansicht | Wo |
+|---|---|
+| Leitstand | Blatt „Leitstand“: Riss mit Schildseiten und Rumpf. Blatt Kampf: Feld „Schild, Draufsicht“ mit dem Schiff im Ring der Schildflächen. Blatt Flug: „Türen und Luken“ |
+| Klassik | „Schilde und Schäden“ mit den Bereichen der Anlagen, „Türen und Luken“ mit den Türmarken |
+| MFD | Seite SCHILD |
+
+- **Eigene Umrisse haben** 232 der 343 Schiffe und Fahrzeuge, in 69 Zeichnungen: Aegis Avenger, Eclipse, Gladius,
+  Hammerhead, Idris, Reclaimer, Redeemer, Retaliator, Sabre, Vanguard. Anvil Arrow, Asgard, C8 Pisces, Carrack,
+  F7 Hornet Mk I und Mk II, F8 Lightning, Paladin, Terrapin, Valkyrie. Argo MOLE, RAFT. C.O. Mustang, Nomad.
+  Crusader Ares, Hercules, Intrepid, Mercury Star Runner, Spirit. Drake Buccaneer, Caterpillar, Corsair, Cutlass,
+  Cutter, Golem, Herald, Ironclad, Vulture. Gatac Syulen. Greycat ROC. MISC Fortune, Freelancer, Hull A, Hull C,
+  Prospector, Reliant, Starfarer, Starlancer. Mirai Fury, Guardian, Razor. Origin 100er und 300er Reihe, 400i, 600i,
+  890 Jump. RSI Apollo, Aurora Mk I und Mk II, Constellation Mk IV, Mantis, Meteor, Perseus, Polaris, Scorpius, Ursa,
+  Zeus Mk II. Tumbril Cyclone.
+- **Eine Zeichnung gilt für die ganze Baureihe**, also für alle Cutlass, alle Constellation Mk IV oder für C2, M2 und
+  A2. Wo sich Varianten deutlich unterscheiden, gibt es zwei: Hornet Mk I und Mk II, Sabre und Sabre Firebird (auch
+  für Peregrine und Raven), Freelancer und Freelancer MAX. Kleinere Unterschiede zeigt die Zeichnung nicht, etwa die
+  Anbauten der Super Hornet oder der Mustang Gamma.
+- **Alle anderen** zeigen wie bisher den allgemeinen Umriss. Im Leitstand steht dann „Umriss schematisch“ darunter
+  statt „Umriss vereinfacht“. Das gilt auch für fünf Varianten, deren Form zu ihrer Baureihe nicht passt: ROC-DS,
+  Golem OX, Fury LX, Fury MX und Constellation Mk V Centaurus.
+- **Vereinfacht heißt:** von Hand nach Augenmaß gezeichnet, nicht maßgenau. Länge und Breite daneben stammen weiter
+  aus den Schiffsdaten. Die Bereiche der Anlagen in „Schilde und Schäden“ liegen schematisch im Umriss, nicht dort,
+  wo die Bauteile im Schiff sitzen.
+- Bilder oder Modelle aus dem Spiel sind nicht enthalten. Die Zeichnungen sind eine Fan-Arbeit ohne Freigabe von
+  Cloud Imperium, siehe `lizenzen\UMRISSE.txt`.
+
 
 ## Bedienung: MFD-Ansicht
 
@@ -382,7 +423,7 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 |---|---|
 | FLUG | Tempo- und Höhenband, Kompass (nur nahe einem Planeten), Boost, G-Kraft, Steigen, Fahrwerk |
 | SYSTEME | zehn Warnleuchten, Energieverteilung, Rumpf, Schild, Tanks |
-| SCHILD | Schildseiten rund ums Schiff, Rumpf. Das Schiff wird gelb unter 40 % Rumpf, rot unter 20 % |
+| SCHILD | Schildseiten rund ums Schiff, Rumpf. Das Schiff steht als Draufsicht im Ring und wird gelb unter 40 % Rumpf, rot unter 20 % |
 | NAV | Sprungfenster, Reise als Strahl mit Schiffsmarke, Ziel, Ankunft, Reststrecke, Tanks |
 | TURRET | Reise, Schild, Rumpf, Panzerung ab Werk, Waffen mit Reichweite |
 | IFCS | elf Flughilfen zum Umschalten |
@@ -513,7 +554,7 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 |---|---|
 | Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Tanks und Ziel |
 | Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
-| Kampf | Waffen, Polardiagramm der Schilde, Raketen, Raketenabwehr, Zustand |
+| Kampf | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
 | Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
 | Scan, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
 | Bergbau | das Feld Bergbau mit den Tasten, Polardiagramm der Schilde, Instrumente, Zustand |
@@ -792,7 +833,8 @@ wieder so da. Sollen beide dasselbe zeigen, wähle auf beiden dasselbe Profil.
 
 Diese Dinge fehlen in der Telemetrie 5.0 und lassen sich deshalb nicht anzeigen oder steuern:
 Spielerzahlen, einzelne Türen (nur alle gemeinsam), Typ der anfliegenden Rakete, Auslösen von
-Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren.
+Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren, die Form des
+Schiffs (gemeldet wird nur der Name seiner Klasse, siehe „Draufsicht des Schiffs“).
 Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden aus der
 `Game.log` gelesen. Welche Blueprints und welche Schiffe du besitzt, meldet das Spiel gar nicht; was
 SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und Gegenstandswerte stammen aus dem Datenstand
@@ -917,9 +959,23 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   und die letzte Meldung im Feld „Zustand“ ist englisch. Dazu liefen die Prüfungen von Klassik, MFD und Leitstand, die
   Stabilität (80 Punkte) und der Durchlauf auf Deutsch und Englisch für alle drei Ansichten. Der Durchlauf misst im
   Leitstand jetzt auch Texte ohne eigenen Kasten und Texte, die über einem fremden Kasten liegen.
+- **Draufsicht des Schiffs** (5.7, 24 Schritte in allen drei Ansichten zugleich): die Zuordnung aller 343 Klassen der
+  Schiffsdaten, in jeder Ansicht gleich; jede der 69 Zeichnungen einmal geflogen und in allen fünf Feldern gemessen,
+  ob sie im Feld und im Ring der Schilde bleibt; in „Schilde und Schäden“ bleibt von jedem Bereich einer Anlage genug
+  im Umriss zu sehen; Baureihe, Verweis, ausgenommene Variante, unbekanntes Schiff und der Wechsel zurück; ungleiche
+  Hälften (Caterpillar); Bodenfahrzeug; Farben von Rumpf und Schildflächen; zu Fuß; Leitstand auf dem Handy; keine
+  Ansicht sendet dabei einen Befehl. Die Zeichnungen selbst habe ich über ihre Vorlage gelegt und gemessen: Sie decken
+  sich zu 88 bis 99 %. Von 146 Varianten mit eigener Vorlage decken sich 124 zu mindestens 90 % mit der Zeichnung
+  ihrer Baureihe, 11 liegen unter 85 %, am niedrigsten die Super Hornet Mk I mit 70 %. Dazu liefen die Prüfungen von
+  Klassik, MFD und Leitstand, Bergbau, die Auswahl beim Start, die Stabilität (80 Punkte) und der Durchlauf auf Deutsch
+  und Englisch für alle drei Ansichten. Die Prüfung des Leitstands verlangt jetzt, dass auf schmalen Geräten jedes
+  Fenster auch wirklich dasteht: Den leeren Leitstand auf dem Handy aus 5.6 hatte sie nicht bemerkt.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die Draufsicht mit dem echten Spiel: ob es jede Schiffsklasse unter dem Namen meldet, der in den Spieldaten steht.
+  Bei einem anderen Namen bleibt der allgemeine Umriss. Gezeichnet sind die Umrisse nach Bildern, nicht nach dem
+  Spiel: Ob du dein Schiff darin wiedererkennst, zeigt erst dein Blick darauf,
 - die Änderungen von 5.6.1 mit dem echten Spiel: welchen Modus es im Turm der MOLE meldet, ob es die Modultasten und
   „Flüchtige Fracht abwerfen“ von einem Turm aus annimmt, ob es die Triebwerke nur im Quantensprung oder im ganzen
   NAV-Modus als gestört meldet, und was der gelbe Hinweis der Waffen im Spiel bedeutet,
@@ -976,4 +1032,5 @@ Im Ordner `quelltext`:
 Siehe Ordner `lizenzen`: Telemetrie-Schnittstelle (Cloud Imperium, SDK-Lizenz), Schriften
 B612, B612 Mono, Orbitron und Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
 golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
-Grafiken, Logos oder Symbole aus dem Spiel verwendet.
+Grafiken, Logos oder Symbole aus dem Spiel verwendet. Die Draufsichten der Schiffe sind eigene, vereinfachte Zeichnungen
+ohne Freigabe von Cloud Imperium (`UMRISSE.txt`).

@@ -131,8 +131,8 @@ page('schild', {
   keys: [{l: 'SCHILDE', a: 'v_power_toggle_shields', on: M => M.pw && M.pw.shieldGenerators}, {l: 'WAFFEN', a: 'v_power_toggle_weapons', on: M => M.pw && M.pw.weapons}, {l: 'TRIEBW.', a: 'v_power_toggle_thrusters', on: M => M.pw && M.pw.engines}],
   sub: M => M.name,
   make(g) {
-    // Eigene Zeichnung, kein Abbild eines bestimmten Schiffs: Draufsicht, Bug oben, Mittelpunkt im Ring (500, 482).
-    const ship = `<g transform="translate(500 482) scale(1.1) translate(-500 -485)"><g data-r="hull" class="ship">`
+    // Allgemeine Zeichnung für Fahrzeuge ohne eigenen Umriss, kein Abbild eines bestimmten Schiffs: Draufsicht, Bug oben, Mittelpunkt im Ring (500, 482).
+    const allg = `<g transform="translate(500 482) scale(1.1) translate(-500 -485)">`
       + `<path d="M462 470L322 592L310 600V632L400 622L456 600Z"/><path d="M538 470L678 592L690 600V632L600 622L544 600Z"/>`            // Tragflächen
       + `<path d="M474 372L430 404V418L468 410Z"/><path d="M526 372L570 404V418L532 410Z"/>`                                        // Entenflügel
       + `<path d="M456 596L422 606V668H456Z"/><path d="M544 596L578 606V668H544Z"/>`                                                // Triebwerksgondeln
@@ -140,14 +140,17 @@ page('schild', {
       + `<path d="M476 640H524L516 670H484Z"/>`                                                                                    // Haupttriebwerk
       + `<path class="dt" d="M500 392V630M466 470H534M458 560H542M452 520L350 606M548 520L650 606M322 592V628M678 592V628M439 606V668M561 606V668"/>`
       + `<path class="gl" d="M500 318C512 336 518 356 518 378H482C482 356 488 336 500 318Z"/>`                                       // Kanzel
-      + `<path class="en" d="M427 672H451L447 684H431ZM549 672H573L569 684H553ZM487 674H513L508 688H492Z"/></g></g>`;                    // Triebwerksschein
-    g.innerHTML = `<g data-r="arcs"></g>` + ship
+      + `<path class="en" d="M427 672H451L447 684H431ZM549 672H573L569 684H553ZM487 674H513L508 688H492Z"/></g>`;                         // Triebwerksschein
+    g.innerHTML = `<g data-r="arcs"></g><g data-r="hull" class="ship">${allg}</g>`
       + t(20, 226, 'RUMPF', 's1 d') + t(20, 286, '', 's4 b', 'hv') + t(20, 106, 'SCHILD', 's1 d') + t(20, 166, '', 's4 b', 'sv') + t(980, 106, '', 's1 d e', 'sn') + t(980, 142, '', 's1 d e', 'sc') + t(980, 178, '', 's1 d e', 'sa') + t(980, 210, '', 's1 d e', 'saw')
       + t(500, 910, '', 's1 mi a', 'note');
     const b = bind(g);
-    let nf = -1, lens = [], fb = null;
+    let nf = -1, lens = [], fb = null, umr = '';
     return M => {
       const S = M.sh, faces = S && S.faces || [];
+      // Kennt die Tabelle der Umrisse (umrisse.js) das geflogene Fahrzeug, steht sein Umriss im Ring, sonst die allgemeine Zeichnung
+      const Z = RISS.zeichnung(RISS.form(M.cls), 500, 482, 440, 420, 268), uk = Z ? Z.F.key + '|' + Z.s.toFixed(4) : '';
+      if (uk !== umr) { umr = uk; b.E.hull.innerHTML = Z ? `<path d="${Z.kontur}"/><path class="dt" d="${Z.linien}"/>` : allg; }
       if (faces.length !== nf) {
         nf = faces.length;
         const L = FACES[nf] || [];

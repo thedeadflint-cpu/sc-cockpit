@@ -1,0 +1,28 @@
+Draufsichten der Schiffe und Fahrzeuge (quelltext/ui/umrisse.json, von quelltext/ui/build.py
+in die drei Ansichten unter quelltext/bridge/assets/ui eingesetzt)
+
+Die Umrisse sind eigene, stark vereinfachte Zeichnungen: je Baureihe eine Kontur aus geraden
+Strecken und wenige Linien, als Zahlenreihen von Hand eingetragen. 69 Zeichnungen decken 232
+der 343 Fahrzeugklassen des Datenstands 5.0 LIVE ab. Alle uebrigen Fahrzeuge zeigen einen
+allgemeinen Umriss, der kein bestimmtes Schiff darstellt.
+
+So sind sie entstanden: Oeffentlich einsehbare Draufsichten der Schiffe wurden angesehen
+(FleetYards.net, Stand 24.12.2026), die Eckpunkte nach Augenmass an einem Raster abgelesen und
+eingetragen. Zur Kontrolle wurde gemessen, wie weit sich Zeichnung und Vorlage decken. Es wurde
+nichts maschinell abgepaust oder umgewandelt.
+
+Nicht enthalten sind Bilder, Renderings, 3D-Modelle, Texturen, Logos oder Symbole aus dem Spiel,
+von Cloud Imperium oder von Dritten, auch nicht verkleinert oder nachbearbeitet. Die Vorlagen
+liegen weder dem Programm noch dem Quelltext bei.
+
+Die Gestaltung der Schiffe gehoert Cloud Imperium. Die Zeichnungen sind eine Fan-Arbeit ohne
+Auftrag und ohne Freigabe von Cloud Imperium, gedacht fuer den privaten, nicht kommerziellen
+Gebrauch in diesem Programm. Die Lizenz der Telemetrie-Schnittstelle
+(Telemetrie-SDK-LICENSE-CIG.txt) raeumt keine Rechte an Grafiken des Spiels ein und deckt die
+Zeichnungen deshalb nicht ab. Sie lassen sich jederzeit entfernen: Mit einer leeren Tabelle
+in quelltext/ui/umrisse.json zeigt jede Ansicht wieder den allgemeinen Umriss.
+
+Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der
+Cloud Imperium Rights LLC. Die Namen der Schiffe und ihrer Hersteller gehoeren zum Spiel und
+stehen hier nur zur Bezeichnung. SC Cockpit ist ein inoffizielles Fan-Werkzeug und
+steht in keiner Verbindung zu Cloud Imperium Games.

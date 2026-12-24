@@ -29,6 +29,8 @@ TASTEN = "['mm','vtol','shd','wpn'].map(k=>document.getElementById('lsK_'+k).che
 OPTIONEN = "Profil · Sprache · Ansicht · Fenster · Anordnung · Automatischer Wechsel · Darstellung · Hinweise · Verbindung und Demo · Programm · Discord · Updates · Info"
 ROUTE = "HD.route({ware:'Gold',von:'A',vonSys:'Stanton',vonTerm:'A',nach:'B',nachSys:'Stanton',nachTerm:'B',kauf:1,verkauf:2,scu:1,invest:1,erloes:2,gewinn:1,rendite:100,gm:128,eta:18.42,flug:16.6,minuten:26.6,stunde:2,lager:1,bedarf:1,t:Date.now()})"
 RAND = "document.documentElement.scrollWidth<=innerWidth+1"
+# Fenster statt Blatt: Jedes Fenster der Ansicht muss auch wirklich dastehen (5.6.0 und 5.6.1 zeigten im Leitstand auf schmalen Geräten keines)
+SICHT = "[...MOUNTED].every(id=>document.getElementById(id).checkVisibility())"
 async def main():
     ctl()
     async with async_playwright() as p:
@@ -161,7 +163,7 @@ async def main():
         check("Blatt Kampf: Das Feld Raketenabwehr sagt es selbst, keine Karte", await g.evaluate("!document.getElementById('thrCard').classList.contains('show')&&document.getElementById('thrState').textContent=='Rakete im Anflug'"))
         # Wird das Fenster schmal, stehen die Fenster untereinander und die Karten liegen wieder über den Instrumenten; wird es breit, steht wieder das Blatt
         await g.set_viewport_size({"width": 560, "height": 900}); await g.wait_for_timeout(1500)
-        check("schmal gezogen: Fenster statt Blatt, Karte über den Instrumenten", await g.evaluate("view=='combat'&&!document.body.classList.contains('blatt')&&!document.querySelector('#canvas #ls')&&MOUNTED.has('hero')&&MOUNTED.has('msl')&&!!document.getElementById('thrCard').closest('#stage')&&!!document.getElementById('svc').closest('#stage')&&" + RAND), await g.evaluate("[view,document.body.className,[...MOUNTED].join(' ')]"))
+        check("schmal gezogen: Fenster statt Blatt, Karte über den Instrumenten", await g.evaluate("view=='combat'&&!document.body.classList.contains('blatt')&&!document.querySelector('#canvas #ls')&&MOUNTED.has('hero')&&MOUNTED.has('msl')&&!!document.getElementById('thrCard').closest('#stage')&&!!document.getElementById('svc').closest('#stage')&&" + SICHT + "&&" + RAND), await g.evaluate("[view,document.body.className,[...MOUNTED].join(' ')]"))
         await g.set_viewport_size({"width": 1080, "height": 1920}); await g.wait_for_timeout(1500)
         check("wieder breit: wieder das Blatt", await g.evaluate("document.body.classList.contains('blatt')&&!!document.querySelector('#canvas #ls')&&!!document.getElementById('msl').closest('#lsG_msl')"))
         await g.evaluate("CFG.svc='zone';pickView('auto')"); ctl(); await g.wait_for_timeout(2500)
@@ -170,8 +172,8 @@ async def main():
         q = await neu("/leitstand", 1920, 1080); check("Querformat 1920 x 1080: Blatt quer, ganz zu sehen", await q.evaluate("view=='sheet'&&document.getElementById('lsB').className=='quer'&&!document.getElementById('ls').classList.contains('rollt')&&" + RAND)); await q.screenshot(path="/tmp/shots/ls_quer.png"); await q.close()
         q = await neu("/leitstand", 1280, 800); check("Tablet 1280 x 800: Blatt in voller Breite, die Seite rollt", await q.evaluate("view=='sheet'&&document.getElementById('ls').classList.contains('rollt')&&" + RAND))
         await q.evaluate("CFG.blattGanz=1;LS.passe()"); await q.wait_for_timeout(500); check("mit „Blatt immer ganz zeigen“ rollt nichts", await q.evaluate("!document.getElementById('ls').classList.contains('rollt')&&document.getElementById('lsS').offsetHeight<=innerHeight+1")); await q.screenshot(path="/tmp/shots/ls_tablet.png"); await q.close()
-        q = await neu("/leitstand", 390, 844); check("Handy: Auto zeigt statt des Blatts die Fenster, nichts ragt über den Rand", await q.evaluate("view=='flight'&&viewMode=='auto'&&!document.querySelector('#canvas #ls')&&" + RAND), await q.evaluate("[view,viewMode,document.documentElement.scrollWidth,innerWidth]")); await q.screenshot(path="/tmp/shots/ls_handy.png")
-        await q.evaluate("pickView('combat')"); await q.wait_for_timeout(900); check("Handy: Kampf zeigt die Fenster untereinander, mit den Raketen", await q.evaluate("view=='combat'&&!document.body.classList.contains('blatt')&&MOUNTED.has('hero')&&MOUNTED.has('msl')&&" + RAND), await q.evaluate("[view,[...MOUNTED].join(' ')]")); await q.close()
+        q = await neu("/leitstand", 390, 844); check("Handy: Auto zeigt statt des Blatts die Fenster, nichts ragt über den Rand", await q.evaluate("view=='flight'&&viewMode=='auto'&&!document.querySelector('#canvas #ls')&&MOUNTED.has('hero')&&" + SICHT + "&&" + RAND), await q.evaluate("[view,viewMode,document.documentElement.scrollWidth,innerWidth]")); await q.screenshot(path="/tmp/shots/ls_handy.png")
+        await q.evaluate("pickView('combat')"); await q.wait_for_timeout(900); check("Handy: Kampf zeigt die Fenster untereinander, mit den Raketen", await q.evaluate("view=='combat'&&!document.body.classList.contains('blatt')&&MOUNTED.has('hero')&&MOUNTED.has('msl')&&" + SICHT + "&&" + RAND), await q.evaluate("[view,[...MOUNTED].join(' ')]")); await q.close()
         q = await neu("/leitstand", 1000, 700); await q.evaluate("pickView('trade')"); await q.wait_for_timeout(1500); z = await q.evaluate(PRUEF, ["trade", BLATT["trade"], "11 / 12"])
         check("kleines Tablet 1000 x 700: Trading als Blatt in voller Breite, die Seite rollt", z["blatt"] and z["fenster"] and not z["ueber"] and await q.evaluate("document.getElementById('ls').classList.contains('rollt')&&" + RAND), z); await q.close()
 

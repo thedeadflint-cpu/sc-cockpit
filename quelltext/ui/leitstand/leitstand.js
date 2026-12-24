@@ -21,7 +21,7 @@ LS = (() => {
   const SEITEN = {
     sheet: {z: [[392, ["riss", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("quant")]},
     flight: {z: [[262, ["inst", 0, 988]], [248, ["f:ifcs", 0, 566], ["f:doors", 578, 410]], [140, ["f:pil", 0, 988]], FUSS("f:chk")]},
-    combat: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:msl", 0, 566], ["f:threat", 578, 410]], FUSS("zust")]},
+    combat: {z: [[392, ["f:weap", 0, 566], ["lage", 578, 410]], [262, ["f:msl", 0, 566], ["f:threat", 578, 410]], FUSS("zust")]}, // Lage: das geflogene Schiff von oben in seinen Schilden
     turret: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:qt", 0, 988]], FUSS("zust")]},
     scan: {z: [[392, ["f:scan", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
     mining: {z: [[392, ["f:mine", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("zust")]}, // Bergbau ist ein Tastenfeld: daneben stehen die Schilde
@@ -56,8 +56,9 @@ LS = (() => {
     "Medium Freight": "Mittlerer Frachter", "Medium Mining": "Mittlerer Bergbau", "Medium Salvage": "Mittlere Bergung", "Mining": "Bergbau", "Modular": "Modular", "Passenger": "Passagiere",
     "Pathfinder": "Erkunder", "Racing": "Rennen", "Recovery": "Abschleppen", "Reporting": "Berichterstattung", "Snub Carrier": "Beiboot-Träger", "Snub Fighter": "Beiboot-Jäger", "Starter": "Einsteiger",
     "Stealth Bomber": "Tarnbomber", "Stealth Fighter": "Tarnjäger", "Touring": "Reisen", "Transport": "Transport"};
-  /* Umrisse, halbes Fahrzeug, wird gespiegelt. Eigene Zeichnungen, kein Abbild eines bestimmten Schiffs.
-     lang und halb nennen die gezeichnete Länge und halbe Breite, damit der Umriss auf das Seitenverhältnis des Fahrzeugs gebracht werden kann. */
+  /* Allgemeine Umrisse für Fahrzeuge ohne eigenen Umriss in der Tabelle (umrisse.js): halbes Fahrzeug, wird gespiegelt.
+     Eigene Zeichnungen, kein Abbild eines bestimmten Schiffs. y0, y1 und halb nennen die gezeichnete Länge und halbe Breite,
+     damit der Umriss auf das Seitenverhältnis des Fahrzeugs gebracht werden kann. */
   const UMRISS = {
     schiff: {y0: -236, y1: 222, halb: 246, fy: 104, hx: 92,
       rumpf: "M0 -236L10 -228L22 -176L30 -128L50 -104L56 -52L60 -36L118 -6L236 104L246 160L220 176L150 134L104 150L108 206L92 222L56 222L48 190L24 190L20 212L0 212",
@@ -161,7 +162,7 @@ LS = (() => {
 
   function rissBau() {
     return `<svg id="lsRissS" class="la gl" role="img" width="566" height="392" viewBox="0 0 566 392" style="left:0;top:0"></svg>` + reiter("Riss", "Draufsicht")
-      + A(140, 28, 100, 14, "rw", "", ' id="lsBreite"') + A(14, 366, 180, 14, "mo dm u", "Umriss schematisch") + A(0, 370, 60, 14, "dm", "", ' id="lsStab"')
+      + A(140, 28, 100, 14, "rw", "", ' id="lsBreite"') + A(14, 366, 180, 14, "mo dm u", "Umriss schematisch", ' id="lsRissU"') + A(0, 370, 60, 14, "dm", "", ' id="lsStab"')
       + A(384, 36, 170, null, "rr", `<span class="lb">Rumpf</span><span class="mo g40" id="lsRumpf">—</span><div class="kvs mo">${kv("Ab Werk", "HullHp")}${kv("Panzerung", "Armor")}</div>`)
       + A(384, 152, 170, null, "", `<table class="lmt mo"><thead><tr><th scope="col" style="width:16%">Nr</th><th scope="col">Meldung</th></tr></thead><tbody id="lsMl"></tbody></table>`)
       + A(384, 278, 170, null, "rb mo", `<span class="lb">Bestand</span>${kv("Decoy", "Decoy")}${kv("Noise", "Noise")}<span class="lb" style="margin-top:6px">Raketen ab Werk</span><span id="lsMsl">—</span>`);
@@ -182,6 +183,17 @@ LS = (() => {
       + fl(cx - 70, cy - 174, 140, 0, "q") + fl(cx - 70, cy + 148, 140, 1, "q") + fl(cx - 205, cy - 17, 62, 2, "s") + fl(cx + 143, cy - 17, 62, 3, "s")
       + marke(cx + 52, cy + 144, "f1") + marke(cx + 52, cy - 178, "f0") + marke(cx - 186, cy - 42, "f2") + marke(cx + 162, cy - 42, "f3")
       + A(290, 30, 110, null, "pg", `<span class="lb">Gesamt</span><b class="mo" id="lsShG">—</b><span class="mo dm" id="lsShHp"></span>`);
+  }
+
+  /* Lage: das Fahrzeug von oben, um es herum seine Schildflächen. Steht auf dem Blatt Kampf an der Stelle des Polardiagramms;
+     Beschriftung und Marken sitzen wie dort. */
+  function lageBau() {
+    const cx = 205, cy = 206, fl = (x, y, w, i, kls) => A(x, y, w, null, "lpf mo " + kls, `<span class="u" id="lsLn${i}"></span><b id="lsLv${i}"></b>`, ` id="lsLf${i}"`);
+    return `<svg id="lsLageS" class="la gl" role="img" width="410" height="392" viewBox="0 0 410 392" fill="none" style="left:0;top:0"><g id="lsLaR"></g><g id="lsLaS"></g></svg>` + reiter("Schild", "Draufsicht")
+      + fl(cx - 70, cy - 174, 140, 0, "q") + fl(cx - 70, cy + 148, 140, 1, "q") + fl(cx - 205, cy - 17, 62, 2, "s") + fl(cx + 143, cy - 17, 62, 3, "s")
+      + marke(cx + 52, cy + 144, "g1") + marke(cx + 52, cy - 178, "g0") + marke(cx - 186, cy - 42, "g2") + marke(cx + 162, cy - 42, "g3")
+      + A(290, 30, 110, null, "pg", `<span class="lb">Gesamt</span><b class="mo" id="lsLaG">—</b><span class="mo dm" id="lsLaHp"></span>`)
+      + A(14, 350, 100, null, "mo dm u lau", "", ' id="lsLaU"'); // zweizeilig, damit die Unterschrift neben der Fläche „Heck“ Platz hat
   }
 
   function flugBau() {
@@ -231,7 +243,7 @@ LS = (() => {
 
   const tastenBau = () => TASTEN.map(([k, l, a]) => `<button type="button" class="lk" id="lsK_${k}" data-act="${a}"${k === "mm" ? ' data-alt="master"' : ""}><i id="lsKl_${k}"></i><b>${l}</b><span class="mo u" id="lsKs_${k}">—</span></button>`).join("");
   // Die Felder: [Kennung im Blatt, Klassen, Bau, Passermarken (fehlt: an den vier Ecken des Felds)]
-  const BAU = {riss: ["Riss", "lsp", rissBau], polar: ["Polar", "lsp", polarBau], inst: ["Flug", "frei", flugBau, [[0, 0, 226, 262], [238, 0, 226, 262], [476, 0, 226, 262], [714, 0, 274, 262]]],
+  const BAU = {riss: ["Riss", "lsp", rissBau], polar: ["Polar", "lsp", polarBau], lage: ["Lage", "lsp", lageBau], inst: ["Flug", "frei", flugBau, [[0, 0, 226, 262], [238, 0, 226, 262], [476, 0, 226, 262], [714, 0, 274, 262]]],
     quant: ["Quant", "lsp", quantBau], auf: ["Auf", "lauf leer", aufBau, []], schrift: ["Schrift", "lsf mo", schriftBau], zust: ["Zust", "lsp", zustBau], konto: ["Konto", "lsp", kontoBau]};
   const OHNE = {log: "Sitzung"}; // Fenster ohne eigene Titelzeile: Hier setzt das Blatt den Reiter
   function feld(name) {
@@ -243,37 +255,64 @@ LS = (() => {
   }
 
   /* ---------- Zeichnungen, die von den Daten abhängen ---------- */
-  // x-Werte eines Pfads stauchen (nur M, L, H, V, Z in absoluten Koordinaten)
-  function stauche(d, k) {
-    const tok = d.match(/[MLHVZ]|-?\d+\.?\d*/g) || []; let aus = "", cmd = "";
-    for (let i = 0; i < tok.length;) { const t = tok[i];
-      if (/[MLHVZ]/.test(t)) { cmd = t; aus += t; i++; continue; }
-      const sep = /[MLHVZ]$/.test(aus) ? "" : " ";
-      if (cmd === "M" || cmd === "L") { aus += sep + (parseFloat(t) * k).toFixed(1) + " " + tok[i + 1]; i += 2; }
-      else if (cmd === "H") { aus += sep + (parseFloat(t) * k).toFixed(1); i++; }
-      else { aus += sep + t; i++; } }
-    return aus;
+  /* Der Umriss des Fahrzeugs: der eigene aus der Tabelle (umrisse.js), sonst der allgemeine, auf das Seitenverhältnis des Fahrzeugs
+     gebracht. R und L sind die rechte und die linke Hälfte (beide in positiven x, die linke wird gespiegelt gezeichnet),
+     hr und hl ihre größte Breite, fy und fyl die Höhe dieser Stelle, hx der rechte Rand am Heck. */
+  function umriss(vs, sd) {
+    const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", l = sd && num(sd.l) || 0, w = sd && num(sd.w) || 0, F = vs ? RISS.form(vs.className) : null;
+    if (F) return {bild: F.key + "|" + l + "|" + w, eigen: true, l, w, y0: F.y0, y1: F.y1, halb: F.halb, hr: F.hr, hl: F.hl, fy: F.fy, fyl: F.fyl, hx: F.hx, bug: F.bug, pr: 8.7, R: F.R, L: F.L, mitte: F.mitte};
+    const U = UMRISS[typ === "GROUND" ? "boden" : "schiff"], lang = U.y1 - U.y0, v = l && w ? Math.min(1.1, w / l) : typ === "GROUND" ? .55 : .7, k = v * lang / (2 * U.halb), P = d => RISS.pfad(d, k, 1, 0, 0);
+    const h = {rumpf: P(U.rumpf), linien: P(U.linien), arme: P(U.arme), flamme: P(U.flamme)};
+    return {bild: (vs ? typ : "-") + "|" + l + "|" + w, eigen: false, l, w, y0: U.y0, y1: U.y1, halb: U.halb * k, hr: U.halb * k, hl: U.halb * k, fy: U.fy, fyl: U.fy, hx: U.hx * k, bug: U.bug, pr: 4, R: h, L: h, mitte: P(U.mitte)};
+  }
+  // Das Fahrzeug als Gruppe einer Zeichnung: Nullpunkt des Umrisses bei (cx, cy), s Pixel je Maß. Die Striche behalten ihre Stärke.
+  function schiffG(U, cx, cy, s, rand) {
+    const sw = n => (n / s).toFixed(2), halb = h => `<path d="${h.rumpf}" fill="${FELD}" stroke="${rand || LINE}" stroke-width="${sw(2)}"/><path d="${h.linien}" stroke="${MID}" stroke-width="${sw(1.1)}"/>`
+      + (h.arme ? `<path d="${h.arme}" stroke="${LINE}" stroke-width="${sw(1.4)}"/>` : "") + (h.flamme ? `<path d="${h.flamme}" stroke="${MID}" stroke-width="${sw(1.6)}"/>` : "");
+    return `<g transform="translate(${cx} ${cy.toFixed(1)}) scale(${s.toFixed(4)})" stroke-linejoin="round"><g>${halb(U.R)}</g><g transform="scale(-1 1)">${halb(U.L)}</g>`
+      + `<path d="${U.mitte}" stroke="${LINE}" stroke-width="${sw(1.2)}"/><circle cx="0" cy="${U.bug}" r="${U.pr}" fill="${LINE}"/></g>`;
   }
   let rissBild = null;
   function rissZeichne(vs, sd) {
-    const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", U = UMRISS[typ === "GROUND" ? "boden" : "schiff"], l = sd && num(sd.l) || 0, w = sd && num(sd.w) || 0, bild = (vs ? typ : "-") + "|" + l + "|" + w;
-    if (bild === rissBild) return; rissBild = bild;
-    const cx = 190, cy = 208, lang = U.y1 - U.y0, v = l && w ? Math.min(1.1, w / l) : typ === "GROUND" ? .55 : .7;
-    const s = Math.min(266 / lang, 290 / (v * lang)), k = v * lang / (2 * U.halb), f1 = n => n.toFixed(1), sw = n => (n / s).toFixed(2), P = d => stauche(d, k);
-    const X = u => cx + u * k * s, Y = u => cy + u * s, nase = Y(U.y0), heck = Y(U.y1), wl = X(-U.halb), wr = X(U.halb), wy = Y(U.fy), pxm = l ? lang * s / l : 0;
-    const halb = `<path d="${P(U.rumpf)}" fill="${FELD}" stroke="${LINE}" stroke-width="${sw(2)}"/><path d="${P(U.linien)}" stroke="${MID}" stroke-width="${sw(1.1)}"/><path d="${P(U.arme)}" stroke="${LINE}" stroke-width="${sw(1.4)}"/>` + (U.flamme ? `<path d="${P(U.flamme)}" stroke="${MID}" stroke-width="${sw(1.6)}"/>` : "");
+    const U = umriss(vs, sd); if (U.bild === rissBild) return; rissBild = U.bild;
+    const cx = 190, cy = 208, lang = U.y1 - U.y0, l = U.l, w = U.w, s = Math.min(266 / lang, 290 / (2 * U.halb)), f1 = n => n.toFixed(1);
+    const X = u => cx + u * s, Y = u => cy + u * s, nase = Y(U.y0), heck = Y(U.y1), wl = X(-U.hl), wr = X(U.hr), pxm = l ? lang * s / l : 0;
     let h = `<path d="M${cx} 58V384" stroke="${MID}" stroke-dasharray="14 4 2 4"/>`, stab = "", stabX = 0, spant = "";
     if (pxm && w) {
-      h += `<path d="M${cx + 8} ${f1(nase)}H358M${f1(X(U.hx) + 6)} ${f1(heck)}H358M${f1(wl)} ${f1(wy - 6)}V40M${f1(wr)} ${f1(wy - 6)}V40" stroke="${MID}" stroke-width=".8"/>`
+      h += `<path d="M${cx + 8} ${f1(nase)}H358M${f1(X(U.hx) + 6)} ${f1(heck)}H358M${f1(wl)} ${f1(Y(U.fyl) - 6)}V40M${f1(wr)} ${f1(Y(U.fy) - 6)}V40" stroke="${MID}" stroke-width=".8"/>`
         + `<path d="M352 ${f1(nase)}V${f1(heck)}M${f1(wl)} 48H${f1(wr)}" stroke="${LINE}" stroke-width="1.2"/><path d="M352 ${f1(nase)}l-4 10h8ZM352 ${f1(heck)}l-4 -10h8ZM${f1(wl)} 48l10 -4v8ZM${f1(wr)} 48l-10 -4v8Z" fill="${LINE}"/>`;
       const m = [1, 2, 5, 10, 20, 50, 100, 200, 500].find(n => n * pxm >= 30) || 500; stabX = 262 + m * pxm; stab = NF0.format(m) + " m";
       h += `<path d="M262 376V384H${f1(stabX)}V376" stroke="${LINE}" stroke-width="1.2"/><text transform="translate(369 ${Math.round((nase + heck) / 2)}) rotate(-90)" text-anchor="middle" font-size="12" letter-spacing=".6" fill="${LINE}">${esc(NF1.format(l))} m</text>`;
     }
     for (let q = 1; q < 8; q++) spant += `M${cx - 5} ${f1(nase + (heck - nase) * q / 8)}H${cx + 5}`;
-    h += `<g transform="translate(${cx} ${cy}) scale(${s.toFixed(4)})" stroke-linejoin="round"><g>${halb}</g><g transform="scale(-1 1)">${halb}</g><path d="${P(U.mitte)}" stroke="${LINE}" stroke-width="${sw(1.2)}"/><circle cx="0" cy="${U.bug}" r="4" fill="${LINE}"/></g><path d="${spant}" stroke="${MID}"/>`;
+    h += schiffG(U, cx, cy, s) + `<path d="${spant}" stroke="${MID}"/>`;
     const svg = el("RissS"); svg.setAttribute("fill", "none"); svg.innerHTML = h; svg.setAttribute("class", "la gl" + (vs ? "" : " blass"));
     svg.setAttribute("aria-label", pxm && w ? Tf("Draufsicht, Länge {0} m, Breite {1} m", NF1.format(l), NF1.format(w)) : T("Draufsicht"));
     nm("Breite", pxm && w ? NF1.format(w) + " m" : ""); nm("Stab", stab); if (stab) el("Stab").style.left = Math.round(stabX + 8) + "px";
+    tx("RissU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch");
+  }
+  /* Lage: das Fahrzeug mittig, so groß, dass es mit allem, was zu seiner Zeichnung gehört (beim allgemeinen Umriss auch Linien,
+     Arme und Triebwerksstrahl), ganz im Ring der Schildflächen liegt. Der Rand des Rumpfs trägt die Farbe seines Zustands.
+     Jede Schildfläche ist ein Bogen im Ring: Er ist so lang, wie die Fläche geladen ist, und schrumpft zur Mitte der Fläche. */
+  let lageBild = null, lageRing = null;
+  function lageZeichne(vs, sd, fl, hp) {
+    const cx = 205, cy = 206, R = 136, U = umriss(vs, sd), rand = hp === undefined || hp >= .5 ? "" : hp < .25 ? GLUT : AMBER, bild = U.bild + "|" + rand;
+    if (bild !== lageBild) { lageBild = bild;
+      const pkt = RISS.ecken(U.mitte); for (const h of [U.R, U.L]) for (const d of [h.rumpf, h.linien, h.arme, h.flamme]) pkt.push(...RISS.ecken(d));
+      let oben = U.y0, unten = U.y1, weit = 1; for (const q of pkt) { oben = Math.min(oben, q[1]); unten = Math.max(unten, q[1]); }
+      const mid = (oben + unten) / 2; for (const q of pkt) weit = Math.max(weit, Math.hypot(q[0], q[1] - mid));
+      const s = Math.min(240 / (unten - oben), 124 / weit);
+      el("LaS").innerHTML = `<path d="M${cx} ${cy - 126}V${cy + 126}" stroke="${MID}" stroke-dasharray="14 4 2 4"/>` + schiffG(U, cx, cy - mid * s, s, rand);
+      tx("LaU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch"); }
+    const n = fl.length, ring = fl.map(v => Math.round(clamp01(v) * 200)).join(","); if (ring === lageRing) return; lageRing = ring;
+    const halb = n === 4 ? 43 : n === 2 ? 88 : 180, mitte = [0, 180, 270, 90], pt = (a, r) => `${(cx + r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.cos(a * Math.PI / 180)).toFixed(1)}`;
+    const bogen = (a1, a2) => a2 - a1 >= 359.9 ? `M${pt(0, R)}A${R} ${R} 0 1 1 ${pt(180, R)}A${R} ${R} 0 1 1 ${pt(0, R)}` : `M${pt(a1, R)}A${R} ${R} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${pt(a2, R)}`;
+    let h = n ? "" : `<circle cx="${cx}" cy="${cy}" r="${R}" stroke="${STILL}" stroke-width="1.2" stroke-dasharray="6 5"/>`;
+    fl.slice(0, 4).forEach((roh, i) => { const v = clamp01(roh), warn = v < .25 ? 2 : v < .6 ? 1 : 0, f = warn === 2 ? GLUT : warn ? AMBER : LINE, m = mitte[i];
+      h += `<path d="${bogen(m - halb, m + halb)}" stroke="${RASTER}" stroke-width="10"/>`;
+      if (halb < 180) h += `<path d="M${pt(m - halb, R - 8)}L${pt(m - halb, R + 8)}M${pt(m + halb, R - 8)}L${pt(m + halb, R + 8)}" stroke="${MID}"/>`;
+      if (v > .004) h += `<path${warn ? ' class="bl"' : ""} d="${bogen(m - halb * v, m + halb * v)}" stroke="${f}" stroke-width="${warn ? 10 : 6}"/>`; });
+    el("LaR").innerHTML = h;
   }
   let polBild = "";
   function polarZeichne(fl) {
@@ -479,13 +518,19 @@ LS = (() => {
     const zeilen = ml.length > 4 ? ml.slice(0, 3) : ml;
     if (mitRiss) ht("Ml", !vs ? `<tr class="dm"><th scope="row">—</th><td>—</td></tr>` : !ml.length ? `<tr class="dm"><th scope="row">—</th><td>${esc(T("Keine"))}</td></tr>`
       : zeilen.map(([t, lv, , fertig], i) => `<tr class="${lv === 2 ? "x" : "w"}"><th scope="row">${i + 1}</th><td>${eng(fertig ? t : T(t))}</td></tr>`).join("") + (ml.length > 4 ? `<tr class="dm"><th scope="row">+</th><td>${esc(Tf("{0} weitere", ml.length - 3))}</td></tr>` : ""));
-    for (const k of ["pp", "cool", "shg", "she", "life", "thr", "wpn", "sens", "grav", "res", "qd", "f0", "f1", "f2", "f3"]) { const o = orte[k], e = el("T_" + k); if (!e) continue; const bild = o ? o.join() + mitRiss : "";
+    for (const k of ["pp", "cool", "shg", "she", "life", "thr", "wpn", "sens", "grav", "res", "qd", "f0", "f1", "f2", "f3", "g0", "g1", "g2", "g3"]) { const o = orte[k[0] === "g" ? "f" + k[1] : k], e = el("T_" + k); if (!e) continue; const bild = o ? o.join() + mitRiss : "";
       if (e._b !== bild) { e._b = bild; e.toggleAttribute("hidden", !o); if (o) { e.lastChild.textContent = mitRiss ? o[0] : "!"; e.firstChild.setAttribute("fill", o[1] === 2 ? GLUT : AMBER); e.setAttribute("aria-label", mitRiss ? Tf("Meldung {0}", o[0]) : T(o[1] === 2 ? "Störung" : "Hinweis")); } } }
     /* Schild */
     if (da.has("polar")) {
     polarZeichne(faces); nm("ShG", sh ? proz(lvl) : "—"); nm("ShHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("PolarS", "la gl" + (sh ? "" : " blass"));
     for (let i = 0; i < 4; i++) { const da = i < nf; zeig("Pf" + i, da || (i === 0 && !!vs)); if (!da) { if (i === 0) { tx("Pn0", vs ? "Kein Schild" : ""); nm("Pv0", ""); } continue; }
       tx("Pn" + i, nf === 1 ? "Rundum" : FNAME[0][i]); nm("Pv" + i, proz(faces[i])); kl("Pv" + i, faces[i] < .25 ? "x" : faces[i] < .6 ? "w" : ""); }
+    }
+    /* Lage: Fahrzeug und Schildflächen auf dem Blatt Kampf */
+    if (da.has("lage")) {
+    lageZeichne(vs, sd, faces, hp); nm("LaG", sh ? proz(lvl) : "—"); nm("LaHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("LageS", "la gl" + (vs ? "" : " blass"));
+    for (let i = 0; i < 4; i++) { const da = i < nf; zeig("Lf" + i, da || (i === 0 && !!vs)); if (!da) { if (i === 0) { tx("Ln0", vs ? "Kein Schild" : ""); nm("Lv0", ""); } continue; }
+      tx("Ln" + i, nf === 1 ? "Rundum" : FNAME[0][i]); nm("Lv" + i, proz(faces[i])); kl("Lv" + i, faces[i] < .25 ? "x" : faces[i] < .6 ? "w" : ""); }
     }
     /* Quantum */
     if (da.has("quant")) {
