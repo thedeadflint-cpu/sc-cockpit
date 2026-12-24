@@ -1,6 +1,8 @@
 /* ======================================================================
-   Leitstand: das Blatt. Anlagenschema, Riss, Schild, Fluginstrumente.
-   Ein festes Blatt, das im Ganzen skaliert wird. Gebaut wird es einmal;
+   Leitstand: die Blätter. Jeder Reiter ist ein festes Blatt, das im Ganzen
+   skaliert wird. Links (im Hochformat oben) steht bei allen Schiffsblättern
+   die Hauptanzeige: Kopf, Reiter, Meldetafel und Anlagenschema. Rechts
+   (unten) stehen die Felder des Reiters. Gebaut wird jedes Feld einmal;
    danach ändert die Anzeige nur, was sich geändert hat. Das Blatt lädt
    nichts nach und sendet nichts. Tasten lösen genau eine Aktion je Klick
    aus, über denselben Weg wie die Fenster (data-act).
@@ -10,9 +12,29 @@
 LS = (() => {
   const BG = "#0A2029", FELD = "#0E2A35", RASTER = "#1F4753", LINE = "#D8F3EC", MID = "#86BFC1", STILL = "#3E6B75", PAPER = "#CDE8E0", AMBER = "#FFB347", GLUT = "#FF6A3C", FLOW = "#62E6F2";
   const MASS = {hoch: [1080, 1920], quer: [2092, 1054]};
-  // Felder mit Passermarken an den Ecken: Schema, Riss, Schild, vier Instrumente, Quantum, Schriftfeld
-  const FELDER = {hoch: [[46, 274, 988, 656], [46, 942, 566, 392], [624, 942, 410, 392], [46, 1346, 226, 262], [284, 1346, 226, 262], [522, 1346, 226, 262], [760, 1346, 274, 262], [46, 1620, 330, 176], [730, 1620, 304, 176]],
-                  quer: [[46, 274, 988, 656], [1058, 46, 566, 392], [1636, 46, 410, 392], [1058, 465, 226, 262], [1296, 465, 226, 262], [1534, 465, 226, 262], [1772, 465, 274, 262], [1058, 754, 330, 176], [1742, 754, 304, 176]]};
+  /* Die Blätter. z: Zeilen [Höhe, [Feld, x, Breite]…] im Block des Reiters (988 breit, 854 hoch, im Querformat 884: dort wachsen
+     die Abstände; "*" nimmt den Rest). l: Felder [Feld, x, y, Breite, Höhe], die an die Stelle von Meldetafel und Anlagenschema
+     treten (988 × 724). Ein Feld „f:name“ zeigt das Fenster name der klassischen Ansicht, auf das Maß des Blatts gebracht:
+     So hat jeder Wert und jeder Knopf der Fenster seinen festen Platz, und was dort dazukommt, erscheint auch hier.
+     Jedes Feld bekommt Passermarken an den Ecken. */
+  const FUSS = k => [176, [k, 0, 330], ["auf", 342, 330], ["schrift", 684, 304]];
+  const SEITEN = {
+    sheet: {z: [[392, ["riss", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("quant")]},
+    flight: {z: [[262, ["inst", 0, 988]], [240, ["f:ifcs", 0, 566], ["f:doors", 578, 410]], [140, ["f:pil", 0, 988]], FUSS("f:chk")]},
+    combat: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:msl", 0, 566], ["f:threat", 578, 410]], FUSS("zust")]},
+    turret: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:qt", 0, 988]], FUSS("zust")]},
+    scan: {z: [[392, ["f:scan", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
+    mining: {z: [[392, ["f:mine", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
+    salvage: {z: [[392, ["f:salv", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
+    refuel: {z: [[392, ["f:refuel", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
+    nav: {z: [[160, ["f:qt", 0, 988]], [262, ["f:spec", 0, 566], ["f:fuel", 578, 410]], [220, ["f:rec", 0, 988]], FUSS("zust")]},
+    foot: {l: [["f:char", 0, 0, 988, 724]], z: [[240, ["f:act", 0, 988]], [120, ["f:env", 0, 988]], [150, ["f:perf", 0, 566], ["f:srv", 578, 410]], [120, ["f:log", 0, 988]], FUSS("konto")]},
+    trade: {l: [["f:trp", 0, 0, 988, 724]], z: [[306, ["f:trl", 0, 988]], [348, ["f:trf", 0, 988]], FUSS("konto")]},
+    inv: {l: [["f:bpl", 0, 0, 988, 724]], z: [["*", ["f:flt", 0, 988]], FUSS("konto")]}};
+  const REM = 10;
+  /* Karten über dem Blatt: die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis der klassischen Ansicht. Auf den Blättern liegen sie
+     unten rechts über Auftrag und Schriftfeld (zusammen 646 Pixel breit), wo sie am wenigsten verdecken. */
+  const KARTEN = ["svc", "thrCard"], KARTE_B = 646; // so viele Pixel des Blatts misst ein rem der gezeigten Fenster: so groß wie in der klassischen Ansicht auf 1080 Punkten Breite
   const MELD = [["pwr", "PWR", LX("Energie", "Power")], ["wpn", "WPN", "Waffen"], ["thr", "THR", "Schub"], ["shld", "SHLD", "Schild"], ["cool", "COOL", "Kühlung"],
                 ["qdrv", "QDRV", "Quantum"], ["radr", "RADR", "Radar"], ["prox", "PROX", "Nähe"], ["hit", "HIT", "Treffer"], ["misl", "MISL", "Rakete"]];
   // Abgänge Q1 bis Q10: [Kürzel, Titel, Feld in vehicle.state.power, Meldung in annunciators, Aktion]. Links fünf, rechts fünf.
@@ -21,8 +43,9 @@ LS = (() => {
                ["wpn", "Waffen", "weapons", "wpn", "v_power_toggle_weapons"], ["sens", "Sensoren", "sensors", "radr", ""], ["grav", "Schwerkraft", "gravityGenerators", "", ""],
                ["res", "Reserve", "", "", ""], ["qd", "Quantumantrieb", "", "qdrv", ""]];
   const REIHEN = [196, 278, 360, 442, 524];
-  const TASTEN = [["gear", LX("Fahrwerk", "Gear"), "v_toggle_landing_system"], ["licht", "Licht", "v_lights"], ["tuer", "Türen", "v_toggle_all_doors"], ["schloss", "Schlösser", "v_toggle_all_doorlocks"],
-                  ["shd", "Schilde", "v_power_toggle_shields"], ["wpn", "Waffen", "v_power_toggle_weapons"], ["thr", "Triebwerke", "v_power_toggle_thrusters"], ["qm", "Quantum", "v_set_quantum_mode"]];
+  // Acht Tasten je Blatt. Das Blatt Flug zeigt Flugmodus und VTOL statt Schilde und Waffen (vierte Angabe: 1 = nur dort, 0 = dort nicht).
+  const TASTEN = [["mm", "Flugmodus", "v_master_mode_cycle", 1], ["gear", LX("Fahrwerk", "Gear"), "v_toggle_landing_system"], ["vtol", "VTOL", "v_vtol_toggle", 1], ["licht", "Licht", "v_lights"], ["tuer", "Türen", "v_toggle_all_doors"],
+                  ["schloss", "Schlösser", "v_toggle_all_doorlocks"], ["shd", "Schilde", "v_power_toggle_shields", 0], ["wpn", "Waffen", "v_power_toggle_weapons", 0], ["thr", "Triebwerke", "v_power_toggle_thrusters"], ["qm", "Quantum", "v_set_quantum_mode"]];
   // Rollen stehen in der Schiffstabelle englisch. Im deutschen Blatt stehen sie deutsch, unbekannte bleiben, wie sie sind.
   const ROLLE = {"Anti-Air": "Flugabwehr", "Anti-Vehicle": "Fahrzeugabwehr", "Bomber": "Bomber", "Cargo": "Fracht", "Cleaning": "Reinigung", "Combat": "Kampf", "Corvette": "Korvette", "Destroyer": "Zerstörer",
     "Dropship": "Landungsschiff", "Expedition": "Expedition", "Fabrication": "Fertigung", "Frigate": "Fregatte", "Generalist": "Allrounder", "Gun Ship": "Kanonenboot", "Gunship": "Kanonenboot",
@@ -45,7 +68,8 @@ LS = (() => {
       rumpf: "M0 -228L96 -228L150 -196L164 -150L164 172L140 216L96 228L0 228",
       linien: "M0 -170H120L140 -120V-40H0M0 40H140V170H0M164 -150H206V-64H164M164 84H206V170H164M206 -150H246V-64H206M206 84H246V170H206",
       arme: "M40 -120H100V-70H40Z", flamme: "", mitte: "M-30 -10H30V26H-30ZM0 -10V-96", bug: -206}};
-  let root = null, blatt = null, lage = "", massstab = 1, rollt = false, zaehler = 0, frisch = true, leer = null;
+  let root = null, blatt = null, lage = "", massstab = 1, rollt = false, zaehler = 0, frisch = true, leer = null, seite = "sheet", haupt = true, da = new Set();
+  const FELDER = {}; // die gebauten Felder des Blatts
   const E = {};
   const el = id => E[id] || (E[id] = document.getElementById("ls" + id));
   // Dezimalkomma, Punkt und Doppelpunkt zwischen Ziffern rücken in der Festbreitenschrift enger zusammen
@@ -70,11 +94,12 @@ LS = (() => {
   const reiter = (t, zusatz) => `<div class="ltab"><span>${t}</span>${zusatz ? `<span class="mo">${zusatz}</span>` : ""}</div>`;
   const bar = id => `<div class="lbar"><i id="ls${id}"></i></div>`;
   const kv = (a, id) => `<div class="kv"><span class="u">${a}</span><span id="ls${id}">—</span></div>`;
+  const kv3 = (a, id) => `<div class="kv k3z"><span class="u">${a}</span><span class="dt" id="ls${id}D"></span><span id="ls${id}">—</span></div>`; // mit Zusatz vor dem Wert
   const marke = (x, y, id) => `<svg class="la ltri" id="lsT_${id}" hidden role="img" width="26" height="24" viewBox="0 0 26 24" style="left:${x}px;top:${y}px"><path d="M13 2L25 23H1Z" stroke="${BG}" stroke-width="1.5" stroke-linejoin="round"/><text x="13" y="20" font-size="12" font-weight="700" text-anchor="middle" fill="${BG}"></text></svg>`;
 
-  function rahmen(l) {
+  function rahmen(l, felder) {
     const [W, H] = MASS[l]; let m = "";
-    for (const [x, y, w, h] of FELDER[l]) for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) m += `M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}`;
+    for (const [x, y, w, h] of felder) for (const [cx, cy] of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) m += `M${cx - 6} ${cy}H${cx + 6}M${cx} ${cy - 6}V${cy + 6}`;
     return `<svg aria-hidden="true" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" fill="none"><rect x="10" y="10" width="${W - 20}" height="${H - 20}" stroke="${MID}" stroke-width="2"/><rect x="34" y="34" width="${W - 68}" height="${H - 68}" stroke="${MID}"/>`
       + `<path d="M10 58V10H58M${W - 58} 10H${W - 10}V58M${W - 10} ${H - 58}V${H - 10}H${W - 58}M58 ${H - 10}H10V${H - 58}" stroke="${LINE}" stroke-width="4" stroke-linecap="square"/><path d="${m}" stroke="${LINE}"/></svg>`;
   }
@@ -182,17 +207,40 @@ LS = (() => {
     return A(0, 0, 226, 262, "lsp", p1) + A(238, 0, 226, 262, "lsp", p2) + A(476, 0, 226, 262, "lsp", p3) + A(714, 0, 274, 262, "lsp", p4);
   }
 
-  function untenBau() {
+  function quantBau() {
     const zl = (a, id, b) => `<div class="qz"><span class="u" id="ls${id}n">${a}</span>${b ? bar(id + "b") : "<span></span>"}<span id="ls${id}">—</span></div>`;
-    const q = reiter("Quantum") + A(14, 36, 302, null, "qk", `<div><span class="lb">Antrieb</span><b class="u" id="lsQs">—</b></div><div class="re"><span class="lb">Ziel</span><b class="mo u" id="lsQz">—</b></div>`)
+    return reiter("Quantum") + A(14, 36, 302, null, "qk", `<div><span class="lb">Antrieb</span><b class="u" id="lsQs">—</b></div><div class="re"><span class="lb">Ziel</span><b class="mo u" id="lsQz">—</b></div>`)
       + A(14, 92, 302, null, "qr mo", zl("Spule", "Qsp", 1) + zl("Kalibrierung", "Qka", 1) + zl("Treibstoff", "Qtr", 1) + `<div class="qz frei"><span class="u" id="lsQzeitn">Spulzeit</span><span id="lsQweg"></span><span id="lsQzeit">—</span></div>`);
-    const auf = `<div class="au1"><span class="lb2 u" id="lsAk">Verfolgter Auftrag</span><span id="lsAt">Kein Auftrag verfolgt</span><span id="lsAz"></span></div><div class="au2 mo"><span id="lsAq"></span><span id="lsAr"></span></div>`;
+  }
+  const aufBau = () => `<div class="au1"><span class="lb2 u" id="lsAk">Verfolgter Auftrag</span><span id="lsAt">Kein Auftrag verfolgt</span><span id="lsAz"></span></div><div class="au2 mo"><span id="lsAq"></span><span id="lsAr"></span></div>`;
+  function schriftBau() {
     const z = (a, id, kls, innen) => `<div class="${kls}"><span class="lb">${a}</span><span${id ? ` id="ls${id}"` : ""}>${innen}</span></div>`;
-    const sf = z("Benennung", "Ben", "s1", "Anlagenschema Schiff") + z("Stand", "Stand", "s2", "—") + z("Blatt", "", "s3", "1 / 1") + z("Server", "Srv", "s4", "—") + z("Ping", "Ping", "s4", "—") + z("Profil", "Prof", "s5", "—");
-    return A(0, 0, 330, 176, "lsp", q) + A(342, 0, 330, 176, "lauf leer", auf, ' id="lsAuf"') + A(684, 0, 304, 176, "lsf mo", sf);
+    return z("Benennung", "Ben", "s1", "Anlagenschema Schiff") + z("Stand", "Stand", "s2", "—") + z("Blatt", "Bl", "s3", "1 / 1") + z("Server", "Srv", "s4", "—") + z("Ping", "Ping", "s4", "—") + z("Profil", "Prof", "s5", "—");
+  }
+  /* Zustand: was Riss und Tankfenster sonst zeigen, in einem kleinen Feld für die Blätter ohne Riss */
+  function zustBau() {
+    return reiter("Zustand") + A(14, 34, 150, null, "rr", `<span class="lb">Rumpf</span><span class="mo g40" id="lsZr">—</span>`)
+      + A(176, 36, 140, null, "kvs mo", kv("Ab Werk", "ZrHp") + kv("Panzerung", "ZrAr") + kv("Schild", "ZrSh"))
+      + A(14, 97, 302, null, "kvs kve mo", kv3("Schild", "Zs") + kv3("Wasserstoff", "Zh") + kv3("Quantum", "Zq") + `<div class="zd dm" id="lsZd"></div>`);
+  }
+  /* Konto und Gesetz: der Teil des Fensters „Ort und Gesetz“, der nicht schon im Kopf des Blatts steht */
+  function kontoBau() {
+    return reiter("Konto", "aUEC") + A(14, 34, 302, null, "rr", `<span class="lb">Kontostand</span><span class="mo g40" id="lsKo">—</span>`)
+      + A(14, 97, 302, null, "kvs kve mo", kv("Seit Start", "KoD") + kv("Gerichtsbarkeit", "KoJ") + kv("CrimeStat", "KoC") + kv("Zone", "KoZ"));
   }
 
-  const tastenBau = () => TASTEN.map(([k, l, a]) => `<button type="button" class="lk" data-act="${a}"><i id="lsKl_${k}"></i><b>${l}</b><span class="mo u" id="lsKs_${k}">—</span></button>`).join("");
+  const tastenBau = () => TASTEN.map(([k, l, a]) => `<button type="button" class="lk" id="lsK_${k}" data-act="${a}"${k === "mm" ? ' data-alt="master"' : ""}><i id="lsKl_${k}"></i><b>${l}</b><span class="mo u" id="lsKs_${k}">—</span></button>`).join("");
+  // Die Felder: [Kennung im Blatt, Klassen, Bau, Passermarken (fehlt: an den vier Ecken des Felds)]
+  const BAU = {riss: ["Riss", "lsp", rissBau], polar: ["Polar", "lsp", polarBau], inst: ["Flug", "frei", flugBau, [[0, 0, 226, 262], [238, 0, 226, 262], [476, 0, 226, 262], [714, 0, 274, 262]]],
+    quant: ["Quant", "lsp", quantBau], auf: ["Auf", "lauf leer", aufBau, []], schrift: ["Schrift", "lsf mo", schriftBau], zust: ["Zust", "lsp", zustBau], konto: ["Konto", "lsp", kontoBau]};
+  const OHNE = {log: "Sitzung"}; // Fenster ohne eigene Titelzeile: Hier setzt das Blatt den Reiter
+  function feld(name) {
+    if (FELDER[name]) return FELDER[name];
+    const g = name.startsWith("f:") ? name.slice(2) : "", e = document.createElement("div"); let f;
+    if (g) { e.className = "la lf lsp gast"; e.id = "lsG_" + g; e.innerHTML = (OHNE[g] ? trHTML(reiter(OHNE[g])) : "") + '<div class="gw"></div>'; f = {e, gast: g, gw: e.lastChild}; }
+    else { const [id, kls, bau, marken] = BAU[name]; e.className = "la lf " + kls; e.id = "ls" + id; e.innerHTML = trHTML(bau()); f = {e, marken}; }
+    e.hidden = true; blatt.appendChild(e); return FELDER[name] = f;
+  }
 
   /* ---------- Zeichnungen, die von den Daten abhängen ---------- */
   // x-Werte eines Pfads stauchen (nur M, L, H, V, Z in absoluten Koordinaten)
@@ -311,9 +359,11 @@ LS = (() => {
   function schnell(c) {
     const vs = c.vs, ins = vs ? c.ins : null, sd = vs ? shipRec : null;
     const sp = ins ? num(ins.speed) : undefined, alt = ins ? num(ins.altitude) : undefined, nah = alt !== undefined && Math.abs(alt) < 1e6;
-    kl("Flug", "la " + (nah ? "nahe" : "frei"));
-    if (sp === undefined || sp >= 9999.5) { nm("V", sp === undefined ? "—" : NF0.format(sp / 1000)); tx("Vu", sp === undefined ? "m/s" : "km/s"); band("TpV", undefined, .5, 20, 10, 0, undefined, ""); }
-    else { const r = String(Math.round(sp)); nm("V", r); tx("Vu", "m/s"); band("TpV", sp, .5, 20, 10, 0, undefined, r); }
+    kl("Flug", "la lf " + (nah ? "nahe" : "frei"));
+    // Im Grenzbereich (der Knüppel rüttelt) steht das statt der Einheit über dem Tempo, wie in der klassischen Ansicht über den Instrumenten
+    const grenz = !!ins && (num(get(c.f, "forceFeedback.stickShaker")) || 0) > .25; kl("Vu", grenz ? "dm x" : "dm");
+    if (sp === undefined || sp >= 9999.5) { nm("V", sp === undefined ? "—" : NF0.format(sp / 1000)); tx("Vu", grenz ? "Grenzbereich" : sp === undefined ? "m/s" : "km/s"); band("TpV", undefined, .5, 20, 10, 0, undefined, ""); }
+    else { const r = String(Math.round(sp)); nm("V", r); tx("Vu", grenz ? "Grenzbereich" : "m/s"); band("TpV", sp, .5, 20, 10, 0, undefined, r); }
     kl("V", "g52" + (el("V")._t.length > 4 ? " eng" : ""));
     const b = get(ins, "boost"), res = b ? clamp01(num(b.reserves)) : undefined, g = ins ? num(get(ins, "gMeter.current")) : undefined, gmax = ins ? num(get(ins, "gMeter.max")) : undefined;
     if (nah) {
@@ -368,6 +418,9 @@ LS = (() => {
     tx("Modus", !a ? "—" : !vs ? "Zu Fuß" : crew === "GUNNER" && opm !== "TURRET" ? "Turret" : (MODUS[opm] || "—"), [30, 16]);
     zeig("MM", !!mm && !gap); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
     kl("KM", "la lpl kM" + (gap === "pp" ? " x" : gap ? " w" : ""));
+    const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : null, sh = get(vs, "shields"), lvl = num(get(sh, "level")), faces = sh ? (sh.faces || []).map(Number) : [], nf = faces.length;
+    const h2 = ins ? num(ins.hydrogenFuel) : undefined, qf = ins ? num(ins.quantumFuel) : undefined, hp = num(get(vs, "health"));
+    if (haupt) {
     /* Meldetafel */
     for (const [k] of MELD) { const s = an ? stufe(an[k]) : -2; kl("A_" + k, "lme" + (s === 2 ? " x" : s === 1 ? " w" : s === -1 ? " ab" : s === 0 ? "" : " n") + (an && blinkt(an[k]) ? " bl" : "")); }
     /* Anlagenschema */
@@ -377,7 +430,7 @@ LS = (() => {
     // Hauptschalter: Ausschalten verlangt Halten, Einschalten genügt ein Tipp
     { const b = el("Q0b"), aus = pp === false; if (b._c !== aus) { b._c = aus; b.toggleAttribute("data-confirm", !aus); if (!aus) b.setAttribute("data-confirm", "1500");
         const t = T(aus ? "Hauptschalter: Energie einschalten" : "Hauptschalter: zum Ausschalten gedrückt halten"); b.title = t; b.setAttribute("aria-label", t); } }
-    const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : null; let ein = 0, aus = 0;
+    let ein = 0, aus = 0;
     ABG.forEach(([k, , pk, ak], i) => {
       if (k === "res") { kl("Q9", "fd na"); kl("C_res", "la lc hatch"); tx("Cs_res", "Nicht belegt"); return; }
       const s = an && ak ? stufe(an[ak]) : 0; let o, sub;
@@ -391,7 +444,6 @@ LS = (() => {
     const sCool = an ? stufe(an.cool) : -2, kuehlt = pw ? !!pw.coolers : null;
     roh("M_coolk", sCool > 0 ? "COOL" : "—"); kl("M_coolk", "mv" + (sCool === 2 ? " x" : sCool === 1 ? " w" : "")); tx("M_cool", sCool === 2 ? "Kritisch" : sCool === 1 ? "Hinweis" : sCool === -1 ? "Aus" : sCool === 0 ? "Keine" : "—"); kl("M_cool", "mv u" + (sCool === 2 ? " x" : sCool === 1 ? " w" : ""));
     kl("Kk", "kk" + (kuehlt === null ? " na" : sCool === 2 || !kuehlt ? " steht" : " laeuft")); tx("KkT", kuehlt === null ? "" : sCool === 2 || !kuehlt ? "Kühlkreis steht" : "Kühlkreis läuft"); kl("KkT", "la mo u" + (kuehlt === null ? "" : sCool === 2 || !kuehlt ? " x" : " fl"));
-    const sh = get(vs, "shields"), lvl = num(get(sh, "level")), faces = sh ? (sh.faces || []).map(Number) : [], nf = faces.length;
     nm("M_shHp", sd && sd.shield ? NF0.format(sd.shield) : "—"); balken("M_sh", sh ? lvl : undefined, lvl < .15 ? "x" : lvl < .4 ? "w" : "");
     for (let i = 0; i < 4; i++) { const v = faces[i]; zeig("Fc" + i, i < Math.max(1, nf)); if (i >= Math.max(1, nf)) continue;
       tx("Fn" + i, nf === 1 ? "∅" : FNAME[1][i]); sty("Fb" + i, "height", v === undefined ? "0px" : Math.round(clamp01(v) * 24) + "px"); kl("Fc" + i, "lfc" + (v === undefined ? " n" : v < .25 ? " x" : v < .6 ? " w" : "")); }
@@ -403,15 +455,19 @@ LS = (() => {
     for (const k of ["radr", "prox"]) { const s = an ? stufe(an[k]) : -2; tx("M_" + k, wort(s)); kl("M_" + k, farbe(s)); }
     const grav = num(get(a, "vitals.gravity")); nm("M_g", grav === undefined || !vs ? "—" : NF1.format(grav) + " g"); balken("M_gb", grav === undefined || !vs ? undefined : grav / 4, "");
     nm("M_sp", q ? proz(num(q.spoolRatio)) : "—"); nm("M_ka", q ? proz(num(q.calibrationRatio)) : "—");
-    const h2 = ins ? num(ins.hydrogenFuel) : undefined, qf = ins ? num(ins.quantumFuel) : undefined, tank = (id, tid, v) => { nm(id, proz(v)); kl(tid, "la ltank" + (v === undefined ? " n" : v <= .15 ? " x" : v <= .4 ? " w" : "")); sty(tid, "--f", v === undefined ? "0%" : Math.round(clamp01(v) * 100) + "%"); };
+    const tank = (id, tid, v) => { nm(id, proz(v)); kl(tid, "la ltank" + (v === undefined ? " n" : v <= .15 ? " x" : v <= .4 ? " w" : "")); sty(tid, "--f", v === undefined ? "0%" : Math.round(clamp01(v) * 100) + "%"); };
     tank("H2", "Th", h2); tank("Qf", "Tq", qf);
     kl("Fh", "fl" + (h2 === undefined ? " na" : pw && pw.engines ? " an" : "")); kl("Fq", "fl" + (qf === undefined ? " na" : q && (qs === "ALIGNING" || qs === "TRAVELING") ? " an" : ""));
-    /* Riss, Meldeliste, Marken */
+    }
+    /* Riss, Meldeliste, Marken. Ohne Riss steht die Liste nicht auf dem Blatt: Dann tragen die Marken ein Ausrufezeichen statt der Nummer. */
+    const mitRiss = da.has("riss");
+    if (mitRiss) {
     rissZeichne(vs, sd);
-    const hp = num(get(vs, "health")); nm("Rumpf", proz(hp)); kl("Rumpf", "mo g40" + (hp === undefined ? "" : hp < .25 ? " x" : hp < .5 ? " w" : ""));
+    nm("Rumpf", proz(hp)); kl("Rumpf", "mo g40" + (hp === undefined ? "" : hp < .25 ? " x" : hp < .5 ? " w" : ""));
     nm("HullHp", sd && sd.hull ? NF0.format(sd.hull) + " HP" : "—"); nm("Armor", sd && sd.armor ? NF0.format(sd.armor) + " HP" : "—");
     const cc = cmCounts(c.w); nm("Decoy", vs && cc.d !== undefined ? String(cc.d) : "—"); nm("Noise", vs && cc.n !== undefined ? String(cc.n) : "—");
     roh("Msl", sd && sd.msl && sd.msl.length ? Object.entries(sd.msl.reduce((o, m) => { o[m[3]] = (o[m[3]] || 0) + (m[1] || 0); return o; }, {})).map(([g, n]) => `${n}× S${g}`).join(" / ") : vs && sd ? T("keine") : "—");
+    }
     const ml = [];
     if (gap) ml.push([gap === "pp" ? (opm === "MINING" ? "Bergbau ohne Strom" : "Bergung ohne Strom") : "Waffenenergie aus", gap === "pp" ? 2 : 1, gap === "pp" ? "pp" : "wpn"]);
     if (an) for (const lv of [2, 1]) for (const [k] of MELD) if (stufe(an[k]) === lv) ml.push([MTXT[k][lv - 1], lv, MORT[k] || ""]);
@@ -421,24 +477,48 @@ LS = (() => {
     ml.sort((x, y) => y[1] - x[1]); // Störungen vor Hinweisen, sonst in der Reihenfolge von oben
     const orte = {}; ml.forEach(([, lv, ort], i) => { if (ort && !orte[ort]) orte[ort] = [i + 1, lv]; });
     const zeilen = ml.length > 4 ? ml.slice(0, 3) : ml;
-    ht("Ml", !vs ? `<tr class="dm"><th scope="row">—</th><td>—</td></tr>` : !ml.length ? `<tr class="dm"><th scope="row">—</th><td>${esc(T("Keine"))}</td></tr>`
+    if (mitRiss) ht("Ml", !vs ? `<tr class="dm"><th scope="row">—</th><td>—</td></tr>` : !ml.length ? `<tr class="dm"><th scope="row">—</th><td>${esc(T("Keine"))}</td></tr>`
       : zeilen.map(([t, lv, , fertig], i) => `<tr class="${lv === 2 ? "x" : "w"}"><th scope="row">${i + 1}</th><td>${eng(fertig ? t : T(t))}</td></tr>`).join("") + (ml.length > 4 ? `<tr class="dm"><th scope="row">+</th><td>${esc(Tf("{0} weitere", ml.length - 3))}</td></tr>` : ""));
-    for (const k of ["pp", "cool", "shg", "she", "life", "thr", "wpn", "sens", "grav", "res", "qd", "f0", "f1", "f2", "f3"]) { const o = orte[k], e = el("T_" + k); if (!e) continue; const bild = o ? o.join() : "";
-      if (e._b !== bild) { e._b = bild; e.toggleAttribute("hidden", !o); if (o) { e.lastChild.textContent = o[0]; e.firstChild.setAttribute("fill", o[1] === 2 ? GLUT : AMBER); e.setAttribute("aria-label", Tf("Meldung {0}", o[0])); } } }
+    for (const k of ["pp", "cool", "shg", "she", "life", "thr", "wpn", "sens", "grav", "res", "qd", "f0", "f1", "f2", "f3"]) { const o = orte[k], e = el("T_" + k); if (!e) continue; const bild = o ? o.join() + mitRiss : "";
+      if (e._b !== bild) { e._b = bild; e.toggleAttribute("hidden", !o); if (o) { e.lastChild.textContent = mitRiss ? o[0] : "!"; e.firstChild.setAttribute("fill", o[1] === 2 ? GLUT : AMBER); e.setAttribute("aria-label", mitRiss ? Tf("Meldung {0}", o[0]) : T(o[1] === 2 ? "Störung" : "Hinweis")); } } }
     /* Schild */
+    if (da.has("polar")) {
     polarZeichne(faces); nm("ShG", sh ? proz(lvl) : "—"); nm("ShHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("PolarS", "la gl" + (sh ? "" : " blass"));
     for (let i = 0; i < 4; i++) { const da = i < nf; zeig("Pf" + i, da || (i === 0 && !!vs)); if (!da) { if (i === 0) { tx("Pn0", vs ? "Kein Schild" : ""); nm("Pv0", ""); } continue; }
       tx("Pn" + i, nf === 1 ? "Rundum" : FNAME[0][i]); nm("Pv" + i, proz(faces[i])); kl("Pv" + i, faces[i] < .25 ? "x" : faces[i] < .6 ? "w" : ""); }
+    }
     /* Quantum */
+    if (da.has("quant")) {
     const ziel = get(q, "destination"), unterwegs = qs === "TRAVELING" || qs === "ALIGNING";
     tx("Qs", q ? (QT[qs] || "—") : vs ? "Kein Antrieb" : "—"); roh("Qz", ziel ? String(ziel.displayName || ziel.id || "") : q ? T("Kein Ziel") : "—"); kl("Qz", "mo u" + (ziel ? " da" : ""));
     nm("Qsp", q ? proz(num(q.spoolRatio)) : "—"); balken("Qspb", q ? num(q.spoolRatio) : undefined, ""); nm("Qka", q ? proz(num(q.calibrationRatio)) : "—"); balken("Qkab", q ? num(q.calibrationRatio) : undefined, "");
     const qk = qf === undefined ? "" : qf <= .15 ? "x" : qf <= .4 ? "w" : ""; nm("Qtr", proz(qf)); balken("Qtrb", qf, qk); kl("Qtr", qk); kl("Qtrn", "u" + (qk ? " " + qk : ""));
     tx("Qzeitn", unterwegs && q.etaSeconds !== undefined ? "Ankunft in" : "Spulzeit"); nm("Qweg", unterwegs && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)) : "");
     nm("Qzeit", unterwegs && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : sd && sd.qspool ? NF1.format(sd.qspool) + " s" : "—");
+    }
+    /* Zustand: Rumpf, Schild und Tanks auf den Blättern ohne Riss */
+    if (da.has("zust")) {
+      nm("Zr", proz(hp)); kl("Zr", "mo g40" + (hp === undefined ? "" : hp < .25 ? " x" : hp < .5 ? " w" : ""));
+      nm("ZrHp", sd && sd.hull ? NF0.format(sd.hull) + " HP" : "—"); nm("ZrAr", sd && sd.armor ? NF0.format(sd.armor) + " HP" : "—"); nm("ZrSh", sd && sd.shield ? NF0.format(sd.shield) + " HP" : "—");
+      // Laden und Fallen des Schilds und die Reichweite des Wasserstoffs aus dem Verlauf der letzten Sekunden, wie in den Fenstern
+      let zug = "", weit = "";
+      if (sh && hist.sh.length > 6) { const [t0, v0] = hist.sh[0], [t1, v1] = hist.sh[hist.sh.length - 1], rate = (v1 - v0) / ((t1 - t0) / 1000); if (rate > .002 || rate < -.004) zug = (rate > 0 ? "+" : "−") + NF1.format(Math.abs(rate) * 100) + " %/s"; }
+      if (h2 !== undefined && hist.h2.length > 8) { const [t0, v0] = hist.h2[0], [t1, v1] = hist.h2[hist.h2.length - 1], rate = (v0 - v1) / ((t1 - t0) / 1000); if (rate > 2e-6) weit = fmtDur(v1 / rate); }
+      const aus = !!(sh && pw && !pw.shieldGenerators), sk = !sh ? "" : aus || lvl < .15 ? "x" : lvl < .4 ? "w" : "", hk = h2 === undefined ? "" : h2 <= .15 ? "x" : h2 <= .4 ? "w" : "", qk = qf === undefined ? "" : qf <= .15 ? "x" : qf <= .4 ? "w" : "";
+      nm("Zs", sh ? proz(lvl) : vs ? T("Kein Schild") : "—"); kl("Zs", sk); nm("ZsD", aus ? T("Aus") : zug); kl("ZsD", "dt" + (aus || zug.startsWith("−") ? " w" : ""));
+      nm("Zh", proz(h2)); kl("Zh", hk); nm("ZhD", weit ? Tf("reicht {0}", weit) : ""); nm("Zq", qf === undefined && ins ? T("Kein Tank") : proz(qf)); kl("Zq", qk);
+      const d = sess.dmg[0]; roh("Zd", d ? TF.format(new Date(d.t)) + " " + d.text : vs ? T("Keine Schäden in dieser Sitzung") : "");
+    }
+    /* Konto und Gesetz */
+    if (da.has("konto")) {
+      const st = get(a, "state"), bal = num(get(st, "uecBalance")), d = bal && sess.uec0 !== undefined ? bal - sess.uec0 : undefined, cs = num(get(st, "crimeStat")) || 0;
+      nm("Ko", bal ? NF0.format(bal) : "—"); nm("KoD", d === undefined ? "—" : (d > 0 ? "+" : "") + NF0.format(d)); kl("KoD", d < 0 ? "w" : "");
+      roh("KoJ", a ? (jn || T("keine")) : "—"); nm("KoC", !a ? "—" : cs > 0 ? String(cs) : T("sauber")); kl("KoC", cs > 0 ? "u x" : "u");
+      tx("KoZ", !a ? "—" : get(a, "state.location.armisticeZone") ? "Waffenruhe" : "keine"); kl("KoZ", "u");
+    }
     /* Auftrag */
     const tc = get(a, "state.trackedContract"), det = get(tc, "details");
-    kl("Auf", "la lauf" + (det ? "" : " leer"));
+    kl("Auf", "la lf lauf" + (det ? "" : " leer"));
     if (det) { tx("At", det.title || "Auftrag"); tx("Az", get(det, "currentObjective.text") || ""); // wie in den Fenstern: Texte des Spiels bleiben, die der Demo finden ihre Übersetzung
       const fertig = num(det.objectivesCompleted) || 0, alle = num(det.objectivesTotal) || 0, endet = num(det.endsAtUnixMs), jetzt = num(get(f, "header.gameTimeUnixMs")) || Date.now(); let k = "";
       if (alle && alle <= 8) for (let i = 0; i < alle; i++) k += `<i${i < fertig ? ' class="voll"' : ""}></i>`;
@@ -446,7 +526,8 @@ LS = (() => {
     } else { tx("At", tc ? "Auftrag wird geladen" : "Kein Auftrag verfolgt"); tx("Az", ""); ht("Aq", ""); ht("Ar", ""); }
     /* Schriftfeld */
     const dbg = get(f, "game.debug"), uni = num(get(dbg, "universeTimeUnixMs")), zeit = new Date(uni || Date.now() - new Date().getTimezoneOffset() * 60000);
-    tx("Ben", typ === "GROUND" || typ === "GRAVLEV" ? "Anlagenschema Fahrzeug" : "Anlagenschema Schiff");
+    tx("Ben", seite !== "sheet" ? VIEWS.find(x => x[0] === seite)[2] : typ === "GROUND" || typ === "GRAVLEV" ? "Anlagenschema Fahrzeug" : "Anlagenschema Schiff");
+    nm("Bl", (VIEWS.findIndex(x => x[0] === seite) + 1) + " / " + VIEWS.length);
     nm("Stand", `${zeit.getUTCFullYear()}-${zwei(zeit.getUTCMonth() + 1)}-${zwei(zeit.getUTCDate())} / ${zwei(zeit.getUTCHours())}:${zwei(zeit.getUTCMinutes())}:${zwei(zeit.getUTCSeconds())}`);
     const sfps = num(get(dbg, "server.fps")), ping = num(get(dbg, "network.pingMs")); nm("Srv", sfps === undefined ? "—" : NF0.format(sfps) + " FPS"); nm("Ping", ping === undefined ? "—" : NF0.format(ping) + " ms");
     roh("Prof", PROF.name(PROF.n));
@@ -459,6 +540,8 @@ LS = (() => {
     taste("schloss", tuer ? ({LOCKED: "Verriegelt", UNLOCKED: "Offen"}[zu] || "—") : "—", zu === "LOCKED" ? "an" : "");
     for (const [k, pk] of [["shd", "shieldGenerators"], ["wpn", "weapons"], ["thr", "engines"]]) taste(k, pw ? (pw[pk] ? "Ein" : "Aus") : "—", pw && pw[pk] ? "an" : "");
     taste("qm", vs ? (opm === "QUANTUM_NAVIGATION" ? "Modus ein" : "Modus aus") : "—", opm === "QUANTUM_NAVIGATION" ? "an" : "");
+    if (seite === "flight") { const vtol = fs && fs.vtol !== undefined ? en(fs.vtol, "VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null;
+      taste("mm", mm ? (TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : "—", !mm ? "" : mm.spooled ? "an" : "w"); taste("vtol", vtol ? TXT.dep[vtol] : "—", vtol === "DEPLOYED" ? "an" : ""); }
     /* Leiste: Discord und Sperre */
     const d = typeof DC === "object" && DC && DC.st; if (zeig("Dc", !!(d && d.an))) leisteFasse(); nm("DcN", d && d.phase === "bereit" && d.kanal ? String((d.leute || []).length) : "");
     kl("Sperre", "lt lm" + (controlsLocked ? " on" : ""));
@@ -469,9 +552,9 @@ LS = (() => {
   function bauen() {
     root = document.createElement("div"); root.id = "ls";
     root.innerHTML = trHTML(`<div id="lsS"><div id="lsB"><div class="la" id="lsRahmen"></div><div class="la" id="lsKopf">${kopf()}</div><div class="la" id="lsLeiste">${leisteBau()}</div><div class="la" id="lsMeld">${meldBau()}</div>`
-      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la lsp" id="lsRiss">${rissBau()}</div><div class="la lsp" id="lsPolar">${polarBau()}</div><div class="la frei" id="lsFlug">${flugBau()}</div>`
-      + `<div class="la" id="lsUnten">${untenBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div></div></div>`);
+      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la" id="lsKarten"><div class="gw"></div></div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div></div></div>`);
     $("stash").appendChild(root); blatt = root.querySelector("#lsB");
+    for (const k of ["riss", "polar", "inst", "quant", "auf", "schrift"]) feld(k); // die Felder der Übersicht gleich, alle anderen beim ersten Zeigen
     root.addEventListener("click", e => {
       const t = e.target.closest(".lt[data-v]"); if (t) { pickView(t.dataset.v, t); return; }
       if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
@@ -498,16 +581,53 @@ LS = (() => {
     if (CFG.blattGanz) { if (mq > mh) { l = "quer"; m = mq; } }
     else if (w > h && mq >= .72) { l = "quer"; m = mq; }
     else if (mh < .72) { m = Math.max(.6, Math.min(1, w / MASS.hoch[0])); rollt = true; }
-    if (l !== lage) { lage = l; blatt.className = l; el("Rahmen").innerHTML = rahmen(l); }
+    if (l !== lage) { lage = l; ordne(); }
     massstab = m; const [W, H] = MASS[l], s = root.firstChild.style;
     s.width = Math.round(W * m) + "px"; s.height = Math.round(H * m) + "px"; blatt.style.transform = `scale(${m.toFixed(4)})`; root.classList.toggle("rollt", rollt);
+    /* Die Fenster rechnen in rem, das am Bildschirm hängt. Im Feld gilt das Maß des Blatts: Die Hülle ist so viel größer,
+       wie sie danach verkleinert wird, damit ein rem des Fensters REM Pixel des Blatts misst. */
+    const k = REM / (parseFloat(getComputedStyle(document.documentElement).fontSize) || 10);
+    for (const n of da) { const f = FELDER[n]; if (!f.gast) continue; const g = f.gw.style; g.width = (f.w / k).toFixed(2) + "px"; g.height = (f.h / k).toFixed(2) + "px"; g.transform = `scale(${k.toFixed(5)})`; }
+    const kw = el("Karten").firstChild.style; kw.width = (KARTE_B / k).toFixed(2) + "px"; kw.transform = `scale(${k.toFixed(5)})`;
   }
+  // Wo die Felder eines Blatts liegen: [[Feld, x, y, Breite, Höhe]…]
+  function felderVon(v, l) {
+    const S = SEITEN[v], quer = l === "quer", bx = quer ? 1058 : 46, by = quer ? 46 : 942, bh = quer ? 884 : 854, n = S.z.length, aus = [];
+    for (const [k, x, y, w, h] of S.l || []) aus.push([k, 46 + x, 206 + y, w, h]);
+    const fest = S.z.reduce((sum, z) => sum + (z[0] === "*" ? 0 : z[0]), 0), frei = S.z.some(z => z[0] === "*");
+    const luft = n < 2 ? 0 : frei ? (quer ? Math.min(27, 12 + 30 / (n - 1)) : 12) : (bh - fest) / (n - 1); let y = by;
+    for (const [h0, ...fs] of S.z) { const h = h0 === "*" ? bh - fest - luft * (n - 1) : h0;
+      for (const [k, x, w] of fs) aus.push([k, bx + x, Math.round(y), w, h]); y += h + luft; }
+    return aus;
+  }
+  // Das Blatt des Reiters aufbauen: Felder an ihren Platz, die übrigen weg, Passermarken an jede Ecke
+  function ordne() {
+    const neu = new Set(), kreuze = []; haupt = !SEITEN[seite].l;
+    for (const [k, x, y, w, h] of felderVon(seite, lage)) { const f = feld(k), s = f.e.style; neu.add(k); f.w = w; f.h = h;
+      s.left = x + "px"; s.top = y + "px"; s.width = w + "px"; s.height = h + "px";
+      for (const [mx, my, mw, mh] of f.marken || [[0, 0, w, h]]) kreuze.push([x + mx, y + my, mw, mh]); }
+    for (const k in FELDER) FELDER[k].e.hidden = !neu.has(k);
+    da = neu; el("Meld").hidden = el("Schema").hidden = !haupt; if (haupt) kreuze.unshift([46, 274, 988, 656]);
+    blatt.className = lage; blatt.dataset.s = seite; el("Rahmen").innerHTML = rahmen(lage, kreuze);
+    for (const [k, , , nur] of TASTEN) el("K_" + k).hidden = nur !== undefined && (nur === 1) !== (seite === "flight");
+    const quer = lage === "quer", ks = el("Karten").style; ks.left = (quer ? 1058 : 46) + 342 + "px"; ks.top = (quer ? 930 : 1796) + "px"; ks.width = KARTE_B + "px";
+  }
+  // Welche Fenster der klassischen Ansicht ein Blatt zeigt
+  const fenster = v => !SEITEN[v] ? [] : [...(SEITEN[v].l || []), ...SEITEN[v].z.flatMap(z => z.slice(1))].map(f => f[0]).filter(k => k.startsWith("f:")).map(k => k.slice(2));
+  // Jeder Reiter ist ein Blatt. Nur auf sehr schmalen Geräten bleiben Flug bis Inventar bei den Fenstern untereinander.
+  const istBlatt = v => v === "sheet" || (!!SEITEN[v] && passt());
   // Die Reiter rücken zusammen, bis alle in die Zeile passen (längere Wörter im Englischen, Discord-Knopf daneben)
   function leisteFasse() { const t = root.querySelector(".ltabs"); if (!t.isConnected) return; let p = 10; t.style.setProperty("--tp", p + "px"); while (t.scrollWidth > t.clientWidth + 1 && p > 2) t.style.setProperty("--tp", --p + "px"); }
-  function einbauen(cv) { cv.appendChild(root); passe(); leisteFasse(); frisch = true; for (const id of ["Name", "Ort", "Modus"]) { const e = el(id); if (e) e._t = null; } hNeu = true; } // Name, Ort und Modus: ihre Schrift wird am sichtbaren Blatt neu eingepasst
+  function einbauen(cv, v) {
+    seite = SEITEN[v] ? v : "sheet"; lage = ""; cv.appendChild(root); passe();
+    for (const n of da) { const f = FELDER[n]; if (f.gast) f.gw.appendChild($(f.gast)); }
+    for (const id of KARTEN) el("Karten").firstChild.appendChild($(id));
+    leisteFasse(); frisch = true; for (const id of ["Name", "Ort", "Modus"]) { const e = el(id); if (e) e._t = null; } hNeu = true; } // Name, Ort und Modus: ihre Schrift wird am sichtbaren Blatt neu eingepasst
+  // Zeigt ein schmales Gerät wieder die Fenster, gehören die Karten zurück über die Instrumente
+  function zurueck() { const vor = $("notice"); for (const id of KARTEN) if ($(id).parentNode !== vor.parentNode) vor.parentNode.insertBefore($(id), vor); }
   function zeige(c) {
     if (!root.isConnected) return;
-    c = c || leer; schnell(c);
+    c = c || leer; if (da.has("inst")) schnell(c);
     if (frisch || ++zaehler % 3 === 0) { frisch = false; langsam(c); }
   }
   function leiste(gv) {
@@ -519,5 +639,5 @@ LS = (() => {
     zeig("Hinweis", !!kopfzeile); tx("Hk", kopfzeile || ""); tx("Ht", text || ""); kl("Hinweis", "la ltab" + (art === "err" ? " x" : art === "info" ? "" : " w"));
   }
   bauen();
-  return {einbauen, zeige, merke, leiste, verbindung, passt, passe};
+  return {einbauen, zeige, merke, leiste, verbindung, passt, passe, fenster, istBlatt, zurueck};
 })();

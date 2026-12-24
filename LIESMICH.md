@@ -18,6 +18,16 @@ Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space In
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
 
+## Neu in 5.6
+
+- **Leitstand: Jeder Reiter ist ein Blatt.** Flug bis Inventar sind jetzt gezeichnet wie das Blatt „Leitstand“, mit
+  Rahmen, Passermarken, Punktraster und Schriftfeld. Links steht immer die Hauptanzeige mit Kopf, Meldungen und
+  Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt. Siehe
+  „Bedienung: Leitstand“.
+- **Raketen gehören zu Kampf**, in allen drei Ansichten. Den Reiter „Raketen“ gibt es nicht mehr. Schaltest du im
+  Spiel in den Raketenmodus, zeigt „Auto“ die Ansicht Kampf.
+
+
 ## Neu in 5.5
 
 - **Leitstand**, die dritte Ansicht: Schiff, Schilde, Energie, Flugwerte, Tanks, Meldungen und Tasten auf einem Blatt,
@@ -125,8 +135,8 @@ umbenennen. Ein Profil merkt sich:
 | Aussehen | Farbe, Animationen, Ruckeln | Farbschema (nur Klassik), Animationsstufe, Ruckeln |
 | Verhalten | Bildrate, Warnton, Nachfrage nach der Landung, festgehaltene Ansicht | dasselbe, dazu Töne, automatischer Wechsel, Sperre |
 
-Klassik und Leitstand haben dieselben Fenster, merken sich Anordnung und Schalter aber getrennt. Wer im Leitstand
-umräumt, ändert die klassische Ansicht nicht.
+Klassik und Leitstand merken sich ihre Schalter getrennt. Die Blätter des Leitstands sind fest; eine eigene
+Fensteranordnung hat er nur auf schmalen Geräten, wo er die Fenster untereinander zeigt.
 
 So gehst du damit um:
 
@@ -216,13 +226,14 @@ Spieldaten und sind in beiden Sprachen englisch.
 **Quantensprung.** Beim Ausrichten und im Sprung ziehen Sterne als Streifen vorbei. In der
 MFD-Ansicht geschieht das im Fenster oben auf der Seite NAV. Darunter liegt die Reise als
 Strahl: links der Start, rechts das Ziel, dazwischen wandert die Schiffsmarke. In der
-klassischen Ansicht und in den Fenstern des Leitstands laufen die Sterne hinter den
-Fluginstrumenten. Das Blatt des Leitstands zeigt Ziel, Ankunft und Reststrecke im Feld „Ziel“. Ist der
-Sprung vorbei, steht wieder alles still.
+klassischen Ansicht laufen die Sterne hinter den Fluginstrumenten. Die Blätter des Leitstands zeigen
+Ziel, Ankunft und Reststrecke im Feld „Ziel“ (Blatt „Leitstand“) und im Feld „Quantumantrieb“ (Blätter
+Quantum und Turret). Ist der Sprung vorbei, steht wieder alles still.
 
-**Raketenwarnung.** Meldet das Spiel eine Rakete im Anflug, erscheint oben ein roter Balken,
-dazu ein roter Rahmen (MFD) oder ein roter Schein (Klassik, Leitstand) um den ganzen Bildschirm, mit dem
-Hinweis zur Abwehr und dem Bestand an Decoy und Noise. Hat eine Rakete nur aufgeschaltet,
+**Raketenwarnung.** Meldet das Spiel eine Rakete im Anflug, erscheint oben ein roter Balken (im Leitstand
+eine Meldung in der Meldeliste), dazu ein roter Rahmen (MFD) oder ein roter Schein (Klassik, Leitstand) um den
+ganzen Bildschirm, mit dem Hinweis zur Abwehr und dem Bestand an Decoy und Noise. Im Leitstand liegt der Hinweis
+als Karte unten rechts über dem Blatt. Hat eine Rakete nur aufgeschaltet,
 bleibt es bei einem gelben Hinweis ohne Rahmen. Mit eingeschaltetem Warnton piept es dazu.
 Welche Lenkart die Rakete hat, meldet das Spiel nicht, deshalb bleibt der Rat allgemein.
 
@@ -284,8 +295,8 @@ aus, steht dort gelb „Waffenenergie aus“.
 
 | Ansicht | Wo die Warnung steht |
 |---|---|
-| Klassik, Leitstand | im Fenster Bergbau oder Bergung über der Zeichnung, dazu einmal als Meldung |
-| Leitstand, Blatt | im Feld „Modus“ und in der Meldeliste |
+| Klassik | im Fenster Bergbau oder Bergung über der Zeichnung, dazu einmal als Meldung |
+| Leitstand | im Feld Bergbau oder Bergung über der Zeichnung, auf jedem Blatt im Feld „Modus“, dazu in der Meldeliste |
 | MFD | im Kopf der Seiten BERGBAU und BERGUNG, das Feld oben rechts wird zur Taste; dazu Fußzeile und Protokoll |
 
 - Die Warnung zeigt nur an. Eingeschaltet wird erst, wenn du die Taste tippst: ein Tipp, ein Befehl.
@@ -441,38 +452,65 @@ Gegenüber Version 4 geändert, nach den Rückmeldungen der Tester:
 
 ## Bedienung: Leitstand
 
-Der Leitstand ist die dritte Ansicht, neu in 5.5. Er hat alles, was die klassische Ansicht hat: dieselben Reiter von
-Flug bis Inventar, dieselben Fenster, Tasten, Optionen, Karten und Warnungen, nur in seinem eigenen Stil. Dazu kommt
-vorn der Reiter „Leitstand“ mit dem Blatt.
+Der Leitstand ist die dritte Ansicht. Er hat alles, was die klassische Ansicht hat: dieselben Reiter von Flug bis
+Inventar, dieselben Werte, Tasten, Optionen, Karten und Warnungen. Seit 5.6 ist jeder Reiter ein festes Blatt,
+gezeichnet wie ein technisches Blatt: Rahmen, Passermarken an jedem Feld, Punktraster und Schriftfeld. Vorn steht der
+Reiter „Leitstand“ mit der Übersicht.
 
-**Das Blatt** zeigt auf einer Seite, wie ein technisches Blatt mit Rahmen und Schriftfeld:
+**Die Hauptanzeige** steht auf jedem Blatt links, im Hochformat oben. Nur Zu Fuß, Trading und Inventar nutzen das
+ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 
 | Teil | Inhalt |
 |---|---|
 | Kopf | Schiff mit Maßen, Rolle und Sitz; Standort mit Gerichtsbarkeit; Modus mit Zustand der Verbindung |
+| Reiterleiste | Auto und alle Blätter; der Strich zeigt, in welchem Modus das Schiff gerade ist |
 | Meldung | was gerade Aufmerksamkeit braucht: Raketen, Störungen, fehlende Energie |
-| Anlagenschema | Kraftwerk, Hauptschalter und Sammelschiene mit den Abgängen: Kühler, Schilde, Lebenserhaltung, Triebwerke, Waffen, Sensoren, Schwerkraft, Quantumantrieb |
-| Riss | das Schiff von oben mit den Schildseiten und dem Rumpf |
-| Instrumente | Tempo, Höhe, Steigen, G-Kraft, Boost, dazu Tanks, Ziel mit Ankunft und Auftrag |
-| Tasten | Fahrwerk, Licht, Türen, Schlösser, Schilde, Waffen, Triebwerke, Quantum |
+| Anlagenschema | Kraftwerk, Hauptschalter und Sammelschiene mit den Abgängen: Kühler, Schilde, Lebenserhaltung, Triebwerke, Waffen, Sensoren, Schwerkraft, Quantumantrieb; darunter die Tanks |
+
+**Die Felder des Reiters** stehen rechts, im Hochformat unten:
+
+| Blatt | Felder |
+|---|---|
+| Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Tanks und Ziel |
+| Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
+| Kampf | Waffen, Polardiagramm der Schilde, Raketen, Raketenabwehr, Zustand |
+| Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
+| Scan, Bergbau, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
+| Quantum | Quantumantrieb, Schiffsdaten, Tanks, Flugschreiber, Zustand |
+| Zu Fuß | Charakter und Ausrüstung, Aktionen, Umgebung, Leistung, Server, Sitzung, Konto |
+| Trading | Handelspotenzial, Trading-Logs, Finanzen, Konto |
+| Inventar | Blueprints, Schiffe, Konto |
+
+Unten rechts stehen auf jedem Blatt der verfolgte Auftrag und das Schriftfeld mit Benennung, Stand, Blattnummer,
+Server, Ping und Profil. Darunter liegt die Tastenreihe: Fahrwerk, Licht, Türen, Schlösser, Schilde, Waffen,
+Triebwerke, Quantum. Das Blatt Flug hat dort statt Schilde und Waffen die Tasten Flugmodus und VTOL; Schilde und
+Waffen schaltest du auf jedem Blatt mit Hauptanzeige im Anlagenschema.
+
+- **„Zustand“** fasst zusammen, was auf den Blättern ohne Riss sonst fehlte: Rumpf, Panzerung und Schild ab Werk,
+  Schild mit Lade- oder Fallrate, Wasserstoff mit Reichweite, Quantum-Treibstoff, der letzte Schaden.
+- **„Konto“** zeigt Kontostand, Änderung seit dem Start, Gerichtsbarkeit, CrimeStat und Waffenruhezone.
 
 Gut zu wissen:
 
-- **Auto** zeigt im Flug das Blatt statt der Fenster der Ansicht Flug. Abstellen: Optionen, Automatischer Wechsel,
-  „Im Flug das Blatt zeigen“. Die Fenster erreichst du jederzeit über den Reiter „Flug“.
+- **Auto** zeigt im Flug das Blatt „Leitstand“ und folgt sonst dem Modus im Spiel. Abstellen: Optionen, Automatischer
+  Wechsel, „Im Flug die Übersicht zeigen“. Dann zeigt Auto im Flug das Blatt „Flug“.
 - **Schalten im Schema**: Ein Tipp auf einen Abgang schaltet ihn, soweit das Spiel das anbietet. Der Hauptschalter
   schaltet mit einem Tipp ein, zum Ausschalten musst du ihn halten.
-- **Das Blatt ist fest.** Verschieben und Ausblenden gibt es in den Ansichten Flug bis Inventar, wie in der klassischen
-  Ansicht.
+- **Die Blätter sind fest.** Jeder Wert hat seinen Platz, nichts lässt sich verschieben oder ausblenden. Bewegliche
+  Fenster hat die klassische Ansicht.
+- **Karten**: Die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis bei einer Rakete liegen unten rechts über
+  Auftrag und Schriftfeld. Auf dem Blatt Kampf steht der Abwehrhinweis im Feld „Raketenabwehr“.
 - **Hoch- und Querformat** haben je eine eigene Aufteilung. Das Blatt wird als Ganzes passend verkleinert. Würde es
   zu klein, nimmt es die volle Breite und die Seite rollt. Mit „Blatt immer ganz zeigen“ (Optionen, Darstellung) rollt
   nichts, dafür wird die Schrift kleiner.
-- **Handy**: Unter 640 Punkten Breite zeigt „Auto“ die Fenster untereinander statt des Blatts.
+- **Handy**: Unter 640 Punkten Breite ist nur der Reiter „Leitstand“ ein Blatt. Flug bis Inventar zeigen dort die
+  Fenster untereinander, und „Auto“ zeigt im Flug die Fenster der Ansicht Flug.
 - **Farben** sind fest: Bernstein heißt Vorsicht, Glutrot heißt Störung. Schildseiten werden unter 60 % gelb und unter
   25 % rot, der Rumpf unter 50 % und 25 %, die Tanks ab 40 % und 15 %.
 - **Schrift**: B612, entworfen für Anzeigen im Cockpit. Sie liegt dem Programm bei, es wird nichts aus dem Netz geladen.
 
-Der Entwurf des Blatts zeigt zwei Lagen, nahe einem Planeten und im freien Raum. Querformat, Tablet und alle übrigen
+Der Entwurf des Blatts „Leitstand“ zeigt zwei Lagen, nahe einem Planeten und im freien Raum. Querformat, Tablet, die Blätter
+Flug bis Inventar und alle übrigen
 Zustände (gelandet, zu Fuß, Störung, ohne Spiel) habe ich daraus abgeleitet.
 
 

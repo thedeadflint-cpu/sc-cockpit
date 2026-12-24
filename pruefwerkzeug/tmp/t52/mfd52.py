@@ -33,7 +33,7 @@ async def main():
         chk("Schalter stellt um auf „gilt in allen Ansichten“", lab == "GILT IN ALLEN ANSICHTEN", lab)
         await tap("[data-p=srv]")
         st = await pg.evaluate("({a:CFG.assign, p:MFDS.map(m=>m.pid), picker:MFDS[5].picker})")
-        chk("Seite SERVER liegt auf Anzeige 6, in allen 13 Ansichten gemerkt", st["p"][5] == "srv" and len([k for k in st["a"] if k.startswith("h|") and st["a"][k].get("5") == "srv"]) == 13, st)  # 13 seit 5.5: Inventar kam dazu
+        chk("Seite SERVER liegt auf Anzeige 6, in allen 12 Ansichten gemerkt", st["p"][5] == "srv" and len([k for k in st["a"] if k.startswith("h|") and st["a"][k].get("5") == "srv"]) == 12, st)  # 13 in 5.5 (Inventar kam dazu), 12 seit 5.6: Raketen gehören zu Kampf
         # Ansicht wechseln (Auto folgt dem Spiel): zu Fuß
         ctl({"foot": True}); await pg.wait_for_timeout(2500)
         st = await pg.evaluate("({mode:ST.mode, p:MFDS.map(m=>m.pid)})")
@@ -60,6 +60,16 @@ async def main():
         await pg.click("#modes [data-m=AUTO]"); await pg.wait_for_timeout(1200)
         st = await pg.evaluate("({pin:ST.pin, mode:ST.mode, p:MFDS.map(m=>m.pid)})")
         chk("Auto: wieder Flug mit DATEN und SERVER", st["pin"] is None and st["mode"] == "FLUG" and st["p"][4] == "daten" and st["p"][5] == "srv", st)
+        # ---------- Raketen gehören zu Kampf (seit 5.6): keine eigene Ansicht mehr; im Raketenmodus des Spiels rücken die Raketen nach vorn
+        ctl({"op": "COMBAT"}); await pg.wait_for_timeout(2500)
+        k1 = await pg.evaluate("({mode:ST.mode, p:MFDS.map(m=>m.pid), leiste:[...document.querySelectorAll('#modes [data-m]')].map(e=>e.dataset.m)})")
+        ctl({"op": "MISSILE"}); await pg.wait_for_timeout(2500)
+        k2 = await pg.evaluate("({mode:ST.mode, rak:ST.rak, p:MFDS.map(m=>m.pid), on:document.querySelector('#modes .on').dataset.m})")
+        ctl({"op": "FLIGHT"}); await pg.wait_for_timeout(2500)
+        k3 = await pg.evaluate("({mode:ST.mode, rak:ST.rak})")
+        chk("Kampf wie bisher, die Leiste hat keine Ansicht „Raketen“ mehr", k1["mode"] == "KAMPF" and k1["p"] == ["waffen", "schild", "abwehr", "pfd", "sys", "srv"] and "RAK" not in k1["leiste"] and "KAMPF" in k1["leiste"], k1)
+        chk("Raketenmodus im Spiel: Ansicht bleibt Kampf, die Raketen stehen vorn, die eigene Seitenwahl bleibt", k2["mode"] == "KAMPF" and k2["on"] == "AUTO" and k2["rak"] is True and k2["p"] == ["raketen", "abwehr", "schild", "pfd", "waffen", "srv"], k2)
+        chk("zurück im Flugmodus: wieder Flug", k3 == {"mode": "FLUG", "rak": False}, k3)
         # ---------- Wartungskarte
         vis = "!document.getElementById('svc').hidden"
         chk("In der Luft: keine Karte", not await pg.evaluate(vis))

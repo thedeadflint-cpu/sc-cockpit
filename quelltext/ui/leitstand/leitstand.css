@@ -34,16 +34,17 @@
 #lsB.quer{width:2092px;height:1054px}
 #lsB::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 75% 55% at 50% 38%,rgba(98,230,242,.09),rgba(98,230,242,0) 70%);pointer-events:none}
 #ls .la{position:absolute;box-sizing:border-box}
-#ls svg{display:block}
-#ls button{font-family:inherit;color:inherit;text-shadow:inherit;margin:0}
+/* Die Fenster in den Feldern (.gw) bringen eigene Klassen gleichen Namens mit: Für sie gelten diese allgemeinen Regeln nicht. */
+#ls svg:where(:not(.gw *)){display:block}
+#ls button:where(:not(.gw *)){font-family:inherit;color:inherit;text-shadow:inherit;margin:0}
 #ls .mo{font-family:'B612 Mono',ui-monospace,Consolas,monospace}
 #ls .u{text-transform:uppercase}
 #ls .mo .eg,#ls .mo.eg{margin-right:-.26em}
 #ls .ng{text-shadow:none}
-#ls .dm{color:#86BFC1}
-#ls .w{color:#FFB347}
-#ls .x{color:#FF6A3C}
-#ls .lb{font-size:12px;font-weight:700;letter-spacing:.14em;color:#86BFC1;text-transform:uppercase}
+#ls .dm:where(:not(.gw *)){color:#86BFC1}
+#ls .w:where(:not(.gw *)){color:#FFB347}
+#ls .x:where(:not(.gw *)){color:#FF6A3C}
+#ls .lb:where(:not(.gw *)){font-size:12px;font-weight:700;letter-spacing:.14em;color:#86BFC1;text-transform:uppercase}
 #ls .lsp{border:1px solid #3E6B75;background:rgba(14,42,53,.55)}
 #ls .ltab{position:absolute;left:0;top:0;height:24px;background:#CDE8E0;color:#0A2029;text-shadow:none;padding:0 10px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.12em;white-space:nowrap;text-transform:uppercase}
 #ls .ltab .mo{font-weight:400;letter-spacing:0}
@@ -60,26 +61,18 @@
 #ls .g40{font-size:40px;font-weight:700;line-height:1}
 #ls .g52{font-size:52px;font-weight:700;line-height:1;white-space:nowrap}
 #ls .g52.eng{font-size:38px;line-height:52px}
-/* Lage der Felder: Hochformat wie im Entwurf, Querformat in zwei Spalten */
+/* Lage der festen Teile: Hochformat wie im Entwurf, Querformat in zwei Spalten. Die Felder des Reiters (.lf) setzt leitstand.js an ihren Platz. */
 #lsRahmen{left:0;top:0}
 #lsKopf{left:46px;top:46px;width:988px;height:92px}
 #lsLeiste{left:46px;top:150px;width:988px;height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 #lsMeld{left:46px;top:206px;width:988px;height:56px;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px}
 #lsSchema{left:46px;top:274px;width:988px;height:656px}
-#lsRiss{left:46px;top:942px;width:566px;height:392px}
-#lsPolar{left:624px;top:942px;width:410px;height:392px}
-#lsFlug{left:46px;top:1346px;width:988px;height:262px}
-#lsUnten{left:46px;top:1620px;width:988px;height:176px}
 #lsTasten{left:46px;top:1808px;width:988px;height:66px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 #lsMarke{left:46px;top:1890px;font-size:12px;line-height:16px;white-space:nowrap;color:#86BFC1}
 #ls #lsHinweis{left:46px;top:11px;height:22px;max-width:988px;overflow:hidden}
 #ls #lsHinweis.w{background:#FFB347}
 #ls #lsHinweis.x{background:#FF6A3C}
 #ls #lsHinweis span{color:#0A2029;overflow:hidden;text-overflow:ellipsis}
-.quer #lsRiss{left:1058px;top:46px}
-.quer #lsPolar{left:1636px;top:46px}
-.quer #lsFlug{left:1058px;top:465px}
-.quer #lsUnten{left:1058px;top:754px}
 .quer #lsTasten{top:942px;width:2000px}
 .quer #lsMarke{top:1024px}
 #ls .quer #lsHinweis{max-width:2000px}
@@ -198,8 +191,8 @@
 #ls .lfc.x i{background:#FF6A3C}
 #ls .lfc.x span{color:#FF6A3C}
 #ls .ltag{font-size:13px;line-height:16px;text-align:center;color:#86BFC1;white-space:nowrap}
-#ls .li{text-align:left}
-#ls .re{text-align:right}
+#ls .li:where(:not(.gw *)){text-align:left}
+#ls .re:where(:not(.gw *)){text-align:right}
 #ls .ltri text{font-family:'B612 Mono',ui-monospace,Consolas,monospace;text-shadow:none}
 #ls .lq{background:none;border:1px solid #3E6B75;border-radius:3px;cursor:pointer;padding:0}
 #ls .lq:hover{border-color:#62E6F2}
@@ -285,6 +278,12 @@
 #ls .lsf .s2{grid-column:1/3;border-bottom:1px solid #86BFC1;border-right:1px solid #86BFC1}
 #ls .lsf .s3{border-bottom:1px solid #86BFC1}
 #ls .lsf .s4{border-right:1px solid #86BFC1}
+/* Zustand und Konto: kleine Felder der Blätter ohne Riss */
+#ls .k3z{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px}
+#ls .k3z .dt{text-align:right;color:#86BFC1;overflow:hidden;text-overflow:ellipsis}
+#ls .k3z .dt.w{color:#FFB347}
+#ls .kve{gap:3px}
+#ls .zd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #1F4753;padding-top:3px}
 /* Tasten */
 #ls .lk{height:66px;box-sizing:border-box;padding:0 10px 8px;border:1.5px solid #D8F3EC;border-radius:4px;background:#0E2A35;color:#D8F3EC;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;min-width:0;overflow:hidden}
 #ls .lk i{display:block;width:100%;height:5px;background:#1F4753;flex:none}
@@ -298,8 +297,8 @@
 @keyframes lsbl{50%{opacity:.25}}
 @keyframes lssw{to{transform:rotate(360deg)}}
 /* Wie bei den Fenstern: Ohne Verbindung treten die letzten Werte zurück, schweigt nur das Spiel, bleiben sie fast voll. Kopf, Reiter und Tasten bleiben bedienbar. */
-body.stale #lsMeld,body.stale #lsSchema,body.stale #lsRiss,body.stale #lsPolar,body.stale #lsFlug,body.stale #lsUnten{opacity:.38}
-body.stumm #lsMeld,body.stumm #lsSchema,body.stumm #lsRiss,body.stumm #lsPolar,body.stumm #lsFlug,body.stumm #lsUnten{opacity:.8}
+body.stale #lsMeld,body.stale #lsSchema,body.stale #ls .lf:not(.gast){opacity:.38}
+body.stumm #lsMeld,body.stumm #lsSchema,body.stumm #ls .lf:not(.gast){opacity:.8}
 body.lowmotion #lsB{text-shadow:none}
 body.lowmotion #ls .gl{filter:none}
 body:not(.lowmotion) #ls .bl,body:not(.lowmotion) #ls .lme.bl i,body:not(.lowmotion) #ls .lc.alarm .lamp{animation:lsbl 1.2s steps(1) infinite}
@@ -327,7 +326,7 @@ body{background:#0A2029;font-stretch:normal;text-shadow:0 0 .7rem rgba(98,230,24
 body.lowmotion{text-shadow:none}
 body::before{opacity:1;background-image:radial-gradient(circle,#1F4753 1px,transparent 1.5px);background-size:22px 22px;background-position:1px 1px}
 body::after,#sweep{display:none}
-body[data-view="sheet"] #hdr,body[data-view="sheet"] #modebar,body[data-view="sheet"] #ver{display:none}
+body.blatt #hdr,body.blatt #modebar,body.blatt #ver{display:none}
 /* Fenster */
 .pnl{background:rgba(14,42,53,.55);border:1px solid #3E6B75;clip-path:none}
 .pnl::before,.pnl::after{display:none}
@@ -403,6 +402,56 @@ header::after{width:14rem;background:#CDE8E0;box-shadow:none}
 .ochip{background:#0E2A35;border-radius:.2rem}
 .ochip.on{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;box-shadow:none}
 #editbar{background:#0E2A35;border:1px solid #86BFC1;border-radius:.3rem;box-shadow:0 .4rem 2rem rgba(0,0,0,.6)}
+
+/* ---------- Fenster als Felder des Blatts ----------
+   Auf den Blättern Flug bis Inventar stehen die Fenster der klassischen Ansicht als feste Felder. Rahmen, Grund und Passermarken
+   gibt das Feld. Die Maße der Fenster rechnen in rem: Die Hülle .gw bringt ein rem auf zehn Pixel des Blatts (leitstand.js, passe). */
+#ls .gast{overflow:hidden}
+#ls .gw{position:absolute;left:0;top:0;transform-origin:0 0;color:var(--value);font-family:var(--num);font-size:1.6rem;font-weight:400;line-height:1.25;letter-spacing:normal;font-feature-settings:"tnum" 1;text-shadow:0 0 .7rem rgba(98,230,242,.22)}
+#ls .gw>.pnl{position:absolute;inset:0;border:0;background:none;overflow:hidden;contain:strict;animation:none}
+#ls .gw .body{height:calc(100% - 2.8rem)}
+#ls .gw .ph .t{height:2.4rem;font-size:1.3rem}
+#ls .gw :is(input,textarea){-webkit-user-select:text;user-select:text}
+/* Was in der klassischen Ansicht an der Größe des Bildschirms hängt, ist im Feld fest: Es gilt das Maß des Blatts. */
+#ls .gw #emotes{max-height:none;flex:1 1 0}
+#ls .gw #ftr{grid-template-columns:1fr auto}
+#ls .gw #evlog{display:grid}
+#ls .gw #sess{grid-template-columns:repeat(6,auto);justify-content:end}
+#ls .gw .trd .hdl{max-height:none}
+#ls .gw #char #doll{min-height:0}
+#ls .gw #scanSvg{height:100%;max-height:none}
+#ls .gw :is(#mineSvg,#salvSvg){flex:1 1 0;height:auto}
+#ls .gw .tank{flex:1 1 0;height:auto}
+/* Scanner, Bergbau, Bergung, Betankung: Das Feld ist breiter und flacher als das Fenster. Die Knöpfe stehen deshalb zu viert in einer Zeile. */
+#ls .gw :is(#scan,#mine,#salv,#refuel) .body{grid-template-columns:minmax(0,1fr) 52rem;grid-template-rows:minmax(0,1fr)}
+#ls .gw .ctl{grid-template-columns:repeat(4,1fr)}
+#ls .gw .ctl .btn{min-height:3.4rem}
+#ls .gw .ctl .btn.wide{grid-column:span 2}
+#ls .gw #scanTiles{grid-template-columns:repeat(4,1fr)!important}
+/* Charakter: kleinere Ringe und der Puls daneben, damit Werte, Figur und Ausrüstung in der Höhe des Felds Platz haben */
+#ls .gw #char .body{grid-template-columns:40rem 1fr}
+#ls .gw #charLeft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem 1.6rem;align-content:start}
+#ls .gw #charRings{grid-template-columns:12rem 12rem;gap:1.4rem}
+#ls .gw #charLeft>:nth-child(2){grid-column:1/-1;grid-row:2}
+#ls .gw #charLeft>:nth-child(3){grid-column:2;grid-row:1;align-self:center}
+#ls .gw #charLeft>:nth-child(4){grid-column:1/-1;grid-row:3}
+#lsG_log .gw>.pnl{padding-top:3.2rem}
+/* Raketenabwehr: kleinerer Ring, damit Täuschkörper und Rat in der Höhe des Felds Platz haben */
+#ls .gw #thrTop{grid-template-columns:7.5rem 1fr}
+/* Turret: der Quantumantrieb mit großer Restzeit, passend zum breiten Feld */
+body[data-view=turret] #ls #qt .body{grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto;gap:.6rem 3rem;align-items:center}
+body[data-view=turret] #ls #qtState{font-size:3.6rem}
+body[data-view=turret] #ls :is(#qtEta,#qtDist){font-size:8rem;line-height:1.05;text-align:left;white-space:nowrap}
+body[data-view=turret] #ls #qtDist{font-size:5rem}
+body[data-view=turret] #ls #qt .body>div>.lbl{text-align:left!important}
+body[data-view=turret] #ls #route{height:4.4rem}
+body[data-view=turret] #ls :is(#route .la,#route .lb){font-size:1.8rem}
+body[data-view=turret] #ls .wrow:not(.wh){font-size:1.6rem;min-height:3rem}
+/* Karten über dem Blatt: „Gelandet. Wartung?“ und der Abwehrhinweis liegen unten rechts über Auftrag und Schriftfeld */
+#lsKarten{height:0;z-index:7;pointer-events:none}
+#lsKarten .gw{top:auto;bottom:0;transform-origin:0 100%;display:flex;flex-direction:column;justify-content:flex-end;gap:.8rem}
+#lsKarten :is(#svc,#thrCard){position:static;width:auto;transform:none;pointer-events:auto;background:#0A2029;box-shadow:0 .4rem 2rem rgba(0,0,0,.6);animation:lsKarte .3s ease-out}
+@keyframes lsKarte{from{opacity:0}to{opacity:1}}
 
 /* ---------- Gemeinsame Bausteine ----------
    Die Dialoge des Tradings (handel.js), die AFK-Erinnerung (afk.js) und das Discord-Feld (discord.js) bringen ihr Aussehen

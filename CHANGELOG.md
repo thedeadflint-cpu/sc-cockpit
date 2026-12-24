@@ -1,5 +1,24 @@
 # SC Cockpit: Änderungen
 
+## 5.6 (24.12.2026), gegenüber 5.5.1
+
+### Neu
+
+- Leitstand: Jeder Reiter ist jetzt ein festes Blatt im Stil des Blatts „Leitstand“, mit Rahmen, Passermarken an jedem
+  Feld, Punktraster und Schriftfeld. Links steht immer die Hauptanzeige mit Kopf, Meldungen und Anlagenschema, rechts
+  stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt. Im Hochformat steht die
+  Hauptanzeige oben.
+- Leitstand: neue Felder „Zustand“ (Rumpf, Panzerung, Schild, Tanks, letzter Schaden) und „Konto“ (Kontostand,
+  Gerichtsbarkeit, CrimeStat, Waffenruhe). Das Blatt Flug hat die Tasten Flugmodus und VTOL.
+- Leitstand: Die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis bei einer Rakete liegen als Karten über dem Blatt.
+
+### Geändert
+
+- Raketen gehören zu Kampf, in allen drei Ansichten. Den Reiter „Raketen“ gibt es nicht mehr. Im Raketenmodus zeigt
+  „Auto“ die Ansicht Kampf. In der MFD-Ansicht rückt dann die Seite RAKETEN nach vorn.
+- Leitstand: Die Blätter sind fest, jeder Wert hat seinen Platz. Fenster verschieben und ausblenden gibt es in der
+  klassischen Ansicht. Auf dem Handy zeigt der Leitstand Flug bis Inventar weiter als Fenster untereinander.
+
 ## 5.5.1 (23.12.2026), gegenüber 5.5
 
 ### Behoben

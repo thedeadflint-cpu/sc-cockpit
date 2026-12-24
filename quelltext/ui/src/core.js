@@ -6,8 +6,8 @@
 let GONE = false;
 if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
 else if (location.pathname === '/mfd') PROF.merkeAnsicht('mfd'); // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
-const VER = '5.5.1';
-const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'RAK', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING', 'INVENTAR'];
+const VER = '5.6.0';
+const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING', 'INVENTAR'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -25,7 +25,7 @@ for (const k of ['lay', 'assign', 'frei', 'mods']) if (!CFG[k] || typeof CFG[k] 
 for (const k of Object.keys(CFG.assign)) { const m = /^([A-Z]+)\|([HQ])\d+$/.exec(k); if (m) { const nk = m[2].toLowerCase() + '|' + m[1]; CFG.assign[nk] = Object.assign(CFG.assign[nk] || {}, CFG.assign[k]); delete CFG.assign[k]; } }
 function saveCfg() { PROF.save(); }
 
-const ST = {state: 'starting', detail: '', acts: new Set(), actWhy: '', glog: null, glogV: 0, info: null, frame: null, frames: 0, demo: false, pin: MODE_IDS.indexOf(CFG.pin) >= 0 ? CFG.pin : null, mode: 'FLUG', pend: null, raw: null, edit: false};
+const ST = {state: 'starting', detail: '', acts: new Set(), actWhy: '', glog: null, glogV: 0, info: null, frame: null, frames: 0, demo: false, pin: CFG.pin === 'RAK' ? 'KAMPF' : MODE_IDS.indexOf(CFG.pin) >= 0 ? CFG.pin : null, rak: false, mode: 'FLUG', pend: null, raw: null, edit: false};
 if (ST.pin) ST.mode = ST.pin;
 let WD = {k: {}, n: {}}, SD = {d: {}}, SDn = null, STAND = '';
 const M = {ok: false};
@@ -138,7 +138,7 @@ function autoMode() {
   if (M.op === 'TURRET' || M.role === 'GUNNER') return 'TURRET';
   switch (M.op) {
     case 'COMBAT': return 'KAMPF';
-    case 'MISSILE': return 'RAK';
+    case 'MISSILE': return 'KAMPF'; // die Raketen gehören zur Ansicht Kampf
     case 'SCANNING': return 'SCAN';
     case 'MINING': return 'BERGBAU';
     case 'SALVAGE': return 'BERGUNG';
@@ -435,7 +435,6 @@ const SETS = {
   FLUG: ['pfd', 'sys', 'nav', 'schild', 'ifcs', 'ort', 'tueren', 'srv', 'daten', 'auftrag', 'sitzung', 'log'],
   KAMPF: ['waffen', 'schild', 'abwehr', 'pfd', 'sys', 'raketen', 'ifcs', 'srv', 'nav', 'daten', 'sitzung', 'log'],
   TURRET: ['turret', 'nav', 'waffen', 'schild', 'pfd', 'ort', 'auftrag', 'srv', 'daten', 'vital', 'sitzung', 'log'], // ohne Täuschkörper und Komponenten
-  RAK: ['raketen', 'abwehr', 'schild', 'pfd', 'waffen', 'sys', 'ifcs', 'srv', 'nav', 'daten', 'sitzung', 'log'],
   SCAN: ['scan', 'pfd', 'nav', 'sys', 'ort', 'schild', 'ifcs', 'srv', 'auftrag', 'daten', 'sitzung', 'log'],
   BERGBAU: ['bergbau', 'sys', 'pfd', 'schild', 'nav', 'ort', 'tueren', 'srv', 'auftrag', 'daten', 'sitzung', 'log'],
   BERGUNG: ['bergung', 'sys', 'pfd', 'schild', 'nav', 'ort', 'tueren', 'srv', 'auftrag', 'daten', 'sitzung', 'log'],
@@ -446,7 +445,10 @@ const SETS = {
   TRADING: ['handel', 'hlog', 'fin', 'ort', 'nav', 'auftrag', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log'],
   INVENTAR: ['bp', 'flotte', 'ausr', 'ort', 'auftrag', 'nav', 'srv', 'sys', 'daten', 'pfd', 'sitzung', 'log']
 };
-const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['TURRET', 'Turret'], ['RAK', 'Raketen'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading'], ['INVENTAR', 'Inventar']];
+// Im Raketenmodus des Spiels rücken in der Ansicht Kampf die Raketen nach vorn, in der Reihenfolge der früheren Ansicht Raketen
+// (bis 5.5 eine eigene Ansicht). Eigene Seitenwahl für Kampf gilt in beiden Reihenfolgen.
+const KAMPF_RAK = ['raketen', 'abwehr', 'schild', 'pfd', 'waffen', 'sys', 'ifcs', 'srv', 'nav', 'daten', 'sitzung', 'log'];
+const MODES = [['FLUG', 'Flug'], ['KAMPF', 'Kampf'], ['TURRET', 'Turret'], ['SCAN', 'Scan'], ['BERGBAU', 'Bergbau'], ['BERGUNG', 'Bergung'], ['TANKEN', 'Tanken'], ['QT', 'Quantum'], ['BODEN', 'Boden'], ['FUSS', 'Zu Fuß'], ['TRADING', 'Trading'], ['INVENTAR', 'Inventar']];
 const MFDS = [];
 let LAY = PRESETS[1], ORI = 'h', TILES = null;
 // Freie Anordnung: ein Raster, 60 Einheiten breit. Eine Anzeige ist 1,08-mal so hoch wie breit.
@@ -537,7 +539,7 @@ function applyLayout() {
   if (ST.edit) editHandles();
 }
 function pagesFor(mode, n) {
-  const base = SETS[mode] || SETS.FLUG, ov = CFG.assign[ORI + '|' + mode] || {}, out = [], used = new Set();
+  const base = mode === 'KAMPF' && ST.rak ? KAMPF_RAK : SETS[mode] || SETS.FLUG, ov = CFG.assign[ORI + '|' + mode] || {}, out = [], used = new Set();
   for (let i = 0; i < n; i++) { const id = ov[i] && PAGES[ov[i]] && (ov[i] === 'aus' || !used.has(ov[i])) ? ov[i] : null; out.push(id); if (id) used.add(id); }
   let bi = 0;
   for (let i = 0; i < n; i++) if (!out[i]) { while (bi < base.length && base[bi] !== 'aus' && used.has(base[bi])) bi++; out[i] = base[bi] || 'aus'; used.add(out[i]); bi++; }
@@ -575,7 +577,7 @@ function buildModeBar() {
 }
 
 // ---------------------------------------------------------------- Datenfluss
-let autoWant = '', autoCnt = 0, lastTop = 0;
+let autoWant = '', autoCnt = 0, lastTop = 0, rakWant = false, rakCnt = 0;
 function onFrame(f) {
   ST.frame = f; ST.frames++;
   derive(f);
@@ -584,6 +586,9 @@ function onFrame(f) {
   if (M.ok && !ST.pin) { // Ansicht folgt dem Spiel, aber erst nach drei gleichen Paketen (kein Flackern)
     if (M.auto !== autoWant) { autoWant = M.auto; autoCnt = 0; } else if (++autoCnt >= 2 && autoWant !== ST.mode) setMode(autoWant);
   }
+  // Raketenmodus im Spiel: Die Ansicht Kampf zeigt die Raketen zuerst, ebenfalls erst nach drei gleichen Paketen
+  const rak = !!M.ok && M.op === 'MISSILE';
+  if (rak !== rakWant) { rakWant = rak; rakCnt = 0; } else if (rak !== ST.rak && ++rakCnt >= 2 && !ST.edit) { ST.rak = rak; if (ST.mode === 'KAMPF') assignPages(false); }
   for (let i = 0; i < MFDS.length; i++) MFDS[i].update(false);
   note();
   if (M.now - lastTop > 900 || !M.ok) { lastTop = M.now || Date.now(); topBar(); }
