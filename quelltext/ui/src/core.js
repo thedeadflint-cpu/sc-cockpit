@@ -6,7 +6,7 @@
 let GONE = false;
 if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
 else if (location.pathname === '/mfd') PROF.merkeAnsicht('mfd'); // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
-const VER = '5.6.0';
+const VER = '5.6.1';
 const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING', 'INVENTAR'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -18,8 +18,8 @@ const isN = v => typeof v === 'number' && isFinite(v);
 //   ruck: Ruckeln bei Treffern, wart: Nachfrage nach der Landung ('zone' nur in Waffenruhezonen, 'immer', 'aus')
 //   lay: Aufteilung je Format (h/q), frei: eigene Anordnungen, assign: Seitenwahl je Format und Ansicht, pin: festgehaltene Ansicht
 //   pw: Warnung bei Bergbau und Bergung ohne Energie (an, solange nicht false)
-const CFG = PROF.d.mfd = Object.assign({fs: 'gruen', hz: 10, ton: false, anim: true, ruck: false, wart: 'zone', lay: {}, assign: {}, frei: {}, mods: {}, pin: null}, PROF.d.mfd || {});
-for (const k of ['lay', 'assign', 'frei', 'mods']) if (!CFG[k] || typeof CFG[k] !== 'object') CFG[k] = {};
+const CFG = PROF.d.mfd = Object.assign({fs: 'gruen', hz: 10, ton: false, anim: true, ruck: false, wart: 'zone', lay: {}, assign: {}, frei: {}, pin: null}, PROF.d.mfd || {});
+for (const k of ['lay', 'assign', 'frei']) if (!CFG[k] || typeof CFG[k] !== 'object') CFG[k] = {};
 // Bis 5.1 hing die Seitenwahl an der einzelnen Aufteilung (FLUG|H9). Änderte sich die Fenstergröße, wählte die Automatik
 // eine andere Aufteilung und die Wahl schien verloren. Jetzt gilt sie je Format (hoch/quer) und Ansicht.
 for (const k of Object.keys(CFG.assign)) { const m = /^([A-Z]+)\|([HQ])\d+$/.exec(k); if (m) { const nk = m[2].toLowerCase() + '|' + m[1]; CFG.assign[nk] = Object.assign(CFG.assign[nk] || {}, CFG.assign[k]); delete CFG.assign[k]; } }
@@ -114,7 +114,8 @@ function derive(f) {
   M.vs = v; M.foot = !v;
   const fl = v && v.flight || null;
   M.ins = fl && fl.instruments || null; M.set = fl && fl.settings || null; M.fst = fl && fl.state || null;
-  M.pw = v && v.power || null; M.an = v && v.annunciators || null; M.sh = v && v.shields || null;
+  SCHUB.neu(v); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
+  M.pw = v && v.power || null; M.an = SCHUB.meld(v); M.sh = v && v.shields || null;
   M.eg = CFG.pw !== false && v && ENERGIE.art(M.op) ? ENERGIE.luecke(v) : ''; // Bergbau oder Bergung gewählt, aber Energie aus: 'pp' oder 'wp'
   M.hull = v && isN(v.health) ? v.health : null;
   M.mm = v && v.masterMode ? en(v.masterMode.mode) : ''; M.mmSp = !!(v && v.masterMode && v.masterMode.spooled);
@@ -135,13 +136,14 @@ function derive(f) {
 }
 function autoMode() {
   if (M.foot) return 'FUSS';
+  // Bergbau und Bergung gehen vor dem Turm: Im Turm einer MOLE sitzt man am Bergbaulaser, nicht an einem Geschütz (gemeinsam.js)
+  const arbeit = PLATZ.arbeit(M.op, M.role, M.ship);
+  if (arbeit) return arbeit === 'mine' ? 'BERGBAU' : 'BERGUNG';
   if (M.op === 'TURRET' || M.role === 'GUNNER') return 'TURRET';
   switch (M.op) {
     case 'COMBAT': return 'KAMPF';
     case 'MISSILE': return 'KAMPF'; // die Raketen gehören zur Ansicht Kampf
     case 'SCANNING': return 'SCAN';
-    case 'MINING': return 'BERGBAU';
-    case 'SALVAGE': return 'BERGUNG';
     case 'REFUEL': return 'TANKEN';
     case 'QUANTUM_NAVIGATION': return 'QT';
   }

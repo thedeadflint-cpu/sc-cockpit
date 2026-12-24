@@ -420,15 +420,15 @@ header::after{width:14rem;background:#CDE8E0;box-shadow:none}
 #ls .gw .trd .hdl{max-height:none}
 #ls .gw #char #doll{min-height:0}
 #ls .gw #scanSvg{height:100%;max-height:none}
-#ls .gw :is(#mineSvg,#salvSvg){flex:1 1 0;height:auto}
+#ls .gw #salvSvg{flex:1 1 0;height:auto}
 #ls .gw .tank{flex:1 1 0;height:auto}
-/* Scanner, Bergbau, Bergung, Betankung: Das Feld ist breiter und flacher als das Fenster. Die Knöpfe stehen deshalb zu viert in einer Zeile. */
-#ls .gw :is(#scan,#mine,#salv,#refuel) .body{grid-template-columns:minmax(0,1fr) 52rem;grid-template-rows:minmax(0,1fr)}
+/* Scanner, Bergung, Betankung: Das Feld ist breiter und flacher als das Fenster. Die Knöpfe stehen deshalb zu viert in einer Zeile. */
+#ls .gw :is(#scan,#salv,#refuel) .body{grid-template-columns:minmax(0,1fr) 52rem;grid-template-rows:minmax(0,1fr)}
 #ls .gw .ctl{grid-template-columns:repeat(4,1fr)}
 #ls .gw .ctl .btn{min-height:3.4rem}
 #ls .gw .ctl .btn.wide{grid-column:span 2}
 #ls .gw #scanTiles{grid-template-columns:repeat(4,1fr)!important}
-#ls .gw #mineData{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))!important} /* Platz für den Namen des Lasers, etwa „3× Arbor MH2“ */
+#ls .gw #mineCtl{grid-template-columns:repeat(12,1fr)} /* Bergbau: nur Tasten, eingeteilt wie im schmalen Fenster der klassischen Ansicht */
 /* Aktionen: die sechs Knöpfe in einer Zeile und die Gesten zu acht. So haben auch die zusätzlichen Gesten, die das Spiel zu Fuß anbietet, ohne Rollen Platz. */
 #ls .gw #actBtns{grid-template-columns:repeat(6,1fr)}
 #ls .gw #actBtns .btn{min-height:3.6rem}

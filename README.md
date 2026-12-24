@@ -1,4 +1,4 @@
-# SC Cockpit 5.5
+# SC Cockpit 5.6.1
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -16,6 +16,16 @@ All three show the same data and can do the same. When it opens, the dashboard a
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.6.1
+
+- **Mining shows buttons only.** The game does not report the laser, the rock or its charge. The “stock laser” values
+  were therefore wrong as soon as another laser was fitted, and they are gone in all three views. The buttons stay:
+  modules 1 to 3, switch laser mode, speed limiter and “Jettison volatile cargo” (hold).
+- **In the turret of a mining ship**, such as the MOLE, “Auto” now shows Mining instead of Turret. See “Turret view”.
+- **Thruster messages only in SCM mode.** In NAV mode and during a quantum jump the dashboard hides notices and faults
+  of the thrusters. See “Thruster messages”.
 
 
 ## New in 5.6
@@ -232,8 +242,23 @@ lasers and salvage heads depend on weapon power in the game, so the amber notice
 check.
 
 **Turret view.** In a gunner seat or turret, “Auto” switches to a view with the journey, shields, hull and weapons,
-without countermeasures or component status. **Armor** is shown as the stock value; the game does not report its
-current state, nor cooling as a percentage.
+without countermeasures or component status. Two exceptions since 5.6.1: if you switch to mining or salvage mode at
+your seat, “Auto” shows Mining or Salvage even in a gunner seat. In the turret of a mining ship (MOLE, second seat of
+the ROC-DS) “Auto” always shows Mining. I do not know for certain which mode the game reports there, so the ship
+decides. Salvage ships such as the Reclaimer also have gun turrets: there it stays Turret until you switch to salvage
+mode. **Armor** is shown as the stock value; the game does not report its current state, nor cooling as a percentage.
+
+**Mining.** The game does not report the laser, the rock, its charge or the fitted modules. The Mining window, field
+and page therefore show no values, only buttons: modules 1 to 3, switch laser mode (fracture or extract), speed
+limiter slower and faster, and “Jettison volatile cargo” with a hold. There are always three module buttons: the
+dashboard does not know how many modules your laser has, and a button without a module does nothing. I could not
+check whether the game accepts the jettison from a turret.
+
+**Thruster messages.** During a quantum jump the game reports thruster faults although nothing is broken. That came as
+feedback from the game, I do not know the reason. Notices and faults of the thrusters therefore only count in SCM
+mode. In NAV mode and during a quantum jump the warning light, the notice, the log, the checklist and the landing
+prompt stay quiet about them, and for three more seconds after switching. A fault that persists appears as soon as you
+switch to SCM mode. “Thrusters off” is always shown. Vehicles without a flight mode show the messages as before.
 
 
 ## MFD view
@@ -311,7 +336,8 @@ sheet and show their largest field there instead.
 | Flight | instruments, flight control, doors and hatches, pilot, checklist |
 | Combat | weapons, polar plot of the shields, missiles, missile defense, state |
 | Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
-| Scan, Mining, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
+| Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
+| Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
 | Quantum | quantum drive, ship data, tanks, flight recorder, state |
 | On foot | character and equipment, actions, environment, performance, server, session, account |
 | Trading | trade potential, trading logs, finances, account |
@@ -512,6 +538,16 @@ chooser in 49 steps, and the stability check of 5.4 on all three views plus seve
 different views through the direct addresses (80 points). All older checks still pass, adapted to the new options
 layout and the chooser where they use them. Not tested with the real game: I do not know whether mining lasers and
 salvage heads depend on weapon power in the game, so the amber warning only states the condition.
+
+Mining, turret and thrusters (5.6.1) were tested in 35 steps on all three views at once: in the turret of the MOLE and
+on the second seat of the ROC-DS “Auto” shows Mining whatever mode the game reports there, salvage mode goes before the
+gunner role, and the gun turrets of the Cutlass and the Reclaimer stay Turret. Mining has exactly its buttons and no
+values in every view, one tap sends one command, and the jettison needs a hold. A thruster fault is shown in SCM mode,
+not in NAV mode or during a quantum jump, and again three seconds after switching back, without a second log entry.
+The checks of the classic, MFD and Leitstand views, the stability check (80 points) and the German/English pass over
+all three views ran as well. Not tested with the real game: which mode it reports in the MOLE turret, whether it
+accepts the module buttons and the jettison from a turret, and whether it reports thruster faults only during the jump
+or in all of NAV mode.
 
 The Inventory tab (5.5) was tested the same way, 69 steps each in the classic and Leitstand views and 67 in the
 MFD view: blueprints from the running `Game.log` and from old logs, entries by hand, clearing and reading again,

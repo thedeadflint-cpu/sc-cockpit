@@ -36,9 +36,9 @@ async def main():
         # 4 Ansicht folgt dem Spiel
         ctl({"op": "MINING", "cls": "MISC_Prospector", "name": "MISC Prospector"}); await pg.wait_for_timeout(600)
         ok("Bergbaumodus wechselt die Ansicht", await pg.evaluate("ST.mode") == "BERGBAU")
-        ok("Prospector: 1 Modultaste", await pg.evaluate("MFDS[0].kst.slice(1,5).join('')") == "0330", await pg.evaluate("MFDS[0].kst.join('')"))
-        await pg.locator(".mfd").nth(0).locator('[data-f="mp"]').click(); await pg.wait_for_timeout(300)
-        ok("Modulplätze von Hand auf 2", await pg.evaluate("MFDS[0].kst.slice(1,5).join('')") == "0030")
+        # seit 5.6.1 nur Tasten: immer MODUL 1 bis 3 und LASER-ART, keine Werte des Lasers ab Werk, keine Einstellung der Modulplätze
+        ok("Bergbau: Tasten MODUL 1 bis 3 und LASER-ART", await pg.evaluate("MFDS[0].kst.slice(1).join('')") == "00003", await pg.evaluate("MFDS[0].kst.join('')"))
+        ok("Seite BERGBAU ohne Laserwerte und Modulplätze", await pg.evaluate("MFDS[0].pid=='bergbau' && !MFDS[0].pg.querySelector('[data-f]') && !/AB WERK|PLÄTZE|OPTIMAL/.test(MFDS[0].pg.textContent)"), await pg.evaluate("MFDS[0].pg.textContent"))
         await pg.locator(".mfd").nth(0).locator('[data-k="2"]').click(); await pg.wait_for_timeout(600)
         ok("MODUL 2 löst consumable2 aus", "ACTION v_mining_use_consumable2" in mock_log())
         # 5 gefährliche Aktion: kurz tippen nichts, halten löst aus

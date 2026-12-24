@@ -193,7 +193,7 @@ body.lowmotion #sweep,body.an1 #sweep,body.lowmotion #boot,body:not(.an2) #scanS
    Balken, die sich mit jedem Datenpaket ändern, springen: ihr Nachgleiten wäre sonst eine Dauer-Animation durch die Hintertür. */
 body.an1 .bar>i,body.an1 #spdBarFill,body.an1 .tank>i,body.an1 .shseg,body.an1 .zone,body.an1 #hullBody,body.an1 #rtShip{transition:none}
 body.an1 #qt.travel #route .line{animation:none}
-body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.live i,body.an1 .ph .ln,body.an1 .ph .t::before,body.an1 #scanSweep,body.an1 .beam,body.an1 .rock,body.an1 .active .spark,body.an1 .tank.in>i::after,body.an1 .tank.out>i::after,body.an1 .active .impact{animation:none!important}
+body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.live i,body.an1 .ph .ln,body.an1 .ph .t::before,body.an1 #scanSweep,body.an1 .beam,body.an1 .tank.in>i::after,body.an1 .tank.out>i::after{animation:none!important}
 #flightInst{transition:opacity .5s}
 #flightInst.dimmed{opacity:.14}
 .spin{transform-box:view-box;transform-origin:500px 250px;animation:spin var(--d,90s) linear infinite}
@@ -770,18 +770,27 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .L-mhoch #scan .body,.L-mquer #scan .body{grid-template-rows:auto auto} .L-mhoch #scanSvg,.L-mquer #scanSvg{height:auto;max-height:34rem}
 
 /* ---------- Bergbau, Bergung, Betankung ---------- */
-#mine .body,#salv .body,#refuel .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
-#mineLeft,#salvLeft,#refLeft{display:flex;flex-direction:column;gap:.8rem;min-height:0;min-width:0}
-#mineSvg,#salvSvg{width:100%;flex:1 1 0;min-height:10rem;display:block;overflow:visible}
+#salv .body,#refuel .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
+#salvLeft,#refLeft{display:flex;flex-direction:column;gap:.8rem;min-height:0;min-width:0}
+#salvSvg{width:100%;flex:1 1 0;min-height:10rem;display:block;overflow:visible}
+/* Bergbau zeigt nur Tasten: Laser, Gestein und Ladung meldet das Spiel nicht. Zwölf Spalten: die Module zu dritt in einer Zeile,
+   darunter Laserart, Tempolimit und Abwurf. Auf dem Monitor wachsen die Tasten mit dem Fenster, bis sie bequem zu treffen sind;
+   im schmalen Fenster stehen Laserart, Tempolimit und Abwurf untereinander. */
+#mine .body{display:flex;flex-direction:column;gap:.8rem;padding-bottom:.3rem}
+#mine .modecall,#mine .srcNote{flex:none;margin-top:0}
+#mineCtl{grid-template-columns:repeat(12,1fr)}
+#mineCtl .btn{grid-column:span 4}
+#mineCtl .btn[data-hold]{grid-column:span 2}
+.L-hoch #mineCtl,.L-quer #mineCtl{flex:0 1 auto;min-height:0;grid-template-rows:auto minmax(3.4rem,8rem) auto minmax(3.4rem,8rem)}
+.L-hoch #mineCtl .btn,.L-quer #mineCtl .btn{min-height:0}
+@container (max-width:60rem){
+  #mineCtl .btn[data-hold]{grid-column:span 6}
+  #mineCtl .btn[data-act="v_toggle_mining_laser_type"],#mineCtl .btn.danger{grid-column:1/-1}
+  .L-hoch #mineCtl,.L-quer #mineCtl{grid-template-rows:auto minmax(3.4rem,8rem) auto repeat(3,minmax(3.4rem,8rem))}
+}
 .beam{stroke:var(--amber);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--amber));stroke-dasharray:14 8;animation:beam .35s linear infinite;opacity:.15;transition:opacity .4s}
 .active .beam{opacity:1}
 @keyframes beam{to{stroke-dashoffset:-22}}
-.rock{fill:rgb(var(--hr) / .06);stroke:var(--label);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:rock 60s linear infinite}
-@keyframes rock{to{transform:rotate(360deg)}}
-.spark{fill:var(--amber);opacity:0}
-.active .spark{animation:sparkFly .7s ease-out infinite}
-@keyframes sparkFly{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-.used{animation:okFlash .6s ease-out}
 .tank{flex:1 1 0;min-height:8rem;position:relative;border:1px solid rgb(var(--hr) / .4);background:rgba(0,0,0,.3);overflow:hidden;
   clip-path:polygon(1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%,0 1rem)}
 .tank>i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgb(var(--hr) / .2),rgb(var(--hr) / .55));transition:width .5s}
@@ -795,9 +804,9 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .tank .tv b{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:5rem}
 .tank .tv>span{display:block;font-size:1.3rem;color:var(--label);margin-top:.3rem}
 .tank .tf{position:absolute;left:1.4rem;bottom:.8rem;font-size:1.4rem}
-@container (max-width:70rem){ #mine .body,#salv .body,#refuel .body{grid-template-columns:1fr;grid-template-rows:minmax(12rem,1fr) auto} }
-.L-mhoch #mine .body,.L-mhoch #salv .body,.L-mhoch #refuel .body,.L-mquer #mine .body,.L-mquer #salv .body,.L-mquer #refuel .body{grid-template-rows:auto auto}
-.L-mhoch #mineSvg,.L-mhoch #salvSvg,.L-mquer #mineSvg,.L-mquer #salvSvg{flex:none;height:16rem} .L-mhoch .tank,.L-mquer .tank{flex:none;height:10rem}
+@container (max-width:70rem){ #salv .body,#refuel .body{grid-template-columns:1fr;grid-template-rows:minmax(12rem,1fr) auto} }
+.L-mhoch #salv .body,.L-mhoch #refuel .body,.L-mquer #salv .body,.L-mquer #refuel .body{grid-template-rows:auto auto}
+.L-mhoch #salvSvg,.L-mquer #salvSvg{flex:none;height:16rem} .L-mhoch .tank,.L-mquer .tank{flex:none;height:10rem}
 
 /* ---------- Schiffsdaten, Checkliste, Flugschreiber ---------- */
 #specTiles{grid-template-columns:repeat(4,1fr);gap:.5rem 1rem}
@@ -848,10 +857,6 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #salv .ctl .btn{min-height:3.2rem} #salv .ctl{gap:.45rem}
 #srvTiles b.mut{font-size:1.3rem;white-space:normal;line-height:1.1}
 #money{margin-top:.2rem} #money b{font-size:2.5rem} #law{margin-top:.4rem}
-.rock2{fill:none;stroke:var(--label);stroke-opacity:.5;stroke-width:1}
-.impact{opacity:0;transform-box:fill-box;transform-origin:center}
-.active .impact{animation:impact .5s ease-in-out infinite alternate}
-@keyframes impact{from{opacity:.35;transform:scale(.7)}to{opacity:.95;transform:scale(1.3)}}
 #pil #hrBig{font-size:4.2rem} #pil #hrSpark{height:2.4rem}
 #gearExtra span{color:var(--value)}
 .mrow>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -1211,38 +1216,20 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   <section class="pnl" id="mine">
     <div class="ph"><span class="t">Bergbau</span><span class="ln"></span><span class="n" id="mineNote"></span></div>
     <div class="body">
-      <div id="mineLeft">
-        <div class="modecall pw" id="minePw"><span><b>Energie aus</b><span id="minePwTxt"></span></span><button class="btn" id="minePwBtn" data-act="v_power_toggle">Energie einschalten</button></div>
-        <svg id="mineSvg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet" aria-label="Bergbaulaser">
-          <defs><radialGradient id="rockGlow"><stop offset="0" stop-color="#ffb13b" stop-opacity=".5"/><stop offset="1" stop-color="#ffb13b" stop-opacity="0"/></radialGradient></defs>
-          <path d="M10 84 H58 L72 92 H88 L100 104 V116 L88 128 H72 L58 136 H10 Z" fill="rgb(var(--hr) / .08)" stroke="var(--holo)" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M22 84 V136 M34 84 V136 M46 84 V136 M72 92 V128 M10 100 H58 M10 120 H58" stroke="var(--holo)" stroke-opacity=".45"/>
-          <path d="M10 70 H44 L52 84 M10 150 H44 L52 136" fill="none" stroke="var(--holo)" stroke-opacity=".6" stroke-width="1.5"/>
-          <circle cx="100" cy="110" r="6" fill="#ffb13b"/><circle cx="100" cy="110" r="11" fill="none" stroke="#ffb13b" stroke-opacity=".5"/>
-          <line class="beam" x1="108" y1="110" x2="452" y2="110"/>
-          <circle cx="470" cy="110" r="60" fill="url(#rockGlow)" class="impact"/>
-          <g class="rock"><path d="M470 52 L524 40 L572 78 L582 132 L544 176 L484 180 L446 142 L440 92 Z" style="fill:rgb(var(--hr) / .06);stroke:var(--label);stroke-width:1.6"/>
-            <path class="rock2" d="M470 52 L502 96 L572 78 M502 96 L544 176 M502 96 L446 142 M502 96 L440 92 M524 40 L502 96 M484 180 L502 96 L582 132"/></g>
-          <g transform="translate(452 110)"><circle class="spark" r="3" style="--dx:-26px;--dy:-30px"/><circle class="spark" r="2.5" style="--dx:-34px;--dy:18px;animation-delay:.2s"/><circle class="spark" r="2" style="--dx:-12px;--dy:38px;animation-delay:.4s"/><circle class="spark" r="2" style="--dx:-40px;--dy:-8px;animation-delay:.55s"/></g>
-          <g id="mineScale"></g>
-        </svg>
-        <div class="tiles" id="mineData" style="grid-template-columns:repeat(4,1fr)"></div>
-      </div>
-      <div class="ctl">
-        <div class="modecall" id="mineCall"><span>Das Schiff ist nicht im Bergbaumodus.</span><button class="btn" data-act="v_set_mining_mode">Bergbaumodus</button></div>
-        <div class="cap">Laser</div>
-        <button class="btn wide" data-act="v_toggle_mining_laser_type">Laserart wechseln: Brechen / Abbauen</button>
-        <div class="cap">Module <span class="mut" id="mineSlotTxt"></span><span class="stp"><button type="button" class="btn always" data-mod="-1" aria-label="Ein Modulplatz weniger">−</button><button type="button" class="btn always" data-mod="1" aria-label="Ein Modulplatz mehr">+</button></span></div>
-        <button class="btn" id="mm1" data-act="v_mining_use_consumable1" data-fx="used">Modul 1</button>
-        <button class="btn" id="mm2" data-act="v_mining_use_consumable2" data-fx="used">Modul 2</button>
-        <button class="btn" id="mm3" data-act="v_mining_use_consumable3" data-fx="used">Modul 3</button>
-        <div class="srcNote wide" id="mineSlotNote">Welcher Laser eingebaut ist, meldet das Spiel nicht. Mit − und + stellst du ein, wie viele Module er trägt.</div>
-        <div class="cap">Tempolimit und Fracht</div>
+      <div class="modecall pw" id="minePw"><span><b>Energie aus</b><span id="minePwTxt"></span></span><button class="btn" id="minePwBtn" data-act="v_power_toggle">Energie einschalten</button></div>
+      <div class="modecall" id="mineCall"><span>Das Schiff ist nicht im Bergbaumodus.</span><button class="btn" data-act="v_set_mining_mode">Bergbaumodus</button></div>
+      <div class="ctl" id="mineCtl">
+        <div class="cap">Module</div>
+        <button class="btn" data-act="v_mining_use_consumable1">Modul 1</button>
+        <button class="btn" data-act="v_mining_use_consumable2">Modul 2</button>
+        <button class="btn" data-act="v_mining_use_consumable3">Modul 3</button>
+        <div class="cap">Laser, Tempolimit und Fracht</div>
+        <button class="btn" data-act="v_toggle_mining_laser_type">Laserart wechseln: Brechen / Abbauen</button>
         <button class="btn" data-act="v_ifcs_speed_limiter_down" data-hold="1">Langsamer<i class="hp"></i></button>
         <button class="btn" data-act="v_ifcs_speed_limiter_up" data-hold="1">Schneller<i class="hp"></i></button>
-        <button class="btn danger wide" data-act="v_jettison_volatile_cargo" data-confirm="1500">Flüchtige Fracht abwerfen (halten)<i class="hp"></i></button>
-        <div class="srcNote wide">Gesteinswerte, Ladung und Laserleistung sendet das Spiel nicht. Die Laserdaten stammen aus der Werksausstattung.</div>
+        <button class="btn danger" data-act="v_jettison_volatile_cargo" data-confirm="1500">Flüchtige Fracht abwerfen (halten)<i class="hp"></i></button>
       </div>
+      <div class="srcNote">Laser, Gestein und Ladung meldet das Spiel nicht. Darum stehen hier nur Tasten.</div>
     </div>
   </section>
 
@@ -1556,6 +1543,7 @@ function onFrame(f){
   anim.inVeh=!!ins; anim.qt=en(get(st,"quantumTravel.state"),"QUANTUM_TRAVEL_STATE_"); anim.spool=num(get(st,"quantumTravel.spoolRatio"))||0;
   const bal=num(get(f,"actor.state.uecBalance")); if (bal && sess.uec0===undefined) sess.uec0=bal;
   lastFrameAt=now;
+  SCHUB.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
   watchComfort(f);
   watchV4(f);
   decideView();
@@ -1583,6 +1571,7 @@ function watchComfort(f){
   // Bauteil-Störungen (steigende Flanke)
   const an=get(vs,"annunciators");
   if (an) for (const [k,l] of COMP){
+    if (k==="thr" && SCHUB.ruht) continue; // im NAV-Modus und im Sprung ohne Meldung; was vorher im SCM-Modus gemeldet war, gilt weiter als gemeldet
     const s=en(an[k],"ANNUNCIATOR_STATE_"), cls= s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor":"";
     const prev=sess.prevAnn["c_"+k]||"";
     if (cls && cls!==prev && (cls==="major" || prev==="")){ if (view!=="turret" && !(viewMode==="auto" && gameView()==="turret")) toast(`${cls==="major"?"Störung":"Hinweis"}: ${l}`, cls==="major"?"Bauteil prüfen, ggf. landen und reparieren":"", cls==="major"?"bad":"warn"); logDmg(`${l}: ${cls==="major"?"Störung":"Hinweis"}`); }
@@ -1633,7 +1622,7 @@ function serviceNeeds(vs, ins){
   const hp=num(vs.health); if(hp!==undefined && hp<0.995) out.push(["Rumpf", pct(hp)+" %", hp<0.5?"r":"a"]);
   const h2=num(get(ins,"hydrogenFuel")); if(h2!==undefined && h2<0.9) out.push(["Wasserstoff", pct(h2)+" %", h2<0.2?"r":""]);
   const qf=num(get(ins,"quantumFuel")); if(qf!==undefined && qf<0.9) out.push(["Quantum", pct(qf)+" %", qf<0.15?"r":""]);
-  const an=vs.annunciators; if(an){ const bad=COMP.filter(([k])=>/MINOR|MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_"))).map(([,l])=>l); if(bad.length) out.push(["Störungen", bad.join(", "), "a"]); }
+  const an=SCHUB.meld(vs); if(an){ const bad=COMP.filter(([k])=>/MINOR|MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_"))).map(([,l])=>l); if(bad.length) out.push(["Störungen", bad.join(", "), "a"]); }
   { // Täuschkörper: unter dem Bestand ab Werk (falls bekannt), sonst unter fünf Stück
     const cc=cmCounts(get(F,"weapons")), cap=(shipRec&&shipRec.cm)||[0,0], lo=(v,c)=> v!==undefined && v!==null && (c? v<c : v<5);
     if (lo(cc.d,cap[0]) || lo(cc.n,cap[1])) out.push(["Täuschkörper", `Decoy ${cc.d??"—"}, Noise ${cc.n??"—"}`, (cc.d===0||cc.n===0)?"r":"a"]);
@@ -1861,7 +1850,7 @@ function renderDefense(vs){
   setAttr("hullBody","stroke", hp===undefined? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
   setAttr("hullCracks","opacity", hp===undefined? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
   $("hullWarn").classList.toggle("show", hp!==undefined && hp<0.4);
-  const an=get(vs,"annunciators"), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
+  const an=SCHUB.meld(vs), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
   for (const [k] of COMP){
     const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
     const off = s==="OFF" || (pw && pwOf[k] && pw[pwOf[k]]===false);
@@ -1892,7 +1881,7 @@ function renderFuel(vs, ins){
   $("fuel").classList.toggle("off", !vs);
 }
 function renderAnn(vs){
-  const an=get(vs,"annunciators"); let worst=0, newMajor=false;
+  const an=SCHUB.meld(vs); let worst=0, newMajor=false;
   for(const [k] of ANN){ const el=$("ann_"+k); const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
     const cls = s==="NOMINAL"?"nom": s==="OFF"?"off": s.startsWith("MINOR")?"minor": s.startsWith("MAJOR")?"major":"";
     const c="cell "+cls+(s.endsWith("FLASHING")?" flash":""); if(el.className!==c) el.className=c;
@@ -2302,10 +2291,10 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.6.0";
+const VERSION = "5.6.1";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
-const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}, mods:{}}, jget("cfg",{}));
+const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
 if (CFG.shake===undefined) CFG.shake = (CFG.anim|0)>0 ? 1 : 0; // bis 5.1 hing das Ruckeln an den Animationen
 function saveCfg(){ store.set("cfg", JSON.stringify(CFG)); }
 AN = CALM ? 0 : Math.max(0, Math.min(2, CFG.anim|0)); LOW = AN===0; HZ = [5,10,20].includes(+CFG.hz) ? +CFG.hz : 10;
@@ -2315,8 +2304,7 @@ const norm = s => String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const DEMO_W = {cf337pantherrepeater:{n:"CF-337 Panther Repeater",s:3,a:43.7,d:545.6,u:278.9,r:1924,v:1480,f:750,t:"E"}, m5acannon:{n:"M5A Cannon",s:3,a:410.2,d:683.6,u:415.8,r:2404,v:1184,f:100,t:"E"}};
 const DEMO_S = {drak_cutlass_black:{n:"Drake Cutlass Black",m:"DRAK",mn:"Drake Interplanetary",role:"Light Freight / Medium Fighter",size:3,crew:3,l:37.5,w:26.5,h:11.5,mass:253527,cargo:46,scm:217,boost:465,max:1150,pyr:[39,35,110],
   h2:7800,qf:4600,qrange:422,qspeed:238314,qspool:6.9,hull:29760,shield:7200,dps:2797.8,alpha:151.4,guns:[["CF-337 Panther Repeater",4],["Mantis GT-220 Gatling",2]],
-  msl:[["Tempest II Missile",8,"CS",2,1700,10000,1029],["Arrester III Missile",8,"CS",3,3200,25000,858]],cm:[48,5],doors:["rechts","links","Heck"],caps:["tractor"],gnd:false,
-  laser:[{n:"Arbor MH1 Mining Laser",s:1,opt:60,max:180,inst:-35,res:25,win:40,rate:0}]}};
+  msl:[["Tempest II Missile",8,"CS",2,1700,10000,1029],["Arrester III Missile",8,"CS",3,3200,25000,858]],cm:[48,5],doors:["rechts","links","Heck"],caps:["tractor"],gnd:false}};
 let WDB={}, SDB={}, SDB_NEU=false, DSTAND="", shipKey=null, shipRec=null, bridgeVer="";
 const wcache=new Map();
 /* Tabellen im Format von Version 5: Waffen nach Klassenname, Schiffe nach Klassenname */
@@ -2331,7 +2319,6 @@ function adaptShip(r){
   const o=Object.assign({mn:"", size:0, h:0, guns:[], gnd:false}, r, {_k:1});
   // Tabelle des Programms: [Name, Größe, Lenkart, Schaden, Erfassung, Anzahl, Tempo]; diese Ansicht rechnet mit [Name, Anzahl, Lenkart, Größe, Schaden, Erfassung, Tempo]
   if (SDB_NEU) o.msl=(r.msl||[]).map(m=>[m[0], m[5], m[2], m[1], m[3], m[4], m[6]||0]);
-  if (r.laser && !Array.isArray(r.laser)) o.laser=Array.from({length:Math.min(3, r.lasers||1)}, ()=>Object.assign({rate:0}, r.laser));
   return o;
 }
 function ship(){
@@ -2386,7 +2373,7 @@ const TPL_H = {
   combat:[["*",["hero",24]],[18,["weap",14],["msl",10]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,[7,["loc",14],["ctr",10]],[7,["perf",13,0],["srv",11]],[3,["log",24]]], // seit 5.6 mit den Raketen; dafür ist „Leistung“ hier ab Werk ausgeblendet, sonst reicht im Querformat der Platz nicht
   turret:[["*",["qt",24]],[20,["def",24]],[23,["weap",24]],[8,["loc",14],["ctr",10]],[20,["hero",24,0]],[7,["pil",24,0]],[8,["fuel",24,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]],
   scan:[["*",["hero",24]],[22,["scan",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
-  mining:[["*",["hero",24]],[22,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
+  mining:[["*",["hero",24]],[14,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL], // seit 5.6.1 nur noch Tasten und darum flacher; den Platz bekommen die Instrumente
   salvage:[["*",["hero",24]],[25,["salv",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   refuel:[["*",["hero",24]],[19,["refuel",24]],[13,["def",15],["doors",9]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   nav:[["*",["hero",24]],[8,["qt",24]],[13,["fuel",9],["spec",15]],[8,["rec",24]],[6,["ann",24]],[7,["pil",24]],[13,["ifcs",15,0],["doors",9,0]],[9,["chk",24,0]],...TAIL],
@@ -2398,7 +2385,8 @@ const TPL_Q = {
   flight:[[19,["hero","*"],["qt",8],["loc",7],["ctr",7],["rec",8]],[14,["def",13],["fuel",7],["ann",10],["pil","*"],["threat",14],["chk",8]],[15,["ifcs",14],["doors",11],["weap",14],["spec",9],["perf",7],["srv",6],["log",4]]],
   combat:[[19,["hero","*"],["threat",14],["loc",7],["qt",8],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["weap","*"],["msl",12],["ifcs",14],["doors",11],["spec",9],["perf",8],["srv",6],["log",4]]],
   turret:[[24,["qt","*"],["loc",9],["ctr",9]],[24,["def",20],["weap","*"]]],
-  scan:QM("scan","fuel"), mining:QM("mine","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
+  scan:QM("scan","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
+  mining:[[19,["hero","*"],["mine",13],["ann",10]],[15,["def",20],["loc",11],["ctr",11]],[14,["fuel",10],["perf",12],["srv",11],["log",9],["pil",9],["spec",13],["chk",8],["rec",8]]], // die Tasten stehen unter den Instrumenten
   nav:[[19,["hero","*"],["qt",8],["rec",8]],[14,["fuel",7],["spec",13],["ann",10],["pil","*"]],[15,["loc",7],["ctr",8],["chk",8],["ifcs",14],["doors",11],["perf",8],["srv",6],["log","*"]]],
   foot:[[24,["char","*"]],[12,["act","*"],["env",8],["log",4]],[12,["loc","*"],["ctr",9],["perf",10],["srv",9]]],
   trade:[[16,["trp","*"]],[16,["trl","*"]],[16,["trf","*"]]],
@@ -2526,8 +2514,11 @@ let viewMode = store.get("view") || "auto", view = "flight", viewCand = "flight"
 function gameView(){
   if (!F) return "flight";
   if (!get(F,"vehicle.state")) return F.actor? "foot":"flight";
-  if (en(get(F,"actor.state.crewRole"),"ACTOR_CREW_ROLE_")==="GUNNER") return "turret";
-  return OP2VIEW[en(get(F,"actor.state.operatorMode"),"ACTOR_OPERATOR_MODE_")] || "flight";
+  const op=en(get(F,"actor.state.operatorMode"),"ACTOR_OPERATOR_MODE_"), rolle=en(get(F,"actor.state.crewRole"),"ACTOR_CREW_ROLE_");
+  // Bergbau und Bergung gehen vor dem Turm: Im Turm einer MOLE sitzt man am Bergbaulaser, nicht an einem Geschütz (gemeinsam.js)
+  const arbeit=PLATZ.arbeit(op, rolle, ship()); if (arbeit) return arbeit==="mine"? "mining":"salvage";
+  if (rolle==="GUNNER") return "turret";
+  return OP2VIEW[op] || "flight";
 }
 function decideView(){
   let want=viewMode;
@@ -2899,7 +2890,6 @@ function renderScan(c){
   setHTML("scanTiles", tiles([["Radar", !c.vs? "—" : rs.startsWith("MAJOR")? "Störung" : rs.startsWith("MINOR")? "Hinweis" : rs==="OFF"? "aus":"in Ordnung", rs.startsWith("MAJOR")?"r":rs.startsWith("MINOR")?"a":"g"],
     ["Sensoren", get(c.vs,"power.sensors")===false? "ohne Strom":"an", get(c.vs,"power.sensors")===false?"a":""], ["Pings von hier", String(pingCount)], ["Tempo", c.ins? NF0.format(num(c.ins.speed)||0)+" m/s":"—"]]));
 }
-let mineKey="";
 /* Bergbau und Bergung ohne Strom: Das Spiel meldet je Gruppe nur an oder aus. Gewarnt wird, wenn das Kraftwerk aus ist,
    und schwächer, wenn die Waffenenergie aus ist. Die Anzeige schaltet nichts: Die Taste in der Warnung drückt der Spieler selbst. */
 // Texte und Regeln der Energie-Warnung stehen in gemeinsam.js (ENERGIE), hier nur die Anzeige im Fenster und die Meldung.
@@ -2915,20 +2905,10 @@ function watchPower(c){ // einmal je Wechsel in den Modus melden, auch wenn das 
   if (k===pwSeen) return; pwSeen=k; if (!g) return;
   toast(ENERGIE.kopf[g], ENERGIE.txt[g][art], g==="pp"? "bad":"warn"); if (g==="pp"){ tone(440,.16,"square",.05); tone(330,.2,"square",.05,.2); }
 }
-function renderMine(c){
-  const on=opMode(c)==="MINING", sd=shipRec, lz=sd&&sd.laser&&sd.laser[0]; $("mineSvg").classList.toggle("active", on); callout("mineCall", !!c.vs && !on); powerCall("mine","mine",c,on);
-  setText("mineNote", on? "Bergbaumodus aktiv" : c.vs? (sd && !sd.caps.includes("mining")? "ohne Bergbaulaser ab Werk":"Bergbaumodus aus") : "");
-  const k=(lz? lz.n:"")+on; if (k!==mineKey){ mineKey=k; let h="";
-    if (lz&&lz.max){ const x=v=>102+350*v/lz.max; h=`<rect x="102" y="186" width="350" height="5" fill="rgba(82,217,255,.15)"/><rect x="102" y="186" width="${(x(lz.opt)-102).toFixed(0)}" height="5" fill="#3be38f"/>
-      <line x1="${x(lz.opt).toFixed(0)}" x2="${x(lz.opt).toFixed(0)}" y1="150" y2="196" stroke="#3be38f" stroke-dasharray="3 3"/>
-      <text x="${x(lz.opt).toFixed(0)}" y="212" text-anchor="middle" class="svgNum" font-size="17" fill="#3be38f">optimal bis ${NF0.format(lz.opt)} m</text><text x="452" y="178" text-anchor="end" class="svgNum" font-size="17" fill="#7fa6bd">Reichweite ${NF0.format(lz.max)} m</text>`; }
-    $("mineScale").innerHTML=h; }
-  const sg=v=>(v>0?"+":"")+NF0.format(v)+" %";
-  setHTML("mineData", tiles([["Laser ab Werk", lz? (sd.lasers>1? sd.lasers+"× ":"")+lz.n.replace(/ Mining Laser$/,""):"—"], lz&&["Instabilität", sg(lz.inst), lz.inst<=0?"g":"a"], lz&&["Widerstand", sg(lz.res), lz.res<=0?"g":"a"], lz&&["Optimales Fenster", sg(lz.win), lz.win>=0?"g":"a"]]));
-  const n=modSlots(); setText("mineSlotTxt", n+" "+(n===1?"Platz":"Plätze")); for (let i=1;i<=3;i++){ const b=$("mm"+i), d= i<=n? "":"none"; if (b.style.display!==d) b.style.display=d; }
+function renderMine(c){ // nur Tasten und der Stand des Modus: Laser, Gestein und Ladung meldet das Spiel nicht
+  const on=opMode(c)==="MINING", sd=shipRec; callout("mineCall", !!c.vs && !on); powerCall("mine","mine",c,on);
+  setText("mineNote", on? "Bergbaumodus aktiv" : c.vs? (sd && !(sd.caps||[]).includes("mining")? "ohne Bergbaulaser ab Werk":"Bergbaumodus aus") : "");
 }
-function modSlots(){ const k=(get(F,"vehicle.state.className")||"").toLowerCase(), c=CFG.mods&&CFG.mods[k], lz=shipRec&&shipRec.laser&&shipRec.laser[0]; return Number.isInteger(c)? c : lz&&Number.isInteger(lz.slots)? Math.max(0,Math.min(3,lz.slots)) : 2; }
-document.addEventListener("click", e=>{ const b=e.target.closest("[data-mod]"); if(!b) return; const k=(get(F,"vehicle.state.className")||"").toLowerCase(); CFG.mods=CFG.mods||{}; CFG.mods[k]=Math.max(0,Math.min(3,modSlots()+Number(b.dataset.mod))); saveCfg(); kick(); });
 function renderSalv(c){
   const on=opMode(c)==="SALVAGE", sd=shipRec; $("salvSvg").classList.toggle("active", on); callout("salvCall", !!c.vs && !on); powerCall("salv","salv",c,on);
   setText("salvNote", on? "Bergungsmodus aktiv" : c.vs? (sd && !sd.caps.includes("salvage")? "ohne Bergungsköpfe ab Werk":"Bergungsmodus aus") : "");
@@ -2957,7 +2937,7 @@ function renderSpec(c){
     ["Länge × Breite", `${NF0.format(sd.l)} × ${NF0.format(sd.w)} m`], ["Masse", NF0.format(sd.mass/1000)+" t"], ["Decoy / Noise", `${sd.cm[0]} / ${sd.cm[1]}`], ["Spool", sd.qspool? NF1.format(sd.qspool)+" s":"—"]].filter(t=>t[1]!=="—")));
 }
 function renderChk(c){
-  const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=get(vs,"annunciators")||{}, dr=get(vs,"doors");
+  const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=SCHUB.meld(vs)||{}, dr=get(vs,"doors");
   if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); return; }
   const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
   const gear=en(get(fs,"gear"),"VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), fault=COMP.some(([k])=>/MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_")));

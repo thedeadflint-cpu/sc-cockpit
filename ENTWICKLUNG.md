@@ -50,6 +50,14 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 - Was nur eine der beiden betrifft, hängt in der klassischen Quelle an `LOOK` oder am Objekt `LS`.
 - Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit die MFD-Ansicht
   es mitbekommt.
+- Seit 5.6.1 stehen dort auch zwei Regeln, die alle drei Ansichten teilen. `PLATZ.arbeit` sagt, ob ein Platz Bergbau
+  oder Bergung ist: Der Modus des Platzes geht vor der Rolle Schütze, und ein Turm auf einem Schiff mit `caps`
+  „mining“ zählt als Bergbau. `SCHUB` blendet Hinweise und Störungen der Triebwerke im NAV-Modus und im Quantensprung
+  aus, dazu drei Sekunden danach: `SCHUB.neu` läuft einmal je Datenpaket, `SCHUB.meld` gibt die Warnleuchten zurück.
+  Wer die Warnleuchten liest, nimmt `SCHUB.meld` und nicht `annunciators` direkt.
+- Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
+  `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
+  stimmen nicht, sobald der Spieler etwas anderes einbaut.
 - Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
   Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
   Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.

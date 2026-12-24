@@ -27,7 +27,7 @@ if (LANG === 'en') for (const k in EN) {
   const p = {rx: new RegExp(rx + '$'), order, en: EN[k]}, sp = parts[0].search(/\s/);
   if (sp > 0) { const w = parts[0].slice(0, sp); if (!PATS.has(w)) PATS.set(w, []); PATS.get(w).push(p); } else PANY.push(p);
 }
-// Das genauere Muster zuerst: mehr fester Text gewinnt (sonst griffe „GRÖSSE {0}“ vor „GRÖSSE {0#}, {1#} KÖPFE“).
+// Das genauere Muster zuerst: mehr fester Text gewinnt (sonst griffe „Ansicht: {0}“ vor „Ansicht: {0} (aktuell)“).
 for (const l of [...PATS.values(), PANY]) l.sort((a, b) => b.rx.source.length - a.rx.source.length);
 const RX_WORD = /[A-Za-zÄÖÜäöüß]{2}/;
 // T übersetzt einen deutschen Text. Schlüssel ist der deutsche Text selbst; fehlt er, bleibt er stehen.
@@ -268,4 +268,29 @@ const ENERGIE = {
   luecke(vs) { const p = vs && vs.power; return !p ? '' : !p.powerplants ? 'pp' : !p.weapons ? 'wp' : ''; }, // pp = Kraftwerk aus, wp = Waffenenergie aus
   // Aktion zum Knopf: gezielt einschalten, wenn das Spiel das anbietet, sonst der Umschalter
   akt(g, kann) { const [an, um] = g === 'pp' ? ['v_power_set_on', 'v_power_toggle'] : ['v_power_set_weapons_on', 'v_power_toggle_weapons']; return kann(an) ? an : um; }
+};
+// Welche Arbeit der Platz des Spielers verlangt: 'mine' für Bergbau, 'salv' für Bergung, sonst leer. Der Modus, den das Spiel
+// meldet, geht vor der Rolle: Wer im Turm einer MOLE sitzt, ist für das Spiel Schütze, bedient aber den Bergbaulaser.
+// Ein Turm auf einem Bergbauschiff (caps aus den Schiffsdaten) gilt deshalb als Bergbauplatz, auch solange das Spiel
+// dort noch keinen Bergbaumodus meldet. Alle Ansichten fragen hier, bevor sie die Turret-Ansicht wählen.
+const PLATZ = {
+  arbeit(op, rolle, schiff) {
+    if (op === 'MINING') return 'mine';
+    if (op === 'SALVAGE') return 'salv';
+    return (rolle === 'GUNNER' || op === 'TURRET') && schiff && (schiff.caps || []).includes('mining') ? 'mine' : '';
+  }
+};
+// Meldungen zu den Triebwerken zählen nur im SCM-Modus. Im NAV-Modus und im Quantensprung gelten sie als unauffällig,
+// auch noch drei Sekunden nach dem Wechsel zurück, damit ein Nachzügler des Spiels keine Meldung auslöst.
+// Ein Fahrzeug ohne Flugmodus zeigt sie immer. Abgeschaltete Triebwerke („aus“) sind keine Störung und bleiben sichtbar.
+const SCHUB = {
+  nach: 3000, bis: 0, ruht: false,
+  neu(vs) { // einmal je Datenpaket
+    const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
+    const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
+    if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
+    this.ruht = nav || jetzt < this.bis;
+  },
+  // Meldungen des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
+  meld(vs) { const a = vs && vs.annunciators; return a && this.ruht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
 };
