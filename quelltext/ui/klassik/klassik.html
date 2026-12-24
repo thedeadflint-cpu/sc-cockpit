@@ -746,7 +746,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .mrow .cnt{font-size:2.4rem;color:var(--holo)}
 .trk{font-family:var(--disp);font-weight:800;font-size:.9rem;letter-spacing:.1em;text-align:center;padding:.1rem .3rem;border:1px solid currentColor}
 .trk.IR{color:var(--orange)} .trk.EM{color:var(--violet)} .trk.CS{color:var(--holo)}
-@container (max-width:58rem){ .mrow{grid-template-columns:3rem minmax(0,1fr) 5.4rem 5.6rem 8.2rem} .mrow>:nth-child(4),.mrow>:nth-child(7){display:none} }
+@container (max-width:58rem){ .mrow{grid-template-columns:3rem minmax(0,1fr) 5.4rem 5.6rem 8.2rem} .mrow>:nth-child(4),.mrow>:nth-child(7){display:none} .mrow.mh{letter-spacing:.04em} } /* enger gesetzt, sonst ist „Aufschalten“ abgeschnitten */
 
 /* ---------- Scanner ---------- */
 #scan .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
@@ -2383,7 +2383,7 @@ const TAIL=[[7,["loc",14],["ctr",10]],[7,["perf",13],["srv",11]],[3,["log",24]]]
 const EXTRA=[[9,["spec",14,0],["chk",10,0]],[8,["rec",24,0]]];
 const TPL_H = {
   flight:[["*",["hero",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["qt",24]],[13,["ifcs",15],["doors",9]],[15,["weap",14,0],["threat",10,0]],[7,["pil",24]],...EXTRA,...TAIL],
-  combat:[["*",["hero",24]],[15,["weap",14],["msl",10]],[13,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,...TAIL],
+  combat:[["*",["hero",24]],[18,["weap",14],["msl",10]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,[7,["loc",14],["ctr",10]],[7,["perf",13,0],["srv",11]],[3,["log",24]]], // seit 5.6 mit den Raketen; dafür ist „Leistung“ hier ab Werk ausgeblendet, sonst reicht im Querformat der Platz nicht
   turret:[["*",["qt",24]],[20,["def",24]],[23,["weap",24]],[8,["loc",14],["ctr",10]],[20,["hero",24,0]],[7,["pil",24,0]],[8,["fuel",24,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]],
   scan:[["*",["hero",24]],[22,["scan",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   mining:[["*",["hero",24]],[22,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],

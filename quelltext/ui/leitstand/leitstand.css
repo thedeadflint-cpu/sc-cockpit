@@ -428,6 +428,12 @@ header::after{width:14rem;background:#CDE8E0;box-shadow:none}
 #ls .gw .ctl .btn{min-height:3.4rem}
 #ls .gw .ctl .btn.wide{grid-column:span 2}
 #ls .gw #scanTiles{grid-template-columns:repeat(4,1fr)!important}
+#ls .gw #mineData{grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr))!important} /* Platz für den Namen des Lasers, etwa „3× Arbor MH2“ */
+/* Aktionen: die sechs Knöpfe in einer Zeile und die Gesten zu acht. So haben auch die zusätzlichen Gesten, die das Spiel zu Fuß anbietet, ohne Rollen Platz. */
+#ls .gw #actBtns{grid-template-columns:repeat(6,1fr)}
+#ls .gw #actBtns .btn{min-height:3.6rem}
+#ls .gw #emotes{grid-template-columns:repeat(8,1fr)}
+#ls .gw #emotes .btn{min-height:2.4rem}
 /* Charakter: kleinere Ringe und der Puls daneben, damit Werte, Figur und Ausrüstung in der Höhe des Felds Platz haben */
 #ls .gw #char .body{grid-template-columns:40rem 1fr}
 #ls .gw #charLeft{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem 1.6rem;align-content:start}

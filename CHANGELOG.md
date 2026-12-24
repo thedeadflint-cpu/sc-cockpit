@@ -16,6 +16,8 @@
 
 - Raketen gehören zu Kampf, in allen drei Ansichten. Den Reiter „Raketen“ gibt es nicht mehr. Im Raketenmodus zeigt
   „Auto“ die Ansicht Kampf. In der MFD-Ansicht rückt dann die Seite RAKETEN nach vorn.
+- Klassische Ansicht, Kampf: „Raketen“ steht neben „Waffen“. Das Fenster „Leistung“ ist dort ab Werk ausgeblendet,
+  in den Optionen blendest du es wieder ein.
 - Leitstand: Die Blätter sind fest, jeder Wert hat seinen Platz. Fenster verschieben und ausblenden gibt es in der
   klassischen Ansicht. Auf dem Handy zeigt der Leitstand Flug bis Inventar weiter als Fenster untereinander.
 

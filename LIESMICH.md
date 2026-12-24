@@ -25,7 +25,8 @@ Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `REA
   Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt. Siehe
   „Bedienung: Leitstand“.
 - **Raketen gehören zu Kampf**, in allen drei Ansichten. Den Reiter „Raketen“ gibt es nicht mehr. Schaltest du im
-  Spiel in den Raketenmodus, zeigt „Auto“ die Ansicht Kampf.
+  Spiel in den Raketenmodus, zeigt „Auto“ die Ansicht Kampf. In der klassischen Ansicht steht das Fenster „Raketen“
+  dort neben „Waffen“; das Fenster „Leistung“ ist in Kampf ab Werk ausgeblendet (Optionen, „Fenster“).
 
 
 ## Neu in 5.5
@@ -816,7 +817,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Kopieren, Zurücksetzen. Übernahme der Einstellungen aus 5.1.
 - **Updates**: mit nachgebautem GitHub unter Linux und unter Wine: Einbau, beschädigter Download, neue Version stürzt ab
   oder antwortet nicht (beide Male kommt die alte zurück), Daten bleiben erhalten. Nicht unter echtem Windows geprüft.
-- **MFD** (40 Schritte): Seitenwahl für alle Ansichten und nur für eine, auch nach einem
+- **MFD** (43 Schritte, seit 5.6 mit den Raketen in Kampf): Seitenwahl für alle Ansichten und nur für eine, auch nach einem
   Wechsel der Fenstergröße; festgehaltene Ansicht nach dem Neuladen; Wartungskarte in und
   außerhalb einer Waffenruhezone und in allen drei Einstellungen, „Später“, „mobiGlas öffnen“
   sendet genau diese eine Aktion; Ruckeln aus und ein, kleine Schäden und Reparatur lösen
@@ -845,7 +846,9 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Kategorie im Kassenbuch, Eingaben von Hand, Filter nach dem Neuladen, Betrieb ohne Spiel. Mit
   echten UEX-Preisen vom 22.12.2026: 60 Routen unabhängig nachgerechnet, keine Abweichung.
 - **Leitstand und Auswahl beim Start** (5.5):
-  - Leitstand, 51 Schritte: das Blatt im Hoch- und Querformat, auf Tablet und Handy. Turret, Panzerung, Quantensprung,
+  - Leitstand, seit 5.6 mit 70 Schritten: jeder Reiter als festes Blatt mit seinen Feldern, Raketenmodus auf dem Blatt
+    Kampf, Karten für Wartung und Abwehrhinweis, Tasten Flugmodus und VTOL, schmales Fenster zurück zu den Fenstern;
+    dazu das Blatt im Hoch- und Querformat, auf Tablet und Handy. Turret, Panzerung, Quantensprung,
     AFK-Erinnerung und Trading mit kaUEC/h und Flugzeiten wie in den anderen Ansichten. Die Warnung ohne Energie sendet
     nichts von selbst, ihre Taste genau einen Befehl. Der Hauptschalter schaltet nur mit Halten aus. Sperre, Raketenwarnung,
     getrennte Einstellungen von Leitstand und klassischer Ansicht.

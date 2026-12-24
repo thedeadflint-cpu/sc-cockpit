@@ -25,7 +25,8 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
   the left, the fields of the tab are on the right. On foot, Trading and Inventory use the whole sheet. See
   “Leitstand view”.
 - **Missiles are part of Combat**, in all three views. The “Missiles” tab is gone. When you switch to missile mode in
-  the game, “Auto” shows the Combat view.
+  the game, “Auto” shows the Combat view. In the classic view the “Missiles” window sits next to “Weapons” there; the
+  “Performance” window is hidden in Combat by default (Options, “Windows”).
 
 
 ## New in 5.5
@@ -503,7 +504,8 @@ untranslated text and overflow. The Windows program ran under Wine.
 Trading (5.3) was tested the same way, 24 steps per view; 60 routes with real UEX prices of 22 December
 2026 were recalculated independently without a difference.
 
-Leitstand and the chooser (5.5): the Leitstand in 51 steps (sheet in portrait and landscape, on tablet and phone,
+Leitstand and the chooser (5.5): the Leitstand in 70 steps since 5.6 (every tab as a fixed sheet with its fields, missile mode on the Combat
+sheet, cards for service and missile advice, sheet in portrait and landscape, on tablet and phone,
 turret, armor, quantum travel, AFK reminder, trading with kaUEC/h and flight times, the power warning sends nothing by
 itself and its button exactly one command, the main switch only switches off when held, lock, missile warning), the
 chooser in 49 steps, and the stability check of 5.4 on all three views plus several devices in one profile showing

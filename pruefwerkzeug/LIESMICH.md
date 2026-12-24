@@ -33,7 +33,7 @@ Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile v
 | `home/claude/testing/inventar551.py` | Inventar (5.5.1), 10 Schritte in der klassischen Ansicht: „An Bord“ und „Du bist hier“ zu Fuß, bei 36 s stummem Spiel und nach dem Ende des Spiels. Dauert rund anderthalb Minuten, beendet am Ende das Test-Spiel |
 | `home/claude/testing/live5.py` | MFD, 25 Bedienschritte (startet das Test-Spiel selbst neu) |
 | `tmp/t52/m52.py` | MFD, 21 Schritte (Warnungen, Wartungskarte, Ansichtswechsel) |
-| `tmp/t52/mfd52.py` | MFD 5.2, 40 Schritte (Seitenwahl, Karte, Ruckeln, Profile; nach dem Zurücksetzen eines Profils kommt seit 5.5 die Auswahl) |
+| `tmp/t52/mfd52.py` | MFD 5.2, 43 Schritte (Seitenwahl, Karte, Ruckeln, Profile; nach dem Zurücksetzen eines Profils kommt seit 5.5 die Auswahl; seit 5.6 zwölf Ansichten ohne „Raketen“, im Raketenmodus rückt die Seite RAKETEN in Kampf nach vorn). Vorher `LOOK=mfd FRISCH=1 MOCK=1 up52.sh` |
 | `tmp/t52/ed2.py`, `touch.py` | freie Anordnung mit Maus (21 Schritte) und Finger |
 | `tmp/t52/klive52.py` | Klassik, 20 Schritte |
 | `tmp/t52/k52.py` | Klassik 5.2, 28 Schritte (Profile, Ruckeln, Nachfrage, zwei Geräte) |
@@ -41,7 +41,7 @@ Vor jedem Prüfskript mit `FRISCH=1` starten: die Skripte setzen leere Profile v
 | `tmp/t52/lang.py` | Sprache und Übernahme aus 5.1, 21 Schritte (seit 5.5 über die Auswahl beim Start) |
 | `tmp/t52/pruefen_en.py` | alle Seiten und Ansichten deutsch gegen englisch: unübersetzte Texte, Überläufe. Aufruf mit `mfd`, `klassik`, `leitstand`, `start`, `beide` (MFD und Klassik) oder `alle`, je Ansicht rund 9 Minuten |
 | `tmp/t52/start55.py` | 5.5: Auswahl beim Start, 49 Schritte (drei Karten, „Nicht mehr fragen“, Tastatur, feste Adressen, Optionen aller Ansichten, zweites Gerät, Programm weg). Vorher `FRISCH=1 WAHL=1 up52.sh` |
-| `tmp/t52/leitstand55.py` | 5.5: Leitstand, 51 Schritte (Blatt, Turret, Panzerung, Sprung, Warnung ohne Energie, Tasten und Hauptschalter, Sperre, AFK-Erinnerung, Trading mit kaUEC/h, Hoch- und Querformat, Tablet, Handy, Wechsel der Ansicht). Vorher `FRISCH=1 MOCK=1 up52.sh` |
+| `tmp/t52/leitstand55.py` | Leitstand, seit 5.6 mit 70 Schritten (jeder Reiter als festes Blatt mit seinen Feldern in `BLATT`, kein Feld läuft über, Raketenmodus und alte Adresse `?view=missile` zeigen Kampf, Karten für Wartung und Abwehrhinweis, Tasten Flugmodus und VTOL, schmales Fenster zurück zu den Fenstern; dazu Blatt, Turret, Panzerung, Sprung, Warnung ohne Energie, Tasten und Hauptschalter, Sperre, AFK-Erinnerung, Trading mit kaUEC/h, Hoch- und Querformat, Tablet, Handy, Wechsel der Ansicht). Vorher `FRISCH=1 MOCK=1 up52.sh` |
 | `tmp/t52/trade53.py` | Trading vom Plan über Kauf, Teilverkauf und Bug bis zur Finanzübersicht, 24 Schritte. Aufruf mit `mfd`, `klassik` oder `leitstand`. Legt `handel.json` und `uex-cache.json` selbst an und beendet am Ende das Test-Spiel |
 | `home/claude/testing/vorschau.py` | erzeugt die sechs Vorschaubilder der Auswahl aus der Demo jeder Ansicht: `vorschau.py ZIELORDNER` |
 | `tmp/t52/sammeln.py` | sammelt Texte, die durch die Übersetzung laufen und keinen Eintrag haben |

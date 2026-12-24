@@ -20,7 +20,7 @@ LS = (() => {
   const FUSS = k => [176, [k, 0, 330], ["auf", 342, 330], ["schrift", 684, 304]];
   const SEITEN = {
     sheet: {z: [[392, ["riss", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("quant")]},
-    flight: {z: [[262, ["inst", 0, 988]], [240, ["f:ifcs", 0, 566], ["f:doors", 578, 410]], [140, ["f:pil", 0, 988]], FUSS("f:chk")]},
+    flight: {z: [[262, ["inst", 0, 988]], [248, ["f:ifcs", 0, 566], ["f:doors", 578, 410]], [140, ["f:pil", 0, 988]], FUSS("f:chk")]},
     combat: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:msl", 0, 566], ["f:threat", 578, 410]], FUSS("zust")]},
     turret: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:qt", 0, 988]], FUSS("zust")]},
     scan: {z: [[392, ["f:scan", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
@@ -44,7 +44,7 @@ LS = (() => {
                ["res", "Reserve", "", "", ""], ["qd", "Quantumantrieb", "", "qdrv", ""]];
   const REIHEN = [196, 278, 360, 442, 524];
   // Acht Tasten je Blatt. Das Blatt Flug zeigt Flugmodus und VTOL statt Schilde und Waffen (vierte Angabe: 1 = nur dort, 0 = dort nicht).
-  const TASTEN = [["mm", "Flugmodus", "v_master_mode_cycle", 1], ["gear", LX("Fahrwerk", "Gear"), "v_toggle_landing_system"], ["vtol", "VTOL", "v_vtol_toggle", 1], ["licht", "Licht", "v_lights"], ["tuer", "Türen", "v_toggle_all_doors"],
+  const TASTEN = [["mm", LX("Flugmodus", "Mode"), "v_master_mode_cycle", 1], ["gear", LX("Fahrwerk", "Gear"), "v_toggle_landing_system"], ["vtol", "VTOL", "v_vtol_toggle", 1], ["licht", "Licht", "v_lights"], ["tuer", "Türen", "v_toggle_all_doors"],
                   ["schloss", "Schlösser", "v_toggle_all_doorlocks"], ["shd", "Schilde", "v_power_toggle_shields", 0], ["wpn", "Waffen", "v_power_toggle_weapons", 0], ["thr", "Triebwerke", "v_power_toggle_thrusters"], ["qm", "Quantum", "v_set_quantum_mode"]];
   // Rollen stehen in der Schiffstabelle englisch. Im deutschen Blatt stehen sie deutsch, unbekannte bleiben, wie sie sind.
   const ROLLE = {"Anti-Air": "Flugabwehr", "Anti-Vehicle": "Fahrzeugabwehr", "Bomber": "Bomber", "Cargo": "Fracht", "Cleaning": "Reinigung", "Combat": "Kampf", "Corvette": "Korvette", "Destroyer": "Zerstörer",
