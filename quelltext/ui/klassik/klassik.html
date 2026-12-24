@@ -1543,7 +1543,7 @@ function onFrame(f){
   anim.inVeh=!!ins; anim.qt=en(get(st,"quantumTravel.state"),"QUANTUM_TRAVEL_STATE_"); anim.spool=num(get(st,"quantumTravel.spoolRatio"))||0;
   const bal=num(get(f,"actor.state.uecBalance")); if (bal && sess.uec0===undefined) sess.uec0=bal;
   lastFrameAt=now;
-  LEUCHTEN.neu(st); // Regeln für Triebwerks- und Waffenmeldungen (gemeinsam.js)
+  LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
   watchComfort(f);
   watchV4(f);
   decideView();
@@ -1569,7 +1569,7 @@ function push(a,v){ a.push(v); if(a.length>120) a.shift(); }
 function watchComfort(f){
   const vs=get(f,"vehicle.state"), fs=get(vs,"flight.state"), ins=get(vs,"flight.instruments"), now=performance.now();
   // Bauteil-Störungen (steigende Flanke)
-  const an=LEUCHTEN.meld(vs); // ohne den gelben Waffenhinweis (gemeinsam.js)
+  const an=LEUCHTEN.meld(vs);
   if (an) for (const [k,l] of COMP){
     if (k==="thr" && LEUCHTEN.schubRuht) continue; // im NAV-Modus und im Sprung ohne Meldung; was vorher im SCM-Modus gemeldet war, gilt weiter als gemeldet
     const s=en(an[k],"ANNUNCIATOR_STATE_"), cls= s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor":"";

@@ -399,7 +399,7 @@ LS = (() => {
 
   // Alles Übrige: etwa dreimal je Sekunde
   function langsam(c) {
-    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Regeln für Triebwerks- und Waffenmeldungen (gemeinsam.js)
+    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Triebwerksmeldungen nur im SCM-Modus (gemeinsam.js)
     const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", opm = a ? en(get(a, "state.operatorMode"), "ACTOR_OPERATOR_MODE_") : "UNSPECIFIED", crew = en(get(a, "state.crewRole"), "ACTOR_CREW_ROLE_");
     /* Kopf */
     tx("Art", typ === "GROUND" || typ === "GRAVLEV" ? "Fahrzeug" : "Schiff");

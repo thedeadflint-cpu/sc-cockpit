@@ -26,8 +26,6 @@ Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `REA
 - **Im Turm eines Bergbauschiffs** zeigt „Auto“ jetzt Bergbau statt Turret, etwa in der MOLE. Siehe „Turret“.
 - **Meldungen der Triebwerke nur im SCM-Modus.** Im NAV-Modus und im Quantensprung blendet das Dashboard Hinweise und
   Störungen der Triebwerke aus. Siehe „Meldungen der Triebwerke“.
-- **Der gelbe Hinweis der Waffen bleibt still.** Das Spiel schaltet ihn auch im normalen Flug, wenn alle Waffen bereit
-  sind. Die rote Störung und „Waffen aus“ stehen weiter da. Siehe „Meldungen der Waffen“.
 - **Leitstand, englisch:** Der Text am Kühlkreis ragt nicht mehr in das Feld des Kraftwerks, und die letzte Meldung im
   Feld „Zustand“ ist übersetzt.
 
@@ -347,9 +345,9 @@ zeigen die Meldungen wie bisher.
 
 **Meldungen der Waffen.** Das Spiel schaltet seine Warnleuchte WPN auch dann gelb, wenn alle Waffen bereit melden, im
 Quantensprung wie im normalen Flug im SCM-Modus. So zeigen es zwei Bilder aus dem Spiel (F8C), den Grund kenne ich
-nicht. Den gelben Hinweis der Waffen zeigt das Dashboard deshalb nicht mehr: Warnleuchte, „Waffen prüfen“, Meldung,
-Protokoll und die Nachfrage nach der Landung bleiben dazu still. Die rote Störung der Waffen und „Waffen aus“ stehen
-weiter da, und die Waffenliste nennt wie bisher zu jeder Waffe „bereit“, „nicht bereit“ oder „ohne Strom“.
+nicht. Das Dashboard zeigt den Hinweis so, wie das Spiel ihn meldet. „Waffen prüfen“ heißt dann nur, dass im Cockpit
+des Spiels die gelbe Leuchte an ist. Ob einer Waffe etwas fehlt, sagt die Waffenliste: Sie nennt zu jeder Waffe
+„bereit“, „nicht bereit“ oder „ohne Strom“.
 
 **Panzerung.** Neben dem Rumpf steht die Panzerung ab Werk aus den Spieldaten. Das ist nicht ihr aktueller
 Zustand, den meldet das Spiel nicht. Auch die Kühlleistung meldet es nicht in Prozent, nur ob die Kühler
@@ -909,13 +907,13 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Programms hinweg; Einträge von Hand, Übernahme aus dem Kassenbuch, Englisch, Betrieb ohne Spiel. Der Durchlauf
   auf Deutsch und Englisch schließt den Reiter in allen drei Ansichten ein.
 
-- **Bergbau, Turm, Triebwerke und Waffen** (5.6.1, 43 Schritte in allen drei Ansichten zugleich): Im Turm der MOLE und auf dem
+- **Bergbau, Turm und Triebwerke** (5.6.1, 37 Schritte in allen drei Ansichten zugleich): Im Turm der MOLE und auf dem
   zweiten Sitz der ROC-DS zeigt „Auto“ Bergbau, egal welchen Modus das Spiel dort meldet; der Bergungsmodus geht vor der
   Rolle Schütze; im Geschützturm von Cutlass und Reclaimer bleibt es bei Turret. Bergbau hat in jeder Ansicht genau die
   Tasten und keine Werte mehr, ein Tipp sendet einen Befehl, der Frachtabwurf nur mit Halten. Eine Störung der
   Triebwerke steht im SCM-Modus da, im NAV-Modus und im Quantensprung nicht, drei Sekunden nach dem Umschalten wieder,
-  und kommt dabei nicht zweimal ins Protokoll. Der gelbe Hinweis der Waffen bleibt in jeder Ansicht still, die rote
-  Störung und „Waffen aus“ stehen da. Im englischen Leitstand endet der Text am Kühlkreis vor dem Feld des Kraftwerks,
+  und kommt dabei nicht zweimal ins Protokoll. Der gelbe Hinweis der Waffen steht in jeder Ansicht da, wie das Spiel
+  ihn meldet, auch im NAV-Modus. Im englischen Leitstand endet der Text am Kühlkreis vor dem Feld des Kraftwerks,
   und die letzte Meldung im Feld „Zustand“ ist englisch. Dazu liefen die Prüfungen von Klassik, MFD und Leitstand, die
   Stabilität (80 Punkte) und der Durchlauf auf Deutsch und Englisch für alle drei Ansichten. Der Durchlauf misst im
   Leitstand jetzt auch Texte ohne eigenen Kasten und Texte, die über einem fremden Kasten liegen.

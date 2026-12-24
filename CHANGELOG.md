@@ -14,10 +14,6 @@
 - Hinweise und Störungen der Triebwerke zählen nur noch im SCM-Modus. Im NAV-Modus und im Quantensprung bleiben
   Warnleuchte, Meldung, Protokoll, Checkliste und die Nachfrage nach der Landung dazu still, auch noch drei Sekunden
   nach dem Umschalten. „Triebwerke aus“ steht weiter immer da.
-- Den gelben Hinweis der Waffen zeigt SC Cockpit nicht mehr. Das Spiel schaltet ihn auch im normalen Flug, im
-  Quantensprung wie im SCM-Modus, obwohl alle Waffen bereit melden. Warnleuchte, „Waffen prüfen“, Meldung, Protokoll
-  und die Nachfrage nach der Landung bleiben dazu still. Die rote Störung der Waffen und „Waffen aus“ stehen weiter
-  da, ebenso der Zustand jeder Waffe in der Waffenliste.
 
 ### Behoben
 
@@ -33,8 +29,9 @@
 - Geprüft ist das mit dem nachgebauten Spiel, nicht mit dem echten. Welchen Modus das Spiel im Turm der MOLE meldet,
   weiß ich nicht, deshalb entscheidet dort das Schiff. Ob das Spiel „Flüchtige Fracht abwerfen“ vom Turm aus annimmt,
   ist offen: Die Taste steht an jedem Platz. Bei den Meldungen der Triebwerke zählt der Stealth-Modus wie SCM.
-- Warum das Spiel den gelben Hinweis der Waffen und im Quantensprung die Störung der Triebwerke schaltet, meldet es
-  nicht. Beides stammt aus Bildern vom echten Spiel (F8C).
+- „Waffen prüfen“ kann auch im normalen Flug dastehen, obwohl alle Waffen bereit sind: Das Spiel schaltet seine
+  Leuchte WPN dann selbst gelb, und SC Cockpit zeigt sie so, wie das Spiel sie meldet. Den Grund meldet das Spiel
+  nicht, ebenso wenig für die Störung der Triebwerke im Quantensprung.
 
 ## 5.6 (24.12.2026), gegenüber 5.5.1
 

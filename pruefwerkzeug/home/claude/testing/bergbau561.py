@@ -1,10 +1,11 @@
 """5.6.1 gegen das Test-Spiel, in allen drei Ansichten zugleich: Bergbau zeigt nur Tasten, im Turm eines Bergbauschiffs zeigt „Auto“
-Bergbau statt Turret, Hinweise und Störungen der Triebwerke zählen nur im SCM-Modus, und der gelbe Hinweis der Waffen bleibt still.
-Dazu der englische Leitstand: Der Text am Kühlkreis passt in seinen Platz, die letzte Meldung im Feld „Zustand“ ist übersetzt.
+Bergbau statt Turret, und Hinweise und Störungen der Triebwerke zählen nur im SCM-Modus. Die übrigen Warnleuchten bleiben, wie das
+Spiel sie meldet, auch der gelbe Hinweis der Waffen. Dazu der englische Leitstand: Der Text am Kühlkreis passt in seinen Platz,
+die letzte Meldung im Feld „Zustand“ ist übersetzt.
 Aufruf: bergbau561.py   (vorher FRISCH=1 MOCK=1 up52.sh; dauert knapp drei Minuten)
 Am veröffentlichten 5.6.0 schlägt die Prüfung an: Dort zeigte der Turm der MOLE die Ansicht Turret, Bergbau die Werte „Laser ab Werk“,
-die Meldungen der Triebwerke standen auch im NAV-Modus und im Quantensprung da, „Waffen prüfen“ stand bei jedem gelben Hinweis des Spiels da,
-und englisch ragte „Cooling loop running“ in das Feld des Kraftwerks."""
+die Meldungen der Triebwerke standen auch im NAV-Modus und im Quantensprung da, und englisch ragte „Cooling loop running“ in das Feld
+des Kraftwerks."""
 import asyncio, json, os, time, urllib.request
 from playwright.async_api import async_playwright
 U = "http://127.0.0.1:8942"; ok = bad = 0
@@ -113,6 +114,15 @@ async def main():
         check("Fahrzeug ohne Flugmodus: Die Störung steht da", da(z) and await k.evaluate("!get(F,'vehicle.state.masterMode')"), z)
         ctl(mm="NAV", ann={"thr": "OFF", "cool": "NOMINAL"}); await k.wait_for_timeout(1500); z = await thr()
         check("NAV-Modus: „Triebwerke aus“ steht weiter da", z[0]["lampe"] == "off" and z[1]["tafel"] == "ab" and z[2]["an"] == "OFF", z)
+        # Die Regel trifft nur die Triebwerke. Den gelben Hinweis der Waffen schaltet das echte Spiel auch bei bereiten Waffen; er bleibt stehen, wie das Spiel ihn meldet.
+        WPN = [x.replace("thr", "wpn").replace("Triebwerke", "Waffen") for x in (THR_K, THR_L, THR_M)]
+        async def wpn(): return [await k.evaluate(WPN[0]), await l.evaluate(WPN[1]), await m.evaluate(WPN[2])]
+        gelb = lambda z: z[0]["lampe"].startswith("minor") and z[0]["zone"].startswith("minor") and "Waffen" in z[0]["wartung"] and z[0]["log"] == 1 and z[1]["schema"] == "Prüfen" and z[1]["kasten"] == "warn" and z[1]["tafel"] == "w" and z[2]["an"].startswith("MINOR") and "Waffen" in z[2]["wartung"]
+        BEIDE = {"ann": {"wpn": "MINOR_ON", "thr": "MAJOR_ON", "cool": "NOMINAL"}}
+        ctl(**BEIDE); await k.wait_for_timeout(4200); a = await wpn()
+        ctl(mm="NAV", **BEIDE); await k.wait_for_timeout(1500); e = await wpn(); z = await thr()
+        check("Der gelbe Hinweis der Waffen steht da wie im Spiel, im SCM-Modus und im NAV-Modus; dort schweigen nur die Triebwerke",
+              gelb(a) and gelb(e) and z[0]["lampe"] == "nom" and "Triebwerke" not in z[0]["wartung"] and z[1]["tafel"] == "" and z[2]["an"] == "NOMINAL" and "Triebwerke" not in z[2]["wartung"], [a, e, z])
         liste = "document.getElementById('lsMl').textContent"; await l.evaluate("pickView('auto')"); ctl(**STOER); await l.wait_for_timeout(4200); a = await l.evaluate(liste)
         ctl(mm="NAV", **STOER); await l.wait_for_timeout(1500); e = await l.evaluate(liste)
         check("Blatt „Leitstand“: Die Meldeliste nennt die Störung im SCM-Modus und schweigt im NAV-Modus", "Schub Störung" in a and "Schub" not in e, [a, e])
@@ -122,26 +132,6 @@ async def main():
         check("Klassik im NAV-Modus geladen: nur die Kühlung im Protokoll; im SCM-Modus folgt der Hinweis der Triebwerke mit seiner Meldung", a == ["Kühlung: Störung"] and e == ["Triebwerke: Hinweis", "Kühlung: Störung"] and "Hinweis: Triebwerke" in await n.evaluate("document.getElementById('toasts').textContent"),
               [a, e, await n.evaluate("document.getElementById('toasts').textContent")])
         await n.close()
-
-        # ---- Den gelben Hinweis der Waffen schaltet das echte Spiel auch im normalen Flug, wenn alle Waffen bereit melden: Er gilt als unauffällig.
-        WPN = [x.replace("thr", "wpn").replace("Triebwerke", "Waffen") for x in (THR_K, THR_L, THR_M)]
-        async def wpn(): return [await k.evaluate(WPN[0]), await l.evaluate(WPN[1]), await m.evaluate(WPN[2])]
-        nur = lambda s: {"ann": {"wpn": s, "thr": "NOMINAL", "cool": "NOMINAL"}}
-        await l.evaluate("pickView('flight')")
-        for s, wie in (("MINOR_ON", "leuchtet"), ("MINOR_FLASHING", "blinkt")):
-            ctl(**nur(s)); await k.wait_for_timeout(4200); z = await wpn()
-            check("Waffen, gelber Hinweis %s: Warnleuchte, Komponente, Anlagenschema, Meldetafel und Wartungsgrund bleiben still, nichts im Protokoll" % wie, still(z) and z[0]["log"] == 0, z)
-        ctl(**nur("MAJOR_ON")); await k.wait_for_timeout(2200); z = await wpn()
-        check("Waffen, rote Störung: steht in allen drei Ansichten, in Klassik einmal im Protokoll", da(z, "Waffen") and z[0]["log"] == 1, z)
-        ctl(mm="NAV", **nur("MAJOR_ON")); await k.wait_for_timeout(1500); z = await wpn()
-        check("Waffen, rote Störung im NAV-Modus: steht weiter da", da(z, "Waffen") and z[0]["log"] == 1, z)
-        ctl(**nur("MINOR_ON")); await k.wait_for_timeout(2200); z = await wpn()
-        check("Waffen, zurück auf Gelb: wieder still, kein weiterer Eintrag", still(z) and z[0]["log"] == 1, z)
-        ctl(**nur("OFF")); await k.wait_for_timeout(1500); z = await wpn()
-        check("„Waffen aus“ steht weiter da", z[0]["lampe"] == "off" and z[1]["tafel"] == "ab" and z[2]["an"] == "OFF", z)
-        await l.evaluate("pickView('auto')"); ctl(**nur("MINOR_ON")); await l.wait_for_timeout(2200); a = await l.evaluate(liste)
-        ctl(**nur("MAJOR_ON")); await l.wait_for_timeout(1500); e = await l.evaluate(liste)
-        check("Blatt „Leitstand“: Die Meldeliste schweigt beim gelben Hinweis und nennt die rote Störung der Waffen", "Waffen" not in a and "Waffen Störung" in e, [a, e])
 
         # ---- Englischer Leitstand: Der Text am Kühlkreis passt in seinen Platz (läuft und steht), die letzte Meldung im Feld „Zustand“ ist übersetzt
         sprache = lambda s: urllib.request.urlopen(urllib.request.Request(U + "/api/sprache", data=json.dumps({"s": s}).encode(), headers={"Content-Type": "application/json"})).read()
