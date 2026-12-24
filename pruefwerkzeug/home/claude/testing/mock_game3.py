@@ -95,6 +95,8 @@ def frame(seq, t):
         setattr(an, n, types.VehicleAnnunciator.ANNUNCIATOR_STATE_NOMINAL)
     an.thr = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MINOR_ON
     an.cool = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MAJOR_ON
+    for n, z in (st.get("ann") or {}).items():  # einzelne Warnleuchten setzen, etwa {"ann": {"thr": "MAJOR_ON", "cool": "NOMINAL"}}; {"ann": {}} stellt die Vorgabe wieder her
+        setattr(an, n, getattr(types.VehicleAnnunciator, "ANNUNCIATOR_STATE_" + z))
     if st.get("misl") == 2: an.misl = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MAJOR_FLASHING
     elif st.get("misl") == 1: an.misl = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MINOR_ON
     fl = vs.flight
@@ -124,8 +126,9 @@ def frame(seq, t):
     vs.shields.level = 0.7 if p.shield_generators else 0
     vs.shields.faces.extend(st.get("faces", [0.9, 0.4, 0.8, 0.7]) if p.shield_generators else [0, 0, 0, 0])
     vs.health = st.get("hull", 0.72)
-    vs.master_mode.mode = types.VEHICLE_MASTER_MODE_SCM if st["mm"] == "SCM" else types.VEHICLE_MASTER_MODE_NAVIGATION
-    vs.master_mode.spooled = True
+    if st["mm"]:  # "SCM", "STEALTH", alles andere ist NAV; {"mm": ""} lässt den Flugmodus weg, wie bei einem Fahrzeug ohne
+        vs.master_mode.mode = {"SCM": types.VEHICLE_MASTER_MODE_SCM, "STEALTH": types.VEHICLE_MASTER_MODE_STEALTH}.get(st["mm"], types.VEHICLE_MASTER_MODE_NAVIGATION)
+        vs.master_mode.spooled = True
     q = vs.quantum_travel; q.state = getattr(types, "QUANTUM_TRAVEL_STATE_" + st.get("qt", "IDLE")); q.spool_ratio = 1.0 if st.get("qt") else 0.0
     if st.get("qt") in ("ALIGNING", "TRAVELING"):
         q.calibration_ratio = 0.6 if st["qt"] == "ALIGNING" else 1.0; q.destination.id = "ArcCorp"; q.destination.display_name = "ArcCorp"

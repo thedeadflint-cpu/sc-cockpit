@@ -1,5 +1,38 @@
 # SC Cockpit: Änderungen
 
+## 5.6.1 (24.12.2026), gegenüber 5.6
+
+### Geändert
+
+- Bergbau zeigt in allen drei Ansichten nur noch Tasten: Modul 1 bis 3, Laserart wechseln, Tempolimit langsamer und
+  schneller, „Flüchtige Fracht abwerfen“ mit Halten. Laser, Gestein, Ladung und Module meldet das Spiel nicht. Die Werte
+  „Laser ab Werk“ stimmten deshalb nicht, sobald ein anderer Laser eingebaut war. Sie sind weg, mit ihnen das Bild des
+  Lasers und die Einstellung der Modulplätze. Es stehen immer drei Modultasten da.
+- Klassische Ansicht, Bergbau: Das Fenster ist kleiner und steht im Querformat unter den Fluginstrumenten. Im Leitstand
+  steht neben dem Feld Bergbau das Polardiagramm der Schilde. Die MFD-Seite BERGBAU zeigt die Tasten als Kacheln, neu
+  mit LIMIT − und LIMIT +.
+- Hinweise und Störungen der Triebwerke zählen nur noch im SCM-Modus. Im NAV-Modus und im Quantensprung bleiben
+  Warnleuchte, Meldung, Protokoll, Checkliste und die Nachfrage nach der Landung dazu still, auch noch drei Sekunden
+  nach dem Umschalten. „Triebwerke aus“ steht weiter immer da.
+
+### Behoben
+
+- Im Turm der MOLE zeigte „Auto“ die Ansicht Turret statt Bergbau. Der Bergbau- oder Bergungsmodus des Platzes geht
+  jetzt vor der Rolle Schütze. Im Turm eines Bergbauschiffs (MOLE, zweiter Sitz der ROC-DS) zeigt „Auto“ immer Bergbau,
+  auch wenn das Spiel dort keinen Bergbaumodus meldet.
+- Leitstand, englisch: Der Text am Kühlkreis ragte in das Feld des Kraftwerks. Er heißt jetzt „Coolant flowing“ und
+  „Coolant stopped“ und endet vor dem Feld.
+- Leitstand, englisch: Die letzte Meldung im Feld „Zustand“ stand deutsch da, zum Beispiel „Radar: Hinweis“.
+
+### Offen
+
+- Geprüft ist das mit dem nachgebauten Spiel, nicht mit dem echten. Welchen Modus das Spiel im Turm der MOLE meldet,
+  weiß ich nicht, deshalb entscheidet dort das Schiff. Ob das Spiel „Flüchtige Fracht abwerfen“ vom Turm aus annimmt,
+  ist offen: Die Taste steht an jedem Platz. Bei den Meldungen der Triebwerke zählt der Stealth-Modus wie SCM.
+- „Waffen prüfen“ kann auch im normalen Flug dastehen, obwohl alle Waffen bereit sind: Das Spiel schaltet seine
+  Leuchte WPN dann selbst gelb, und SC Cockpit zeigt sie so, wie das Spiel sie meldet. Den Grund meldet das Spiel
+  nicht, ebenso wenig für die Störung der Triebwerke im Quantensprung.
+
 ## 5.6 (24.12.2026), gegenüber 5.5.1
 
 ### Neu

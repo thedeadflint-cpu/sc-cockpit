@@ -17,33 +17,26 @@ page('scan', {
   }
 });
 
-// Das Spiel meldet nicht, welcher Bergbaulaser eingebaut ist. Die Zahl der Modultasten kommt darum aus den
-// Schiffsdaten (Laser ab Werk) und lässt sich je Schiff von Hand ändern.
-function modSlots(M) { const c = CFG.mods[M.cls]; return isN(c) ? c : (M.ship && M.ship.laser ? clamp(M.ship.laser.slots, 0, 3) : 2); }
-const sgn = v => (v > 0 ? '+' : '') + v + ' %';
+// Bergbau: nur Tasten. Laser, Gestein und Ladung meldet das Spiel nicht, und was der Laser ab Werk könnte, stimmt nicht mehr,
+// sobald ein anderer eingebaut ist. Jede Kachel löst genau eine Aktion aus, der Abwurf verlangt Halten.
+const BERGBAU = [['MODUL 1', 'v_mining_use_consumable1'], ['MODUL 2', 'v_mining_use_consumable2'], ['MODUL 3', 'v_mining_use_consumable3'],
+  ['LASERART|Brechen / Abbauen', 'v_toggle_mining_laser_type'], ['LIMIT −', 'v_ifcs_speed_limiter_down'], ['LIMIT +', 'v_ifcs_speed_limiter_up']];
 page('bergbau', {
   t: 'BERGBAU', rate: 5, need: 'v', mode: {act: 'v_set_mining_mode', op: 'MINING'},
-  keys: [{l: 'MODUL 1', a: 'v_mining_use_consumable1', show: M => modSlots(M) >= 1}, {l: 'MODUL 2', a: 'v_mining_use_consumable2', show: M => modSlots(M) >= 2}, {l: 'MODUL 3', a: 'v_mining_use_consumable3', show: M => modSlots(M) >= 3},
-    {l: 'LASER-|ART', a: 'v_toggle_mining_laser_type'}],
-  fn: {
-    mm(el) { CFG.mods[M.cls] = clamp(modSlots(M) - 1, 0, 3); saveCfg(); },
-    mp(el) { CFG.mods[M.cls] = clamp(modSlots(M) + 1, 0, 3); saveCfg(); }
-  },
+  keys: [{l: 'MODUL 1', a: 'v_mining_use_consumable1'}, {l: 'MODUL 2', a: 'v_mining_use_consumable2'}, {l: 'MODUL 3', a: 'v_mining_use_consumable3'}, {l: 'LASER-|ART', a: 'v_toggle_mining_laser_type'}],
   make(g) {
-    g.innerHTML = t(20, 112, 'LASER AB WERK', 's1 d') + t(20, 168, '', 's4 b', 'ln') + t(980, 168, '', 's2 e d', 'lk')
-      + ['OPTIMALER ABSTAND', 'GRÖSSTER ABSTAND', 'INSTABILITÄT', 'WIDERSTAND', 'OPTIMALES FENSTER'].map((l, i) => t(20, 232 + i * 50, l, 's1 d') + t(980, 232 + i * 50, '', 's2 e b', 'v' + i)).join('')
-      + `<path class="lf" d="M20 462H980"/>` + t(20, 522, 'MODULPLÄTZE DEINES LASERS', 's1 d') + btn(560, 476, 110, 72, '−', 'data-f="mm"') + t(775, 530, '', 's4 mi b', 'ms') + btn(870, 476, 110, 72, '+', 'data-f="mp"')
-      + t(20, 584, 'Das Spiel meldet den eingebauten Laser nicht.', 's1 d') + t(20, 618, 'Stelle ein, wie viele Module er trägt.', 's1 d')
-      + `<path class="lf" d="M20 640H980"/>` + t(20, 690, 'SCHILD', 's1 d') + bar(200, 668, 640, 26, 'sh') + t(980, 692, '', 's2 e b', 'sht') + t(20, 738, 'RUMPF', 's1 d') + bar(200, 716, 640, 26, 'hu') + t(980, 740, '', 's2 e b', 'hut')
+    let h = '';
+    BERGBAU.forEach((s, i) => {
+      const x = 20 + (i % 3) * 327, y = 84 + Math.floor(i / 3) * 190, p = T(s[0]).split('|');
+      h += `<g class="tg on">${rc(x, y, 306, 178, 'tb', '', 4)}${t(x + 153, y + (p[1] ? 84 : 100), p[0], 's2 mi b')}${p[1] ? t(x + 153, y + 122, p[1], 's1 mi') : ''}${hit(x, y, 306, 178, `data-a="${s[1]}"`)}</g>`;
+    });
+    h += `<path class="lf" d="M20 482H980"/>` + t(20, 536, 'SCHILD', 's1 d') + bar(200, 514, 640, 26, 'sh') + t(980, 538, '', 's2 e b', 'sht') + t(20, 584, 'RUMPF', 's1 d') + bar(200, 562, 640, 26, 'hu') + t(980, 586, '', 's2 e b', 'hut')
+      + `<path class="lf" d="M20 616H980"/>` + t(20, 672, 'Laser, Gestein und Ladung meldet das Spiel nicht.', 's1 d') + t(20, 708, 'Darum stehen hier nur Tasten.', 's1 d')
       + `<g class="tg">${rc(20, 772, 960, 128, 'tb', 'jb', 4)}${rc(20, 772, 0, 128, 'fil a lo', 'jh')}${t(500, 828, 'FLÜCHTIGE FRACHT ABWERFEN', 's2 mi b a')}${t(500, 872, 'Zum Auslösen eine Sekunde halten', 's1 mi d')}${hit(20, 772, 960, 128, 'data-a="v_jettison_volatile_cargo" data-c="1"')}</g>`;
+    g.innerHTML = h;
     const b = bind(g);
     b.E.jh.setAttribute('data-hold', 'v_jettison_volatile_cargo'); b.E.jh.setAttribute('data-w', 960);
     return M => {
-      const L = M.ship && M.ship.laser;
-      b.T('ln', L ? cut(L.n, 24) : M.ship ? 'KEIN BERGBAULASER' : 'KEINE DATEN'); b.C('ln', 's4 b' + (L ? '' : ' f'));
-      b.T('lk', L ? 'GRÖSSE ' + L.s + (M.ship.lasers > 1 ? ', ' + M.ship.lasers + ' KÖPFE' : '') : '');
-      b.T('v0', L ? L.opt + ' m' : '--'); b.T('v1', L ? L.max + ' m' : '--'); b.T('v2', L ? sgn(L.inst) : '--'); b.T('v3', L ? sgn(L.res) : '--'); b.T('v4', L ? sgn(L.win) : '--');
-      b.T('ms', String(modSlots(M)));
       const sl = M.sh ? M.sh.level : 0, hu = M.hull == null ? 0 : M.hull;
       b.W('sh', sl * 640); b.C('sh', 'fil' + lvl(sl)); b.T('sht', M.sh ? pc(sl) + ' %' : 'N/V'); b.W('hu', hu * 640); b.C('hu', 'fil' + lvl(hu)); b.T('hut', M.hull == null ? '--' : pc(hu) + ' %');
     };

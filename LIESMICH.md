@@ -1,4 +1,4 @@
-# SC Cockpit 5.5
+# SC Cockpit 5.6.1
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -16,6 +16,18 @@ Alle drei zeigen dieselben Daten und können dasselbe. Beim Öffnen fragt das Da
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.6.1
+
+- **Bergbau zeigt nur noch Tasten.** Laser, Gestein und Ladung meldet das Spiel nicht. Die Werte „Laser ab Werk“
+  stimmten deshalb nicht, sobald ein anderer Laser eingebaut war, und sind in allen drei Ansichten weg. Geblieben sind
+  die Tasten: Modul 1 bis 3, Laserart wechseln, Tempolimit und „Flüchtige Fracht abwerfen“ (mit Halten).
+- **Im Turm eines Bergbauschiffs** zeigt „Auto“ jetzt Bergbau statt Turret, etwa in der MOLE. Siehe „Turret“.
+- **Meldungen der Triebwerke nur im SCM-Modus.** Im NAV-Modus und im Quantensprung blendet das Dashboard Hinweise und
+  Störungen der Triebwerke aus. Siehe „Meldungen der Triebwerke“.
+- **Leitstand, englisch:** Der Text am Kühlkreis ragt nicht mehr in das Feld des Kraftwerks, und die letzte Meldung im
+  Feld „Zustand“ ist übersetzt.
 
 
 ## Neu in 5.6
@@ -296,8 +308,8 @@ aus, steht dort gelb „Waffenenergie aus“.
 
 | Ansicht | Wo die Warnung steht |
 |---|---|
-| Klassik | im Fenster Bergbau oder Bergung über der Zeichnung, dazu einmal als Meldung |
-| Leitstand | im Feld Bergbau oder Bergung über der Zeichnung, auf jedem Blatt im Feld „Modus“, dazu in der Meldeliste |
+| Klassik | oben im Fenster Bergbau oder Bergung, dazu einmal als Meldung |
+| Leitstand | oben im Feld Bergbau oder Bergung, auf jedem Blatt im Feld „Modus“, dazu in der Meldeliste |
 | MFD | im Kopf der Seiten BERGBAU und BERGUNG, das Feld oben rechts wird zur Taste; dazu Fußzeile und Protokoll |
 
 - Die Warnung zeigt nur an. Eingeschaltet wird erst, wenn du die Taste tippst: ein Tipp, ein Befehl.
@@ -309,6 +321,33 @@ aus, steht dort gelb „Waffenenergie aus“.
 **Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“:
 Reise mit Ziel, Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel
 und der Zustand der Komponenten fehlen dort bewusst.
+
+Zwei Ausnahmen seit 5.6.1:
+
+- Schaltest du an deinem Platz in den Bergbau- oder Bergungsmodus, zeigt „Auto“ Bergbau oder Bergung, auch wenn du
+  als Schütze sitzt.
+- Im Turm eines Bergbauschiffs (MOLE, zweiter Sitz der ROC-DS) zeigt „Auto“ immer Bergbau. Welchen Modus das Spiel
+  dort meldet, weiß ich nicht sicher, deshalb entscheidet hier das Schiff. Bergungsschiffe wie die Reclaimer haben
+  auch Geschütztürme: Dort bleibt es bei Turret, bis du in den Bergungsmodus schaltest.
+
+**Bergbau.** Laser, Gestein, Ladung und eingebaute Module meldet das Spiel nicht. Fenster, Feld und Seite „Bergbau“
+zeigen deshalb keine Werte, nur Tasten: Modul 1 bis 3, Laserart wechseln (Brechen oder Abbauen), Tempolimit langsamer
+und schneller, „Flüchtige Fracht abwerfen“ mit Halten. Es stehen immer drei Modultasten da: Wie viele Module dein
+Laser hat, weiß das Dashboard nicht, eine Taste ohne Modul bewirkt nichts. Ob das Spiel den Frachtabwurf auch von
+einem Turm aus annimmt, konnte ich nicht prüfen.
+
+**Meldungen der Triebwerke.** Im Quantensprung meldet das Spiel Störungen an den Triebwerken, obwohl nichts kaputt
+ist. So kam es als Rückmeldung aus dem Spiel, den Grund kenne ich nicht. Hinweise und Störungen der Triebwerke zählen
+deshalb nur im SCM-Modus. Im NAV-Modus und im Quantensprung bleiben Warnleuchte, Meldung, Protokoll, Checkliste und
+die Nachfrage nach der Landung dazu still, auch noch drei Sekunden nach dem Umschalten. Eine Störung, die bleibt,
+erscheint also, sobald du in den SCM-Modus schaltest. „Triebwerke aus“ steht immer da. Fahrzeuge ohne Flugmodus
+zeigen die Meldungen wie bisher.
+
+**Meldungen der Waffen.** Das Spiel schaltet seine Warnleuchte WPN auch dann gelb, wenn alle Waffen bereit melden, im
+Quantensprung wie im normalen Flug im SCM-Modus. So zeigen es zwei Bilder aus dem Spiel (F8C), den Grund kenne ich
+nicht. Das Dashboard zeigt den Hinweis so, wie das Spiel ihn meldet. „Waffen prüfen“ heißt dann nur, dass im Cockpit
+des Spiels die gelbe Leuchte an ist. Ob einer Waffe etwas fehlt, sagt die Waffenliste: Sie nennt zu jeder Waffe
+„bereit“, „nicht bereit“ oder „ohne Strom“.
 
 **Panzerung.** Neben dem Rumpf steht die Panzerung ab Werk aus den Spieldaten. Das ist nicht ihr aktueller
 Zustand, den meldet das Spiel nicht. Auch die Kühlleistung meldet es nicht in Prozent, nur ob die Kühler
@@ -351,7 +390,7 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 | ABWEHR | Raketenwarnung, Decoy und Noise, Merkhilfe zur Abwehr |
 | RAKETEN | Raketen ab Werk mit Lenkart, Schaden, Erfassungsweite |
 | SCAN | Ping, geladener Ping, Scan, Fokus |
-| BERGBAU | Laser ab Werk, Modultasten, Fracht-Notabwurf |
+| BERGBAU | Modultasten, Laserart, Tempolimit, Schild und Rumpf, Fracht-Notabwurf |
 | BERGUNG | alle 16 Bergungsaktionen |
 | TANKEN | eigene Tanks, Andockanfrage |
 | TÜREN | Türen und Schlösser (alle gemeinsam) |
@@ -443,8 +482,8 @@ Gegenüber Version 4 geändert, nach den Rückmeldungen der Tester:
   verworfen, alle anderen Anordnungen bleiben.
 - Waffen: Klarnamen statt `BEHR_LaserCannon_S2_…`. Alpha und DPS stehen nur da, wenn die
   Werte bekannt sind.
-- Bergbau: Frachtraum, Tempo, Radarhöhe und Wasserstoff sind weg. Es gibt so viele
-  Modultasten, wie der Laser ab Werk Plätze hat, mit − und + stellst du die Zahl je Schiff ein.
+- Bergbau: Frachtraum, Tempo, Radarhöhe und Wasserstoff sind weg. Seit 5.6.1 stehen dort nur noch
+  Tasten, immer drei für die Module (siehe „Bergbau“ weiter oben).
 - Scanner: „Ping“, „Ping geladen (2 s)“ und „Ziel scannen“ statt „Ping halten“.
 - Server: `EUW1B-100` statt `pub_euw1b_13459838_100`, „Server-Ruckler“ statt „Hänger“, keine
   Kachel „Spieler“.
@@ -476,7 +515,8 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 | Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
 | Kampf | Waffen, Polardiagramm der Schilde, Raketen, Raketenabwehr, Zustand |
 | Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
-| Scan, Bergbau, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
+| Scan, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
+| Bergbau | das Feld Bergbau mit den Tasten, Polardiagramm der Schilde, Instrumente, Zustand |
 | Quantum | Quantumantrieb, Schiffsdaten, Tanks, Flugschreiber, Zustand |
 | Zu Fuß | Charakter und Ausrüstung, Aktionen, Umgebung, Leistung, Server, Sitzung, Konto |
 | Trading | Handelspotenzial, Trading-Logs, Finanzen, Konto |
@@ -867,8 +907,22 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Programms hinweg; Einträge von Hand, Übernahme aus dem Kassenbuch, Englisch, Betrieb ohne Spiel. Der Durchlauf
   auf Deutsch und Englisch schließt den Reiter in allen drei Ansichten ein.
 
+- **Bergbau, Turm und Triebwerke** (5.6.1, 37 Schritte in allen drei Ansichten zugleich): Im Turm der MOLE und auf dem
+  zweiten Sitz der ROC-DS zeigt „Auto“ Bergbau, egal welchen Modus das Spiel dort meldet; der Bergungsmodus geht vor der
+  Rolle Schütze; im Geschützturm von Cutlass und Reclaimer bleibt es bei Turret. Bergbau hat in jeder Ansicht genau die
+  Tasten und keine Werte mehr, ein Tipp sendet einen Befehl, der Frachtabwurf nur mit Halten. Eine Störung der
+  Triebwerke steht im SCM-Modus da, im NAV-Modus und im Quantensprung nicht, drei Sekunden nach dem Umschalten wieder,
+  und kommt dabei nicht zweimal ins Protokoll. Der gelbe Hinweis der Waffen steht in jeder Ansicht da, wie das Spiel
+  ihn meldet, auch im NAV-Modus. Im englischen Leitstand endet der Text am Kühlkreis vor dem Feld des Kraftwerks,
+  und die letzte Meldung im Feld „Zustand“ ist englisch. Dazu liefen die Prüfungen von Klassik, MFD und Leitstand, die
+  Stabilität (80 Punkte) und der Durchlauf auf Deutsch und Englisch für alle drei Ansichten. Der Durchlauf misst im
+  Leitstand jetzt auch Texte ohne eigenen Kasten und Texte, die über einem fremden Kasten liegen.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die Änderungen von 5.6.1 mit dem echten Spiel: welchen Modus es im Turm der MOLE meldet, ob es die Modultasten und
+  „Flüchtige Fracht abwerfen“ von einem Turm aus annimmt, ob es die Triebwerke nur im Quantensprung oder im ganzen
+  NAV-Modus als gestört meldet, und was der gelbe Hinweis der Waffen im Spiel bedeutet,
 - den Leitstand, die Auswahl beim Start und die Warnung ohne Energie mit dem echten Spiel. Ob Bergbaulaser und
   Bergungsköpfe im Spiel an der Waffenenergie hängen, weiß ich nicht: Die gelbe Warnung nennt deshalb nur den Zustand,
 - das Handelslog mit deiner echten `Game.log`. Das Format der Zeilen stammt aus Beispielen des

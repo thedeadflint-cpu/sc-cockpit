@@ -50,6 +50,17 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 - Was nur eine der beiden betrifft, hängt in der klassischen Quelle an `LOOK` oder am Objekt `LS`.
 - Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit die MFD-Ansicht
   es mitbekommt.
+- Seit 5.6.1 stehen dort auch Regeln, die alle drei Ansichten teilen. `PLATZ.arbeit` sagt, ob ein Platz Bergbau
+  oder Bergung ist: Der Modus des Platzes geht vor der Rolle Schütze, und ein Turm auf einem Schiff mit `caps`
+  „mining“ zählt als Bergbau. `LEUCHTEN` gibt die Warnleuchten so zurück, wie die Ansichten sie zeigen: Hinweise und
+  Störungen der Triebwerke gelten im NAV-Modus und im Quantensprung als unauffällig, dazu drei Sekunden danach.
+  `LEUCHTEN.neu` läuft einmal je Datenpaket, `LEUCHTEN.meld` gibt die Warnleuchten zurück. Wer die Warnleuchten liest,
+  nimmt `LEUCHTEN.meld` und nicht `annunciators` direkt. Eine weitere Regel dieser Art gehört ebenfalls dorthin. Den
+  gelben Hinweis der Waffen schaltet das echte Spiel auch bei bereiten Waffen. Er bleibt trotzdem stehen, wie das
+  Spiel ihn meldet: So hat es Basti am 24.12.2026 entschieden.
+- Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
+  `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
+  stimmen nicht, sobald der Spieler etwas anderes einbaut.
 - Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
   Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
   Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.

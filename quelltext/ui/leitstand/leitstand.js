@@ -24,7 +24,7 @@ LS = (() => {
     combat: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:msl", 0, 566], ["f:threat", 578, 410]], FUSS("zust")]},
     turret: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:qt", 0, 988]], FUSS("zust")]},
     scan: {z: [[392, ["f:scan", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
-    mining: {z: [[392, ["f:mine", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
+    mining: {z: [[392, ["f:mine", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("zust")]}, // Bergbau ist ein Tastenfeld: daneben stehen die Schilde
     salvage: {z: [[392, ["f:salv", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
     refuel: {z: [[392, ["f:refuel", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
     nav: {z: [[160, ["f:qt", 0, 988]], [262, ["f:spec", 0, 566], ["f:fuel", 578, 410]], [220, ["f:rec", 0, 988]], FUSS("zust")]},
@@ -399,7 +399,7 @@ LS = (() => {
 
   // Alles Übrige: etwa dreimal je Sekunde
   function langsam(c) {
-    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = get(vs, "annunciators"), pw = get(vs, "power"), fs = get(c.fl, "state");
+    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Triebwerksmeldungen nur im SCM-Modus (gemeinsam.js)
     const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", opm = a ? en(get(a, "state.operatorMode"), "ACTOR_OPERATOR_MODE_") : "UNSPECIFIED", crew = en(get(a, "state.crewRole"), "ACTOR_CREW_ROLE_");
     /* Kopf */
     tx("Art", typ === "GROUND" || typ === "GRAVLEV" ? "Fahrzeug" : "Schiff");
@@ -415,7 +415,7 @@ LS = (() => {
     if (pe && pe._pk !== pk) { pe._pk = pk; let i = 0; do roh("Pfad", pf.slice(i).join(" › ")); while (pe.scrollWidth > pe.clientWidth + 1 && ++i <= pf.length); }
     const mm = get(vs, "masterMode"), gap = vs && (opm === "MINING" || opm === "SALVAGE") && CFG.pwWarn !== 0 ? powerGap(vs) : "";
     // Fehlt im Bergbau oder bei der Bergung die Energie, gehört die Zeile unter dem Modus der Warnung allein: Neben „SCM“ passt sie nicht ganz hinein.
-    tx("Modus", !a ? "—" : !vs ? "Zu Fuß" : crew === "GUNNER" && opm !== "TURRET" ? "Turret" : (MODUS[opm] || "—"), [30, 16]);
+    tx("Modus", !a ? "—" : !vs ? "Zu Fuß" : opm !== "MINING" && opm !== "SALVAGE" && crew === "GUNNER" ? "Turret" : (MODUS[opm] || "—"), [30, 16]); // der Schütze am Bergbaulaser ist im Bergbau
     zeig("MM", !!mm && !gap); roh("MM", mm ? T(TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : ""); tx("MMs", gap === "pp" ? "Energie aus" : gap === "wp" ? "Waffen aus" : mm ? (mm.spooled ? "Bereit" : "Spult") : ""); kl("MMs", "u" + (gap === "pp" ? " px" : gap ? " pw" : ""));
     kl("KM", "la lpl kM" + (gap === "pp" ? " x" : gap ? " w" : ""));
     const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : null, sh = get(vs, "shields"), lvl = num(get(sh, "level")), faces = sh ? (sh.faces || []).map(Number) : [], nf = faces.length;
@@ -507,7 +507,7 @@ LS = (() => {
       const aus = !!(sh && pw && !pw.shieldGenerators), sk = !sh ? "" : aus || lvl < .15 ? "x" : lvl < .4 ? "w" : "", hk = h2 === undefined ? "" : h2 <= .15 ? "x" : h2 <= .4 ? "w" : "", qk = qf === undefined ? "" : qf <= .15 ? "x" : qf <= .4 ? "w" : "";
       nm("Zs", sh ? proz(lvl) : vs ? T("Kein Schild") : "—"); kl("Zs", sk); nm("ZsD", aus ? T("Aus") : zug); kl("ZsD", "dt" + (aus || zug.startsWith("−") ? " w" : ""));
       nm("Zh", proz(h2)); kl("Zh", hk); nm("ZhD", weit ? Tf("reicht {0}", weit) : ""); nm("Zq", qf === undefined && ins ? T("Kein Tank") : proz(qf)); kl("Zq", qk);
-      const d = sess.dmg[0]; roh("Zd", d ? TF.format(new Date(d.t)) + " " + d.text : vs ? T("Keine Schäden in dieser Sitzung") : "");
+      const d = sess.dmg[0]; roh("Zd", d ? TF.format(new Date(d.t)) + " " + T(d.text) : vs ? T("Keine Schäden in dieser Sitzung") : "");
     }
     /* Konto und Gesetz */
     if (da.has("konto")) {
