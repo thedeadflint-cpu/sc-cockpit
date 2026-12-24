@@ -26,6 +26,10 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
 - **In the turret of a mining ship**, such as the MOLE, “Auto” now shows Mining instead of Turret. See “Turret view”.
 - **Thruster messages only in SCM mode.** In NAV mode and during a quantum jump the dashboard hides notices and faults
   of the thrusters. See “Thruster messages”.
+- **The yellow weapons notice stays quiet.** The game switches it on in normal flight too, while all weapons are ready.
+  The red fault and “Weapons off” are still shown. See “Weapon messages”.
+- **Leitstand in English:** the label at the cooling loop no longer runs into the power plant box, and the latest
+  message in the “State” field is translated.
 
 
 ## New in 5.6
@@ -259,6 +263,12 @@ feedback from the game, I do not know the reason. Notices and faults of the thru
 mode. In NAV mode and during a quantum jump the warning light, the notice, the log, the checklist and the landing
 prompt stay quiet about them, and for three more seconds after switching. A fault that persists appears as soon as you
 switch to SCM mode. “Thrusters off” is always shown. Vehicles without a flight mode show the messages as before.
+
+**Weapon messages.** The game turns its WPN warning light yellow even while all weapons report ready, during a quantum
+jump as well as in normal flight in SCM mode. Two pictures from the game (F8C) show that, I do not know the reason. The
+dashboard therefore no longer shows the yellow weapons notice: the warning light, “Check weapons”, the notice, the log
+and the landing prompt stay quiet about it. The red weapons fault and “Weapons off” are still shown, and the weapons
+list still says “ready”, “not ready” or “no power” for each weapon.
 
 
 ## MFD view
@@ -539,11 +549,14 @@ different views through the direct addresses (80 points). All older checks still
 layout and the chooser where they use them. Not tested with the real game: I do not know whether mining lasers and
 salvage heads depend on weapon power in the game, so the amber warning only states the condition.
 
-Mining, turret and thrusters (5.6.1) were tested in 35 steps on all three views at once: in the turret of the MOLE and
+Mining, turret, thrusters and weapons (5.6.1) were tested in 43 steps on all three views at once: in the turret of the MOLE and
 on the second seat of the ROC-DS “Auto” shows Mining whatever mode the game reports there, salvage mode goes before the
 gunner role, and the gun turrets of the Cutlass and the Reclaimer stay Turret. Mining has exactly its buttons and no
 values in every view, one tap sends one command, and the jettison needs a hold. A thruster fault is shown in SCM mode,
 not in NAV mode or during a quantum jump, and again three seconds after switching back, without a second log entry.
+The yellow weapons notice stays quiet in every view, the red fault and “Weapons off” are shown. In the English
+Leitstand the label at the cooling loop ends before the power plant box, and the latest message in the “State” field
+is English.
 The checks of the classic, MFD and Leitstand views, the stability check (80 points) and the German/English pass over
 all three views ran as well. Not tested with the real game: which mode it reports in the MOLE turret, whether it
 accepts the module buttons and the jettison from a turret, and whether it reports thruster faults only during the jump

@@ -58,7 +58,8 @@ KOVER = """() => { const out = [];
     if (e.scrollWidth > e.clientWidth + 1) out.push('abgeschnitten: ' + (e.id || e.className || e.tagName) + ' „' + e.textContent.trim().slice(0, 40) + '“');
   }
   return out; }"""
-# Leitstand: das Blatt. Abgeschnittene Texte und Texte, die aus ihrem Kasten ragen
+# Leitstand: das Blatt. Abgeschnittene Texte, Texte, die aus ihrem Kasten ragen, frei stehende Beschriftungen, die breiter sind als ihr Platz,
+# und Texte, die über einem fremden Kasten liegen (so ragte englisch „Cooling loop running“ in das Kraftwerk)
 LOVER = """() => { const out = [], B = document.getElementById('lsB'); if (!B || !B.isConnected) return out;
   for (const e of B.querySelectorAll('*')) {
     const cs = getComputedStyle(e); if (cs.display === 'none' || !e.getClientRects().length) continue;
@@ -69,6 +70,16 @@ LOVER = """() => { const out = [], B = document.getElementById('lsB'); if (!B ||
     if (e.children.length || !e.textContent.trim()) continue; const cs = getComputedStyle(e); if (cs.display === 'none' || !e.getClientRects().length) continue;
     const k = e.closest(kasten); if (!k || k === e) continue; const q = k.getBoundingClientRect(), rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect();
     if (t.right > q.right + 1 || t.left < q.left - 1 || t.bottom > q.bottom + 2 || t.top < q.top - 2) out.push('ragt heraus: ' + (e.id || e.className) + ' „' + e.textContent.trim().slice(0, 40) + '“');
+  }
+  const sicht = e => { const cs = getComputedStyle(e); return cs.display !== 'none' && cs.visibility !== 'hidden' && e.getClientRects().length > 0; };
+  const boxen = [...B.querySelectorAll(kasten + ',.gw')].filter(sicht).map(k => [k, k.getBoundingClientRect()]).filter(x => x[1].width > 0 && x[1].height > 0);
+  for (const e of B.querySelectorAll('span,b,div,td,th,button')) {
+    if (e.children.length || !e.textContent.trim() || e.closest('.gw') || !sicht(e)) continue;
+    const rg = document.createRange(); rg.selectNodeContents(e); const t = rg.getBoundingClientRect(); if (!t.width || !t.height) continue;
+    const wer = (e.id || e.className) + ' „' + e.textContent.trim().slice(0, 40) + '“';
+    if (!e.closest(kasten)) { const k = e.closest('.la'); if (k && k.style.width) { const q = k.getBoundingClientRect(); if (t.right > q.right + 1 || t.left < q.left - 1) out.push('frei, ragt heraus: ' + wer); } }
+    for (const [k, q] of boxen) { if (k.contains(e) || e.contains(k)) continue;
+      if (Math.min(t.right, q.right) - Math.max(t.left, q.left) > 2 && Math.min(t.bottom, q.bottom) - Math.max(t.top, q.top) > 2) out.push('liegt über ' + (k.id || k.className) + ': ' + wer); }
   }
   const t = B.querySelector('.ltabs'); if (t && t.scrollWidth > t.clientWidth + 1) out.push('Reiterleiste zu lang');
   return out; }"""
@@ -189,7 +200,7 @@ async def run(lang):
                 for v in views:
                     if v == "sheet": continue
                     await pg.evaluate("v=>{ for (const [id] of viewIds(v)) (VIS[v]=VIS[v]||{})[id]=1; viewMode=v; layoutRev++; decideView(); applyLayout(false); renderModebar(); kick(); }", v); await pg.wait_for_timeout(1100)
-                    ov = [x for x in await pg.evaluate(KOVER) if not x.startswith('Fenster')]
+                    ov = [x for x in await pg.evaluate(KOVER) if not x.startswith('Fenster')] + await pg.evaluate(LOVER)  # dazu das Blatt dieses Reiters
                     if ov: R["over"]["Leitstand %s Ansicht %s (alle Fenster)" % (tag, v)] = ov
                     await grab(pg, "leitstand")
                 await pg.evaluate("viewMode='auto'; decideView()")

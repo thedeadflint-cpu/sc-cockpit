@@ -280,17 +280,29 @@ const PLATZ = {
     return (rolle === 'GUNNER' || op === 'TURRET') && schiff && (schiff.caps || []).includes('mining') ? 'mine' : '';
   }
 };
-// Meldungen zu den Triebwerken zählen nur im SCM-Modus. Im NAV-Modus und im Quantensprung gelten sie als unauffällig,
+// Die Warnleuchten des Spiels, wie die Ansichten sie zeigen. Zwei Regeln stammen aus dem echten Spiel (5.6.1):
+// Triebwerke: Ihre Meldungen zählen nur im SCM-Modus. Im NAV-Modus und im Quantensprung gelten sie als unauffällig,
 // auch noch drei Sekunden nach dem Wechsel zurück, damit ein Nachzügler des Spiels keine Meldung auslöst.
-// Ein Fahrzeug ohne Flugmodus zeigt sie immer. Abgeschaltete Triebwerke („aus“) sind keine Störung und bleiben sichtbar.
-const SCHUB = {
-  nach: 3000, bis: 0, ruht: false,
+// Ein Fahrzeug ohne Flugmodus zeigt sie immer.
+// Waffen: Den gelben Hinweis schaltet das Spiel auch dann, wenn alle Waffen bereit melden, im Sprung wie im
+// SCM-Flug. Er gilt deshalb als unauffällig; die rote Störung bleibt.
+// Abgeschaltete Bauteile („aus“) sind keine Störung und bleiben immer sichtbar.
+const LEUCHTEN = {
+  nach: 3000, bis: 0, schubRuht: false,
   neu(vs) { // einmal je Datenpaket
     const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
     const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
     if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
-    this.ruht = nav || jetzt < this.bis;
+    this.schubRuht = nav || jetzt < this.bis;
   },
-  // Meldungen des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
-  meld(vs) { const a = vs && vs.annunciators; return a && this.ruht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
+  // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, bis auf die zwei Regeln oben
+  meld(vs) {
+    const a = vs && vs.annunciators; if (!a) return null;
+    const thr = this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')), wpn = /MINOR/.test(String(a.wpn || ''));
+    if (!thr && !wpn) return a;
+    const b = Object.assign({}, a);
+    if (thr) b.thr = 'ANNUNCIATOR_STATE_NOMINAL';
+    if (wpn) b.wpn = 'ANNUNCIATOR_STATE_NOMINAL';
+    return b;
+  }
 };

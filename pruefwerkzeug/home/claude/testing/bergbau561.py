@@ -1,9 +1,11 @@
 """5.6.1 gegen das Test-Spiel, in allen drei Ansichten zugleich: Bergbau zeigt nur Tasten, im Turm eines Bergbauschiffs zeigt „Auto“
-Bergbau statt Turret, und Hinweise und Störungen der Triebwerke zählen nur im SCM-Modus.
-Aufruf: bergbau561.py   (vorher FRISCH=1 MOCK=1 up52.sh; dauert gut zwei Minuten)
+Bergbau statt Turret, Hinweise und Störungen der Triebwerke zählen nur im SCM-Modus, und der gelbe Hinweis der Waffen bleibt still.
+Dazu der englische Leitstand: Der Text am Kühlkreis passt in seinen Platz, die letzte Meldung im Feld „Zustand“ ist übersetzt.
+Aufruf: bergbau561.py   (vorher FRISCH=1 MOCK=1 up52.sh; dauert knapp drei Minuten)
 Am veröffentlichten 5.6.0 schlägt die Prüfung an: Dort zeigte der Turm der MOLE die Ansicht Turret, Bergbau die Werte „Laser ab Werk“,
-und die Meldungen der Triebwerke standen auch im NAV-Modus und im Quantensprung da."""
-import asyncio, json, os, time
+die Meldungen der Triebwerke standen auch im NAV-Modus und im Quantensprung da, „Waffen prüfen“ stand bei jedem gelben Hinweis des Spiels da,
+und englisch ragte „Cooling loop running“ in das Feld des Kraftwerks."""
+import asyncio, json, os, time, urllib.request
 from playwright.async_api import async_playwright
 U = "http://127.0.0.1:8942"; ok = bad = 0
 BASIS = {"foot": False, "space": True, "landed": False, "gear": False, "cls": "DRAK_Cutlass_Black", "name": "Drake Cutlass Black", "role": "PILOT", "op": "FLIGHT", "mm": "SCM",
@@ -92,7 +94,7 @@ async def main():
         # ---- Meldungen der Triebwerke zählen nur im SCM-Modus. Das Test-Spiel meldet hier eine Störung der Triebwerke und sonst nichts.
         STOER = {"ann": {"thr": "MAJOR_ON", "cool": "NOMINAL"}}
         async def thr(): return [await k.evaluate(THR_K), await l.evaluate(THR_L), await m.evaluate(THR_M)]
-        da = lambda z: z[0]["lampe"].startswith("major") and z[0]["zone"].startswith("major") and "Triebwerke" in z[0]["wartung"] and z[1]["schema"] == "Störung" and z[1]["kasten"] == "alarm" and z[1]["tafel"] == "x" and z[1]["chk"] == "offen" and z[2]["an"].startswith("MAJOR") and "Triebwerke" in z[2]["wartung"]
+        da = lambda z, w="Triebwerke": z[0]["lampe"].startswith("major") and z[0]["zone"].startswith("major") and w in z[0]["wartung"] and z[1]["schema"] == "Störung" and z[1]["kasten"] == "alarm" and z[1]["tafel"] == "x" and z[1]["chk"] == "offen" and z[2]["an"].startswith("MAJOR") and w in z[2]["wartung"]
         still = lambda z: z[0]["lampe"] == "nom" and z[0]["zone"] == "" and z[0]["wartung"] == "" and z[1]["schema"] == "Ein" and z[1]["kasten"] == "norm" and z[1]["tafel"] == "" and z[1]["chk"] == "ok" and z[2]["an"] == "NOMINAL" and z[2]["wartung"] == ""
         ctl(**STOER); await l.evaluate("pickView('flight')"); await k.wait_for_timeout(4200); z = await thr()
         check("SCM-Modus: Die Störung der Triebwerke steht in allen drei Ansichten, in Klassik einmal im Protokoll", da(z) and z[0]["log"] == 1, z)
@@ -120,6 +122,39 @@ async def main():
         check("Klassik im NAV-Modus geladen: nur die Kühlung im Protokoll; im SCM-Modus folgt der Hinweis der Triebwerke mit seiner Meldung", a == ["Kühlung: Störung"] and e == ["Triebwerke: Hinweis", "Kühlung: Störung"] and "Hinweis: Triebwerke" in await n.evaluate("document.getElementById('toasts').textContent"),
               [a, e, await n.evaluate("document.getElementById('toasts').textContent")])
         await n.close()
+
+        # ---- Den gelben Hinweis der Waffen schaltet das echte Spiel auch im normalen Flug, wenn alle Waffen bereit melden: Er gilt als unauffällig.
+        WPN = [x.replace("thr", "wpn").replace("Triebwerke", "Waffen") for x in (THR_K, THR_L, THR_M)]
+        async def wpn(): return [await k.evaluate(WPN[0]), await l.evaluate(WPN[1]), await m.evaluate(WPN[2])]
+        nur = lambda s: {"ann": {"wpn": s, "thr": "NOMINAL", "cool": "NOMINAL"}}
+        await l.evaluate("pickView('flight')")
+        for s, wie in (("MINOR_ON", "leuchtet"), ("MINOR_FLASHING", "blinkt")):
+            ctl(**nur(s)); await k.wait_for_timeout(4200); z = await wpn()
+            check("Waffen, gelber Hinweis %s: Warnleuchte, Komponente, Anlagenschema, Meldetafel und Wartungsgrund bleiben still, nichts im Protokoll" % wie, still(z) and z[0]["log"] == 0, z)
+        ctl(**nur("MAJOR_ON")); await k.wait_for_timeout(2200); z = await wpn()
+        check("Waffen, rote Störung: steht in allen drei Ansichten, in Klassik einmal im Protokoll", da(z, "Waffen") and z[0]["log"] == 1, z)
+        ctl(mm="NAV", **nur("MAJOR_ON")); await k.wait_for_timeout(1500); z = await wpn()
+        check("Waffen, rote Störung im NAV-Modus: steht weiter da", da(z, "Waffen") and z[0]["log"] == 1, z)
+        ctl(**nur("MINOR_ON")); await k.wait_for_timeout(2200); z = await wpn()
+        check("Waffen, zurück auf Gelb: wieder still, kein weiterer Eintrag", still(z) and z[0]["log"] == 1, z)
+        ctl(**nur("OFF")); await k.wait_for_timeout(1500); z = await wpn()
+        check("„Waffen aus“ steht weiter da", z[0]["lampe"] == "off" and z[1]["tafel"] == "ab" and z[2]["an"] == "OFF", z)
+        await l.evaluate("pickView('auto')"); ctl(**nur("MINOR_ON")); await l.wait_for_timeout(2200); a = await l.evaluate(liste)
+        ctl(**nur("MAJOR_ON")); await l.wait_for_timeout(1500); e = await l.evaluate(liste)
+        check("Blatt „Leitstand“: Die Meldeliste schweigt beim gelben Hinweis und nennt die rote Störung der Waffen", "Waffen" not in a and "Waffen Störung" in e, [a, e])
+
+        # ---- Englischer Leitstand: Der Text am Kühlkreis passt in seinen Platz (läuft und steht), die letzte Meldung im Feld „Zustand“ ist übersetzt
+        sprache = lambda s: urllib.request.urlopen(urllib.request.Request(U + "/api/sprache", data=json.dumps({"s": s}).encode(), headers={"Content-Type": "application/json"})).read()
+        KK = """(()=>{const e=document.getElementById('lsKkT'), r=document.createRange(); r.selectNodeContents(e); const t=r.getBoundingClientRect(), q=document.getElementById('lsC_pp').getBoundingClientRect();
+          return {text:e.textContent, passt:e.scrollWidth<=e.clientWidth, frei:Math.round(q.left-t.right), zd:document.getElementById('lsZd').textContent}})()"""
+        sprache("en")
+        try:
+            ctl(ann={"thr": "NOMINAL", "cool": "NOMINAL"}); en = await neu("/leitstand?view=combat"); a = await en.evaluate(KK)  # Blatt Kampf: Anlagenschema und Feld „Zustand“
+            ctl(ann={"thr": "MINOR_ON", "cool": "MAJOR_ON"}); await en.wait_for_timeout(2600); e = await en.evaluate(KK)
+            check("Leitstand englisch: „Coolant flowing“ und „Coolant stopped“ enden vor dem Feld des Kraftwerks, die Meldung im Feld „Zustand“ ist englisch",
+                  [a["text"], e["text"]] == ["Coolant flowing", "Coolant stopped"] and a["passt"] and e["passt"] and a["frei"] >= 2 and e["frei"] >= 2 and e["zd"].endswith(("Thrusters: notice", "Cooling: fault")) and await en.evaluate("LANG") == "en", [a, e])
+            await en.close()
+        finally: sprache("de")
 
         # ---- Die Auswahl beim Start lädt dieselben gemeinsamen Teile
         s = await neu("/start"); check("Auswahl beim Start zeigt ihre drei Karten", await s.evaluate("document.querySelectorAll('[data-l]').length") >= 3, await s.evaluate("document.body.innerText.slice(0,200)")); await s.close()

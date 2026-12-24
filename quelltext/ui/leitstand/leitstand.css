@@ -211,7 +211,7 @@
 #ls .lleg{border:1px solid #3E6B75;background:#0E2A35;padding:9px 14px;display:flex;flex-direction:column;justify-content:space-between;font-size:12px;font-weight:700;letter-spacing:.14em;color:#86BFC1;text-transform:uppercase}
 #ls .lleg>div{display:flex;align-items:center;gap:12px}
 #ls .lleg svg{flex:none}
-#lsKkT{font-size:13px;line-height:16px;white-space:nowrap}
+#lsKkT{font-size:13px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ls #lsKkT.fl{color:#62E6F2}
 /* Riss und Schild */
 #ls .rw{font-size:12px;line-height:14px;letter-spacing:.04em;text-align:center}

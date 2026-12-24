@@ -114,8 +114,8 @@ function derive(f) {
   M.vs = v; M.foot = !v;
   const fl = v && v.flight || null;
   M.ins = fl && fl.instruments || null; M.set = fl && fl.settings || null; M.fst = fl && fl.state || null;
-  SCHUB.neu(v); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
-  M.pw = v && v.power || null; M.an = SCHUB.meld(v); M.sh = v && v.shields || null;
+  LEUCHTEN.neu(v); // Regeln für Triebwerks- und Waffenmeldungen (gemeinsam.js)
+  M.pw = v && v.power || null; M.an = LEUCHTEN.meld(v); M.sh = v && v.shields || null;
   M.eg = CFG.pw !== false && v && ENERGIE.art(M.op) ? ENERGIE.luecke(v) : ''; // Bergbau oder Bergung gewählt, aber Energie aus: 'pp' oder 'wp'
   M.hull = v && isN(v.health) ? v.health : null;
   M.mm = v && v.masterMode ? en(v.masterMode.mode) : ''; M.mmSp = !!(v && v.masterMode && v.masterMode.spooled);

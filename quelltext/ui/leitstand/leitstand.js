@@ -399,7 +399,7 @@ LS = (() => {
 
   // Alles Übrige: etwa dreimal je Sekunde
   function langsam(c) {
-    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = SCHUB.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Triebwerksmeldungen nur im SCM-Modus (gemeinsam.js)
+    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Regeln für Triebwerks- und Waffenmeldungen (gemeinsam.js)
     const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", opm = a ? en(get(a, "state.operatorMode"), "ACTOR_OPERATOR_MODE_") : "UNSPECIFIED", crew = en(get(a, "state.crewRole"), "ACTOR_CREW_ROLE_");
     /* Kopf */
     tx("Art", typ === "GROUND" || typ === "GRAVLEV" ? "Fahrzeug" : "Schiff");
@@ -507,7 +507,7 @@ LS = (() => {
       const aus = !!(sh && pw && !pw.shieldGenerators), sk = !sh ? "" : aus || lvl < .15 ? "x" : lvl < .4 ? "w" : "", hk = h2 === undefined ? "" : h2 <= .15 ? "x" : h2 <= .4 ? "w" : "", qk = qf === undefined ? "" : qf <= .15 ? "x" : qf <= .4 ? "w" : "";
       nm("Zs", sh ? proz(lvl) : vs ? T("Kein Schild") : "—"); kl("Zs", sk); nm("ZsD", aus ? T("Aus") : zug); kl("ZsD", "dt" + (aus || zug.startsWith("−") ? " w" : ""));
       nm("Zh", proz(h2)); kl("Zh", hk); nm("ZhD", weit ? Tf("reicht {0}", weit) : ""); nm("Zq", qf === undefined && ins ? T("Kein Tank") : proz(qf)); kl("Zq", qk);
-      const d = sess.dmg[0]; roh("Zd", d ? TF.format(new Date(d.t)) + " " + d.text : vs ? T("Keine Schäden in dieser Sitzung") : "");
+      const d = sess.dmg[0]; roh("Zd", d ? TF.format(new Date(d.t)) + " " + T(d.text) : vs ? T("Keine Schäden in dieser Sitzung") : "");
     }
     /* Konto und Gesetz */
     if (da.has("konto")) {
