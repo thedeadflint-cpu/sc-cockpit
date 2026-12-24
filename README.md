@@ -1,4 +1,4 @@
-# SC Cockpit 5.6.1
+# SC Cockpit 5.7.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -16,6 +16,17 @@ All three show the same data and can do the same. When it opens, the dashboard a
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.7
+
+- **Top view of the ship you fly.** The ship views show your ship from above instead of a generic outline: in the
+  Leitstand in the drawing and, new, on the Combat sheet, in the classic view in “Shields and damage” and “Doors and
+  hatches”, in the MFD view on the SHIELD page. 69 drawings of my own cover 232 of the 343 ships and vehicles, all
+  others keep the generic outline. See “Top view of the ship”.
+- **Leitstand, Combat sheet:** the ship stands in the ring of its shield faces instead of the polar plot.
+- **Leitstand on a phone:** the tabs Flight to Inventory show their windows again. Since 5.6 the page stayed empty
+  below the tab bar there.
 
 
 ## New in 5.6.1
@@ -268,6 +279,34 @@ dashboard shows the notice just as the game reports it. “Check weapons” then
 the cockpit of the game. Whether a weapon is missing something is in the weapons list: it says “ready”, “not ready”
 or “no power” for each weapon.
 
+**Top view of the ship.** The game reports only the class name of the ship, not its shape. Since 5.7 SC Cockpit
+therefore brings simplified outlines of its own: the contour from above, bow up, with a few lines. You find them in the
+Leitstand on the “Leitstand” sheet (drawing with shield faces and hull), on the Combat sheet (field “Shield, top view”,
+the ship in the ring of its shield faces) and on the Flight sheet (“Doors and hatches”), in the classic view in
+“Shields and damage” (with the areas of the systems) and “Doors and hatches” (with the door marks), and in the MFD
+view on the SHIELD page.
+
+- **Ships with an outline of their own**, 232 of the 343 ships and vehicles in 69 drawings: Aegis Avenger, Eclipse,
+  Gladius, Hammerhead, Idris, Reclaimer, Redeemer, Retaliator, Sabre, Vanguard. Anvil Arrow, Asgard, C8 Pisces, Carrack,
+  F7 Hornet Mk I and Mk II, F8 Lightning, Paladin, Terrapin, Valkyrie. Argo MOLE, RAFT. C.O. Mustang, Nomad. Crusader
+  Ares, Hercules, Intrepid, Mercury Star Runner, Spirit. Drake Buccaneer, Caterpillar, Corsair, Cutlass, Cutter, Golem,
+  Herald, Ironclad, Vulture. Gatac Syulen. Greycat ROC. MISC Fortune, Freelancer, Hull A, Hull C, Prospector, Reliant,
+  Starfarer, Starlancer. Mirai Fury, Guardian, Razor. Origin 100 and 300 series, 400i, 600i, 890 Jump. RSI Apollo,
+  Aurora Mk I and Mk II, Constellation Mk IV, Mantis, Meteor, Perseus, Polaris, Scorpius, Ursa, Zeus Mk II. Tumbril
+  Cyclone.
+- **One drawing serves the whole series**, for example all Cutlass, all Constellation Mk IV, or C2, M2 and A2. Where
+  variants differ clearly there are two: Hornet Mk I and Mk II, Sabre and Sabre Firebird (also for Peregrine and
+  Raven), Freelancer and Freelancer MAX. Smaller differences are not drawn, such as the add-ons of the Super Hornet
+  or the Mustang Gamma.
+- **All others** keep the generic outline as before. The Leitstand then says “Schematic outline” below it instead of
+  “Simplified outline”. That also applies to five variants whose shape does not fit their series: ROC-DS, Golem OX,
+  Fury LX, Fury MX and Constellation Mk V Centaurus.
+- **Simplified means** drawn by hand and by eye, not to scale. Length and beam next to it still come from the ship
+  data. The areas of the systems in “Shields and damage” are placed schematically inside the outline, not where the
+  components sit in the ship.
+- No pictures or models from the game are included. The drawings are fan work without approval by Cloud Imperium,
+  see `lizenzen\UMRISSE.txt` (in German).
+
 
 ## MFD view
 
@@ -342,7 +381,7 @@ sheet and show their largest field there instead.
 |---|---|
 | Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, tanks and destination |
 | Flight | instruments, flight control, doors and hatches, pilot, checklist |
-| Combat | weapons, polar plot of the shields, missiles, missile defense, state |
+| Combat | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
 | Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
 | Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
 | Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
@@ -502,7 +541,8 @@ From the tablet you can change profiles and language, that is, only what concern
 These are missing in the 5.0 telemetry and cannot be shown or controlled: player counts,
 individual doors (only all together), the type of an incoming missile, launching
 countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing,
-and whether a landing pad offers services. Armor and weapons on foot are read from the
+whether a landing pad offers services, and the shape of the ship (only its class name is reported, see “Top view of
+the ship”). Armor and weapons on foot are read from the
 `Game.log`. The game does not report which blueprints and ships you own at all; see “Inventory” for what
 SC Cockpit shows instead. Ship, weapon and item values come from data version 5.0 LIVE (build 13468618) and are stock values.
 
@@ -559,6 +599,18 @@ all three views ran as well. Not tested with the real game: which mode it report
 accepts the module buttons and the jettison from a turret, and whether it reports thruster faults only during the jump
 or in all of NAV mode.
 
+The top view of the ship (5.7) was tested in 24 steps on all three views at once: the assignment of all 343 classes of
+the ship data, the same in every view; each of the 69 drawings flown once and measured in all five fields (inside its
+field and inside the shield ring); enough of every system area stays visible inside the outline in “Shields and
+damage”; series, reference, excluded variant, unknown ship and switching back; unequal halves (Caterpillar); ground
+vehicle; colors of hull and shield faces; on foot; Leitstand on a phone; no view sends a command while doing so. I laid
+each drawing over its reference and measured it: they match by 88 to 99 %. Of 146 variants with a reference of their
+own, 124 match the drawing of their series by at least 90 %, 11 are below 85 %, lowest the Super Hornet Mk I with
+70 %. The checks of the classic, MFD and Leitstand views, mining, the chooser, the stability check (80 points) and the
+German/English pass over all three views ran as well. The Leitstand check now requires every window to be really
+visible on narrow devices: it had not noticed the empty Leitstand on phones in 5.6. Not tested with the real game: whether it reports every ship class under the name found in the game
+data. With another name the generic outline stays. The outlines are drawn from pictures, not from the game.
+
 The Inventory tab (5.5) was tested the same way, 69 steps each in the classic and Leitstand views and 67 in the
 MFD view: blueprints from the running `Game.log` and from old logs, entries by hand, clearing and reading again,
 ships with their location, destruction according to the `Game.log`, a program restart, and running without the game.
@@ -592,4 +644,5 @@ Leitstand is generated from the classic view when building: `ui/leitstand` only 
 See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612, B612 Mono,
 Orbitron and Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
 golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
-icons from the game are used.
+icons from the game are used. The top views of the ships are simplified drawings of my own without approval by
+Cloud Imperium (`UMRISSE.txt`).

@@ -6,9 +6,11 @@ Aufruf: bergbau561.py   (vorher FRISCH=1 MOCK=1 up52.sh; dauert knapp drei Minut
 Am veröffentlichten 5.6.0 schlägt die Prüfung an: Dort zeigte der Turm der MOLE die Ansicht Turret, Bergbau die Werte „Laser ab Werk“,
 die Meldungen der Triebwerke standen auch im NAV-Modus und im Quantensprung da, und englisch ragte „Cooling loop running“ in das Feld
 des Kraftwerks."""
-import asyncio, json, os, time, urllib.request
+import asyncio, json, os, re, time, urllib.request
 from playwright.async_api import async_playwright
 U = "http://127.0.0.1:8942"; ok = bad = 0
+# Die Prüfung gilt ab 5.6.1 für jede spätere Version: Sie vergleicht mit der Nummer, die das Programm trägt
+VERSION = re.search(r'const version = "([\d.]+)"', open("/home/claude/sc5/bridge/main.go", encoding="utf-8").read()).group(1)
 BASIS = {"foot": False, "space": True, "landed": False, "gear": False, "cls": "DRAK_Cutlass_Black", "name": "Drake Cutlass Black", "role": "PILOT", "op": "FLIGHT", "mm": "SCM",
          "qt": "IDLE", "misl": 0, "hull": 0.72, "doors": "CLOSED", "lock": "LOCKED", "arm": True, "pwr": True, "pwr_wpn": True, "pwr_shd": True, "pwr_eng": True, "ann": {},
          "loc": ["Stanton", "microTech", "Port Tressler"]}
@@ -57,7 +59,7 @@ async def main():
         async def halte(g, ort, ms):  # Zeiger auf die Mitte, drücken, halten, loslassen
             r = await ort.bounding_box(); await g.mouse.move(r["x"] + r["width"] / 2, r["y"] + r["height"] / 2); await g.mouse.down(); await g.wait_for_timeout(ms); await g.mouse.up(); await g.wait_for_timeout(700)
         k, l, m = await neu("/klassik"), await neu("/leitstand"), await neu("/mfd")
-        check("alle drei Ansichten melden 5.6.1 und stehen auf Auto", [await k.evaluate("[LOOK,VERSION,viewMode]"), await l.evaluate("[LOOK,VERSION,viewMode]"), await m.evaluate("[VER,ST.pin||'']")] == [["klassik", "5.6.1", "auto"], ["leitstand", "5.6.1", "auto"], ["5.6.1", ""]],
+        check("alle drei Ansichten melden die Version des Programms und stehen auf Auto", [await k.evaluate("[LOOK,VERSION,viewMode]"), await l.evaluate("[LOOK,VERSION,viewMode]"), await m.evaluate("[VER,ST.pin||'']")] == [["klassik", VERSION, "auto"], ["leitstand", VERSION, "auto"], [VERSION, ""]],
               [await k.evaluate("[LOOK,VERSION,viewMode]"), await l.evaluate("[LOOK,VERSION,viewMode]"), await m.evaluate("[VER,ST.pin||'']")])
 
         # ---- Platz und Ansicht: Bergbau und Bergung gehen vor dem Turm, der Turm eines Bergbauschiffs ist ein Bergbauplatz

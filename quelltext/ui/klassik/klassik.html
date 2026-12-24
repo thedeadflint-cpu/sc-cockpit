@@ -982,12 +982,15 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
       <svg id="defSvg" viewBox="0 0 320 320" aria-label="Schadensbild">
         <defs>
           <pattern id="cracks" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M2 8 L14 14 L10 24 L22 30 M24 2 L30 12 L38 14 M6 34 L16 38" stroke="#ff3d4d" stroke-width="1.2" fill="none"/></pattern>
+          <clipPath id="hullClip"><path id="hullClipP" d=""/></clipPath>
         </defs>
         <circle cx="160" cy="160" r="156" fill="none" stroke="var(--holo)" stroke-opacity=".18" stroke-dasharray="1 4"/>
         <g id="shSegs"></g>
         <g id="shipZones" transform="translate(160 162)">
           <path id="hullBody" d="M0 -98 L14 -70 L18 -36 L60 -8 L92 26 L92 44 L40 34 L26 62 L34 84 L12 80 L0 92 L-12 80 L-34 84 L-26 62 L-40 34 L-92 44 L-92 26 L-60 -8 L-18 -36 L-14 -70 Z" fill="rgb(var(--hr) / .04)" stroke="#7fa6bd" stroke-width="2" stroke-linejoin="round"/>
           <path id="hullCracks" d="M0 -98 L14 -70 L18 -36 L60 -8 L92 26 L92 44 L40 34 L26 62 L34 84 L12 80 L0 92 L-12 80 L-34 84 L-26 62 L-40 34 L-92 44 L-92 26 L-60 -8 L-18 -36 L-14 -70 Z" fill="url(#cracks)" opacity="0"/>
+          <path id="hullLines" d="" fill="none" stroke="#7fa6bd" stroke-opacity=".45" stroke-linejoin="round"/>
+          <g id="zoneG">
           <path class="zone" id="z_radr" d="M0 -92 L9 -72 L-9 -72 Z"/>
           <path class="zone" id="z_pwr" d="M-10 -20 L10 -20 L13 12 L-13 12 Z"/>
           <path class="zone" id="z_cool" d="M-30 -10 L-18 -18 L-16 14 L-32 18 Z M30 -10 L18 -18 L16 14 L32 18 Z"/>
@@ -995,6 +998,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
           <path class="zone" id="z_shld" d="M-16 -58 L16 -58 L17 -40 L-17 -40 Z"/>
           <path class="zone" id="z_qdrv" d="M-11 22 L11 22 L10 46 L-10 46 Z"/>
           <path class="zone" id="z_thr" d="M-30 64 L-20 64 L-18 80 L-30 82 Z M30 64 L20 64 L18 80 L30 82 Z M-6 60 L6 60 L6 82 L-6 82 Z"/>
+          </g>
         </g>
         <g id="facePcts"></g>
       </svg>
@@ -1150,6 +1154,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     <div class="body">
       <svg id="doorSvg" viewBox="0 0 200 220" aria-label="Türen">
         <path id="doorHull" d="M100 14 L114 42 L118 76 L150 100 L176 128 L176 144 L136 136 L124 164 L132 186 L112 182 L100 196 L88 182 L68 186 L76 164 L64 136 L24 144 L24 128 L50 100 L82 76 L86 42 Z" fill="rgb(var(--hr) / .04)" stroke="#7fa6bd" stroke-width="1.6" stroke-linejoin="round"/>
+        <path id="doorLines" d="" fill="none" stroke="#7fa6bd" stroke-opacity=".45" stroke-linejoin="round"/>
         <g id="doorMarks"></g>
       </svg>
       <div>
@@ -2291,7 +2296,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.6.1";
+const VERSION = "5.7.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
@@ -2816,9 +2821,21 @@ function thrKarte(c){
     setText("thrCardS", `Decoys ${cm.d??"—"}, Noise ${cm.n??"—"}. Die Lenkart meldet das Spiel nicht.`); card.classList.toggle("warm", TH.level===1); }
   card.classList.toggle("show", !!showCard); document.body.classList.toggle("cardOn", !!showCard);
 }
+/* Umriss im Fenster „Schilde und Schäden“. Kennt die Tabelle der Umrisse (umrisse.js) das geflogene Fahrzeug, steht sein Umriss da,
+   und die Bereiche der Anlagen liegen schematisch darin, an der Kontur beschnitten. Sonst bleibt der allgemeine Umriss,
+   auf das Seitenverhältnis des Fahrzeugs gebracht. */
+let hullKey=null, HULL0=null;
 function defV4(){
-  const sd=shipRec; let sx=1, sy=1;
-  if (sd&&sd.l&&sd.w){ const r=(sd.l/sd.w)/1.03; if (r>1) sx=Math.max(.5,1/r); else sy=Math.max(.5,r); }
+  const sd=shipRec, vs=get(F,"vehicle.state"), Z=vs? RISS.zeichnung(RISS.form(vs.className), 0, 0, 190, 184, 126) : null, key=Z? Z.F.key+"|"+Z.s.toFixed(4) : "";
+  if (key!==hullKey){
+    if (!HULL0){ HULL0={hull:$("hullBody").getAttribute("d")}; for (const [k] of COMP) HULL0[k]=$("z_"+k).getAttribute("d"); }
+    hullKey=key; const zo=Z? RISS.zonen(Z) : HULL0, d=Z? Z.kontur : HULL0.hull;
+    for (const id of ["hullBody","hullCracks","hullClipP"]) $(id).setAttribute("d", d);
+    $("hullLines").setAttribute("d", Z? Z.linien : ""); for (const [k] of COMP) $("z_"+k).setAttribute("d", zo[k]);
+    if (Z) $("zoneG").setAttribute("clip-path","url(#hullClip)"); else $("zoneG").removeAttribute("clip-path");
+  }
+  let sx=1, sy=1;
+  if (!Z&&sd&&sd.l&&sd.w){ const r=(sd.l/sd.w)/1.03; if (r>1) sx=Math.max(.5,1/r); else sy=Math.max(.5,r); }
   setAttr("shipZones","transform",`translate(160 162) scale(${sx.toFixed(2)} ${sy.toFixed(2)})`);
 }
 function cmCounts(w){ let d,n; for (const c of (w&&w.countermeasures)||[]){ const t=en(c.type,"COUNTERMEASURE_TYPE_"), a=num(c.amount)||0; if(t==="DECOY") d=(d||0)+a; else if(t==="NOISE") n=(n||0)+a; } return {d,n}; }
@@ -2983,11 +3000,17 @@ function renderSrv(c){
 /* Aus „pub_euw1b_13459838_100“ wird „EUW1B-100“: Region und laufende Nummer genügen. */
 function shardShort(s){ if(!s) return "kein Shard"; const p=String(s).replace(/^pub_/i,"").split("_"); return (p.length>=3? p[0]+"-"+p[p.length-1] : p.join("-")).toUpperCase(); }
 const DOOR_POS = {Heck:[100,192,0],Rampe:[100,186,0],Fracht:[100,172,0],Bug:[100,30,0],links:[60,98,90],rechts:[140,98,90],oben:[100,84,0],unten:[100,134,0],Lift:[100,122,0],Schleuse:[74,150,90],Andockring:[100,62,0],Seite:[130,124,90],Kanzel:[100,46,0],Leiter:[84,60,90]};
+let DOOR0=null;
 function renderDoors(c){
   const dr=get(c.vs,"doors"), sd=shipRec, op=dr&&en(dr.openState,"DOOR_OPEN_STATE_"), lk=dr&&en(dr.lockState,"DOOR_LOCK_STATE_");
-  const names=(sd&&sd.doors||[]).filter(n=>!/rack|locker|storage|catwalk/i.test(n)), k=names.join("|")+"/"+!!dr+"/"+(c.vs? 1:0);
+  // Kennt die Tabelle der Umrisse (umrisse.js) das Fahrzeug, steht sein Umriss da. Die Marken sitzen dann an dessen Rand: seitliche Türen an der Bordwand in ihrer Höhe.
+  const Z=c.vs? RISS.zeichnung(RISS.form(c.vs.className), 100, 105, 182, 152) : null;
+  const names=(sd&&sd.doors||[]).filter(n=>!/rack|locker|storage|catwalk/i.test(n)), k=names.join("|")+"/"+!!dr+"/"+(c.vs? 1:0)+"/"+(Z? Z.F.key+"|"+Z.s.toFixed(4) : "");
   if (k!==doorKey){ doorKey=k; const used={}; const list=names.length? names : (dr? ["Heck"]:[]);
-    $("doorMarks").innerHTML=list.slice(0,10).map(n=>{ const key=Object.keys(DOOR_POS).find(x=>n.includes(x))||"Seite", [x,y,a]=DOOR_POS[key], i=used[key]=(used[key]||0)+1, off=(i-1)*13*(i%2?1:-1);
+    if (DOOR0===null) DOOR0=$("doorHull").getAttribute("d");
+    $("doorHull").setAttribute("d", Z? Z.kontur : DOOR0); $("doorLines").setAttribute("d", Z? Z.linien : "");
+    const ort=key=>{ let [x,y,a]=DOOR_POS[key]; if (Z){ const u=(y-105)/182*1000; y=Z.Y(u); if (a) x= x<100? 100-Z.wand(u,true) : 100+Z.wand(u,false); } return [x,y,a]; };
+    $("doorMarks").innerHTML=list.slice(0,10).map(n=>{ const key=Object.keys(DOOR_POS).find(x=>n.includes(x))||"Seite", [x,y,a]=ort(key), i=used[key]=(used[key]||0)+1, off=(i-1)*13*(i%2?1:-1);
       return `<g class="dm" transform="translate(${a? x:x+off} ${a? y+off:y}) rotate(${a})"><g transform="translate(-10 0)"><line class="leaf" x1="0" y1="0" x2="20" y2="0"/><circle class="hinge" r="2.4"/><path class="lockb" d="M6 -11h8v6h-8zM8 -11v-2.5a2 2 0 0 1 4 0v2.5"/></g></g>`; }).join("");
     setText("doorList", names.length? `${names.length} ${names.length===1?"Tür":"Türen"} laut Schiffsdaten: ${names.join(", ")}. Das Spiel schaltet sie nur gemeinsam, einzelne Luken sind über die Schnittstelle nicht ansteuerbar.`
       : c.vs? "Das Spiel schaltet alle Türen gemeinsam. Einzelne Luken sind über die Schnittstelle nicht ansteuerbar." : ""); }

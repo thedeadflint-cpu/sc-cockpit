@@ -247,6 +247,8 @@ async def main():
         other = sorted(s for s in en["miss"][k] if not GER.search(s)); sh2 = {}
         for s in other: sh2.setdefault(re.sub(r'\d+([.,]\d+)?', '#', s), s)
         json.dump(sorted(sh2.values()), open("en_rest_%s.json" % k, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    # alle Fundstellen beider Sprachen zum Nachlesen, die Ausgabe unten nennt von den deutschen nur die ersten
+    json.dump({"de": de["over"], "en": en["over"]}, open("en_ueberlauf_%s.json" % WAS, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print("\n=== Überläufe nur im Englischen")
     n = 0
     for key, lst in en["over"].items():

@@ -1,5 +1,39 @@
 # SC Cockpit: Änderungen
 
+## 5.7 (24.12.2026), gegenüber 5.6.1
+
+### Neu
+
+- Die Schiffsansichten zeigen das Schiff, das du fliegst, von oben: als eigenen, vereinfachten Umriss statt des
+  allgemeinen Schiffs. Leitstand: im Riss des Blatts „Leitstand“ und im neuen Feld „Schild, Draufsicht“ auf dem Blatt
+  Kampf. Klassische Ansicht: in „Schilde und Schäden“ und in „Türen und Luken“. MFD: auf der Seite SCHILD.
+- 69 Zeichnungen decken 232 der 343 Schiffe und Fahrzeuge ab, von Aurora, Avenger und Cutlass über Constellation und
+  Hercules bis Idris und Polaris. Eine Zeichnung gilt für die ganze Baureihe, etwa für alle Cutlass. Alle übrigen
+  Schiffe zeigen weiter den allgemeinen Umriss. Die Liste steht in der Anleitung unter „Draufsicht des Schiffs“.
+- Leitstand, Blatt Kampf: Statt des Polardiagramms steht das Schiff im Ring seiner Schildflächen. Jede Fläche ist ein
+  Bogen, der mit ihrer Ladung kürzer wird. Der Rand des Rumpfs wird unter 50 % gelb und unter 25 % rot.
+
+### Geändert
+
+- Klassische Ansicht, „Schilde und Schäden“: Die Bereiche der Anlagen (Radar, Schild, Kraftwerk, Kühler, Waffen,
+  Quantumantrieb, Triebwerke) liegen im Umriss des geflogenen Schiffs. Ihre Lage bleibt schematisch.
+- Klassische Ansicht, „Türen und Luken“: Die seitlichen Türmarken sitzen an der Bordwand des gezeichneten Schiffs.
+
+### Behoben
+
+- Leitstand auf dem Handy (unter 640 Punkten Breite): Die Reiter Flug bis Inventar zeigten seit 5.6 nur Kopf und
+  Reiterleiste. Die Fenster stehen wieder untereinander.
+
+### Offen
+
+- Die Umrisse sind von Hand nach Augenmaß gezeichnet, keine maßgenauen Risse. Varianten mit anderen Anbauten zeigen den
+  Umriss ihrer Baureihe, etwa alle Hornet Mk I den der F7C.
+- Das Spiel meldet nur den Namen der Schiffsklasse. Geprüft ist die Zuordnung mit dem nachgebauten Spiel und den Namen
+  aus den Spieldaten, nicht mit dem echten Spiel. Meldet es einen Namen, den die Tabelle nicht kennt, bleibt der
+  allgemeine Umriss.
+- Die Zeichnungen sind eine Fan-Arbeit ohne Freigabe von Cloud Imperium. Bilder oder Modelle aus dem Spiel sind nicht
+  enthalten, siehe `lizenzen/UMRISSE.txt`.
+
 ## 5.6.1 (24.12.2026), gegenüber 5.6
 
 ### Geändert

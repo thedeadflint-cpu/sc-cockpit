@@ -83,7 +83,7 @@ def frame(seq, t):
     s.locomotion = types.ACTOR_LOCOMOTION_STATE_SEATED; s.crew_role = getattr(types, "ACTOR_CREW_ROLE_" + st.get("role", "PILOT")); s.seat_name = "pilot_seat" if st.get("role", "PILOT") == "PILOT" else "turret_seat"
     s.operator_mode = getattr(types, "ACTOR_OPERATOR_MODE_" + st.get("op","FLIGHT"))
     vs = f.vehicle.state
-    vs.name = st.get("name", "Drake Cutlass Black"); vs.manufacturer = "Drake Interplanetary"; vs.type = types.VEHICLE_TYPE_SPACESHIP
+    vs.name = st.get("name", "Drake Cutlass Black"); vs.manufacturer = "Drake Interplanetary"; vs.type = getattr(types, "VEHICLE_TYPE_" + st.get("vtyp", "SPACESHIP"))
     vs.class_name = st.get("cls", "DRAK_Cutlass_Black")
     f.force_feedback.gunfire = 0.7 if st.get("op") == "COMBAT" else 0.0
     if st.get("misl"): pass
