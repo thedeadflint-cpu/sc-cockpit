@@ -1,5 +1,6 @@
-"""5.5: Leitstand gegen das Test-Spiel. Prüft das Blatt, die Warnung ohne Energie und alles, was 5.4 zusichert und auch
-im Leitstand gelten muss: Turret, Panzerung, Quantumsprung, AFK-Erinnerung, Trading mit kaUEC/h und Flugzeiten.
+"""5.5 und 5.6: Leitstand gegen das Test-Spiel. Prüft die Blätter (seit 5.6 ist jeder Reiter eines, die Raketen gehören zu Kampf),
+die Warnung ohne Energie und alles, was 5.4 zusichert und auch im Leitstand gelten muss: Turret, Panzerung, Quantumsprung,
+AFK-Erinnerung, Trading mit kaUEC/h und Flugzeiten.
 Dazu: Keine Taste sendet von selbst, jeder Tipp sendet genau einen Befehl.
 Vorher: FRISCH=1 MOCK=1 up52.sh. Was im Sprung bei schweigendem Spiel und nach einem Neustart gilt, prüft stabil/stabil.py."""
 import asyncio, json, os, time
@@ -12,7 +13,19 @@ def ctl(**d):
     x = dict(BASIS); x.update(d); json.dump(x, open("/tmp/mock_ctl.json.tmp", "w")); os.replace("/tmp/mock_ctl.json.tmp", "/tmp/mock_ctl.json"); time.sleep(.7)
 def check(n, c, i=""):
     global ok, bad; ok += bool(c); bad += not c; print(("  ok     " if c else "  FEHLER ") + n + ("" if c else "  " + str(i)[:500]), flush=True)
-REITER = "auto sheet flight combat turret missile scan mining salvage refuel nav foot trade inv"
+REITER = "auto sheet flight combat turret scan mining salvage refuel nav foot trade inv"
+# Die Fenster der klassischen Ansicht, die auf dem Blatt eines Reiters als feste Felder stehen (leitstand.js, SEITEN)
+BLATT = {"flight": "chk doors ifcs pil", "combat": "msl threat weap", "turret": "qt weap", "scan": "scan", "mining": "mine", "salvage": "salv", "refuel": "refuel", "nav": "fuel qt rec spec",
+         "foot": "act char env log perf srv", "trade": "trf trl trp", "inv": "bpl flt"}
+PRUEF = """([v,soll,nr])=>{const b=document.getElementById('lsB'),R=b.getBoundingClientRect(),ganz=['foot','trade','inv'].includes(v),G=[...b.querySelectorAll('.gast')].filter(e=>!e.hidden);
+  const drin=e=>{const r=e.getBoundingClientRect();return r.width>60&&r.height>40&&r.left>=R.left-1&&r.top>=R.top-1&&r.right<=R.right+1&&r.bottom<=R.bottom+1};
+  return {blatt:view===v&&document.body.classList.contains('blatt')&&b.dataset.s===v&&!editMode&&!!document.querySelector('#canvas #ls'),
+    fenster:G.map(e=>e.id.slice(4)).sort().join(' ')===soll&&soll.split(' ').every(i=>MOUNTED.has(i)&&document.getElementById('lsG_'+i).contains(document.getElementById(i))),
+    haupt:document.getElementById('lsSchema').hidden===ganz&&document.getElementById('lsMeld').hidden===ganz&&document.getElementById('lsKopf').checkVisibility()&&document.getElementById('lsTasten').checkVisibility(),
+    drin:G.every(drin)&&document.getElementById('lsS').offsetHeight<=innerHeight+1&&document.documentElement.scrollWidth<=innerWidth+1,nr:document.getElementById('lsBl').textContent===nr,
+    ueber:G.filter(e=>[e.querySelector('.pnl'),e.querySelector('.pnl>.body')].some(p=>p&&(p.scrollHeight>p.clientHeight+2||p.scrollWidth>p.clientWidth+2))).map(e=>e.id)}}"""
+KARTE = "i=>(e=>e.classList.contains('show')&&!!e.closest('#lsKarten')&&e.checkVisibility()&&(r=>r.width>200&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1)(e.getBoundingClientRect()))(document.getElementById(i))"
+TASTEN = "['mm','vtol','shd','wpn'].map(k=>document.getElementById('lsK_'+k).checkVisibility()?1:0).join('')"
 OPTIONEN = "Profil · Sprache · Ansicht · Fenster · Anordnung · Automatischer Wechsel · Darstellung · Hinweise · Verbindung und Demo · Programm · Discord · Updates · Info"
 ROUTE = "HD.route({ware:'Gold',von:'A',vonSys:'Stanton',vonTerm:'A',nach:'B',nachSys:'Stanton',nachTerm:'B',kauf:1,verkauf:2,scu:1,invest:1,erloes:2,gewinn:1,rendite:100,gm:128,eta:18.42,flug:16.6,minuten:26.6,stunde:2,lager:1,bedarf:1,t:Date.now()})"
 RAND = "document.documentElement.scrollWidth<=innerWidth+1"
@@ -41,7 +54,7 @@ async def main():
             ctl(); await g.wait_for_timeout(1800); zur = await g.evaluate("view"); ctl(**kw); await g.wait_for_timeout(2500)
             check("Turret: " + name, zur == "sheet" and await g.evaluate("view") == "turret", [zur, await g.evaluate("view")])
         check("Turret ohne Komponenten, Täuschkörper, Moduswahl", await g.evaluate("['comps','cms','opSeg','dmgLog','z_cool'].every(i=>getComputedStyle(document.getElementById(i)).display=='none')&&!['threat','ann','ifcs','doors'].some(i=>MOUNTED.has(i))"))
-        check("Turret: Panzerung ab Werk und Reise", await text(g, "armor") == "Panzerung ab Werk 8.821 HP" and await g.evaluate("/\\d:\\d\\d/.test(document.getElementById('qtEta').textContent)&&document.getElementById('rtTo').textContent=='ArcCorp'"))
+        check("Turret: Panzerung ab Werk und Reise", await text(g, "lsZrAr") == "8.821 HP" and await g.evaluate("/\\d:\\d\\d/.test(document.getElementById('qtEta').textContent)&&document.getElementById('rtTo').textContent=='ArcCorp'"))
         await g.screenshot(path="/tmp/shots/ls_turret.png")
         ctl(qt="TRAVELING", op="QUANTUM_NAVIGATION", mm="NAV", space=True); await g.wait_for_timeout(2500)
         check("Sprung: Auto zeigt Quantum mit Ankunftszeit und Ziel", await g.evaluate("view=='nav'&&/\\d:\\d\\d/.test(document.getElementById('qtEta').textContent)&&document.getElementById('rtTo').textContent=='ArcCorp'"), await g.evaluate("[view,document.getElementById('qtEta').textContent]"))
@@ -69,6 +82,7 @@ async def main():
         ctl(op="MINING", pwr=False); await g.wait_for_timeout(2000); await g.evaluate("pickView('sheet')"); await g.wait_for_timeout(800)
         await g.click("#lsMenu"); await g.wait_for_timeout(800)
         check("Knopf im Blatt öffnet die Optionen, Abschnitte in der gemeinsamen Reihenfolge", await g.evaluate("document.getElementById('opt').classList.contains('show')") and await g.evaluate("[...document.querySelectorAll('#optBody h4')].filter(e=>e.checkVisibility()).map(e=>e.textContent.trim()).join(' · ')") == OPTIONEN, await g.evaluate("[...document.querySelectorAll('#optBody h4')].filter(e=>e.checkVisibility()).map(e=>e.textContent.trim()).join(' · ')"))
+        check("Optionen: Die Blätter sind fest, kein Ausblenden und kein Verschieben", await g.evaluate("!document.querySelector('#optBody [data-o=vis],#optBody [data-o=edit],#optBody [data-o=autoarr]')&&/jeder Reiter ein festes Blatt/.test(document.getElementById('optBody').textContent)"))
         await g.click("[data-o=cfg][data-id=pwWarn]"); await g.wait_for_timeout(1500)
         check("Warnung abgeschaltet: nichts mehr zu sehen", await g.evaluate("CFG.pwWarn===0&&!/ p[xw]/.test(document.getElementById('lsMMs').className)&&!document.getElementById('minePw').checkVisibility()"))
         check("Einstellung steht nur beim Leitstand", await g.evaluate("PROF.d.leitstand.cfg.pwWarn===0&&!(PROF.d.klassik&&PROF.d.klassik.cfg&&'pwWarn' in PROF.d.klassik.cfg)"), await g.evaluate("JSON.stringify([PROF.d.leitstand,PROF.d.klassik]).slice(0,400)"))
@@ -115,11 +129,51 @@ async def main():
         check("Trading: Dialog im Stil des Leitstands, nichts läuft über", await g.evaluate("(()=>{const d=document.getElementById('hdlg');return d.open&&/B612/.test(getComputedStyle(d).fontFamily)&&![...d.querySelectorAll('*')].some(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX!='visible')})()")); await g.screenshot(path="/tmp/shots/ls_route.png")
         await g.keyboard.press("Escape"); await g.wait_for_timeout(400); await g.evaluate("HD.setDemo(false)"); await g.evaluate("pickView('auto')"); await g.wait_for_timeout(900)
 
+        # ---- Jeder Reiter ist ein Blatt (neu in 5.6): links die Hauptanzeige, rechts die Felder des Reiters; Zu Fuß, Trading, Inventar über das ganze Blatt
+        for lage, w, h in (("Hochformat", 1080, 1920), ("Querformat", 1920, 1080)):
+            q = g if w < h else await neu("/leitstand", w, h); schlecht = []
+            for i, (v, soll) in enumerate(BLATT.items()):
+                await q.evaluate("v=>pickView(v)", v); await q.wait_for_timeout(1200); z = await q.evaluate(PRUEF, [v, soll, f"{i + 2} / 12"])
+                if z["ueber"] or not all(z[k] for k in ("blatt", "fenster", "haupt", "drin", "nr")): schlecht.append([v, z])
+            check(lage + ": Flug bis Inventar sind feste Blätter mit ihren Feldern, nichts läuft über", not schlecht, schlecht)
+            if q is not g: await q.close()
+        await g.evaluate("setEdit(true)"); await g.wait_for_timeout(500)
+        check("Die Blätter sind fest: Der Bearbeiten-Modus bleibt aus, ein Hinweis sagt es", await g.evaluate("!editMode&&/Die Blätter sind fest/.test(document.getElementById('toasts').textContent)"), await g.evaluate("document.getElementById('toasts').textContent"))
+        # Raketen gehören zu Kampf: kein eigener Reiter mehr, im Raketenmodus zeigt Auto das Blatt Kampf
+        ctl(op="MISSILE"); await g.evaluate("pickView('auto')"); await g.wait_for_timeout(2500)
+        check("Raketenmodus im Spiel: Auto zeigt das Blatt Kampf, das Feld Raketen steht dort", await g.evaluate("view=='combat'&&document.body.classList.contains('blatt')&&MOUNTED.has('msl')&&document.getElementById('mslNote').textContent=='Raketenmodus aktiv'"), await g.evaluate("[view,document.getElementById('mslNote').textContent]"))
+        q = await neu("/leitstand?view=missile"); check("alte Adresse ?view=missile öffnet Kampf", await q.evaluate("view") == "combat", await q.evaluate("view")); await q.close(); ctl(); await g.wait_for_timeout(2500)
+        # Tasten und Knöpfe der Felder: ein Tipp, ein Befehl; Gefährliches nur mit Halten; die Sperre gilt überall
+        await g.evaluate("pickView('flight')"); await g.wait_for_timeout(900); a = await g.evaluate(TASTEN); g.sent.clear(); await g.click("#lsK_vtol"); await g.wait_for_timeout(900)
+        check("Blatt Flug: Tasten Flugmodus und VTOL, ein Tipp sendet genau einen Befehl", a == "1100" and len(g.sent) == 1 and "v_vtol_toggle" in g.sent[0], [a, g.sent])
+        g.sent.clear(); await g.click('#cmds [data-act="v_flightready"]'); await g.wait_for_timeout(900)
+        check("Knopf in einem Feld des Blatts: ein Tipp, genau ein Befehl", len(g.sent) == 1 and "v_flightready" in g.sent[0], g.sent)
+        g.sent.clear(); await g.click('#cmds [data-act="v_eject"]'); await g.wait_for_timeout(900); check("Schleudersitz im Feld: ein kurzer Tipp sendet nichts", g.sent == [], g.sent)
+        await g.click("#lsSperre"); await g.wait_for_timeout(500); await g.click('#cmds [data-act="v_flightready"]', force=True); await g.wait_for_timeout(900)
+        check("Sperre gilt auch für die Felder", await g.evaluate("controlsLocked") and g.sent == [], g.sent); await g.click("#lsSperre"); await g.wait_for_timeout(500)
+        await g.evaluate("pickView('combat')"); await g.wait_for_timeout(900); check("übrige Blätter: Tasten Schilde und Waffen statt Flugmodus und VTOL", await g.evaluate(TASTEN) == "0011", await g.evaluate(TASTEN))
+        # Karten über dem Blatt: Nachfrage nach der Landung und Abwehrhinweis (in der klassischen Ansicht über den Instrumenten)
+        await g.evaluate("CFG.svc='immer';pickView('flight')"); ctl(landed=True, gear=True); await g.wait_for_timeout(4500); g.sent.clear(); da = await g.evaluate(KARTE, "svc"); await g.click("#svcGo"); await g.wait_for_timeout(900)
+        check("Gelandet: Die Nachfrage „Wartung?“ liegt über dem Blatt, ein Tipp sendet genau einen Befehl (mobiGlas)", da and len(g.sent) == 1 and "mobiglas" in g.sent[0].lower(), [da, g.sent]); await g.screenshot(path="/tmp/shots/ls_wartung.png")
+        await g.click("#svcLater"); await g.wait_for_timeout(600); check("„Später“ nimmt die Nachfrage weg", not await g.evaluate("document.getElementById('svc').classList.contains('show')"))
+        g.sent.clear(); ctl(misl=2, space=True); await g.wait_for_timeout(3000); check("Rakete im Anflug: Abwehrhinweis über dem Blatt Flug, gesendet wird nichts", await g.evaluate(KARTE, "thrCard") and g.sent == [], g.sent); await g.screenshot(path="/tmp/shots/ls_abwehr.png")
+        await g.evaluate("pickView('combat')"); await g.wait_for_timeout(1500)
+        check("Blatt Kampf: Das Feld Raketenabwehr sagt es selbst, keine Karte", await g.evaluate("!document.getElementById('thrCard').classList.contains('show')&&document.getElementById('thrState').textContent=='Rakete im Anflug'"))
+        # Wird das Fenster schmal, stehen die Fenster untereinander und die Karten liegen wieder über den Instrumenten; wird es breit, steht wieder das Blatt
+        await g.set_viewport_size({"width": 560, "height": 900}); await g.wait_for_timeout(1500)
+        check("schmal gezogen: Fenster statt Blatt, Karte über den Instrumenten", await g.evaluate("view=='combat'&&!document.body.classList.contains('blatt')&&!document.querySelector('#canvas #ls')&&MOUNTED.has('hero')&&MOUNTED.has('msl')&&!!document.getElementById('thrCard').closest('#stage')&&!!document.getElementById('svc').closest('#stage')&&" + RAND), await g.evaluate("[view,document.body.className,[...MOUNTED].join(' ')]"))
+        await g.set_viewport_size({"width": 1080, "height": 1920}); await g.wait_for_timeout(1500)
+        check("wieder breit: wieder das Blatt", await g.evaluate("document.body.classList.contains('blatt')&&!!document.querySelector('#canvas #ls')&&!!document.getElementById('msl').closest('#lsG_msl')"))
+        await g.evaluate("CFG.svc='zone';pickView('auto')"); ctl(); await g.wait_for_timeout(2500)
+
         # ---- Formate
         q = await neu("/leitstand", 1920, 1080); check("Querformat 1920 x 1080: Blatt quer, ganz zu sehen", await q.evaluate("view=='sheet'&&document.getElementById('lsB').className=='quer'&&!document.getElementById('ls').classList.contains('rollt')&&" + RAND)); await q.screenshot(path="/tmp/shots/ls_quer.png"); await q.close()
         q = await neu("/leitstand", 1280, 800); check("Tablet 1280 x 800: Blatt in voller Breite, die Seite rollt", await q.evaluate("view=='sheet'&&document.getElementById('ls').classList.contains('rollt')&&" + RAND))
         await q.evaluate("CFG.blattGanz=1;LS.passe()"); await q.wait_for_timeout(500); check("mit „Blatt immer ganz zeigen“ rollt nichts", await q.evaluate("!document.getElementById('ls').classList.contains('rollt')&&document.getElementById('lsS').offsetHeight<=innerHeight+1")); await q.screenshot(path="/tmp/shots/ls_tablet.png"); await q.close()
-        q = await neu("/leitstand", 390, 844); check("Handy: Auto zeigt statt des Blatts die Fenster, nichts ragt über den Rand", await q.evaluate("view=='flight'&&viewMode=='auto'&&!document.querySelector('#canvas #ls')&&" + RAND), await q.evaluate("[view,viewMode,document.documentElement.scrollWidth,innerWidth]")); await q.screenshot(path="/tmp/shots/ls_handy.png"); await q.close()
+        q = await neu("/leitstand", 390, 844); check("Handy: Auto zeigt statt des Blatts die Fenster, nichts ragt über den Rand", await q.evaluate("view=='flight'&&viewMode=='auto'&&!document.querySelector('#canvas #ls')&&" + RAND), await q.evaluate("[view,viewMode,document.documentElement.scrollWidth,innerWidth]")); await q.screenshot(path="/tmp/shots/ls_handy.png")
+        await q.evaluate("pickView('combat')"); await q.wait_for_timeout(900); check("Handy: Kampf zeigt die Fenster untereinander, mit den Raketen", await q.evaluate("view=='combat'&&!document.body.classList.contains('blatt')&&MOUNTED.has('hero')&&MOUNTED.has('msl')&&" + RAND), await q.evaluate("[view,[...MOUNTED].join(' ')]")); await q.close()
+        q = await neu("/leitstand", 1000, 700); await q.evaluate("pickView('trade')"); await q.wait_for_timeout(1500); z = await q.evaluate(PRUEF, ["trade", BLATT["trade"], "11 / 12"])
+        check("kleines Tablet 1000 x 700: Trading als Blatt in voller Breite, die Seite rollt", z["blatt"] and z["fenster"] and not z["ueber"] and await q.evaluate("document.getElementById('ls').classList.contains('rollt')&&" + RAND), z); await q.close()
 
         # ---- Ansicht wechseln, Einstellungen bleiben getrennt
         await g.evaluate("pickView('sheet')"); await g.wait_for_timeout(600); await g.click("#lsMenu"); await g.wait_for_timeout(800)

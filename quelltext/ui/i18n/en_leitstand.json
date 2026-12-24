@@ -105,9 +105,16 @@
 "Blatt immer ganz zeigen": "Always show the whole sheet",
 "auch wenn die Schrift dann klein wird, sonst rollt das Blatt auf kleinen Bildschirmen": "even if the type gets small; otherwise the sheet scrolls on small screens",
 "Der Leitstand hat eine feste Farbpalette: Bernstein steht für Vorsicht, Glutrot für Störung.": "The Leitstand has a fixed color palette: amber means caution, ember red means fault.",
-"Im Flug das Blatt zeigen": "Show the sheet in flight",
-"statt der Fenster der Ansicht Flug": "instead of the windows of the Flight view",
+"Im Flug die Übersicht zeigen": "Show the overview in flight",
+"das Blatt „Leitstand“ statt des Blatts „Flug“": "the “Leitstand” sheet instead of the “Flight” sheet",
 "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der Strich unter einem Reiter zeigt, in welchem Modus das Schiff gerade ist.": "When the bar is on “Auto”, the view follows the mode in the game. The line under a tab shows which mode the ship is in right now.",
-"Das Blatt ist fest": "The sheet is fixed",
-"Fenster verschieben geht in den Ansichten Flug bis Inventar": "Moving windows works in the views Flight to Inventory"
+"Die Blätter sind fest": "The sheets are fixed",
+"Bewegliche Fenster hat die klassische Ansicht": "The classic view has movable windows",
+"Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.": "In the Leitstand every tab is a fixed sheet. The main display with header, alert panel and system schematic is on the left, the fields of the tab are on the right. On foot, Trading and Inventory use the whole sheet.",
+"Die Blätter sind fest: Jeder Wert hat seinen Platz, nichts lässt sich verschieben oder ausblenden. Bewegliche Fenster hat die klassische Ansicht.": "The sheets are fixed: every value has its place, nothing can be moved or hidden. The classic view has movable windows.",
+"Auf diesem schmalen Gerät stehen die Fenster untereinander. Auf breiteren Bildschirmen zeigt der Leitstand feste Blätter.": "On this narrow device the windows are stacked. On wider screens the Leitstand shows fixed sheets.",
+"Konto": "Account",
+"Waffenruhe": "Armistice",
+"Kein Tank": "No tank",
+"reicht {0}": "lasts {0}"
 }

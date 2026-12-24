@@ -18,6 +18,17 @@ Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. Fo
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
 
+## New in 5.6
+
+- **Leitstand: every tab is a sheet.** Flight to Inventory are now drawn like the “Leitstand” sheet, with frame,
+  registration marks, dot grid and title block. The main display with header, alerts and system schematic is always on
+  the left, the fields of the tab are on the right. On foot, Trading and Inventory use the whole sheet. See
+  “Leitstand view”.
+- **Missiles are part of Combat**, in all three views. The “Missiles” tab is gone. When you switch to missile mode in
+  the game, “Auto” shows the Combat view. In the classic view the “Missiles” window sits next to “Weapons” there; the
+  “Performance” window is hidden in Combat by default (Options, “Windows”).
+
+
 ## New in 5.5
 
 - **Leitstand**, the third view: ship, shields, power, flight values, tanks, alerts and keys on one sheet, plus all
@@ -135,8 +146,8 @@ The name “Leitstand” stays as it is in English.
 There are three profiles, named “Monitor”, “Tablet” and “Profile 3” by default. You can rename
 them. A profile remembers the view and whether to ask for it at startup, the arrangement, the page
 selection (MFD) or the windows (classic, Leitstand), colors, animations, shake, update rate, sounds,
-the landing prompt setting and the pinned view. Classic and Leitstand have the same windows but keep
-their arrangement and switches separately.
+the landing prompt setting and the pinned view. Classic and Leitstand keep their switches separately. The sheets
+of the Leitstand are fixed; it has a window arrangement of its own only on narrow devices, where it stacks the windows.
 
 - **Choose** a profile under Options, Profile in any view, or with the button showing its name at the
   top right (MFD).
@@ -179,7 +190,8 @@ profile holds the one opened last, which is what the plain start address shows.
 
 **Missile warning.** When the game reports an incoming missile, a red bar appears at the top,
 with a red frame (MFD) or red glow (classic, Leitstand) around the whole screen, the defense hint and the
-stock of Decoy and Noise. A mere lock gives an amber notice without the frame.
+stock of Decoy and Noise. In the Leitstand the warning is an alert in the alert list and the hint is a card at the
+bottom right of the sheet. A mere lock gives an amber notice without the frame.
 
 **Landing prompt.** Two seconds after touchdown the dashboard asks whether service is due and
 names the reason: hull below 99.5 %, hydrogen or quantum fuel below 90 %, countermeasures
@@ -211,8 +223,9 @@ forbids automation. Steering and walking are not detected as input. Whether this
 
 **Mining and salvage without power.** If you switch to mining or salvage mode while the power plant is still off,
 the dashboard warns in red with “Power off” and offers “Switch power on”. If only weapon power is off, an amber
-“Weapon power off” appears. Classic and Leitstand show it in the Mining or Salvage window and once as a notice, the
-Leitstand sheet in the “Mode” field and the alert list, the MFD view in the header of the MINING and SALVAGE pages.
+“Weapon power off” appears. The classic view shows it in the Mining or Salvage window and once as a notice, the
+Leitstand in the Mining or Salvage field, on every sheet in the “Mode” field and in the alert list, the MFD view in
+the header of the MINING and SALVAGE pages.
 The warning only shows the state: power is switched on when you tap the key, one tap, one command. With sounds on,
 a warning tone comes with the power plant case. Switch it off under Options, Notices. I could not confirm that mining
 lasers and salvage heads depend on weapon power in the game, so the amber notice only states the fact and asks you to
@@ -280,31 +293,55 @@ dashboard when the program starts, actions, monitor, connect tablet, diagnostics
 
 ## Leitstand view
 
-The Leitstand is the third view, new in 5.5. It has everything the classic view has: the same tabs from Flight to
-Inventory, the same windows, keys, options, cards and warnings, in a style of its own. In front of them is the
-“Leitstand” tab with the sheet.
+The Leitstand is the third view. It has everything the classic view has: the same tabs from Flight to Inventory, the
+same values, keys, options, cards and warnings. Since 5.6 every tab is a fixed sheet, drawn like a technical drawing:
+frame, registration marks at every field, dot grid and title block. In front is the “Leitstand” tab with the overview.
 
-**The sheet** shows on one page, like a technical drawing with frame and title block: the header (ship with
-dimensions, role and seat; location with jurisdiction; mode with the connection state), alerts, the system schematic
-(power plant, main switch and busbar with the circuits for coolers, shields, life support, thrusters, weapons,
-sensors, gravity and quantum drive), a top view of the ship with shield faces and hull, the instruments (speed,
-altitude, climb, g-force, boost, tanks, destination with arrival, contract) and keys for gear, lights, doors, locks,
-shields, weapons, thrusters and quantum.
+**The main display** is on the left of every sheet, in portrait at the top: the header (ship with dimensions, role
+and seat; location with jurisdiction; mode with the connection state), the tab bar, the alerts and the system
+schematic (power plant, main switch and busbar with the circuits for coolers, shields, life support, thrusters,
+weapons, sensors, gravity and quantum drive, with the tanks below). Only On foot, Trading and Inventory use the whole
+sheet and show their largest field there instead.
 
-- **Auto** shows the sheet in flight instead of the Flight windows. Switch this off under Options, Automatic
-  switching, “Show the sheet in flight”. The windows are always on the “Flight” tab.
+**The fields of the tab** are on the right, in portrait at the bottom:
+
+| Sheet | Fields |
+|---|---|
+| Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, tanks and destination |
+| Flight | instruments, flight control, doors and hatches, pilot, checklist |
+| Combat | weapons, polar plot of the shields, missiles, missile defense, state |
+| Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
+| Scan, Mining, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
+| Quantum | quantum drive, ship data, tanks, flight recorder, state |
+| On foot | character and equipment, actions, environment, performance, server, session, account |
+| Trading | trade potential, trading logs, finances, account |
+| Inventory | blueprints, ships, account |
+
+At the bottom right every sheet has the tracked contract and the title block, below them the row of keys: gear,
+lights, doors, locks, shields, weapons, thrusters and quantum. The Flight sheet has flight mode and VTOL there instead
+of shields and weapons, which you switch in the system schematic. “State” sums up hull, stock armor and shield, shield
+with its charge rate, hydrogen with its range, quantum fuel and the last damage. “Account” shows balance, change
+since start, jurisdiction, CrimeStat and armistice zone.
+
+- **Auto** shows the “Leitstand” sheet in flight and otherwise follows the mode in the game. Switch this off under
+  Options, Automatic switching, “Show the overview in flight”; Auto then shows the “Flight” sheet in flight.
 - **Switching in the schematic**: tapping a circuit switches it where the game offers that. The main switch turns on
   with one tap and must be held to turn off.
-- **The sheet is fixed.** Moving and hiding windows works in the views Flight to Inventory, as in the classic view.
+- **The sheets are fixed.** Every value has its place, nothing can be moved or hidden. The classic view has movable
+  windows.
+- **Cards**: the landing prompt and the defense hint for a missile lie at the bottom right over contract and title
+  block. On the Combat sheet the hint is in the “Missile defense” field.
 - **Portrait and landscape** each have their own layout. The sheet is scaled as a whole. If it would get too small,
   it takes the full width and the page scrolls. “Always show the whole sheet” (Options, Appearance) never scrolls,
   at the price of smaller type.
-- **Phones**: below 640 points of width “Auto” shows the windows one below the other instead of the sheet.
+- **Phones**: below 640 points of width only the “Leitstand” tab is a sheet. Flight to Inventory show their windows one
+  below the other there, and “Auto” shows the Flight windows in flight.
 - **Colors** are fixed: amber means caution, glowing red means fault. Shield faces turn amber below 60 % and red below
   25 %, the hull below 50 % and 25 %, the tanks at 40 % and 15 %.
 - **Font**: B612, designed for cockpit displays. It ships with the program; nothing is loaded from the net.
 
-The draft of the sheet shows two situations, near a planet and in open space. Landscape, tablet and all other states
+The draft of the “Leitstand” sheet shows two situations, near a planet and in open space. Landscape, tablet, the
+sheets Flight to Inventory and all other states
 (landed, on foot, fault, no game) are derived from it.
 
 
@@ -467,7 +504,8 @@ untranslated text and overflow. The Windows program ran under Wine.
 Trading (5.3) was tested the same way, 24 steps per view; 60 routes with real UEX prices of 22 December
 2026 were recalculated independently without a difference.
 
-Leitstand and the chooser (5.5): the Leitstand in 51 steps (sheet in portrait and landscape, on tablet and phone,
+Leitstand and the chooser (5.5): the Leitstand in 70 steps since 5.6 (every tab as a fixed sheet with its fields, missile mode on the Combat
+sheet, cards for service and missile advice, sheet in portrait and landscape, on tablet and phone,
 turret, armor, quantum travel, AFK reminder, trading with kaUEC/h and flight times, the power warning sends nothing by
 itself and its button exactly one command, the main switch only switches off when held, lock, missile warning), the
 chooser in 49 steps, and the stability check of 5.4 on all three views plus several devices in one profile showing

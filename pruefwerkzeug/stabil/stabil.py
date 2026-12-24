@@ -28,6 +28,8 @@ ANSICHTEN = {"klassik": "/klassik", "mfd": "/?mfd", "leitstand": "/leitstand"}
 EIGENHEITEN = {
     "klassik": {"menue": "#optBtn"},
     "mfd": {"menue": "#bmenu"},
+    # Seit 5.6 ist im Leitstand jeder Reiter ein Blatt; dessen Menüknopf zeigt nur ein Symbol. Schmale Geräte haben weiter „Optionen“.
+    "leitstand": {"menue": "#lsMenu:visible, #optBtn:visible"},
 }
 
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")

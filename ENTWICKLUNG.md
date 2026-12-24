@@ -28,10 +28,25 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 | Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
 | Auswahl beim Start | `ui/start/start.html` | `start.html` |
 
-- Der Leitstand ist die klassische Ansicht mit anderem Stil und einem zusätzlichen Reiter. `build.py` setzt dafür in der
-  klassischen Quelle `LOOK` auf `"leitstand"`, tauscht die Farben nach `ui/leitstand/farben.json` und hängt
-  `leitstand.css` und `leitstand.js` an. Ein neues Fenster oder ein neuer Reiter in der klassischen Ansicht (`VIEWS`,
-  `TPL_H`, `TPL_Q`) erscheint damit von selbst im Leitstand. Prüfe danach, ob die Reiterleiste des Blatts noch passt.
+- Der Leitstand entsteht aus der klassischen Quelle. `build.py` setzt dort `LOOK` auf `"leitstand"`, tauscht die Farben
+  nach `ui/leitstand/farben.json` und hängt `leitstand.css` und `leitstand.js` an.
+- Seit 5.6 ist im Leitstand jeder Reiter ein festes Blatt (`leitstand.js`, Tabelle `SEITEN`). Ein Blatt hat links die
+  Hauptanzeige (Kopf, Reiterleiste, Meldungen, Anlagenschema) und rechts Zeilen von Feldern. Ein Feld ist entweder
+  gezeichnet (`riss`, `polar`, `inst`, `quant`, `zust`, `konto`, `auf`, `schrift`) oder ein Fenster der klassischen
+  Ansicht (`f:<Kennung>`). Fenster hängen in einer Hülle `.gw`, die so skaliert ist, dass ein rem des Fensters zehn Pixel
+  des Blatts misst (`REM`, `passe`). Die klassischen Zeichenroutinen füllen sie unverändert, sie stehen in `MOUNTED`.
+- Ein neues Fenster oder ein neuer Reiter der klassischen Ansicht (`VIEWS`, `TPL_H`, `TPL_Q`) erscheint im Leitstand nur
+  auf schmalen Geräten von selbst (unter 640 Punkten zeigt er die Fenster untereinander). Für das Blatt trägst du das
+  Fenster in `SEITEN` ein und prüfst, ob es in sein Feld passt (`leitstand55.py`, `pruefen_en.py`) und ob die
+  Reiterleiste noch reicht. Ohne Eintrag in `SEITEN` zeigt der Reiter auch auf breiten Geräten die Fenster.
+- Die Fenster „Fluginstrumente“, „Schilde und Schäden“, „Warnpanel und Energie“, „Ort und Gesetz“ und „Auftrag“ stehen
+  auf keinem Blatt: Ihre Werte und Tasten zeigen Kopf, Meldungen, Anlagenschema, Instrumente, Zustand, Konto, Auftrag und
+  die Tastenreihe. Die Karten „Gelandet. Wartung?“ und der Abwehrhinweis liegen über dem Blatt (`KARTEN`).
+- Regeln des Blatts in `leitstand.css` gelten nicht in den Fenstern: allgemeine Selektoren wie `#ls button` tragen
+  deshalb `:where(:not(.gw *))`. Was ein Fenster auf dem Blatt anders braucht, steht unter „Fenster als Felder des Blatts“.
+- Raketen gehören seit 5.6 zu Kampf. Klassik und Leitstand zeigen das Fenster „Raketen“ in der Ansicht Kampf; in der
+  MFD-Ansicht rücken im Raketenmodus die Seiten von Kampf um (`KAMPF_RAK` in `core.js`). Alte Angaben (`?view=missile`,
+  festgehaltene Ansicht `RAK`) führen zu Kampf.
 - Was nur eine der beiden betrifft, hängt in der klassischen Quelle an `LOOK` oder am Objekt `LS`.
 - Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit die MFD-Ansicht
   es mitbekommt.

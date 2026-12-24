@@ -4,7 +4,7 @@ const DEMO_BASE = {op: 'FLIGHT', role: 'PILOT', foot: false, landed: false, gear
   ifcs: {ifcsCoupled: 1, ifcsEsp: 1, ifcsGSafe: 1, ifcsCruiseMode: 0, ifcsSpeedLimiter: 1, ifcsProximityAssist: 1, ifcsStability: 1, ifcsCore: 1, ifcsWindCompensation: 0, ifcsCommandBehaviour: 0, ifcsGravityCompensation: 1},
   ws: {gimbalsLocked: false, staggeredFire: false, useLagPips: true, useSinglePips: false, useFadingPips: true, precisionLines: false, magnifiedUi: false, fallbackConvergenceDistance: false}};
 const DEMO_SCN = {
-  FLUG: {}, KAMPF: {op: 'COMBAT', space: true, misl: 1}, TURRET: {op: 'TURRET', role: 'GUNNER', qt: 'TRAVELING', mm: 'NAVIGATION', space: true}, RAK: {op: 'MISSILE', space: true}, SCAN: {op: 'SCANNING', space: true},
+  FLUG: {}, KAMPF: {op: 'COMBAT', space: true, misl: 1}, TURRET: {op: 'TURRET', role: 'GUNNER', qt: 'TRAVELING', mm: 'NAVIGATION', space: true}, SCAN: {op: 'SCANNING', space: true},
   BERGBAU: {op: 'MINING', cls: 'MISC_Prospector', name: 'MISC Prospector'}, BERGUNG: {op: 'SALVAGE', cls: 'DRAK_Vulture', name: 'Drake Vulture', space: true},
   TANKEN: {op: 'REFUEL', cls: 'MISC_Starfarer', name: 'MISC Starfarer', space: true}, QT: {op: 'QUANTUM_NAVIGATION', qt: 'TRAVELING', mm: 'NAVIGATION', space: true},
   BODEN: {landed: true, gear: 'DEPLOYED', doors: 'OPENED', lock: 'UNLOCKED'}, FUSS: {foot: true}
