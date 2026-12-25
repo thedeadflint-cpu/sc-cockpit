@@ -13,7 +13,9 @@
 1. Nach Änderungen in `quelltext/ui` immer `python3 quelltext/ui/build.py`. Die vier erzeugten Seiten in
    `quelltext/bridge/assets/ui` werden mit eingecheckt; bei einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...`
-3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`.
+3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`. Zwei Fallen: Einen Eintrag mit `{0#}` (nur
+   Zahlen) findet `T` am fertig zusammengesetzten Text, `Tf` an der Vorlage mit `{0}` findet ihn nicht. Und GROSS
+   geschriebene Texte erst übersetzen, dann groß schreiben: `T(text).toUpperCase()`.
 4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
    Es prüft an jeder Ansicht, was seit 5.4 für lange Sitzungen gilt, siehe `pruefwerkzeug/stabil/LIESMICH.md`.
 
@@ -83,6 +85,42 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 - `RISS.zonen` legt die Bereiche der Anlagen für „Schilde und Schäden“ in den Umriss. Sie werden an der Kontur
   beschnitten, deshalb richten sie sich nach der Strecke, auf der der Rumpf die Mittellinie deckt, und zwei von ihnen
   (Radar, Waffen) nach der Fläche, die nach dem Beschneiden bleibt. `umriss57.py` misst das für jede Zeichnung nach.
+- Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
+  ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
+  aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
+  stehen. Werte ab Werk sind hier vertretbar, anders als beim Bergbau: Die Plätze sind fest verbaut. Nur die zwei EMP der
+  Sabre Raven lassen sich umrüsten (`fest: false`), die Anzeige sagt das dazu. Das Spiel meldet für diese Geräte nichts
+  und lässt sie nicht schalten: kein Feld der Telemetrie, keine auslösbare Aktion.
+- Die Logik steht in `ui/gemeinsam.js` und gilt für alle drei Ansichten. `GERAET.von(schiff)` gibt die Geräte des
+  besetzten Schiffs zurück oder `null`, dazu Namen, Werte ab Werk (`werte`), die Reichweiten für die Zeichnung, was das
+  Spiel rundherum meldet (`live`: Flugmodus, Quantumantrieb, Waffen-Energie, Waffenruhezone) und die Liste „Vor dem
+  Auslösen“ (`vorher`). `UHR` ist die eigene Uhr je Gerät: Der Spieler tippt an, wenn er im Spiel lädt, auslöst oder
+  abschaltet, die Uhr zählt Ladezeit, Entladen und Abklingen ab Werk herunter. Sie sendet nichts an das Spiel und
+  schreibt nichts ins Profil; ihr Stand liegt in `sessionStorage` und gilt für dieses Schiff und diese Sitzung des
+  Browsers. Was das Spiel nicht meldet, steht als „Selbst prüfen“ da und wird nicht geraten.
+- `QWARN` (ebenfalls `gemeinsam.js`) erkennt zwei Dinge am eigenen Quantumantrieb, für die das Spiel kein Signal hat.
+  Abbruch: Der Zustand verlässt `TRAVELING`, obwohl nach der letzten Meldung noch mindestens fünf Sekunden und 50 km
+  offen waren. Die Ursache ist nicht unterscheidbar (Snare, Hindernis, eigener Abbruch im Spiel), darum heißt der Banner
+  „Quantensprung abgebrochen“ mit dem Zusatz „Mögliche Interdiction“. NAV hängt: Der Flugmodus steht auf NAV, der
+  Antrieb ist an und frei, `masterMode.spooled` wird aber deutlich länger nicht wahr, als der Antrieb zum Spulen braucht
+  (`qspool` aus den Schiffsdaten); oder der Spieler hat von hier aus NAV gewählt und der Modus ändert sich nicht. Dass ein
+  Dampener den Modus so festhält, ist eine Annahme und am echten Spiel nicht geprüft. Jede Ansicht ruft `QWARN.neu`
+  einmal je echtem Datenpaket (nicht für fortgerechnete), meldet eigene Tasten mit `QWARN.gesendet` und `QWARN.wirkte`
+  (ein Abbruch kurz nach einer eigenen Taste bleibt ohne Warnung) und zeigt nur, was `QWARN` zurückgibt. Beide Warnungen
+  haben in allen drei Ansichten einen Schalter im Abschnitt „Hinweise“ und sind ab Werk an. Der Ton zum Banner
+  (`ALARMTON.sprung`) folgt dem Schalter für die Warntöne.
+- Wo die Anzeige steht. Klassik: Fenster `idev` in Kampf. In den Vorlagen steht dafür statt der 0 ein `"g"` (Fenster
+  nur auf Geräteschiffen, dort anfangs an) und bei den Raketen ein `"ng"` (anfangs an, nur auf Geräteschiffen anfangs
+  aus); `isVis` und `visWahl` werten das aus, eine eigene Wahl des Spielers geht vor. Leitstand: Reiter `inter` hinter
+  Kampf (`SEITEN.inter` mit den Feldern `geraet`, `ringe`, `uhr`, `check`). `LS.leiste` blendet ihn nur ein, solange man
+  in einem solchen Schiff sitzt, und benennt ihn nach dem Gerät („Interdiction“ oder „EMP“). „Auto“ wechselt nie
+  dorthin, weil das Spiel keinen Modus dafür meldet; eine gespeicherte Wahl gilt ohne Gerät als „Auto“ (`modus()`) und
+  wird dabei nicht überschrieben. Im Anlagenschema trägt der Abgang Q9 (`res`) das Gerät mit dem Stand der eigenen Uhr,
+  auf anderen Schiffen bleibt er Reserve. MFD: Seite `inter` (`src/pages1.js`), `pagesFor` setzt sie in Kampf an die
+  zweite Stelle, solange `ST.ger` wahr ist. Eine Seite kann ihre Überschrift mit `kopf` je Schiff bestimmen.
+- Zum Ansehen ohne Spiel kennt die Demo aller drei Ansichten `?schiff=<Klassenname>` (etwa `rsi_mantis`),
+  `?abbruch` (der Sprung endet vorzeitig) und `?navsperre` (NAV wird nicht bereit). Der Leitstand öffnet den Reiter mit
+  `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
   Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
   Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.

@@ -36,7 +36,7 @@ function wahlZeig(id, v) { for (const b of $id(id).children) { const on = b.data
 function wahlReihe(id, fn) { $id(id).onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; wahlZeig(id, b.dataset.v); fn(b.dataset.v); }; }
 function openMenu() {
   fillLayouts(); fillProfiles();
-  wahlZeig('ofs', CFG.fs); wahlZeig('ohz', CFG.hz); $id('oton').checked = !!CFG.ton; $id('owahl').checked = PROF.d.wahl !== 0; $id('opw').checked = CFG.pw !== false; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
+  wahlZeig('ofs', CFG.fs); wahlZeig('ohz', CFG.hz); $id('oton').checked = !!CFG.ton; $id('owahl').checked = PROF.d.wahl !== 0; $id('opw').checked = CFG.pw !== false; $id('oqab').checked = CFG.qab !== false; $id('onavh').checked = CFG.navh !== false; $id('oanim').checked = CFG.anim !== false; $id('oanim').disabled = CALM; $id('odemo').checked = ST.demo;
   $id('oruck').checked = !!CFG.ruck; $id('oruck').disabled = CALM; wahlZeig('owart', CFG.wart === 'immer' || CFG.wart === 'aus' ? CFG.wart : 'zone'); $id('olang').value = SCC.sprache || 'auto';
   $id('oafk').checked = AFK.c.an; $id('oafkm').value = AFK.c.min; $id('oafkt').checked = AFK.c.ton;
   $id('mabout').textContent = Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus {2}.', VER, STAND || T('unbekannt'), WD.meta && WD.meta.quelle || T('unbekannt'));
@@ -67,6 +67,8 @@ function wireMenu() {
   $id('oruck').onchange = e => { CFG.ruck = e.target.checked; saveCfg(); if (CFG.ruck) shake(); };
   wahlReihe('owart', v => { CFG.wart = v; saveCfg(); note(); });
   $id('opw').onchange = e => { CFG.pw = e.target.checked; saveCfg(); if (M.ok) { derive(M.f); for (const m of MFDS) m.update(true); } };
+  $id('oqab').onchange = e => { CFG.qab = e.target.checked; saveCfg(); };
+  $id('onavh').onchange = e => { CFG.navh = e.target.checked; saveCfg(); };
   const afk = () => { AFK.setze({an: $id('oafk').checked, min: +$id('oafkm').value || 8, ton: $id('oafkt').checked}); $id('oafkm').value = AFK.c.min; };
   $id('oafk').onchange = $id('oafkm').onchange = $id('oafkt').onchange = afk;
   $id('olang').onchange = e => { PROF.flush(); PROF.setLang(e.target.value); };

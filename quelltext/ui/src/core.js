@@ -6,7 +6,7 @@
 let GONE = false;
 if (PROF.d.look !== 'mfd' && !SCC.ohne && location.pathname !== '/mfd' && !/[?&]mfd\b/.test(location.search)) { GONE = true; const fl = PROF.flush(); (fl && fl.then ? fl : Promise.resolve()).then(() => location.replace('/?ansicht')); }
 else if (location.pathname === '/mfd') PROF.merkeAnsicht('mfd'); // wer /mfd geöffnet hat, sieht MFD: so steht es dann auch im Profil (wie bei /klassik und /leitstand)
-const VER = '5.7.0';
+const VER = '5.8.0';
 const MODE_IDS = ['FLUG', 'KAMPF', 'TURRET', 'SCAN', 'BERGBAU', 'BERGUNG', 'TANKEN', 'QT', 'BODEN', 'FUSS', 'TRADING', 'INVENTAR'];
 const $id = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -18,6 +18,7 @@ const isN = v => typeof v === 'number' && isFinite(v);
 //   ruck: Ruckeln bei Treffern, wart: Nachfrage nach der Landung ('zone' nur in Waffenruhezonen, 'immer', 'aus')
 //   lay: Aufteilung je Format (h/q), frei: eigene Anordnungen, assign: Seitenwahl je Format und Ansicht, pin: festgehaltene Ansicht
 //   pw: Warnung bei Bergbau und Bergung ohne Energie (an, solange nicht false)
+//   qab: großer Hinweis bei abgebrochenem Quantensprung, navh: Hinweis, wenn der NAV-Modus nicht bereit wird (beide an, solange nicht false)
 const CFG = PROF.d.mfd = Object.assign({fs: 'gruen', hz: 10, ton: false, anim: true, ruck: false, wart: 'zone', lay: {}, assign: {}, frei: {}, pin: null}, PROF.d.mfd || {});
 for (const k of ['lay', 'assign', 'frei']) if (!CFG[k] || typeof CFG[k] !== 'object') CFG[k] = {};
 // Bis 5.1 hing die Seitenwahl an der einzelnen Aufteilung (FLUG|H9). Änderte sich die Fenstergröße, wählte die Automatik
@@ -25,7 +26,7 @@ for (const k of ['lay', 'assign', 'frei']) if (!CFG[k] || typeof CFG[k] !== 'obj
 for (const k of Object.keys(CFG.assign)) { const m = /^([A-Z]+)\|([HQ])\d+$/.exec(k); if (m) { const nk = m[2].toLowerCase() + '|' + m[1]; CFG.assign[nk] = Object.assign(CFG.assign[nk] || {}, CFG.assign[k]); delete CFG.assign[k]; } }
 function saveCfg() { PROF.save(); }
 
-const ST = {state: 'starting', detail: '', acts: new Set(), actWhy: '', glog: null, glogV: 0, info: null, frame: null, frames: 0, demo: false, pin: CFG.pin === 'RAK' ? 'KAMPF' : MODE_IDS.indexOf(CFG.pin) >= 0 ? CFG.pin : null, rak: false, mode: 'FLUG', pend: null, raw: null, edit: false};
+const ST = {state: 'starting', detail: '', acts: new Set(), actWhy: '', glog: null, glogV: 0, info: null, frame: null, frames: 0, demo: false, pin: CFG.pin === 'RAK' ? 'KAMPF' : MODE_IDS.indexOf(CFG.pin) >= 0 ? CFG.pin : null, rak: false, ger: false, mode: 'FLUG', pend: null, raw: null, edit: false};
 if (ST.pin) ST.mode = ST.pin;
 let WD = {k: {}, n: {}}, SD = {d: {}}, SDn = null, STAND = '';
 const M = {ok: false};
@@ -156,7 +157,7 @@ let msgTimer = 0;
 function msg(text, warn) {
   text = T(text);
   const e = $id('msg');
-  e.textContent = text; e.className = warn ? 'a' : '';
+  e.textContent = text; e.className = warn === 2 ? 'r' : warn ? 'a' : ''; // warn: 1 gelb, 2 rot
   clearTimeout(msgTimer);
   msgTimer = setTimeout(() => { e.textContent = ''; }, 5000);
 }
@@ -259,15 +260,37 @@ function shake() {
   clearTimeout(shake.t); shake.t = setTimeout(() => g.classList.remove('ruck'), 400);
 }
 
+// ---------------------------------------------------------------- Warnungen zum Quantumantrieb (gemeinsam.js: QWARN)
+// Endet ein Sprung vorzeitig, steht drei Sekunden ein großer roter Hinweis in der Mitte, mit Ton, wenn die Töne an sind. Wird der
+// NAV-Modus nicht bereit, zeigt es dezent ein rotes Feld in der Kopfzeile, solange es anhält; dazu einmal die Fußzeile und das Protokoll.
+// Beides zeigt nur an und schaltet nichts. Die Ursache meldet das Spiel nicht, darum heißt es „mögliche“ Interdiction und Sperre.
+let qabT = 0, navSig = '';
+function quantumWarn(f) {
+  const w = M.ok ? QWARN.neu(f, M.ship, {ab: CFG.qab !== false, nav: CFG.navh !== false}) : {ab: false, nav: false};
+  if (!M.ok) QWARN.leer();
+  if (w.ab) {
+    const x = QWARN.bannerText(dist), e = $id('qab');
+    e.firstElementChild.textContent = T(x[0]); e.lastElementChild.textContent = x[1];
+    e.hidden = false; e.classList.remove('show'); void e.offsetWidth; e.classList.add('show');
+    clearTimeout(qabT); qabT = setTimeout(() => { e.hidden = true; e.classList.remove('show'); }, QWARN.DAUER);
+    if (CFG.ton) ALARMTON.sprung();
+    logAdd('Quantensprung abgebrochen', 'r');
+  }
+  const k = M.ok && M.vs ? QWARN.navKurz() : '';
+  if (w.nav && k) { logAdd(k, 'r'); const x = QWARN.navText(); if (x) msg(T(x[0]) + '. ' + x[1], 2); }
+  if (k !== navSig) { navSig = k; const c = $id('cnav'); c.hidden = !k; if (k) c.querySelector('b').textContent = T(k).toUpperCase(); }
+}
+
 // ---------------------------------------------------------------- Aktionen
 const ACT_TXT = {ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optionen oder Spieloption „Game Telemetry Actions“)', blocked: 'Diese Aktion ist gesperrt', confirm_required: 'Zum Bestätigen halten',
   unknown_action: 'Das Spiel bietet diese Aktion nicht an', map_inactive: 'Gerade nicht möglich (falscher Sitz oder Modus)', rate_limited: 'Zu schnell hintereinander', failed: 'Das Spiel hat die Aktion abgelehnt',
   hold_not_allowed: 'Halten ist hier nicht erlaubt', filtered: 'Vom Spiel gesperrt', rpc_error: 'Keine Verbindung zum Spiel'};
 function act(name, hold, confirm) {
   if (!name) return;
+  const mm = M.mm; QWARN.gesendet(name); // wer von hier aus den Sprung beendet, bekommt keine Warnung „abgebrochen“
   if (ST.demo) { demoAct(name); msg('Demo: ' + name); return; }
   fetch('/api/aktion', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, hold: hold || 0, confirm: !!confirm})})
-    .then(r => r.json()).then(j => { msg(ACT_TXT[j.status] || j.status, j.status !== 'ok'); if (j.status !== 'ok') logAdd(name + ': ' + T(ACT_TXT[j.status] || j.status), 'a'); })
+    .then(r => r.json()).then(j => { msg(ACT_TXT[j.status] || j.status, j.status !== 'ok'); if (j.status === 'ok') QWARN.wirkte(name, mm); else logAdd(name + ': ' + T(ACT_TXT[j.status] || j.status), 'a'); })
     .catch(() => msg('Das Programm SC Cockpit antwortet nicht', 1));
 }
 const can = a => ST.demo || ST.acts.has(a);
@@ -331,6 +354,7 @@ class Mfd {
     if (p.need === 'v' && !M.vs) this.standby('KEIN FAHRZEUG', 'Diese Seite braucht ein Schiff oder Fahrzeug.');
     else {
       b.C('sb', 'off'); b.C('pg', '');
+      if (p.kopf) { const title = T(p.kopf(M)); b.T('ht', title); b.W('hb', 32 + title.length * 22.2); } // Seite, deren Überschrift vom Schiff abhängt
       if (this.upd) try { this.upd(M); } catch (e) { MESS.fehler(e); } // eine fehlerhafte Seite hält die anderen nicht an
     }
     if (p.mode) { // Kopf der Seite: Modus und, wenn er läuft, aber die Energie fehlt, die Warnung samt Knopf zum Einschalten
@@ -541,7 +565,10 @@ function applyLayout() {
   if (ST.edit) editHandles();
 }
 function pagesFor(mode, n) {
-  const base = mode === 'KAMPF' && ST.rak ? KAMPF_RAK : SETS[mode] || SETS.FLUG, ov = CFG.assign[ORI + '|' + mode] || {}, out = [], used = new Set();
+  let base = mode === 'KAMPF' && ST.rak ? KAMPF_RAK : SETS[mode] || SETS.FLUG;
+  // Schiff mit Quantum-Störgerät oder EMP (ST.ger): In Kampf steht die Seite Interdiction an zweiter Stelle. Sonst gehört sie zu keiner Ansicht.
+  if (mode === 'KAMPF' && ST.ger) base = [base[0], 'inter'].concat(base.slice(1));
+  const ov = CFG.assign[ORI + '|' + mode] || {}, out = [], used = new Set();
   for (let i = 0; i < n; i++) { const id = ov[i] && PAGES[ov[i]] && (ov[i] === 'aus' || !used.has(ov[i])) ? ov[i] : null; out.push(id); if (id) used.add(id); }
   let bi = 0;
   for (let i = 0; i < n; i++) if (!out[i]) { while (bi < base.length && base[bi] !== 'aus' && used.has(base[bi])) bi++; out[i] = base[bi] || 'aus'; used.add(out[i]); bi++; }
@@ -591,6 +618,9 @@ function onFrame(f) {
   // Raketenmodus im Spiel: Die Ansicht Kampf zeigt die Raketen zuerst, ebenfalls erst nach drei gleichen Paketen
   const rak = !!M.ok && M.op === 'MISSILE';
   if (rak !== rakWant) { rakWant = rak; rakCnt = 0; } else if (rak !== ST.rak && ++rakCnt >= 2 && !ST.edit) { ST.rak = rak; if (ST.mode === 'KAMPF') assignPages(false); }
+  // Schiff mit Quantum-Störgerät oder EMP besetzt oder verlassen: Die Seite Interdiction kommt in Kampf dazu oder geht
+  { const ger = !!(M.ok && M.vs && GERAET.von(M.ship)); if (ger !== ST.ger && !ST.edit) { ST.ger = ger; if (ST.mode === 'KAMPF') assignPages(false); } }
+  quantumWarn(f);
   for (let i = 0; i < MFDS.length; i++) MFDS[i].update(false);
   note();
   if (M.now - lastTop > 900 || !M.ok) { lastTop = M.now || Date.now(); topBar(); }

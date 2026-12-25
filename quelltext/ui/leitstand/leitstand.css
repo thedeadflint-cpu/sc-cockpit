@@ -146,7 +146,7 @@
 #ls .fd .pf{fill:#D8F3EC}
 #ls .fd .auf{display:none}
 #ls .fd.off .dr,#ls .fd.off .b,#ls .fd.off .k,#ls .fd.na .dr,#ls .fd.na .k{stroke:#3E6B75}
-#ls .fd.off .l,#ls .fd.na .l{stroke-dasharray:5 5}
+#ls .fd.off .l,#ls .fd.na .l,#ls .fd.ug .l{stroke-dasharray:5 5}
 #ls .fd.off .zu,#ls .fd.off .pf,#ls .fd.na .pf,#ls .fd.na .b{display:none}
 #ls .fd.off .auf{display:inline}
 #ls .mw{stroke:#86BFC1;stroke-width:1;stroke-dasharray:2 3}
@@ -165,6 +165,8 @@
 #ls .lc .lamp{flex:none;width:8px;height:8px;box-sizing:border-box;border:1.5px solid currentColor;background:currentColor}
 #ls .lc .ct{font-size:12px;line-height:17px;color:#86BFC1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #ls .lc .ct b{font-family:'B612','Segoe UI',Arial,sans-serif;font-size:13px;letter-spacing:.08em;color:#D8F3EC;text-transform:uppercase}
+/* Q9 trägt auf manchen Schiffen einen Gerätenamen: Der Text bekommt den ganzen Platz des Kastens, damit sich messen lässt, ob er passt (leitstand.js, zeile) */
+#ls #lsC_res .ct{flex:1 1 0}
 #ls .lc.dim{border:1.5px dashed #3E6B75;color:#86BFC1}
 #ls .lc.dim .ct b{color:#86BFC1}
 #ls .lc.dim .lamp,#ls .lc.na .lamp,#ls .lc.hatch .lamp{background:none}
@@ -285,6 +287,59 @@
 #ls .k3z .dt.w{color:#FFB347}
 #ls .kve{gap:3px}
 #ls .zd{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-top:1px solid #1F4753;padding-top:3px}
+/* Interdiction und EMP: Geräte ab Werk, Reichweiten, eigene Uhr, Prüfliste (leitstand.js: geraetBau, ringeBau, uhrBau, checkBau) */
+#ls .gq{right:12px;top:6px;font-size:10px;letter-spacing:.08em}
+#ls .gbk{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid #3E6B75;padding-bottom:5px;margin-bottom:9px;white-space:nowrap}
+#ls .gbk .lb{color:#D8F3EC}
+#ls .gbk .mo{font-size:11px;color:#86BFC1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ls .gb .g40{margin-top:2px;line-height:1.05;white-space:nowrap}
+#ls .gb .ge{font-size:18px;font-weight:400;color:#86BFC1;margin-left:6px}
+#ls .gb .kvs{margin-top:9px;line-height:17px;gap:3px}
+#ls .gb .kv>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis}
+#ls .gv{border-top:1px solid #3E6B75;padding-top:8px}
+#ls .gvk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+#ls .gvk>div{border:1px solid #3E6B75;background:#0E2A35;padding:5px 7px;min-width:0}
+#ls .gvk span{display:block;font-size:10px;letter-spacing:.1em;color:#86BFC1;white-space:nowrap;overflow:hidden}
+#ls .gvk b{display:block;font-size:14px;line-height:18px;font-weight:700;white-space:nowrap;overflow:hidden}
+#ls .gh{font-size:11px;line-height:14px;color:#86BFC1;margin-top:7px}
+#ls .rn{right:12px;bottom:10px;width:96px;text-align:right;font-size:10px;line-height:13px;letter-spacing:.1em}
+#ls .us{display:flex;gap:6px;align-items:center}
+#ls .us span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-align:center;padding:5px 0;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.08em;border:1px solid #3E6B75;color:#86BFC1}
+#ls .us i{flex:none;font-style:normal;font-size:11px;color:#3E6B75}
+#ls .us span.an{background:#D8F3EC;border-color:#D8F3EC;color:#0A2029;text-shadow:none}
+#ls .us span.an.zw{background:#FFB347;border-color:#FFB347}
+#ls .us span.an.zf{background:#62E6F2;border-color:#62E6F2}
+#ls .us span.an.zs{background:#86BFC1;border-color:#86BFC1}
+#ls .uz{display:flex;align-items:baseline;gap:10px;margin-top:10px;height:46px;white-space:nowrap}
+#ls .uz b{font-size:46px;font-weight:700;line-height:1}
+#ls .uz .dm{font-size:18px}
+#ls .uz .lb{flex:none;width:44px}
+#ls .zw:where(:not(.gw *)){color:#FFB347}
+#ls .zf:where(:not(.gw *)){color:#62E6F2}
+#ls .zs:where(:not(.gw *)){color:#86BFC1}
+#ls .ut .lbar{height:16px;margin-top:8px}
+#ls .ut .lbar i{height:16px}
+#ls .lbar i.zw{color:#FFB347}
+#ls .lbar i.zf{color:#62E6F2}
+#ls .lbar i.zs{color:#86BFC1}
+#ls .uk{display:flex;gap:8px;margin-top:12px}
+#ls .uk .lk{flex:1;height:56px}
+#ls .uk .lk:disabled{opacity:.45;cursor:default}
+#ls .uk .lk span{font-size:11px}
+#ls .cz{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1F4753;white-space:nowrap}
+#ls .cz>i{flex:none;width:9px;height:9px;box-sizing:border-box;border:1px solid #86BFC1}
+#ls .cz.live>i{background:#62E6F2;border-color:#62E6F2}
+#ls .cz.live.w>i{background:#FFB347;border-color:#FFB347}
+#ls .cz.hinweis>i{border-color:#FFB347;transform:rotate(45deg)}
+#ls .cz>span{flex:1;min-width:0;overflow:hidden;font-size:13px;color:#D8F3EC}
+#ls .cz>b{flex:none;font-size:12px;font-weight:700;color:#86BFC1}
+#ls .cz.live>b{color:#62E6F2}
+#ls .cz.live.w>b,#ls .cz.hinweis>b{color:#FFB347}
+#ls .cg{display:flex;gap:14px;margin-top:9px;font-size:10px;letter-spacing:.1em;color:#86BFC1;white-space:nowrap}
+#ls .cg i{display:inline-block;width:8px;height:8px;box-sizing:border-box;border:1px solid #86BFC1;margin-right:5px}
+#ls .cg i.v{background:#62E6F2;border-color:#62E6F2}
+/* Der große Hinweis „Quantensprung abgebrochen“ (klassische Quelle, #qab) in der breiteren Schrift des Leitstands: eine Zeile im Querformat */
+#qab b{font-size:clamp(22px,4.2vw,4.8rem);letter-spacing:.1em}
 /* Tasten */
 #ls .lk{height:66px;box-sizing:border-box;padding:0 10px 8px;border:1.5px solid #D8F3EC;border-radius:4px;background:#0E2A35;color:#D8F3EC;text-align:left;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;min-width:0;overflow:hidden}
 #ls .lk i{display:block;width:100%;height:5px;background:#1F4753;flex:none}

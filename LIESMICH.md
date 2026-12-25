@@ -1,4 +1,4 @@
-# SC Cockpit 5.7.0
+# SC Cockpit 5.8.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -16,6 +16,21 @@ Alle drei zeigen dieselben Daten und können dasselbe. Beim Öffnen fragt das Da
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.8
+
+- **Interdiction und EMP.** Sitzt du in einem Schiff mit Quantum Snare, Quantum Dampener oder EMP, zeigt das Dashboard,
+  was die Geräte ab Werk leisten: Reichweite, Lade-, Entlade- und Abklingzeit, Abstand zur Waffenruhezone. Im Leitstand
+  ist das ein eigener Reiter, der nur auf diesen Schiffen erscheint, in der klassischen Ansicht ein Fenster in Kampf, im
+  MFD eine Seite in Kampf. Elf Schiffe sind erfasst, von der Mantis bis zur Cyclone AA. Siehe „Interdiction und EMP“.
+- **Eigene Uhr.** Ob ein Gerät lädt oder läuft, meldet das Spiel nicht. Dafür gibt es eine Uhr, die du mittippst, wenn
+  du im Spiel auslöst. Sie zählt Laden, Entladen und Abklingen herunter und sendet nichts ans Spiel.
+- **Warnung „Quantensprung abgebrochen“.** Endet ein Sprung vorzeitig, steht drei Sekunden ein großer roter Hinweis in
+  der Mitte, mit Warnton, wenn die Töne an sind. Das kann eine Interdiction sein, den Grund meldet das Spiel nicht.
+- **Hinweis „NAV-Modus nicht bereit“.** Wird der NAV-Modus weit länger nicht bereit, als der Antrieb zum Spulen
+  braucht, steht dezent ein roter Hinweis da. Das kann ein Quantum Dampener sein. Am echten Spiel ist das ungeprüft.
+- **Leitstand, Anlagenschema:** Der Abgang Q9 („Reserve“) trägt auf diesen Schiffen das Gerät mit seinen Reichweiten.
 
 
 ## Neu in 5.7
@@ -254,6 +269,75 @@ klassischen Ansicht laufen die Sterne hinter den Fluginstrumenten. Die Blätter 
 Ziel, Ankunft und Reststrecke im Feld „Ziel“ (Blatt „Leitstand“) und im Feld „Quantumantrieb“ (Blätter
 Quantum und Turret). Ist der Sprung vorbei, steht wieder alles still.
 
+**Abgebrochener Quantensprung.** Endet ein Sprung, obwohl laut der letzten Meldung des Spiels noch mindestens fünf
+Sekunden und 50 km offen waren, erscheint in allen Ansichten für drei Sekunden ein großer roter Hinweis in der Mitte:
+„Quantensprung abgebrochen. Mögliche Interdiction“, dazu die offene Strecke und das Ziel. Mit eingeschalteten Tönen
+kommt ein Warnton, drei fallende Doppeltöne. Der Abbruch steht danach im Protokoll.
+
+- Den Grund meldet das Spiel nicht. Eine Quantum Snare, ein Hindernis auf der Strecke und dein eigener Abbruch im
+  Spiel sehen für das Dashboard gleich aus. Darum heißt es „mögliche“ Interdiction.
+- Kein Hinweis kommt, wenn du den Sprung vom Dashboard aus beendest (Sprung, Flugmodus, Triebwerke, Hauptschalter),
+  wenn du den Sitz verlässt oder wenn das Spiel vorher länger als zehn Sekunden nichts gemeldet hat. Von der Taste
+  weiß nur das Gerät, auf dem du sie gedrückt hast: Ein zweites Gerät mit SC Cockpit zeigt den Hinweis dann trotzdem.
+- Abschalten: Optionen, Hinweise, „Warnung bei abgebrochenem Quantensprung“.
+- Geprüft ist das nur mit dem nachgebauten Spiel. Kommt der Hinweis bei dir nach einem ganz normalen Sprung, schalte
+  ihn ab und melde es.
+
+**NAV-Modus wird nicht bereit.** Steht der Flugmodus auf NAV und der Quantumantrieb ist an, der Modus wird aber weit
+länger nicht bereit, als der Antrieb zum Spulen braucht (doppelte Spulzeit plus fünf Sekunden, mindestens 15 Sekunden),
+zeigt das Dashboard dezent in Rot „NAV-Modus nicht bereit“ mit dem Zusatz „Mögliche Quantum-Sperre“. Als „NAV-Modus
+nicht erreicht“ kommt derselbe Hinweis, wenn du im Dashboard NAV wählst und das Schiff sechs Sekunden später noch
+nicht im NAV-Modus ist.
+
+| Ansicht | Wo der Hinweis steht |
+|---|---|
+| Klassik | im Hinweisstreifen der Fluginstrumente, dort, wo sonst der Zustand der Verbindung steht. Ist dieses Fenster ausgeblendet, einmal als Meldung |
+| Leitstand | im Streifen über dem Kopf, in der Meldeliste und als Marke am Quantumantrieb im Anlagenschema |
+| MFD | als rotes Feld in der Kopfzeile und auf der Seite NAV beim Flugmodus, dazu einmal in Fußzeile und Protokoll |
+
+- Das ist eine Annahme. Für das Opfer eines Quantum Dampeners hat die Telemetrie kein eigenes Signal, und ob er den
+  Flugmodus im Spulen hält, konnte ich am echten Spiel nicht prüfen.
+- Abschalten: Optionen, Hinweise, „Hinweis, wenn der NAV-Modus nicht bereit wird“.
+
+**Interdiction und EMP.** Für Quantum Snare, Quantum Dampener und EMP meldet das Spiel nichts: nicht, ob ein Gerät
+lädt oder läuft, und es nimmt dafür auch keine Befehle an. SC Cockpit zeigt deshalb, was die Geräte ab Werk leisten,
+was das Spiel rundherum meldet, und eine eigene Uhr. Das alles erscheint nur, wenn du in einem dieser Schiffe sitzt:
+
+| Schiff | Gerät | Reichweite | Zeiten |
+|---|---|---|---|
+| RSI Mantis | Reynie QED, Snare und Dampener | Snare 20 km, Dampener 12 km | Snare: Laden 90 s, Entladen 30 s, Abklingen 1 s |
+| RSI Scorpius Antares | Tidelock QD (Dampener) und Magstrand EMP Generator | Dampener 5 km, EMP 1.100 m | EMP: Laden 22 s, Abklingen 16 s |
+| Aegis Sabre Raven EX | Vertine QD (Dampener) | 4,75 km | |
+| Mirai Guardian QI, auch Wikelo Special | Captor QD (Dampener) | 4,5 km | |
+| Drake Cutlass Blue | Burke QD (Dampener) | 4 km | |
+| Aegis Vanguard Sentinel | REP-VS EMP Generator | 900 m | Laden 26 s, Abklingen 40 s |
+| Aegis Avenger Warlock | REP-8 EMP Generator | 750 m | Laden 20 s, Abklingen 22 s |
+| Anvil Hawk | TroMag Burst Generator | 750 m | Laden 12 s, Abklingen 12 s |
+| Aegis Sabre Raven | 2 × TroMag Burst Generator | 600 m | Laden 15 s, Abklingen 12 s |
+| Tumbril Cyclone AA | TroMag Burst Generator | 400 m | Laden 12 s, Abklingen 6 s |
+
+Wo es steht:
+
+| Ansicht | Wo |
+|---|---|
+| Leitstand | eigener Reiter „Interdiction“ (bei Schiffen nur mit EMP heißt er „EMP“) mit vier Feldern: Gerät, Reichweite als Draufsicht, eigene Uhr, „Vor dem Auslösen“. Im Anlagenschema trägt der Abgang Q9 das Gerät |
+| Klassik | Fenster „Interdiction und EMP“ in der Ansicht Kampf, an der Stelle der Raketen. Die Raketen blendest du unter Optionen, Fenster wieder ein |
+| MFD | Seite INTERDICTION, in der Ansicht Kampf an zweiter Stelle. Auf Schiffen nur mit EMP heißt sie EMP |
+
+- **Werte ab Werk** stammen aus den Spieldaten 5.0. Die Plätze dieser Geräte sind fest verbaut, nur die zwei EMP der
+  Sabre Raven lassen sich umrüsten: Hast du dort etwas anderes eingebaut, stimmen die Werte nicht.
+- **Die eigene Uhr** läuft nur im Dashboard. Tippe „Laden gestartet“, wenn du im Spiel lädst, „Ausgelöst“, wenn du
+  auslöst, und „Abgeschaltet“, wenn du die Snare abschaltest. Laden, Entladen und Abklingen zählt sie selbst herunter.
+  Der Dampener hat keine Ladezeit, seine Uhr zeigt nur, seit wann er läuft. Die Tasten senden nichts ans Spiel.
+  Der Stand übersteht das Neuladen der Seite, ein anderes Schiff beginnt bei null.
+- **Live vom Spiel** kommen nur Waffen-Energie, Quantumantrieb, Waffenruhezone und Flugmodus. Gewertet wird allein die
+  Waffenruhezone: Dort lassen sich die Geräte nicht einsetzen. Ob sie an der Waffen-Energie oder am Flugmodus hängen,
+  konnte ich nicht belegen, darum stehen diese Werte ohne Wertung da.
+- **„Selbst prüfen“** heißt: Das meldet das Spiel nicht. Die Snare prüft 30 km um sich auf Waffenruhezonen, der
+  Dampener 4 km; überschneidet sich das mit einer Zone, startet das Gerät nicht. Ein EMP trifft auch die eigene Staffel.
+- **„Auto“ wechselt nicht** auf den Reiter Interdiction, weil das Spiel dafür keinen Modus meldet. Du wählst ihn selbst.
+- **Nicht erfasst** sind Schiffe, in die du ein solches Gerät erst einbaust, und Punktverteidigung (PDC).
+
 **Raketenwarnung.** Meldet das Spiel eine Rakete im Anflug, erscheint oben ein roter Balken (im Leitstand
 eine Meldung in der Meldeliste), dazu ein roter Rahmen (MFD) oder ein roter Schein (Klassik, Leitstand) um den
 ganzen Bildschirm, mit dem Hinweis zur Abwehr und dem Bestand an Decoy und Noise. Im Leitstand liegt der Hinweis
@@ -430,6 +514,7 @@ Jede Anzeige (MFD) hat unten sechs Tasten:
 | WAFFEN | Bordwaffen mit Klarnamen, Größe, Alpha, DPS, Reichweite; Zieleinstellungen |
 | ABWEHR | Raketenwarnung, Decoy und Noise, Merkhilfe zur Abwehr |
 | RAKETEN | Raketen ab Werk mit Lenkart, Schaden, Erfassungsweite |
+| INTERDICTION | nur sinnvoll auf Schiffen mit Quantum Snare, Dampener oder EMP: Werte ab Werk, eigene Uhr, was vor dem Auslösen zu prüfen ist. Steht dort in Kampf von selbst an zweiter Stelle |
 | SCAN | Ping, geladener Ping, Scan, Fokus |
 | BERGBAU | Modultasten, Laserart, Tempolimit, Schild und Rumpf, Fracht-Notabwurf |
 | BERGUNG | alle 16 Bergungsaktionen |
@@ -482,7 +567,7 @@ Rechts oben, bis 5.4 hieß der Knopf „Menü“. Die Abschnitte stehen in allen
 | Anordnung | Aufteilung, „Anzeigen frei anordnen“ |
 | Automatischer Wechsel | was „Auto“ tut |
 | Darstellung | Farbe, Bildrate, Animationen (Sternstreifen im Sprung, Warnblinken), Töne, Ruckeln bei Treffern, Vollbild |
-| Hinweise | Warnung ohne Energie, Nachfrage nach der Landung, AFK-Erinnerung |
+| Hinweise | Warnung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis zum NAV-Modus, Nachfrage nach der Landung, AFK-Erinnerung |
 | Verbindung und Demo | Zustand der Verbindung, am PC die Passphrase von Hand, Demo-Daten |
 | Programm (nur am PC) | Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor, Tablet verbinden, Diagnose, Messprotokoll |
 | Discord, Updates (nur am PC) | siehe die Abschnitte dazu |
@@ -510,8 +595,9 @@ Unter „Optionen“:
   Schiff umschaltet.
 - **Darstellung**: Farbe, Animationen (Aus, Dezent, Voll, siehe unten), Bildrate (5, 10 oder 20 Datenpakete pro
   Sekunde), Töne, Ruckeln bei Treffern.
-- **Hinweise**: Abwehrhinweis über den Instrumenten, Warnung bei Bergbau und Bergung ohne Energie, Nachfrage
-  „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung.
+- **Hinweise**: Abwehrhinweis über den Instrumenten, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei
+  abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in
+  Waffenruhezonen, überall oder aus), AFK-Erinnerung.
 - **Verbindung und Demo**: Zustand der Verbindung, am PC die Passphrase von Hand, „Demo starten“.
 - Am PC zusätzlich **Programm** (Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor,
   Tablet verbinden, Diagnose, Messprotokoll), **Discord** und **Updates**.
@@ -545,8 +631,8 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 |---|---|
 | Kopf | Schiff mit Maßen, Rolle und Sitz; Standort mit Gerichtsbarkeit; Modus mit Zustand der Verbindung |
 | Reiterleiste | Auto und alle Blätter; der Strich zeigt, in welchem Modus das Schiff gerade ist |
-| Meldung | was gerade Aufmerksamkeit braucht: Raketen, Störungen, fehlende Energie |
-| Anlagenschema | Kraftwerk, Hauptschalter und Sammelschiene mit den Abgängen: Kühler, Schilde, Lebenserhaltung, Triebwerke, Waffen, Sensoren, Schwerkraft, Quantumantrieb; darunter die Tanks |
+| Meldung | was gerade Aufmerksamkeit braucht: Raketen, Störungen, fehlende Energie, NAV-Modus nicht bereit |
+| Anlagenschema | Kraftwerk, Hauptschalter und Sammelschiene mit den Abgängen: Kühler, Schilde, Lebenserhaltung, Triebwerke, Waffen, Sensoren, Schwerkraft, Quantumantrieb; darunter die Tanks. Der Abgang Q9 ist Reserve und trägt auf Schiffen mit Störgerät oder EMP dieses Gerät |
 
 **Die Felder des Reiters** stehen rechts, im Hochformat unten:
 
@@ -555,6 +641,7 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 | Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Tanks und Ziel |
 | Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
 | Kampf | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
+| Interdiction oder EMP (nur auf diesen Schiffen) | Gerät mit Werten ab Werk, Reichweite als Draufsicht, eigene Uhr, „Vor dem Auslösen“, Zustand |
 | Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
 | Scan, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
 | Bergbau | das Feld Bergbau mit den Tasten, Polardiagramm der Schilde, Instrumente, Zustand |
@@ -834,7 +921,9 @@ wieder so da. Sollen beide dasselbe zeigen, wähle auf beiden dasselbe Profil.
 Diese Dinge fehlen in der Telemetrie 5.0 und lassen sich deshalb nicht anzeigen oder steuern:
 Spielerzahlen, einzelne Türen (nur alle gemeinsam), Typ der anfliegenden Rakete, Auslösen von
 Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren, die Form des
-Schiffs (gemeldet wird nur der Name seiner Klasse, siehe „Draufsicht des Schiffs“).
+Schiffs (gemeldet wird nur der Name seiner Klasse, siehe „Draufsicht des Schiffs“), Zustand und Auslösen von
+Quantum Snare, Quantum Dampener und EMP, Punktverteidigung (PDC), und ob dich jemand aus dem Sprung holt oder
+deinen Antrieb sperrt (siehe „Abgebrochener Quantensprung“ und „Interdiction und EMP“).
 Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden aus der
 `Game.log` gelesen. Welche Blueprints und welche Schiffe du besitzt, meldet das Spiel gar nicht; was
 SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und Gegenstandswerte stammen aus dem Datenstand
@@ -970,9 +1059,33 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Klassik, MFD und Leitstand, Bergbau, die Auswahl beim Start, die Stabilität (80 Punkte) und der Durchlauf auf Deutsch
   und Englisch für alle drei Ansichten. Die Prüfung des Leitstands verlangt jetzt, dass auf schmalen Geräten jedes
   Fenster auch wirklich dasteht: Den leeren Leitstand auf dem Handy aus 5.6 hatte sie nicht bemerkt.
+- **Interdiction, EMP und die zwei Warnungen** (5.8, 71 Schritte in allen drei Ansichten zugleich, jede in ihrem
+  eigenen Profil): Ohne Gerät bleibt die Anzeige verborgen, „Auto“ wechselt nie dorthin. Alle elf Schiffe mit
+  Gerätenamen und Reichweiten, quer und hoch; das Gerät am Abgang Q9 des Anlagenschemas; die Reiterleiste des
+  Leitstands mit 14 Reitern und Discord-Knopf. Die eigene Uhr: Tippen, Neuladen, Sitz verlassen, Sperre, „Auf null“,
+  anderes Schiff, Ablauf von selbst; sie sendet nichts ans Spiel und schreibt nichts ins Profil. Abgebrochener
+  Quantensprung: großer Hinweis für drei Sekunden in der Mitte, Ton nur mit eingeschalteten Tönen, Eintrag im
+  Protokoll; kein Hinweis bei regulärer Ankunft, beim Verlassen des Sitzes, auf einem anderen Schiff, nach einer
+  eigenen Taste und mit abgeschalteter Warnung. „NAV-Modus nicht bereit“: nach 15 Sekunden in jeder Ansicht an seinem
+  Platz, aus- und einschaltbar, weg, sobald der Modus bereit wird, nichts bei ausgeschaltetem Antrieb; „nicht
+  erreicht“ nach einer Taste ohne Wirkung. Dazu Handy und Englisch, und die Raketenliste in Kampf mit jeder Rakete
+  der Schiffstabelle in ihrer größten Stückzahl. Die Auswertung des Sprungendes läuft zusätzlich ohne Browser durch
+  31 Fälle mit gestellter Uhr (Stille des Spiels, zurückgenommene Restzeit, knappe Sprünge). Dazu
+  liefen die Prüfungen von Klassik, MFD und Leitstand, Bergbau, Draufsicht, die Auswahl beim Start, die Stabilität
+  (80 Punkte) und der Durchlauf auf Deutsch und Englisch für alle drei Ansichten, jetzt auch mit Mantis, Scorpius
+  Antares und Sabre Raven, dem abgebrochenen Sprung und dem NAV-Hinweis. Sechs Fehler kamen dabei heraus und sind
+  behoben. Vier in der neuen Anzeige: Am Abgang Q9 war ein langer Gerätename abgeschnitten, auf dem Handy war das
+  Fenster zu niedrig, im englischen Leitstand lief die Reiterleiste mit Discord-Knopf über, und die englische
+  MFD-Seite NAV zeigte den Hinweis halb deutsch. Zwei ältere: Die Raketenliste schnitt zweistellige Stückzahlen ab
+  („1…“ statt „16×“, 78 Schiffe) und den Schaden der schwersten Torpedos und Raketen, und der englische Leitstand
+  schrieb bei mehr als vier Meldungen „3 weitere“.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- Interdiction, EMP und die zwei Warnungen mit dem echten Spiel: ob ein ganz normaler Sprung ohne den großen Hinweis
+  endet (wie genau das Spiel Restzeit und Reststrecke am Ende meldet, weiß ich nicht), ob ein Dampener den Flugmodus
+  wirklich im Spulen hält (das ist eine Annahme), ob das Spiel die elf Schiffe unter den Klassennamen der Spieldaten
+  meldet, und ob die Werte ab Werk im Spiel so gelten,
 - die Draufsicht mit dem echten Spiel: ob es jede Schiffsklasse unter dem Namen meldet, der in den Spieldaten steht.
   Bei einem anderen Namen bleibt der allgemeine Umriss. Gezeichnet sind die Umrisse nach Bildern, nicht nach dem
   Spiel: Ob du dein Schiff darin wiedererkennst, zeigt erst dein Blick darauf,

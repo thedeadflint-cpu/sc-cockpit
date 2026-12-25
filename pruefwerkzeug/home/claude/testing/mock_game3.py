@@ -128,12 +128,18 @@ def frame(seq, t):
     vs.health = st.get("hull", 0.72)
     if st["mm"]:  # "SCM", "STEALTH", alles andere ist NAV; {"mm": ""} lässt den Flugmodus weg, wie bei einem Fahrzeug ohne
         vs.master_mode.mode = {"SCM": types.VEHICLE_MASTER_MODE_SCM, "STEALTH": types.VEHICLE_MASTER_MODE_STEALTH}.get(st["mm"], types.VEHICLE_MASTER_MODE_NAVIGATION)
-        vs.master_mode.spooled = True
+        vs.master_mode.spooled = bool(st.get("spool", True))  # {"spool": false}: der Flugmodus wird nicht bereit
     q = vs.quantum_travel; q.state = getattr(types, "QUANTUM_TRAVEL_STATE_" + st.get("qt", "IDLE")); q.spool_ratio = 1.0 if st.get("qt") else 0.0
     if st.get("qt") in ("ALIGNING", "TRAVELING"):
         q.calibration_ratio = 0.6 if st["qt"] == "ALIGNING" else 1.0; q.destination.id = "ArcCorp"; q.destination.display_name = "ArcCorp"
     if st.get("qt") == "TRAVELING":
-        q.eta_seconds = max(0, 184 - t % 184); q.remaining_distance_m = 3.9e10 * (1 - (t % 184) / 184)
+        # ohne Angabe laufen Restzeit und Reststrecke in 184 s herunter. "qeta" (s) und "qweg" (m) setzen feste Werte,
+        # eine negative Zahl lässt das Feld weg, null stellt den Ablauf wieder her
+        eta, weg = st.get("qeta"), st.get("qweg")
+        if eta is None: q.eta_seconds = max(0, 184 - t % 184)
+        elif eta >= 0: q.eta_seconds = eta
+        if weg is None: q.remaining_distance_m = 3.9e10 * (1 - (t % 184) / 184)
+        elif weg >= 0: q.remaining_distance_m = weg
     w = f.weapons
     w.preset_name = "Alle Waffen"
     ws_ = w.settings
@@ -187,6 +193,7 @@ class Svc(services.GameTelemetryServiceServicer):
         with LOCK:
             S["log"].append(name)
             if name in MAP: S[MAP[name]] = not S[MAP[name]]
+            elif name.startswith("v_master_mode_") and S.get("mmfest"): pass  # {"mmfest": true}: angenommen, aber ohne Wirkung
             elif name == "v_master_mode_set_nav": S["mm"] = "NAV"
             elif name == "v_master_mode_set_scm": S["mm"] = "SCM"
             elif name == "v_toggle_all_doors": S["doors"] = "CLOSED" if S["doors"] == "OPENED" else "OPENED"

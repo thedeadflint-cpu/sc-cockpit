@@ -231,7 +231,9 @@ page('nav', {
       const h = I.hydrogenFuel, q = I.quantumFuel;
       b.W('h2', (h || 0) * 960); b.C('h2', 'fil' + lvl(h || 0)); b.T('h2t', isN(h) ? pc(h) + ' %' : '--'); b.C('h2t', 's3 e b' + lvl(h || 0));
       if (isN(q)) { b.W('qf', q * 960); b.C('qf', 'fil' + lvl(q)); b.T('qft', pc(q) + ' %'); b.C('qft', 's3 e b' + lvl(q)); } else { b.W('qf', 0); b.T('qft', 'KEIN QT-TANK'); b.C('qft', 's3 e d'); }
-      b.T('mm', (M.mm === 'NAVIGATION' ? 'NAV' : M.mm || '--') + (M.mmSp ? ' BEREIT' : ' SPULT')); b.C('mm', 's3 b' + (M.mmSp ? '' : ' a'));
+      const sperre = QWARN.navKurz(); // der NAV-Modus wird nicht bereit oder der Wechsel blieb ohne Wirkung (gemeinsam.js: QWARN)
+      // den Hinweis erst übersetzen, dann groß schreiben: „NAV NICHT BEREIT“ fände seinen Eintrag nicht
+      b.T('mm', sperre ? T(sperre).toUpperCase() : (M.mm === 'NAVIGATION' ? 'NAV' : M.mm || '--') + (M.mmSp ? ' BEREIT' : ' SPULT')); b.C('mm', 's3 b' + (sperre ? ' r' : M.mmSp ? '' : ' a'));
       const S = M.ship;
       b.T('ql', S && S.qspool ? 'SPULZEIT LAUT DATEN' : ''); b.T('qv', S && S.qspool ? f1(S.qspool) + ' s' : '');
     };
@@ -397,6 +399,74 @@ page('abwehr', {
       b.T('dcm', cm && cm[0] ? 'ab Werk ' + cm[0] : ''); b.T('nsm', cm && cm[1] ? 'ab Werk ' + cm[1] : '');
       const sl = M.sh ? M.sh.level : 0, hu = M.hull == null ? 0 : M.hull;
       b.W('sh', sl * 330); b.C('sh', 'fil' + lvl(sl)); b.W('hu', hu * 330); b.C('hu', 'fil' + lvl(hu));
+    };
+  }
+});
+
+// Schiffe mit Quantum-Störgerät oder EMP (gemeinsam.js: GERAET, UHR): was die Geräte ab Werk leisten, die eigene Uhr und was vor dem
+// Auslösen zu prüfen ist. Das Spiel meldet für diese Geräte nichts und nimmt für sie keine Befehle an: Die Schaltflächen der Uhr
+// (data-f="uhr") schalten nur die Uhr weiter und senden nichts ans Spiel. In der Ansicht Kampf steht die Seite auf solchen Schiffen
+// an zweiter Stelle (pagesFor); auf anderen gehört sie zu keiner Ansicht und sagt, dass das Fahrzeug kein solches Gerät hat.
+const UHR_F = {lad: ' a', aktiv: ' c', entl: ' d', kuehl: ' d'}; // Farbe der Stufe: lädt auf, aktiv, klingt ab. Das Wort steht immer dabei.
+const S1B = 16.89; // Breite eines Zeichens der kleinsten Schrift (s1), zum Einpassen der Stufen
+page('inter', {
+  t: 'INTERDICTION', rate: 2, need: 'v',
+  keys: [{l: 'NAV', a: 'v_master_mode_set_nav', on: M => M.mm === 'NAVIGATION'}, {l: 'SCM', a: 'v_master_mode_set_scm', on: M => M.mm === 'SCM'}, {l: 'WAFFEN-|ENERGIE', a: 'v_power_toggle_weapons', on: M => M.pw && M.pw.weapons}],
+  kopf: M => { const G = GERAET.von(M.ship); return G ? G.reiter.toUpperCase() : 'INTERDICTION'; }, // auf einem Schiff, das nur ein EMP trägt, heißt die Seite EMP
+  sub: M => { const G = GERAET.von(M.ship); return !G ? '' : G.titel === G.reiter ? M.name : G.titel; },
+  fn: {uhr(el) { const a = el.getAttribute('data-u'); if (a === '*') UHR.zurueck('*'); else if (a) UHR.tipp(a); }},
+  make(g) {
+    let h = '';
+    for (let i = 0; i < 2; i++) { // zwei Geräte nebeneinander, je 468 breit: Art, Name, große Strecke, bis zu fünf Werte
+      const x = 20 + i * 492;
+      h += `<g data-r="g${i}">` + t(x, 110, '', 's1 b', 'k' + i) + `<path class="lf" d="M${x} 124H${x + 468}"/>` + t(x, 158, '', 's1 d', 'n' + i) + t(x, 214, '', 's4 b', 'w' + i) + t(x + 468, 214, '', 's1 d e', 'l' + i);
+      for (let j = 0; j < 5; j++) h += t(x, 256 + j * 36, '', 's1 d', 'z' + i + j + 'n') + t(x + 468, 256 + j * 36, '', 's1 e', 'z' + i + j);
+      h += '</g>';
+    }
+    h += `<path class="lf" d="M20 416H980"/>` + t(20, 452, 'EIGENE UHR', 's1 d') + t(210, 452, '', 's1 b', 'ut') + t(980, 452, '', 's1 e', 'u2');
+    for (let i = 0; i < 5; i++) h += `<g data-r="p${i}">` + rc(0, 468, 10, 44, 'frm f', 'p' + i + 'b', 3) + `<text x="0" y="499" class="s1 mi d" data-r="p${i}t" lengthAdjust="spacingAndGlyphs"></text></g>`;
+    h += t(20, 600, '', 's1 d', 'ud') + t(110, 604, '', 's5 b', 'uz') + t(330, 604, '', 's3 d', 'uv') + bar(20, 624, 960, 26, 'ub');
+    for (let j = 0; j < 3; j++) h += t(980, 546 + j * 30, '', 's1 d e', 'h' + j);
+    for (let i = 0; i < 3; i++) { const x = 20 + i * 324; h += `<g class="tg" data-r="t${i}">${rc(x, 666, 312, 88, 'tb', '', 4)}${t(x + 16, 702, '', 's1 d', 't' + i + 'l')}${t(x + 16, 740, '', 's1 b', 't' + i + 't')}${hit(x, 666, 312, 88, `data-f="uhr" data-r="t${i}h"`)}</g>`; }
+    h += `<path class="lf" d="M20 772H980"/>`;
+    for (let j = 0; j < 4; j++) { const x = 20 + (j % 2) * 492, y = 808 + (j >> 1) * 36; h += t(x, y, '', 's1 d', 'v' + j + 'n') + t(x + 468, y, '', 's1 e b', 'v' + j); }
+    for (let j = 0; j < 2; j++) h += t(20, 880 + j * 36, '', 's1 d', 'c' + j + 'n') + t(980, 880 + j * 36, '', 's1 e', 'c' + j);
+    g.innerHTML = `<g data-r="da">${h}</g><g data-r="leer" class="off">` + t(500, 440, 'KEIN GERÄT', 's4 mi d') + t(500, 510, '', 's1 mi d', 'e1') + t(500, 550, '', 's1 mi d', 'e2') + '</g>';
+    const b = bind(g);
+    return M => {
+      const G = GERAET.von(M.ship);
+      b.C('da', G ? '' : 'off'); b.C('leer', G ? 'off' : '');
+      if (!G) { const z = wrap2(T('Dieses Fahrzeug hat ab Werk weder Quantum-Störgerät noch EMP.'), 46); b.T('e1', z[0]); b.T('e2', z[1]); return; }
+      UHR.fuer(M.cls || M.name, G);
+      for (let i = 0; i < 2; i++) {
+        const art = G.arten[i]; b.C('g' + i, art ? '' : 'off'); if (!art) continue;
+        const w = GERAET.werte(G, art);
+        b.T('k' + i, GERAET.NAME[art].toUpperCase()); b.T('n' + i, cut(GERAET.name(G, art).toUpperCase(), 27)); b.T('l' + i, w.gross[0].toUpperCase()); b.T('w' + i, GERAET.m(w.gross[1]));
+        for (let j = 0; j < 5; j++) { const z = w.zeilen[j]; b.T('z' + i + j + 'n', z ? z[0] : ''); b.T('z' + i + j, z ? z[1] : ''); }
+      }
+      // die Uhr des ersten Geräts groß, die des zweiten als Zeile und als eigene Schaltfläche
+      const a0 = G.arten[0], a1 = G.arten[1] || '', st = UHR.stand(a0), st1 = a1 ? UHR.stand(a1) : null, f = UHR_F[st.s] || '', n = st.stufen.length, pw = (960 - (n - 1) * 10) / n;
+      b.A('ut', 'x', Math.round(20 + (T('EIGENE UHR').length + 1.4) * S1B)); b.T('ut', GERAET.KURZ[a0].toUpperCase());
+      b.T('u2', st1 ? GERAET.KURZ[a1].toUpperCase() + '  ' + T(st1.wort).toUpperCase() + (st1.s === 'ruhe' ? '' : '  ' + UHR.zeit(st1)) : ''); b.C('u2', 's1 e' + (st1 && st1.s !== 'ruhe' ? UHR_F[st1.s] || '' : ' d'));
+      for (let i = 0; i < 5; i++) {
+        const wort = st.stufen[i], an = i === st.i; b.C('p' + i, wort ? '' : 'off'); if (!wort) continue;
+        const x = Math.round(20 + i * (pw + 10)); b.A('p' + i + 'b', 'x', x); b.A('p' + i + 'b', 'width', Math.round(pw)); b.A('p' + i + 't', 'x', Math.round(x + pw / 2));
+        const gross = T(wort.toUpperCase()); // die Länge zählt in der Sprache der Anzeige: ein langes Wort wird ins Kästchen gestaucht
+        b.A('p' + i + 't', 'textLength', Math.round(Math.min(gross.length * S1B, pw - 18)));
+        b.T('p' + i + 't', gross); b.C('p' + i + 'b', an ? 'box' + f : 'frm f'); b.C('p' + i + 't', 's1 mi ' + (an ? 'k b' : 'd'));
+      }
+      const zeit = st.s === 'ruhe' ? '--:--' : UHR.zeit(st);
+      b.T('ud', UHR.dazu(st).toUpperCase()); b.T('uz', zeit); b.C('uz', 's5 b' + (st.s === 'ruhe' ? ' f' : f)); b.T('uv', st.dauer ? '/ ' + UHR.von(st) : ''); b.A('uv', 'x', Math.round(128 + zeit.length * 54.6));
+      b.W('ub', st.anteil * 960); b.C('ub', 'fil' + f);
+      wrapN(T('Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst.'), 27, 3).forEach((z, j) => b.T('h' + j, z));
+      const taste = (i, art, oben, unten, an) => { b.C('t' + i, art ? 'tg' + (an ? ' on' : '') + (unten ? '' : ' na') : 'off'); if (!art) return; b.A('t' + i + 'h', 'data-u', unten ? art : ''); b.T('t' + i + 'l', oben); b.T('t' + i + 't', (unten || 'Läuft ab').toUpperCase()); };
+      taste(0, a0, GERAET.KURZ[a0].toUpperCase(), st.knopf, st.s !== 'ruhe');
+      taste(1, a1, a1 ? GERAET.KURZ[a1].toUpperCase() : '', st1 ? st1.knopf : '', !!st1 && st1.s !== 'ruhe');
+      { const laeuft = G.arten.some(a => UHR.stand(a).s !== 'ruhe'); b.C('t2', 'tg' + (laeuft ? '' : ' na')); b.A('t2h', 'data-u', laeuft ? '*' : ''); b.T('t2l', 'UHR'); b.T('t2t', 'AUF NULL'); }
+      // was das Spiel rundherum meldet, darunter, was der Spieler selbst prüfen muss
+      GERAET.live(M.vs, M.ast).forEach((l, j) => { b.T('v' + j + 'n', T(l[0]).toUpperCase()); b.T('v' + j, T(l[1]).toUpperCase()); b.C('v' + j, 's1 e b' + (l[2] ? ' a' : '')); }); // erst übersetzen, dann groß: „Waffen-Energie“ fände GROSS keinen Eintrag
+      const pr = GERAET.vorher(G, M.vs, M.ast).filter(z => z[2] !== 'live');
+      for (let j = 0; j < 2; j++) { const z = pr[j]; b.T('c' + j + 'n', z ? z[0] : ''); b.T('c' + j, z ? z[1].toUpperCase() : ''); b.C('c' + j, 's1 e ' + (z && z[2] === 'hinweis' ? 'a' : 'd')); }
     };
   }
 });

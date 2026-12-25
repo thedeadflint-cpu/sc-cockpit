@@ -117,7 +117,7 @@ body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein s
 [data-act].err{animation:errFlash .7s ease-out}
 @keyframes okFlash{0%{box-shadow:0 0 0 0 rgba(59,227,143,.9);filter:brightness(2)}100%{box-shadow:0 0 0 1.2rem rgba(59,227,143,0)}}
 @keyframes errFlash{0%,40%{box-shadow:inset 0 0 0 2px var(--red);filter:hue-rotate(140deg) brightness(1.4)}100%{box-shadow:none}}
-body.locked [data-act]{pointer-events:none;opacity:.55}
+body.locked [data-act],body.locked [data-uhr],body.locked [data-uhr0]{pointer-events:none;opacity:.55}
 body.noact [data-act]:not(.always){cursor:default}
 .seg{display:flex;gap:.3rem;flex-wrap:wrap}
 .seg .btn{flex:1 1 auto;min-width:0;padding-left:.6rem;padding-right:.6rem}
@@ -740,13 +740,16 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 /* ---------- Raketen ---------- */
 #mslHead{display:flex;gap:2.4rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.6rem}
 #mslHead .big{font-size:4rem}
-.mrow{display:grid;grid-template-columns:3.6rem minmax(0,1fr) 6rem 4.4rem 7rem 10rem 8rem;white-space:nowrap;gap:.9rem;align-items:center;font-size:1.4rem;padding:.3rem 0;border-bottom:1px solid rgb(var(--hr) / .1)}
+.mrow{display:grid;grid-template-columns:3.9rem minmax(0,1fr) 6rem 4.4rem 7rem 10rem 8rem;white-space:nowrap;gap:.9rem;align-items:center;font-size:1.4rem;padding:.3rem 0;border-bottom:1px solid rgb(var(--hr) / .1)}
 .mrow.mh{font-family:var(--disp);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--label);border:0}
 .mrow b{font-family:var(--num);font-stretch:72%;font-weight:600;font-size:1.9rem;text-align:right}
 .mrow .cnt{font-size:2.4rem;color:var(--holo)}
+.mrow b.mio{font-size:1.5rem} /* siebenstelliger Schaden (Torpedo der Polaris): kleiner gesetzt, sonst passt er in keine der beiden Fassungen */
 .trk{font-family:var(--disp);font-weight:800;font-size:.9rem;letter-spacing:.1em;text-align:center;padding:.1rem .3rem;border:1px solid currentColor}
 .trk.IR{color:var(--orange)} .trk.EM{color:var(--violet)} .trk.CS{color:var(--holo)}
-@container (max-width:58rem){ .mrow{grid-template-columns:3rem minmax(0,1fr) 5.4rem 5.6rem 8.2rem} .mrow>:nth-child(4),.mrow>:nth-child(7){display:none} .mrow.mh{letter-spacing:.04em} } /* enger gesetzt, sonst ist „Aufschalten“ abgeschnitten */
+/* schmale Fassung, sie steht in allen üblichen Layouts. Die Breiten sind ausgemessen (Leitstand braucht mehr als Klassik): „16×“ 3,73rem, „980.000“ 5,9rem, „Aufschalten“ mit enger Laufweite 7,42rem.
+   Feste Spalten und Lücken ergeben zusammen 25,8rem; wer eine Spalte verbreitert, nimmt es dem Namen der Rakete weg. */
+@container (max-width:58rem){ .mrow{grid-template-columns:3.9rem minmax(0,1fr) 5.4rem 6.1rem 7.6rem;gap:.7rem} .mrow>:nth-child(4),.mrow>:nth-child(7){display:none} .mrow.mh{letter-spacing:.04em} }
 
 /* ---------- Scanner ---------- */
 #scan .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
@@ -870,6 +873,47 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .modecall.pw.mild{border-left-color:var(--amber);background:rgba(36,24,4,.7);color:#f3dfb8}
 .modecall.pw.mild .btn{color:var(--amber);border-color:var(--amber)}
 .modecall.pw b{font-weight:700;margin-right:.6rem}
+/* ---------- Interdiction und EMP: Werte ab Werk und die eigene Uhr ---------- */
+#idev .body{display:flex;flex-direction:column;gap:.5rem}
+#idvB{flex:1 1 0;min-height:0;display:flex;gap:1.6rem}
+.idv{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.idv+.idv{padding-left:1.6rem;border-left:1px solid rgb(var(--hr) / .25)}
+.idvH{display:flex;align-items:baseline;gap:.8rem;white-space:nowrap;min-width:0}
+.idvH b{font-family:var(--disp);font-weight:700;font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--holo);flex:none}
+.idvH span{color:var(--label);font-size:1.3rem;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0}
+.idvW{display:flex;gap:1.6rem;align-items:flex-start;min-height:0}
+.idvG{flex:none}
+.idvG .big{font-size:3.4rem;font-weight:600;white-space:nowrap;margin-top:.3rem}
+.idvZ{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;font-size:1.3rem;line-height:1.3}
+.idvZ span{color:var(--label);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idvZ b{text-align:right;font-weight:600;white-space:nowrap}
+.idvU{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+.idvU>i{font-style:normal;font-family:var(--disp);font-weight:700;font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;color:var(--label);border:1px solid currentColor;padding:.15rem .6rem;white-space:nowrap;flex:none}
+.idvBar{flex:1 1 0;min-width:2rem;height:.6rem;background:rgb(var(--hr) / .12);position:relative}
+.idvBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--label)}
+.idvT{flex:none;white-space:nowrap;font-size:1.3rem;color:var(--label)}
+.idvT b{font-size:1.9rem;font-weight:600;color:var(--value);margin-left:.6rem}
+.idvK{flex:1 0 100%;display:flex;gap:.5rem;min-width:0}
+.idv.s-lad .idvU>i,.idv.s-lad .idvT b{color:var(--amber)}.idv.s-lad .idvBar i{background:var(--amber)}
+.idv.s-bereit .idvU>i,.idv.s-bereit .idvT b{color:var(--green)}.idv.s-bereit .idvBar i{background:var(--green)}
+.idv.s-aktiv .idvU>i,.idv.s-aktiv .idvT b{color:var(--holo)}.idv.s-aktiv .idvBar i{background:var(--holo)}
+.idv.s-ruhe .idvK [data-uhr0]{visibility:hidden}
+#idev .srcNote{flex:none;margin-top:0}
+/* schmal: die große Zahl über den Zeilen. Sehr schmal (hochkant neben den Waffen): die Geräte untereinander, dafür wieder Zahl neben Zeilen */
+@container (max-width:60rem) and (min-width:45rem){.idvW{flex-direction:column;gap:.2rem}.idvZ{width:100%;flex:none}.idvG{display:flex;align-items:baseline;gap:.8rem}.idvG .big{font-size:2.6rem;margin-top:0}.idv+.idv{padding-left:1.2rem}#idvB{gap:1.2rem}}
+@container (max-width:45rem){#idvB{flex-direction:column;gap:.8rem}.idv+.idv{padding-left:0;border-left:0;padding-top:.8rem;border-top:1px solid rgb(var(--hr) / .25)}.idvG .big{font-size:3rem}}
+/* Handy: Das Fenster wächst mit dem Inhalt (siehe „Mobil“ oben). Dort gibt es keine feste Höhe zu verteilen: Jedes Gerät nimmt sich die Höhe, die es braucht. */
+.L-mhoch #idvB,.L-mquer #idvB{flex:none}
+@container (max-width:45rem){.L-mhoch #idvB .idv,.L-mquer #idvB .idv{flex:none}}
+/* ---------- Abgebrochener Quantensprung: großer Hinweis in der Mitte, drei Sekunden ---------- */
+#qab{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:56;display:none;flex-direction:column;align-items:center;gap:1.2rem;pointer-events:none;
+  width:min(94vw,120rem);padding:3.6rem 3rem;text-align:center;border:2px solid var(--red);box-shadow:0 0 6rem rgba(255,61,77,.45);
+  background:repeating-linear-gradient(0deg,rgba(255,61,77,.10) 0 2px,transparent 2px 5px),rgba(40,6,10,.92)}
+#qab.show{display:flex}
+#qab b{font-family:var(--disp);font-weight:900;font-size:clamp(22px,5.2vw,6rem);letter-spacing:.14em;text-transform:uppercase;color:var(--red);text-shadow:0 0 3rem rgba(255,61,77,.9);line-height:1.1}
+#qab span{font-family:var(--disp);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffd0d4;font-size:clamp(12px,1.9vw,2.1rem)}
+#qab.show{animation:qabIn 3s ease both}
+@keyframes qabIn{0%{opacity:0}5%{opacity:1}12%{opacity:.55}19%{opacity:1}26%{opacity:.55}33%{opacity:1}90%{opacity:1}100%{opacity:0}}
 /*LOOKCSS*/
 </style>
 </head>
@@ -879,7 +923,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 <div id="toasts"></div>
 <div id="boot"><div class="bt">SC COCKPIT</div><div class="bs">Bordsysteme starten</div><div class="bb"><i></i></div></div>
 <div id="canvas"></div>
-<div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="ver"></div>
+<div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="qab" role="alert"><b></b><span></span></div><div id="ver"></div>
 <div id="editbar"><span id="editInfo">Fenster ziehen zum Verschieben, an der Ecke unten rechts die Größe ändern</span><button class="btn sm always" id="editWin" type="button">Fenster wählen</button><button class="btn sm always" id="editAuto" type="button">Automatisch</button><button class="btn sm always on" id="editDone" type="button">Fertig</button></div>
 <aside id="opt"><div id="optHead"><b>Optionen</b><button class="btn sm always" id="optClose" type="button">Schließen</button></div><div id="optBody"></div></aside>
 
@@ -1188,6 +1232,11 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     <div class="body"><div id="mslHead"></div><div id="mslList"></div><div class="srcNote" id="mslSrc"></div></div>
   </section>
 
+  <section class="pnl" id="idev">
+    <div class="ph"><span class="t">Interdiction und EMP</span><span class="ln"></span><span class="n" id="idvNote"></span></div>
+    <div class="body"><div id="idvB"></div><div class="srcNote" id="idvSrc"></div></div>
+  </section>
+
   <section class="pnl" id="scan">
     <div class="ph"><span class="t">Scanner</span><span class="ln"></span><span class="n" id="scanNote"></span></div>
     <div class="body">
@@ -1426,7 +1475,7 @@ const TXT = {
   qt:{OFF:"Aus",IDLE:"Bereit",ALIGNING:"Ausrichten",TRAVELING:"Im Sprung",COOLDOWN:"Abkühlen",UNSPECIFIED:"—"},
   dep:{RETRACTED:"eingefahren",DEPLOYING:"fährt aus",DEPLOYED:"ausgefahren",RETRACTING:"fährt ein",UNSPECIFIED:"—"},
   game:{FRONT_END:"Hauptmenü",LOADING:"Lädt",IN_GAME:"Im Spiel",UNSPECIFIED:"—"},
-  ev:{ACTOR_SPAWN:"Charakter erschienen",ACTOR_DEAD:"Gestorben",ACTOR_ENTER_SEAT:"Platz genommen",ACTOR_LEAVE_SEAT:"Sitz verlassen",ACTOR_RESPAWN:"Neu erschienen",ACTOR_DOWNED:"Kampfunfähig",UNSPECIFIED:"Ereignis"},
+  ev:{ACTOR_SPAWN:"Charakter erschienen",ACTOR_DEAD:"Gestorben",ACTOR_ENTER_SEAT:"Platz genommen",ACTOR_LEAVE_SEAT:"Sitz verlassen",ACTOR_RESPAWN:"Neu erschienen",ACTOR_DOWNED:"Kampfunfähig",QT_ABBRUCH:"Quantensprung abgebrochen",UNSPECIFIED:"Ereignis"},
   intox:["nüchtern","leicht berauscht","berauscht","Überdosis"],
   part:{"Head":"Kopf","Torso":"Torso","Left arm":"Linker Arm","Right arm":"Rechter Arm","Left leg":"Linkes Bein","Right leg":"Rechtes Bein"},
   sev:{Minor:"leicht",Moderate:"mittel",Severe:"schwer"},
@@ -1549,6 +1598,7 @@ function onFrame(f){
   const bal=num(get(f,"actor.state.uecBalance")); if (bal && sess.uec0===undefined) sess.uec0=bal;
   lastFrameAt=now;
   LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
+  watchQuantum(f);
   watchComfort(f);
   watchV4(f);
   decideView();
@@ -1649,7 +1699,7 @@ function resolveAct(el){
 function sendAction(name, el, opts={}){
   if (controlsLocked || editMode) return;
   if (!actionAvailable(name)){ flash(el,"err"); toast("Nicht verfügbar", ACTS.known? TXT.act.unknown_action : "Aktionen noch nicht geladen", "warn"); return; }
-  const id=++actSeq; pending.set(id,{el,name,t:performance.now()});
+  const id=++actSeq; pending.set(id,{el,name,t:performance.now(),mm:get(F,"vehicle.state.masterMode.mode")}); QWARN.gesendet(name);
   el && el.classList.add("busy");
   const msg={t:"act",id,name}; if(opts.hold) msg.hold=opts.hold; if(opts.confirm) msg.confirm=true;
   if (demo){ setTimeout(()=>onActRes({t:"actRes",id,name,status:demoAction(name)}), 120); return; }
@@ -1660,7 +1710,7 @@ function sendAction(name, el, opts={}){
 function onActRes(m){
   const p=pending.get(m.id); pending.delete(m.id);
   const el=p&&p.el; if(el) el.classList.remove("busy");
-  if (m.status==="ok"){ flash(el,"ok"); actFx(el); return; }
+  if (m.status==="ok"){ flash(el,"ok"); actFx(el); if (p) QWARN.wirkte(p.name, p.mm); return; }
   flash(el,"err");
   toast(TXT.act[m.status] || ("Aktion fehlgeschlagen: "+m.status), m.message||"", m.status==="failed"?"bad":"warn");
   if (m.status==="failed"){ setText("actHint","Aktionen werden vom Spiel abgelehnt. Stelle im Spiel unter Optionen › Comms, FOIP, VR & Head Tracking ‚Game Telemetry Actions‘ auf ‚Ja‘."); $("actHint").classList.add("show"); }
@@ -2041,7 +2091,7 @@ function renderSys(g){
 }
 function renderLog(){
   const ev=sess.events;
-  setHTML("evlog", ev.length? ev.slice(0,2).map(e=>`<div><b>${TF.format(new Date(e.t))}</b><span class="${e.k==="ACTOR_DEAD"||e.k==="ACTOR_DOWNED"?"r":""}">${TXT.ev[e.k]||e.k}</span></div>`).join("") : '<div class="mut">Ereignisse dieser Sitzung erscheinen hier.</div>');
+  setHTML("evlog", ev.length? ev.slice(0,2).map(e=>`<div><b>${TF.format(new Date(e.t))}</b><span class="${e.k==="ACTOR_DEAD"||e.k==="ACTOR_DOWNED"||e.k==="QT_ABBRUCH"?"r":""}">${TXT.ev[e.k]||e.k}</span></div>`).join("") : '<div class="mut">Ereignisse dieser Sitzung erscheinen hier.</div>');
   setHTML("sess", [["Sitzung",fmtDur((Date.now()-sess.start)/1000)],["Strecke",fmtDist(sess.dist)],["Spitze",NF0.format(sess.vmax)+" m/s"],["Max. G",NF1.format(sess.gmax)],["Sprünge",String(sess.jumps)],["Tode",String(sess.deaths)]]
     .map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join(""));
 }
@@ -2176,6 +2226,7 @@ function renderConn(){
   else if (demo){}
   else if (st==="bridge_down"){ head="SC Cockpit nicht erreichbar"; body="Das Programm läuft nicht oder ist von diesem Gerät aus nicht erreichbar. Starte SC Cockpit, die Ansicht verbindet sich danach von selbst."; cls="err"; }
   else if (st!=="connected"){ head=txt; body=STATE_HELP[st]||conn.detail||""; cls= (st==="error"||st==="schema_mismatch")?"err":""; }
+  if (!head && (demo || st==="connected")){ const q=QWARN.navText(); if (q){ head=q[0]; body=q[1]; cls="err"; } } // der Flugmodus NAV wird nicht bereit: dezent, solange es anhält
   const n=$("notice"); if (head){ setText("noticeHead",head); setText("noticeTxt",body); n.className="show "+cls; } else n.className="";
   if (LS) LS.verbindung(st, txt, head, body, cls);
   document.body.classList.toggle("stale", !!F && !demo && st!=="connected" && st!=="stalled"); document.body.classList.toggle("stumm", !!F && !demo && st==="stalled");
@@ -2202,7 +2253,7 @@ setInterval(()=>{ if (!demo && F && conn.state==="connected" && RESTZEIT.stumm()
 /* ---------- Demodaten (gleiches Format wie die Bridge, Knöpfe wirken auf die Demo) ---------- */
 let demoTimer=null, demoSince=0;
 const D = { op: (params.get("op")||"").toUpperCase() || null, gear:false, lights:true, coupled:true, esp:true, gsafe:true, cruise:false, limiter:true, prox:true, stab:true, core:true, wind:false, cmd:false, grav:true,
-  pp:true, eng:true, wpn:true, shd:true, mm:null, doors:"CLOSED", lock:"LOCKED", gimb:false, stag:false, lag:true, single:false, fade:true, prec:false, mag:false, hud:true, lamp:false };
+  pp:true, eng:true, wpn:true, shd:true, mm:null, schiff:(params.get("schiff")||"").toLowerCase(), ab:params.has("abbruch"), sperre:params.has("navsperre"), doors:"CLOSED", lock:"LOCKED", gimb:false, stag:false, lag:true, single:false, fade:true, prec:false, mag:false, hud:true, lamp:false };
 function demoAction(n){
   const tg={v_toggle_landing_system:"gear",v_lights:"lights",v_ifcs_vector_decoupling_toggle:"coupled",v_ifcs_toggle_esp:"esp",v_ifcs_toggle_gforce_safety:"gsafe",v_ifcs_throttle_swap_mode:"cruise",
     v_ifcs_speed_limiter_toggle:"limiter",v_ifcs_proximity_assist_toggle:"prox",v_ifcs_stability_toggle:"stab",v_ifcs_core_toggle:"core",v_ifcs_wind_compensation_toggle:"wind",v_ifcs_command_toggle:"cmd",
@@ -2231,7 +2282,8 @@ function startDemo(){
     const t=(performance.now()-t0)/1000, cyc=t%180; seq++;
     const foot = cyc>150;                                  // aussteigen und herumlaufen
     const landed = cyc>=128 && cyc<=150;                   // Landung mit Wartungsbedarf
-    const qtPhase = cyc>70&&cyc<118 ? (cyc<78?"ALIGNING": cyc<108?"TRAVELING":"COOLDOWN") : "IDLE";
+    const qtPhase = cyc>70&&cyc<118 ? (cyc<78?"ALIGNING": cyc<(D.ab?96:108)?"TRAVELING":"COOLDOWN") : "IDLE"; // ?abbruch: Der Sprung endet zwölf Sekunden zu früh
+    const sperre = D.sperre && cyc>8 && cyc<60, dsd = SDB[D.schiff];                                          // ?navsperre: NAV wird nicht bereit; ?schiff=<Klasse>: ein anderes Schiff
     const atmo = cyc<70 || cyc>=118;
     const spd = landed? 0 : qtPhase==="TRAVELING"? 2.1e7+4e6*Math.sin(t) : atmo? (cyc>=118? Math.max(0,140-(cyc-118)*14) : 168+70*Math.sin(t/5)+20*Math.sin(t*1.3)) : 95+40*Math.sin(t/3);
     fuel=Math.max(0.05, fuel-(qtPhase==="TRAVELING"||landed?0:0.00012)); if(cyc<lastCyc){ uec+=18500; fuel=0.82; }
@@ -2255,7 +2307,7 @@ function startDemo(){
         environment:{externalTemperature: foot||landed? 18.5 : atmo? -38.5 : -270.1, ambientRadiationRate: 0.02, breathableAtmosphere: foot||landed}} };
     if(!foot){
       const faces = !D.shd? [0,0,0,0] : hit? [0.81, cyc<44?0.5:0.12, 0.66, cyc<45?0.6:0.31] : cyc<75? [Math.min(0.98,0.3+(cyc-62)*0.05>0?0.3+(cyc-62)*0.05:0.98),Math.min(0.9,0.12+(cyc-62)*0.05>0?0.12+(cyc-62)*0.05:0.9),0.95,0.93] : [0.98,0.9,0.95,0.93];
-      f.vehicle={state:{name:"Drake Cutlass Black",className:"DRAK_Cutlass_Black",manufacturer:"Drake Interplanetary",type:"VEHICLE_TYPE_SPACESHIP",lightsEnabled:D.lights,
+      f.vehicle={state:{name:dsd? dsd.n:"Drake Cutlass Black",className:dsd? D.schiff.toUpperCase():"DRAK_Cutlass_Black",manufacturer:dsd? dsd.mn||"":"Drake Interplanetary",type:"VEHICLE_TYPE_SPACESHIP",lightsEnabled:D.lights,
         doors:{openState:"DOOR_OPEN_STATE_"+D.doors,lockState:"DOOR_LOCK_STATE_"+D.lock},
         annunciators:{pwr:ann("NOMINAL"),wpn:ann(D.wpn?"NOMINAL":"OFF"),thr: cyc>46? ann("MINOR_ON"):ann("NOMINAL"),shld: !D.shd? ann("OFF"): hit? ann("MINOR_ON"):ann("NOMINAL"),cool: cyc>50&&cyc<128? ann("MAJOR_ON"):ann("NOMINAL"),qdrv: qtPhase==="COOLDOWN"?ann("MINOR_FLASHING"):ann("NOMINAL"),
           radr:ann("NOMINAL"),prox: cyc<6||cyc>124&&cyc<128? ann("MINOR_ON"):ann("NOMINAL"),hit: cyc>44&&cyc<47?ann("MAJOR_FLASHING"):ann("NOMINAL"),misl: missile?ann("MAJOR_FLASHING"):ann("NOMINAL")},
@@ -2272,7 +2324,7 @@ function startDemo(){
             atmosphericDensity: atmo? (cyc>=118?1.18:0.071) : 0, heading:(t*4.2+ (missile? 40*Math.sin(t*2):0)+360)%360}},
         power:{powerplants:D.pp,engines:D.pp&&D.eng,weapons:D.pp&&D.wpn&&qtPhase==="IDLE",coolers:D.pp,lifeSupport:D.pp,gravityGenerators:D.pp,sensors:D.pp,shieldGenerators:D.pp&&D.shd,shieldEmitters:D.pp&&D.shd},
         shields:{level: faces.reduce((x,y)=>x+y,0)/4, faces},
-        health: cyc>45? (cyc>52? 0.71 : 0.81) : 0.97, masterMode:{mode: D.mm? "VEHICLE_MASTER_MODE_"+D.mm : qtPhase!=="IDLE"? "VEHICLE_MASTER_MODE_NAVIGATION":"VEHICLE_MASTER_MODE_SCM", spooled: !(cyc>68&&cyc<72)},
+        health: cyc>45? (cyc>52? 0.71 : 0.81) : 0.97, masterMode:{mode: D.mm? "VEHICLE_MASTER_MODE_"+D.mm : qtPhase!=="IDLE"||sperre? "VEHICLE_MASTER_MODE_NAVIGATION":"VEHICLE_MASTER_MODE_SCM", spooled: !(cyc>68&&cyc<72) && !sperre},
         quantumTravel:{state:"QUANTUM_TRAVEL_STATE_"+qtPhase, spoolRatio: qtPhase==="ALIGNING"? Math.min(1,(cyc-70)/5) : qtPhase==="TRAVELING"?1:0,
           calibrationRatio: qtPhase==="ALIGNING"? Math.min(1,(cyc-70)/7.5) : qtPhase==="TRAVELING"?1:0,
           ...(qtPhase==="ALIGNING"||qtPhase==="TRAVELING"? {destination:{id:"PortTressler",displayName:"Port Tressler"}}:{}),
@@ -2296,7 +2348,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.7.0";
+const VERSION = "5.8.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
@@ -2366,16 +2418,19 @@ const ICON = {
   inv:"M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
   gear:"M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" };
 const PN = {hero:"Fluginstrumente",def:"Schilde und Schäden",fuel:"Tanks",ann:"Warnpanel und Energie",qt:"Quantumantrieb",ifcs:"Flugsteuerung",weap:"Waffen",pil:"Pilot",doors:"Türen und Luken",
-  threat:"Raketenabwehr",msl:"Raketen",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
+  threat:"Raketenabwehr",msl:"Raketen",idev:"Interdiction und EMP",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
   trp:"Handelspotenzial",trl:"Trading-Logs",trf:"Finanzen",bpl:"Blueprints",flt:"Schiffe",act:"Aktionen",env:"Umgebung",loc:"Ort und Gesetz",ctr:"Auftrag",perf:"Leistung",srv:"Server",log:"Sitzung"};
 
 /* Vorlagen. Hochformat: Zeilen [Höhe, [Fenster, Breite, 0 = anfangs aus]…] auf 24 Spalten und 80 Zeilen.
-   Querformat: Spalten [Breite, [Fenster, Höhe]…] auf 48 Spalten und 42 Zeilen. "*" nimmt den Rest. */
+   Querformat: Spalten [Breite, [Fenster, Höhe]…] auf 48 Spalten und 42 Zeilen. "*" nimmt den Rest.
+   Statt der 0 kann "g" stehen: Das Fenster gibt es nur auf Schiffen mit Quantum-Störgerät oder EMP, dort ist es anfangs an.
+   "ng" heißt: anfangs an, nur auf diesen Schiffen anfangs aus. So nimmt „Interdiction und EMP“ dort den Platz der Raketen ein,
+   die ohnehin nur die Werksbestückung zeigen; wer beide will, blendet die Raketen in den Optionen wieder ein. */
 const TAIL=[[7,["loc",14],["ctr",10]],[7,["perf",13],["srv",11]],[3,["log",24]]];
 const EXTRA=[[9,["spec",14,0],["chk",10,0]],[8,["rec",24,0]]];
 const TPL_H = {
   flight:[["*",["hero",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["qt",24]],[13,["ifcs",15],["doors",9]],[15,["weap",14,0],["threat",10,0]],[7,["pil",24]],...EXTRA,...TAIL],
-  combat:[["*",["hero",24]],[18,["weap",14],["msl",10]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,[7,["loc",14],["ctr",10]],[7,["perf",13,0],["srv",11]],[3,["log",24]]], // seit 5.6 mit den Raketen; dafür ist „Leistung“ hier ab Werk ausgeblendet, sonst reicht im Querformat der Platz nicht
+  combat:[["*",["hero",24]],[18,["weap",14],["msl",10,"ng"],["idev",10,"g"]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,[7,["loc",14],["ctr",10]],[7,["perf",13,0],["srv",11]],[3,["log",24]]], // seit 5.6 mit den Raketen; dafür ist „Leistung“ hier ab Werk ausgeblendet, sonst reicht im Querformat der Platz nicht
   turret:[["*",["qt",24]],[20,["def",24]],[23,["weap",24]],[8,["loc",14],["ctr",10]],[20,["hero",24,0]],[7,["pil",24,0]],[8,["fuel",24,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]],
   scan:[["*",["hero",24]],[22,["scan",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   mining:[["*",["hero",24]],[14,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL], // seit 5.6.1 nur noch Tasten und darum flacher; den Platz bekommen die Instrumente
@@ -2388,7 +2443,7 @@ const TPL_H = {
 const QM = (id,call)=>[[20,[id,"*"],["ann",10]],[15,["hero",22],["loc",7],["ctr",7],["log",6]],[13,["def",14],[call,call==="doors"?12:7],["pil",9],["perf",8],["srv",7],["spec",9],["chk",8],["rec",8]]];
 const TPL_Q = {
   flight:[[19,["hero","*"],["qt",8],["loc",7],["ctr",7],["rec",8]],[14,["def",13],["fuel",7],["ann",10],["pil","*"],["threat",14],["chk",8]],[15,["ifcs",14],["doors",11],["weap",14],["spec",9],["perf",7],["srv",6],["log",4]]],
-  combat:[[19,["hero","*"],["threat",14],["loc",7],["qt",8],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["weap","*"],["msl",12],["ifcs",14],["doors",11],["spec",9],["perf",8],["srv",6],["log",4]]],
+  combat:[[19,["hero","*"],["threat",14],["loc",7],["qt",8],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["weap","*"],["msl",12],["idev",14],["ifcs",14],["doors",11],["spec",9],["perf",8],["srv",6],["log",4]]],
   turret:[[24,["qt","*"],["loc",9],["ctr",9]],[24,["def",20],["weap","*"]]],
   scan:QM("scan","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
   mining:[[19,["hero","*"],["mine",13],["ann",10]],[15,["def",20],["loc",11],["ctr",11]],[14,["fuel",10],["perf",12],["srv",11],["log",9],["pil",9],["spec",13],["chk",8],["rec",8]]], // die Tasten stehen unter den Instrumenten
@@ -2399,14 +2454,21 @@ const TPL_Q = {
 const GRID = {hoch:{C:24,R:80,mw:4,mh:3}, quer:{C:48,R:42,mw:7,mh:3}};
 /* Leitstand: Die Übersicht ist dort eine eigene Ansicht ohne Fenster und steht vorn in der Leiste. Auch die übrigen Reiter sind dort
    feste Blätter (leitstand.js); die Vorlagen unten gelten im Leitstand nur noch auf sehr schmalen Geräten. */
-if (LOOK==="leitstand"){ VIEWS.unshift(["sheet","Leitstand","Leitstand"]); ICON.sheet="M4 4H20V20H4ZM4 9H20M9 9V20M12.5 13H17M12.5 16.5H17"; TPL_H.sheet=[]; TPL_Q.sheet=[]; }
+if (LOOK==="leitstand"){ VIEWS.unshift(["sheet","Leitstand","Leitstand"]); ICON.sheet="M4 4H20V20H4ZM4 9H20M9 9V20M12.5 13H17M12.5 16.5H17"; TPL_H.sheet=[]; TPL_Q.sheet=[];
+  /* Der Reiter für Schiffe mit Quantum-Störgerät oder EMP: Er steht nur in der Leiste, solange man in einem solchen Schiff sitzt (geraet()).
+     Sein Name folgt dem Schiff („Interdiction“ oder „EMP“, GERAET.von). Das Blatt steht in leitstand.js, die Vorlage hier gilt auf schmalen Geräten. */
+  VIEWS.splice(VIEWS.findIndex(v=>v[0]==="combat")+1, 0, ["inter","Interdiction","Interdiction"]); ICON.inter="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 1v4M12 19v4M1 12h4M19 12h4";
+  TPL_H.inter=[["*",["idev",24]],[18,["weap",14],["msl",10]],[14,["threat",10],["def",14]],[6,["ann",24]],[7,["qt",24]],...TAIL];
+  TPL_Q.inter=[[19,["idev","*"],["qt",8],["loc",7]],[14,["def",13],["ann",10],["threat",12],["ctr",7]],[15,["weap","*"],["msl",12],["perf",8],["srv",6],["log",4]]]; }
 let VIS=jget("vis",{}), CUS=jget("cus",{}), LAY={}, gridRows=80, MOUNTED=new Set(), editMode=false, layoutRev=0, layoutName="", builtKey="", drag=null, blattAn=false;
 /* Aus Version 4 gespeicherte Anordnungen bleiben gültig. Nur „Zu Fuß“ beginnt neu, weil Charakter und Ausrüstung dort jetzt ein Fenster sind. */
 if (store.get("lv")!=="51"){ let chg=false; for (const k of Object.keys(CUS)) if (/\/foot$/.test(k)){ delete CUS[k]; chg=true; } if (VIS.foot && "gear" in VIS.foot){ delete VIS.foot.gear; chg=true; }
   KD.lv="51"; if (chg){ store.set("cus",JSON.stringify(CUS)); store.set("vis",JSON.stringify(VIS)); } } // ein leeres Profil wird beim bloßen Öffnen nicht beschrieben
 
 const viewIds = v => (TPL_H[v]||[]).flatMap(r=>r.slice(1));
-function isVis(v,id){ const o=(VIS[v]||{})[id]; if(o!==undefined) return !!o; const p=viewIds(v).find(p=>p[0]===id); return !!p && p[2]!==0; }
+/* visWahl: was der Nutzer gewählt hat oder was die Vorlage vorgibt. isVis: ob das Fenster jetzt zu sehen ist ("g" nur mit Gerät an Bord). */
+function visWahl(v,id){ const o=(VIS[v]||{})[id]; if(o!==undefined) return !!o; const p=viewIds(v).find(p=>p[0]===id); return !!p && (p[2]==="ng"? !geraet() : p[2]!==0); }
+function isVis(v,id){ const p=viewIds(v).find(p=>p[0]===id); return !(p && p[2]==="g" && !geraet()) && visWahl(v,id); }
 const visIds = v => viewIds(v).map(p=>p[0]).filter(id=>isVis(v,id));
 function spread(sizes,total){ const sum=sizes.reduce((a,b)=>a+b,0)||1; let acc=0, prev=0; return sizes.map(s=>{ acc+=s; const e=Math.round(acc/sum*total), r=e-prev; prev=e; return r; }); }
 function flexSizes(list,total,minFlex){ const fixed=list.filter(s=>s!=="*").reduce((a,b)=>a+b,0), nf=list.filter(s=>s==="*").length, f= nf? Math.max(minFlex,(total-fixed)/nf) : 0;
@@ -2455,7 +2517,7 @@ function place(){
   $("editInfo").style.color = gridRows>R? "var(--amber)" : "";
 }
 function applyLayout(viewChanged){
-  const L=chooseLayout(), key=L+"/"+view+"/"+layoutRev; if (key===builtKey) return; geoRev++;
+  const L=chooseLayout(), ga=!!geraet(), key=L+"/"+view+"/"+layoutRev+"/"+ga; gerAn=ga; if (key===builtKey) return; geoRev++;
   builtKey=key; layoutName=L; document.documentElement.className="L-"+L; document.body.dataset.view=view;
   blattAn=!!(LS && LS.istBlatt(view)); document.body.classList.toggle("blatt",blattAn); // Leitstand: ein festes Blatt statt der Fenster
   const cv=$("canvas"), stash=$("stash");
@@ -2513,7 +2575,7 @@ addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDra
 
 /* ---------- Ansicht wählen: automatisch nach Spielmodus oder fest ---------- */
 let viewMode = store.get("view") || "auto", view = "flight", viewCand = "flight", viewCandSince = 0;
-{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",turret:"turret",raketen:"combat",missile:"combat",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade",inventar:"inv",inventory:"inv",inv:"inv",leitstand:"sheet",blatt:"sheet",sheet:"sheet"}[params.get("view")];
+{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",turret:"turret",raketen:"combat",missile:"combat",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade",inventar:"inv",inventory:"inv",inv:"inv",leitstand:"sheet",blatt:"sheet",sheet:"sheet",interdiction:"inter",inter:"inter",emp:"inter"}[params.get("view")];
   if (pv) viewMode=pv; if (viewMode==="missile") viewMode="combat"; // bis 5.5 eine eigene Ansicht, seitdem Teil von Kampf
   if (!VIEWS.some(v=>v[0]===viewMode) && viewMode!=="auto") viewMode="auto"; }
 function gameView(){
@@ -2525,13 +2587,19 @@ function gameView(){
   if (rolle==="GUNNER") return "turret";
   return OP2VIEW[op] || "flight";
 }
+/* Schiff mit Quantum-Störgerät oder EMP, solange man darin sitzt (gemeinsam.js: GERAET). Danach richten sich das Fenster „Interdiction und EMP“
+   in Kampf und im Leitstand der Reiter. modus(): Ist der Reiter gewählt und kein solches Schiff besetzt, gilt so lange „Auto“; die Wahl bleibt gespeichert. */
+let gerAn=false;
+function geraet(){ return get(F,"vehicle.state")? GERAET.von(ship()) : null; }
+const modus = () => viewMode==="inter" && !geraet()? "auto" : viewMode;
 function decideView(){
-  let want=viewMode;
+  let want=modus();
   if (want==="auto"){ want=gameView(); if (CFG.auto[want]===0) want="flight"; if (LS && want==="flight" && CFG.auto.sheet!==0 && LS.passt()) want="sheet"; }
   const now=performance.now();
   if (want!==viewCand){ viewCand=want; viewCandSince=now; }
   const wait = (want==="foot"||view==="foot")? 1200 : 350;
-  if (want!==view && (viewMode!=="auto" || now-viewCandSince>wait)){ view=want; applyLayout(true); }
+  if (want!==view && (modus()!=="auto" || now-viewCandSince>wait)){ view=want; applyLayout(true); }
+  else if (!!geraet()!==gerAn) applyLayout(false); // anderes Schiff: Das Fenster „Interdiction und EMP“ kommt oder geht
 }
 function buildModebar(){
   const tab=(v,l)=>`<button class="mt always" type="button" data-v="${v}" title="${l}"><svg viewBox="0 0 24 24"><path d="${ICON[v]}"/></svg><span>${l}</span><i></i></button>`;
@@ -2545,9 +2613,12 @@ function pickView(v, b){
 }
 let mbKey="";
 function renderModebar(){
-  const gv=gameView(), k=view+"|"+viewMode+"|"+gv; if (k===mbKey) return; mbKey=k; if (LS) LS.leiste(gv);
+  const gv=gameView(), g=geraet(), vm=modus(), k=view+"|"+vm+"|"+gv+"|"+(g? g.reiter:""); if (k===mbKey) return; mbKey=k;
+  { const r=VIEWS.find(x=>x[0]==="inter"); if (r && g) r[1]=r[2]=g.reiter; } // der Reiter heißt nach dem Gerät des Schiffs
+  if (LS) LS.leiste(gv, vm, g);
   document.querySelectorAll("#modebar .mt").forEach(b=>{ const v=b.dataset.v;
-    b.classList.toggle("on", v===view); b.classList.toggle("autoOn", v==="auto" && viewMode==="auto"); b.classList.toggle("live", v===gv && v!=="auto");
+    if (v==="inter"){ b.style.display= g? "":"none"; if (g){ setText(b.querySelector("span"), g.reiter); b.title=g.reiter; } }
+    b.classList.toggle("on", v===view); b.classList.toggle("autoOn", v==="auto" && vm==="auto"); b.classList.toggle("live", v===gv && v!=="auto");
     if (v===view && !GRID[layoutName]) b.scrollIntoView?.({block:"nearest",inline:"center"}); });
 }
 function modeFx(v){ const fx=$("modefx"), row=VIEWS.find(x=>x[0]===v); if(!row) return; fx.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICON[v]}"/></svg><b>${esc(T(row[2]))}</b>`;
@@ -2684,19 +2755,20 @@ function renderOpt(){
      ${row("wahl","wahl","Beim Start nach der Ansicht fragen",PROF.d.wahl!==0," zeigt alle drei zur Auswahl")}
      <h4>Fenster</h4>${LS&&LS.passt()? `<p>Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.</p>` : `<p>Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei.</p>
      <select data-o="optview">${VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>`<option value="${id}"${id===v?" selected":""}>Ansicht: ${l}${id===view?" (aktuell)":""}</option>`).join("")}</select>
-     ${viewIds(v).map(([id])=>row("vis",id,PN[id],isVis(v,id))).join("")}`}
+     ${viewIds(v).map(([id,,art])=>row("vis",id,PN[id],visWahl(v,id), art==="g"? " nur auf Schiffen mit Quantum-Störgerät oder EMP" : "")).join("")}`}
      <h4>Anordnung</h4>${LS? `<p>${LS.passt()? "Die Blätter sind fest: Jeder Wert hat seinen Platz, nichts lässt sich verschieben oder ausblenden. Bewegliche Fenster hat die klassische Ansicht." : "Auf diesem schmalen Gerät stehen die Fenster untereinander. Auf breiteren Bildschirmen zeigt der Leitstand feste Blätter."}</p>${LS.passt()? "" : `<div class="obtns"><button class="btn always" type="button" data-o="reset">Alles zurücksetzen</button></div>`}` : `<p>${cockpit? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."}</p>
      <div class="obtns"><button class="btn always" type="button" data-o="edit">Fenster verschieben</button><button class="btn always" type="button" data-o="autoarr">Automatisch anordnen</button><button class="btn always" type="button" data-o="reset">Alles zurücksetzen</button></div>`}
      <h4>Automatischer Wechsel</h4><p>Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. ${LS? "Der Strich unter einem Reiter zeigt, in welchem Modus das Schiff gerade ist." : "Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist."}</p>
-     ${VIEWS.filter(x=>x[0]!=="flight"&&x[0]!=="trade"&&x[0]!=="inv").map(([id,l])=>id==="sheet"? row("auto",id,"Im Flug die Übersicht zeigen",CFG.auto.sheet!==0," das Blatt „Leitstand“ statt des Blatts „Flug“") : row("auto",id,l,CFG.auto[id]!==0)).join("")}
+     ${VIEWS.filter(x=>x[0]!=="flight"&&x[0]!=="trade"&&x[0]!=="inv"&&x[0]!=="inter").map(([id,l])=>id==="sheet"? row("auto",id,"Im Flug die Übersicht zeigen",CFG.auto.sheet!==0," das Blatt „Leitstand“ statt des Blatts „Flug“") : row("auto",id,l,CFG.auto[id]!==0)).join("")}
      ${row("cfg","tabAct","Tabs schalten auch das Schiff um",!!CFG.tabAct)}
      <h4>Darstellung</h4>${LS? `<p>Der Leitstand hat eine feste Farbpalette: Bernstein steht für Vorsicht, Glutrot für Störung.</p>${row("cfg","blattGanz","Blatt immer ganz zeigen",!!CFG.blattGanz," auch wenn die Schrift dann klein wird, sonst rollt das Blatt auf kleinen Bildschirmen")}` : `<h5>Farbe</h5><div class="ochips">${Object.entries(THEMES).map(([id,[l,hex]])=>`<button type="button" class="ochip${CFG.theme===id?" on":""}" data-o="theme" data-id="${id}"><i style="background:${hex||"conic-gradient(#e9d6a0,#3fe0c5,#6aa8ff,#ff86dc,#e9d6a0)"}"></i>${l}</button>`).join("")}</div>`}
      <h5>Animationen</h5><div class="ochips">${[["Aus","nichts bewegt sich von selbst"],["Dezent","Warnungen, Übergänge"],["Voll","alles wie in Version 4"]].map(([l],i)=>`<button type="button" class="ochip${AN===i?" on":""}" data-o="anim" data-id="${i}">${l}</button>`).join("")}</div>
      <p>${CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit. Kommt der PC nicht nach, pausieren die Sterne."][AN]}</p>
      <h5>Bildrate</h5><div class="ochips">${[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]].map(([h,l])=>`<button type="button" class="ochip${HZ===h?" on":""}" data-o="hz" data-id="${h}">${l}</button>`).join("")}</div>
-     ${row("cfg","sound","Töne",!!CFG.sound," Warnton bei Raketen, Treffern und Moduswechsel")}
+     ${row("cfg","sound","Töne",!!CFG.sound," Warnton bei Raketen, Treffern, Moduswechsel und abgebrochenem Quantensprung")}
      ${row("cfg","shake","Ruckeln bei Treffern",!!CFG.shake && !CALM," das Bild ruckt kurz bei Rumpfschaden")}
      <h4>Hinweise</h4>${row("cfg","thrCard","Abwehrhinweis über den Instrumenten",!!CFG.thrCard)}${row("cfg","pwWarn","Warnung bei Bergbau und Bergung ohne Energie",CFG.pwWarn!==0," zeigt nur an, schaltet nichts")}
+     ${row("cfg","qtAb","Warnung bei abgebrochenem Quantensprung",CFG.qtAb!==0," großer roter Hinweis für drei Sekunden, mögliche Interdiction")}${row("cfg","navH","Hinweis, wenn der NAV-Modus nicht bereit wird",CFG.navH!==0," mögliche Quantum-Sperre")}
      <h5>Nachfrage „Gelandet. Wartung?“</h5><div class="ochips">${[["zone","Nur in Waffenruhezonen"],["immer","Überall nach der Landung"],["aus","Aus"]].map(([id,l])=>`<button type="button" class="ochip${CFG.svc===id?" on":""}" data-o="svc" data-id="${id}">${l}</button>`).join("")}</div>
      <p>Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>
      <h5>AFK-Erinnerung</h5><p>Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
@@ -2730,7 +2802,7 @@ function initOpt(){
     else if (e.target.dataset.o==="monitor") progPost("/api/einstellungen",{monitor:e.target.value}).then(j=>{ PINFO=j; }).catch(()=>{}); });
   $("opt").addEventListener("click", e=>{ const el=e.target.closest("[data-o]"); if(!el||el.tagName==="SELECT"||el.tagName==="INPUT") return; const o=el.dataset.o, id=el.dataset.id, v=optView||view;
     if (o==="afk") AFK.setze({[id]:!AFK.c[id]});
-    else if (o==="vis") setVis(v,id,!isVis(v,id));
+    else if (o==="vis") setVis(v,id,!visWahl(v,id));
     else if (o==="anim"){ CFG.anim=Number(id); saveCfg(); setAnim(CFG.anim); }
     else if (o==="hz"){ HZ=CFG.hz=Number(id); saveCfg(); if (demo){ clearInterval(demoTimer); demoTimer=null; startDemo(); } else connect(); }
     else if (o==="look"){ if (SCC.ohne||id===LOOK) return; PROF.d.look=id; PROF.save(); PROF.go(); return; }
@@ -2749,7 +2821,7 @@ function initOpt(){
     else if (o==="pass"){ progPost("/api/passphrase",{p:$("optPass").value}).then(j=>toast(j.ok? "Passphrase gespeichert":"Nicht gespeichert", j.ok? "Verbinde neu":(j.grund||""), j.ok?"good":"warn")).catch(()=>toast("Nicht gespeichert","","warn")); return; }
     else if (o==="auto"){ CFG.auto[id]= CFG.auto[id]===0? 1:0; saveCfg(); }
     else if (o==="theme"){ CFG.theme=id; saveCfg(); THEME_HEX=""; applyTheme(); }
-    else if (o==="cfg"){ CFG[id]= (id==="pwWarn"? CFG[id]!==0 : CFG[id])? 0:1; saveCfg(); if (id==="sound"&&CFG.sound) tone(660,.1,"sine",.05); if (id==="blattGanz"&&blattAn) LS.passe(); }
+    else if (o==="cfg"){ CFG[id]= (id==="pwWarn"||id==="qtAb"||id==="navH"? CFG[id]!==0 : CFG[id])? 0:1; /* diese drei sind ab Werk an */ saveCfg(); if (id==="sound"&&CFG.sound) tone(660,.1,"sine",.05); if (id==="blattGanz"&&blattAn) LS.passe(); }
     else if (o==="edit"){ setEdit(true); return; }
     else if (o==="autoarr"){ delete CUS[layoutName+"/"+v]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }
     else if (o==="reset"){ VIS={}; CUS={}; store.set("vis","{}"); store.set("cus","{}"); layoutRev++; applyLayout(false); toast("Alle Ansichten zurückgesetzt","","good"); }
@@ -2892,9 +2964,44 @@ function renderMsl(c){
   setHTML("mslHead", `<div><div class="lbl">Raketen ab Werk</div><div class="big glow">${sd? cnt : "—"}</div></div><div><div class="lbl">Schaden gesamt</div><div class="big">${sd&&cnt? NF0.format(dmg):"—"}</div></div>
     <div style="flex:1;min-width:16rem;font-size:1.35rem;color:var(--label);line-height:1.35">${on? '<b class="g">Im Raketenmodus.</b> Aufschalten und Abfeuern geht nur im Spiel.' : "In den Raketenmodus kommst du über die Modus-Knöpfe oben oder die Taste im Spiel."}</div>`);
   setHTML("mslList", list.length? `<div class="mrow mh"><span></span><span>Rakete</span><span>Lenkung</span><span>Gr.</span><span style="text-align:right">Schaden</span><span style="text-align:right">Aufschalten</span><span style="text-align:right">Tempo</span></div>`
-    + list.map(m=>`<div class="mrow"><b class="cnt">${m[1]}×</b><span>${esc(m[0])}</span><span class="trk ${m[2]}">${m[2]}</span><span>S${m[3]}</span><b>${NF0.format(m[4])}</b><b>${NF1.format(m[5]/1000)} km</b><b>${m[6]? NF0.format(m[6])+" m/s" : "—"}</b></div>`).join("")
+    + list.map(m=>`<div class="mrow"><b class="cnt">${m[1]}×</b><span>${esc(m[0])}</span><span class="trk ${m[2]}">${m[2]}</span><span>S${m[3]}</span><b${m[4]>=1e6? ' class="mio"' : ""}>${NF0.format(m[4])}</b><b>${NF1.format(m[5]/1000)} km</b><b>${m[6]? NF0.format(m[6])+" m/s" : "—"}</b></div>`).join("")
     : `<div class="mut" style="font-size:1.4rem">${sd? "Dieses Schiff hat ab Werk keine Raketen." : c.vs? "Für dieses Fahrzeug liegen keine Schiffsdaten vor." : "Kein Fahrzeug."}</div>`);
   setText("mslSrc", "Werksbestückung laut Schiffsdaten. Deine tatsächliche Beladung, die Aufschaltung und den Raketenvorrat sendet das Spiel nicht.");
+}
+/* ---------- Interdiction und EMP ----------
+   Was die Geräte ab Werk leisten, und je Gerät eine eigene Uhr (gemeinsam.js: GERAET, UHR). Das Spiel meldet für diese Geräte nichts und nimmt
+   für sie keine Befehle an: Die Knöpfe hier schalten nur die Uhr weiter und senden nichts. Das Gerüst entsteht einmal je Schiff, danach ändern sich
+   nur Texte und der Balken, damit ein Tipp auf einen Knopf nicht ins Leere geht. */
+let idevKey=null;
+function renderIdev(c){
+  const g=geraet(), k= g? shipKey : c.vs? "-" : "";
+  if (g) UHR.fuer(c.vs.className||c.vs.name, g);
+  if (k!==idevKey){ idevKey=k;
+    setHTML("idvB", g? g.arten.map(a=>{ const w=GERAET.werte(g,a); return `<div class="idv" id="idv_${a}"><div class="idvH"><b>${GERAET.NAME[a]}</b><span>${esc(GERAET.name(g,a))}</span></div>
+      <div class="idvW"><div class="idvG"><div class="lbl">${w.gross[0]}</div><div class="big">${esc(GERAET.m(w.gross[1]))}</div></div><div class="idvZ">${w.zeilen.map(([l,v])=>`<span>${l}</span><b>${esc(T(v))}</b>`).join("")}</div></div>
+      <div class="idvU"><i id="idvS_${a}"></i><div class="idvBar"><i id="idvP_${a}"></i></div><div class="idvT"><span id="idvD_${a}"></span><b id="idvT_${a}"></b></div>
+        <div class="idvK"><button class="btn sm" type="button" data-uhr="${a}" id="idvK_${a}"></button><button class="btn sm" type="button" data-uhr0="${a}">Auf null</button></div></div></div>`; }).join("")
+      : `<div class="mut" style="font-size:1.4rem">${c.vs? "Dieses Fahrzeug hat ab Werk weder Quantum-Störgerät noch EMP." : "Kein Fahrzeug."}</div>`);
+    setText("idvSrc", g? "Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst." : ""); }
+  if (!g){ setText("idvNote",""); return; }
+  const zone=get(c.a,"state.location.armisticeZone"); setText("idvNote", zone? "Waffenruhezone" : "Werte ab Werk"); $("idvNote").classList.toggle("a", !!zone);
+  for (const a of g.arten){ const st=UHR.stand(a), el=$("idv_"+a), kl="idv s-"+st.s; if (!el) continue; if (el.className!==kl) el.className=kl;
+    setText("idvS_"+a, st.wort); setText("idvT_"+a, UHR.zeit(st)); setText("idvD_"+a, UHR.dazu(st));
+    const b=$("idvP_"+a), w=(st.anteil*100).toFixed(1)+"%"; if (b.style.width!==w) b.style.width=w;
+    const kn=$("idvK_"+a); setText(kn, st.knopf||"Läuft ab"); if (kn.disabled!==!st.knopf) kn.disabled=!st.knopf; }
+}
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-uhr],[data-uhr0]"); if (!b||editMode||controlsLocked) return;
+  if (b.dataset.uhr) UHR.tipp(b.dataset.uhr); else UHR.zurueck(b.dataset.uhr0); kick(); });
+/* Warnungen zum Quantumantrieb (gemeinsam.js: QWARN): großer roter Hinweis, wenn ein Sprung vorzeitig endet, und ein dezenter Hinweis in den
+   Instrumenten, wenn der NAV-Modus nicht bereit wird. Der Ton zum Abbruch kommt nur, wenn die Töne an sind. */
+let qabT=0;
+function watchQuantum(f){
+  const w=QWARN.neu(f, ship(), {ab:CFG.qtAb!==0, nav:CFG.navH!==0});
+  if (w.ab){ const [kopf,zeile]=QWARN.bannerText(fmtDist), el=$("qab"); setText(el.firstElementChild, kopf); setText(el.lastElementChild, zeile);
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); clearTimeout(qabT); qabT=setTimeout(()=>el.classList.remove("show"), QWARN.DAUER);
+    if (CFG.sound) ALARMTON.sprung();
+    sess.events.unshift({k:"QT_ABBRUCH", t:Date.now()}); sess.events.length=Math.min(sess.events.length,8); }
+  if (w.nav && !blattAn && !MOUNTED.has("hero")){ const t=QWARN.navText(); if (t) toast(t[0], t[1], "bad"); } // ohne das Fenster mit den Instrumenten als Meldung
 }
 function renderScan(c){
   const on=opMode(c)==="SCANNING"; $("scan").classList.toggle("active", on); callout("scanCall", !!c.vs && !on);
@@ -3041,7 +3148,7 @@ const RENDER = {
     setText("heroMsgBig", !c.a? (TXT.game[c.gs]||"Warte") : c.inVeh? "Keine Flugdaten" : (TXT.loco[c.loco]||"Zu Fuß"));
     if (c.ins) renderFlight(c.ins, c.vs); else clearFlight(); renderChips(c.vs, c.fl); heroV4(c); },
   def:c=>{ renderDefense(c.vs); defV4(); }, fuel:c=>renderFuel(c.vs,c.ins), ann:c=>renderAnn(c.vs), qt:c=>renderQt(c.vs,c.a), ifcs:c=>renderIfcs(c.fl,c.a), weap:renderWeaponsV4, pil:c=>renderPilot(c.a),
-  doors:renderDoors, threat:renderThreat, msl:renderMsl, scan:renderScan, mine:renderMine, salv:renderSalv, refuel:renderRefuel, spec:renderSpec, chk:renderChk, rec:renderRec,
+  doors:renderDoors, threat:renderThreat, msl:renderMsl, idev:renderIdev, scan:renderScan, mine:renderMine, salv:renderSalv, refuel:renderRefuel, spec:renderSpec, chk:renderChk, rec:renderRec,
   char:c=>{ renderChar(c.a); renderGear(); }, env:c=>renderEnv(c.a), loc:c=>renderLoc(c.a), ctr:c=>{ if(!MOUNTED.has("loc")) renderLoc(c.a); }, perf:renderPerf, srv:renderSrv, log:renderLog };
 /* Instrumente, Schilde, Abwehr und Waffen folgen jedem Datenpaket. Alles andere ändert sich langsam und wird seltener neu geschrieben. */
 const FAST=new Set(["hero","def","threat","weap","msl"]);

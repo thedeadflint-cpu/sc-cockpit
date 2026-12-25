@@ -41,8 +41,8 @@ text{fill:var(--ink);font-size:30px;dominant-baseline:alphabetic}
 .b{font-weight:700}.e{text-anchor:end}.mi{text-anchor:middle}
 .d{fill:var(--dim)}.f{fill:var(--faint)}.a{fill:var(--am)}.r{fill:var(--rd)}.c{fill:var(--sel)}.m{fill:var(--mg)}.w{fill:var(--wh)}.k{fill:var(--scr)}
 .ln{stroke:var(--dim);stroke-width:2;fill:none}.lf{stroke:var(--faint);stroke-width:2;fill:none}.li{stroke:var(--ink);stroke-width:3;fill:none}
-.trk{fill:var(--faint)}.fil{fill:var(--ink)}.fil.a,.box.a{fill:var(--am)}.fil.r,.box.r{fill:var(--rd)}.fil.c{fill:var(--sel)}.fil.m{fill:var(--mg)}
-.box{fill:var(--ink)}.frm{fill:none;stroke:var(--dim);stroke-width:2}.frm.a{stroke:var(--am)}.frm.r{stroke:var(--rd)}.frm.i{stroke:var(--ink)}.frm.f{stroke:var(--faint)}.frm.c{stroke:var(--sel)}
+.trk{fill:var(--faint)}.fil{fill:var(--ink)}.fil.a,.box.a{fill:var(--am)}.fil.r,.box.r{fill:var(--rd)}.fil.c{fill:var(--sel)}.fil.m{fill:var(--mg)}.fil.d{fill:var(--dim)}
+.box{fill:var(--ink)}.box.c{fill:var(--sel)}.box.d{fill:var(--dim)}.frm{fill:none;stroke:var(--dim);stroke-width:2}.frm.a{stroke:var(--am)}.frm.r{stroke:var(--rd)}.frm.i{stroke:var(--ink)}.frm.f{stroke:var(--faint)}.frm.c{stroke:var(--sel)}
 .hit{fill:#000;fill-opacity:0;cursor:pointer}
 .off{display:none}.lo{opacity:.3}
 .hb{fill:var(--ink)}.ht{fill:var(--scr);font-size:34px;font-weight:700}
@@ -57,7 +57,7 @@ text{fill:var(--ink);font-size:30px;dominant-baseline:alphabetic}
 .st-ok{stroke:var(--ink)}.st-a{stroke:var(--am)}.st-r{stroke:var(--rd)}
 
 #foot{display:flex;justify-content:space-between;gap:1rem;padding:.15rem .6rem .25rem;font-size:.68rem;color:#6f7973;min-width:0}
-#msg{color:var(--wh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg.a{color:var(--am)}
+#msg{color:var(--wh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#msg.a{color:var(--am)}#msg.r{color:var(--rd)}
 #ver{white-space:nowrap}
 
 dialog{background:#121514;color:var(--wh);border:1px solid var(--bez2);border-radius:.5rem;padding:0;width:min(46rem,94vw);max-height:92dvh;font-family:system-ui,"Segoe UI",sans-serif;font-size:max(15px,.95rem);-webkit-user-select:text;user-select:text}
@@ -107,6 +107,15 @@ dialog button,dialog a{background:var(--key);border:1px solid var(--key2);border
 body.alarm #alarm{display:block}#alarm.dk{box-shadow:inset 0 0 0 .3rem #4d1811}
 @media (max-width:640px){#noteS{display:none}#note{justify-content:space-between}}
 
+/* Abgebrochener Quantensprung: großer roter Hinweis in der Mitte, drei Sekunden */
+#qab{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:.6rem;pointer-events:none;width:min(94vw,76rem);padding:2.2rem 1.2rem;text-align:center;
+  border:.2rem solid var(--rd);border-radius:.3rem;background:#2a0805;box-shadow:0 0 3rem rgba(255,81,64,.45)}
+#qab[hidden]{display:none}
+#qab b{font-size:clamp(22px,5vw,3.6rem);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--rd);line-height:1.15}
+#qab span{font-size:clamp(12px,2.2vw,1.35rem);letter-spacing:.06em;text-transform:uppercase;color:#ffd9d4}
+#qab.show{animation:qab 3s ease both}
+@keyframes qab{0%{opacity:0}5%{opacity:1}12%{opacity:.5}19%{opacity:1}26%{opacity:.5}33%{opacity:1}90%{opacity:1}100%{opacity:0}}
+#cnav[hidden]{display:none}#cnav{border-color:var(--rd)}
 /* Schiff auf der Seite SCHILD */
 .ship path{fill:var(--hul);stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
 .ship .dt{fill:none;stroke:var(--dim);stroke-width:2}.ship .gl{fill:var(--ink);stroke:none}.ship .en{fill:var(--sel);stroke:none}
