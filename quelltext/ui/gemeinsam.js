@@ -297,3 +297,178 @@ const LEUCHTEN = {
   // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
   meld(vs) { const a = vs && vs.annunciators; return a && this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
 };
+
+// ---------------------------------------------------------------- Interdiction und EMP
+// Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP. Welche das sind und was ihre Geräte ab Werk leisten, steht in den
+// Schiffsdaten (schiffe.json, Felder qig und emp; werkzeug/daten_bauen.py). Die Plätze sind fest verbaut, nur die zwei EMP der
+// Sabre Raven lassen sich umrüsten (fest: false). Das Spiel meldet für diese Geräte nichts: weder ob sie laden noch ob sie
+// laufen, und schalten lassen sie sich von hier nicht. Die Ansichten zeigen darum die Werte ab Werk, was das Spiel rundherum
+// meldet, und eine eigene Uhr (UHR), die der Spieler antippt, wenn er im Spiel auslöst.
+const GERAET = {
+  cache: new WeakMap(),
+  NAME: {snare: 'Quantum Snare', damp: 'Quantum Dampener', emp: 'EMP'},
+  KURZ: {snare: 'Snare', damp: 'Dampener', emp: 'EMP'},
+  z0: new Intl.NumberFormat(LOC, {maximumFractionDigits: 2}),
+  // Strecke: ab zwei Kilometern in km, darunter in m. Zeit in Sekunden.
+  m(v) { return v >= 2000 ? this.z0.format(v / 1000) + ' km' : this.z0.format(v) + ' m'; },
+  s(v) { return this.z0.format(v) + ' s'; },
+  // von(sd): die Geräte des Schiffs aus seinen Daten, oder null. arten: 'snare', 'emp', 'damp' in der Reihenfolge der Anzeige.
+  von(sd) {
+    if (!sd || (!sd.qig && !sd.emp)) return null;
+    let g = this.cache.get(sd);
+    if (!g) {
+      const q = sd.qig || null, e = sd.emp || null, arten = [];
+      if (q && q.snare) arten.push('snare'); if (e) arten.push('emp'); if (q) arten.push('damp');
+      g = {qig: q, emp: e, arten, reiter: q ? 'Interdiction' : 'EMP', titel: q && e ? 'EMP und Dampener' : q ? (q.snare ? 'Quantum Enforcement' : 'Quantum Dampener') : 'EMP',
+        kurz: q && e ? 'EMP + Dampener' : q ? (q.snare ? 'Interdiction' : 'Dampener') : 'EMP'};
+      this.cache.set(sd, g);
+    }
+    return g;
+  },
+  // name: wie das Gerät heißt (aus dem Spiel, wird nicht übersetzt)
+  name(g, art) { const e = g.emp; return art === 'emp' ? (e.anz > 1 ? e.anz + ' × ' : '') + e.n : g.qig.n; },
+  // werte: was das Gerät ab Werk leistet. gross = [Bezeichnung, Strecke], zeilen = [[Bezeichnung, Wert]…]; die Texte sind deutsch.
+  werte(g, art) {
+    const q = g.qig, e = g.emp;
+    if (art === 'snare') return {gross: ['Radius', q.snare], zeilen: [['Ladezeit', this.s(q.lad)], ['Entladezeit', this.s(q.entl)], ['Abklingzeit', this.s(q.kuehl)], ['Waffenruhe-Abstand', this.m(q.zs)]]};
+    if (art === 'damp') return {gross: ['Reichweite', q.damp], zeilen: [['Einschalten', 'ohne Ladezeit'], ['Waffenruhe-Abstand', this.m(q.zd)]]};
+    return {gross: ['Radius', e.r], zeilen: [['Ladezeit', this.s(e.lad)], ['Auslösezeit', this.s(e.ausl)], ['Abklingzeit', this.s(e.kuehl)], [e.anz > 1 ? 'Distortion je Gerät' : 'Distortion-Schaden', this.z0.format(e.dist)]].concat(e.fest ? [] : [['Platz', 'umrüstbar']])};
+  },
+  // teile: eine Strecke als [Zahl, Einheit] für die große Anzeige; reichweite: die Strecke, die ein Gerät abdeckt
+  teile(v) { return v >= 2000 ? [this.z0.format(v / 1000), 'km'] : [this.z0.format(v), 'm']; },
+  reichweite(g, art) { return art === 'snare' ? g.qig.snare : art === 'damp' ? g.qig.damp : g.emp.r; },
+  MM: {NAVIGATION: 'NAV', SCM: 'SCM', STEALTH: 'Stealth'}, QT: {OFF: 'Aus', IDLE: 'Bereit', ALIGNING: 'Richtet aus', TRAVELING: 'Im Sprung', COOLDOWN: 'Kühlt ab'},
+  // live: was das Spiel rundherum meldet. [Bezeichnung, Wert, Stufe ('' oder 'w')], deutsch: Die Ansicht übersetzt.
+  // Gewertet wird nur die Waffenruhezone: Dort lassen sich die Geräte nicht einsetzen. Ob sie an der Waffen-Energie oder am
+  // Flugmodus hängen, ist nicht belegt, darum stehen diese Werte ohne Wertung da.
+  live(vs, ast) {
+    const pw = vs && vs.power, q = vs && vs.quantumTravel, mm = vs && vs.masterMode, ort = ast && ast.location, zone = ort ? !!ort.armisticeZone : null, kurz = (v, p) => String(v || '').replace(p, '');
+    return [['Waffen-Energie', pw ? (pw.weapons ? 'Ein' : 'Aus') : '—', ''],
+      ['Quantumantrieb', q ? this.QT[kurz(q.state, 'QUANTUM_TRAVEL_STATE_')] || '—' : '—', ''],
+      ['Waffenruhezone', zone === null ? '—' : zone ? 'Ja' : 'Nein', zone ? 'w' : ''],
+      ['Flugmodus', mm ? (this.MM[kurz(mm.mode, 'VEHICLE_MASTER_MODE_')] || '—') + (mm.spooled ? '' : ' spoolt') : '—', '']];
+  },
+  // vorher: was vor dem Auslösen zu prüfen ist. [Bezeichnung, Wert, Art, Stufe]; Art 'live' meldet das Spiel, 'selbst' muss der
+  // Spieler prüfen, 'hinweis' ist nur zu wissen. Der Abstand zur Waffenruhezone ist der Prüfradius des Geräts (GreenZoneCheckRange):
+  // Überschneidet er eine Waffenruhezone, lässt sich das Gerät nicht einsetzen.
+  vorher(g, vs, ast) {
+    const l = this.live(vs, ast), z = [[l[0][0], l[0][1], 'live', l[0][2]]];
+    if (g.qig) z.push([l[1][0], l[1][1], 'live', l[1][2]]);
+    z.push([l[2][0], l[2][1], 'live', l[2][2]]);
+    if (g.qig) z.push([Tf('Über {0} von jeder Waffenruhezone', this.m(g.qig.snare ? g.qig.zs : g.qig.zd)), 'Selbst prüfen', 'selbst', '']);
+    if (g.emp) z.push([Tf('Eigene Staffel außerhalb {0}', this.m(g.emp.r)), 'Selbst prüfen', 'selbst', '']);
+    if (g.qig && g.qig.snare) z.push(['Aktive Snare: hohe IR- und EM-Signatur', 'Hinweis', 'hinweis', '']);
+    return z;
+  }
+};
+// Die eigene Uhr: je Gerät eine Stoppuhr, die der Spieler weiterschaltet. Sie läuft in der Anzeige mit, nicht im Spiel, und löst
+// nichts aus. Ablauf je Gerät: Stufe -> [Wort, Dauer in s (aus den Gerätedaten) oder null, Stufe nach Ablauf, Knopf, Stufe nach dem Tipp].
+// Der Stand gehört zu diesem Gerät und dieser Sitzung des Browsers (sessionStorage): Er übersteht das Neuladen der Seite, nicht den
+// Wechsel des Schiffs. In das Profil schreibt die Uhr nichts.
+const UHR = {
+  ABLAUF: {
+    snare: {ruhe: ['Aus', null, '', 'Laden gestartet', 'lad'], lad: ['Lädt auf', g => g.qig.lad, 'bereit', 'Ausgelöst', 'aktiv'], bereit: ['Geladen', null, '', 'Ausgelöst', 'aktiv'],
+      aktiv: ['Aktiv', null, '', 'Abgeschaltet', 'entl'], entl: ['Entlädt', g => g.qig.entl + g.qig.kuehl, 'ruhe', '', '']},
+    emp: {ruhe: ['Aus', null, '', 'Laden gestartet', 'lad'], lad: ['Lädt auf', g => g.emp.lad, 'bereit', 'Ausgelöst', 'kuehl'], bereit: ['Geladen', null, '', 'Ausgelöst', 'kuehl'],
+      kuehl: ['Kühlt ab', g => g.emp.ausl + g.emp.kuehl, 'ruhe', '', '']},
+    damp: {ruhe: ['Aus', null, '', 'Eingeschaltet', 'aktiv'], aktiv: ['Aktiv', null, '', 'Ausgeschaltet', 'ruhe']}},
+  cls: null, g: null, z: {},
+  lade() { try { const j = JSON.parse(sessionStorage.getItem('sccUhr') || 'null'); if (j && typeof j.cls === 'string' && j.z && typeof j.z === 'object') { this.cls = j.cls; this.z = j.z; } } catch (e) {} },
+  merke() { try { sessionStorage.setItem('sccUhr', JSON.stringify({cls: this.cls, z: this.z})); } catch (e) {} },
+  // fuer: für welches Schiff die Uhr gerade läuft. Ein anderes Schiff beginnt bei null; ohne Fahrzeug bleibt der Stand stehen.
+  fuer(cls, g) {
+    if (!cls || !g) return;
+    cls = String(cls).toLowerCase(); this.g = g;
+    if (cls !== this.cls) { const neu = this.cls !== null || Object.keys(this.z).length; this.cls = cls; this.z = {}; if (neu) this.merke(); }
+  },
+  // stand: wo das Gerät laut Uhr steht. rest und dauer in Sekunden (null: die Stufe hat keine Frist), lauf: Sekunden in dieser Stufe.
+  stand(art) {
+    const A = this.ABLAUF[art], g = this.g, jetzt = Date.now(); let z = this.z[art], neu = false;
+    if (!z || !A[z.s] || !g) z = {s: 'ruhe', t: 0};
+    for (let i = 0; i < 4; i++) { const S = A[z.s], d = S[1] ? S[1](g) : 0; if (!d || jetzt - z.t < d * 1000) break; z = {s: S[2], t: z.t + d * 1000}; neu = true; }
+    if (neu) { if (z.s === 'ruhe') delete this.z[art]; else this.z[art] = z; this.merke(); }
+    const S = A[z.s], d = S[1] ? S[1](g) : null, lauf = z.t ? Math.max(0, (jetzt - z.t) / 1000) : 0, stufen = Object.keys(A);
+    return {s: z.s, wort: S[0], dauer: d, lauf, rest: d ? Math.max(0, d - lauf) : null, anteil: d ? Math.min(1, lauf / d) : z.s === 'ruhe' ? 0 : 1, knopf: S[3], stufen: stufen.map(k => A[k][0]), i: stufen.indexOf(z.s)};
+  },
+  tipp(art) { const z = this.z[art], S = this.ABLAUF[art][z ? z.s : 'ruhe']; if (!S || !S[4]) return; if (S[4] === 'ruhe') delete this.z[art]; else this.z[art] = {s: S[4], t: Date.now()}; this.merke(); },
+  zurueck(art) { if (art === '*') { if (Object.keys(this.z).length) { this.z = {}; this.merke(); } } else if (this.z[art]) { delete this.z[art]; this.merke(); } }, // '*': alle Uhren des Schiffs
+  // zeit: die Zahl der Uhr. Mit Frist läuft sie rückwärts (was noch bleibt), sonst vorwärts (seit wann); in Ruhe ein Strich.
+  // dazu: das Wort davor, „noch“ oder „seit“ (deutsch, die Ansicht übersetzt). von: die ganze Frist, wenn es eine gibt.
+  mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  zeit(st) { return st.s === 'ruhe' ? '—' : this.mmss(st.rest !== null ? Math.ceil(st.rest) : st.lauf); },
+  dazu(st) { return st.s === 'ruhe' ? '' : st.rest !== null ? 'noch' : 'seit'; },
+  von(st) { return st.dauer ? this.mmss(st.dauer) : ''; },
+  // kurz: ein Wort für das Anlagenschema: das erste Gerät, das nicht ruht, sonst „Bereit“
+  kurz(g) { for (const a of g.arten) { const st = this.stand(a); if (st.s !== 'ruhe') return [GERAET.KURZ[a], st.wort, st.s]; } return ['', 'Aus', 'ruhe']; }
+};
+UHR.lade();
+
+// ---------------------------------------------------------------- Warnungen zum Quantumantrieb
+// Für beides hat das Spiel kein Signal: weder dafür, dass eine Snare den Sprung beendet, noch dafür, dass ein Dampener ihn sperrt.
+// Erkennbar ist nur die Folge am eigenen Antrieb.
+//   Abbruch: Der Sprung endet, obwohl laut letzter Meldung noch Zeit und Strecke offen waren. Die Ursache bleibt offen: Snare,
+//     ein Hindernis oder der eigene Abbruch im Spiel sehen gleich aus. Hat der Spieler gerade von hier aus etwas geschaltet,
+//     das den Sprung beendet, gilt es als eigener Abbruch und bleibt ohne Warnung.
+//   NAV hängt: Der Flugmodus steht auf NAV und der Quantumantrieb ist an und frei (IDLE), der Modus wird aber weit länger nicht
+//     bereit, als der Antrieb zum Spulen braucht. Oder der Spieler hat von hier aus NAV gewählt und der Modus hat sich nicht
+//     geändert. Am echten Spiel ist das ungeprüft: Ob ein Dampener den Modus im Spulen hält, ist eine Annahme.
+// Die Ansichten rufen neu() einmal je Datenpaket des Spiels (nicht für fortgerechnete Pakete) und zeigen, was hier steht.
+const QWARN = {
+  REST: 5, WEG: 50000, DAUER: 3000, // ab so viel offener Zeit (s) und Strecke (m) gilt das Ende als Abbruch; so lange steht der Banner (ms)
+  r: null, ab: null, eigen: 0, navSeit: 0, wunsch: 0, nav: null,
+  leer() { this.r = null; this.ab = null; this.navSeit = 0; this.wunsch = 0; this.nav = null; },
+  // gesendet: die Ansicht schickt gerade diese Aktion ans Spiel. wirkte: das Spiel hat sie angenommen (modus: Flugmodus vorher).
+  gesendet(name) { if (/qdrive|master_mode|^v_power_(toggle|set_off)$|^v_power_(toggle|set)_thrusters|eject|emergency_exit|flightready/.test(name)) this.eigen = performance.now() + 4000; },
+  wirkte(name, modus) { if (name === 'v_master_mode_set_nav' || (name === 'v_master_mode_cycle' && /SCM$/.test(String(modus || '')))) this.wunsch = performance.now(); },
+  // neu: ein Datenpaket auswerten. opt.ab und opt.nav schalten die beiden Warnungen (Optionen der Ansicht). Antwort: {ab, nav},
+  // wahr in dem Paket, in dem die Warnung beginnt.
+  neu(f, sd, opt) {
+    const vs = f && f.vehicle && f.vehicle.state || null, q = vs && vs.quantumTravel || null, st = q ? String(q.state || '') : '', jetzt = performance.now(), aus = {ab: false, nav: false};
+    if (/TRAVELING$/.test(st)) {
+      // r: der laufende Sprung. t: letztes Paket im Sprung, tw: letztes Paket, das Zeit oder Strecke trug. Das Spiel nimmt die Restzeit
+      // früh zurück, wenn ein Sprung vorzeitig endet (Schema: „clears early if the travel ends early“): Kommt ein Paket des Sprungs
+      // ohne beide Werte, gelten die letzten noch vier Sekunden weiter.
+      const cls = vs.className || '', zahl = v => typeof v === 'number' && isFinite(v) ? v : null, eta = zahl(q.etaSeconds), weg = zahl(q.remainingDistanceM), alt = this.r;
+      if (eta === null && weg === null && alt && alt.cls === cls && jetzt - alt.tw < 4000) alt.t = jetzt;
+      else this.r = {t: jetzt, tw: jetzt, eta, weg, ziel: q.destination ? String(q.destination.displayName || q.destination.id || '') : '', cls};
+    }
+    else if (this.r) {
+      const r = this.r, still = (jetzt - r.t) / 1000, weiter = (jetzt - r.tw) / 1000; this.r = null;
+      // offene Zeit und Strecke, fortgerechnet bis jetzt: Das Spiel schweigt in langen Sprüngen manchmal für Sekunden. Nach mehr
+      // als zehn Sekunden Stille (Verbindung weg, Spiel im Menü) ist offen, wann und wie der Sprung endete: keine Warnung.
+      const rest = r.eta === null ? null : r.eta - weiter, weg = r.weg === null ? null : r.eta > 0 ? r.weg * Math.max(0, rest) / r.eta : r.weg;
+      if (vs && q && (vs.className || '') === r.cls && still <= 10 && jetzt > this.eigen && (!opt || opt.ab !== false) && (rest !== null ? rest >= this.REST && (weg === null || weg >= this.WEG) : weg !== null && weiter < 3 && weg >= 1e7)) {
+        this.ab = {t: jetzt, rest, weg, ziel: r.ziel}; aus.ab = true; }
+    }
+    if (this.ab && jetzt - this.ab.t > this.DAUER) this.ab = null;
+    const mm = vs && vs.masterMode, nav = !!mm && /NAVIGATION$/.test(String(mm.mode || '')), an = !opt || opt.nav !== false, vor = this.nav ? this.nav.art : '';
+    if (nav && !mm.spooled && /IDLE$/.test(st)) { if (!this.navSeit) this.navSeit = jetzt; } else this.navSeit = 0; // ohne Antrieb (aus, nicht verbaut) spult nichts
+    const grenze = Math.max(15, 2 * (sd && sd.qspool || 5) + 5) * 1000;
+    if (this.wunsch && nav) this.wunsch = 0;
+    if (!vs || !mm) { this.wunsch = 0; this.nav = null; }
+    else if (an && this.navSeit && jetzt - this.navSeit > grenze) this.nav = {art: 'spult', seit: this.navSeit};
+    else if (an && this.wunsch && jetzt - this.wunsch > 6000) { this.wunsch = 0; this.nav = {art: 'kein', bis: jetzt + 8000}; }
+    else if (this.nav && (!an || (this.nav.art === 'spult' ? !this.navSeit : jetzt > this.nav.bis || nav))) this.nav = null;
+    aus.nav = !!this.nav && this.nav.art !== vor;
+    return aus;
+  },
+  // Texte des großen Banners: [Kopf, Zeile]. strecke bringt Meter in die Schreibweise der Ansicht.
+  bannerText(strecke) { const a = this.ab; return ['Quantensprung abgebrochen', !a || !a.weg ? T('Mögliche Interdiction') : a.ziel ? Tf('Mögliche Interdiction. Noch {0} bis {1}', strecke(a.weg), a.ziel) : Tf('Mögliche Interdiction. Noch {0} bis zum Ziel', strecke(a.weg))]; },
+  // Texte des dezenten Hinweises: [Kopf, Zeile] oder null. navKurz: derselbe Hinweis für schmale Listen.
+  navKurz() { const n = this.nav; return !n ? '' : n.art === 'spult' ? 'NAV nicht bereit' : 'NAV ohne Wirkung'; },
+  navText() { const n = this.nav; return !n ? null : n.art === 'spult' ? ['NAV-Modus nicht bereit', Tf('Der Antrieb spult seit {0} s. Mögliche Quantum-Sperre.', Math.round((performance.now() - n.seit) / 1000))] : ['NAV-Modus nicht erreicht', T('Der Wechsel blieb ohne Wirkung. Mögliche Quantum-Sperre.')]; }
+};
+// Warnton zum abgebrochenen Sprung: drei fallende Doppeltöne. Ob Töne an sind, entscheidet die Ansicht.
+// Solange die Seite nach dem Laden noch nie angetippt wurde, hält der Browser jeden Ton an. Dann wird die Tonausgabe erst geweckt;
+// gelingt das nicht gleich, bleibt es still: Ein Warnton, der Minuten später beim ersten Tipp nachkäme, wäre falsch.
+const ALARMTON = {
+  ac: null,
+  sprung() {
+    try {
+      const ac = this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(), t0 = performance.now();
+      const spiel = () => { for (let i = 0; i < 3; i++) [[880, 0], [587, .16]].forEach(([hz, ab]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .42 + ab;
+        o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.0001, t + .15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .17); }); };
+      if (ac.state === 'suspended') ac.resume().then(() => { if (performance.now() - t0 < 1500) spiel(); }, () => {}); else spiel();
+    } catch (e) {}
+  }
+};

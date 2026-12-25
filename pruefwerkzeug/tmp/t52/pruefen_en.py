@@ -21,7 +21,10 @@ def post(path, body):
 def ctl(d):
     while os.path.exists('/tmp/mock_ctl.json'): time.sleep(0.05)
     open('/tmp/mock_ctl.json','w').write(json.dumps(d))
-BASE = {"foot":False,"space":False,"op":"FLIGHT","qt":"IDLE","misl":0,"landed":False,"gear":False,"cls":"DRAK_Cutlass_Black","name":"Drake Cutlass Black","doors":"CLOSED","lock":"LOCKED","arm":True,"hull":0.72,"loc":None,"ctr":0}
+BASE = {"foot":False,"space":False,"op":"FLIGHT","qt":"IDLE","misl":0,"landed":False,"gear":False,"cls":"DRAK_Cutlass_Black","name":"Drake Cutlass Black","doors":"CLOSED","lock":"LOCKED","arm":True,"hull":0.72,"loc":None,"ctr":0,
+        "mm":"SCM","spool":True,"mmfest":False,"qeta":None,"qweg":None}
+MANTIS = {"space":True,"cls":"RSI_Mantis","name":"RSI Mantis"}
+ANTARES = {"space":True,"op":"COMBAT","cls":"RSI_Scorpius_Antares","name":"RSI Scorpius Antares"}
 LAGEN = [
   ("Flug Cutlass", {}),
   ("Kampf im Sprung mit Raketenwarnung", {"space":True,"qt":"TRAVELING","misl":2,"op":"COMBAT","ctr":1}),
@@ -36,7 +39,18 @@ LAGEN = [
   ("unbekanntes Schiff", {"cls":"XXXX_Unbekannt","name":"Unbekannt"}),
   ("Wildnis gelandet", {"landed":True,"gear":True,"arm":False,"loc":["Stanton","Daymar"]}),
   ("zu Fuß", {"foot":True}),
+  # Schiffe mit Interdiction- oder EMP-Gerät: Nur dort stehen das Fenster (Klassik), das Blatt (Leitstand) und die Seite (MFD)
+  ("Mantis im Kampf", dict(MANTIS, op="COMBAT")),
+  ("Antares im Kampf", ANTARES),
+  ("Sabre Raven im Kampf", {"space":True,"op":"COMBAT","cls":"AEGS_Sabre_Raven","name":"Aegis Sabre Raven"}),
+  # der große Hinweis: Der Sprung endet mit offener Restzeit und Reststrecke. Die beiden Lagen gehören zusammen
+  ("Mantis im Sprung", dict(MANTIS, qt="TRAVELING", qeta=120, qweg=2.4e10)),
+  ("Mantis, Sprung bricht ab", MANTIS),
+  # der dezente Hinweis: NAV gewählt, der Flugmodus wird nicht bereit. Er kommt nach 15 s ("warte" in ms, geht nicht ans Test-Spiel)
+  ("Mantis, NAV wird nicht bereit", dict(MANTIS, mm="NAV", spool=False, warte=17500)),
 ]
+def lage(d, **dazu):
+    st = dict(BASE); st.update(dazu); st.update(d); st.pop("warte", None); return st
 src = open('/home/claude/testing/shot5.py', encoding='utf-8').read()
 CHECK = re.search(r'CHECK = """(.*?)"""', src, re.S).group(1)
 # Texte der Seite, die genau einem deutschen Schlüssel entsprechen (also nicht übersetzt wurden)
@@ -83,8 +97,11 @@ LOVER = """() => { const out = [], B = document.getElementById('lsB'); if (!B ||
   }
   const t = B.querySelector('.ltabs'); if (t && t.scrollWidth > t.clientWidth + 1) out.push('Reiterleiste zu lang');
   return out; }"""
-GER = re.compile(r"[äöüßÄÖÜ]|\b(der|die|das|und|nicht|kein|keine|ist|für|mit|auf|von|im|ein|eine|wird|nur|aus|bei|nach|über|unter|vor|zum|zur|dem|den|des|oder|laut|noch|wenn|ohne|alle|alles|zu|an|am|ab|bis)\b")
+GER = re.compile(r"[äöüßÄÖÜ]|\b(der|die|das|und|nicht|kein|keine|ist|für|mit|auf|von|im|ein|eine|wird|nur|aus|bei|nach|über|unter|vor|zum|zur|dem|den|des|oder|laut|noch|wenn|ohne|alle|alles|zu|an|am|ab|bis)\b|\b(NICHT|KEIN|KEINE|UND|ODER|OHNE|WIRD|NUR|NACH|NOCH|WENN|ALLE|ALLES)\b")
 SEITEN = ("mfd", "klassik", "leitstand", "start")
+# Texte zu Interdiction und EMP, die keine Lage zeigt: die Wörter der eigenen Uhr (erst nach einem Tipp), die Texte der beiden Hinweise
+# und alles, was die gemeinsame Logik zu den Geräten der drei Schiffe liefert. Jeder Text geht einmal durch die Übersetzung
+GERAETE = """(()=>{ const all=[]; const walk = v => { if (typeof v === 'string') all.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; for (const o of [GERAET.NAME, GERAET.KURZ, GERAET.MM, GERAET.QT]) walk(o); for (const a of Object.values(UHR.ABLAUF)) for (const st of Object.values(a)) all.push(st[0], st[3]); all.push('noch', 'seit', 'NAV nicht bereit', 'NAV ohne Wirkung', 'NAV-Modus nicht bereit', 'NAV-Modus nicht erreicht', 'Quantensprung abgebrochen', 'Mögliche Interdiction', 'Der Wechsel blieb ohne Wirkung. Mögliche Quantum-Sperre.'); all.filter(s=>s).forEach(s=>T(s)); for (const [cls] of [['rsi_mantis'],['rsi_scorpius_antares'],['aegs_sabre_raven']]) { const g = GERAET.von((typeof SDB !== 'undefined' ? SDB : SD.d)[cls]); if (!g) throw new Error('kein Gerät: '+cls); [g.reiter, g.titel, g.kurz].forEach(s=>T(s)); for (const a of g.arten) { const w = GERAET.werte(g, a); T(w.gross[0]); w.zeilen.forEach(z=>z.forEach(x=>T(x))); } GERAET.vorher(g, null, null).forEach(z=>{T(z[0]); T(z[1]);}); } })()"""
 # Lagen für die Warnung bei Bergbau und Bergung ohne Energie (Kraftwerk aus, nur Waffenenergie aus)
 ENERGIE = [("Bergbau ohne Kraftwerk", {"op":"MINING","cls":"MISC_Prospector","name":"MISC Prospector","pwr":False}), ("Bergbau ohne Waffenenergie", {"op":"MINING","cls":"MISC_Prospector","name":"MISC Prospector","pwr_wpn":False}),
            ("Bergung ohne Kraftwerk", {"op":"SALVAGE","cls":"DRAK_Vulture","name":"Drake Vulture","pwr":False}), ("Bergung ohne Waffenenergie", {"op":"SALVAGE","cls":"DRAK_Vulture","name":"Drake Vulture","pwr_wpn":False})]
@@ -100,7 +117,7 @@ async def run(lang):
             ctl(BASE); await pg.goto("http://127.0.0.1:8942/?mfd"); await pg.wait_for_timeout(2500)
             n = await pg.evaluate("ORDER.length")
             for name, d in LAGEN:
-                st = dict(BASE); st.update(d); ctl(st); await pg.wait_for_timeout(4200 if d.get("landed") else 2200)
+                ctl(lage(d)); await pg.wait_for_timeout(d.get("warte") or (4200 if d.get("landed") else 2200))
                 for part in range(0, n, 12):
                     await pg.evaluate("(a)=>{const ids=ORDER.slice(a,a+12), o={}; ids.forEach((id,i)=>o[i]=id); CFG.assign={}; CFG.assign[ORI+'|'+ST.mode]=o; assignPages(true);}", part)
                     await pg.wait_for_timeout(1200)
@@ -126,6 +143,7 @@ async def run(lang):
             await grab(pg, "mfd"); await pg.evaluate("editStop()")
             for m in ["Profil umbenannt", "Nicht gespeichert", "Einstellung nicht gespeichert", "Passphrase gespeichert, verbinde neu", "Alle Seiten stehen wieder auf Standard"]: await pg.evaluate("s=>msg(s)", m)
             await pg.evaluate("for (const k of Object.keys(ACT_TXT)) T(ACT_TXT[k]); for (const k of Object.keys(STATE_TXT)) STATE_TXT[k].forEach(x=>T(x)); for (const k of Object.keys(STATE_MENU)) T(STATE_MENU[k]);")
+            await pg.evaluate(GERAETE)
             await pg.evaluate("onEvents({k:['ACTOR_DEAD','ACTOR_RESPAWN','ACTOR_DOWNED','ACTOR_SPAWN','ACTOR_ENTER_SEAT','ACTOR_LEAVE_SEAT'], t:Date.now()})"); await pg.wait_for_timeout(300)
             await pg.evaluate("(()=>{const o={}; ['log','sitzung','srv','daten','auftrag','vital'].forEach((id,i)=>o[i]=id); CFG.assign={}; CFG.assign[ORI+'|'+ST.mode]=o; assignPages(true);})()"); await pg.wait_for_timeout(1500)
             await grab(pg, "mfd")
@@ -151,7 +169,7 @@ async def run(lang):
                 ctl(BASE); await pg.goto("http://127.0.0.1:8942/klassik"); await pg.wait_for_timeout(3000)
                 views = await pg.evaluate("VIEWS.map(v=>v[0])")
                 for name, d in LAGEN:
-                    st = dict(BASE); st.update(d); ctl(st); await pg.wait_for_timeout(4500 if d.get("landed") else 2400)
+                    ctl(lage(d)); await pg.wait_for_timeout(d.get("warte") or (4500 if d.get("landed") else 2400))
                     ov = await pg.evaluate(KOVER)
                     if ov: R["over"]["Klassik %s %s" % (tag, name)] = ov
                     await grab(pg, "klassik")
@@ -173,6 +191,7 @@ async def run(lang):
                     await grab(pg, "klassik"); await pg.click("#optClose")
                     await pg.evaluate("setEdit(true)"); await pg.wait_for_timeout(500); await grab(pg, "klassik"); await pg.evaluate("setEdit(false)")
                     await pg.evaluate("(()=>{ const all=[]; const walk = v => { if (typeof v === 'string') all.push(v); else if (Array.isArray(v)) v.forEach(walk); else if (v && typeof v === 'object') Object.values(v).forEach(walk); }; for (const o of [TXT, ANN, COMP, PWR, IFCS, FLAGS, WSET, EMOTES, VIEWS, PN]) walk(o); all.forEach(s=>T(s)); })()")
+                    await pg.evaluate(GERAETE)
                     await pg.evaluate("onEvents({events:['ACTOR_DEAD','ACTOR_RESPAWN','ACTOR_DOWNED','ACTOR_SPAWN','ACTOR_ENTER_SEAT','ACTOR_LEAVE_SEAT'].map(k=>({type:'GAME_EVENT_TYPE_'+k})), wall:Date.now()})"); await pg.wait_for_timeout(400)
                     ctl({"hull":0.5}); await pg.wait_for_timeout(1500); ctl({"hull":0.72}); await pg.wait_for_timeout(800); await grab(pg, "klassik")
                     for off in (5, 38, 60, 80, 100, 112, 135, 160):
@@ -188,21 +207,26 @@ async def run(lang):
                 ctl(BASE); await pg.goto("http://127.0.0.1:8942/leitstand"); await pg.wait_for_timeout(3000)
                 views = await pg.evaluate("VIEWS.map(v=>v[0])")
                 for name, d in LAGEN + ENERGIE:
-                    st = dict(BASE); st.update({"pwr": True, "pwr_wpn": True}); st.update(d); ctl(st); await pg.wait_for_timeout(4500 if d.get("landed") else 2400)
+                    ctl(lage(d, pwr=True, pwr_wpn=True)); await pg.wait_for_timeout(d.get("warte") or (4500 if d.get("landed") else 2400))
                     # was „Auto“ zeigt (das Blatt im Flug, sonst die Fenster der Ansicht) und danach immer auch das Blatt
                     ov = await pg.evaluate(LOVER) + await pg.evaluate(KOVER)
                     if ov: R["over"]["Leitstand %s %s" % (tag, name)] = ov
                     await pg.evaluate("pickView('sheet')"); await pg.wait_for_timeout(900)
                     ov = await pg.evaluate(LOVER)
                     if ov: R["over"]["Leitstand %s %s (Blatt)" % (tag, name)] = ov
+                    if await pg.evaluate("(()=>{const e=document.querySelector('#lsLeiste .lt[data-v=inter]'); return !!e&&!e.hidden})()"):  # Schiff mit Gerät: dazu sein eigenes Blatt
+                        await pg.evaluate("pickView('inter')"); await pg.wait_for_timeout(900); ov = await pg.evaluate(LOVER)
+                        if ov: R["over"]["Leitstand %s %s (Blatt Interdiction)" % (tag, name)] = ov
                     await grab(pg, "leitstand"); await pg.evaluate("pickView('auto')"); await pg.wait_for_timeout(300)
                 st = dict(BASE); st.update({"pwr": True, "pwr_wpn": True}); ctl(st); await pg.wait_for_timeout(1200)
                 for v in views:
                     if v == "sheet": continue
+                    if v == "inter": ctl(lage(ANTARES, pwr=True, pwr_wpn=True)); await pg.wait_for_timeout(2400)  # diese Ansicht gibt es nur auf einem Schiff mit Gerät
                     await pg.evaluate("v=>{ for (const [id] of viewIds(v)) (VIS[v]=VIS[v]||{})[id]=1; viewMode=v; layoutRev++; decideView(); applyLayout(false); renderModebar(); kick(); }", v); await pg.wait_for_timeout(1100)
                     ov = [x for x in await pg.evaluate(KOVER) if not x.startswith('Fenster')] + await pg.evaluate(LOVER)  # dazu das Blatt dieses Reiters
                     if ov: R["over"]["Leitstand %s Ansicht %s (alle Fenster)" % (tag, v)] = ov
                     await grab(pg, "leitstand")
+                    if v == "inter": ctl(lage({}, pwr=True, pwr_wpn=True)); await pg.wait_for_timeout(1200)
                 await pg.evaluate("viewMode='auto'; decideView()")
                 if tag == "hoch":
                     await pg.evaluate("openOpt()"); await pg.wait_for_timeout(700)

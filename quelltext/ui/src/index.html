@@ -18,6 +18,7 @@
     <span class="chip" id="csrv" title="Bilder pro Sekunde des Servers">SRV <b>--</b></span>
     <span class="chip" id="cping" title="Laufzeit zum Server">PING <b>--</b></span>
     <span class="chip" id="cshard" title="Server, auf dem du spielst"><b>--</b></span>
+    <span class="chip r" id="cnav" title="Mögliche Quantum-Sperre" hidden><b></b></span>
     <span class="chip" id="clive"><b>START</b></span>
     <span class="chip" id="cclock"><b>--:--</b></span>
   </div>
@@ -33,6 +34,7 @@
   <div class="row"><button type="button" id="svcGo">mobiGlas öffnen</button><button type="button" id="svcLater">Später</button></div>
 </div>
 <div id="alarm" aria-hidden="true"></div>
+<div id="qab" role="alert" hidden><b></b><span></span></div>
 <main id="grid"></main>
 <footer id="foot"><span id="ver"></span><span id="msg" role="status"></span></footer>
 
@@ -74,12 +76,14 @@
         <h4>Bildrate</h4>
         <div class="prow" id="ohz"><button type="button" data-v="5">Sparsam, 5 pro Sekunde</button><button type="button" data-v="10">Normal, 10</button><button type="button" data-v="20">Flüssig, 20</button></div>
         <label class="chk"><span>Animationen<small>Sternstreifen im Quantensprung, Warnblinken</small></span><input type="checkbox" id="oanim"></label>
-        <label class="chk"><span>Töne<small>Warnton bei Raketen und fehlender Energie</small></span><input type="checkbox" id="oton"></label>
+        <label class="chk"><span>Töne<small>Warnton bei Raketen, fehlender Energie und abgebrochenem Quantensprung</small></span><input type="checkbox" id="oton"></label>
         <label class="chk"><span>Ruckeln bei Treffern<small>das Bild ruckt kurz bei Rumpfschaden</small></span><input type="checkbox" id="oruck"></label>
         <div class="row"><button type="button" id="bfull">Vollbild umschalten</button></div>
       </section>
       <section><h3>Hinweise</h3>
         <label class="chk"><span>Warnung bei Bergbau und Bergung ohne Energie<small>zeigt nur an, schaltet nichts</small></span><input type="checkbox" id="opw"></label>
+        <label class="chk"><span>Warnung bei abgebrochenem Quantensprung<small>großer roter Hinweis für drei Sekunden, mögliche Interdiction</small></span><input type="checkbox" id="oqab"></label>
+        <label class="chk"><span>Hinweis, wenn der NAV-Modus nicht bereit wird<small>mögliche Quantum-Sperre</small></span><input type="checkbox" id="onavh"></label>
         <h4>Nachfrage „Gelandet. Wartung?“</h4>
         <div class="prow" id="owart"><button type="button" data-v="zone">Nur in Waffenruhezonen</button><button type="button" data-v="immer">Überall nach der Landung</button><button type="button" data-v="aus">Aus</button></div>
         <p class="hint">Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>

@@ -22,6 +22,8 @@ LS = (() => {
     sheet: {z: [[392, ["riss", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("quant")]},
     flight: {z: [[262, ["inst", 0, 988]], [248, ["f:ifcs", 0, 566], ["f:doors", 578, 410]], [140, ["f:pil", 0, 988]], FUSS("f:chk")]},
     combat: {z: [[392, ["f:weap", 0, 566], ["lage", 578, 410]], [262, ["f:msl", 0, 566], ["f:threat", 578, 410]], FUSS("zust")]}, // Lage: das geflogene Schiff von oben in seinen Schilden
+    // Interdiction und EMP: nur auf Schiffen mit Quantum-Störgerät oder EMP (gemeinsam.js: GERAET). Geräte ab Werk, Reichweiten, eigene Uhr, Prüfliste.
+    inter: {z: [[392, ["geraet", 0, 566], ["ringe", 578, 410]], [262, ["uhr", 0, 566], ["check", 578, 410]], FUSS("zust")]},
     turret: {z: [[392, ["f:weap", 0, 566], ["polar", 578, 410]], [262, ["f:qt", 0, 988]], FUSS("zust")]},
     scan: {z: [[392, ["f:scan", 0, 988]], [262, ["inst", 0, 988]], FUSS("zust")]},
     mining: {z: [[392, ["f:mine", 0, 566], ["polar", 578, 410]], [262, ["inst", 0, 988]], FUSS("zust")]}, // Bergbau ist ein Tastenfeld: daneben stehen die Schilde
@@ -114,7 +116,7 @@ LS = (() => {
 
   function leisteBau() {
     const ic = 'aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
-    const t = [["auto", "Auto"], ...VIEWS.map(v => [v[0], v[1]])].map(([v, l]) => `<button type="button" class="lt" data-v="${v}">${l}</button>`).join("");
+    const t = [["auto", "Auto"], ...VIEWS.map(v => [v[0], v[1]])].map(([v, l]) => `<button type="button" class="lt" data-v="${v}"${v === "inter" ? " hidden" : ""}>${l}</button>`).join("");
     return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
       + `<button type="button" class="lt lm" id="lsSperre" aria-label="Bedienung sperren" title="Bedienung sperren"><svg ${ic} width="18" height="18"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsMenu" aria-label="Optionen" title="Optionen"><svg ${ic} width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
@@ -130,21 +132,23 @@ LS = (() => {
     s += `<g id="lsQ0" class="fd na"><path class="dr" d="M494 110V129M494 153V164"/><path class="b zu" d="M494 129V153"/><path class="b auf" d="M494 153L483 132"/><circle class="k" cx="494" cy="129" r="4"/><circle class="k" cx="494" cy="153" r="4"/></g>`;
     REIHEN.forEach((y, i) => {
       s += `<g id="lsQ${i + 1}" class="fd na"><path class="dr l" d="M490 ${y}H454M410 ${y}H358"/><path class="pf" d="M351 ${y}l8 -4v8Z"/>${sch(432, y)}</g><path class="mw" d="M150 ${y}H130"/>`;
-      s += `<g id="lsQ${i + 6}" class="fd na"><path class="dr l" d="M498 ${y}H534M578 ${y}H630"/><path class="pf" d="M637 ${y}l-8 -4v8Z"/>${sch(556, y)}</g>${i === 3 ? "" : `<path class="mw" d="M838 ${y}H858"/>`}`;
+      s += `<g id="lsQ${i + 6}" class="fd na"><path class="dr l" d="M498 ${y}H534M578 ${y}H630"/><path class="pf" d="M637 ${y}l-8 -4v8Z"/>${sch(556, y)}</g><path class="mw" d="M838 ${y}H858"${i === 3 ? ' id="lsMw_res" hidden' : ""}/>`;
     });
     s += `<g id="lsFh" class="fl"><path class="fz" d="M372 604H250V567"/><path class="pf" d="M250 551l-8 16h16Z"/></g><g id="lsFq" class="fl"><path class="fz" d="M616 604H738V567"/><path class="pf" d="M738 551l-8 16h16Z"/></g>`;
     s += `<g id="lsKk" class="kk"><path class="fz" d="M217 170V54H355M364 82H283V161"/><path class="pf" d="M363 54l-8 -4v8ZM283 169l-4 -8h8Z"/></g>`;
     s += pumpe(336, 604, 0) + ventil(290, 604) + pumpe(652, 604, 1) + ventil(698, 604) + "</svg>";
-    const karte = (x, y, k, titel) => A(x, y - 26, 200, 52, "lc na", `<i class="lamp"></i><span class="ct mo"><b>${titel}</b><br><span id="lsCs_${k}" class="u">—</span></span>`, ` id="lsC_${k}"`);
-    const feld = (x, y, innen) => A(x, y - 26, 114, 52, "lmf mo", innen);
+    const karte = (x, y, k, titel) => A(x, y - 26, 200, 52, "lc na", `<i class="lamp"></i><span class="ct mo"><b id="lsCt_${k}">${titel}</b><br><span id="lsCs_${k}" class="u">—</span></span>`, ` id="lsC_${k}"`);
+    const feld = (x, y, innen, mehr) => A(x, y - 26, 114, 52, "lmf mo", innen, mehr);
+    // Q9 trägt auf Schiffen mit Quantum-Störgerät oder EMP das Gerät: Sein Messfeld nennt die Reichweiten ab Werk und steht nur dann da.
+    const mg = i => `<div class="mr" id="lsMr_res${i}"><span class="u" id="lsM_res${i}n"></span><span id="lsM_res${i}" class="mv">—</span></div>`;
     const mz = (a, id) => `<div class="mr"><span class="u">${a}</span><span id="ls${id}" class="mv">—</span></div>`;
     const flaeche = i => `<div class="lfc" id="lsFc${i}"><div><i id="lsFb${i}"></i></div><span id="lsFn${i}"></span></div>`;
     const links = [mz("Meldung", "M_coolk") + `<span id="lsM_cool" class="mv u">—</span>`, mz("Ab Werk", "M_shHp") + bar("M_sh"), `<div class="lfs">${[0, 1, 2, 3].map(flaeche).join("")}</div>`, mz("O₂", "M_o2") + bar("M_o2b"), mz("Boost", "M_bo") + bar("M_bob")];
-    const rechts = [mz("Bereit", "M_wr") + mz("Täuschk.", "M_cm"), mz("Radar", "M_radr") + mz(LX("Nähe", "Prox."), "M_prox"), mz("Feld", "M_g") + bar("M_gb"), null, mz("Spule", "M_sp") + mz("Kalibr.", "M_ka")];
+    const rechts = [mz("Bereit", "M_wr") + mz("Täuschk.", "M_cm"), mz("Radar", "M_radr") + mz(LX("Nähe", "Prox."), "M_prox"), mz("Feld", "M_g") + bar("M_gb"), mg(0) + mg(1), mz("Spule", "M_sp") + mz("Kalibr.", "M_ka")];
     let h = A(12, 556, 964, 92, "lband", "") + A(490, 164, 8, 368, "lbus na", "", ' id="lsBus"') + s;
     REIHEN.forEach((y, i) => {
       h += karte(150, y, ABG[i][0], ABG[i][1]) + feld(16, y, links[i]) + A(412, y - 33, 40, 16, "ltag mo", "Q" + (i + 1));
-      h += karte(638, y, ABG[i + 5][0], ABG[i + 5][1]) + (rechts[i] ? feld(858, y, rechts[i]) : "") + A(536, y - 33, 40, 16, "ltag mo", "Q" + (i + 6));
+      h += karte(638, y, ABG[i + 5][0], ABG[i + 5][1]) + feld(858, y, rechts[i], i === 3 ? ' id="lsMf_res" hidden' : "") + A(536, y - 33, 40, 16, "ltag mo", "Q" + (i + 6));
       h += marke(337, y - 39, ABG[i][0]) + marke(825, y - 39, ABG[i + 5][0]);
       for (const [n, cx] of [[i, 432], [i + 5, 556]]) if (ABG[n][4]) h += `<button type="button" class="la lq" data-act="${ABG[n][4]}" style="left:${cx - 26}px;top:${y - 16}px;width:52px;height:30px" title="${ABG[n][1]} schalten" aria-label="${ABG[n][1]} schalten"></button>`;
     });
@@ -154,7 +158,7 @@ LS = (() => {
     h += A(372, 564, 112, 80, "ltank", `<span class="mo"><b>Wasserstoff</b><br><span id="lsH2">—</span></span>`, ' id="lsTh"') + A(504, 564, 112, 80, "ltank", `<span class="mo"><b>Quantum</b><br><span id="lsQf">—</span></span>`, ' id="lsTq"');
     h += A(322, 571, 28, 16, "ltag mo", "P1") + A(276, 574, 28, 16, "ltag mo", "V1") + A(638, 571, 28, 16, "ltag mo", "P2") + A(684, 574, 28, 16, "ltag mo", "V2") + A(434, 133, 34, 16, "ltag mo", "Q0") + A(512, 133, 130, 16, "ltag li mo u", "Sammelschiene");
     h += A(222, 30, 140, 16, "mo u", "", ' id="lsKkT"') + A(24, 562, 120, 18, "lb", "Treibstoff");
-    h += A(16, 44, 190, 76, "labg", `<span class="lb">Abgänge</span><div><div><b class="mo" id="lsNein">—</b><span class="mo u">Ein</span></div><div><b class="mo dm" id="lsNaus">—</b><span class="mo u">Aus</span></div><div><b class="mo dm">1</b><span class="mo u">Reserve</span></div></div>`);
+    h += A(16, 44, 190, 76, "labg", `<span class="lb">Abgänge</span><div><div><b class="mo" id="lsNein">—</b><span class="mo u">Ein</span></div><div><b class="mo dm" id="lsNaus">—</b><span class="mo u">Aus</span></div><div><b class="mo dm">1</b><span class="mo u" id="lsNres">Reserve</span></div></div>`);
     const probe = (f, w, d) => `<svg aria-hidden="true" width="44" height="8" viewBox="0 0 44 8"><path d="M0 4H44" stroke="${f}" stroke-width="${w}"${d ? ` stroke-dasharray="${d}"` : ""} fill="none"/></svg>`;
     h += A(760, 26, 212, 98, "lleg", [[LINE, 2, "", LX("Energie", "Power")], [PAPER, 4, "12 6", "Treibstoff"], [FLOW, 2, "2 7", "Kühlung"], [MID, 1, "2 3", "Messwert"]].map(([f, w, d, t]) => `<div>${probe(f, w, d)}<span>${t}</span></div>`).join(""));
     return reiter("Anlagenschema") + h;
@@ -241,10 +245,35 @@ LS = (() => {
       + A(14, 97, 302, null, "kvs kve mo", kv("Seit Start", "KoD") + kv("Gerichtsbarkeit", "KoJ") + kv("CrimeStat", "KoC") + kv("Zone", "KoZ"));
   }
 
+  /* Interdiction und EMP: die vier Felder des Reiters für Schiffe mit Quantum-Störgerät oder EMP (gemeinsam.js: GERAET, UHR). Die Felder
+     stehen fest und haben Plätze für zwei Geräte; was das Schiff nicht hat, bleibt verborgen. Das Spiel meldet für diese Geräte nichts
+     und nimmt für sie keine Befehle an: Die Felder zeigen die Werte ab Werk und die eigene Uhr. Deren Tasten (data-uhr, data-uhr0)
+     schalten nur die Uhr weiter und senden nichts ans Spiel. */
+  function geraetBau() {
+    const block = (i, x) => A(x, 40, 255, null, "gb", `<div class="gbk"><span class="lb" id="lsGk${i}"></span><span class="mo u" id="lsGn${i}"></span></div><span class="lb" id="lsGl${i}"></span>`
+      + `<div class="mo g40"><span id="lsGw${i}">—</span><span class="ge" id="lsGe${i}"></span></div><div class="kvs mo">${[0, 1, 2, 3, 4].map(j => `<div class="kv" id="lsGz${i}_${j}" hidden><span class="u" id="lsGz${i}_${j}n"></span><span id="lsGz${i}_${j}v"></span></div>`).join("")}</div>`, ` id="lsGb${i}"`);
+    const kachel = j => `<div><span class="u" id="lsGv${j}n"></span><b class="mo u" id="lsGv${j}">—</b></div>`;
+    return `<div class="ltab"><span id="lsGerT">Interdiction</span></div><div class="la mo u dm gq">Werte ab Werk</div>` + block(0, 14) + block(1, 297)
+      + A(14, 268, 538, null, "gv", `<span class="lb">Live vom Spiel</span><div class="gvk">${[0, 1, 2, 3].map(kachel).join("")}</div><div class="gh">Ob das Gerät gerade lädt oder läuft, meldet das Spiel nicht. Dafür ist die eigene Uhr da.</div>`);
+  }
+  const ringeBau = () => `<svg id="lsRingS" class="la gl" role="img" width="410" height="392" viewBox="0 0 410 392" fill="none" style="left:0;top:0"></svg>` + reiter("Reichweite", "Draufsicht") + `<div class="la mo u dm rn">Schiff nicht maßstäblich</div>`;
+  function uhrBau() {
+    const taste = (k, mehr) => `<button type="button" class="lk" id="lsUk${k}"${mehr}><i id="lsUkl${k}"></i><b id="lsUkb${k}">—</b><span class="mo u" id="lsUks${k}"></span></button>`;
+    return `<div class="ltab"><span>Eigene Uhr</span><span class="mo" id="lsUhrT"></span></div>` + A(14, 38, 538, null, "ut", `<div class="us">${[0, 1, 2, 3, 4].map(i => `${i ? `<i id="lsUp${i}" hidden>›</i>` : ""}<span class="u" id="lsUs${i}" hidden></span>`).join("")}</div>`
+      + `<div class="uz mo"><span class="lb" id="lsUd"></span><b id="lsUz">—</b><span class="dm" id="lsUv"></span></div><div class="lbar"><i id="lsUb"></i></div>`
+      + `<div class="uk">${taste(0, "")}${taste(1, " hidden")}<button type="button" class="lk" id="lsUk2" data-uhr0="*"><i></i><b>Auf null</b><span class="mo u">Uhr zurücksetzen</span></button></div>`
+      + `<div class="gh">Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst.</div>`);
+  }
+  function checkBau() {
+    const zeile = i => `<div class="cz" id="lsCr${i}" hidden><i></i><span id="lsCn${i}"></span><b class="mo u" id="lsCv${i}"></b></div>`;
+    return reiter("Vor dem Auslösen") + A(14, 34, 382, null, "", [0, 1, 2, 3, 4, 5].map(zeile).join("") + `<div class="cg u"><span><i class="v"></i>live vom Spiel</span><span><i></i>musst du selbst prüfen</span></div>`);
+  }
+
   const tastenBau = () => TASTEN.map(([k, l, a]) => `<button type="button" class="lk" id="lsK_${k}" data-act="${a}"${k === "mm" ? ' data-alt="master"' : ""}><i id="lsKl_${k}"></i><b>${l}</b><span class="mo u" id="lsKs_${k}">—</span></button>`).join("");
   // Die Felder: [Kennung im Blatt, Klassen, Bau, Passermarken (fehlt: an den vier Ecken des Felds)]
   const BAU = {riss: ["Riss", "lsp", rissBau], polar: ["Polar", "lsp", polarBau], lage: ["Lage", "lsp", lageBau], inst: ["Flug", "frei", flugBau, [[0, 0, 226, 262], [238, 0, 226, 262], [476, 0, 226, 262], [714, 0, 274, 262]]],
-    quant: ["Quant", "lsp", quantBau], auf: ["Auf", "lauf leer", aufBau, []], schrift: ["Schrift", "lsf mo", schriftBau], zust: ["Zust", "lsp", zustBau], konto: ["Konto", "lsp", kontoBau]};
+    quant: ["Quant", "lsp", quantBau], auf: ["Auf", "lauf leer", aufBau, []], schrift: ["Schrift", "lsf mo", schriftBau], zust: ["Zust", "lsp", zustBau], konto: ["Konto", "lsp", kontoBau],
+    geraet: ["Ger", "lsp", geraetBau], ringe: ["Ring", "lsp", ringeBau], uhr: ["Uhr", "lsp", uhrBau], check: ["Chk", "lsp", checkBau]};
   const OHNE = {log: "Sitzung"}; // Fenster ohne eigene Titelzeile: Hier setzt das Blatt den Reiter
   function feld(name) {
     if (FELDER[name]) return FELDER[name];
@@ -389,6 +418,60 @@ LS = (() => {
     at("Gl", "d", d2); at("Gp", "cx", p2 ? p2[0].toFixed(1) : "-9"); at("Gp", "cy", p2 ? p2[1].toFixed(1) : "-9");
   }
 
+  /* ---------- Interdiction und EMP ---------- */
+  // Farbe der Stufe, auf der die eigene Uhr steht: lädt auf (Bernstein), aktiv (Fluss), klingt ab (still). Das Wort der Stufe steht immer dabei.
+  const UKL = {lad: "zw", aktiv: "zf", entl: "zs", kuehl: "zs"}, KURZM = {snare: "Snare", damp: "Damp.", emp: "EMP"};
+  // Geräte: je Gerät ein Block mit dem, was es ab Werk leistet. Hat das Schiff nur ein Gerät, stehen im zweiten Block seine Raketen ab Werk.
+  function geraetZeige(g, vs, a, sd) {
+    tx("GerT", g ? g.titel : "Interdiction");
+    for (let i = 0; i < 2; i++) {
+      const art = g ? g.arten[i] : "", rak = g && i === 1 && !art ? (sd && sd.msl) || [] : null; let zeilen = [];
+      zeig("Gb" + i, !!g);
+      if (art) { const w = GERAET.werte(g, art), [zahl, einheit] = GERAET.teile(w.gross[1]);
+        tx("Gk" + i, GERAET.NAME[art]); roh("Gn" + i, GERAET.name(g, art)); tx("Gl" + i, w.gross[0]); nm("Gw" + i, zahl); roh("Ge" + i, einheit); zeilen = w.zeilen; }
+      else if (rak) { tx("Gk" + i, "Raketen ab Werk"); roh("Gn" + i, ""); tx("Gl" + i, "Anzahl"); nm("Gw" + i, String(rak.reduce((n, m) => n + (m[1] || 0), 0))); roh("Ge" + i, "");
+        zeilen = rak.slice(0, 5).map(m => [String(m[0]).replace(/ Missile$/, ""), `${m[1]}× S${m[3]} ${m[2]}`, 1]); } // Namen aus dem Spiel bleiben, wie sie sind
+      for (let j = 0; j < 5; j++) { const z = zeilen[j], id = "Gz" + i + "_" + j; zeig(id, !!z); if (!z) continue; if (z[2]) roh(id + "n", z[0]); else tx(id + "n", z[0]); nm(id + "v", z[1]); }
+    }
+    GERAET.live(vs, get(a, "state")).forEach(([n, v, st], j) => { tx("Gv" + j + "n", n); tx("Gv" + j, v, [14, 10]); kl("Gv" + j, "mo u" + (st ? " w" : "")); });
+  }
+  /* Reichweiten: die Geräte als Ringe um das Schiff, im Maßstab zueinander. Das Schiff selbst ist viel kleiner, als es hier steht.
+     Läuft ein Gerät laut eigener Uhr, ist sein Ring kräftiger und trägt das Wort dazu. */
+  let ringBild = null;
+  function ringeZeige(g, vs, sd) {
+    const U = umriss(vs, sd), lauf = g ? g.arten.map(a => UHR.stand(a).s === "aktiv" ? 1 : 0).join("") : "", bild = U.bild + "|" + (g ? shipKey : "") + "|" + lauf + "|" + LANG; if (bild === ringBild) return; ringBild = bild;
+    const cx = 205, cy = 206, R = 150, ringe = g ? g.arten.map(a => [a, GERAET.reichweite(g, a)]).sort((x, y) => y[1] - x[1]) : [], max = ringe.length ? ringe[0][1] : 0;
+    let h = `<path d="M${cx} ${cy - 168}V${cy + 168}M${cx - 168} ${cy}H${cx + 168}" stroke="${RASTER}" stroke-dasharray="2 6"/>`, t = "", eng_ = R;
+    ringe.forEach(([a, m], i) => { const rad = R * m / max, f = a === "damp" ? AMBER : FLOW, an = UHR.stand(a).s === "aktiv"; eng_ = Math.min(eng_, rad);
+      h += `<circle cx="${cx}" cy="${cy}" r="${rad.toFixed(1)}" stroke="${f}" stroke-width="${an ? 3.4 : i ? 1.6 : 2.2}"${a === "damp" ? ' stroke-dasharray="7 5"' : ""} fill="${f}" fill-opacity="${an ? .16 : .05}"/>`;
+      t += `<text x="${cx}" y="${(cy - rad - 7).toFixed(1)}" fill="${f}">${esc(GERAET.KURZ[a].toUpperCase() + " " + GERAET.m(m) + (an ? " / " + T("Aktiv").toUpperCase() : ""))}</text>`; });
+    const lang = Math.max(U.y1 - U.y0, 2 * U.halb), s = Math.max(18, Math.min(46, eng_ * .9)) / lang;
+    h += schiffG(U, cx, cy - (U.y0 + U.y1) / 2 * s, s);
+    if (max) { const stab = [50, 100, 200, 500, 1000, 2000, 5000, 10000].filter(n => R * n / max <= 40).pop() || 50, px = R * stab / max;
+      h += `<path d="M24 366V372H${(24 + px).toFixed(1)}V366" stroke="${LINE}" stroke-width="1.2"/>`; t += `<text x="24" y="358" text-anchor="start" font-weight="400" letter-spacing=".8" fill="${MID}">${esc(stab >= 1000 ? NF0.format(stab / 1000) + " km" : NF0.format(stab) + " m")}</text>`; }
+    const svg = el("RingS"); svg.innerHTML = h + `<g class="mo" font-size="11.5" font-weight="700" letter-spacing="1.2" text-anchor="middle" paint-order="stroke" stroke="${BG}" stroke-width="5" stroke-linejoin="round">${t}</g>`;
+    svg.setAttribute("class", "la gl" + (g ? "" : " blass")); svg.setAttribute("aria-label", T("Reichweite") + (ringe.length ? ": " + ringe.map(([a, m]) => GERAET.KURZ[a] + " " + GERAET.m(m)).join(", ") : ""));
+  }
+  /* Eigene Uhr: Sie gehört dem ersten Gerät des Schiffs (Snare, sonst EMP, sonst Dampener). Hat das Schiff ein zweites, bekommt es eine
+     eigene Taste, die auch seinen Stand nennt. Läuft mit jedem Zeichnen mit, damit ein Tipp sofort wirkt. */
+  function uhrZeige(c) {
+    const vs = c.vs, g = vs ? GERAET.von(shipRec) : null; if (g) UHR.fuer(vs.className || vs.name, g);
+    const a0 = g ? g.arten[0] : "", a1 = g && g.arten[1] || "", st = g ? UHR.stand(a0) : null, st1 = a1 ? UHR.stand(a1) : null, f = st && UKL[st.s] || "";
+    roh("UhrT", g ? GERAET.KURZ[a0] : "");
+    for (let i = 0; i < 5; i++) { const w = st && st.stufen[i]; zeig("Us" + i, !!w); if (i) zeig("Up" + i, !!w); if (w) { kl("Us" + i, "u" + (i === st.i ? " an" + (f ? " " + f : "") : "")); tx("Us" + i, w, [11, 8]); } }
+    nm("Uz", st ? UHR.zeit(st) : "—"); kl("Uz", f); nm("Uv", st && st.dauer ? "/ " + UHR.von(st) : ""); tx("Ud", st ? UHR.dazu(st) : ""); balken("Ub", st ? st.anteil : undefined, f);
+    const sperr = (id, aus) => { const b = el(id); if (b && b.disabled !== aus) b.disabled = aus; };
+    at("Uk0", "data-uhr", a0); tx("Ukb0", st ? st.knopf || "Läuft ab" : "—"); roh("Uks0", g ? GERAET.KURZ[a0] : ""); kl("Ukl0", !st || st.s === "ruhe" ? "" : st.s === "lad" ? "w" : "an"); sperr("Uk0", !st || !st.knopf);
+    zeig("Uk1", !!st1);
+    if (st1) { at("Uk1", "data-uhr", a1); tx("Ukb1", st1.knopf || "Läuft ab"); roh("Uks1", GERAET.KURZ[a1] + " " + T(st1.wort) + (st1.s === "ruhe" ? "" : " " + UHR.zeit(st1)), [11, 9]); kl("Ukl1", st1.s === "ruhe" ? "" : st1.s === "lad" ? "w" : "an"); sperr("Uk1", !st1.knopf); }
+    sperr("Uk2", !g || g.arten.every(a => UHR.stand(a).s === "ruhe"));
+  }
+  // Vor dem Auslösen: was das Spiel dazu meldet (gefülltes Quadrat) und was der Spieler selbst prüfen muss (leeres Quadrat)
+  function checkZeige(g, vs, a) {
+    const z = g ? GERAET.vorher(g, vs, get(a, "state")) : [];
+    for (let i = 0; i < 6; i++) { const r = z[i]; zeig("Cr" + i, !!r); if (!r) continue; kl("Cr" + i, "cz " + r[2] + (r[3] ? " w" : "")); tx("Cv" + i, r[1]); tx("Cn" + i, r[0], [13, 10]); } // erst der Wert, dann die Bezeichnung: Sie passt sich in den Platz ein, der bleibt
+  }
+
   /* ---------- Werte eintragen ---------- */
   // Namen aus dem Spiel werden nie übersetzt.
   function roh(id, t, passend) { const e = el(id); if (!e || e._t === t) return; e._t = t; e.textContent = t; if (passend) fasse(e, passend); }
@@ -440,6 +523,7 @@ LS = (() => {
   function langsam(c) {
     const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Triebwerksmeldungen nur im SCM-Modus (gemeinsam.js)
     const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", opm = a ? en(get(a, "state.operatorMode"), "ACTOR_OPERATOR_MODE_") : "UNSPECIFIED", crew = en(get(a, "state.crewRole"), "ACTOR_CREW_ROLE_");
+    const ger = sd ? GERAET.von(sd) : null; if (ger) UHR.fuer(vs.className || vs.name, ger); // Schiff mit Quantum-Störgerät oder EMP: Q9 im Anlagenschema und das Blatt „Interdiction“
     /* Kopf */
     tx("Art", typ === "GROUND" || typ === "GRAVLEV" ? "Fahrzeug" : "Schiff");
     roh("Name", vs ? (vs.name || vs.className || T("Unbekanntes Fahrzeug")) : T("Kein Fahrzeug"), [30, 15]);
@@ -471,7 +555,20 @@ LS = (() => {
         const t = T(aus ? "Hauptschalter: Energie einschalten" : "Hauptschalter: zum Ausschalten gedrückt halten"); b.title = t; b.setAttribute("aria-label", t); } }
     let ein = 0, aus = 0;
     ABG.forEach(([k, , pk, ak], i) => {
-      if (k === "res") { kl("Q9", "fd na"); kl("C_res", "la lc hatch"); tx("Cs_res", "Nicht belegt"); return; }
+      if (k === "res") {
+        /* Q9 ist auf den meisten Schiffen frei. Auf Schiffen mit Quantum-Störgerät oder EMP trägt der Abgang das Gerät: Name, Reichweiten ab Werk
+           und der Stand der eigenen Uhr. Die Zuleitung bleibt gestrichelt, weil das Spiel für das Gerät weder Strom noch Zustand meldet. */
+        zeig("Mf_res", !!ger); zeig("Mw_res", !!ger); tx("Nres", ger ? "Gerät" : "Reserve");
+        // die zweite Zeile des Kastens: Ein langer Gerätename („2 × TroMag Burst Generator“) bekommt eine kleinere Schrift, statt abgeschnitten
+        // zu werden. Gemessen wird am Text selbst und auf Bruchteile genau (ein halbes Pixel zu viel setzt schon die drei Punkte), und erst,
+        // sobald der Kasten zu sehen ist: Auf den Blättern ohne Anlagenschema hat er keine Breite.
+        const zeile = (t, name) => { const e = el("Cs_res"); if (!e) return; if (e._t !== t) { e._t = t; e._f = 0; e.textContent = name ? t : T(t); }
+          if (!e._f && e.parentNode.clientWidth) { e._f = 1; const p = e.parentNode; let fs = 12; p.style.fontSize = ""; while (e.getBoundingClientRect().width > p.getBoundingClientRect().width && fs > 9) p.style.fontSize = --fs + "px"; } };
+        if (!ger) { kl("Q9", "fd na"); kl("C_res", "la lc hatch"); tx("Ct_res", "Reserve"); zeile("Nicht belegt"); return; }
+        const u = UHR.kurz(ger), mz = ger.arten.length > 1 ? ger.arten.map(x => [KURZM[x], GERAET.m(GERAET.reichweite(ger, x))]) : ger.emp ? [["EMP", GERAET.m(ger.emp.r)], ["Laden", GERAET.s(ger.emp.lad)]] : [[KURZM.damp, GERAET.m(ger.qig.damp)]];
+        kl("Q9", "fd ug"); kl("C_res", "la lc norm"); tx("Ct_res", ger.kurz); zeile(u[2] === "ruhe" ? GERAET.name(ger, ger.arten[0]) : u[0] + " " + T(u[1]), 1);
+        for (let n = 0; n < 2; n++) { zeig("Mr_res" + n, !!mz[n]); if (mz[n]) { tx("M_res" + n + "n", mz[n][0]); nm("M_res" + n, mz[n][1]); } }
+        return; }
       const s = an && ak ? stufe(an[ak]) : 0; let o, sub;
       if (k === "qd") { o = !q ? null : !(qs === "OFF" || s === -1); sub = !vs ? "—" : !q ? "Kein Antrieb" : o ? (QT[qs] || "—") : "Aus"; }
       else { o = pw ? !!pw[pk] : null; sub = o === null ? "—" : o ? "Ein" : "Aus"; }
@@ -510,16 +607,18 @@ LS = (() => {
     const ml = [];
     if (gap) ml.push([gap === "pp" ? (opm === "MINING" ? "Bergbau ohne Strom" : "Bergung ohne Strom") : "Waffenenergie aus", gap === "pp" ? 2 : 1, gap === "pp" ? "pp" : "wpn"]);
     if (an) for (const lv of [2, 1]) for (const [k] of MELD) if (stufe(an[k]) === lv) ml.push([MTXT[k][lv - 1], lv, MORT[k] || ""]);
+    { const qn = vs ? QWARN.navKurz() : ""; if (qn) ml.push([qn, 2, "qd"]); } // der NAV-Modus wird nicht bereit (gemeinsam.js: QWARN): Marke am Quantumantrieb
     if (sh && pw && !pw.shieldGenerators) ml.push(["Schild aus", 1, "shg"]);
     else if (nf > 1) faces.slice(0, 4).forEach((v, i) => { if (v < .6) ml.push([T("Schild") + " " + T(FNAME[0][i]) + " " + T(proz(v)), v < .25 ? 2 : 1, "f" + i, 1]); });
     else if (nf === 1 && faces[0] < .6) ml.push([T("Schild") + " " + T(proz(faces[0])), faces[0] < .25 ? 2 : 1, "f0", 1]);
     ml.sort((x, y) => y[1] - x[1]); // Störungen vor Hinweisen, sonst in der Reihenfolge von oben
     const orte = {}; ml.forEach(([, lv, ort], i) => { if (ort && !orte[ort]) orte[ort] = [i + 1, lv]; });
     const zeilen = ml.length > 4 ? ml.slice(0, 3) : ml;
+    // „3 weitere“ und „Meldung 2“ gehen fertig zusammengesetzt an T: Ihre Einträge im Wörterbuch stehen mit {0#} (nur Zahlen), die findet Tf an der Vorlage nicht
     if (mitRiss) ht("Ml", !vs ? `<tr class="dm"><th scope="row">—</th><td>—</td></tr>` : !ml.length ? `<tr class="dm"><th scope="row">—</th><td>${esc(T("Keine"))}</td></tr>`
-      : zeilen.map(([t, lv, , fertig], i) => `<tr class="${lv === 2 ? "x" : "w"}"><th scope="row">${i + 1}</th><td>${eng(fertig ? t : T(t))}</td></tr>`).join("") + (ml.length > 4 ? `<tr class="dm"><th scope="row">+</th><td>${esc(Tf("{0} weitere", ml.length - 3))}</td></tr>` : ""));
+      : zeilen.map(([t, lv, , fertig], i) => `<tr class="${lv === 2 ? "x" : "w"}"><th scope="row">${i + 1}</th><td>${eng(fertig ? t : T(t))}</td></tr>`).join("") + (ml.length > 4 ? `<tr class="dm"><th scope="row">+</th><td>${esc(T((ml.length - 3) + " weitere"))}</td></tr>` : ""));
     for (const k of ["pp", "cool", "shg", "she", "life", "thr", "wpn", "sens", "grav", "res", "qd", "f0", "f1", "f2", "f3", "g0", "g1", "g2", "g3"]) { const o = orte[k[0] === "g" ? "f" + k[1] : k], e = el("T_" + k); if (!e) continue; const bild = o ? o.join() + mitRiss : "";
-      if (e._b !== bild) { e._b = bild; e.toggleAttribute("hidden", !o); if (o) { e.lastChild.textContent = mitRiss ? o[0] : "!"; e.firstChild.setAttribute("fill", o[1] === 2 ? GLUT : AMBER); e.setAttribute("aria-label", mitRiss ? Tf("Meldung {0}", o[0]) : T(o[1] === 2 ? "Störung" : "Hinweis")); } } }
+      if (e._b !== bild) { e._b = bild; e.toggleAttribute("hidden", !o); if (o) { e.lastChild.textContent = mitRiss ? o[0] : "!"; e.firstChild.setAttribute("fill", o[1] === 2 ? GLUT : AMBER); e.setAttribute("aria-label", mitRiss ? T("Meldung " + o[0]) : T(o[1] === 2 ? "Störung" : "Hinweis")); } } }
     /* Schild */
     if (da.has("polar")) {
     polarZeichne(faces); nm("ShG", sh ? proz(lvl) : "—"); nm("ShHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("PolarS", "la gl" + (sh ? "" : " blass"));
@@ -532,6 +631,10 @@ LS = (() => {
     for (let i = 0; i < 4; i++) { const da = i < nf; zeig("Lf" + i, da || (i === 0 && !!vs)); if (!da) { if (i === 0) { tx("Ln0", vs ? "Kein Schild" : ""); nm("Lv0", ""); } continue; }
       tx("Ln" + i, nf === 1 ? "Rundum" : FNAME[0][i]); nm("Lv" + i, proz(faces[i])); kl("Lv" + i, faces[i] < .25 ? "x" : faces[i] < .6 ? "w" : ""); }
     }
+    /* Interdiction und EMP */
+    if (da.has("geraet")) geraetZeige(ger, vs, a, sd);
+    if (da.has("ringe")) ringeZeige(ger, vs, sd);
+    if (da.has("check")) checkZeige(ger, vs, a);
     /* Quantum */
     if (da.has("quant")) {
     const ziel = get(q, "destination"), unterwegs = qs === "TRAVELING" || qs === "ALIGNING";
@@ -571,8 +674,8 @@ LS = (() => {
     } else { tx("At", tc ? "Auftrag wird geladen" : "Kein Auftrag verfolgt"); tx("Az", ""); ht("Aq", ""); ht("Ar", ""); }
     /* Schriftfeld */
     const dbg = get(f, "game.debug"), uni = num(get(dbg, "universeTimeUnixMs")), zeit = new Date(uni || Date.now() - new Date().getTimezoneOffset() * 60000);
-    tx("Ben", seite !== "sheet" ? VIEWS.find(x => x[0] === seite)[2] : typ === "GROUND" || typ === "GRAVLEV" ? "Anlagenschema Fahrzeug" : "Anlagenschema Schiff");
-    nm("Bl", (VIEWS.findIndex(x => x[0] === seite) + 1) + " / " + VIEWS.length);
+    tx("Ben", seite === "inter" && ger ? ger.titel : seite !== "sheet" ? VIEWS.find(x => x[0] === seite)[2] : typ === "GROUND" || typ === "GRAVLEV" ? "Anlagenschema Fahrzeug" : "Anlagenschema Schiff");
+    { const bl = VIEWS.filter(x => x[0] !== "inter" || ger || seite === "inter"); nm("Bl", (bl.findIndex(x => x[0] === seite) + 1) + " / " + bl.length); } // das Blatt „Interdiction“ zählt nur mit, solange es in der Leiste steht
     nm("Stand", `${zeit.getUTCFullYear()}-${zwei(zeit.getUTCMonth() + 1)}-${zwei(zeit.getUTCDate())} / ${zwei(zeit.getUTCHours())}:${zwei(zeit.getUTCMinutes())}:${zwei(zeit.getUTCSeconds())}`);
     const sfps = num(get(dbg, "server.fps")), ping = num(get(dbg, "network.pingMs")); nm("Srv", sfps === undefined ? "—" : NF0.format(sfps) + " FPS"); nm("Ping", ping === undefined ? "—" : NF0.format(ping) + " ms");
     roh("Prof", PROF.name(PROF.n));
@@ -588,7 +691,9 @@ LS = (() => {
     if (seite === "flight") { const vtol = fs && fs.vtol !== undefined ? en(fs.vtol, "VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null;
       taste("mm", mm ? (TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : "—", !mm ? "" : mm.spooled ? "an" : "w"); taste("vtol", vtol ? TXT.dep[vtol] : "—", vtol === "DEPLOYED" ? "an" : ""); }
     /* Leiste: Discord und Sperre */
-    const d = typeof DC === "object" && DC && DC.st; if (zeig("Dc", !!(d && d.an))) leisteFasse(); nm("DcN", d && d.phase === "bereit" && d.kanal ? String((d.leute || []).length) : "");
+    // Knopf und Zahl der Leute im Kanal nehmen den Reitern Platz weg: erst beides setzen, dann die Reiter neu einpassen. Die Zahl ändert sich auch, während der Knopf steht.
+    const d = typeof DC === "object" && DC && DC.st, dn = d && d.phase === "bereit" && d.kanal ? String((d.leute || []).length) : "", dz = el("DcN"), dneu = !!dz && dz._t !== dn;
+    nm("DcN", dn); if (zeig("Dc", !!(d && d.an)) || dneu) leisteFasse();
     kl("Sperre", "lt lm" + (controlsLocked ? " on" : ""));
     ht("Marke", eng(Tf("SC Cockpit {0} / Leitstand", VERSION) + (demo ? " / Demo" : "")));
   }
@@ -674,9 +779,15 @@ LS = (() => {
     if (!root.isConnected) return;
     c = c || leer; if (da.has("inst")) schnell(c);
     if (frisch || ++zaehler % 3 === 0) { frisch = false; langsam(c); }
+    if (da.has("uhr")) uhrZeige(c);
   }
-  function leiste(gv) {
-    root.querySelectorAll(".lt[data-v]").forEach(b => { const v = b.dataset.v, k = "lt" + (v === view ? " on" : "") + (v === "auto" && viewMode === "auto" ? " auto" : "") + (v === gv && v !== "auto" ? " live" : ""); if (b.className !== k) b.className = k; });
+  // gv: der Reiter, den das Spiel gerade meint. vm: die Wahl des Spielers („auto“ oder ein Reiter). g: das Gerät des besetzten Schiffs (GERAET.von)
+  // oder null: Nur mit Gerät steht der Reiter „Interdiction“ in der Leiste, und er heißt nach dem Gerät („Interdiction“ oder „EMP“).
+  function leiste(gv, vm, g) {
+    let neu = false;
+    root.querySelectorAll(".lt[data-v]").forEach(b => { const v = b.dataset.v, k = "lt" + (v === view ? " on" : "") + (v === "auto" && vm === "auto" ? " auto" : "") + (v === gv && v !== "auto" ? " live" : ""); if (b.className !== k) b.className = k;
+      if (v === "inter") { if (b.hidden !== !g) { b.hidden = !g; neu = true; } if (g && b._t !== g.reiter) { b._t = g.reiter; b.textContent = T(g.reiter); neu = true; } } });
+    if (neu) leisteFasse();
   }
   // Zustand der Verbindung: Lampe im Feld „Modus“, dazu bei Bedarf ein Hinweis in der Kopfzeile des Blatts
   function verbindung(st, txt, kopfzeile, text, art) {

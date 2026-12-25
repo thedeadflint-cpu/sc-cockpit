@@ -1,4 +1,4 @@
-# SC Cockpit 5.7.0
+# SC Cockpit 5.8.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -16,6 +16,22 @@ All three show the same data and can do the same. When it opens, the dashboard a
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.8
+
+- **Interdiction and EMP.** In a ship with a Quantum Snare, Quantum Dampener or EMP the dashboard shows what the
+  devices do in stock condition: range, charge, discharge and cooldown times, distance to armistice zones. In the
+  Leitstand this is a tab of its own that only appears on these ships, in the classic view a window in Combat, in the
+  MFD view a page in Combat. Eleven ships are covered, from the Mantis to the Cyclone AA. See “Interdiction and EMP”.
+- **Manual timer.** The game does not report whether a device is charging or running. Instead there is a timer you
+  tap along with when you trigger in the game. It counts down charging, discharging and cooldown and sends nothing
+  to the game.
+- **Warning “Quantum travel aborted”.** When a jump ends early, a large red notice stands in the middle for three
+  seconds, with a warning tone if sounds are on. That can be an interdiction; the game does not report the reason.
+- **Notice “NAV mode not ready”.** When NAV mode stays unready far longer than the drive needs to spool, a subtle red
+  notice appears. That can be a Quantum Dampener. This is untested against the real game.
+- **Leitstand, system schematic:** on these ships the circuit Q9 (“Reserve”) carries the device with its ranges.
 
 
 ## New in 5.7
@@ -279,6 +295,60 @@ dashboard shows the notice just as the game reports it. “Check weapons” then
 the cockpit of the game. Whether a weapon is missing something is in the weapons list: it says “ready”, “not ready”
 or “no power” for each weapon.
 
+**Aborted quantum travel.** When a jump ends although the last report from the game still had at least five seconds
+and 50 km to go, all views show a large red notice in the middle for three seconds: “Quantum travel aborted. Possible
+interdiction”, with the remaining distance and the destination. With sounds on there is a warning tone, and the abort
+is written to the log. The game does not report the reason: a Quantum Snare, an obstacle on the route and your own
+abort in the game look the same to the dashboard. No notice appears when you end the jump from the dashboard, when
+you leave the seat, or when the game was silent for more than ten seconds before. Only the device you pressed the
+button on knows about it: a second device running SC Cockpit still shows the notice. Switch it off under Options,
+Notices. This is only tested with the mock game: if the notice appears after a perfectly normal jump, switch it off
+and report it.
+
+**NAV mode does not become ready.** When the flight mode is NAV and the quantum drive is on, but the mode stays
+unready far longer than the drive needs to spool (twice the spool time plus five seconds, at least 15 seconds), the
+dashboard shows a subtle red “NAV mode not ready” with “Possible quantum dampening”: in the classic view in the notice
+strip of the flight instruments, in the Leitstand in the strip above the header, in the alert list and as a mark at
+the quantum drive, in the MFD view as a red chip in the top bar and on the NAV page. “NAV mode not reached” appears
+when you choose NAV in the dashboard and the ship is still not in NAV mode six seconds later. This is an assumption:
+telemetry has no signal for the victim of a dampener, and I could not check against the real game whether it keeps
+the flight mode spooling. Switch it off under Options, Notices.
+
+**Interdiction and EMP.** For Quantum Snare, Quantum Dampener and EMP the game reports nothing: not whether a device
+is charging or running, and it accepts no commands for them. SC Cockpit therefore shows what the devices do in stock
+condition, what the game reports around them, and a manual timer. All of this only appears in one of these ships:
+
+| Ship | Device | Range | Times |
+|---|---|---|---|
+| RSI Mantis | Reynie QED, snare and dampener | snare 20 km, dampener 12 km | snare: charge 90 s, discharge 30 s, cooldown 1 s |
+| RSI Scorpius Antares | Tidelock QD (dampener) and Magstrand EMP Generator | dampener 5 km, EMP 1,100 m | EMP: charge 22 s, cooldown 16 s |
+| Aegis Sabre Raven EX | Vertine QD (dampener) | 4.75 km | |
+| Mirai Guardian QI, also Wikelo Special | Captor QD (dampener) | 4.5 km | |
+| Drake Cutlass Blue | Burke QD (dampener) | 4 km | |
+| Aegis Vanguard Sentinel | REP-VS EMP Generator | 900 m | charge 26 s, cooldown 40 s |
+| Aegis Avenger Warlock | REP-8 EMP Generator | 750 m | charge 20 s, cooldown 22 s |
+| Anvil Hawk | TroMag Burst Generator | 750 m | charge 12 s, cooldown 12 s |
+| Aegis Sabre Raven | 2 × TroMag Burst Generator | 600 m | charge 15 s, cooldown 12 s |
+| Tumbril Cyclone AA | TroMag Burst Generator | 400 m | charge 12 s, cooldown 6 s |
+
+- **Where:** Leitstand: a tab “Interdiction” (“EMP” on ships that only carry an EMP) with four fields: device, range
+  as a top view, manual timer, “Before triggering”; in the system schematic the circuit Q9 carries the device. Classic
+  view: the window “Interdiction and EMP” in Combat, in place of the missiles (show them again under Options, Windows).
+  MFD view: the page INTERDICTION (EMP on ships that only carry an EMP), second in Combat.
+- **Stock values** come from the 5.0 game data. These mounts are fixed, only the two EMPs of the Sabre Raven can be
+  swapped: if you fitted something else there, the values are wrong.
+- **The manual timer** only runs in the dashboard. Tap “Charging started” when you charge in the game, “Triggered”
+  when you trigger, and “Switched off” when you switch the snare off. It counts down charging, discharging and
+  cooldown by itself. The dampener has no charge time, its timer only shows since when it runs. The keys send nothing
+  to the game. The state survives a reload of the page; another ship starts at zero.
+- **Live from the game** are only weapon power, quantum drive, armistice zone and flight mode. Only the armistice
+  zone is rated: the devices cannot be used there. Whether they depend on weapon power or flight mode I could not
+  establish, so these values carry no rating.
+- **“Check manually”** means the game does not report it. The snare checks 30 km around itself for armistice zones,
+  the dampener 4 km; if that overlaps a zone, the device does not start. An EMP also hits your own wingmen.
+- **“Auto” does not switch** to the Interdiction tab, because the game reports no mode for it. You choose it yourself.
+- **Not covered:** ships you fit such a device to yourself, and point defense (PDC).
+
 **Top view of the ship.** The game reports only the class name of the ship, not its shape. Since 5.7 SC Cockpit
 therefore brings simplified outlines of its own: the contour from above, bow up, with a few lines. You find them in the
 Leitstand on the “Leitstand” sheet (drawing with shield faces and hull), on the Combat sheet (field “Shield, top view”,
@@ -319,7 +389,7 @@ this display. The choice applies to the current view; the switch at the top righ
 (“THIS VIEW ONLY” / “APPLIES TO ALL VIEWS”) puts a page on this place for all views, for
 example SERVER. The other five keys belong to the page.
 
-Pages: FLIGHT, SYSTEMS, SHIELD, NAV, IFCS, WEAPONS, DEFENSE, MISSILES, SCAN, MINING, SALVAGE,
+Pages: FLIGHT, SYSTEMS, SHIELD, NAV, IFCS, WEAPONS, DEFENSE, MISSILES, INTERDICTION, SCAN, MINING, SALVAGE,
 REFUEL, DOORS, LOCATION, CONTRACT, VITALS, EQUIPMENT, EMOTES, SERVER, SHIP DATA, GROUND,
 SESSION, LOG, TRADING, TRADE LOG, FINANCES, BLUEPRINTS, SHIPS.
 
@@ -348,8 +418,9 @@ and finger.
 
 At the top right; up to 5.4 the button was called “Menu”. The sections come in the same order in all three views:
 Profile, Language, View, Displays (classic and Leitstand: Windows), Arrangement, Automatic switching, Appearance
-(color, update rate, animations, sounds, shake on hits, full screen), Notices (warning without power, landing prompt,
-AFK reminder), Connection and demo, and on the PC Program, Discord and Updates, then Info.
+(color, update rate, animations, sounds, shake on hits, full screen), Notices (warning without power, warning when
+quantum travel is aborted, notice when NAV mode does not become ready, landing prompt, AFK reminder), Connection and
+demo, and on the PC Program, Discord and Updates, then Info.
 
 
 ## Classic view
@@ -357,7 +428,8 @@ AFK reminder), Connection and demo, and on the PC Program, Discord and Updates, 
 As in version 4: the view bar with “Auto” at the top, the windows of the view below. Under
 “Options” you find profile, language, view, windows per view, arrangement (“Move windows” starts
 edit mode), automatic switching, appearance (color, animations Off, Subtle or Full, update rate,
-sounds, shake on hits), notices (defense hint, warning without power, landing prompt, AFK reminder),
+sounds, shake on hits), notices (defense hint, warning without power, warning when quantum travel is aborted,
+notice when NAV mode does not become ready, landing prompt, AFK reminder),
 connection and demo. On the PC also the program settings: network mode, full screen, opening the
 dashboard when the program starts, actions, monitor, connect tablet, diagnostics, measurement log
 (off by default, stays on this PC, no names, balance or location), Discord and updates.
@@ -372,8 +444,9 @@ frame, registration marks at every field, dot grid and title block. In front is 
 **The main display** is on the left of every sheet, in portrait at the top: the header (ship with dimensions, role
 and seat; location with jurisdiction; mode with the connection state), the tab bar, the alerts and the system
 schematic (power plant, main switch and busbar with the circuits for coolers, shields, life support, thrusters,
-weapons, sensors, gravity and quantum drive, with the tanks below). Only On foot, Trading and Inventory use the whole
-sheet and show their largest field there instead.
+weapons, sensors, gravity and quantum drive, with the tanks below; the circuit Q9 is a reserve and carries the device
+on ships with a quantum disruptor or EMP). Only On foot, Trading and Inventory use the whole sheet and show their
+largest field there instead.
 
 **The fields of the tab** are on the right, in portrait at the bottom:
 
@@ -382,6 +455,7 @@ sheet and show their largest field there instead.
 | Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, tanks and destination |
 | Flight | instruments, flight control, doors and hatches, pilot, checklist |
 | Combat | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
+| Interdiction or EMP (only on these ships) | device with stock values, range as a top view, manual timer, “Before triggering”, state |
 | Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
 | Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
 | Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
@@ -541,8 +615,10 @@ From the tablet you can change profiles and language, that is, only what concern
 These are missing in the 5.0 telemetry and cannot be shown or controlled: player counts,
 individual doors (only all together), the type of an incoming missile, launching
 countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing,
-whether a landing pad offers services, and the shape of the ship (only its class name is reported, see “Top view of
-the ship”). Armor and weapons on foot are read from the
+whether a landing pad offers services, the shape of the ship (only its class name is reported, see “Top view of
+the ship”), state and triggering of Quantum Snare, Quantum Dampener and EMP, point defense (PDC), and whether
+someone pulls you out of a jump or blocks your drive (see “Aborted quantum travel” and “Interdiction and EMP”).
+Armor and weapons on foot are read from the
 `Game.log`. The game does not report which blueprints and ships you own at all; see “Inventory” for what
 SC Cockpit shows instead. Ship, weapon and item values come from data version 5.0 LIVE (build 13468618) and are stock values.
 
@@ -610,6 +686,28 @@ own, 124 match the drawing of their series by at least 90 %, 11 are below 85 %, 
 German/English pass over all three views ran as well. The Leitstand check now requires every window to be really
 visible on narrow devices: it had not noticed the empty Leitstand on phones in 5.6. Not tested with the real game: whether it reports every ship class under the name found in the game
 data. With another name the generic outline stays. The outlines are drawn from pictures, not from the game.
+
+Interdiction, EMP and the two warnings (5.8) were tested in 71 steps on all three views at once, each in a profile of
+its own: without a device the display stays hidden and “Auto” never switches to it; all eleven ships with device names
+and ranges, landscape and portrait; the device at circuit Q9 of the system schematic; the Leitstand tab bar with 14
+tabs and the Discord button. The manual timer: tapping, reloading, leaving the seat, the lock, “Reset”, another ship,
+running out by itself; it sends nothing to the game and writes nothing to the profile. Aborted quantum travel: the
+large notice for three seconds in the middle, the tone only with sounds on, the log entry; no notice on a regular
+arrival, when leaving the seat, in another ship, after a button of your own and with the warning switched off. “NAV
+mode not ready”: after 15 seconds in its place in every view, switching it off and on, gone once the mode becomes
+ready, nothing with the drive off; “not reached” after a button without effect. Also on a phone and in English, and
+the missile list in Combat with every missile of the ship table at its largest count. The evaluation of the end of a
+jump additionally runs through 31 cases without a browser, with a mocked clock. The checks
+of the classic, MFD and Leitstand views, mining, the top view, the chooser, the stability check (80 points) and the
+German/English pass over all three views ran as well, now including the Mantis, Scorpius Antares and Sabre Raven, the
+aborted jump and the NAV notice. Six bugs turned up and are fixed. Four in the new display: a long device name was cut
+off at circuit Q9, the window was too low on phones, the English Leitstand tab bar overflowed with the Discord button,
+and the English MFD NAV page showed the notice half in German. Two older ones: the missile list cut off two-digit
+counts (“1…” instead of “16×”, 78 ships) and the damage of the large torpedoes, and the English Leitstand wrote
+“3 weitere” with more than four alerts. Not tested with the real game: whether a perfectly normal jump ends without
+the large notice (I do not know how exactly the game reports remaining time and distance at the end), whether a
+dampener really keeps the flight mode spooling (an assumption), whether the game reports the eleven ships under the
+class names of the game data, and whether the stock values apply like this in the game.
 
 The Inventory tab (5.5) was tested the same way, 69 steps each in the classic and Leitstand views and 67 in the
 MFD view: blueprints from the running `Game.log` and from old logs, entries by hand, clearing and reading again,

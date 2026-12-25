@@ -9,7 +9,10 @@ const DEMO_SCN = {
   TANKEN: {op: 'REFUEL', cls: 'MISC_Starfarer', name: 'MISC Starfarer', space: true}, QT: {op: 'QUANTUM_NAVIGATION', qt: 'TRAVELING', mm: 'NAVIGATION', space: true},
   BODEN: {landed: true, gear: 'DEPLOYED', doors: 'OPENED', lock: 'UNLOCKED'}, FUSS: {foot: true}
 };
-function demoScene(mode) { Object.assign(DS, JSON.parse(JSON.stringify(DEMO_BASE)), DEMO_SCN[mode] || {}); DS.t0 = DS.t0 || Date.now(); }
+// Für Vorführung und Prüfung, als Zusatz in der Adresse: schiff=<Klassenname> setzt in den Szenen mit der Cutlass ein anderes Schiff aus den
+// Schiffsdaten, abbruch lässt einen Sprung acht Sekunden nach dem Wechsel der Szene vorzeitig enden, navsperre lässt den NAV-Modus nicht bereit werden.
+const DEMO_Q = new URLSearchParams(location.search);
+function demoScene(mode) { Object.assign(DS, JSON.parse(JSON.stringify(DEMO_BASE)), DEMO_SCN[mode] || {}); DS.t0 = DS.t0 || Date.now(); DS.sz = Date.now(); QWARN.leer(); } // der Wechsel der Szene ist kein abgebrochener Sprung
 const DEMO_GLOG = {ok: true, spieler: true, namen: true, slots: {helm: {n: 'Morozov-SH Helmet Aftershock'}, torso: {n: 'ORC-mkV Core Imperial'}, arme: {n: 'ORC-mkX Arms (XenoThreat v2)'}, beine: {n: 'ORC-mkV Legs Black'}, unter: {n: 'Odyssey II Undersuit Black/Blue'}, ruck: {n: 'Aril Backpack'}},
   waffen: [{n: 'P4-AR Rifle', ort: 'Hand'}, {n: 'Arclight Pistol', ort: 'Holster'}, {n: 'Killshot Rifle', ort: 'Rücken 2'}, {n: 'MaxLift Tractor Beam', ort: 'Rücken 3'}, {n: 'Pyro RYT Multi-Tool', ort: 'Werkzeug 1'}],
   sonst: [{n: 'MedPen (Hemozal)', anz: 2}, {n: 'OxyPen', anz: 1}], verletzt: {'Left arm': {sev: 'Minor', tier: 3, at: 0}}};
@@ -30,6 +33,8 @@ function demoFrame() {
     }
   };
   if (DS.foot) return f;
+  if (DEMO_Q.has('abbruch') && DS.qt === 'TRAVELING' && Date.now() - DS.sz > 8000) DS.qt = 'IDLE';
+  const wunsch = (DEMO_Q.get('schiff') || '').toLowerCase(), rec = wunsch && DS.cls === DEMO_BASE.cls ? SD.d[wunsch] : null, sperre = DEMO_Q.has('navsperre') && DS.qt === 'IDLE';
   f.actor.state.operatorMode = 'ACTOR_OPERATOR_MODE_' + DS.op;
   const trav = DS.qt === 'TRAVELING', v = DS.landed ? 0 : trav ? 2.4e7 : 150 + 30 * s(t / 4), ph = t % 184;
   const ins = {speed: v, hydrogenFuel: 0.43, quantumFuel: 0.38, gMeter: {current: 1 + 0.4 * s(t / 2), max: 4.2}, boost: {engaged: DS.op === 'COMBAT', output: 0.4, reserves: 0.6 + 0.3 * s(t / 6), critical: false},
@@ -38,16 +43,16 @@ function demoFrame() {
   const set = {ifcsSpacebreakEnablesBoost: false, advancedHudEnabledScm: true, advancedHudEnabledNav: false, advancedHudLabels: true, coursePrediction: true, ifcsGSafeDisabledByBoost: false, flightLightAmplification: false, ifcsProximityAssistLanding: av(1)};
   for (const k in DS.ifcs) set[k] = av(DS.ifcs[k]);
   const N = 'ANNUNCIATOR_STATE_NOMINAL';
-  f.vehicle = {state: {name: DS.name, className: DS.cls, manufacturer: '', type: 'VEHICLE_TYPE_SPACESHIP', lightsEnabled: DS.lights,
+  f.vehicle = {state: {name: rec ? rec.n : DS.name, className: rec ? wunsch : DS.cls, manufacturer: '', type: 'VEHICLE_TYPE_SPACESHIP', lightsEnabled: DS.lights,
     doors: {openState: 'DOOR_OPEN_STATE_' + DS.doors, lockState: 'DOOR_LOCK_STATE_' + DS.lock},
     annunciators: {pwr: N, wpn: DS.wpn ? N : 'ANNUNCIATOR_STATE_OFF', thr: 'ANNUNCIATOR_STATE_MINOR_ON', shld: DS.shd ? N : 'ANNUNCIATOR_STATE_OFF', cool: 'ANNUNCIATOR_STATE_MAJOR_ON', qdrv: N, radr: N, prox: N, hit: N,
       misl: DS.misl && (t % 24) > 16 ? 'ANNUNCIATOR_STATE_MAJOR_FLASHING' : DS.misl && (t % 24) > 10 ? 'ANNUNCIATOR_STATE_MINOR_ON' : N},
     flight: {state: {isLanded: DS.landed, gear: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_' + DS.gear, vtol: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED'}, settings: set, instruments: ins},
     power: {powerplants: DS.pp, engines: DS.pp && DS.eng, weapons: DS.pp && DS.wpn, coolers: DS.pp, lifeSupport: DS.pp, gravityGenerators: DS.pp, sensors: DS.pp, shieldGenerators: DS.pp && DS.shd, shieldEmitters: DS.pp && DS.shd},
     shields: {level: DS.pp && DS.shd ? 0.7 : 0, faces: DS.pp && DS.shd ? [0.9, 0.4 + 0.2 * s(t / 4), 0.8, 0.7] : [0, 0, 0, 0]}, health: 0.72,
-    masterMode: {mode: 'VEHICLE_MASTER_MODE_' + DS.mm, spooled: true},
+    masterMode: {mode: 'VEHICLE_MASTER_MODE_' + (sperre ? 'NAVIGATION' : DS.mm), spooled: !sperre},
     quantumTravel: trav ? {state: 'QUANTUM_TRAVEL_STATE_TRAVELING', spoolRatio: 1, calibrationRatio: 1, destination: {id: 'ArcCorp', displayName: 'ArcCorp'}, etaSeconds: 184 - ph, remainingDistanceM: 3.9e10 * (1 - ph / 184)} : {state: 'QUANTUM_TRAVEL_STATE_' + DS.qt, spoolRatio: 0, calibrationRatio: 0}}};
-  const wn = DS.cls === 'DRAK_Cutlass_Black' ? ['KLWE_LaserRepeater_S3_834300373229', 'KLWE_LaserRepeater_S3_834300373230', 'BEHR_LaserCannon_S4_834300373301', 'BEHR_LaserCannon_S4_834300373302'] : [];
+  const wn = DS.cls === 'DRAK_Cutlass_Black' && !rec ? ['KLWE_LaserRepeater_S3_834300373229', 'KLWE_LaserRepeater_S3_834300373230', 'BEHR_LaserCannon_S4_834300373301', 'BEHR_LaserCannon_S4_834300373302'] : [];
   f.weapons = {settings: DS.ws, presetIndex: 0, presetName: wn.length ? 'Alle Waffen' : '', weapons: wn.map(n => ({name: n, isPowered: DS.wpn, readyToFire: DS.wpn, containedInPreset: true})),
     countermeasures: [{type: 'COUNTERMEASURE_TYPE_DECOY', amount: 20}, {type: 'COUNTERMEASURE_TYPE_NOISE', amount: 4}]};
   return f;

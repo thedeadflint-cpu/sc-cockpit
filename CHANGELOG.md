@@ -1,5 +1,47 @@
 # SC Cockpit: Änderungen
 
+## 5.8 (25.12.2026), gegenüber 5.7
+
+### Neu
+
+- Schiffe mit Quantum Snare, Quantum Dampener oder EMP haben eine eigene Anzeige, sobald du darin sitzt: Mantis,
+  Scorpius Antares, Cutlass Blue, Guardian QI, Sabre Raven und Raven EX, Avenger Warlock, Hawk, Vanguard Sentinel,
+  Cyclone AA. Auf allen anderen Schiffen bleibt sie verborgen. Leitstand: eigener Reiter hinter Kampf. Klassische
+  Ansicht: Fenster „Interdiction und EMP“ in Kampf. MFD: Seite INTERDICTION in Kampf.
+- Sie zeigt, was das Gerät ab Werk leistet (Reichweite, Laden, Entladen, Abklingen, Distortion-Schaden, Abstand zur
+  Waffenruhezone), was das Spiel rundherum meldet, und eine Liste „Vor dem Auslösen“.
+- Eigene Uhr: Du tippst an, wenn du im Spiel lädst, auslöst oder abschaltest, das Dashboard zählt Laden und Abklingen
+  herunter. Die Uhr sendet nichts ans Spiel.
+- Leitstand, Anlagenschema: Der Abgang Q9 („Reserve“) trägt auf diesen Schiffen das Gerät mit dem Stand der Uhr.
+- Warnung „Quantensprung abgebrochen“, auf jedem Schiff: Endet ein Sprung, obwohl noch Strecke offen war, steht drei
+  Sekunden ein großer roter Hinweis in der Mitte, mit Warnton, wenn die Töne an sind.
+- Hinweis „NAV-Modus nicht bereit“: Wird der NAV-Modus weit länger nicht bereit, als der Antrieb zum Spulen braucht,
+  steht dezent ein roter Hinweis da.
+- Beide Warnungen lassen sich unter Optionen, Hinweise abschalten.
+
+### Geändert
+
+- Klassische Ansicht, Kampf: Auf diesen Schiffen steht „Interdiction und EMP“ an der Stelle der Raketen. Die Raketen
+  blendest du unter Optionen, Fenster wieder ein.
+
+### Behoben
+
+- Raketenliste in Kampf (klassische Ansicht und Leitstand): Zweistellige Stückzahlen standen abgeschnitten da, etwa
+  „1…“ statt „16×“ bei der Scorpius Antares. Das betraf 78 Schiffe. Auch der Schaden der großen Torpedos ist jetzt
+  ganz zu lesen.
+- Englischer Leitstand: Bei mehr als vier Meldungen blieb die Sammelzeile der Meldeliste deutsch („3 weitere“).
+
+### Offen
+
+- Für Snare, Dampener und EMP meldet das Spiel nichts und nimmt keine Befehle an. Das Dashboard weiß nicht, ob ein
+  Gerät lädt, läuft oder getroffen hat: Die Uhr zeigt nur, was du antippst.
+- Die Werte gelten ab Werk. Ein Gerät, das du selbst in ein anderes Schiff einbaust, erkennt das Dashboard nicht.
+- Warum ein Sprung endet, meldet das Spiel nicht. Snare, Hindernis und dein eigener Abbruch im Spiel sehen gleich aus,
+  darum heißt es „Mögliche Interdiction“.
+- Der NAV-Hinweis beruht auf der Annahme, dass ein Dampener den Flugmodus im Spulen festhält. Am echten Spiel ist das
+  nicht geprüft.
+- Geprüft mit der Demo und dem nachgebauten Spiel, nicht mit dem echten Spiel.
+
 ## 5.7 (24.12.2026), gegenüber 5.6.1
 
 ### Neu
