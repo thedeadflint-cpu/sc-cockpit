@@ -703,8 +703,8 @@ German/English pass over all three views ran as well, now including the Mantis, 
 aborted jump and the NAV notice. Six bugs turned up and are fixed. Four in the new display: a long device name was cut
 off at circuit Q9, the window was too low on phones, the English Leitstand tab bar overflowed with the Discord button,
 and the English MFD NAV page showed the notice half in German. Two older ones: the missile list cut off two-digit
-counts (“1…” instead of “16×”, 78 ships) and the damage of the large torpedoes, and the English Leitstand wrote
-“3 weitere” with more than four alerts. Not tested with the real game: whether a perfectly normal jump ends without
+counts (“1…” instead of “16×”, 78 ships) and the damage of the heaviest torpedoes and missiles, and the English
+Leitstand wrote “3 weitere” with more than four alerts. Not tested with the real game: whether a perfectly normal jump ends without
 the large notice (I do not know how exactly the game reports remaining time and distance at the end), whether a
 dampener really keeps the flight mode spooling (an assumption), whether the game reports the eleven ships under the
 class names of the game data, and whether the stock values apply like this in the game.

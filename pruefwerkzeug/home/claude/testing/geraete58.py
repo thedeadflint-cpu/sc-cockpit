@@ -347,7 +347,7 @@ async def main():
             check("gesendet wurden nur die getippten Tasten", k.sent + l.sent == [] and m.sent == ["v_master_mode_set_nav"], [k.sent, l.sent, m.sent])
 
         if "raketen" in TEILE:
-            # ---- Raketenliste in Kampf: Jede Zahl steht ganz da. Bis 5.7 war die Spalte der Stückzahl für zwei Stellen zu schmal (78 Schiffe), die des Schadens für die großen Torpedos
+            # ---- Raketenliste in Kampf: Jede Zahl steht ganz da. Bis 5.7 war die Spalte der Stückzahl für zwei Stellen zu schmal (78 Schiffe), die des Schadens für die schwersten Torpedos und Raketen (ab 100.000)
             await l.evaluate("pickView('auto')"); ctl(op="COMBAT", cls="RSI_Scorpius_Antares", name="RSI Scorpius Antares"); await l.wait_for_timeout(2200); z = await l.evaluate(RAKETEN)
             check("Leitstand, Antares im Kampf: Die Raketenliste zeigt „16×“ ganz", z.get("zahlen") == ["16×"] and not z["eng"] and not z["namen"], z)
             ctl(op="COMBAT", cls="RSI_Polaris", name="RSI Polaris"); await l.wait_for_timeout(2200); a = [await k.evaluate(RAKETEN), await l.evaluate(RAKETEN)]

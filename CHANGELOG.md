@@ -27,8 +27,8 @@
 ### Behoben
 
 - Raketenliste in Kampf (klassische Ansicht und Leitstand): Zweistellige Stückzahlen standen abgeschnitten da, etwa
-  „1…“ statt „16×“ bei der Scorpius Antares. Das betraf 78 Schiffe. Auch der Schaden der großen Torpedos ist jetzt
-  ganz zu lesen.
+  „1…“ statt „16×“ bei der Scorpius Antares. Das betraf 78 Schiffe. Auch der Schaden der schwersten Torpedos und
+  Raketen (ab 100.000) ist jetzt ganz zu lesen.
 - Englischer Leitstand: Bei mehr als vier Meldungen blieb die Sammelzeile der Meldeliste deutsch („3 weitere“).
 
 ### Offen

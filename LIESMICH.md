@@ -1077,8 +1077,8 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   behoben. Vier in der neuen Anzeige: Am Abgang Q9 war ein langer Gerätename abgeschnitten, auf dem Handy war das
   Fenster zu niedrig, im englischen Leitstand lief die Reiterleiste mit Discord-Knopf über, und die englische
   MFD-Seite NAV zeigte den Hinweis halb deutsch. Zwei ältere: Die Raketenliste schnitt zweistellige Stückzahlen ab
-  („1…“ statt „16×“, 78 Schiffe) und den Schaden der großen Torpedos, und der englische Leitstand schrieb bei mehr
-  als vier Meldungen „3 weitere“.
+  („1…“ statt „16×“, 78 Schiffe) und den Schaden der schwersten Torpedos und Raketen, und der englische Leitstand
+  schrieb bei mehr als vier Meldungen „3 weitere“.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
