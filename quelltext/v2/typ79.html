@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="/icon.png">
+<title>SC Cockpit</title>
+<!--SCC-->
+<style>/*CSS*/</style>
+</head>
+<body>
+<div id="rahmen"><canvas id="bild" role="img" aria-label="SC Cockpit, Bordanzeige Typ 79"></canvas></div>
+<div id="kopf"><span id="dcanker"></span><button type="button" id="updk" hidden>Update</button></div>
+<p id="hoch">Typ 79 ist für das Querformat gebaut. Drehe das Gerät.</p>
+<div id="hinweis" role="alert" hidden>
+  <h1>SC Cockpit · Typ 79</h1>
+  <p id="hinweisT"></p>
+  <div><button type="button" data-l="klassik">Klassisch</button><button type="button" data-l="mfd">MFD</button><button type="button" data-l="leitstand">Leitstand</button></div>
+</div>
+<script>
+/*GEMEINSAM*/
+/*HANDEL*/
+</script>
+<script>
+// Version 2 (Typ 79): Die Seite bringt den gemeinsamen Teil mit (Profil, Sprache, Datenstrom, Trading, Inventar, Discord).
+// Engine und Geräte liegen als Module im Programm und werden unter dem Stand des Programms geladen (siehe quelltext/v2/LIESMICH.md).
+(() => {
+  const el = id => document.getElementById(id);
+  // Kann die Seite nicht starten, sagt sie warum und bietet die anderen Ansichten an
+  window.TYP79_HINWEIS = text => { el('hinweisT').textContent = T(text); el('hinweis').hidden = false; };
+  el('hinweis').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (!b) return; PROF.d.look = b.dataset.l; PROF.save(); PROF.go(); });
+  trDom(document.body);
+  if (SCC.ohne) { window.TYP79_HINWEIS('Diese Ansicht braucht das Programm SC Cockpit. Öffne sie über das Programm.'); return; }
+  import('/v2/' + encodeURIComponent(SCC.v) + '/haupt.js').then(m => m.start()).catch(e => { MESS.fehler(e); window.TYP79_HINWEIS('Diese Ansicht ließ sich nicht starten. Die anderen Ansichten zeigen dieselben Daten.'); });
+})();
+</script>
+</body>
+</html>

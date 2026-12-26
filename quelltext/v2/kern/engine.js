@@ -1,0 +1,160 @@
+/* Die Engine: eine 3D-Szene (three.js) mit festem Blick auf das Gerät, dahinter die Nachbearbeitung wie durch eine Kamera
+   (Überstrahlen, Farbsäume, Randabschattung, Korn). Die Bühne misst 1600 × 900 Einheiten und liegt bei z = 0,
+   x nach rechts, y nach oben, der Nullpunkt in der Mitte. Bauteile ragen dem Betrachter entgegen (z > 0). */
+import * as THREE from '../lib/three.module.js';
+import { VS_VOLL, FS_HELL, FS_RUNTER, FS_HOCH, FS_SCHLUSS } from './shader.js';
+
+export const BUEHNE = { w: 1600, h: 900 };
+// Ruhig: Das Gerät verlangt weniger Bewegung, oder sie ist in den Optionen abgestellt (aus). Dann steht alles ohne Animation.
+const WENIGER = matchMedia('(prefers-reduced-motion: reduce)');
+export const RUHIG = { aus: false, get matches() { return this.aus || WENIGER.matches; }, get geraet() { return WENIGER.matches; } };
+export const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
+const FOV = 20, RAD = Math.PI / 180, LUFT = 1.012;   // LUFT: etwas Rand um die Bühne, damit beim Schwenk nichts abgeschnitten wird
+const ABSTAND = (BUEHNE.h / 2) * LUFT / Math.tan(FOV / 2 * RAD);
+
+// Gütestufen: Auflösung, Kantenglättung, Stufen des Überstrahlens, Bildrate
+export const GUETE = {
+  hoch: { dpr: 2, msaa: 4, stufen: 6, fps: 60 },
+  mittel: { dpr: 1.25, msaa: 4, stufen: 5, fps: 60 },
+  sparsam: { dpr: 1, msaa: 0, stufen: 4, fps: 30 },
+};
+
+export class Engine {
+  constructor(canvas, rahmen) {
+    this.canvas = canvas; this.rahmen = rahmen || canvas.parentElement;
+    const r = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+    r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping;
+    r.setClearColor(0x000000, 1);
+    this.halb = !!(r.extensions.get('EXT_color_buffer_float') || r.extensions.get('EXT_color_buffer_half_float'));
+    this.typ = this.halb ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    this.szene = new THREE.Scene();
+    this.kamera = new THREE.PerspectiveCamera(FOV, 16 / 9, 200, 9000);
+    this.kamera.position.set(0, 0, ABSTAND);
+    this.blick = new THREE.Vector3(0, 0, 0);
+    this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); this.quad.frustumCulled = false;
+    this.quadSzene = new THREE.Scene(); this.quadSzene.add(this.quad);
+    this.quadKamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    this.guete = 'mittel'; this.roehren = []; this.vorBild = []; this.ziele = [];
+    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, t: 0, wert: 60, langsam: 0 };
+    this.matHell = this.mat(FS_HELL, { tBild: null, uHalb: new THREE.Vector2(), uSchwelle: 0.62, uKnie: 0.5 });
+    this.matRunter = this.mat(FS_RUNTER, { tBild: null, uHalb: new THREE.Vector2() });
+    this.matHoch = this.mat(FS_HOCH, { tBild: null, tDazu: null, uHalb: new THREE.Vector2(), uStreu: 1, uAnteil: 1 });
+    this.matSchluss = this.mat(FS_SCHLUSS, { tSzene: null, tBluete: null, uBluete: 0.62, uKorn: 0.032, uVignette: 0.42, uSaum: 0.0035, uZeit: 0, uBelichtung: 1, uAufl: new THREE.Vector2(1, 1) });
+    this.film = this.matSchluss.uniforms;
+    this.strahl = new THREE.Raycaster(); this.zeiger = new THREE.Vector2();
+    this.schwenk = { x: 0, y: 0, zx: 0, zy: 0, an: true };
+    this.#zeigerEin();
+    this.passe();
+    if (window.ResizeObserver) new ResizeObserver(() => this.passe()).observe(this.rahmen);
+    addEventListener('resize', () => this.passe());
+  }
+
+  mat(fs, uniforms, vs = VS_VOLL) {
+    const u = {}; for (const k in uniforms) u[k] = { value: uniforms[k] };
+    return new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: u, depthTest: false, depthWrite: false });
+  }
+  ziel(w, h, opt = {}) {
+    return new THREE.WebGLRenderTarget(Math.max(1, w | 0), Math.max(1, h | 0), { type: this.typ, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false, generateMipmaps: false, ...opt });
+  }
+  durchlauf(material, ziel) { this.quad.material = material; this.renderer.setRenderTarget(ziel); this.renderer.render(this.quadSzene, this.quadKamera); }
+
+  setzeGuete(name) { if (!GUETE[name]) return; this.guete = name; this.passe(true); }
+
+  // Größe des Bildes an den Rahmen anpassen. Die Bühne bleibt ganz sichtbar, ein breiteres Fenster zeigt mehr vom Raum.
+  passe(neu = false) {
+    const w = Math.max(2, this.rahmen.clientWidth), h = Math.max(2, this.rahmen.clientHeight), G = GUETE[this.guete];
+    const dpr = Math.min(window.devicePixelRatio || 1, G.dpr);
+    const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
+    if (!neu && bw === this.bw && bh === this.bh) return;
+    this.bw = bw; this.bh = bh; this.dpr = dpr;
+    this.renderer.setPixelRatio(1); this.renderer.setSize(bw, bh, false);
+    this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
+    const asp = w / h, soll = BUEHNE.w / BUEHNE.h, k = this.kamera;
+    k.aspect = asp;
+    k.fov = asp >= soll ? FOV : 2 * Math.atan(Math.tan(FOV / 2 * RAD) * soll / asp) / RAD;
+    k.updateProjectionMatrix();
+    this.massstab = bh / BUEHNE.h / LUFT * (asp >= soll ? 1 : asp / soll);   // Bildpunkte je Bühnen-Einheit
+    for (const z of [this.rtSzene, ...(this.rtRunter || []), ...(this.rtHoch || [])]) z && z.dispose();
+    this.rtSzene = this.ziel(bw, bh, { depthBuffer: true, samples: G.msaa });
+    this.rtRunter = []; this.rtHoch = [];
+    let sw = bw, sh = bh;
+    for (let i = 0; i < G.stufen; i++) { sw = Math.max(2, sw >> 1); sh = Math.max(2, sh >> 1); this.rtRunter.push(this.ziel(sw, sh)); if (i < G.stufen - 1) this.rtHoch.push(this.ziel(sw, sh)); }
+    const roh = [1, 0.8, 0.62, 0.48, 0.38, 0.3].slice(0, G.stufen), sum = roh.reduce((a, b) => a + b, 0); this.gewichte = roh.map(v => v / sum);
+    this.film.uAufl.value.set(bw, bh);
+    for (const r of this.roehren) r.passe();
+  }
+
+  // Raum, der sich in Lack, Kunststoff und Tasten spiegelt: dunkel, mit wenigen weichen Lichtflächen
+  umgebung({ decke = 0xbfd4ff, deckeStark = 3.2, seite = 0xffd0a0, seiteStark = 1.1 } = {}) {
+    const raum = new THREE.Scene();
+    const kiste = new THREE.Mesh(new THREE.BoxGeometry(40, 24, 40), new THREE.MeshBasicMaterial({ color: 0x06080a, side: THREE.BackSide }));
+    raum.add(kiste);
+    const feld = (farbe, stark, w, h, pos, rot) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(farbe).multiplyScalar(stark), side: THREE.DoubleSide })); m.position.set(...pos); m.rotation.set(...rot); raum.add(m); };
+    feld(decke, deckeStark, 14, 3.2, [0, 10.5, 9], [Math.PI / 2, 0, 0]);
+    feld(decke, deckeStark * 0.5, 5, 2.2, [-11, 9, 14], [Math.PI / 2, 0, 0]);
+    feld(seite, seiteStark, 4, 7, [-18, 1, 8], [0, Math.PI / 2, 0]);
+    feld(0x9fb6c8, 0.5, 18, 5, [0, -2, 19], [0, 0, 0]);
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    const rt = pm.fromScene(raum, 0.035);
+    this.szene.environment = rt.texture; this.szene.environmentIntensity = 1;
+    pm.dispose(); kiste.geometry.dispose();
+  }
+
+  // ---- Zeiger: Tasten und Schirme treffen
+  #zeigerEin() {
+    const c = this.canvas; let gedrueckt = null;
+    const triff = ev => {
+      const b = c.getBoundingClientRect();
+      this.zeiger.set((ev.clientX - b.left) / b.width * 2 - 1, -((ev.clientY - b.top) / b.height * 2 - 1));
+      this.strahl.setFromCamera(this.zeiger, this.kamera);
+      const t = this.strahl.intersectObjects(this.ziele, false)[0];
+      if (!t) return null;
+      const g = t.object.userData.griff; if (!g) return null;
+      return g.triff ? g.triff(t) : g;
+    };
+    c.addEventListener('pointerdown', ev => { const g = triff(ev); if (!g) return; gedrueckt = g; g.runter && g.runter(); try { c.setPointerCapture(ev.pointerId); } catch (e) { /* ohne Belang */ } ev.preventDefault(); });
+    const los = ev => { const g = gedrueckt; gedrueckt = null; if (!g) return; const jetzt = ev.type === 'pointerup' ? triff(ev) : null; g.hoch && g.hoch(jetzt === g || (jetzt && g.id && jetzt.id === g.id)); };
+    c.addEventListener('pointerup', los); c.addEventListener('pointercancel', los);
+    c.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; const g = triff(ev); c.style.cursor = g && !g.stumm ? 'pointer' : 'default'; if (this.schwebt !== g) { this.schwebt && this.schwebt.schweb && this.schwebt.schweb(false); this.schwebt = g; g && g.schweb && g.schweb(true); } });
+    c.addEventListener('pointerleave', () => { this.schwebt && this.schwebt.schweb && this.schwebt.schweb(false); this.schwebt = null; this.schwenk.zx = this.schwenk.zy = 0; });
+    // Der Blick folgt dem Mauszeiger ein wenig: Glas und Tasten zeigen so ihre Tiefe
+    c.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse' || RUHIG.matches || !this.schwenk.an) return; const b = c.getBoundingClientRect(); this.schwenk.zx = klemme((ev.clientX - b.left) / b.width * 2 - 1, -1, 1); this.schwenk.zy = klemme((ev.clientY - b.top) / b.height * 2 - 1, -1, 1); });
+  }
+
+  // ---- Bildschleife
+  start() {
+    if (this.raf) return;
+    const tick = ms => { this.raf = requestAnimationFrame(tick); this.bild(ms / 1000); };
+    this.raf = requestAnimationFrame(tick);
+  }
+  halt() { cancelAnimationFrame(this.raf); this.raf = 0; }
+
+  bild(jetzt) {
+    const G = GUETE[this.guete];
+    if (window.FILM) jetzt = window.FILM.t;
+    else if (G.fps < 60 && jetzt - this.letzte < 1 / G.fps - 0.004) return;
+    const dt = klemme(jetzt - this.letzte, 0, 0.1); this.letzte = jetzt; this.zeit = jetzt; this.bildNr++;
+    const sw = this.schwenk;
+    if (sw.x !== sw.zx || sw.y !== sw.zy) {
+      const k = Math.min(1, dt * 2.6); sw.x += (sw.zx - sw.x) * k; sw.y += (sw.zy - sw.y) * k; if (Math.abs(sw.zx - sw.x) < 0.002) sw.x = sw.zx; if (Math.abs(sw.zy - sw.y) < 0.002) sw.y = sw.zy;
+      const wx = sw.x * 2.4 * RAD, wy = -sw.y * 1.5 * RAD; this.kamera.position.set(Math.sin(wx) * ABSTAND, Math.sin(wy) * ABSTAND, Math.cos(wx) * Math.cos(wy) * ABSTAND); this.kamera.lookAt(this.blick);
+    }
+    for (const f of this.vorBild) f(jetzt, dt);
+    for (const r of this.roehren) r.leuchte(dt, jetzt);
+    const R = this.renderer;
+    R.setRenderTarget(this.rtSzene); R.render(this.szene, this.kamera);
+    // Überstrahlen
+    const dn = this.rtRunter, up = this.rtHoch, n = dn.length;
+    let u = this.matHell.uniforms; u.tBild.value = this.rtSzene.texture; u.uHalb.value.set(0.5 / dn[0].width, 0.5 / dn[0].height);
+    this.durchlauf(this.matHell, dn[0]);
+    for (let i = 1; i < n; i++) { u = this.matRunter.uniforms; u.tBild.value = dn[i - 1].texture; u.uHalb.value.set(0.5 / dn[i].width, 0.5 / dn[i].height); this.durchlauf(this.matRunter, dn[i]); }
+    let klein = dn[n - 1]; const gw = this.gewichte;
+    for (let i = n - 2; i >= 0; i--) { u = this.matHoch.uniforms; u.tBild.value = klein.texture; u.tDazu.value = dn[i].texture; u.uStreu.value = i === n - 2 ? gw[n - 1] : 1; u.uAnteil.value = gw[i]; u.uHalb.value.set(0.5 / klein.width, 0.5 / klein.height); this.durchlauf(this.matHoch, up[i]); klein = up[i]; }
+    const f = this.film; f.tSzene.value = this.rtSzene.texture; f.tBluete.value = klein.texture; f.uZeit.value = RUHIG.matches ? 0 : jetzt;
+    this.durchlauf(this.matSchluss, null);
+    // Bildrate messen
+    const m = this.fpsMess; m.n++; m.t += dt;
+    if (m.t >= 1) { m.wert = m.n / m.t; m.langsam = m.wert < G.fps * 0.62 ? m.langsam + 1 : 0; m.n = 0; m.t = 0; if (m.langsam >= 4 && this.selbstSparen && !window.FILM) { m.langsam = 0; this.selbstSparen(); } }
+  }
+  einzelbild(t) { window.FILM = { t }; this.bild(t); }
+}

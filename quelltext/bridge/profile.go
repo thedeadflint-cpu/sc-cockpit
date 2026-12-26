@@ -147,7 +147,7 @@ func cleanName(n string) string {
 	return strings.TrimSpace(b.String())
 }
 
-// look nennt die Ansicht, die in einem Profil steht: "mfd", "leitstand" oder (auch ohne Angabe) "klassik".
+// look nennt die Ansicht, die in einem Profil steht: "mfd", "leitstand", "typ79a", "typ79b", "typ79c" oder (auch ohne Angabe) "klassik".
 func (s *profilStore) look(n int) string {
 	l, _ := s.ansicht(n)
 	return l
@@ -169,7 +169,8 @@ func (s *profilStore) ansicht(n int) (string, bool) {
 	json.Unmarshal(s.d.Profile[n-1].Daten, &d)
 	s.mu.Unlock()
 	fragt := string(bytes.TrimSpace(d.Wahl)) != "0"
-	if d.Look == "mfd" || d.Look == "leitstand" {
+	switch d.Look {
+	case "mfd", "leitstand", "typ79a", "typ79b", "typ79c": // typ79…: die drei Geräte der Version 2
 		return d.Look, fragt
 	}
 	return "klassik", fragt

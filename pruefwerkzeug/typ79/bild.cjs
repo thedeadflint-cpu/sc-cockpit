@@ -1,0 +1,58 @@
+// Standbilder der Version 2 (Typ 79) aus dem laufenden Programm, im Test-Browser (Node mit Playwright).
+//
+//   node bild.cjs <ziel.jpg|png> [--adresse=http://127.0.0.1:8942/typ79a] [--t=7] [--vor="JS"] [--nach=1.2]
+//   node bild.cjs <zielordner>   --folge=blaetter.json [--adresse=…] [--t=7]
+//
+// Die Uhr der Engine wird von Hand gestellt: Sie läuft in Schritten bis --t (Sekunden seit dem Einschalten, mehrere Werte
+// mit Komma ergeben mehrere Bilder). --vor ist JavaScript, das danach in der Seite läuft, dann laufen noch --nach Sekunden,
+// damit der Wechsel fertig gezeichnet ist. Mit --folge entsteht aus einer Liste von Schritten je ein Bild auf derselben Seite:
+//   [{ "name": "kampf-waffen", "vor": "zeige('kampf', 'waffen')", "nach": 1.2 }, …]
+// In --vor und in der Folge gibt es zeige(reiter, blatt) und warte(ms); TYP79.regie, TYP79.engine und TYP79.W sind die Seite selbst.
+// Weitere Schalter: --b=1600 --h=900 --dpr=1 --sprache=de|en --profil=1 (Cookie scp) --guete=hoch|mittel|sparsam --ruhig (Bewegung reduzieren)
+// Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
+const { chromium } = require('playwright');
+const fs = require('fs'), path = require('path');
+const arg = Object.fromEntries(process.argv.slice(3).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
+const ziel = process.argv[2];
+if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--t=7] [--vor="JS"]  oder  node bild.cjs <ordner> --folge=datei.json'); process.exit(2); }
+(async () => {
+  const adresse = arg.adresse || 'http://127.0.0.1:8942/typ79a';
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--headless=new', '--no-sandbox'] } : {});
+  const k = await b.newContext({ viewport: { width: +(arg.b || 1600), height: +(arg.h || 900) }, deviceScaleFactor: +(arg.dpr || 1), locale: arg.sprache === 'en' ? 'en-US' : 'de-DE', reducedMotion: arg.ruhig ? 'reduce' : 'no-preference' });
+  if (arg.profil) await k.addCookies([{ name: 'scp', value: String(arg.profil), url: new URL(adresse).origin }]);
+  const p = await k.newPage();
+  const fehler = []; p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) fehler.push(m.type() + ': ' + m.text().slice(0, 600)); }); p.on('pageerror', e => fehler.push('uncaught: ' + String(e.stack || e).slice(0, 900)));
+  await p.addInitScript(a => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: a.guete || '' }; }, arg);
+  await p.goto(adresse);
+  try { await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 60000 }); } catch (e) { fehler.push('Die Seite wurde nicht bereit'); }
+  try { await p.waitForFunction(() => window.TYP79.W.status !== 'starting' || window.TYP79.W.demo, null, { timeout: 5000 }); } catch (e) { fehler.push('Kein Status vom Programm'); }
+  // Helfer für --vor: ein Blatt gezielt zeigen (der Reiter allein blättert sonst beim zweiten Tipp weiter)
+  await p.addScriptTag({ content: `window.warte = ms => new Promise(r => setTimeout(r, ms));
+    window.zeige = (seite, blatt) => { const r = TYP79.regie; if (r.E.seite !== seite) r.reiter(seite); if (blatt) { r.blattWahl[r.V.seite] = blatt; r.stand(); } };` });
+  const schritt = +(arg.schritt || 0.1), t0 = Date.now();
+  const lauf = (von, bis) => p.evaluate(async ({ von, bis, schritt }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + schritt; t < bis - 1e-9; t += schritt) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von, bis, schritt });
+  // Die Seite verbietet eval (Content-Security-Policy), ein eingefügtes Skript ist erlaubt
+  const fuehre = async (js, wo) => { await p.addScriptTag({ content: 'window.__vor = 0; (async () => {' + js + '\n})().then(() => { window.__vor = 1; }, e => { window.__vor = String(e && e.stack || e); });' }); await p.waitForFunction(() => window.__vor, null, { timeout: 20000 }); const r = await p.evaluate(() => window.__vor); if (r !== 1) fehler.push(wo + ': ' + r); await p.waitForTimeout(250); };
+  const foto = name => p.screenshot({ path: name, type: name.endsWith('.png') ? 'png' : 'jpeg', quality: name.endsWith('.png') ? undefined : 90 });
+  const zeiten = String(arg.t || '7').split(',').map(Number);
+  await lauf(0, zeiten[0]);
+  let jetzt = zeiten[0], bilder = 0;
+  if (arg.folge) {
+    fs.mkdirSync(ziel, { recursive: true });
+    for (const s of JSON.parse(fs.readFileSync(arg.folge, 'utf8'))) {
+      if (s.vor) await fuehre(s.vor, s.name);
+      const bis = jetzt + (s.nach === undefined ? 1.2 : +s.nach); await lauf(jetzt, bis); jetzt = bis;
+      if (s.name) { await foto(path.join(ziel, s.name + '.jpg')); bilder++; }
+    }
+  } else {
+    if (arg.vor) { await fuehre(arg.vor, '--vor'); const bis = jetzt + (arg.nach === undefined ? 1.2 : +arg.nach); await lauf(jetzt, bis); jetzt = bis; }
+    const versatz = jetzt - zeiten[0];
+    for (const t of zeiten) {
+      if (bilder) { await lauf(jetzt, t + versatz); jetzt = t + versatz; }
+      await foto(zeiten.length > 1 ? ziel.replace(/(\.\w+)$/, '-' + String(bilder + 1).padStart(2, '0') + '$1') : ziel); bilder++;
+    }
+  }
+  console.log('Bilder:', bilder, '· Dauer', ((Date.now() - t0) / 1000).toFixed(1) + ' s', fehler.length ? '\nMELDUNGEN:\n' + [...new Set(fehler)].slice(0, 20).join('\n') : '· keine Meldungen');
+  await b.close();
+  process.exit(fehler.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });
