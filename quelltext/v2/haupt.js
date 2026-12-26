@@ -4,6 +4,7 @@
 import { Engine } from './kern/engine.js';
 import { ladeSchriften } from './kern/zeichner.js';
 import { W, ladeDaten } from './daten/modell.js';
+import { DEMO } from './daten/demo.js';
 import { REITER, blaetterVon } from './blatt/blaetter.js';
 import { Regie } from './regie.js';
 import { Optionen } from './optionen.js';
@@ -11,7 +12,7 @@ import { Optionen } from './optionen.js';
 const el = id => document.getElementById(id);
 // Welches der drei Geräte: aus der Adresse (/typ79a, /typ79b, /typ79c), sonst aus dem Profil
 // Jedes Gerät ist ein eigenes Modul: Geladen wird nur das gewählte
-const GERAETE = { a: () => import('./typ/a.js') };
+const GERAETE = { a: () => import('./typ/a.js'), b: () => import('./typ/b.js'), c: () => import('./typ/c.js') };
 const kennung = () => { const m = /^\/typ79([abc])$/.exec(location.pathname) || /^typ79([abc])$/.exec(String(PROF.d.look || '')); return m && GERAETE[m[1]] ? m[1] : 'a'; };
 
 export async function start() {
@@ -53,7 +54,7 @@ export async function start() {
   });
   el('bild').addEventListener('contextmenu', e => e.preventDefault());
 
-  window.TYP79 = { engine, regie, W }; // für die Prüfskripte
+  window.TYP79 = { engine, regie, W, DEMO }; // für die Prüfskripte
   regie.verbinde();
   if (probe.guete) engine.setzeGuete(probe.guete);
   if (!probe.halt) engine.start();

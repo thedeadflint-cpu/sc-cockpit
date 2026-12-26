@@ -83,7 +83,7 @@ const wSchild = () => ['Schild', W.schild.da ? pz(W.schild.ges) : 'n/v', W.schil
 const wModus = () => ['Flugmodus', W.modus || '--', '', ''];
 const bVorrat = () => [['H2', W.h2, knapp(W.h2)], ['QT', W.qt, knapp(W.qt)]];
 const bStand = () => [['Schild', W.schild.da ? W.schild.ges : null, schwach(W.schild.ges)], ['Rumpf', W.rumpf, schwach(W.rumpf)]];
-const bAlle = typ => typ === 'c' ? [['Tempo', zahl(W.tempo) && W.boostMax ? Math.min(100, W.tempo / W.boostMax * 100) : null, '', W.scm && W.boostMax ? W.scm / W.boostMax * 100 : null], ['Boost', W.boost, ''], ...bVorrat(), ...bStand()] : [...bVorrat(), ...bStand()];
+const bAlle = typ => typ === 'c' ? [['Tempo %', zahl(W.tempo) && W.boostMax ? Math.min(100, W.tempo / W.boostMax * 100) : null, '', W.scm && W.boostMax ? W.scm / W.boostMax * 100 : null], ['Boost', W.boost, ''], ...bVorrat(), ...bStand()] : [...bVorrat(), ...bStand()];
 const wStand = () => [wSchild(), wRumpf(), wTempo(), wModus()];
 
 /* ---------------------------------------------------------------- Listen */
@@ -213,7 +213,7 @@ export const BLAETTER = {
     { id: 'lage', n: 'Lage', g: 'flug', kopf: kopfLage, werte: flugWerte, leiste: tempoLeiste, balken: (R, typ) => bAlle(typ), tasten: [K.fahrwerk, K.licht, K.entkoppelt, K.atc, K.modus, K.tueren, K.schloss, K.bereit] },
     { id: 'steuerung', n: 'Steuerung', g: 'liste', raster: 2, th: 52, liste: listeIfcs, kopf: () => 'IFCS', werte: () => [wTempo(), wG(), ['G-Spitze', n1(W.gSpitze), 'G'], wModus(), ['Boost', pz(W.boost), '%']], balken: (R, typ) => bAlle(typ), tasten: [K.limitM, K.limitP, K.gReset, K.hud, K.nacht, K.limit, K.esp, K.entkoppelt] },
     { id: 'anlagen', n: 'Anlagen', g: 'anlagen', kopf: () => UF('{0} von {1} ein', ANLAGEN.filter(([k]) => W.anlagen[k]).length, ANLAGEN.length), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.energie, K.trieb, K.waffenE, K.schilde, K.auf, K.zu, K.sperren, K.entsperren] },
-    { id: 'schiff', n: 'Schiff', g: 'liste', liste: listeSchiff, kopf: () => U('Schiffsdaten'), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.bereit, K.luken, K.tueren, K.schloss, K.licht, K.fahrwerk, K.atc, K.karte] }
+    { id: 'schiff', n: 'Schiff', g: 'liste', liste: listeSchiff, kopf: () => U('Schiffsdaten'), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.bereit, K.luken, K.tueren, K.schloss, K.licht, K.fahrwerk, K.karte, { n: 'Schleudersitz', a: 'v_eject', halten: 1500, z: () => ['1,5 s halten', 0], rot: true }] }
   ],
   kampf: [
     BLATT_KAMPF,
@@ -250,7 +250,7 @@ export const BLAETTER = {
       balken: () => { const p = W.pilot; return [['Gesundheit', p.gesund, schwach(p.gesund)], ['O2', p.o2, schwach(p.o2)], ['Nahrung', p.hunger, knapp(p.hunger)], ['Wasser', p.durst, knapp(p.durst)]]; },
       tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, emote('wave', 'Winken'), emote('salute', 'Salut'), emote('agree', 'Ja')] },
     { id: 'ausruestung', n: 'Ausrüstung', g: 'liste', liste: listeAusruestung, kopf: () => U('Rüstung, Waffen, Verbrauch'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
-    { id: 'gesten', n: 'Gesten', g: 'liste', raster: 3, liste: listeGesten, kopf: () => UF('{0} Gesten', EMO.length), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
+    { id: 'gesten', n: 'Gesten', g: 'liste', raster: 3, th: 36, liste: listeGesten, kopf: () => UF('{0} Gesten', EMO.length), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
     { id: 'umgebung', n: 'Umgebung', g: 'liste', liste: listeUmgebung, kopf: () => W.ort.length ? W.ort[W.ort.length - 1] : U('Ort unbekannt'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] }
   ],
   trading: [

@@ -2,7 +2,7 @@
    Das Bild der Röhre misst 1024 × 768 logische Punkte. Vorbild sind die Terminals der Filme: Ordner links, große Vektorgrafik,
    Datenspalte in inversen Feldern, der Auftrag als Laufschrift in breiter Schrift. */
 import * as THREE from '../lib/three.module.js';
-import { klemme } from '../kern/engine.js';
+import { klemme, RUHIG } from '../kern/engine.js';
 import { Roehre } from '../kern/roehre.js';
 import { blendeGeo, platteGeo, stelle, maleKlein } from '../kern/bauteile.js';
 import { Zeichner, Fernschreiber, Herzlinie, G, NF0, NF1, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
@@ -127,7 +127,8 @@ export class TypA extends Typ {
   wert() {
     const V = this.V;
     for (const [k] of LAMPEN) this.leuchten[k].setze(W.leuchten[k]);
-    V.tasten.forEach((k, i) => { const T = this.tasten[i]; if (!T) return; if (!k) { T.benenne('', 'F' + (i + 1), 0); T.setze('', 0); return; } T.benenne(k.n, 'F' + (i + 1), k.halten || 0); T.setze(k.z, k.an, k.rot ? '#ff5a3c' : '#2ee07a'); });
+    V.tasten.forEach((k, i) => { const T = this.tasten[i]; if (!T) return; if (!k) { T.benenne('', 'F' + (i + 1), 0); T.setze('', 0); return; } T.benenne(k.n, 'F' + (i + 1), k.halten || 0, k.frei ? '' : G('n/v')); T.setze(k.z, k.an, k.rot ? '#ff5a3c' : '#2ee07a'); });
+    this.not.setze(G(V.notFrei ? 'Gesichert' : 'n/v'), 0);
     this.sperre.setze(G(V.sperre ? 'Gesperrt' : 'Frei'), V.sperre ? 1 : 0, '#ffc933'); this.tonTaste.setze(G(V.ton ? 'Ein' : 'Aus'), V.ton ? 1 : 0);
     // Uhr (Leuchtanzeige)
     if (this.uhrText !== V.uhr) { this.uhrText = V.uhr; const u = this.uhr; u.c.fillStyle = '#000'; u.c.fillRect(0, 0, u.w, u.h); u.Z.text(u.w / 2, 36, '88:88:88', { f: 'segment', px: 29, farbe: '#06231f', aus: 'm', sperr: 1 }); u.Z.text(u.w / 2, 36, V.uhr, { f: 'segment', px: 29, farbe: '#5fffe0', aus: 'm', sperr: 1 }); u.neu(); }
@@ -148,7 +149,7 @@ export class TypA extends Typ {
   }
 
   male(t) {
-    const r = this.r, c = r.ctx, Z = this.Z, V = this.V, blink = (t % 1) < 0.5;
+    const r = this.r, c = r.ctx, Z = this.Z, V = this.V, blink = RUHIG.matches || (t % 1) < 0.5;
     c.fillStyle = '#000'; c.fillRect(0, 0, B.w, B.h); c.drawImage(this.fest, 0, 0, B.w, B.h);
     // Kopfleiste: Schiff links, Ort und Uhr rechts
     Z.flaeche(20, 18, 984, 26, F.flaeche);
@@ -162,10 +163,15 @@ export class TypA extends Typ {
     // Zeile darunter: Verbindung und Betriebsart
     const mb = Math.max(50, Z.breite(V.marke, { px: 10.5, sperr: 1.5 }) + 14);
     Z.invers(20, 53, mb, 17, V.marke, { flaeche: W.ok || W.demo ? F.mittel : F.warn, tinte: W.ok || W.demo ? F.tinte : F.warnTinte, px: 10.5, sperr: 1.5, aus: 'm' });
-    let x = 198; const paar = (n, v) => { x += Z.text(x, 65, n, { px: 10.5, farbe: F.mittel, sperr: 1.5 }) + 8; x += Z.text(x, 65.5, v, { f: 'film', px: 12, farbe: F.hell, sperr: 1.5 }) + 24; };
-    if (!W.zuFuss) { paar(G('Modus'), W.modus || '--'); if (W.mm === 'NAVIGATION') paar(G('Antrieb'), G(W.bereit ? 'Bereit' : 'Spult')); }
-    if (W.lage) paar(G('Lage'), G(W.lage));
-    Z.text(1004, 65, G('Datum') + ' ' + V.datum, { px: 10.5, farbe: F.mittel, aus: 'r', sperr: 1.2 });
+    const I = this.bannerInfo, M = V.meldung;
+    if (I && I.klein) this.maleStreifenIn(Z, c, 198, 53, 544, 17, F, { px: 10.5, sperr: 0.8 });
+    else {
+      let x = 198; const paar = (n, v) => { x += Z.text(x, 65, n, { px: 10.5, farbe: F.mittel, sperr: 1.5 }) + 8; x += Z.text(x, 65.5, v, { f: 'film', px: 12, farbe: F.hell, sperr: 1.5 }) + 24; };
+      if (!W.zuFuss) { paar(G('Modus'), W.modus || '--'); if (W.mm === 'NAVIGATION') paar(G('Antrieb'), G(W.bereit ? 'Bereit' : 'Spult')); }
+      if (W.lage) paar(G('Lage'), G(W.lage));
+    }
+    if (M) { const ms = { px: 10.5, sperr: 1 }, mb = Math.min(250, Z.breite(M.t, ms) + 16); Z.invers(1004 - mb, 53, mb, 17, M.t, { ...ms, flaeche: M.art === 'rot' ? F.rot : M.art === 'warn' ? F.warn : F.flaeche, tinte: M.art === 'rot' ? F.rotTinte : M.art === 'warn' ? F.warnTinte : F.tinte, aus: 'm' }); }
+    else Z.text(1004, 65, G('Datum') + ' ' + V.datum, { px: 10.5, farbe: F.mittel, aus: 'r', sperr: 1.2 });
     this.maleOrdner(Z);
     this.maleKopfSeite(Z);
     // Grafik und Datenspalte, bei breiten Listen ein Feld über beide
@@ -173,15 +179,15 @@ export class TypA extends Typ {
     Z.kasten(R.x, R.y, R.w, R.h, F.matt, 1);
     if (V.def.g !== 'liste') {
       Z.skala(R.x + 1, R.y + R.h - 1, R.w - 2, 68, { lang: 6, kurz: 3, jede: 4, farbe: F.matt, seite: -1 }); Z.skala(R.x + 1, R.y + 1, R.h - 2, 49, { senkrecht: true, lang: 6, kurz: 3, jede: 4, farbe: F.matt });
-      for (const [kx, ky] of [[R.x + 20, R.y + 20], [R.x + R.w - 20, R.y + 20], [R.x + 20, R.y + R.h - 20], [R.x + R.w - 20, R.y + R.h - 20]]) Z.kreuz(kx, ky, 7, F.mittel, 1);
+      if (V.def.g === 'flug' || V.def.g === 'quantum') for (const [kx, ky] of [[R.x + 20, R.y + 20], [R.x + R.w - 20, R.y + 20], [R.x + 20, R.y + R.h - 20], [R.x + R.w - 20, R.y + R.h - 20]]) Z.kreuz(kx, ky, 7, F.mittel, 1);
     }
-    Z.beschneide(R.x + 1, R.y + 1, R.w - 2, R.h - 2, () => this.maleGrafik(c, Z, R, F, t, { flug: () => this.maleFlug(Z, c, t), quantum: () => this.maleQuantum(Z, c, t) }));
+    Z.beschneide(R.x + 1, R.y + 1, R.w - 2, R.h - 2, () => this.maleGrafik(c, Z, R, F, t, { flug: k => this.maleFlug(Z, c, k.t), quantum: k => this.maleQuantum(Z, c, k.t) }));
     if (!V.def.breit) this.maleSpalte(Z);
     this.maleSchreiber(Z, t);
     this.malePilot(Z, c);
     this.maleKonto(Z);
     this.maleAnlagen(Z, blink);
-    if (this.bannerInfo) this.maleBannerIn(Z, c, GRAFIK.x + 40, GRAFIK.y + 52, GRAFIK.w - 80, 62, F, blink, { px: 10.5, sperr: 1.2 });
+    if (I && !I.klein) this.maleBannerIn(Z, c, GRAFIK.x + 40, GRAFIK.y + 52, GRAFIK.w - 80, 62, F, blink, { px: 10.5, sperr: 1.2 });
     if (this.todAn) this.maleTodIn(Z, c, 232, 250, 560, 200, F);
     r.neu();
   }
@@ -260,7 +266,7 @@ export class TypA extends Typ {
       for (let m = Math.ceil((mitte - spanne / 2) / schritt) * schritt; m <= mitte + spanne / 2; m += schritt) { const py = hy + hh / 2 - (m - mitte) / spanne * hh, gross = Math.round(m / schritt) % 5 === 0; Z.linie(hx, py, hx + (gross ? 9 : 4), py, gross ? F.klar : F.matt, 1); if (gross) Z.text(hx + 13, py + 3.5, weit ? NF0.format(m / 1000) + 'K' : NF0.format(m), { px: 10, farbe: F.mittel }); }
       c.fillStyle = F.hell; c.beginPath(); c.moveTo(hx - 3, hy + hh / 2); c.lineTo(hx - 12, hy + hh / 2 - 5); c.lineTo(hx - 12, hy + hh / 2 + 5); c.closePath(); c.fill();
       Z.text(hx - 16, hy + hh / 2 + 4, NF0.format(W.hoehe), { px: 12, farbe: F.hell, aus: 'r' });
-      Z.text(hx + 2, hy - 9, G('Höhe') + ' M', { px: 10, farbe: F.mittel, aus: 'm', sperr: 1.2 });
+      Z.text(R.x + R.w - 34, hy - 9, G('Höhe') + ' M', { px: 10, farbe: F.mittel, aus: 'r', sperr: 1.2 });
     }
   }
 
@@ -286,7 +292,7 @@ export class TypA extends Typ {
       this.kasten(Z, c, zx + 40, zy - 34, 92, 36);
       Z.text(zx + 46, zy - 19, G('Reststrecke'), { px: 10.5, farbe: F.klar, sperr: 0.8, max: 82 });
       Z.text(zx + 46, zy - 5, strecke(Q.rest).toUpperCase(), { px: 12, farbe: F.hell, sperr: 0.6, max: 82 });
-      Z.text(zx + 86, R.y + 30, Q.ziel.toUpperCase(), { f: 'film', px: 12, farbe: F.weiss, aus: 'm', sperr: 2, max: 250 });
+      Z.text(R.x + R.w - 34, R.y + 30, Q.ziel.toUpperCase(), { f: 'film', px: 12, farbe: F.weiss, aus: 'r', sperr: 2, max: 300 });
     } else Z.text(zx, zy + 122, G('Kein Ziel gewählt'), { px: 11, farbe: F.mittel, aus: 'm', sperr: 1.4 });
     Z.kreuz(px, py, 5, F.hell, 1); Z.kreis(px, py, 9, F.klar, 1);
     Z.text(px + 16, py - 11, (W.schiff || '').toUpperCase(), { px: 10.5, farbe: F.klar, sperr: 0.8, max: 170 });
@@ -296,7 +302,7 @@ export class TypA extends Typ {
     this.kasten(Z, c, bx - 8, by - 8, 372, 60);
     [['Spule', Q.spule], ['Eichung', Q.eichung]].forEach(([n, v], i) => { const y = by + i * 24; Z.text(bx, y + 12, G(n), { px: 11, farbe: F.mittel, sperr: 1.2, max: 70 }); Z.glieder(bx + 74, y + 1, 220, 13, zahl(v) ? v / 100 : 0, 22, F.klar, F.fein, 2); Z.text(bx + 356, y + 12.5, pzt(v), { px: 12, farbe: F.hell, aus: 'r' }); });
     Z.text(R.x + 34, R.y + 28, G('Sprungbahn'), { px: 10, farbe: F.mittel, sperr: 1.4 }); Z.text(R.x + 34, R.y + 41, G('Antrieb') + ' ' + G(QT_WORT[Q.zs] || '--'), { px: 10.5, farbe: F.klar, sperr: 0.8 });
-    Z.text(R.x + R.w - 14, R.y + R.h - 12, G('Schema · nicht maßstäblich'), { px: 9, farbe: F.matt, aus: 'r', sperr: 0.8 });
+    Z.text(R.x + R.w - 34, R.y + R.h - 11, G('Schema · nicht maßstäblich'), { px: 9, farbe: F.matt, aus: 'r', sperr: 0.8 });
     Z.invers(R.x + R.w - 152, R.y + R.h - 62, 138, 36, dauer(Q.eta), { flaeche: zahl(Q.eta) ? F.flaeche : F.matt, tinte: F.tinte, px: 24, sperr: 1.5, aus: 'm' });
     Z.text(R.x + R.w - 83, R.y + R.h - 68, G('Ankunft in'), { px: 10, farbe: F.mittel, aus: 'm', sperr: 1.6 });
   }
@@ -323,7 +329,8 @@ export class TypA extends Typ {
     });
     if (!nB) return;
     y = Dp.y + Dp.h - 6 - nB * 17.5; Z.linie(x, y - 7, r, y - 7, F.matt, 1);
-    V.balken.forEach(([n, v, art]) => { const farbe = art === 'rot' ? F.rot : art === 'warn' ? F.warn : F.klar; Z.text(x, y + 10.5, n, { px: 11, farbe: F.klar, sperr: 1.2, max: 54 }); Z.glieder(x + 58, y, 128, 11, zahl(v) ? v / 100 : 0, 22, farbe, F.fein, 2); Z.text(r, y + 10.5, pzt(v), { px: 11.5, farbe: zahl(v) ? F.hell : F.matt, aus: 'r' }); y += 17.5; });
+    const ns = { px: 11, sperr: 1.2 }, nb = klemme(Math.max(...V.balken.map(q => Z.breite(q[0], ns))), 40, 92), bx = x + nb + 6, bb = r - 44 - bx;
+    V.balken.forEach(([n, v, art]) => { const farbe = art === 'rot' ? F.rot : art === 'warn' ? F.warn : F.klar; Z.text(x, y + 10.5, n, { ...ns, farbe: F.klar, max: nb }); Z.glieder(bx, y, bb, 11, zahl(v) ? v / 100 : 0, Math.max(10, Math.round(bb / 5.8)), farbe, F.fein, 2); Z.text(r, y + 10.5, pzt(v), { px: 11.5, farbe: zahl(v) ? F.hell : F.matt, aus: 'r' }); y += 17.5; });
   }
 
   maleSchreiber(Z, t) {
@@ -333,7 +340,7 @@ export class TypA extends Typ {
       const st = this.stil(z), farbe = z.k === 'rot' ? F.rot : z.k === 'warn' ? F.warn : z.k === 'hell' ? F.weiss : F.klar;
       const b = z.t ? Z.text(T.x + 18, y, z.t, { ...st, farbe }) : 0;
       if (z.u && z.t) Z.linie(T.x + 18, y + 5, T.x + 18 + b, y + 5, farbe, 1.4);
-      if (z.zeiger && ((t * 2.2) % 1 < 0.6 || this.fs.beschaeftigt)) Z.flaeche(T.x + 18 + b + (z.t ? 5 : 0), y - 12, 9, 15, F.hell);
+      if (z.zeiger && (RUHIG.matches || (t * 2.2) % 1 < 0.6 || this.fs.beschaeftigt)) Z.flaeche(T.x + 18 + b + (z.t ? 5 : 0), y - 12, 9, 15, F.hell);
       y += 25;
     }
   }
@@ -368,5 +375,5 @@ export class TypA extends Typ {
   }
 
   // ---- Schnittstelle der Regie
-  zeige() { this.setzeFlaechen(); }
+  zeige() { super.zeige(); this.setzeFlaechen(); }
 }

@@ -63,7 +63,7 @@ export function ruhe(k, info) {
   Z.ecken(cx - 150 * sk, cy - 54 * sk, 300 * sk, 108 * sk, 14 * sk, P.matt, 1);
   Z.text(cx, cy - 12 * sk, G(info[0]), tt(P, 15, { farbe: P.hell, aus: 'm', sperr: 3, max: 280 * sk }));
   umbruch(Z, gross(U(info[1])), Math.min(R.w - 40, 420 * sk), s, 3).forEach((z, i) => Z.text(cx, cy + (14 + i * 15) * sk, z, { ...s, farbe: P.mittel, aus: 'm' }));
-  if ((t * 1.2) % 1 < 0.6) Z.flaeche(cx - 5 * sk, cy - 44 * sk, 10 * sk, 3 * sk, P.klar);
+  if (k.ruhig || (t * 1.2) % 1 < 0.6) Z.flaeche(cx - 5 * sk, cy - 44 * sk, 10 * sk, 3 * sk, P.klar);
 }
 
 /* ---------------------------------------------------------------- Schiff, Schildring */
@@ -151,28 +151,35 @@ function liste(k) {
     for (const [id, x, zeichen] of [['seite-', bx, '<'], ['seite+', bx + bw + 6, '>']]) { const d = fl && fl(id); if (d) Z.flaeche(x, by, bw, M.fuss, P.fein); Z.kasten(x, by, bw, M.fuss, d ? P.weiss : P.mittel, 1); Z.text(x + bw / 2, fy, zeichen, st(P, 13, { farbe: P.hell, aus: 'm' })); }
     Z.text(bx - 10 * sk, fy, G('Seite') + ' ' + (S.ab + 1) + '/' + seiten, st(P, 10.5, { farbe: P.klar, aus: 'r', sperr: 1 }));
   }
-  if (L.fuss) Z.text(R.x + 10, fy, gross(L.fuss), st(P, 10, { farbe: farbeArt(P, L.fussArt, P.mittel), sperr: 0.4, max: (seiten > 1 ? bx - 96 * sk : R.x + R.w - 10) - R.x - 10 }));
+  if (L.fuss) { // passt der Hinweis nicht in eine Zeile, bricht er in zwei um, statt unlesbar klein zu werden
+    const s = st(P, 10, { farbe: farbeArt(P, L.fussArt, P.mittel), sperr: 0.4 }), max = (seiten > 1 ? bx - 96 * sk : R.x + R.w - 10) - R.x - 10, text = gross(L.fuss);
+    if (Z.breite(text, s) <= max * 1.1) Z.text(R.x + 10, fy, text, { ...s, max });
+    else { const s2 = { ...s, px: s.px * 0.95 }; umbruch(Z, text, max, s2, 2).forEach((z, i) => Z.text(R.x + 10, fy + (i * 11 - 5.5) * sk, z, { ...s2, max })); }
+  }
 }
 
 /* ---------------------------------------------------------------- Kampf und Turm: Schiff im Schildring, Bordwaffen, Abwehr */
 function kampf(k) {
-  const { Z, P, W, blink } = k, sk = P.sk, [A, B] = teile(k.R, 0.46, 0.5);
-  const cx = A.x + A.w / 2, cy = A.y + A.h / 2 + 6 * sk, r = Math.min(A.w * 0.34, (A.h - 70 * sk) * 0.42);
+  const { Z, P, W, blink } = k, sk = P.sk, [A, B] = teile(k.R, 0.46, 0.5), eng = B.y > A.y;
+  // Nebeneinander steht der Ring mittig und die Bedrohung darunter. Übereinander (schmales Feld) steht der Ring links, daneben Angaben, Bedrohung und Täuschkörper.
+  const T = eng ? { x: A.x + Math.round(A.w * 0.5), y: A.y, w: A.w - Math.round(A.w * 0.5), h: A.h } : A;
+  const cx = eng ? A.x + A.w * 0.25 : A.x + A.w / 2, cy = A.y + A.h / 2 + (eng ? 2 : 6) * sk;
+  const r = eng ? Math.min(A.w * 0.25 - 46 * sk, (A.h - 96 * sk) / 2) : Math.min(A.w / 2 - 52 * sk, A.h / 2 - 84 * sk); // die Zahlen der Schildseiten stehen außen am Ring, darunter bleibt Platz für die Bedrohung
   kranz(k, cx, cy, r + 12 * sk, W.kurs); schildRing(k, cx, cy, r);
   schiffsBild(k, cx, cy, r * 1.5, r * 1.5, r * 0.8);
   for (const [key, a0, a1] of W.schild.bogen) { const m = (a0 + a1) / 2 * D, v = W.schild[key], rt = r + 34 * sk; Z.text(cx + rt * Math.sin(m), cy - rt * Math.cos(m) + 5 * sk, zahl(v) ? String(Math.round(v)) : '--', st(P, 15, { farbe: stand(P, v), aus: 'm' })); }
-  marke(k, A, G('Schild und Rumpf'), W.schild.da ? G('Schild') + ' ' + pz(W.schild.ges) + ' · ' + G('Rumpf') + ' ' + pz(W.rumpf) : G('Rumpf') + ' ' + pz(W.rumpf), stand(P, Math.min(zahl(W.schild.ges) ? W.schild.ges : 100, zahl(W.rumpf) ? W.rumpf : 100)));
+  marke(k, T, G('Schild und Rumpf'), W.schild.da ? G('Schild') + ' ' + pz(W.schild.ges) + ' · ' + G('Rumpf') + ' ' + pz(W.rumpf) : G('Rumpf') + ' ' + pz(W.rumpf), stand(P, Math.min(zahl(W.schild.ges) ? W.schild.ges : 100, zahl(W.rumpf) ? W.rumpf : 100)));
   // Bedrohung
-  const by = A.y + A.h - 30 * sk, bw = Math.min(A.w - 28 * sk, 250 * sk), bx = cx - bw / 2, m = W.leuchten.misl;
-  if (m === 2) { if (blink) Z.invers(bx, by, bw, 20 * sk, G('Rakete im Anflug'), tt(P, 10.5, { flaeche: P.rot, tinte: P.rotTinte, aus: 'm', sperr: 2 })); else { Z.kasten(bx, by, bw, 20 * sk, P.rot, 2); Z.text(cx, by + 14 * sk, G('Rakete im Anflug'), tt(P, 10.5, { farbe: P.rot, aus: 'm', sperr: 2, max: bw - 10 })); } }
-  else if (m === 1) { Z.kasten(bx, by, bw, 20 * sk, P.warn, 1); Z.text(cx, by + 14 * sk, G('Rakete erfasst uns'), tt(P, 10.5, { farbe: P.warn, aus: 'm', sperr: 2, max: bw - 10 })); }
-  else Z.text(cx, by + 14 * sk, G('Keine Bedrohung'), st(P, 10.5, { farbe: P.matt, aus: 'm', sperr: 1.6 }));
+  const bw = Math.min(T.w - 28 * sk, 250 * sk), bx = eng ? T.x + 14 * sk : cx - bw / 2, by = eng ? T.y + 54 * sk : A.y + A.h - 30 * sk, bm = bx + bw / 2, m = W.leuchten.misl;
+  if (m === 2) { if (blink) Z.invers(bx, by, bw, 20 * sk, G('Rakete im Anflug'), tt(P, 10.5, { flaeche: P.rot, tinte: P.rotTinte, aus: 'm', sperr: 2 })); else { Z.kasten(bx, by, bw, 20 * sk, P.rot, 2); Z.text(bm, by + 14 * sk, G('Rakete im Anflug'), tt(P, 10.5, { farbe: P.rot, aus: 'm', sperr: 2, max: bw - 10 })); } }
+  else if (m === 1) { Z.kasten(bx, by, bw, 20 * sk, P.warn, 1); Z.text(bm, by + 14 * sk, G('Rakete erfasst uns'), tt(P, 10.5, { farbe: P.warn, aus: 'm', sperr: 2, max: bw - 10 })); }
+  else Z.text(eng ? bx : bm, by + 14 * sk, G('Keine Bedrohung'), st(P, 10.5, { farbe: P.matt, aus: eng ? 'l' : 'm', sperr: 1.6, max: bw }));
   // Bordwaffen
   const x = B.x + 12 * sk, w = B.w - 24 * sk, L = W.waffen, zh = 18 * sk; let y = B.y + 20 * sk;
   const bereit = L.filter(q => q.bereit).length;
   Z.text(x, y, G('Bordwaffen'), st(P, 10.5, { farbe: P.mittel, sperr: 1.6 })); Z.text(x + w, y, L.length ? bereit + ' / ' + L.length + ' ' + G('Bereit') : '', st(P, 10.5, { farbe: P.klar, aus: 'r', sperr: 1 }));
   Z.linie(x, y + 6 * sk, x + w, y + 6 * sk, P.matt, 1); y += 24 * sk;
-  const platz = Math.max(1, Math.floor((B.y + B.h - 62 * sk - y) / zh) + 1), zeigt = L.length > platz ? L.slice(0, platz - 1) : L;
+  const platz = Math.max(1, Math.floor((B.y + B.h - (eng ? 16 : 62) * sk - y) / zh) + 1), zeigt = L.length > platz ? L.slice(0, platz - 1) : L;
   for (const q of zeigt) {
     const wort = !q.an ? G('Ohne Strom') : q.bereit ? G('Bereit') : G('Nicht bereit'), farbe = !q.an ? P.matt : q.bereit ? P.hell : P.warn, s = st(P, 11.5, { sperr: 0.6 });
     if (q.imSatz) Z.flaeche(x, y - 8 * sk, 6 * sk, 6 * sk, farbe); else Z.kasten(x, y - 8 * sk, 6 * sk, 6 * sk, P.matt, 1);
@@ -182,8 +189,12 @@ function kampf(k) {
   if (!L.length) Z.text(x, y, gross(U('Keine Bordwaffen gemeldet.')), st(P, 11, { farbe: P.matt, max: w }));
   else if (L.length > zeigt.length) Z.text(x + 12 * sk, y, gross(UF('… und {0} weitere', L.length - zeigt.length)), st(P, 11, { farbe: P.mittel }));
   // Täuschkörper
-  const ty = B.y + B.h - 44 * sk, tw = (w - 8 * sk) / 2;
-  [['Decoy', W.taeusch], ['Noise', W.stoer]].forEach(([n, v], i) => { const tx = x + i * (tw + 8 * sk), leer = v === 0; Z.kasten(tx, ty, tw, 32 * sk, leer ? P.warn : P.matt, 1); Z.text(tx + 8 * sk, ty + 13 * sk, n.toUpperCase(), st(P, 10, { farbe: P.mittel, sperr: 1.4 })); Z.text(tx + tw - 8 * sk, ty + 24 * sk, zahl(v) ? String(v) : '--', st(P, 19, { farbe: leer ? P.warn : P.hell, aus: 'r' })); Z.text(tx + 8 * sk, ty + 26 * sk, G('An Bord'), st(P, 9, { farbe: P.matt, sperr: 0.6 })); });
+  const tx0 = eng ? T.x + 14 * sk : x, tw0 = eng ? T.w - 28 * sk : w, ty = eng ? T.y + T.h - 46 * sk : B.y + B.h - 44 * sk, tw = (tw0 - 8 * sk) / 2;
+  [['Decoy', W.taeusch], ['Noise', W.stoer]].forEach(([n, v], i) => {
+    const tx = tx0 + i * (tw + 8 * sk), leer = v === 0, zb = Z.text(tx + tw - 8 * sk, ty + 24 * sk, zahl(v) ? String(v) : '--', st(P, 19, { farbe: leer ? P.warn : P.hell, aus: 'r' }));
+    Z.kasten(tx, ty, tw, 32 * sk, leer ? P.warn : P.matt, 1); Z.text(tx + 8 * sk, ty + 13 * sk, n.toUpperCase(), st(P, 10, { farbe: P.mittel, sperr: 1.4 }));
+    if (tw >= 110 * sk) Z.text(tx + 8 * sk, ty + 26 * sk, G('An Bord'), st(P, 9, { farbe: P.matt, sperr: 0.6, max: tw - zb - 22 * sk })); // im schmalen Kästchen steht nur der Name
+  });
 }
 
 /* ---------------------------------------------------------------- Scan: Rundsicht mit Suchstrahl (Schema), Zustand des Radars, Bedienhilfe */
@@ -222,8 +233,8 @@ function arbeit(k) {
   const { c, Z, P, W, t, blink, def } = k, sk = P.sk, [A, B] = teile(k.R, 0.44, 0.5), art = def.art === 'salv' ? 'salv' : 'mine';
   const cx = A.x + A.w / 2, cy = A.y + A.h * 0.6, gr = Math.min(A.w * 0.62, A.h * 0.5), aktiv = W.op === (art === 'mine' ? 'MINING' : 'SALVAGE'), strom = aktiv && !W.energie;
   // Arbeitsstrahl vor dem Bug
-  const bug = cy - gr / 2, oben = A.y + 44 * sk;
-  for (let i = -2; i <= 2; i++) { const dx = i * (art === 'mine' ? 5 : 16) * sk; c.strokeStyle = strom ? (i === 0 ? P.hell : P.klar) : P.dunkel; c.lineWidth = i === 0 && strom ? 1.6 : 1; c.setLineDash(strom ? [6 + ((t * 9 + i) % 3 | 0), 4] : [2, 5]); c.beginPath(); c.moveTo(cx + dx * 0.15, bug - 4 * sk); c.lineTo(cx + dx, oben); c.stroke(); }
+  const bug = cy - gr / 2, oben = A.y + (A.h > 300 * sk ? 58 : 44) * sk; // im hohen Feld tiefer, damit der Zielkreis die Zeile der Betriebsart nicht berührt
+  for (let i = -2; i <= 2; i++) { const dx = i * (art === 'mine' ? 5 : 16) * sk; c.strokeStyle = strom ? (i === 0 ? P.hell : P.klar) : P.dunkel; c.lineWidth = i === 0 && strom ? 1.6 : 1; c.setLineDash(strom ? [6 + (k.ruhig ? 0 : (t * 9 + i) % 3 | 0), 4] : [2, 5]); c.beginPath(); c.moveTo(cx + dx * 0.15, bug - 4 * sk); c.lineTo(cx + dx, oben); c.stroke(); }
   c.setLineDash([]);
   Z.kreis(cx, oben, 10 * sk, strom ? P.klar : P.matt, 1, 0, Math.PI * 2, [3, 3]); Z.kreuz(cx, oben, 5 * sk, strom ? P.hell : P.matt, 1);
   schiffsBild(k, cx, cy, gr, gr);
@@ -247,7 +258,7 @@ function arbeit(k) {
 /* ---------------------------------------------------------------- Tanks: Wasserstoff und Quantum-Treibstoff */
 function tank(k) {
   const { c, Z, P, W } = k, R = k.R, sk = P.sk, S = W.sd, fuss = hinweise(k, R, [U('Den Durchfluss beim Betanken meldet das Spiel nicht.') + ' ' + U('Hier siehst du die eigenen Tanks.')]);
-  const oben = R.y + 46 * sk, hoch = R.h - 46 * sk - fuss - 44 * sk, bw = Math.min(110 * sk, R.w * 0.16);
+  const oben = R.y + 46 * sk, hoch = R.h - 46 * sk - fuss - 62 * sk, bw = Math.min(110 * sk, R.w * 0.16);
   marke(k, R, G('Eigene Tanks'), S && (S.caps || []).includes('refuel') ? G('Tankschiff') : W.schiff ? gross(W.schiff) : '');
   [['Wasserstoff', 'H2', W.h2, S && S.h2], ['Quantum-Treibstoff', 'QT', W.qt, S && S.qf]].forEach(([name, kurz, v, menge], i) => {
     const mx = R.x + R.w * (i ? 0.72 : 0.28), x = mx - bw / 2, farbe = !zahl(v) ? P.matt : v < 10 ? P.rot : v < 25 ? P.warn : P.klar, a = zahl(v) ? klemme(v / 100, 0, 1) : 0;
@@ -261,7 +272,7 @@ function tank(k) {
     Z.text(mx, oben - 12 * sk, kurz, tt(P, 12, { farbe: P.hell, aus: 'm', sperr: 2 }));
     Z.text(mx, oben + hoch + 22 * sk, zahl(v) ? Math.round(v) + ' %' : '--', st(P, 20, { farbe: zahl(v) ? farbe === P.klar ? P.hell : farbe : P.matt, aus: 'm' }));
     Z.text(mx, oben + hoch + 37 * sk, G(name), st(P, 10.5, { farbe: P.klar, aus: 'm', sperr: 1, max: R.w * 0.42 }));
-    if (menge) Z.text(mx, oben + hoch + 50 * sk, gross(U('Tank laut Daten: ' + NF0.format(menge) + ' Einheiten')), st(P, 9.5, { farbe: P.mittel, aus: 'm', max: R.w * 0.46 }));
+    if (menge) Z.text(mx, oben + hoch + 50 * sk, gross(UF('Laut Daten: {0} Einheiten', NF0.format(menge))), st(P, 9.5, { farbe: P.mittel, aus: 'm', max: R.w * 0.41 }));
   });
   // Verbindung der Tanks zum Antrieb (Schema)
   const my = oben + hoch * 0.5; Z.linie(R.x + R.w * 0.28 + bw / 2 + 34 * sk, my, R.x + R.w * 0.72 - bw / 2 - 16 * sk, my, P.dunkel, 1, [2, 5]);
@@ -305,7 +316,7 @@ function koerper(k) {
     Z.text(lx, y + 19 * sk, it ? gross(it.n) : ok ? G('leer') : '--', st(P, 12, { farbe: it ? P.hell : P.matt, sperr: 0.6, max: lw }));
   });
   const fy = R.y + R.h - 12 * sk, il = Object.keys(inj).filter(q => INJ[q]);
-  if (ok) Z.text(fx, R.y + R.h - 30 * sk, gross(UF('Rüstung {0} von 6', n)), st(P, 10.5, { farbe: n === 6 ? P.mittel : P.warn, aus: 'm', sperr: 1 }));
+  if (ok) Z.text(R.x + R.w - 12 * sk, R.y + 20 * sk, gross(UF('Rüstung {0} von 6', n)), st(P, 10.5, { farbe: n === 6 ? P.mittel : P.warn, aus: 'r', sperr: 1 }));
   Z.linie(R.x + 10, fy - 13 * sk, R.x + R.w - 10, fy - 13 * sk, P.dunkel, 1);
   Z.text(R.x + 12 * sk, fy, gross(!ok ? U('Game.log nicht gefunden, Ausrüstung nicht lesbar.') : il.length ? U('Verletzt:') + ' ' + il.map(q => U(INJ[q])).join(', ') : U('Keine Verletzung gemeldet. Quelle: Game.log.')), st(P, 10, { farbe: !ok || il.length ? P.warn : P.mittel, sperr: 0.4, max: R.w - 24 * sk }));
 }
@@ -365,8 +376,8 @@ function geraet(k) {
   y += 48 * sk;
   const zeit = s0.s === 'ruhe' ? '--:--' : UHR.zeit(s0), bz = Z.text(x + 60 * sk, y, zeit, st(P, 30, { farbe: s0.s === 'ruhe' ? P.matt : f0 }));
   Z.text(x, y - 3 * sk, G(UHR.dazu(s0) || 'Uhr'), st(P, 11, { farbe: P.mittel, sperr: 1.2 })); if (s0.dauer) Z.text(x + 68 * sk + bz, y - 3 * sk, '/ ' + UHR.von(s0), st(P, 14, { farbe: P.mittel }));
-  const s = st(P, 10, { sperr: 0.4 }), hx = x + Math.max(w * 0.5, 250 * sk); if (hx < x + w - 90 * sk) umbruch(Z, gross(U('Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst.')), x + w - hx, s, 3).forEach((z, i) => Z.text(hx, y - 22 * sk + i * 12.5 * sk, z, { ...s, farbe: P.mittel }));
-  y += 9 * sk; Z.flaeche(x, y, w, 7 * sk, P.fein); Z.flaeche(x, y, w * klemme(s0.anteil, 0, 1), 7 * sk, f0); y += 24 * sk;
+  y += 9 * sk; Z.flaeche(x, y, w, 7 * sk, P.fein); Z.flaeche(x, y, w * klemme(s0.anteil, 0, 1), 7 * sk, f0); y += 21 * sk;
+  Z.text(x, y, gross(U('Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst.')), st(P, 10, { farbe: P.mittel, sperr: 0.4, max: w })); y += 18 * sk;
   // Was vor dem Auslösen selbst zu prüfen ist
   for (const z of GERAET.vorher(Gr, W.f && W.f.vehicle && W.f.vehicle.state, W.f && W.f.actor && W.f.actor.state).filter(q => q[2] !== 'live')) { if (y > R.y + R.h - 6 * sk) break; paar(k, x, y, w, gross(U(z[0])), G(z[1]), z[2] === 'hinweis' ? P.warn : P.mittel, 10.5); y += 15 * sk; }
 }

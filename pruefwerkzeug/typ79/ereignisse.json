@@ -1,0 +1,16 @@
+[
+  { "name": "rakete-erfasst", "vor": "zeige('kampf', 'raketen'); TYP79.DEMO.rakFest = 1; await warte(400)" },
+  { "name": "rakete-anflug", "vor": "zeige('kampf', 'waffen'); TYP79.DEMO.rakFest = 2; await warte(400)", "nach": 1.3 },
+  { "name": "sprungabbruch", "vor": "TYP79.DEMO.rakFest = null; zeige('quantum', 'bahn'); await warte(1500); TYP79.engine.einzelbild(TYP79.engine.zeit + 0.1); await warte(300); TYP79.DEMO.D.qt = 'IDLE'; await warte(500)", "nach": 1.0 },
+  { "name": "gesperrt", "vor": "zeige('flug', 'lage'); TYP79.regie.setze({ sperre: true }); TYP79.regie.taste(1)", "nach": 1.0 },
+  { "vor": "TYP79.regie.setze({ sperre: false })", "nach": 4.2 },
+  { "name": "gesendet", "vor": "TYP79.regie.taste(1); await warte(300)", "nach": 0.8 },
+  { "name": "kein-fahrzeug", "vor": "zeige('kampf', 'waffen'); TYP79.DEMO.stelle('fuss'); await warte(400)", "nach": 3.4 },
+  { "name": "auftrag-laufschrift", "vor": "zeige('flug', 'lage'); TYP79.regie.akt.fs.leere(); TYP79.regie.vomGeraet('schreiber')", "nach": 3.4 },
+  { "name": "tod-1", "vor": "TYP79.regie.demoZeige('tod'); await warte(400)", "nach": 2.0 },
+  { "name": "tod-2", "nach": 3.0 },
+  { "name": "tod-3", "nach": 1.7 },
+  { "name": "tod-4", "nach": 1.3 },
+  { "name": "tod-5", "nach": 6.5 },
+  { "name": "optionen", "vor": "TYP79.regie.menue()", "nach": 0.3 }
+]

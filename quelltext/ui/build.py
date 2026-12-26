@@ -140,11 +140,12 @@ for name, quelle in (("klassik", ksrc.replace(LOOKCSS, "").replace(LOOKJS, "")),
     print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")
 
 # Auswahl der Ansicht beim Start (start/start.html): eine kleine Seite mit dem gemeinsamen Teil für Profil und Sprache.
-# Ihre drei Vorschaubilder liegen fertig unter bridge/assets/ui/v/ (erzeugt mit pruefwerkzeug/home/claude/testing/vorschau.py).
+# Ihre Vorschaubilder liegen fertig unter bridge/assets/ui/v/ (erzeugt mit pruefwerkzeug/home/claude/testing/vorschau.py,
+# die drei der Version 2 mit pruefwerkzeug/typ79/vorschau.py).
 ssrc = (here / "start" / "start.html").read_text(encoding="utf-8")
 if ssrc.count("/*GEMEINSAM*/") != 1:
     raise SystemExit("start.html: die Marke /*GEMEINSAM*/ muss genau einmal vorkommen")
-for bild in ("klassik", "mfd", "leitstand", "klassik-hoch", "mfd-hoch", "leitstand-hoch"):
+for bild in ("klassik", "mfd", "leitstand", "klassik-hoch", "mfd-hoch", "leitstand-hoch", "typ79a", "typ79b", "typ79c"):
     if f'"/v/{bild}.webp"' not in ssrc or not (target.parent / "v" / f"{bild}.webp").is_file():
         raise SystemExit(f"Startauswahl: das Vorschaubild v/{bild}.webp fehlt")
 text = ssrc.replace("/*GEMEINSAM*/", gem)

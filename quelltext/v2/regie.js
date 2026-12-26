@@ -30,10 +30,10 @@ export class Regie {
     if (!REITER.some(r => r[0] === this.E.seite)) this.E.seite = 'auto';
     this.akte = new Set(); this.sitzung = { flug: 0, spruenge: 0, vmax: 0, tode: 0 };
     this.autoSeite = 'flug'; this.autoWill = ''; this.autoZahl = 0; this.blattWahl = {}; this.zu = {};
-    this.wecker = []; this.lauf = 0; this.bereit = false; this.totLauf = false; this.tot = false; this.todSeit = 0;
+    this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0;
     this.letzt = -1; this.defSig = ''; this.listSig = ''; this.listAlt = 0; this.bannerSig = ''; this.paketZeit = 0;
     this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, op: '', leuchten: {}, auftrag: '', status: '' };
-    this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0;
+    this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0; this.demoLebt = 0;
     this.verbinde = null; this.menue = null; // setzt das Startprogramm
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
@@ -46,10 +46,13 @@ export class Regie {
   /* ---------------------------------------------------------------- Uhr der Abläufe */
   takt(t, dt) {
     if (this.wecker.length) { const f = this.wecker.filter(w => w.t <= t); if (f.length) { this.wecker = this.wecker.filter(w => w.t > t); for (const w of f) w.r(); } }
+    if (this.demoLebt && t >= this.demoLebt) { this.demoLebt = 0; DEMO.lebe(); }
     if (t - this.letzt >= 0.1 || t < this.letzt || window.FILM) { this.letzt = t; this.stand(); }
     this.akt.bild(t, dt);
   }
   warte(sek) { if (window.SCHNELL) sek = Math.min(sek, 0.03); return new Promise(r => this.wecker.push({ t: this.e.zeit + sek, r })); }
+  // Uhr der Anzeige in Millisekunden: Sie läuft nur, solange das Bild läuft. Banner und Meldungen stehen so lange, wie man sie sehen kann.
+  uhr() { return this.e.zeit * 1000; }
 
   /* ---------------------------------------------------------------- Einstellungen */
   merke() { PROF.save(); }
@@ -76,8 +79,8 @@ export class Regie {
     return fs.schreibe((Array.isArray(zeilen) ? zeilen : [zeilen]).map(x => typeof x === 'string' ? { t: x, k: art || '' } : x).map(x => ({ ...x, t: gross(x.t) })));
   }
   // Kurze Rückmeldung in der Meldezeile des Geräts (vier Sekunden)
-  kurz(text, art) { this.meldung = { t: gross(text), art: art || '', bis: performance.now() + 4000 }; }
-  banner(titel, text, art, ms) { this.zeitBanner = { titel, text, art, bis: performance.now() + ms }; }
+  kurz(text, art) { this.meldung = { t: gross(text), art: art || '', bis: this.uhr() + 4000 }; }
+  banner(titel, text, art, ms) { this.zeitBanner = { titel, text, art, bis: this.uhr() + ms }; }
   stoere(staerke, sek) { if (!RUHIG.matches) for (const r of this.akt.roehren) r.stoerung(staerke, sek); }
 
   /* ---------------------------------------------------------------- Daten vom Programm */
@@ -129,13 +132,13 @@ export class Regie {
     // Tod: Gesundheit null oder das Ereignis des Spiels. Leben erst wieder, wenn drei Sekunden lang Gesundheit gemeldet wird.
     const ges = W.pilot.gesund;
     if (ges === 0) this.setzeTot(true); else if (zahl(ges) && this.tot && jetzt - this.todSeit > 3000) this.setzeTot(false);
-    W.pilot.tot = this.tot;
+    W.pilot.tot = this.tot || this.totLauf;
     // Abgebrochener Quantensprung und NAV-Hinweis (die Regel steht im gemeinsamen Teil der Seite)
     const w = QWARN.neu(f, W.sd, { ab: E.qab !== false, nav: E.navh !== false }), still = !this.bereit || this.totLauf;
     if (fz && W.klasse !== M.klasse) { M.klasse = W.klasse; M.leuchten = {}; M.gelandet = null; M.rumpf = null; M.misl = W.leuchten.misl; for (const [k] of BAUTEILE) M.leuchten[k] = W.leuchten[k]; }
     if (!still) {
       if (w.ab) {
-        const x = QWARN.bannerText(strecke); this.sprungBanner = { titel: U(x[0]), text: x[1], art: 'rot', bis: jetzt + QWARN.DAUER };
+        const x = QWARN.bannerText(strecke); this.sprungBanner = { titel: U(x[0]), text: x[1], art: 'rot', bis: this.uhr() + QWARN.DAUER };
         if (TON.an) ALARMTON.sprung(); this.stoere(1, 0.5); this.melde([{ t: U(x[0]), u: true, k: 'rot', halt: 200 }, { t: x[1], k: 'rot' }]);
       }
       if (w.nav && fz) { const x = QWARN.navText(); if (x) { TON.hinweis(); this.melde([{ t: U(x[0]), u: true, k: 'warn', halt: 200 }, { t: x[1], k: 'warn' }]); } }
@@ -193,7 +196,7 @@ export class Regie {
     if (an === W.demo) return;
     W.demo = an; HD.setDemo(an); clearInterval(this.demoUhr); this.paketZeit = 0;
     if (an) {
-      this.demoFest = ''; DEMO.lebe(); DEMO.stelle(this.E.seite === 'auto' ? 'flug' : this.E.seite); W.glog = DEMO_GLOG;
+      this.demoFest = ''; this.demoLebt = 0; DEMO.lebe(); DEMO.stelle(this.E.seite === 'auto' ? 'flug' : this.E.seite); W.glog = DEMO_GLOG;
       this.demoUhr = setInterval(() => { if (!document.hidden) this.paket(DEMO.paket()); }, 100); this.paket(DEMO.paket());
       if (this.bereit && !this.totLauf) this.statusZeilen();
     } else { W.glog = null; this.ohneDaten(); W.status = 'starting'; if (this.verbinde) this.verbinde(); }
@@ -202,7 +205,7 @@ export class Regie {
   // Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Schiff mit Interdiction
   demoZeige(was) {
     if (!W.demo) return;
-    if (was === 'tod') { DEMO.sterbe(); setTimeout(() => DEMO.lebe(), 9000); return; }
+    if (was === 'tod') { DEMO.sterbe(); this.demoLebt = this.e.zeit + 9; return; } // nach neun Sekunden meldet die Demo wieder Leben
     this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : 'waffen';
     DEMO.szene = ''; DEMO.stelle(this.demoFest || 'kampf'); if (was === 'rakete') DEMO.t0 = Date.now() - 9000; // die Warnung beginnt gleich
     this.merke(); this.paket(DEMO.paket()); this.stand();
@@ -210,7 +213,7 @@ export class Regie {
 
   /* ---------------------------------------------------------------- Stand der Anzeige: zehnmal je Sekunde */
   stand() {
-    const V = this.V, E = this.E, R = this.akt, C = this.ctx, jetzt = performance.now(), d = new Date(), typ = R.kennung;
+    const V = this.V, E = this.E, R = this.akt, C = this.ctx, jetzt = this.uhr(), d = new Date(), typ = R.kennung;
     // Schweigt das Spiel im Quantensprung, läuft der Countdown nach der eigenen Uhr weiter
     const stumm = !W.demo && W.status === 'connected' && W.ok ? RESTZEIT.stumm() : 0;
     if (stumm > 2.5 && W.f && W.sprung.zs === 'TRAVELING' && RESTZEIT.weiter(W.f)) { const q = W.f.vehicle.state.quantumTravel; W.sprung.eta = q.etaSeconds; if (zahl(q.remainingDistanceM)) W.sprung.rest = q.remainingDistanceM; }
@@ -268,17 +271,18 @@ export class Regie {
     if (sig !== this.defSig) { const erst = !this.defSig; this.defSig = sig; R.zeige(); if (!erst && this.bereit && !this.totLauf && !RUHIG.matches) for (const r of R.wechselRoehren()) r.stoerung(0.7, 0.25); }
     // Banner und Rotalarm
     const B = this.bannerStand(jetzt), bs = B ? B.titel + '|' + B.text + '|' + B.art : '';
-    if (bs !== this.bannerSig) { this.bannerSig = bs; if (B) R.banner(true, B.titel, B.text, B.art); else R.banner(false); }
+    if (bs !== this.bannerSig) { this.bannerSig = bs; if (B) R.banner(true, B.titel, B.text, B.art, B.klein); else R.banner(false); }
     if (!this.totLauf) R.rot(W.ok && !W.zuFuss && W.leuchten.misl === 2);
     R.wert();
   }
-  // Welcher Banner gerade gilt: abgebrochener Sprung vor Rakete vor Störung und Energie
+  // Welcher Banner gerade gilt: abgebrochener Sprung vor Rakete vor Störung und Energie.
+  // „Rakete erfasst uns“ kann minutenlang stehen und ist darum nur eine schmale Zeile (klein), die keine Grafik verdeckt.
   bannerStand(jetzt) {
-    if (this.totLauf || !this.bereit) return null;
+    if (this.totLauf || !this.bildAn) return null;
     if (this.sprungBanner && jetzt < this.sprungBanner.bis) return this.sprungBanner;
     if (W.ok && !W.zuFuss && W.leuchten.misl) {
       const maj = W.leuchten.misl === 2, hat = [zahl(W.taeusch) ? 'Decoy ' + W.taeusch : '', zahl(W.stoer) ? 'Noise ' + W.stoer : ''].filter(Boolean).join(', ');
-      return { titel: U(maj ? 'Rakete im Anflug' : 'Rakete erfasst uns'), text: U(maj ? 'Täuschkörper auswerfen und Kurs hart ändern.' : 'Täuschkörper bereithalten.') + (hat ? ' ' + U('An Bord:') + ' ' + hat + '.' : ''), art: maj ? 'rot' : 'warn' };
+      return { titel: U(maj ? 'Rakete im Anflug' : 'Rakete erfasst uns'), text: U(maj ? 'Täuschkörper auswerfen und Kurs hart ändern.' : 'Täuschkörper bereithalten.') + (hat ? ' ' + U('An Bord:') + ' ' + hat + '.' : ''), art: maj ? 'rot' : 'warn', klein: !maj };
     }
     if (this.zeitBanner && jetzt < this.zeitBanner.bis) return this.zeitBanner;
     return null;
@@ -361,7 +365,7 @@ export class Regie {
   }
   // Einschalten: Die Röhren laufen nacheinander an, dann meldet sich der Rechner, dann steht der Auftrag
   async einschalten() {
-    const R = this.akt, lauf = ++this.lauf; this.wecker = []; this.bereit = false; this.totLauf = false;
+    const R = this.akt, lauf = ++this.lauf; this.wecker = []; this.bereit = false; this.bildAn = false; this.totLauf = false;
     R.tod(false); R.rot(false); R.banner(false); this.bannerSig = '';
     for (const r of R.roehren) { r.flacker = 0; r.aus(true); }
     R.fs.leere();
@@ -372,6 +376,7 @@ export class Regie {
       R.roehren.forEach((r, i) => { this.warte(i * 0.11).then(() => { if (lauf === this.lauf) r.ein(); }); });
       await this.warte(0.8 + R.roehren.length * 0.11); if (lauf !== this.lauf) return;
     }
+    this.bildAn = true;
     await this.melde(this.startZeilen()); if (lauf !== this.lauf) return;
     await this.warte(0.7); if (lauf !== this.lauf) return;
     const a = W.auftrag, M = this.merk; M.auftrag = a.da ? a.id + '\n' + a.ziel + '\n' + a.erledigt : ''; M.status = W.status; this.bereit = true;
@@ -385,7 +390,7 @@ export class Regie {
   /* Tod: Die Herzlinie wird flach und erlischt, das Bild flackert rot, dann fallen die Röhren zu einem Strich und einem Punkt zusammen.
      Sie bleiben dunkel, bis das Spiel wieder Leben meldet, längstens zwölf Sekunden. Danach schaltet das Gerät neu ein. */
   async sterbe() {
-    const R = this.akt, lauf = ++this.lauf; this.wecker = []; this.totLauf = true; this.bereit = true;
+    const R = this.akt, lauf = ++this.lauf; this.wecker = []; this.totLauf = true; this.bereit = true; this.bildAn = true;
     R.banner(false); this.bannerSig = ''; R.tod(true); R.rot(true); TON.dauerton(3.4);
     R.fs.rest.length = 0; this.melde([{ t: U('Lebenszeichen erloschen'), u: true, k: 'rot', halt: 500 }, { t: U('Signal verloren.'), k: 'rot', halt: 400 }]);
     if (RUHIG.matches) { await this.warte(6.3); if (lauf !== this.lauf) return; R.tod(false); R.rot(false); this.totLauf = false; return; } // ohne Bewegung: Das Todesbild steht, nichts flackert

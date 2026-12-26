@@ -9,6 +9,7 @@
 //   [{ "name": "kampf-waffen", "vor": "zeige('kampf', 'waffen')", "nach": 1.2 }, …]
 // In --vor und in der Folge gibt es zeige(reiter, blatt) und warte(ms); TYP79.regie, TYP79.engine und TYP79.W sind die Seite selbst.
 // Weitere Schalter: --b=1600 --h=900 --dpr=1 --sprache=de|en --profil=1 (Cookie scp) --guete=hoch|mittel|sparsam --ruhig (Bewegung reduzieren)
+// --schnell überspringt bis --t die Wartezeiten und die Laufschrift des Einschaltens (das Gerät ist dann sofort bereit)
 // Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -22,7 +23,7 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   if (arg.profil) await k.addCookies([{ name: 'scp', value: String(arg.profil), url: new URL(adresse).origin }]);
   const p = await k.newPage();
   const fehler = []; p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) fehler.push(m.type() + ': ' + m.text().slice(0, 600)); }); p.on('pageerror', e => fehler.push('uncaught: ' + String(e.stack || e).slice(0, 900)));
-  await p.addInitScript(a => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: a.guete || '' }; }, arg);
+  await p.addInitScript(a => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: a.guete || '' }; if (a.schnell) window.SCHNELL = true; }, arg);
   await p.goto(adresse);
   try { await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 60000 }); } catch (e) { fehler.push('Die Seite wurde nicht bereit'); }
   try { await p.waitForFunction(() => window.TYP79.W.status !== 'starting' || window.TYP79.W.demo, null, { timeout: 5000 }); } catch (e) { fehler.push('Kein Status vom Programm'); }
@@ -36,6 +37,7 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   const foto = name => p.screenshot({ path: name, type: name.endsWith('.png') ? 'png' : 'jpeg', quality: name.endsWith('.png') ? undefined : 90 });
   const zeiten = String(arg.t || '7').split(',').map(Number);
   await lauf(0, zeiten[0]);
+  if (arg.schnell) await p.evaluate(() => { window.SCHNELL = false; });
   let jetzt = zeiten[0], bilder = 0;
   if (arg.folge) {
     fs.mkdirSync(ziel, { recursive: true });

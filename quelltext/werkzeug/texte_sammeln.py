@@ -5,6 +5,9 @@ import json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "ui"
 FILES = [ROOT / "src" / n for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "seiten_inventar.js", "demo.js", "boot.js", "index.html"]] + [ROOT / "klassik" / "klassik.html", ROOT / "leitstand" / "leitstand.js", ROOT / "start" / "start.html", ROOT / "gemeinsam.js", ROOT / "handel.js", ROOT / "afk.js", ROOT / "inventar.js"]
+# Version 2 (Typ 79): alle Module und die Seite. Die Schattierer (kern/shader.js) sind Programmtext und bleiben draußen.
+V2 = ROOT.parent / "v2"
+FILES += [f for f in sorted(V2.rglob("*.js")) if f.name != "shader.js"] + [V2 / "typ79.html"]
 
 def literals(src):
     """Liefert (art, text) für jede Zeichenkette: ' " oder ` (Vorlagen mit ${…} als {0}, {1} …)."""

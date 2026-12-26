@@ -3,14 +3,14 @@
    Was hier steht, ist für alle Geräte gleich: Grafik des Blatts, Warnbanner, Todesbild, Halten berührbarer Stellen.
    Rückmeldungen an die Regie laufen über rufe(was, k):
      'reiter' id · 'blatt' Nummer · 'taste' Nummer · 'feld' Kennung einer Listenstelle · 'not' · 'sperre' · 'menue' · 'ton' · 'schreiber' */
-import { RUHIG } from '../kern/engine.js';
+import { RUHIG, klemme } from '../kern/engine.js';
 import { Geraet } from '../kern/bauteile.js';
 import { Herzlinie, G, zahl, dauer } from '../kern/zeichner.js';
 import { W, ANLAGEN } from '../daten/modell.js';
-import { GRAFIK, ruhebild, ruhe, listenFelder } from '../blatt/grafik.js';
+import { GRAFIK, ruhebild, ruhe, listenFelder, umbruch } from '../blatt/grafik.js';
 
 export const leerV = () => ({ seite: 'flug', wahl: 'auto', blattNr: 0, def: { id: '', g: 'flug', tasten: [] }, blaetter: [], name: '', kopf: '', werte: [], balken: [], leiste: null, tasten: [], L: null, zu: { ab: 0, art: '' },
-  neben: {}, marke: '', uhr: '--:--:--', datum: '', sperre: false, ton: false, auftragKopf: '', sitz: '' });
+  neben: {}, marke: '', uhr: '--:--:--', datum: '', sperre: false, ton: false, auftragKopf: '', sitz: '', notFrei: true, meldung: null });
 export const kurs3 = v => zahl(v) ? String(Math.round(v) % 360).padStart(3, '0') : '---';
 export const pzt = v => zahl(v) ? Math.round(v) + ' %' : '--';
 export const ganz = v => zahl(v) ? String(Math.round(v)) : '--';
@@ -42,7 +42,7 @@ export class Typ extends Geraet {
   // Grafik des Blatts in das Feld R malen. eigen: {flug, quantum} sind die Bilder, die jedes Gerät auf seine Art zeichnet.
   maleGrafik(c, Z, R, P, t, eigen) {
     const V = this.V, def = V.def, info = ruhebild(def, W);
-    const k = { c, Z, R, P, W, t, blink: (t % 1) < 0.5, def, S: V.zu, L: V.L, typ: this.kennung, ruhig: RUHIG.matches, fl: id => this.gedrueckt('feld-' + id) };
+    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, typ: this.kennung, ruhig: RUHIG.matches, fl: id => this.gedrueckt('feld-' + id) };
     if (info) { ruhe(k, info); return false; }
     if (eigen && eigen[def.g]) { eigen[def.g](k); return true; }
     (GRAFIK[def.g] || GRAFIK.liste)(k); return true;
@@ -50,14 +50,28 @@ export class Typ extends Geraet {
   // Warnbanner mit Schraffur: P nennt die Farben, f die Schrift der zweiten Zeile
   maleBannerIn(Z, c, x, y, w, h, P, blink, zeile) {
     const I = this.bannerInfo; if (!I) return;
-    const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, rand = Math.min(56, w * 0.11);
+    const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, th = Math.round(h * 0.34), titel = I.titel.toUpperCase(), ts = { f: 'film', px: Math.min(14, th * 0.6), sperr: 3 };
+    // Die Schraffur an den Seiten weicht einem langen Titel: Dunkle Schrift auf leuchtendem Feld braucht Luft zwischen den Buchstaben, sonst überstrahlt sie
+    const rand = klemme((w - Z.breite(titel, ts) - 40) / 2, 14, Math.min(56, w * 0.11));
     c.fillStyle = '#000'; c.fillRect(x - 4, y - 4, w + 8, h + 8);
     Z.beschneide(x, y, w, h, () => { c.strokeStyle = farbe; c.lineWidth = 8; c.setLineDash([]); c.globalAlpha = I.art === 'rot' && !blink ? 0.45 : 1; for (let i = -h; i < w + h; i += 22) { c.beginPath(); c.moveTo(x + i, y + h + 4); c.lineTo(x + i + h + 8, y - 4); c.stroke(); } c.globalAlpha = 1; });
     c.fillStyle = '#000'; c.fillRect(x + rand, y + 6, w - 2 * rand, h - 12);
     Z.kasten(x, y, w, h, farbe, 2);
-    const th = Math.round(h * 0.34);
-    Z.invers(x + rand + 6, y + 11, w - 2 * rand - 12, th, I.titel.toUpperCase(), { flaeche: farbe, tinte, f: 'film', px: Math.min(14, th * 0.6), sperr: 3, aus: 'm' });
-    Z.text(x + w / 2, y + 11 + th + (h - 22 - th) / 2 + 5, I.text.toUpperCase(), { ...zeile, farbe, aus: 'm', max: w - 2 * rand - 16 });
+    Z.invers(x + rand + 6, y + 11, w - 2 * rand - 12, th, titel, { ...ts, flaeche: farbe, tinte, aus: 'm', fett: 0.7 });
+    // Der Hinweis darunter bricht in zwei Zeilen um, statt unlesbar klein zu werden
+    const mw = w - 2 * rand - 16, text = I.text.toUpperCase(), satz = text.indexOf('. '), saetze = satz > 0 ? [text.slice(0, satz + 1), text.slice(satz + 2)] : null;
+    const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze && saetze.every(z => Z.breite(z, zeile) <= mw) ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;
+    zl.forEach((z, i) => Z.text(x + w / 2, my + (i - (zl.length - 1) / 2) * zh, z, { ...zeile, farbe, aus: 'm', max: mw }));
+  }
+  // Schmale Warnzeile für eine Warnung, die lange stehen kann (Rakete erfasst uns): Sie verdeckt keine Grafik
+  maleStreifenIn(Z, c, x, y, w, h, P, zeile) {
+    const I = this.bannerInfo; if (!I) return;
+    const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, ts = { f: 'film', px: Math.min(11, h * 0.6), sperr: 2 }, sw = Math.round(h * 1.5);
+    const tb = Math.min(w * 0.46, Z.breite(I.titel.toUpperCase(), ts) + 22);
+    c.fillStyle = '#000'; c.fillRect(x, y, w, h);
+    Z.beschneide(x, y, sw, h, () => { c.strokeStyle = farbe; c.lineWidth = Math.max(3, h * 0.28); c.setLineDash([]); for (let i = -h; i < sw + h; i += Math.max(8, h * 0.62)) { c.beginPath(); c.moveTo(x + i, y + h + 2); c.lineTo(x + i + h + 4, y - 2); c.stroke(); } });
+    Z.invers(x + sw + 4, y, tb, h, I.titel.toUpperCase(), { ...ts, flaeche: farbe, tinte, aus: 'm' });
+    Z.text(x + sw + tb + 14, y + h / 2 + (zeile.px || 10.5) * 0.36, I.text.toUpperCase(), { ...zeile, farbe, max: w - sw - tb - 20 });
   }
   // Todesbild: die Herzlinie wird flach und erlischt
   maleTodIn(Z, c, x, y, w, h, P) {
@@ -79,19 +93,24 @@ export class Typ extends Geraet {
   takte(t, dt) {
     this.schritt(dt, t);
     const rz = this.rotAn ? ((t % 1) < 0.5 || RUHIG.matches ? 1 : 0.72) : 0; for (const r of this.roehren) r.rot += (rz - r.rot) * Math.min(1, dt * 14);
-    if (this.herz) { this.herz.bpm = zahl(W.pilot.puls) && W.pilot.puls > 0 ? W.pilot.puls : 72; this.herz.staerke = this.herz.tot ? this.herz.staerke : zahl(W.pilot.puls) ? 1 : 0.02; this.herz.schritt(dt); }
-    if (this.todLinie) this.todLinie.schritt(dt);
+    // Bei „Bewegung reduzieren“ wandert die Herzlinie nicht: Sie steht als ein Durchgang da
+    const still = RUHIG.matches, H = this.herz;
+    if (H) { H.bpm = zahl(W.pilot.puls) && W.pilot.puls > 0 ? W.pilot.puls : 72; H.staerke = H.tot ? H.staerke : zahl(W.pilot.puls) ? 1 : 0.02; const stand = H.tot ? 'tot' : Math.round(H.bpm / 5) + '/' + H.staerke; if (!still) H.schritt(dt); else if (this.herzStand !== stand) { this.herzStand = stand; H.vorlauf(H.durchgang * (H.tot ? 2 : 1)); } }
+    if (!still) this.herzStand = '';
+    if (this.todLinie && !still) this.todLinie.schritt(dt);
     if (this.fs) this.fs.schritt(dt);
   }
 
   // ---- Schnittstelle der Regie
-  zeige() {}
+  // Das Blatt hat gewechselt: Die Schnellbefehle bedeuten jetzt etwas anderes. Eine Taste, die gerade gedrückt ist, löst nichts mehr aus.
+  zeige() { for (const T of this.tasten || []) if (T && T.kappe) { T.gedrueckt = false; T.halt = 0; } }
   wert() {}
-  banner(an, titel, text, art) { this.bannerInfo = an ? { titel, text, art } : null; }
+  // klein: Die Warnung kann lange stehen und erscheint darum als schmale Zeile statt als Banner über der Grafik
+  banner(an, titel, text, art, klein) { this.bannerInfo = an ? { titel, text, art, klein: !!klein } : null; }
   rot(an) { this.rotAn = an; }
   tod(an) {
     this.todAn = an;
-    if (an) { this.todLinie = new Herzlinie({ w: this.todMass.w, h: this.todMass.h, bpm: 118 }); this.todLinie.vorlauf(3.4); this.todLinie.sterbe(); if (this.herz) this.herz.sterbe(); }
+    if (an) { this.todLinie = new Herzlinie({ w: this.todMass.w, h: this.todMass.h, bpm: 118 }); this.todLinie.vorlauf(3.4); this.todLinie.sterbe(); if (RUHIG.matches) this.todLinie.vorlauf(4); if (this.herz) this.herz.sterbe(); } // ohne Bewegung steht die Linie gleich flach da
     else { this.todLinie = null; if (this.herz) this.herz.lebe(); }
   }
   wechselRoehren() { return this.roehren; }

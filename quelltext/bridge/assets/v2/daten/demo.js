@@ -61,13 +61,15 @@ export const DEMO = {
   sterbe() { this.D.tot = true; }, lebe() { this.D.tot = false; },
   paket() {
     const D = this.D, t = (Date.now() - this.t0) / 1000, s = Math.sin, av = v => ({ enabled: true, active: !!v }), jetzt = Date.now();
+    // Raketenwarnung der Kampfszene: 10 s Ruhe, 6 s „erfasst“, 8 s „im Anflug“. rakFest (0, 1, 2) hält sie für Prüfbilder fest.
+    const rak = this.rakFest != null ? this.rakFest : D.rakete ? ((t % 24) > 16 ? 2 : (t % 24) > 10 ? 1 : 0) : 0;
     const f = {
       header: { sequence: 4512 + Math.round(t * 10), gameTimeUnixMs: jetzt },
       game: { state: 'GAME_STATE_IN_GAME', menuOpen: false, gameMode: 'SC_Default', debug: { fps: 74 + 8 * s(t / 4), frameTimeMs: 13.5,
         network: { pingMs: 38 + 6 * Math.abs(s(t / 7)), packetLossPercent: 0.2 }, server: { fps: 28 + 1.5 * s(t / 6) }, shardId: 'pub_euw1b_13459838_100', shardName: 'pub_euw1b_13459838_100' } },
       actor: {
         vitals: { health: { current: D.tot ? 0 : 87, max: 100 }, oxygen: { current: 0.98, max: 1 }, hunger: { current: 62, max: 100 }, thirst: { current: 38, max: 100 }, bodyTemperature: { current: 36.9, max: 42 },
-          heartRate: D.tot ? 0 : (D.rakete && (t % 24) > 16 ? 126 : 84) + 5 * s(t * 0.7), gravity: D.raum ? 0 : 0.38, pressure: D.raum ? 0 : 0.11, intoxicationLevel: 0 },
+          heartRate: D.tot ? 0 : (rak === 2 ? 126 : 84) + 5 * s(t * 0.7), gravity: D.raum ? 0 : 0.38, pressure: D.raum ? 0 : 0.11, intoxicationLevel: 0 },
         state: { locomotion: D.fuss ? 'ACTOR_LOCOMOTION_STATE_ON_FOOT' : 'ACTOR_LOCOMOTION_STATE_SEATED', crewRole: D.fuss ? 'ACTOR_CREW_ROLE_UNSPECIFIED' : 'ACTOR_CREW_ROLE_' + D.rolle, seatName: D.fuss ? '' : D.rolle === 'GUNNER' ? 'turret_seat' : 'pilot_seat',
           uecBalance: 1284550, crimeStat: 0, playerName: 'Demo_Pilot',
           location: { hierarchy: [{ id: 'Stanton', displayName: 'Stanton' }, { id: 'Stanton2', displayName: 'Crusader' }, { id: 'Stanton2b', displayName: 'Daymar' }], jurisdiction: { id: 'CRUS', displayName: 'Crusader Industries' }, armisticeZone: D.gelandet || D.fuss },
@@ -87,7 +89,7 @@ export const DEMO = {
     f.vehicle = { state: { name: D.name, className: D.klasse, manufacturer: '', type: 'VEHICLE_TYPE_SPACESHIP', lightsEnabled: D.licht,
       doors: { openState: 'DOOR_OPEN_STATE_' + D.tuer, lockState: 'DOOR_LOCK_STATE_' + D.schloss },
       annunciators: { pwr: D.strom ? N : 'ANNUNCIATOR_STATE_OFF', wpn: D.waffen ? N : 'ANNUNCIATOR_STATE_OFF', thr: D.trieb ? 'ANNUNCIATOR_STATE_MINOR_ON' : 'ANNUNCIATOR_STATE_OFF', shld: schild ? N : 'ANNUNCIATOR_STATE_OFF', cool: N, qdrv: N, radr: N, prox: N, hit: N,
-        misl: D.rakete && (t % 24) > 16 ? 'ANNUNCIATOR_STATE_MAJOR_FLASHING' : D.rakete && (t % 24) > 10 ? 'ANNUNCIATOR_STATE_MINOR_ON' : N },
+        misl: rak === 2 ? 'ANNUNCIATOR_STATE_MAJOR_FLASHING' : rak === 1 ? 'ANNUNCIATOR_STATE_MINOR_ON' : N },
       flight: { state: { isLanded: D.gelandet, gear: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_' + D.fahrwerk, vtol: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' }, settings: set, instruments: ins },
       power: { powerplants: D.strom, engines: D.strom && D.trieb, weapons: D.strom && D.waffen, coolers: D.strom, lifeSupport: D.strom, gravityGenerators: D.strom, sensors: D.strom, shieldGenerators: schild, shieldEmitters: schild },
       shields: { level: schild ? 0.94 : 0, faces: schild ? [0.98, 0.9 - 0.1 * Math.abs(s(t / 6)), 0.95, 0.93] : [0, 0, 0, 0] }, health: 0.97,

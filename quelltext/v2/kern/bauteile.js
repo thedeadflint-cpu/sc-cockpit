@@ -2,7 +2,7 @@
    Leuchtanzeigen, bedruckte Flächen, Schrauben. Maße in Bühnen-Einheiten, Lage über stelle(x, y) in Bühnen-Koordinaten
    (Nullpunkt oben links, y nach unten). Alles ist aus Grundformen gebaut und mit erzeugten Mustern belegt. */
 import * as THREE from '../lib/three.module.js';
-import { BUEHNE, klemme } from './engine.js';
+import { BUEHNE, RUHIG, klemme } from './engine.js';
 import { Zeichner } from './zeichner.js';
 import { Roehre } from './roehre.js';
 
@@ -132,7 +132,7 @@ export class Geraet {
     T.male = () => (o.male || maleTaste)(T);
     T.setze = (text, an, farbe) => { if (text === T.text && an === T.an && (!farbe || farbe === T.farbe)) return; T.text = text; T.an = an; if (farbe) T.farbe = farbe; T.male(); };
     // Beschriftung, Kennung und Haltezeit wechseln mit dem Reiter
-    T.benenne = (name, kurz = o.kurz, halten = 0) => { if (name === o.text && kurz === o.kurz && halten === (o.halten || 0)) return; o.text = name; o.kurz = kurz; o.halten = halten; T.halt = 0; T.male(); };
+    T.benenne = (name, kurz = o.kurz, halten = 0, rechts = '') => { if (name === o.text && kurz === o.kurz && halten === (o.halten || 0) && rechts === (o.rechts || '')) return; o.text = name; o.kurz = kurz; o.halten = halten; o.rechts = rechts; T.halt = 0; T.male(); };
     T.runter = () => { T.gedrueckt = true; T.halt = 0; if (o.runter) o.runter(T); };
     T.hoch = innen => { const war = T.gedrueckt; T.gedrueckt = false; if (war && innen && !o.halten && o.aktion) o.aktion(T); T.halt = 0; T.male(); };
     koerper.userData.griff = T; front.userData.griff = T; this.e.ziele.push(koerper, front); this.griffe.push(koerper, front);
@@ -152,7 +152,7 @@ export class Geraet {
     const front = new THREE.Mesh(new THREE.PlaneGeometry(w - 7, h - 7), mat); front.position.z = 4.06; g.add(front);
     const L = { g, bild, licht, mat, w: w - 7, h: h - 7, o, stufe: -1, blink: 0 };
     L.setze = stufe => { if (stufe === L.stufe) return; L.stufe = stufe; maleLeuchte(L); };
-    this.takt.push((dt, t) => { const an = L.stufe === 2 ? (o.blinkt === false || (t % 1) < 0.5 ? 1 : 0.16) : L.stufe === 1 ? 1 : 0; const ziel = an * (L.stufe === 2 ? 1.45 : 1.2); mat.emissiveIntensity += (ziel - mat.emissiveIntensity) * Math.min(1, dt * 22); });
+    this.takt.push((dt, t) => { const an = L.stufe === 2 ? (o.blinkt === false || RUHIG.matches || (t % 1) < 0.5 ? 1 : 0.16) : L.stufe === 1 ? 1 : 0; const ziel = an * (L.stufe === 2 ? 1.45 : 1.2); mat.emissiveIntensity += (ziel - mat.emissiveIntensity) * Math.min(1, dt * 22); });
     L.setze(0); return L;
   }
   /* Monitor: Blende mit einer Bildröhre darin. x, y, w, h = Außenmaß der Blende. Das Bild misst so viele logische Punkte
@@ -185,8 +185,11 @@ export class Geraet {
 function maleTaste(T) {
   const { w, h, o } = T, b = T.bild, l = T.licht, fh = Math.round(h * 0.42), fy = h - fh - 3;
   b.c.fillStyle = '#1c1e20'; b.c.fillRect(0, 0, w, h);
-  b.Z.text(7, 13, o.kurz || '', { f: 'daten', px: 9.5, farbe: '#8a9795', sperr: 0.6 });
-  b.Z.text(w / 2, fy - 6, (o.text || '').toUpperCase(), { f: 'film', px: Math.min(10.5, w / 15), farbe: '#d6dbd8', aus: 'm', sperr: 1.1, max: w - 8 });
+  // Kennung links oben, Vermerk rechts oben (etwa „N/V“); der Name bleibt zwischen beiden
+  const eck = { f: 'daten', px: 9.5, sperr: 0.6 }, ecke = Math.max(o.kurz ? b.Z.breite(o.kurz, eck) : 0, o.rechts ? b.Z.breite(o.rechts, eck) : 0);
+  b.Z.text(7, 13, o.kurz || '', { ...eck, farbe: '#8a9795' });
+  if (o.rechts) b.Z.text(w - 7, 13, o.rechts, { ...eck, farbe: '#b9a25a', aus: 'r' });
+  b.Z.text(w / 2, fy - 6, (o.text || '').toUpperCase(), { f: 'film', px: Math.min(10.5, w / 15), farbe: o.rechts ? '#8e9592' : '#d6dbd8', aus: 'm', sperr: 1.1, max: w - (ecke ? 2 * (ecke + 12) : 8) });
   b.c.fillStyle = '#0a0c0c'; b.c.fillRect(4, fy, w - 8, fh);
   b.Z.text(w / 2, fy + fh / 2 + 4, T.text.toUpperCase(), { max: w - 14, f: 'daten', px: 11.5, farbe: T.an ? '#0a1a10' : '#6b7a76', aus: 'm', sperr: 1 });
   l.c.fillStyle = '#000'; l.c.fillRect(0, 0, w, h);

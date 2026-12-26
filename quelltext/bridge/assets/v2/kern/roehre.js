@@ -51,8 +51,9 @@ export class Roehre {
   neu() { this.schmutz = true; }
 
   // ---- Flächen zum Antippen, in logischen Bildpunkten
-  leereFlaechen(gruppe) { this.flaechen = gruppe ? this.flaechen.filter(f => f.gruppe !== gruppe) : []; }
-  flaeche(id, x, y, w, h, klick, gruppe = '') { const f = { id, x, y, w, h, gruppe, klick, gedrueckt: false, runter: () => { f.gedrueckt = true; this.neu(); }, hoch: innen => { f.gedrueckt = false; this.neu(); if (innen && f.klick) f.klick(f); } }; this.flaechen.push(f); return f; }
+  // Entfernte Stellen gelten als losgelassen: Ein Finger, der beim Wechsel des Blatts noch auf dem Schirm liegt, löst nichts mehr aus
+  leereFlaechen(gruppe) { const bleibt = []; for (const f of this.flaechen) { if (gruppe && f.gruppe !== gruppe) bleibt.push(f); else f.gedrueckt = false; } this.flaechen = bleibt; }
+  flaeche(id, x, y, w, h, klick, gruppe = '') { const f = { id, x, y, w, h, gruppe, klick, gedrueckt: false, runter: () => { f.gedrueckt = true; this.neu(); }, hoch: innen => { const war = f.gedrueckt; f.gedrueckt = false; this.neu(); if (war && innen && f.klick) f.klick(f); } }; this.flaechen.push(f); return f; }
   #triff(t) {
     if (!t.uv || !this.an) return null;
     const o = this.o; let qx = (t.uv.x * 2 - 1) / (1 - o.rand), qy = (t.uv.y * 2 - 1) / (1 - o.rand);
