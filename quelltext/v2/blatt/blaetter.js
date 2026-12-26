@@ -212,7 +212,7 @@ export const BLAETTER = {
   flug: [
     { id: 'lage', n: 'Lage', g: 'flug', kopf: kopfLage, werte: flugWerte, leiste: tempoLeiste, balken: (R, typ) => bAlle(typ), tasten: [K.fahrwerk, K.licht, K.entkoppelt, K.atc, K.modus, K.tueren, K.schloss, K.bereit] },
     { id: 'steuerung', n: 'Steuerung', g: 'liste', raster: 2, th: 52, liste: listeIfcs, kopf: () => 'IFCS', werte: () => [wTempo(), wG(), ['G-Spitze', n1(W.gSpitze), 'G'], wModus(), ['Boost', pz(W.boost), '%']], balken: (R, typ) => bAlle(typ), tasten: [K.limitM, K.limitP, K.gReset, K.hud, K.nacht, K.limit, K.esp, K.entkoppelt] },
-    { id: 'anlagen', n: 'Anlagen', g: 'anlagen', kopf: () => UF('{0} von {1} ein', ANLAGEN.filter(([k]) => W.anlagen[k]).length, ANLAGEN.length), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.energie, K.trieb, K.waffenE, K.schilde, K.auf, K.zu, K.sperren, K.entsperren] },
+    { id: 'anlagen', n: 'Anlagen', g: 'anlagen', kopf: () => U(ANLAGEN.filter(([k]) => W.anlagen[k]).length + ' von ' + ANLAGEN.length + ' ein'), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.energie, K.trieb, K.waffenE, K.schilde, K.auf, K.zu, K.sperren, K.entsperren] },
     { id: 'schiff', n: 'Schiff', g: 'liste', liste: listeSchiff, kopf: () => U('Schiffsdaten'), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.bereit, K.luken, K.tueren, K.schloss, K.licht, K.fahrwerk, K.karte, { n: 'Schleudersitz', a: 'v_eject', halten: 1500, z: () => ['1,5 s halten', 0], rot: true }] }
   ],
   kampf: [
@@ -250,14 +250,14 @@ export const BLAETTER = {
       balken: () => { const p = W.pilot; return [['Gesundheit', p.gesund, schwach(p.gesund)], ['O2', p.o2, schwach(p.o2)], ['Nahrung', p.hunger, knapp(p.hunger)], ['Wasser', p.durst, knapp(p.durst)]]; },
       tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, emote('wave', 'Winken'), emote('salute', 'Salut'), emote('agree', 'Ja')] },
     { id: 'ausruestung', n: 'Ausrüstung', g: 'liste', liste: listeAusruestung, kopf: () => U('Rüstung, Waffen, Verbrauch'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
-    { id: 'gesten', n: 'Gesten', g: 'liste', raster: 3, th: 36, liste: listeGesten, kopf: () => UF('{0} Gesten', EMO.length), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
+    { id: 'gesten', n: 'Gesten', g: 'liste', raster: 3, th: 36, liste: listeGesten, kopf: () => U(EMO.length + ' Gesten'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
     { id: 'umgebung', n: 'Umgebung', g: 'liste', liste: listeUmgebung, kopf: () => W.ort.length ? W.ort[W.ort.length - 1] : U('Ort unbekannt'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] }
   ],
   trading: [
     { id: 'routen', n: 'Routen', g: 'liste', zh: 2, breit: true, hd: true, liste: listeRouten, kopf: () => U('Handelspotenzial'), werte: wHandel, balken: (R, typ) => bAlle(typ),
       tasten: [{ n: 'Sortierung', f: R => { R.S.ab = 0; HD.naechste('sort', HD.SORT); }, z: () => [hdSort(), 0] }, { n: 'Einkauf ab', f: R => { R.S.ab = 0; HD.naechste('ab', HD.AB); }, z: () => [U((HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]), 0] },
         { n: 'Bestand egal', f: () => { const an = !(HD.f.lager && HD.f.bedarf); HD.setze({ lager: an, bedarf: an }); }, z: () => zust(!!(HD.f.lager && HD.f.bedarf), 'ja', 'nein') }, { n: 'Filter', f: () => HD.filter(), z: () => ['öffnen', 0] },
-        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? UF('{0} offen', n) : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } }, null, null, blaettern] },
+        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? U(n + ' offen') : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } }, null, null, blaettern] },
     { id: 'log', n: 'Logbuch', g: 'liste', zh: 2, breit: true, hd: true, liste: listeLog, kopf: () => U('Handelslog'), werte: wHandel, balken: (R, typ) => bAlle(typ),
       tasten: [{ n: 'Status', f: R => { const i = HD_FILTER.findIndex(x => x[0] === (R.S.art || '')); R.S.art = HD_FILTER[(i + 1) % HD_FILTER.length][0]; R.S.ab = 0; }, z: R => [U((HD_FILTER.find(x => x[0] === (R.S.art || '')) || HD_FILTER[0])[1]), R.S.art ? 1 : 0] },
         { n: 'Einkauf eintragen', f: () => HD.kauf(), z: () => ['öffnen', 0] }, null, null, null, null, null, blaettern] },

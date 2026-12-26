@@ -154,7 +154,7 @@ func TestProfile(t *testing.T) {
 	}
 }
 
-// Drei Ansichten, die Auswahl beim Start und die festen Adressen.
+// Die drei Ansichten der Version 1, die Auswahl beim Start und die festen Adressen (Version 2: typ79_test.go).
 func TestAnsichtUndAuswahl(t *testing.T) {
 	a := testApp(t, true)
 	pc, lh := "127.0.0.1:50000", "127.0.0.1:8942"
@@ -253,7 +253,7 @@ func TestAnsichtUndAuswahl(t *testing.T) {
 	if got := seite("/"); got != "start" {
 		t.Errorf("nach dem Zurücksetzen des Profils fragt der Start nicht wieder: %q", got)
 	}
-	// Die Auswahl zeigt alle drei Ansichten, je mit einem Bild quer und einem hochkant; die Bilder liefert das Programm selbst
+	// Die Auswahl zeigt die drei Ansichten der Version 1, je mit einem Bild quer und einem hochkant; die Bilder liefert das Programm selbst
 	start := call(a, "GET", "/start", pc, lh, nil, "").Body.String()
 	for _, n := range []string{"klassik", "mfd", "leitstand"} {
 		if !strings.Contains(start, `data-l="`+n+`"`) {

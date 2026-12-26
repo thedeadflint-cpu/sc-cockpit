@@ -2745,7 +2745,7 @@ function renderOpt(){
   const row=(o,id,label,on,hint="")=>`<div class="orow${on?" on":""}" data-o="${o}" data-id="${id}"><span>${label}${hint?`<small>${hint}</small>`:""}</span><u></u></div>`;
   const pn=[1,2,3].map(i=>PROF.name(i));
   $("optBody").innerHTML = trHTML(
-    `<h4>Profil</h4><p>Ein Profil merkt sich die Ansicht (klassisch, MFD oder Leitstand), Fenster, Anordnung, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
+    `<h4>Profil</h4><p>Ein Profil merkt sich die Ansicht, Fenster, Anordnung, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
      <div class="ochips">${pn.map((l,i)=>`<button type="button" class="ochip${PROF.n===i+1?" on":""}" data-o="prof" data-id="${i+1}">${esc(l)}</button>`).join("")}</div>
      <div class="obtns"><input id="optPName" type="text" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(SCC.namen[PROF.n-1]||"")}" placeholder="${esc(pn[PROF.n-1])}"><button class="btn always" type="button" data-o="pren">Umbenennen</button></div>
      <div class="obtns"><select id="optPCopy">${[1,2,3].filter(i=>i!==PROF.n).map(i=>`<option value="${i}">Kopieren nach: ${esc(pn[i-1])}</option>`).join("")}</select><button class="btn always" type="button" data-o="pcopy">Kopieren</button><button class="btn always" type="button" data-o="preset">Dieses Profil zurücksetzen</button></div>

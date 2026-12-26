@@ -129,7 +129,7 @@ export class TypA extends Typ {
     for (const [k] of LAMPEN) this.leuchten[k].setze(W.leuchten[k]);
     V.tasten.forEach((k, i) => { const T = this.tasten[i]; if (!T) return; if (!k) { T.benenne('', 'F' + (i + 1), 0); T.setze('', 0); return; } T.benenne(k.n, 'F' + (i + 1), k.halten || 0, k.frei ? '' : G('n/v')); T.setze(k.z, k.an, k.rot ? '#ff5a3c' : '#2ee07a'); });
     this.not.setze(G(V.notFrei ? 'Gesichert' : 'n/v'), 0);
-    this.sperre.setze(G(V.sperre ? 'Gesperrt' : 'Frei'), V.sperre ? 1 : 0, '#ffc933'); this.tonTaste.setze(G(V.ton ? 'Ein' : 'Aus'), V.ton ? 1 : 0);
+    this.sperre.setze(G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre ? 1 : 0, '#ffc933'); this.tonTaste.setze(G(V.ton ? 'Ein' : 'Aus'), V.ton ? 1 : 0);
     // Uhr (Leuchtanzeige)
     if (this.uhrText !== V.uhr) { this.uhrText = V.uhr; const u = this.uhr; u.c.fillStyle = '#000'; u.c.fillRect(0, 0, u.w, u.h); u.Z.text(u.w / 2, 36, '88:88:88', { f: 'segment', px: 29, farbe: '#06231f', aus: 'm', sperr: 1 }); u.Z.text(u.w / 2, 36, V.uhr, { f: 'segment', px: 29, farbe: '#5fffe0', aus: 'm', sperr: 1 }); u.neu(); }
     // Vorrat: zwei Leuchtbalken mit Zahl, dunkel ohne Meldung
@@ -238,7 +238,7 @@ export class TypA extends Typ {
     // Kursring: dreht mit dem Kurs, der Bug zeigt nach oben
     c.lineWidth = 1; c.setLineDash([]);
     for (const hellig of [0, 1]) { c.strokeStyle = hellig ? F.hell : F.mittel; c.beginPath(); for (let g = 0; g < 360; g += 5) { const haupt = g % 30 === 0; if ((haupt ? 1 : 0) !== hellig) continue; const a = (g - kurs) * D, l = haupt ? 8 : g % 10 === 0 ? 5 : 3, s = Math.sin(a), q = -Math.cos(a); c.moveTo(sx + rk * s, sy + rk * q); c.lineTo(sx + (rk + l) * s, sy + (rk + l) * q); } c.stroke(); }
-    if (zahl(W.kurs)) for (let g = 0; g < 360; g += 30) { const a = (g - kurs) * D, rt = rk + 17, nm = g === 0 ? 'N' : g === 90 ? G('O') : g === 180 ? 'S' : g === 270 ? 'W' : zwei(g / 10); Z.text(sx + rt * Math.sin(a), sy - rt * Math.cos(a) + 4, nm, { px: g % 90 === 0 ? 12 : 10, farbe: g % 90 === 0 ? F.hell : F.mittel, aus: 'm' }); }
+    if (zahl(W.kurs)) for (let g = 0; g < 360; g += 30) { const a = (g - kurs) * D, rt = rk + 17, nm = g === 0 ? 'N' : g === 90 ? LX('O', 'E') : g === 180 ? 'S' : g === 270 ? 'W' : zwei(g / 10); Z.text(sx + rt * Math.sin(a), sy - rt * Math.cos(a) + 4, nm, { px: g % 90 === 0 ? 12 : 10, farbe: g % 90 === 0 ? F.hell : F.mittel, aus: 'm' }); }
     c.fillStyle = F.hell; c.beginPath(); c.moveTo(sx, sy - rk + 2); c.lineTo(sx - 5, sy - rk - 8); c.lineTo(sx + 5, sy - rk - 8); c.closePath(); c.fill();
     schildRing(k, sx, sy, Rr, 5);
     schiffsBild(k, sx, sy, 146, 146, Rr - 12);
@@ -296,7 +296,7 @@ export class TypA extends Typ {
     } else Z.text(zx, zy + 122, G('Kein Ziel gewählt'), { px: 11, farbe: F.mittel, aus: 'm', sperr: 1.4 });
     Z.kreuz(px, py, 5, F.hell, 1); Z.kreis(px, py, 9, F.klar, 1);
     Z.text(px + 16, py - 11, (W.schiff || '').toUpperCase(), { px: 10.5, farbe: F.klar, sperr: 0.8, max: 170 });
-    if (W.koerper && !lauf) Z.text(px + 16, py + 2, G('bei') + ' ' + W.koerper.toUpperCase(), { px: 10.5, farbe: F.mittel, sperr: 0.8, max: 170 });
+    if (W.koerper && !lauf) Z.text(px + 16, py + 2, LX('bei', 'near').toUpperCase() + ' ' + W.koerper.toUpperCase(), { px: 10.5, farbe: F.mittel, sperr: 0.8, max: 170 });
     // Antrieb: Spule und Eichung
     const bx = R.x + 24, by = R.y + R.h - 66;
     this.kasten(Z, c, bx - 8, by - 8, 372, 60);
@@ -311,7 +311,7 @@ export class TypA extends Typ {
   maleSpalte(Z) {
     const Dp = SPALTE, V = this.V, x = Dp.x + 10, r = Dp.x + Dp.w - 10; let y = Dp.y + 28;
     Z.kasten(Dp.x, Dp.y, Dp.w, Dp.h, F.matt, 1); Z.invers(Dp.x, Dp.y, Dp.w, 17, G('Messwerte'), { flaeche: F.matt, tinte: F.tinte, px: 10.5, sperr: 2 });
-    Z.text(Dp.x + Dp.w - 6, Dp.y + 12.5, G('Fenster') + ' 02', { px: 9.5, farbe: F.tinte, aus: 'r', sperr: 1, fett: 0.5 });
+    Z.text(Dp.x + Dp.w - 6, Dp.y + 12.5, LX('Fenster', 'Window').toUpperCase() + ' 02', { px: 9.5, farbe: F.tinte, aus: 'r', sperr: 1, fett: 0.5 });
     const nB = V.balken.length, platz = Dp.y + Dp.h - (nB ? 14 + nB * 17.5 : 4) - y, nW = V.werte.length, eng = nW > 1 ? Math.min(28, (platz - 37 - (V.leiste ? 29 : 0)) / (nW - 1)) : 28;
     V.werte.forEach(([name, wert, einheit, art], i) => {
       const gross = i === 0, h = gross ? 30 : Math.min(21, eng - 5), bw = gross ? 104 : 88, st = { px: 11.5, sperr: 1.2 }, ew = einheit ? 30 : 0;
@@ -349,7 +349,7 @@ export class TypA extends Typ {
     const P = PILOT, p = W.pilot;
     Z.text(P.x + P.w - 6, P.y + 12.5, this.V.sitz, { px: 9.5, farbe: F.tinte, aus: 'r', sperr: 1, fett: 0.5, max: 170 });
     this.herz.zeichne(c, P.x + 8, P.y + 24, this.herzFarben(F), 1.5);
-    Z.text(P.x + P.w - 46, P.y + 38, G('Puls'), { px: 9.5, farbe: F.mittel, aus: 'r', sperr: 1.2 });
+    Z.text(P.x + P.w - 46, P.y + 38, LX('Puls', 'Pulse').toUpperCase(), { px: 9.5, farbe: F.mittel, aus: 'r', sperr: 1.2 });
     Z.text(P.x + P.w - 10, P.y + 44, p.tot ? '00' : ganz(p.puls), { px: 22, farbe: p.tot ? F.rot : F.hell, aus: 'r' });
     const werte = [['Ges.', p.tot ? '0' : ganz(p.gesund)], ['O2', pzt(p.o2)], ['Temp', zahl(p.temp) ? NF1.format(p.temp) + '°' : '--'], ['Nahr.', pzt(p.hunger)], ['Wasser', pzt(p.durst)]];
     werte.forEach(([n, v], i) => { const x = P.x + 10 + i * 48; Z.text(x, P.y + 99, G(n), { px: 9.5, farbe: F.mittel, sperr: 0.6, max: 44 }); Z.text(x, P.y + 114, v, { px: 12.5, farbe: p.tot && i === 0 ? F.rot : F.hell, max: 46 }); });

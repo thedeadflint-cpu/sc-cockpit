@@ -5,7 +5,13 @@ import { klemme, RUHIG } from './engine.js';
 export const SCHRIFT = { film: '"Michroma"', daten: '"Share Tech Mono"', schablone: '"Saira Stencil One"', segment: '"SCSegment"', fein: '"Oxanium"' };
 // Sprache und Zahlenformat kommen aus dem gemeinsamen Teil der Seite (ui/gemeinsam.js): T übersetzt, LOC nennt das Zahlenformat.
 const ORT = typeof LOC === 'string' ? LOC : 'de-DE';
-export const U = typeof T === 'function' ? s => T(s) : s => s;                // übersetzen
+// U übersetzt. Fehlt im Englischen der Eintrag in normaler Schreibung, gilt der GROSS geschriebene der MFD-Ansicht
+// (dieselben Beschriftungen, einmal gepflegt). Auf den Schirmen steht ohnehin alles in Großbuchstaben.
+export const U = typeof T !== 'function' ? s => s : typeof LANG === 'string' && LANG === 'en' ? s => {
+  const e = T(s); if (e !== s || typeof s !== 'string') return e;
+  const g = s.toUpperCase(); if (g === s) return e;
+  const f = T(g); return f === g ? e : f;
+} : s => T(s);
 export const G = s => U(s).toUpperCase();                                      // übersetzen, dann GROSS (erst T, dann toUpperCase)
 export const UF = (s, ...a) => typeof Tf === 'function' ? Tf(s, ...a) : s.replace(/\{(\d)\}/g, (m, i) => a[i] == null ? '' : a[i]);   // übersetzen und Platzhalter {0}, {1} füllen
 export const GF = (s, ...a) => UF(s, ...a).toUpperCase();

@@ -35,7 +35,7 @@ const HTML = `<form method="dialog">
   </section>
   <section><h3>Darstellung</h3>
     <h4>Güte der Grafik</h4>
-    <div class="or" id="o_guete"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="hoch">Hoch</button><button type="button" data-v="mittel">Mittel</button><button type="button" data-v="sparsam">Sparsam</button></div>
+    <div class="or" id="o_guete"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="hoch">Hoch</button><button type="button" data-v="mittel">${LX('Mittel', 'Medium')}</button><button type="button" data-v="sparsam">Sparsam</button></div>
     <p class="oh" id="o_rate" role="status"></p>
     <p class="oh">Automatisch beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige Sekunden lang zu langsam läuft.</p>
     ${haken('ruhig', 'Bewegung reduzieren', 'kein Flackern, kein Zusammenfallen der Röhre, Laufschrift steht sofort')}
@@ -117,7 +117,7 @@ export class Optionen {
     fetch('/api/info').then(r => r.json()).then(j => this.fuelleInfo(j)).catch(() => {});
     clearInterval(this.uhr); this.uhr = setInterval(() => this.rate(), 1000); this.rate();
   }
-  rate() { if (!this.d.open) { clearInterval(this.uhr); return; } this.$('rate').textContent = Tf('Gerade: Stufe {0}, {1} Bilder je Sekunde', T({ hoch: 'Hoch', mittel: 'Mittel', sparsam: 'Sparsam' }[this.e.guete] || this.e.guete), Math.round(this.e.fpsMess.wert)); }
+  rate() { if (!this.d.open) { clearInterval(this.uhr); return; } this.$('rate').textContent = Tf('Gerade: Stufe {0}, {1} Bilder je Sekunde', { hoch: T('Hoch'), mittel: LX('Mittel', 'Medium'), sparsam: T('Sparsam') }[this.e.guete] || this.e.guete, Math.round(this.e.fpsMess.wert)); }
 
   baue() {
     const d = this.d = document.createElement('dialog'), r = this.r, E = r.E; d.id = 'opt'; d.setAttribute('aria-labelledby', 'o_h'); d.innerHTML = HTML;

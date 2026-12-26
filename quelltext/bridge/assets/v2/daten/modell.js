@@ -106,9 +106,9 @@ export function leite(f) {
   p.temp = vit.bodyTemperature && zahl(vit.bodyTemperature.current) ? vit.bodyTemperature.current : null; p.hunger = mass(vit.hunger); p.durst = mass(vit.thirst); p.rausch = zahl(vit.intoxicationLevel) ? vit.intoxicationLevel : null;
   const u = W.umwelt; u.temp = zahl(env.externalTemperature) ? env.externalTemperature : null; u.strahlung = zahl(env.ambientRadiationRate) ? env.ambientRadiationRate : null; u.luft = typeof env.breathableAtmosphere === 'boolean' ? env.breathableAtmosphere : null;
   u.schwerkraft = zahl(vit.gravity) ? vit.gravity : null; u.druck = zahl(vit.pressure) ? vit.pressure : null;
-  // Auftrag
+  // Auftrag. Titel und Ziel laufen wie in den anderen Ansichten durch die Übersetzung (die Texte der Demo stehen im Wörterbuch)
   const tc = s.trackedContract, D = tc && tc.details, A = W.auftrag;
-  if (D) { A.da = true; A.id = D.contractId || D.title || ''; A.rev = +tc.revision || 0; A.geber = D.giverName || ''; A.titel = D.title || ''; A.ziel = (D.currentObjective && D.currentObjective.text) || ''; A.erledigt = +D.objectivesCompleted || 0; A.gesamt = +D.objectivesTotal || 0; A.rest = D.endsAtUnixMs ? Math.max(0, (+D.endsAtUnixMs - jetzt) / 1000) : null; }
+  if (D) { A.da = true; A.id = D.contractId || D.title || ''; A.rev = +tc.revision || 0; A.geber = D.giverName || ''; A.titel = T(D.title || ''); A.ziel = T((D.currentObjective && D.currentObjective.text) || ''); A.erledigt = +D.objectivesCompleted || 0; A.gesamt = +D.objectivesTotal || 0; A.rest = D.endsAtUnixMs ? Math.max(0, (+D.endsAtUnixMs - jetzt) / 1000) : null; }
   else { A.da = false; A.id = ''; A.rev = 0; A.geber = ''; A.titel = ''; A.ziel = ''; A.erledigt = 0; A.gesamt = 0; A.rest = null; }
   // Server und Netz
   const sv = W.server; sv.shard = dbg ? shardKurz(dbg.shardName || dbg.shardId) : '--'; sv.fps = dbg && zahl(dbg.fps) ? dbg.fps : null; sv.sfps = dbg && dbg.server && zahl(dbg.server.fps) ? dbg.server.fps : null;
@@ -156,7 +156,7 @@ export function leite(f) {
   W.licht = !!v.lightsEnabled; W.tuer = v.doors ? en(v.doors.openState) : ''; W.schloss = v.doors ? en(v.doors.lockState) : '';
   // Waffen und Gegenmaßnahmen
   const wp = f.weapons || null;
-  W.wset = wp ? wp.settings || null : null; W.satz = wp ? wp.presetName || '' : '';
+  W.wset = wp ? wp.settings || null : null; W.satz = wp ? T(wp.presetName || '') : '';
   W.waffen = wp && Array.isArray(wp.weapons) ? wp.weapons.map(w => { const i = waffenInfo(w.name || ''); return { name: i.n, gr: i.s ? 'S' + i.s : '', bereit: !!w.readyToFire, an: !!w.isPowered, imSatz: !!w.containedInPreset }; }) : [];
   W.taeusch = null; W.stoer = null;
   for (const c of (wp && wp.countermeasures) || []) { const t = en(c.type); if (t === 'DECOY') W.taeusch = +c.amount || 0; else if (t === 'NOISE') W.stoer = +c.amount || 0; }
@@ -184,7 +184,7 @@ function autoReiter() {
 
 /* ---------------------------------------------------------------- Texte zu den Zuständen */
 export const QT_WORT = { OFF: 'Aus', IDLE: 'Bereit', ALIGNING: 'Richtet aus', TRAVELING: 'Im Sprung', COOLDOWN: 'Kühlt ab' };
-export const STATUS_KURZ = { connected: 'LIVE', demo: 'DEMO', starting: 'START', game_offline: 'WARTE', need_passphrase: 'PASSPHRASE', auth_failed: 'ABGELEHNT', no_passphrase_yet: 'WARTE', schema_mismatch: 'DATEN', bridge_offline: 'GETRENNT' };
+export const STATUS_KURZ = { connected: 'LIVE', demo: 'DEMO', starting: 'START', game_offline: 'WARTE', need_passphrase: 'PASSPHRASE', auth_failed: 'ABGELEHNT', no_passphrase_yet: 'WARTE', schema_mismatch: 'DATEN', bridge_offline: LX('GETRENNT', 'OFFLINE') };
 // Zustand der Verbindung in zwei Zeilen für die Laufschrift (dieselben Aussagen wie in den anderen Ansichten)
 export const STATUS_TEXT = {
   starting: ['Start', 'Verbinde mit dem Programm.'], game_offline: ['Warte auf Spiel', 'Starte Star Citizen und stelle in den Optionen „Game Telemetry“ auf Ja.'],

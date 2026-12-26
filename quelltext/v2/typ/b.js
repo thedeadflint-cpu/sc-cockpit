@@ -113,7 +113,7 @@ export class TypB extends Typ {
     for (const [id] of REITER) { const auto = id === 'auto' && V.wahl === 'auto'; this.prog[id].setze('', auto || id === V.seite ? 1 : 0, auto ? '#2aa7b8' : '#1fae62'); }
     V.tasten.forEach((k, i) => { const T = this.tasten[i]; if (!T) return; if (!k) { T.benenne('', 'F' + (i + 1), 0); T.setze('', 0); return; } T.benenne(k.n, 'F' + (i + 1), k.halten || 0, k.frei ? '' : G('n/v')); T.setze(k.z, k.an, k.rot ? '#ff5a3c' : '#2ee07a'); });
     this.not.setze(G(V.notFrei ? 'Gesichert' : 'n/v'), 0);
-    this.sperre.setze(G(V.sperre ? 'Gesperrt' : 'Frei'), V.sperre ? 1 : 0, WARN); this.tonTaste.setze(G(V.ton ? 'Ein' : 'Aus'), V.ton ? 1 : 0);
+    this.sperre.setze(G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre ? 1 : 0, WARN); this.tonTaste.setze(G(V.ton ? 'Ein' : 'Aus'), V.ton ? 1 : 0);
     const us = V.uhr + V.datum;
     if (this.uhrText !== us) {
       this.uhrText = us; const u = this.uhr; u.c.fillStyle = '#000'; u.c.fillRect(0, 0, u.w, u.h);
@@ -201,7 +201,7 @@ export class TypB extends Typ {
     // Kursring
     c.lineWidth = 1; c.setLineDash([]);
     for (const hellig of [0, 1]) { c.strokeStyle = hellig ? P1.weiss : C1.blau; c.beginPath(); for (let g = 0; g < 360; g += 5) { const haupt = g % 30 === 0; if ((haupt ? 1 : 0) !== hellig) continue; const a = (g - kurs) * D, l = haupt ? 9 : g % 10 === 0 ? 5 : 3, s = Math.sin(a), q = -Math.cos(a); c.moveTo(gx + (gr + 7) * s, gy + (gr + 7) * q); c.lineTo(gx + (gr + 7 + l) * s, gy + (gr + 7 + l) * q); } c.stroke(); }
-    if (zahl(W.kurs)) for (let g = 0; g < 360; g += 30) { const a = (g - kurs) * D, rt = gr + 27, nm = g === 0 ? 'N' : g === 90 ? G('O') : g === 180 ? 'S' : g === 270 ? 'W' : zwei(g / 10); Z.text(gx + rt * Math.sin(a), gy - rt * Math.cos(a) + 4, nm, { px: g % 90 === 0 ? 12.5 : 10.5, farbe: g % 90 === 0 ? P1.weiss : P1.mittel, aus: 'm' }); }
+    if (zahl(W.kurs)) for (let g = 0; g < 360; g += 30) { const a = (g - kurs) * D, rt = gr + 27, nm = g === 0 ? 'N' : g === 90 ? LX('O', 'E') : g === 180 ? 'S' : g === 270 ? 'W' : zwei(g / 10); Z.text(gx + rt * Math.sin(a), gy - rt * Math.cos(a) + 4, nm, { px: g % 90 === 0 ? 12.5 : 10.5, farbe: g % 90 === 0 ? P1.weiss : P1.mittel, aus: 'm' }); }
     c.fillStyle = P1.weiss; c.beginPath(); c.moveTo(gx, gy - gr - 4); c.lineTo(gx - 5, gy - gr - 14); c.lineTo(gx + 5, gy - gr - 14); c.closePath(); c.fill();
     // Punkt unter dem Schiff mit Radarhöhe
     Z.ecken(gx - 15, gy - 15, 30, 30, 7, P1.weiss, 2); Z.kreuz(gx, gy, 5, P1.weiss, 1);

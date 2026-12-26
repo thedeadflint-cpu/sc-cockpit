@@ -149,7 +149,7 @@ function liste(k) {
   Z.linie(R.x + 8, by - 3.5, R.x + R.w - 8, by - 3.5, P.dunkel, 1);
   if (seiten > 1) {
     for (const [id, x, zeichen] of [['seite-', bx, '<'], ['seite+', bx + bw + 6, '>']]) { const d = fl && fl(id); if (d) Z.flaeche(x, by, bw, M.fuss, P.fein); Z.kasten(x, by, bw, M.fuss, d ? P.weiss : P.mittel, 1); Z.text(x + bw / 2, fy, zeichen, st(P, 13, { farbe: P.hell, aus: 'm' })); }
-    Z.text(bx - 10 * sk, fy, G('Seite') + ' ' + (S.ab + 1) + '/' + seiten, st(P, 10.5, { farbe: P.klar, aus: 'r', sperr: 1 }));
+    Z.text(bx - 10 * sk, fy, U('SEITE') + ' ' + (S.ab + 1) + '/' + seiten, st(P, 10.5, { farbe: P.klar, aus: 'r', sperr: 1 }));
   }
   if (L.fuss) { // passt der Hinweis nicht in eine Zeile, bricht er in zwei um, statt unlesbar klein zu werden
     const s = st(P, 10, { farbe: farbeArt(P, L.fussArt, P.mittel), sperr: 0.4 }), max = (seiten > 1 ? bx - 96 * sk : R.x + R.w - 10) - R.x - 10, text = gross(L.fuss);
@@ -187,7 +187,7 @@ function kampf(k) {
     Z.text(x + 12 * sk, y, gross(q.name), { ...s, farbe: q.an ? P.klar : P.matt, max: w - bw2 - bg - 24 * sk }); y += zh;
   }
   if (!L.length) Z.text(x, y, gross(U('Keine Bordwaffen gemeldet.')), st(P, 11, { farbe: P.matt, max: w }));
-  else if (L.length > zeigt.length) Z.text(x + 12 * sk, y, gross(UF('… und {0} weitere', L.length - zeigt.length)), st(P, 11, { farbe: P.mittel }));
+  else if (L.length > zeigt.length) Z.text(x + 12 * sk, y, gross(U('… und ' + (L.length - zeigt.length) + ' weitere')), st(P, 11, { farbe: P.mittel }));
   // Täuschkörper
   const tx0 = eng ? T.x + 14 * sk : x, tw0 = eng ? T.w - 28 * sk : w, ty = eng ? T.y + T.h - 46 * sk : B.y + B.h - 44 * sk, tw = (tw0 - 8 * sk) / 2;
   [['Decoy', W.taeusch], ['Noise', W.stoer]].forEach(([n, v], i) => {
@@ -337,7 +337,7 @@ function anlagen(k) {
   c.restore(); c.setLineDash([]);
   c.lineJoin = 'round'; c.strokeStyle = P.mittel; c.lineWidth = sk; c.stroke(Bp.linien); c.strokeStyle = P.hell; c.lineWidth = 1.4 * sk; c.stroke(Bp.kontur);
   const an = ANLAGEN.filter(([q]) => W.anlagen[q]).length;
-  marke(k, A, G('Anlagen im Riss'), W.strom ? gross(UF('{0} von {1} ein', an, ANLAGEN.length)) : '--'); schema(k, A, G('Schema') + ' · ' + G('Lage der Bereiche nicht maßstäblich'));
+  marke(k, A, G('Anlagen im Riss'), W.strom ? gross(U(an + ' von ' + ANLAGEN.length + ' ein')) : '--'); schema(k, A, G('Schema') + ' · ' + G('Lage der Bereiche nicht maßstäblich'));
   const x = B.x + 12 * sk, w = B.w - 24 * sk, zh = Math.min(22 * sk, (B.h - 64 * sk) / (ANLAGEN.length + 1)); let y = B.y + 20 * sk;
   Z.text(x, y, G('Anlage'), st(P, 10.5, { farbe: P.mittel, sperr: 1.6 })); Z.text(x + w, y, G('Energie'), st(P, 10.5, { farbe: P.mittel, aus: 'r', sperr: 1.6 })); Z.linie(x, y + 6 * sk, x + w, y + 6 * sk, P.matt, 1); y += 8 * sk + zh;
   const zeile = (name, ein, stufe) => {

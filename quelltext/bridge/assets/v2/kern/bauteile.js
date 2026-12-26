@@ -185,11 +185,13 @@ export class Geraet {
 function maleTaste(T) {
   const { w, h, o } = T, b = T.bild, l = T.licht, fh = Math.round(h * 0.42), fy = h - fh - 3;
   b.c.fillStyle = '#1c1e20'; b.c.fillRect(0, 0, w, h);
-  // Kennung links oben, Vermerk rechts oben (etwa „N/V“); der Name bleibt zwischen beiden
-  const eck = { f: 'daten', px: 9.5, sperr: 0.6 }, ecke = Math.max(o.kurz ? b.Z.breite(o.kurz, eck) : 0, o.rechts ? b.Z.breite(o.rechts, eck) : 0);
+  // Kennung links oben, Vermerk rechts oben (etwa „N/V“). Auf flachen Tasten steht der Name zwischen beiden,
+  // auf hohen hat er darunter eine eigene Zeile und die ganze Breite.
+  const eck = { f: 'daten', px: 9.5, sperr: 0.6 }, npx = Math.min(10.5, w / 15), eigeneZeile = fy - 6 - npx > 14;
+  const ecke = eigeneZeile ? 0 : Math.max(o.kurz ? b.Z.breite(o.kurz, eck) : 0, o.rechts ? b.Z.breite(o.rechts, eck) : 0);
   b.Z.text(7, 13, o.kurz || '', { ...eck, farbe: '#8a9795' });
   if (o.rechts) b.Z.text(w - 7, 13, o.rechts, { ...eck, farbe: '#b9a25a', aus: 'r' });
-  b.Z.text(w / 2, fy - 6, (o.text || '').toUpperCase(), { f: 'film', px: Math.min(10.5, w / 15), farbe: o.rechts ? '#8e9592' : '#d6dbd8', aus: 'm', sperr: 1.1, max: w - (ecke ? 2 * (ecke + 12) : 8) });
+  b.Z.text(w / 2, fy - 6, (o.text || '').toUpperCase(), { f: 'film', px: npx, farbe: o.rechts ? '#8e9592' : '#d6dbd8', aus: 'm', sperr: 1.1, max: w - (ecke ? 2 * (ecke + 12) : 8) });
   b.c.fillStyle = '#0a0c0c'; b.c.fillRect(4, fy, w - 8, fh);
   b.Z.text(w / 2, fy + fh / 2 + 4, T.text.toUpperCase(), { max: w - 14, f: 'daten', px: 11.5, farbe: T.an ? '#0a1a10' : '#6b7a76', aus: 'm', sperr: 1 });
   l.c.fillStyle = '#000'; l.c.fillRect(0, 0, w, h);

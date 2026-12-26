@@ -1,13 +1,16 @@
 {
-"Drei Ansichten zeigen dieselben Daten: klassisch mit beweglichen Fenstern, MFD mit Bildschirmen und Tasten wie im Cockpit, Leitstand als technisches Blatt. Die Wahl gehört zum Profil.": "Three views show the same data: classic with movable windows, MFD with screens and keys like in the cockpit, Leitstand as a technical sheet. The choice belongs to the profile.",
 "Klassisch": "Classic",
 "Beim Start nach der Ansicht fragen": "Ask for the view at startup",
-"zeigt alle drei zur Auswahl": "shows all three to choose from",
 "Wähle deine Ansicht": "Choose your view",
-"Alle drei zeigen dieselben Daten und können dasselbe. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.": "All three show the same data and can do the same things. You can switch at any time in the options under “View”.",
+"Alle Ansichten zeigen dieselben Daten. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.": "All views show the same data. You can switch at any time in the options under “View”.",
+"Die drei bisherigen Ansichten können dasselbe.": "The three existing views can do the same things.",
+"Drei Geräte im Retro-Stil mit eigener 3D-Grafik. Sie brauchen Querformat und WebGL 2.": "Three retro-style devices with their own 3D graphics. They need landscape and WebGL 2.",
 "Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.": "Movable windows, freely arranged, with animations in three levels.",
 "Bildschirme mit Tasten wie im Cockpit, sparsam und gut für Tablets.": "Screens with keys like in the cockpit, economical and good for tablets.",
 "Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.": "Technical sheet with system schematic, drawing and instruments, plus all windows in the same style.",
+"Eine grüne Bildröhre, daneben Meldetafel, Vorrat und acht beleuchtete Tasten für die Befehle.": "One green picture tube, next to it the annunciator, reserves and eight illuminated keys for the commands.",
+"Pult mit vier Monitoren, Meldetafel, Programmtasten und beleuchteten Schnellbefehlen.": "Console with four monitors, annunciator, program keys and illuminated quick commands.",
+"Flachschirm in Türkis mit acht Fenstern, alles auf einen Blick.": "Flat panel in teal with eight windows, everything at a glance.",
 "Vorgabe": "Default",
 "Nicht mehr fragen": "Don’t ask again",
 "Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.": "From now on the chosen view starts directly. You can switch the question back on in the options under “View”.",
@@ -15,5 +18,8 @@
 "Die Wahl ließ sich nicht speichern. Läuft SC Cockpit noch?": "The choice could not be saved. Is SC Cockpit still running?",
 "Vorschau der klassischen Ansicht": "Preview of the classic view",
 "Vorschau der MFD-Ansicht": "Preview of the MFD view",
-"Vorschau des Leitstands": "Preview of the Leitstand"
+"Vorschau des Leitstands": "Preview of the Leitstand",
+"Vorschau von Typ-79-A": "Preview of Typ-79-A",
+"Vorschau von Typ-79-B": "Preview of Typ-79-B",
+"Vorschau von Typ-79-C": "Preview of Typ-79-C"
 }

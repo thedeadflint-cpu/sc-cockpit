@@ -1,7 +1,7 @@
 // Standbilder der Version 2 (Typ 79) aus dem laufenden Programm, im Test-Browser (Node mit Playwright).
 //
 //   node bild.cjs <ziel.jpg|png> [--adresse=http://127.0.0.1:8942/typ79a] [--t=7] [--vor="JS"] [--nach=1.2]
-//   node bild.cjs <zielordner>   --folge=blaetter.json [--adresse=…] [--t=7]
+//   node bild.cjs <zielordner>   --folge=blaetter.json[,ereignisse.json] [--adresse=…] [--t=7]
 //
 // Die Uhr der Engine wird von Hand gestellt: Sie läuft in Schritten bis --t (Sekunden seit dem Einschalten, mehrere Werte
 // mit Komma ergeben mehrere Bilder). --vor ist JavaScript, das danach in der Seite läuft, dann laufen noch --nach Sekunden,
@@ -10,6 +10,9 @@
 // In --vor und in der Folge gibt es zeige(reiter, blatt) und warte(ms); TYP79.regie, TYP79.engine und TYP79.W sind die Seite selbst.
 // Weitere Schalter: --b=1600 --h=900 --dpr=1 --sprache=de|en --profil=1 (Cookie scp) --guete=hoch|mittel|sparsam --ruhig (Bewegung reduzieren)
 // --schnell überspringt bis --t die Wartezeiten und die Laufschrift des Einschaltens (das Gerät ist dann sofort bereit)
+// --texte=datei.json schreibt mit, was die Seite übersetzen ließ (t: Text, Ergebnis, 1 = eigener Eintrag im Wörterbuch) und was sie auf
+// die Bildschirme und Gehäuse zeichnete (z: Text, wie oft, kleinste Verkleinerung, gekürzt). --ohne-bild lässt die Bilddateien weg.
+// Ausgewertet wird das von englisch.py.
 // Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
@@ -21,6 +24,16 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--headless=new', '--no-sandbox'] } : {});
   const k = await b.newContext({ viewport: { width: +(arg.b || 1600), height: +(arg.h || 900) }, deviceScaleFactor: +(arg.dpr || 1), locale: arg.sprache === 'en' ? 'en-US' : 'de-DE', reducedMotion: arg.ruhig ? 'reduce' : 'no-preference' });
   if (arg.profil) await k.addCookies([{ name: 'scp', value: String(arg.profil), url: new URL(adresse).origin }]);
+  if (arg.texte) {
+    // T() der Seite bekommt einen Mitschreiber, der Zeichner auch. Beides wird in die ausgelieferten Dateien gesetzt, bevor die Seite sie liest.
+    const T_ALT = "const T = LANG !== 'en' ? s => s : s => {", T_NEU = "const T = s => { const e = T_(s); if (typeof s === 'string' && s.length > 1) (window.TLOG || (window.TLOG = new Map())).set(s, e); return e; }; const T_ = LANG !== 'en' ? s => s : s => {";
+    const HAKEN = `\n;(() => { const P = Zeichner.prototype, alt = P.text, L = window.ZLOG || (window.ZLOG = new Map());
+      P.text = function (x, y, s, o = {}) { s = String(s); let q = L.get(s); if (!q) L.set(s, q = { n: 0, eng: 1, kurz: false }); q.n++;
+        if (o.max && this.breite(s, o) > o.max) { const e = this.passend(s, o, o.max); q.eng = Math.min(q.eng, Math.round(100 * (e.px || 12) / (o.px || 12)) / 100); if (this.breite(s, e) > o.max) q.kurz = true; }
+        return alt.call(this, x, y, s, o); }; })();\n`;
+    await k.route(u => /^\/typ79[abc]$/.test(u.pathname), async r => { const a = await r.fetch(); const h = await a.text(); if (!h.includes(T_ALT)) console.error('--texte: T() in der Seite nicht gefunden'); await r.fulfill({ response: a, body: h.replace(T_ALT, () => T_NEU) }); });
+    await k.route(u => u.pathname.endsWith('/kern/zeichner.js'), async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: await a.text() + HAKEN }); });
+  }
   const p = await k.newPage();
   const fehler = []; p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) fehler.push(m.type() + ': ' + m.text().slice(0, 600)); }); p.on('pageerror', e => fehler.push('uncaught: ' + String(e.stack || e).slice(0, 900)));
   await p.addInitScript(a => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: a.guete || '' }; if (a.schnell) window.SCHNELL = true; }, arg);
@@ -41,10 +54,10 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   let jetzt = zeiten[0], bilder = 0;
   if (arg.folge) {
     fs.mkdirSync(ziel, { recursive: true });
-    for (const s of JSON.parse(fs.readFileSync(arg.folge, 'utf8'))) {
+    for (const s of String(arg.folge).split(',').flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')))) {
       if (s.vor) await fuehre(s.vor, s.name);
       const bis = jetzt + (s.nach === undefined ? 1.2 : +s.nach); await lauf(jetzt, bis); jetzt = bis;
-      if (s.name) { await foto(path.join(ziel, s.name + '.jpg')); bilder++; }
+      if (s.name) { if (!arg['ohne-bild']) await foto(path.join(ziel, s.name + '.jpg')); bilder++; }
     }
   } else {
     if (arg.vor) { await fuehre(arg.vor, '--vor'); const bis = jetzt + (arg.nach === undefined ? 1.2 : +arg.nach); await lauf(jetzt, bis); jetzt = bis; }
@@ -53,6 +66,10 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
       if (bilder) { await lauf(jetzt, t + versatz); jetzt = t + versatz; }
       await foto(zeiten.length > 1 ? ziel.replace(/(\.\w+)$/, '-' + String(bilder + 1).padStart(2, '0') + '$1') : ziel); bilder++;
     }
+  }
+  if (arg.texte) {
+    await p.addScriptTag({ content: `window.__texte = JSON.stringify({ sprache: LANG, t: [...(window.TLOG || new Map())].map(([s, e]) => [s, e, Object.prototype.hasOwnProperty.call(EN, s) ? 1 : 0]), z: [...(window.ZLOG || new Map())].map(([s, q]) => [s, q.n, q.eng, q.kurz ? 1 : 0]), dom: [...document.querySelectorAll('dialog, #hinweis')].map(d => d.innerText) });` });
+    fs.writeFileSync(arg.texte, await p.evaluate(() => window.__texte));
   }
   console.log('Bilder:', bilder, '· Dauer', ((Date.now() - t0) / 1000).toFixed(1) + ' s', fehler.length ? '\nMELDUNGEN:\n' + [...new Set(fehler)].slice(0, 20).join('\n') : '· keine Meldungen');
   await b.close();

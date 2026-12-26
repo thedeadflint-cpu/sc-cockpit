@@ -144,7 +144,7 @@ export class Regie {
       if (w.nav && fz) { const x = QWARN.navText(); if (x) { TON.hinweis(); this.melde([{ t: U(x[0]), u: true, k: 'warn', halt: 200 }, { t: x[1], k: 'warn' }]); } }
       if (fz) {
         if (M.fz && M.gelandet !== null && W.gelandet !== M.gelandet) this.melde(U(W.gelandet ? 'Gelandet' : 'Abgehoben') + '.');
-        if (sprung) this.melde(U('Quantensprung') + (Q.ziel ? ' ' + U('nach') + ' ' + Q.ziel : '') + '.', 'hell');
+        if (sprung) this.melde((Q.ziel ? UF('Quantensprung nach {0}', Q.ziel) : U('Quantensprung')) + '.', 'hell');
         // Rakete
         const ms = W.leuchten.misl;
         if (ms !== M.misl) {
@@ -265,7 +265,7 @@ export class Regie {
     V.marke = stumm > 2.5 ? G('Spiel stumm') + ' ' + Math.round(stumm) + ' S' : statusMarke();
     V.uhr = zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + ':' + zwei(d.getSeconds()); V.datum = DATUM_F.format(d);
     V.sperre = !!E.sperre; V.ton = TON.an; V.sitz = G(sitzText());
-    const a = W.auftrag; V.auftragKopf = !W.ok ? '' : a.da ? GF('Ziele {0} von {1}', a.erledigt, a.gesamt) + (zahl(a.rest) ? ' · ' + G('Rest') + ' ' + dauer(a.rest) : '') : G('Kein Auftrag');
+    const a = W.auftrag; V.auftragKopf = !W.ok ? '' : a.da ? GF('Ziele {0} von {1}', a.erledigt, a.gesamt) + (zahl(a.rest) ? ' · ' + LX('Rest', 'Time left').toUpperCase() + ' ' + dauer(a.rest) : '') : G('Kein Auftrag');
     V.meldung = this.meldung && jetzt < this.meldung.bis ? this.meldung : null;
     // Das Blatt hat gewechselt: berührbare Stellen neu legen, das Bild zuckt kurz
     if (sig !== this.defSig) { const erst = !this.defSig; this.defSig = sig; R.zeige(); if (!erst && this.bereit && !this.totLauf && !RUHIG.matches) for (const r of R.wechselRoehren()) r.stoerung(0.7, 0.25); }

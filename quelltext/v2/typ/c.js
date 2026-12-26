@@ -6,7 +6,7 @@ import * as THREE from '../lib/three.module.js';
 import { klemme, RUHIG } from '../kern/engine.js';
 import { Roehre } from '../kern/roehre.js';
 import { blendeGeo, stelle } from '../kern/bauteile.js';
-import { Zeichner, Fernschreiber, Herzlinie, G, GF, NF0, NF1, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
+import { Zeichner, Fernschreiber, Herzlinie, G, NF0, NF1, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
 import { zeichneGelaende, zeichneTunnel, zeichneSterne, saat } from '../kern/draht.js';
 import { W, LAMPEN, ANLAGEN, QT_WORT } from '../daten/modell.js';
 import { REITER } from '../blatt/blaetter.js';
@@ -45,7 +45,7 @@ export class TypC extends Typ {
     // Leiste unter dem Schirm: Typenschild und drei Leuchtpunkte (Netz, Daten, Alarm)
     this.platte(8, 870, 1584, 24, { r: 5, tiefe: 12, fase: 2, stoff: S.lack });
     this.druck(30, 874, 900, 16, 12, Z => { const b = Z.text(0, 12, 'TYP 79-C', { f: 'film', px: 9.5, farbe: '#d2cfc0', sperr: 2.4 }); Z.text(b + 18, 12, G('Flachschirm') + ' · SC COCKPIT · ' + G('Bordanzeige') + ' · ' + G('Gerät') + ' 03 · ' + G('Version') + ' 2', { px: 9.5, farbe: '#a3a093', sperr: 1.1, max: 880 - b }); });
-    this.druck(1180, 874, 300, 16, 12, Z => Z.text(300, 12, G('Netz') + ' · ' + G('Daten') + ' · ' + G('Alarm'), { px: 9.5, farbe: '#a3a093', aus: 'r', sperr: 1.1, max: 296 }));
+    this.druck(1180, 874, 300, 16, 12, Z => Z.text(300, 12, LX('Netz', 'Power').toUpperCase() + ' · ' + G('Daten') + ' · ' + G('Alarm'), { px: 9.5, farbe: '#a3a093', aus: 'r', sperr: 1.1, max: 296 }));
     this.led = this.leuchtflaeche(1494, 877, 76, 10, 12.4, { stark: 1.4 });
     // Laufschrift, Herzlinie
     this.fs = new Fernschreiber({ zeilen: 9, cps: 30, breite: 556, miss: (s, z) => this.Z.breite(s, this.stil(z)) });
@@ -205,7 +205,7 @@ export class TypC extends Typ {
     this.t(R.x + R.w - 8, R.y + 13.5, this.V.sitz, 10.5, C.mittel, { aus: 'r', sperr: 1.6, max: 200 });
     this.herz.zeichne(c, R.x + 12, R.y + 28, this.herzFarben(C), 1.6);
     Z.linie(R.x + 256.5, R.y + 26, R.x + 256.5, R.y + 96, C.dunkel, 1);
-    this.t(R.x + 268, R.y + 40, G('Puls'), 10, C.mittel, { sperr: 1.6 }); this.t(R.x + R.w - 10, R.y + 40, '/MIN', 9.5, C.matt, { aus: 'r' });
+    this.t(R.x + 268, R.y + 40, LX('Puls', 'Pulse').toUpperCase(), 10, C.mittel, { sperr: 1.6 }); this.t(R.x + R.w - 10, R.y + 40, '/MIN', 9.5, C.matt, { aus: 'r' });
     this.t(R.x + 268, R.y + 82, p.tot ? '00' : ganz(p.puls), 38, p.tot ? C.rot : zahl(p.puls) ? C.weiss : C.matt, { sperr: 0.5, max: 78 });
     Z.linie(R.x + 10, R.y + 104.5, R.x + R.w - 10, R.y + 104.5, C.dunkel, 1);
     [['Gesundheit', p.tot ? '0' : ganz(p.gesund), 86], ['O2', pzt(p.o2), 56], ['Temp', zahl(p.temp) ? NF1.format(p.temp) + '°' : '--', 60], ['Nahrung', pzt(p.hunger), 64], ['Wasser', pzt(p.durst), 54]].forEach(([n, v, b], i) => {
@@ -250,7 +250,7 @@ export class TypC extends Typ {
     // Kursband oben: Der Kurs steht in der Mitte, das Band zieht darunter durch
     const bw = 316, by = y + 10, grad = 0.5 * bw / 30;
     if (zahl(W.kurs)) Z.beschneide(mx - bw / 2, by - 2, bw, 34, () => {
-      for (let g = Math.floor((kurs - 31) / 5) * 5; g <= kurs + 31; g += 5) { const px = mx + (g - kurs) * grad, gg = ((g % 360) + 360) % 360, haupt = gg % 30 === 0; Z.linie(px, by + (haupt ? 0 : 5), px, by + 12, haupt ? C.weiss : C.teal, 1); if (haupt && Math.abs(px - mx) < bw / 2 - 16) this.t(px, by + 27, gg === 0 ? 'N' : gg === 90 ? G('O') : gg === 180 ? 'S' : gg === 270 ? 'W' : String(gg).padStart(3, '0'), 11.5, C.hell, { aus: 'm', sperr: 0.8, gewicht: 700 }); }
+      for (let g = Math.floor((kurs - 31) / 5) * 5; g <= kurs + 31; g += 5) { const px = mx + (g - kurs) * grad, gg = ((g % 360) + 360) % 360, haupt = gg % 30 === 0; Z.linie(px, by + (haupt ? 0 : 5), px, by + 12, haupt ? C.weiss : C.teal, 1); if (haupt && Math.abs(px - mx) < bw / 2 - 16) this.t(px, by + 27, gg === 0 ? 'N' : gg === 90 ? LX('O', 'E') : gg === 180 ? 'S' : gg === 270 ? 'W' : String(gg).padStart(3, '0'), 11.5, C.hell, { aus: 'm', sperr: 0.8, gewicht: 700 }); }
     });
     c.fillStyle = '#000'; c.fillRect(mx - 34, by + 36, 68, 24); Z.kasten(mx - 34, by + 36, 68, 24, zahl(W.kurs) ? C.weiss : C.matt, 1.5);
     this.t(mx, by + 54, kurs3(W.kurs) + (zahl(W.kurs) ? '°' : ''), 16, zahl(W.kurs) ? C.weiss : C.matt, { aus: 'm', gewicht: 700 });
@@ -317,7 +317,7 @@ export class TypC extends Typ {
     if (!A.da) { this.t(sx + 160, R.y + 44, '--', 11, C.matt, { aus: 'r' }); this.t(sx, R.y + 70, G(W.ok ? 'Kein Auftrag' : 'Keine Daten'), 11.5, C.matt, { gewicht: 700, max: 160 }); }
     else {
       const n = klemme(A.gesamt | 0, 0, 12), schritt = n > 5 ? 165 / n : 33;
-      this.t(sx + 160, R.y + 44, GF('{0} von {1}', A.erledigt, A.gesamt), 11, C.hell, { aus: 'r', gewicht: 700, max: 86 });
+      this.t(sx + 160, R.y + 44, G(A.erledigt + ' von ' + A.gesamt), 11, C.hell, { aus: 'r', gewicht: 700, max: 86 });
       for (let i = 0; i < n; i++) { const kx = sx + i * schritt; if (i < A.erledigt) Z.flaeche(kx, R.y + 54, schritt - 5, 16, C.klar); else Z.kasten(kx, R.y + 54, schritt - 5, 16, C.matt, 1); }
     }
     this.t(sx, R.y + 104, G('Restzeit'), 10, C.mittel, { sperr: 1.6, max: 160 }); this.t(sx, R.y + 140, A.da && zahl(A.rest) ? dauer(A.rest) : '--:--', 32, A.da && zahl(A.rest) ? C.weiss : C.matt, { max: 160 });
@@ -384,7 +384,7 @@ export class TypC extends Typ {
     this.t(R.x + 10, R.y + 76, zahl(W.konto) ? NF0.format(W.konto) : '--', 34, zahl(W.konto) ? C.weiss : C.matt, { max: R.w - 20 });
     this.t(R.x + 10, R.y + 96, serverText(), 10.5, C.klar, { sperr: 0.6, max: R.w - 20 });
     this.t(R.x + 10, R.y + 111, G('Paket') + ' ' + paket() + ' · ' + G('Sitzung') + ' ' + sitzung(), 10.5, C.mittel, { sperr: 0.6, max: R.w - 20 });
-    [['sperre', G('Sperre'), G(V.sperre ? 'Gesperrt' : 'Frei'), V.sperre, C.warn], ['menue', G('Menü'), G('Optionen'), false], ['ton', G('Ton'), G(V.ton ? 'Ein' : 'Aus'), V.ton, C.flaeche]].forEach(([id, name, text, an, farbe], i) => {
+    [['sperre', G('Sperre'), G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre, C.warn], ['menue', G('Menü'), G('Optionen'), false], ['ton', G('Ton'), G(V.ton ? 'Ein' : 'Aus'), V.ton, C.flaeche]].forEach(([id, name, text, an, farbe], i) => {
       const x = R.x + 10 + i * 113, y = R.y + 122, druck = this.gedrueckt('knopf-' + id), voll = an ? { fett: 0.7 } : null;
       if (an) Z.flaeche(x, y, 110, 32, druck ? C.hell : farbe); else Z.kasten(x, y, 110, 32, druck ? C.hell : C.matt, 1);
       this.t(x + 7, y + 13, name, 9.5, an ? '#000' : C.mittel, { sperr: 1.2, gewicht: 700, max: 96, ...voll }); this.t(x + 7, y + 27, text, 11.5, an ? '#000' : C.hell, { sperr: 0.8, gewicht: 700, max: 96, ...voll });

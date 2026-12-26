@@ -31,7 +31,7 @@ header p{margin:0;color:#a9b4ae;max-width:60rem}
 .karte:focus-visible{box-shadow:0 0 0 3px rgba(228,236,231,.35)}
 .karte:active{transform:scale(.995)}
 /* Jede Karte zeigt die Ansicht als ganzen Bildschirm, im Format des Geräts: quer 16:9, hochkant 9:16 */
-.karte picture{display:block;flex:none;aspect-ratio:16/9;background:#050706;border-bottom:1px solid #2d3331}
+.karte picture{display:block;flex:none;aspect-ratio:16/9;background:#050706;border-bottom:1px solid #2d3331;overflow:hidden} /* overflow: siehe passe() */
 .karte img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
 .karte .kt{display:block;padding:.7rem 1rem .85rem}
 .karte b{display:flex;align-items:center;gap:.7rem;font-size:1.35rem;letter-spacing:.02em}
@@ -129,6 +129,20 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
   // Tasten 1 bis 6 wählen wie ein Tipp auf die Karte
   document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '123456'.indexOf(e.key); if (i >= 0 && e.key) nimm(karten[i]); });
   const k0 = wahl.querySelector('[data-l="' + vorgabe + '"]'); if (k0) k0.focus({preventScroll: true});
+  // Das Stylesheet bemisst die Karten so, dass zwei Reihen auf den Bildschirm passen. Brechen die Texte öfter um als gedacht
+  // (schmale Karten, Englisch, eine andere Schrift), fehlen ein paar Pixel: Dann zeigen die Bilder unten etwas weniger,
+  // bis nichts mehr rollt. Fehlt mehr als ein Viertel der Bildhöhe (Handy im Querformat), bleibt alles, wie es ist, und die Seite rollt.
+  const wurzel = document.documentElement, bilder = [...wahl.querySelectorAll('picture')];
+  function passe() {
+    for (const b of bilder) b.style.maxHeight = '';
+    if (getComputedStyle(wahl).gridTemplateColumns.split(' ').length < 3) return; // Handy hochkant: eine Liste, sie rollt
+    const zuviel = wurzel.scrollHeight - innerHeight; if (zuviel <= 0) return;
+    const h = bilder.map(b => b.getBoundingClientRect().height), summe = h[0] + h[3]; // je Reihe eine Bildhöhe
+    if (zuviel > summe * 0.25) return;
+    bilder.forEach((b, i) => { b.style.maxHeight = Math.floor(h[i] - zuviel * h[i] / summe) + 'px'; });
+  }
+  passe(); addEventListener('resize', passe);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passe);
   // Kommt die Seite über „Zurück“ aus dem Speicher des Browsers, gilt ihr Stand nicht mehr: neu laden
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 })();
