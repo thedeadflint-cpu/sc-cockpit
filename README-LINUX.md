@@ -1,5 +1,9 @@
 # SC Cockpit 5.4 for Linux
 
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or
+Cloud Imperium Games.
+Data use and contact: see “Privacy and contact” in `README.md`.
+
 Runs on the PC you play Star Citizen on and shows the cockpit there and on any device in your home network (second PC,
 tablet, phone), which only needs a browser. Views, profiles and trading: see `README.md`.
 

@@ -16,6 +16,8 @@ API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 RX_WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+(?:\?thread_id=\d+)?")
 DISCORD = "https://discord.com/api/v10"
 TEXT_MAX = 3000  # Discord erlaubt 4096 Zeichen im Text und 6000 in der ganzen Meldung
+# Steht am Ende jedes Release-Textes (quelltext/werkzeug/version.py), in Discord als Fußzeile, damit Kürzen ihn nicht abschneidet.
+HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games."
 NEBENDATEI = (".sha256", ".sha512", ".sig", ".asc", ".minisig", ".json", ".txt")
 
 
@@ -61,6 +63,10 @@ def text(md):
     return re.sub(r"\n{3,}", "\n\n", "\n".join(aus)).strip()
 
 
+def ohne_hinweis(md):
+    return re.sub(r"\s*(?:-{3}\s*)?" + re.escape(HINWEIS), "", md or "")
+
+
 def kuerze(t, grenze, url):
     if len(t) <= grenze:
         return t
@@ -82,8 +88,8 @@ def meldung(r):
     if "cockpit" not in name.lower():
         name = "SC Cockpit " + name
     titel = name + (" (Testversion)" if r.get("prerelease") else " ist da")
-    e = {"title": titel[:256], "url": url, "description": kuerze(text(r.get("body")), TEXT_MAX, url) or "Neue Version auf GitHub.",
-         "color": 0xE0A030 if r.get("prerelease") else 0x2FB7C6}
+    e = {"title": titel[:256], "url": url, "description": kuerze(text(ohne_hinweis(r.get("body"))), TEXT_MAX, url) or "Neue Version auf GitHub.",
+         "footer": {"text": HINWEIS}, "color": 0xE0A030 if r.get("prerelease") else 0x2FB7C6}
     if r.get("published_at"):
         e["timestamp"] = r["published_at"]
     laden = ""

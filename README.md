@@ -14,8 +14,10 @@ shows it on a second monitor, tablet or phone. There are three views, all in Ger
 All three show the same data and can do the same. When it opens, the dashboard asks which one you want
 (see “Choosing a view”).
 
-Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
-non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or
+Cloud Imperium Games. It is free and for private, non-commercial use only.
+Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Rights LLC. Data use and contact: see “Privacy and contact”.
+The German guide `LIESMICH.md` is the more detailed one.
 
 
 ## New in 5.8
@@ -735,6 +737,22 @@ the chooser at startup, `ui/i18n/en.json` and the `en_*.json` files next to it t
 Leitstand is generated from the classic view when building: `ui/leitstand` only holds what differs
 (sheet, style, color table), so a new window in the classic view appears in the Leitstand by itself.
 `python ui/build.py` assembles everything for the program.
+
+
+## Privacy and contact
+
+SC Cockpit has no server of its own, no ads and no usage statistics. The author receives no data from you.
+
+- **Game data** (telemetry, `Game.log`) stays on your PC. In network mode it is also shown on the devices you connect in
+  your home network.
+- **Files:** settings, profiles, ledger, last location and logs are next to the program, or under `%APPDATA%\SC Cockpit`
+  if it runs straight from the ZIP. They stay until you delete them. The log can contain addresses of devices in your home network.
+- **Internet:** GitHub is asked for updates and UEX for prices. Both see your IP address, as any website does, and both
+  can be switched off. No game data is sent.
+- **Discord** is contacted only if you set it up. Names from the voice channel are shown, not stored.
+
+Questions, problems and privacy: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Everything there is public, so do
+not post logs, passphrases or other private data.
 
 
 ## Licenses
