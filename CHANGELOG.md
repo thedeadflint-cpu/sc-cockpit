@@ -4,60 +4,48 @@
 
 ### Neu
 
-- Typ-79-C hochkant: Die Ansicht läuft auch auf einem gedrehten Monitor. Oben steht das Blatt, darunter die Fenster
-  in zwei Spalten. Wird das Fenster höher als breit, baut sich das Gerät von selbst um.
+- Typ-79-C hochkant: Die Ansicht läuft auch auf einem gedrehten Monitor. Wird das Fenster höher als breit, baut sich
+  das Gerät von selbst um.
 - Typ-79-C, Auflösung wählbar: Das Bild wird so fein gezeichnet, wie der Bildschirm es zeigen kann, bis 4K. Unter
-  Optionen, Darstellung gibt es dafür Automatisch, Full HD, WQHD und 4K. Bisher war das Schirmbild fest 2304 × 1224
-  Punkte groß und wurde auf den Bildschirm umgerechnet.
+  Optionen, Darstellung stehen Automatisch, Full HD, WQHD und 4K.
 - Typ-79-C, Flug: ein flaches Gitter unter dem Schiff. Es zieht mit dem Tempo durch, dreht mit dem Kurs und zeigt die
-  Höhe über Grund. Im freien Raum ziehen Sterne vorbei und stehen, wenn das Schiff steht. Die Grafik folgt Tempo,
-  Steigen und Drehen. Seitwärts, rückwärts, Nicken und Rollen meldet das Spiel nicht. Mit „Bewegung reduzieren“
-  stehen Gitter und Sterne still.
+  Höhe über Grund. Im freien Raum ziehen Sterne vorbei und stehen, wenn das Schiff steht. Seitwärts, rückwärts,
+  Nicken und Rollen meldet das Spiel nicht.
 - Typ-79-C, Kampf: je Bordwaffe Alpha-Schaden, DPS, Dauer-DPS, Reichweite, Projektiltempo, Schussfolge und
-  Schadensart ab Werk, die Summe und das Bild „Feuerkraft nach Entfernung“, dazu Raketen ab Werk und Täuschkörper.
-- Typ-79-C, Quantum: Bahn und Antrieb stehen auf einem Schirm. Im Sprung laufen Sternstreifen aus der Bildmitte, der
-  Tunnel aus Quadraten ist entfallen.
-- Temperatur und Atemluft am Platz deiner Figur stehen klein und ständig auf jedem Schirm, in Klassik, Leitstand und
-  Typ-79-C. Die Angabe wird gelb unter −20 und über 40 °C und wenn die Luft nicht atembar ist. Ein Feuer an Bord
-  meldet das Spiel nicht: Die Angabe kann ein indirektes Zeichen dafür sein.
+  Schadensart ab Werk, dazu die Summe, „Feuerkraft nach Entfernung“, Raketen und Täuschkörper.
+- Typ-79-C, Quantum: Bahn und Antrieb stehen auf einem Schirm. Im Sprung laufen Sternstreifen aus der Bildmitte.
+- Temperatur und Atemluft am Platz deiner Figur stehen klein auf jedem Schirm, in Klassik, Leitstand und Typ-79-C.
+  Die Angabe wird gelb unter −20 und über 40 °C und bei nicht atembarer Luft. Ein Feuer an Bord meldet das Spiel
+  nicht, die Angabe kann ein indirektes Zeichen dafür sein.
 
 ### Geändert
 
-- Typ-79-C ist neu gezeichnet, feiner und dichter: kleinere Schrift, dünnere Linien, neun Fenster statt acht. Flug,
-  Kampf, Turret, Scan, Bergbau, Bergung, Tanken und Quantum stehen je auf einem Schirm. Neben der Grafik stehen die
-  Assistenten zum Antippen und die Daten des Schiffs. Das Fenster der Schnellbefehle hat sechzehn Plätze statt acht.
-- Typ-79-C, Leistung: Ganz neu gemalt wird das Schirmbild zehnmal je Sekunde, dazwischen nur, was sich bewegt.
-  Gemessen im Test-Browser ohne Grafikkarte braucht das Malen in Full HD weniger als die Hälfte der Zeit von 5.9.1,
-  in WQHD 20 bis 60 Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent mehr. „Automatisch“
-  stellt Auflösung und Grafik weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
-- Typ-79-C zeigt auf kleinen Bildschirmen (Handy, kleines Fenster) einen Hinweis auf Klassik und Leitstand. Die
-  Sperre im Hochformat ist entfallen.
-- Typ-79-C: Ein großes Warnbanner („Rakete im Anflug“, „Quantensprung abgebrochen“, Störungen) schneidet keine
-  Zeile mehr an und verdeckt nichts, was sich antippen lässt: Listen und Tabellen rücken darunter zusammen, in
-  Flug, Quantum, Scan, Bergbau, Bergung und Tanken liegt es in der Grafik. Unter dem Bild beim Tod lässt sich so
-  lange nichts antippen.
-- Auswahl beim Start: drei Karten in einer Reihe, Tasten 1 bis 3.
-- `quelltext/werkzeug/version.py` erzeugt die Windows-Ressource neu, wenn die neue Versionsnummer länger oder kürzer
-  ist als die alte.
+- Typ-79-C ist feiner und dichter gezeichnet: kleinere Schrift, neun Fenster statt acht, sechzehn Schnellbefehle
+  statt acht. Die Reiter von Flug bis Quantum stehen je auf einem Schirm, neben der Grafik die Assistenten zum
+  Antippen und die Daten des Schiffs.
+- Typ-79-C, Leistung: Gemessen ohne Grafikkarte braucht das Malen des Schirmbilds in Full HD weniger als die Hälfte
+  der Zeit von 5.9.1, in WQHD 20 bis 60 Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent mehr.
+  „Automatisch“ stellt weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
+- Typ-79-C: Ein großes Warnbanner verdeckt nichts mehr, was sich antippen lässt. Mit „Bewegung reduzieren“ stehen
+  Gitter und Sterne still.
+- Auswahl beim Start: drei Karten, Tasten 1 bis 3. Auf kleinen Bildschirmen (Handy) verweist Typ-79-C auf Klassik
+  und Leitstand.
 
 ### Entfernt
 
-- Das Gerät Typ-79-A gibt es nicht mehr. Es bleiben drei Ansichten: Klassik, Leitstand und Typ-79-C. Hattest du
-  Typ-79-A gewählt oder öffnest du das alte Lesezeichen (`/typ79a`), kommt die Auswahl beim Start und sagt das dazu.
-  Alle anderen Einstellungen bleiben.
-- Typ-79-C: Die vier einzelnen Türbefehle (öffnen, schließen, verriegeln, entriegeln) sind entfallen. Es bleiben die
-  Umschalter „Türen“ und „Schlösser“ mit ihrem Zustand.
+- Typ-79-A gibt es nicht mehr. Es bleiben Klassik, Leitstand und Typ-79-C. Hattest du Typ-79-A gewählt oder öffnest
+  du das alte Lesezeichen (`/typ79a`), kommt die Auswahl beim Start und sagt das dazu. Alle anderen Einstellungen
+  bleiben.
+- Typ-79-C: Die einzelnen Türbefehle (öffnen, schließen, verriegeln, entriegeln) sind entfallen. Es bleiben die
+  Umschalter „Türen“ und „Schlösser“.
 
 ### Offen
 
 - Geprüft ist das im Test-Browser mit Beispieldaten und ohne Grafikkarte, nicht mit dem echten Spiel. Wie flüssig 4K
-  auf einer echten Grafikkarte läuft, ist nicht gemessen. Ruckelt es, hilft in den Optionen WQHD oder Full HD.
-- Ob die Temperatur bei einem Brand an Bord steigt und ob das Spiel im Sitz die Werte der Kabine meldet, ist
-  ungeprüft.
-- Ob das Spiel im freien Raum brauchbare Werte für Kurs und Steigrate liefert, ist ungeprüft. Fehlen sie, ziehen die
-  Sterne nur geradeaus.
-- Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen nicht. An beiden hat sich die
-  kleine Angabe zu Temperatur und Atemluft geändert, und was die Optionen zur Ansicht anbieten.
+  auf einer echten Grafikkarte läuft, ist nicht gemessen: Ruckelt es, hilft WQHD oder Full HD.
+- Ungeprüft ist, ob die Temperatur bei einem Brand an Bord steigt, ob das Spiel im Sitz die Werte der Kabine meldet
+  und ob es im freien Raum Kurs und Steigrate liefert. Fehlen die, ziehen die Sterne nur geradeaus.
+- Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen nicht.
 
 ## 5.9.1 (27.12.2026), gegenüber 5.9
 

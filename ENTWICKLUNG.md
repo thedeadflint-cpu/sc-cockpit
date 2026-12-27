@@ -174,8 +174,16 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
 ## Neue Version veröffentlichen
 
-1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub.
-2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen. Einchecken, nach `main` bringen.
+1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub
+   und zur Meldung in Discord. Dort steht er nur bis 3000 Zeichen ganz, ein längerer wird gekürzt und verweist auf GitHub
+   (`TEXT_MAX` in `.github/discord/melden.py`). So lang wird die Meldung:
+
+   ```
+   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; print(len(melden.text(sys.stdin.read())))"
+   ```
+2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen. Wird die Nummer dabei länger oder kürzer
+   (5.9.1 zu 5.10.0), erzeugt das Skript die Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts.
+   Einchecken, nach `main` bringen.
 3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Das prüft, baut beide Pakete und legt Marke und Release an.
 
 Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselben Pakete zum Ausprobieren nach `dist/`.
