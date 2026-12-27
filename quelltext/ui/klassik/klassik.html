@@ -144,13 +144,19 @@ header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:1rem;padd
 header::after{content:"";position:absolute;left:0;bottom:-2px;width:18rem;height:3px;background:var(--holo);box-shadow:0 0 1rem var(--holo)}
 #shipName{font-family:var(--disp);font-weight:800;font-size:3.9rem;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;
   text-shadow:0 0 1.6rem rgb(var(--hr) / .35)}
-#shipSub{font-family:var(--disp);font-size:1.2rem;letter-spacing:.2em;text-transform:uppercase;color:var(--label);margin-top:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#subRow{display:flex;align-items:baseline;gap:2rem;margin-top:.4rem}
+#shipSub{font-family:var(--disp);font-size:1.2rem;letter-spacing:.2em;text-transform:uppercase;color:var(--label);flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .parts span+span{margin-left:1.2rem;padding-left:1.2rem;border-left:1px solid rgb(var(--hr) / .35)}
 #hdrRight{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
 #hdrTop{display:flex;gap:.6rem;align-items:center}
 #pill{display:inline-flex;align-items:center;gap:.8rem;font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:.18em;text-transform:uppercase;
   padding:.45rem 1.2rem .45rem 1rem;color:var(--label);border:1px solid currentColor;clip-path:polygon(0 0,calc(100% - .8rem) 0,100% .8rem,100% 100%,.8rem 100%,0 calc(100% - .8rem))}
 #pill i{width:.9rem;height:.9rem;background:currentColor;display:block;box-shadow:0 0 .8rem currentColor;animation:blinkSoft 1.6s ease-in-out infinite}
+#hdrStat{display:flex;gap:1.2rem;align-items:center}
+/* Klein und auf jedem Schirm: Temperatur und Atemluft am Platz der Figur. Bernstein, wenn es kalt oder heiß wird oder die Luft nicht atembar ist.
+   Die Angabe steht rechts in der Zeile unter dem Schiffsnamen und nimmt ihm keinen Platz: Wird es eng, kürzt sich die Zeile links von ihr. */
+#envMini{font-family:var(--disp);font-size:1.05rem;letter-spacing:.16em;text-transform:uppercase;color:var(--label);white-space:nowrap;flex:none;margin-left:auto}
+#envMini .a{color:var(--amber)}
 #clock{display:flex;align-items:baseline;gap:.8rem}
 #clock small{font-family:var(--disp);font-size:1.05rem;letter-spacing:.2em;color:var(--label);text-transform:uppercase}
 #clockTxt{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:2.6rem}
@@ -160,6 +166,7 @@ header::after{content:"";position:absolute;left:0;bottom:-2px;width:18rem;height
 .L-mhoch header{grid-template-columns:1fr;gap:.6rem}
 .L-mhoch #hdrRight{align-items:stretch;flex-direction:column-reverse}
 .L-mhoch #hdrRight>div:last-child{justify-content:space-between}
+.L-mhoch #subRow{flex-wrap:wrap;gap:.3rem 2rem} .L-mhoch #envMini{flex:1 0 100%;margin-left:0}
 .L-mhoch #hdrTop{flex-wrap:wrap} .L-mhoch #viewSeg{flex:1 1 100%}
 @container (max-width:50rem){ .ph:has(.acts) .n{display:none} }
 
@@ -931,7 +938,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   <header id="hdr">
     <div style="min-width:0">
       <div id="shipName">Kein Fahrzeug</div>
-      <div id="shipSub" class="parts"><span>Warte auf Daten</span></div>
+      <div id="subRow"><div id="shipSub" class="parts"><span>Warte auf Daten</span></div><span id="envMini" class="parts" title="Temperatur und Atemluft am Platz deiner Figur, wie das Spiel sie meldet"><span id="envT">—</span><span id="envL">—</span></span></div>
     </div>
     <div id="hdrRight">
       <div id="hdrTop">
@@ -939,7 +946,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
         <button class="btn sm always" id="lockBtn" title="Bedienung sperren">Sperre</button>
         <button class="btn sm always" id="fsBtn">Vollbild</button>
       </div>
-      <div style="display:flex;gap:1.2rem;align-items:center">
+      <div id="hdrStat">
         <span id="pill"><i></i><span id="pillTxt">Starte</span></span>
         <div id="clock"><small>Ortszeit</small><span id="clockTxt">--:--:--</span></div>
       </div>
@@ -1769,6 +1776,7 @@ function render(){
   else { setName(get(a,"state.playerName") || "Kein Fahrzeug"); setHTML("shipSub", parts(gs==="IN_GAME" ? [TXT.loco[loco], get(f,"game.menuOpen")?"Menü offen":""] : [TXT.game[gs]])); }
   const misl=en(get(vs,"annunciators.misl"),"ANNUNCIATOR_STATE_"), red = misl.startsWith("MAJOR");
   $("missile").classList.toggle("show", red); document.body.classList.toggle("red", red); document.body.classList.toggle("mslOn", red);
+  renderEnvMini(a);
   const c={f, a, vs, fl, ins, w:f.weapons, inVeh, gs, loco};
   renderPanels(c); watchPower(c);
   if (LS) try{ LS.merke(c); if (blattAn) LS.zeige(c); }catch(e){ MESS.fehler(e); }
@@ -2004,6 +2012,13 @@ function envRows(a){
     ["Außentemp.", ext===undefined||!env? "—" : NF1.format(ext)+" °C", ext<-20||ext>40? "a":""], ["Strahlung", rad===undefined||!env? "—" : NF3.format(rad), rad>=0.7?"r": rad>=0.3?"a":""],
     ["Atemluft", !env? "—" : env.breathableAtmosphere? "atembar" : "nicht atembar", env&&env.breathableAtmosphere? "g":"a"],
     ["Rausch", v? TXT.intox[Math.max(0,Math.min(3,num(v.intoxicationLevel)||0))] : "—", (num(get(v,"intoxicationLevel"))||0)>=1?"a":""]];
+}
+// Kleine Angabe im Kopf, auf jedem Schirm: Temperatur und Atemluft am Platz der Figur. Schwellen wie in envRows.
+// Das Spiel meldet kein Feuer und kein Leck: Wird es heiß oder geht die Luft aus, ist das hier das einzige Zeichen dafür.
+function renderEnvMini(a){
+  const env=get(a,"environment"), ext=num(get(env,"externalTemperature")), t=$("envT"), l=$("envL");
+  setText(t, !env||ext===undefined? "—" : NF1.format(ext)+" °C"); t.classList.toggle("a", !!env && (ext<-20||ext>40));
+  setText(l, !env? "—" : env.breathableAtmosphere? "Luft atembar" : "Luft nicht atembar"); l.classList.toggle("a", !!env && !env.breathableAtmosphere);
 }
 function renderPilot(a){
   const v=get(a,"vitals"); vitalsInto(v,"vb_","vv_");
@@ -2304,7 +2319,7 @@ function startDemo(){
             : {hierarchy:[{id:"Stanton",displayName:"Stanton"},{id:"Stanton2",displayName:"Crusader"},{id:"Stanton2b",displayName:"Daymar"}], jurisdiction:{id:"ci",displayName:"Crusader Industries"}, armisticeZone:false},
           trackedContract:{revision:3, details:{contractId:"c1",title:"Medizinische Fracht nach Port Tressler",giverName:"Covalex Shipping",
             currentObjective:{text:"Liefere die Kisten an das Frachtdeck von Port Tressler"},objectivesCompleted:2,objectivesTotal:5,endsAtUnixMs:String(Date.now()+ (2460-t)*1000)}}},
-        environment:{externalTemperature: foot||landed? 18.5 : atmo? -38.5 : -270.1, ambientRadiationRate: 0.02, breathableAtmosphere: foot||landed}} };
+        environment:{externalTemperature: foot||landed? 18.5 : 21.5, ambientRadiationRate: 0.02, breathableAtmosphere: true}} };   // im Sitz: die Kabine
     if(!foot){
       const faces = !D.shd? [0,0,0,0] : hit? [0.81, cyc<44?0.5:0.12, 0.66, cyc<45?0.6:0.31] : cyc<75? [Math.min(0.98,0.3+(cyc-62)*0.05>0?0.3+(cyc-62)*0.05:0.98),Math.min(0.9,0.12+(cyc-62)*0.05>0?0.12+(cyc-62)*0.05:0.9),0.95,0.93] : [0.98,0.9,0.95,0.93];
       f.vehicle={state:{name:dsd? dsd.n:"Drake Cutlass Black",className:dsd? D.schiff.toUpperCase():"DRAK_Cutlass_Black",manufacturer:dsd? dsd.mn||"":"Drake Interplanetary",type:"VEHICLE_TYPE_SPACESHIP",lightsEnabled:D.lights,
@@ -2348,7 +2363,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.9.1";
+const VERSION = "5.10.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
@@ -2750,8 +2765,8 @@ function renderOpt(){
      <div class="obtns"><input id="optPName" type="text" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(SCC.namen[PROF.n-1]||"")}" placeholder="${esc(pn[PROF.n-1])}"><button class="btn always" type="button" data-o="pren">Umbenennen</button></div>
      <div class="obtns"><select id="optPCopy">${[1,2,3].filter(i=>i!==PROF.n).map(i=>`<option value="${i}">Kopieren nach: ${esc(pn[i-1])}</option>`).join("")}</select><button class="btn always" type="button" data-o="pcopy">Kopieren</button><button class="btn always" type="button" data-o="preset">Dieses Profil zurücksetzen</button></div>
      <h4>Sprache</h4><select data-o="lang"><option value="auto"${SCC.sprache==="auto"?" selected":""}>Automatisch (Sprache des Browsers)</option><option value="de"${SCC.sprache==="de"?" selected":""}>Deutsch</option><option value="en"${SCC.sprache==="en"?" selected":""}>English</option></select>
-     <h4>Ansicht</h4><p>Alle Ansichten zeigen dieselben Daten: klassisch und Leitstand, dazu die beiden Geräte Typ 79 mit eigener Grafik. Die Wahl gehört zum Profil.</p>
-     <div class="ochips">${[["klassik","Klassisch"],["leitstand","Leitstand"],["typ79a","Typ-79-A"],["typ79c","Typ-79-C"]].map(([id,l])=>`<button type="button" class="ochip${LOOK===id?" on":""}" data-o="look" data-id="${id}">${l}</button>`).join("")}</div>
+     <h4>Ansicht</h4><p>Alle Ansichten zeigen dieselben Daten: klassisch und Leitstand, dazu der Flachschirm Typ-79-C mit eigener Grafik. Die Wahl gehört zum Profil.</p>
+     <div class="ochips">${[["klassik","Klassisch"],["leitstand","Leitstand"],["typ79c","Typ-79-C"]].map(([id,l])=>`<button type="button" class="ochip${LOOK===id?" on":""}" data-o="look" data-id="${id}">${l}</button>`).join("")}</div>
      ${row("wahl","wahl","Beim Start nach der Ansicht fragen",PROF.d.wahl!==0," zeigt alle Ansichten zur Auswahl")}
      <h4>Fenster</h4>${LS&&LS.passt()? `<p>Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.</p>` : `<p>Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei.</p>
      <select data-o="optview">${VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>`<option value="${id}"${id===v?" selected":""}>Ansicht: ${l}${id===view?" (aktuell)":""}</option>`).join("")}</select>

@@ -111,7 +111,7 @@ const PROF = {
   setLang(s) { return fetch('/api/sprache', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s})}).then(() => { location.reload(); }).catch(() => {}); },
   // reload holt den Stand des Programms; eine noch nicht gesendete Änderung von hier entfällt
   reload() { clearTimeout(this.timer); this.timer = 0; location.reload(); },
-  // Eine feste Adresse (/klassik, /leitstand, /typ79a, /typ79c) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
+  // Eine feste Adresse (/klassik, /leitstand, /typ79c) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
   // etwa weil ein anderes Gerät das Profil geändert hat, schreibt sie nicht noch einmal: Sonst laden sich zwei Geräte desselben
   // Profils, die verschiedene Ansichten zeigen, endlos gegenseitig neu. Jedes behält dann seine Adresse und seine Ansicht,
   // im Profil steht die zuletzt geöffnete.

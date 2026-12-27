@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// Version 2 (Typ 79): zwei Adressen für eine Seite, die Module unter dem Stand des Programms, Schriften,
-// Vorschaubilder und die Auswahl beim Start mit vier Karten. Typ-79-B und die MFD-Ansicht gibt es seit 5.9.1 nicht mehr.
+// Version 2 (Typ 79): die Seite von Typ-79-C, die Module unter dem Stand des Programms, Schriften, das Vorschaubild
+// und die Auswahl beim Start mit drei Karten. Typ-79-B und die MFD-Ansicht gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.0.
 func TestTyp79(t *testing.T) {
 	a := testApp(t, true)
 	pc, lh := "127.0.0.1:50000", "127.0.0.1:8942"
@@ -33,13 +33,9 @@ func TestTyp79(t *testing.T) {
 		}
 		return b
 	}
-	var typ79 string
-	for _, g := range []string{"a", "c"} {
-		b := seite("/typ79" + g)
-		if !istTyp79(b) {
-			t.Errorf("/typ79%s liefert nicht die Seite der Version 2", g)
-		}
-		typ79 = b
+	typ79 := seite("/typ79c")
+	if !istTyp79(typ79) {
+		t.Errorf("/typ79c liefert nicht die Seite der Version 2")
 	}
 	// Geladen wird nichts von außen (ein Link zum Anklicken, etwa zum Entwicklerportal von Discord, ist kein Laden)
 	for _, fremd := range []string{`src="http`, `url(http`, `url('http`, `src="//`, `<link rel="stylesheet" href="http`, `import('http`, `from 'http`} {
@@ -63,7 +59,7 @@ func TestTyp79(t *testing.T) {
 			t.Fatalf("Profil speichern (%s): %d %s", daten, w.Code, w.Body.String())
 		}
 	}
-	for _, l := range []string{"typ79a", "typ79c"} {
+	for _, l := range []string{"typ79c"} {
 		setze(`{"look":"` + l + `","wahl":0}`)
 		if !istTyp79(seite("/")) || !istTyp79(seite("/index.html")) || !istTyp79(seite("/?demo")) {
 			t.Errorf("%s als feste Vorgabe: / liefert nicht Typ 79", l)
@@ -87,7 +83,7 @@ func TestTyp79(t *testing.T) {
 	if b := seite("/"); istTyp79(b) || !strings.Contains(b, `const LOOK = "klassik";`) {
 		t.Errorf("unbekanntes Gerät typ79d landet nicht bei der klassischen Ansicht")
 	}
-	for _, target := range []string{"/typ79", "/typ79d", "/typ79a/", "/typ79A", "/typ79.html"} {
+	for _, target := range []string{"/typ79", "/typ79d", "/typ79c/", "/typ79C", "/typ79.html"} {
 		if w := call(a, "GET", target, pc, lh, nil, ""); w.Code != 404 {
 			t.Errorf("%s: Status %d, erwartet 404", target, w.Code)
 		}
@@ -101,7 +97,7 @@ func TestTyp79(t *testing.T) {
 		}
 		return nil
 	})
-	if len(module) < 17 {
+	if len(module) < 16 {
 		t.Fatalf("nur %d Module eingebaut: %v", len(module), module)
 	}
 	vorhanden := map[string]bool{}
@@ -109,13 +105,15 @@ func TestTyp79(t *testing.T) {
 		vorhanden[m] = true
 	}
 	for _, muss := range []string{"haupt.js", "regie.js", "optionen.js", "ton.js", "kern/engine.js", "kern/roehre.js", "kern/shader.js", "kern/zeichner.js", "kern/bauteile.js", "kern/draht.js",
-		"daten/modell.js", "daten/demo.js", "blatt/blaetter.js", "blatt/grafik.js", "typ/basis.js", "typ/a.js", "typ/c.js", "lib/three.module.js", "lib/three.core.js"} {
+		"daten/modell.js", "daten/demo.js", "blatt/blaetter.js", "blatt/grafik.js", "typ/basis.js", "typ/c.js", "lib/three.module.js", "lib/three.core.js"} {
 		if !vorhanden[muss] {
 			t.Errorf("Modul %s fehlt im Programm", muss)
 		}
 	}
-	if vorhanden["typ/b.js"] {
-		t.Errorf("Das Modul des entfernten Geräts Typ-79-B liegt noch im Programm")
+	for _, weg := range []string{"typ/a.js", "typ/b.js"} {
+		if vorhanden[weg] {
+			t.Errorf("Das Modul eines entfernten Geräts liegt noch im Programm: %s", weg)
+		}
 	}
 	imp := regexp.MustCompile(`(?:from\s*|import\s*\(\s*|import\s+)['"](\.{1,2}/[^'"]+)['"]`)
 	for _, m := range module {
@@ -175,7 +173,7 @@ func TestTyp79(t *testing.T) {
 		}
 	}
 	// Ein Tablet ohne Schlüssel bekommt weder die Seite noch die Module
-	for _, target := range []string{"/typ79a", "/v2/" + version + "/haupt.js"} {
+	for _, target := range []string{"/typ79c", "/v2/" + version + "/haupt.js"} {
 		if w := call(a, "GET", target, "192.168.1.50:50000", "192.168.1.10:8942", nil, ""); w.Code != 403 {
 			t.Errorf("%s vom Tablet ohne Schlüssel: Status %d, erwartet 403", target, w.Code)
 		}
@@ -192,20 +190,20 @@ func TestTyp79(t *testing.T) {
 		}
 	}
 
-	// Auswahl beim Start: vier Karten in fester Reihenfolge, die beiden Geräte mit je einem Bild im Querformat
+	// Auswahl beim Start: drei Karten in fester Reihenfolge, Typ-79-C mit je einem Bild quer und hochkant
 	start := seite("/start")
 	pos := -1
-	for _, n := range []string{"klassik", "leitstand", "typ79a", "typ79c"} {
+	for _, n := range []string{"klassik", "leitstand", "typ79c"} {
 		i := strings.Index(start, `data-l="`+n+`"`)
 		if i < 0 || i < pos {
 			t.Errorf("Auswahl: Karte %s fehlt oder steht an falscher Stelle", n)
 		}
 		pos = i
 	}
-	if n := strings.Count(start, `class="karte`); n != 4 {
-		t.Errorf("Auswahl mit %d Karten, erwartet 4", n)
+	if n := strings.Count(start, `class="karte`); n != 3 {
+		t.Errorf("Auswahl mit %d Karten, erwartet 3", n)
 	}
-	for _, n := range []string{"typ79a", "typ79c"} {
+	for _, n := range []string{"typ79c", "typ79c-hoch"} {
 		if !strings.Contains(start, `"/v/`+n+`.webp"`) {
 			t.Errorf("Auswahl verweist nicht auf /v/%s.webp", n)
 		}

@@ -133,11 +133,11 @@ for name, quelle in (("klassik", ksrc.replace(LOOKCSS, "").replace(LOOKJS, "")),
 
 # Auswahl der Ansicht beim Start (start/start.html): eine kleine Seite mit dem gemeinsamen Teil für Profil und Sprache.
 # Ihre Vorschaubilder liegen fertig unter bridge/assets/ui/v/ (erzeugt mit pruefwerkzeug/home/claude/testing/vorschau.py,
-# die beiden der Version 2 mit pruefwerkzeug/typ79/vorschau.py).
+# die beiden von Typ-79-C mit pruefwerkzeug/typ79/vorschau.py).
 ssrc = (here / "start" / "start.html").read_text(encoding="utf-8")
 if ssrc.count("/*GEMEINSAM*/") != 1:
     raise SystemExit("start.html: die Marke /*GEMEINSAM*/ muss genau einmal vorkommen")
-BILDER = ("klassik", "leitstand", "klassik-hoch", "leitstand-hoch", "typ79a", "typ79c")
+BILDER = ("klassik", "leitstand", "typ79c", "klassik-hoch", "leitstand-hoch", "typ79c-hoch")
 for bild in BILDER:
     if f'"/v/{bild}.webp"' not in ssrc or not (ziel_ordner / "v" / f"{bild}.webp").is_file():
         raise SystemExit(f"Startauswahl: das Vorschaubild v/{bild}.webp fehlt")
@@ -150,7 +150,7 @@ ziel.write_text(text, encoding="utf-8")
 print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")
 
 # ---------------------------------------------------------------- Version 2 (Typ 79)
-# Die beiden Geräte Typ-79-A und C laufen auf einer eigenen Engine (quelltext/v2, siehe LIESMICH.md dort). Ihre Module liegen
+# Das Gerät Typ-79-C läuft auf einer eigenen Engine (quelltext/v2, siehe LIESMICH.md dort). Ihre Module liegen
 # einzeln im Programm (bridge/assets/v2) und werden vom Browser nachgeladen, ohne Bündler. Hier werden sie dorthin kopiert und
 # geprüft, und die Seite typ79.html bekommt denselben gemeinsamen Teil wie die anderen Ansichten.
 import hashlib

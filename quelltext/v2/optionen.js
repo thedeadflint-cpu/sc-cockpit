@@ -1,14 +1,15 @@
 /* Optionen der Version 2: ein Fenster über dem Bild, geöffnet mit der Taste „Menü“ des Geräts. Es bietet dasselbe wie die
    Optionen der anderen Ansichten (Profil, Sprache, Ansicht, Hinweise, AFK-Erinnerung, Verbindung, Programm, Discord, Updates)
-   und dazu, was nur diese Ansicht hat: Güte der Grafik, Bewegung, Ton, Vorführen in der Demo.
+   und dazu, was nur diese Ansicht hat: Güte der Grafik, Auflösung, Bewegung, Ton, Vorführen in der Demo.
    Die Texte stehen deutsch im Quelltext und werden beim Öffnen übersetzt, wie überall im Programm. */
-import { RUHIG } from './kern/engine.js';
+import { RUHIG, AUFL, GUETE } from './kern/engine.js';
 import { W, DATEN } from './daten/modell.js';
 import { TON } from './ton.js';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
-const ANSICHTEN = [['klassik', 'Klassisch'], ['leitstand', 'Leitstand'], ['typ79a', 'Typ-79-A'], ['typ79c', 'Typ-79-C']];
+const ANSICHTEN = [['klassik', 'Klassisch'], ['leitstand', 'Leitstand'], ['typ79c', 'Typ-79-C']];
+const AUFL_NAME = { fhd: 'Full HD', wqhd: 'WQHD', uhd: '4K' };
 const STATUS_MENUE = { connected: 'Verbunden mit dem Spiel.', game_offline: 'Wartet auf das Spiel.', need_passphrase: 'Keine Passphrase gefunden.', auth_failed: 'Das Spiel hat die Passphrase abgelehnt.',
   no_passphrase_yet: 'Das Spiel hat noch keine Passphrase erzeugt.', schema_mismatch: 'Die Daten passen nicht zur Spielversion.', bridge_offline: 'Das Programm SC Cockpit ist nicht erreichbar.', starting: 'Startet.', demo: 'Demo.' };
 const haken = (id, text, klein) => `<label class="oc"><span>${text}${klein ? `<small>${klein}</small>` : ''}</span><input type="checkbox" id="o_${id}"></label>`;
@@ -29,15 +30,18 @@ const HTML = `<form method="dialog">
     <div class="or"><select id="o_lang" aria-label="Sprache des Programms"><option value="auto">Automatisch (Sprache des Browsers)</option><option value="de">Deutsch</option><option value="en">English</option></select></div>
   </section>
   <section><h3>Ansicht</h3>
-    <p class="oh">Alle Ansichten zeigen dieselben Daten: klassisch und Leitstand, dazu die beiden Geräte Typ 79 mit eigener Grafik. Die Wahl gehört zum Profil.</p>
+    <p class="oh">Alle Ansichten zeigen dieselben Daten: klassisch und Leitstand, dazu der Flachschirm Typ-79-C mit eigener Grafik. Die Wahl gehört zum Profil.</p>
     <div class="or" id="o_llist"></div>
     ${haken('wahl', 'Beim Start nach der Ansicht fragen', 'zeigt alle Ansichten zur Auswahl')}
   </section>
   <section><h3>Darstellung</h3>
     <h4>Güte der Grafik</h4>
     <div class="or" id="o_guete"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="hoch">Hoch</button><button type="button" data-v="mittel">${LX('Mittel', 'Medium')}</button><button type="button" data-v="sparsam">Sparsam</button></div>
-    <p class="oh" id="o_rate" role="status"></p>
     <p class="oh">Automatisch beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige Sekunden lang zu langsam läuft.</p>
+    <h4>Auflösung</h4>
+    <div class="or" id="o_aufl"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="fhd">Full HD</button><button type="button" data-v="wqhd">WQHD</button><button type="button" data-v="uhd">4K</button></div>
+    <p class="oh">Das Bild wird so fein gezeichnet, wie der Bildschirm es zeigen kann, höchstens in der gewählten Auflösung. Automatisch richtet sich nach der Stufe der Grafik: Hoch zeichnet bis 4K, Mittel bis WQHD, Sparsam bis Full HD. Eine kleinere Auflösung entlastet die Grafikkarte, das Bild wird dafür weicher.</p>
+    <p class="oh" id="o_rate" role="status"></p>
     ${haken('ruhig', 'Bewegung reduzieren', 'kein Flackern, kein Zusammenfallen der Röhre, Laufschrift steht sofort')}
     ${haken('ruck', 'Bildstörung bei Treffern', 'das Bild zuckt kurz bei Rumpfschaden')}
     ${haken('ton', 'Töne', 'Tasten, Laufschrift und Warnungen')}
@@ -117,7 +121,12 @@ export class Optionen {
     fetch('/api/info').then(r => r.json()).then(j => this.fuelleInfo(j)).catch(() => {});
     clearInterval(this.uhr); this.uhr = setInterval(() => this.rate(), 1000); this.rate();
   }
-  rate() { if (!this.d.open) { clearInterval(this.uhr); return; } this.$('rate').textContent = Tf('Gerade: Stufe {0}, {1} Bilder je Sekunde', { hoch: T('Hoch'), mittel: LX('Mittel', 'Medium'), sparsam: T('Sparsam') }[this.e.guete] || this.e.guete, Math.round(this.e.fpsMess.wert)); }
+  // Was gerade gilt: Stufe, Bildrate, Größe des gerechneten Bildes und die Grenze, die es deckelt
+  rate() {
+    if (!this.d.open) { clearInterval(this.uhr); return; }
+    const e = this.e, grenze = AUFL[e.aufl] ? e.aufl : GUETE[e.guete].aufl;
+    this.$('rate').textContent = Tf('Gerade: Stufe {0}, {1} Bilder je Sekunde, Bild {2} × {3} Punkte (Grenze {4})', { hoch: T('Hoch'), mittel: LX('Mittel', 'Medium'), sparsam: T('Sparsam') }[e.guete] || e.guete, Math.round(e.fpsMess.wert), e.bw, e.bh, AUFL_NAME[grenze]);
+  }
 
   baue() {
     const d = this.d = document.createElement('dialog'), r = this.r, E = r.E; d.id = 'opt'; d.setAttribute('aria-labelledby', 'o_h'); d.innerHTML = HTML;
@@ -138,7 +147,8 @@ export class Optionen {
     $('llist').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === this.look) return; PROF.d.look = b.dataset.l; PROF.save(); PROF.go(); };
     ein('wahl', an => { PROF.d.wahl = an ? 1 : 0; PROF.save(); });
     // Darstellung
-    $('guete').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ guete: b.dataset.v }); this.fuelle(); };
+    $('guete').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ guete: b.dataset.v }); this.fuelle(); this.rate(); };
+    $('aufl').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ aufl: b.dataset.v }); this.fuelle(); this.rate(); };
     ein('ruhig', an => r.setze({ ruhig: an })); ein('ruck', an => r.setze({ ruck: an })); ein('ton', an => { r.setze({ ton: an }); $('ton').checked = TON.an; });
     $('voll').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
     if (!document.fullscreenEnabled) $('voll').hidden = true;
@@ -170,7 +180,7 @@ export class Optionen {
     const $ = id => this.$(id), E = this.r.E;
     this.fuelleProfile();
     $('lang').value = SCC.sprache || 'auto'; $('wahl').checked = PROF.d.wahl !== 0;
-    for (const b of $('guete').children) { const an = b.dataset.v === (E.guete || 'auto'); b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); }
+    for (const [id, wert] of [['guete', E.guete || 'auto'], ['aufl', AUFL[E.aufl] ? E.aufl : 'auto']]) for (const b of $(id).children) { const an = b.dataset.v === wert; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); }
     $('ruhig').checked = !!E.ruhig; $('ruhig').disabled = RUHIG.geraet; if (RUHIG.geraet) $('ruhig').checked = true; // das Gerät selbst verlangt weniger Bewegung
     $('ruck').checked = E.ruck !== false; $('ton').checked = TON.an; $('tab').checked = !!E.tabAkt; $('sperre').checked = !!E.sperre;
     $('pw').checked = E.pw !== false; $('qab').checked = E.qab !== false; $('navh').checked = E.navh !== false;

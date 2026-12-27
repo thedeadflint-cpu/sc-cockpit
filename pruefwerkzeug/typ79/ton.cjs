@@ -1,6 +1,6 @@
 // Töne der Version 2 (Typ 79) ausmessen und als Hörprobe speichern, im Test-Browser (Node mit Playwright).
 //
-//   node ton.cjs [--adresse=http://127.0.0.1:8942/typ79a] [--wav=hoerprobe.wav] [--json=werte.json]
+//   node ton.cjs [--adresse=http://127.0.0.1:8942/typ79c] [--wav=hoerprobe.wav] [--json=werte.json]
 //
 // Der Test-Browser hat keinen Lautsprecher. Darum rechnet er jeden Ton stumm aus (OfflineAudioContext) und misst ihn:
 // Spitze in dBFS (0 = Vollausschlag), mittlere Lautstärke, solange der Ton klingt, Dauer bis zum Abklingen, Schwerpunkt der
@@ -36,7 +36,7 @@ const TOENE = [
 // höchstens ein halbes Prozent der Leistung
 const SPITZE_MAX = -6, MITTEL_MIN = -46, MITTEL_MAX = -22, SCHWERPUNKT_MAX = 1000, HELL_MAX = 0.005;
 (async () => {
-  const adresse = arg.adresse || 'http://127.0.0.1:8942/typ79a';
+  const adresse = arg.adresse || 'http://127.0.0.1:8942/typ79c';
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--headless=new', '--no-sandbox'] } : {});
   const p = await (await b.newContext({ viewport: { width: 1600, height: 900 } })).newPage();
   const fehler = []; p.on('pageerror', e => fehler.push('uncaught: ' + String(e.stack || e).slice(0, 600)));

@@ -1,6 +1,6 @@
-/* Startprogramm der Version 2 (Typ 79). Reihenfolge: Gerät bestimmen, Engine starten, Schriften und Datentabellen laden,
-   Gerät bauen, Datenstrom öffnen, einschalten. Die Seite (typ79.html) bringt den gemeinsamen Teil mit: Profil, Sprache,
-   Datenstrom, Trading, Inventar, Discord, AFK-Erinnerung. Hier wird nur verdrahtet. */
+/* Startprogramm der Version 2 (Typ 79). Reihenfolge: Engine starten, Schriften und Datentabellen laden, Gerät bauen, Datenstrom öffnen,
+   einschalten. Die Seite (typ79.html) bringt den gemeinsamen Teil mit: Profil, Sprache, Datenstrom, Trading, Inventar, Discord,
+   AFK-Erinnerung. Hier wird nur verdrahtet. */
 import { Engine } from './kern/engine.js';
 import { ladeSchriften } from './kern/zeichner.js';
 import { W, ladeDaten } from './daten/modell.js';
@@ -8,23 +8,22 @@ import { DEMO } from './daten/demo.js';
 import { REITER, blaetterVon } from './blatt/blaetter.js';
 import { Regie } from './regie.js';
 import { Optionen } from './optionen.js';
+import { TypC } from './typ/c.js';
 
 const el = id => document.getElementById(id);
-// Welches der beiden Geräte: aus der Adresse (/typ79a, /typ79c), sonst aus dem Profil
-// Jedes Gerät ist ein eigenes Modul: Geladen wird nur das gewählte
-const GERAETE = { a: () => import('./typ/a.js'), c: () => import('./typ/c.js') };
-const kennung = () => { const m = /^\/typ79([ac])$/.exec(location.pathname) || /^typ79([ac])$/.exec(String(PROF.d.look || '')); return m ? m[1] : 'a'; };
+// Das Gerät der Version 2: Typ-79-C, der Flachschirm (Adresse /typ79c). Typ-79-A und Typ-79-B gibt es seit 5.10 und 5.9.1 nicht mehr.
+const LOOK = 'typ79c';
 
 export async function start() {
-  const k = kennung(), look = 'typ79' + k, probe = window.PROBE || {};
-  document.documentElement.dataset.typ = k;
+  const look = LOOK, probe = window.PROBE || {};
+  document.documentElement.dataset.typ = 'c';   // daran erkennen die Prüfskripte die Seite
   MESS.ansicht = look;
   if (location.pathname === '/' + look) PROF.merkeAnsicht(look); // wer diese Adresse geöffnet hat, sieht dieses Gerät: so steht es dann auch im Profil
   let engine;
   try { engine = new Engine(el('bild'), el('rahmen')); }
   catch (e) { MESS.fehler(e); window.TYP79_HINWEIS('Diese Ansicht braucht die Grafikschnittstelle WebGL 2. Dieser Browser stellt sie nicht bereit. Die anderen Ansichten zeigen dieselben Daten.'); return; }
-  const [modul] = await Promise.all([GERAETE[k](), ladeSchriften(), ladeDaten()]);
-  const regie = new Regie(engine, modul['Typ' + k.toUpperCase()]);
+  await Promise.all([ladeSchriften(), ladeDaten()]);
+  const regie = new Regie(engine, TypC);
   engine.vorBild.push((t, dt) => regie.takt(t, dt));
 
   // Datenstrom vom Programm. Läuft die Demo, bleiben die Pakete des Spiels liegen.

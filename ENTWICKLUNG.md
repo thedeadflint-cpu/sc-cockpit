@@ -4,7 +4,7 @@
 |---|---|
 | `quelltext/bridge` | Programm (Go), für Windows und Linux |
 | `quelltext/ui` | Version 1 der Oberfläche (Klassik, Leitstand) und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
-| `quelltext/v2` | Version 2 der Oberfläche: die Geräte Typ-79-A und Typ-79-C auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
+| `quelltext/v2` | Version 2 der Oberfläche: das Gerät Typ-79-C auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, `*.md` | gehören ins fertige Paket |
@@ -20,7 +20,7 @@
    geschriebene Texte erst übersetzen, dann groß schreiben: `T(text).toUpperCase()`.
 4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
    Es prüft an Klassik und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
-   `pruefwerkzeug/stabil/LIESMICH.md`. Die Geräte Typ 79 kennt es noch nicht; für sie gibt es `pruefwerkzeug/typ79`.
+   `pruefwerkzeug/stabil/LIESMICH.md`. Typ-79-C kennt es noch nicht; dafür gibt es `pruefwerkzeug/typ79`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
@@ -30,31 +30,38 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 |---|---|---|
 | Klassik | `ui/klassik/klassik.html` | `klassik.html` |
 | Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
-| Typ-79-A, Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
+| Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
 | Auswahl beim Start | `ui/start/start.html` | `start.html` |
 
 ### Version 2: Typ 79
 
-- Seit 5.9 gibt es neben Klassik und Leitstand (Version 1) die Geräte Typ 79 (Version 2), seit 5.9.1 sind es Typ-79-A
-  und Typ-79-C. Sie laufen im selben Programm, sind aber getrennt gebaut: eigene Seite, eigene Module ohne Bündler,
-  eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Prüfwerkzeuge und was Version 2 noch nicht kann, stehen
-  in `quelltext/v2/LIESMICH.md`.
+- Seit 5.9 gibt es neben Klassik und Leitstand (Version 1) die Version 2 mit dem Namen Typ 79, seit 5.10 als ein
+  Gerät: Typ-79-C, quer und hochkant. Es läuft im selben Programm, ist aber getrennt gebaut: eigene Seite, eigene
+  Module ohne Bündler, eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Leistung, Prüfwerkzeuge und was
+  Version 2 noch nicht kann, stehen in `quelltext/v2/LIESMICH.md`.
 - Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
   Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`), gelten damit auch für Typ 79.
   Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
 - Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
   (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
-- Die Auswahl beim Start zeigt vier Karten in zwei Gruppen. Das Programm kennt die Ansichten `klassik`, `leitstand`,
-  `typ79a` und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl und in den Optionen
-  aller Ansichten einen Eintrag. Die Karten stehen in zwei Reihen. Reicht die Höhe dafür nicht, zeigt `passe()` in
-  `start.html` von den Bildern unten bis zu einem Viertel weniger oder stellt im Querformat alle vier in eine Reihe:
-  Es gilt, was von den Bildern mehr zeigt. Als hochkant gilt ein Fenster ab 4:5, auf dem Handy wird daraus eine Liste.
-- Die MFD-Ansicht und Typ-79-B gibt es seit 5.9.1 nicht mehr. Ihre Adressen `/mfd` und `/typ79b` leiten zur Auswahl
-  beim Start (`/start?weg=mfd`), und ein Profil, das eine der beiden gewählt hatte, wird beim nächsten Start neu
-  gefragt, auch mit „Nicht mehr fragen“ (`ansicht` in `profile.go`). Die Auswahl nennt in beiden Fällen den Grund
-  (`FORT` in `start.html`). Einstellungen der MFD-Ansicht bleiben ungenutzt im Profil stehen (`mfd`). Die GROSS
-  geschriebenen Einträge in `i18n/en.json` stammen aus der MFD-Ansicht und bleiben: Typ 79 greift auf sie zurück
-  (`U` in `v2/kern/zeichner.js`).
+- Die Auswahl beim Start zeigt drei Karten in einer Reihe. Das Programm kennt die Ansichten `klassik`, `leitstand`
+  und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl und in den Optionen aller
+  Ansichten einen Eintrag. Brechen die Texte öfter um als gedacht und fehlen ein paar Punkte Höhe, zeigt `passe()` in
+  `start.html` von den Bildern unten bis zu einem Viertel weniger. Als hochkant gilt ein Fenster ab 4:5: Dort zeigen
+  die Karten die hohen Vorschaubilder, auf dem Handy wird aus der Reihe eine Liste.
+- Die MFD-Ansicht und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.0. Ihre Adressen `/mfd`, `/typ79b`
+  und `/typ79a` leiten zur Auswahl beim Start (`/start?weg=mfd`), und ein Profil, das eine von ihnen gewählt hatte,
+  wird beim nächsten Start neu gefragt, auch mit „Nicht mehr fragen“ (`ansicht` in `profile.go`). Die Auswahl nennt in
+  beiden Fällen den Grund (`FORT` in `start.html`). Einstellungen der MFD-Ansicht bleiben ungenutzt im Profil stehen
+  (`mfd`). Die GROSS geschriebenen Einträge in `i18n/en.json` stammen aus der MFD-Ansicht und bleiben: Typ 79 greift
+  auf sie zurück (`U` in `v2/kern/zeichner.js`).
+- Was in allen Ansichten auf jedem Schirm steht, braucht in jeder einen festen Platz. Seit 5.10 gilt das für
+  Temperatur und Atemluft am Platz der Figur: in Klassik im Kopf, rechts in der Zeile unter dem Schiffsnamen
+  (`#envMini`, `renderEnvMini`), im Leitstand im Schriftfeld unten rechts (`#lsTemp`, `#lsLuft`), in Typ-79-C im
+  Fenster „Umgebung“. Die Schwellen sind überall dieselben wie in der Umgebungskachel von Klassik: gelb unter −20 und
+  über 40 °C und bei nicht atembarer Luft, kein Rot, ohne Daten ein Strich. In Klassik darf so eine Angabe dem
+  Schiffsnamen keinen Platz nehmen: Neben Statusmarke und Uhr kürzte sie ihn auf einem hochkant stehenden Monitor.
+  Wird es eng, kürzt sich jetzt die Zeile links von ihr, auf dem Handy steht sie in einer eigenen Zeile.
 
 ### Version 1: Klassik und Leitstand
 
@@ -152,16 +159,16 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   Info. Typ 79 hält dieselbe Reihenfolge, lässt Fenster, Anordnung und Automatischer Wechsel aus und hat dafür
   „Bedienung“ (`v2/optionen.js`). Ein neuer Schalter kommt in beiden Fassungen in denselben Abschnitt.
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
-  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden der
-  Version 2 `pruefwerkzeug/typ79/vorschau.py`.
-- Die festen Adressen `/klassik`, `/leitstand`, `/typ79a` und `/typ79c` merken ihre Ansicht im
+  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden von
+  Typ-79-C (quer und hochkant) `pruefwerkzeug/typ79/vorschau.py`.
+- Die festen Adressen `/klassik`, `/leitstand` und `/typ79c` merken ihre Ansicht im
   Profil über `PROF.merkeAnsicht`, und nur wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite
   bei jedem Laden ins Profil, lüden sich zwei Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig
   neu (`pruefwerkzeug/stabil/stabil.py`, Teil `geraete`). Dasselbe gilt für alles andere, was eine Seite beim Laden von
   sich aus ins Profil schreibt.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel: eine Aktion je Tipp, Gefährliches nur mit Halten.
 - Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), dazu die älteren für Klassik. Die Auswahl beim
-  Start und den Wechsel zwischen allen vier Ansichten prüft `pruefwerkzeug/typ79/start.cjs`, die beiden Geräte Typ 79
+  Start und den Wechsel zwischen allen drei Ansichten prüft `pruefwerkzeug/typ79/start.cjs`, das Gerät Typ-79-C
   `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt, was sie brauchen und welche älteren Skripte noch Schritte für
   die entfernte MFD-Ansicht enthalten, steht in `pruefwerkzeug/LIESMICH.md`.
 
