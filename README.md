@@ -46,9 +46,9 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
   old bookmark (`/typ79a`), the chooser comes up and says so. Everything else in the profile is kept.
 - **The chooser.** Three cards in one row, keys 1 to 3.
 - **Tested in a test browser only**, with sample data and without a graphics card. What was measured there is how
-  long painting the screen picture takes: in Full HD Typ-79-C needs less than half the time of 5.9.1, in WQHD 20 to
-  60 percent less, in 4K between 40 percent less and 40 percent more depending on the sheet. How smoothly it runs
-  on your machine only shows there.
+  long painting the screen picture takes: in Full HD Typ-79-C needs 40 to 70 percent less time than 5.9.1, in WQHD
+  20 to 60 percent less, in 4K between 40 percent less and 40 percent more depending on the sheet. How smoothly it
+  runs on your machine only shows there.
 
 ## New in 5.9.1
 
@@ -641,10 +641,11 @@ Good to know:
 - **Performance**: only what moves is repainted with every frame (the graphic of the sheet, the heart line, the
   running text), the rest ten times a second. Measured in the test browser without a graphics card, paint time of
   the screen picture per second of running time on five sheets: 5.9.1 needed 165 to 370 milliseconds, 5.10 needs 45
-  to 135 in Full HD, 63 to 208 in WQHD and 98 to 379 in 4K. In 4K Flight and Combat thus cost as much as before,
-  the quantum jump about 40 percent more, the lists 40 percent less. In addition, the amount of data sent to the
-  graphics card per frame grows to two and a half times in 4K. If it does not run as smoothly as before on a 4K
-  screen, choose WQHD: that costs about as much as 5.9.1. With a real graphics card this is unmeasured.
+  to 135 in Full HD, 63 to 208 in WQHD and 98 to 379 in 4K. In 4K Flight and calm Combat thus cost as much as
+  before, Combat with a missile alarm about 20 percent more, the quantum jump about 40 percent more, the lists 40
+  percent less. In addition, the amount of data sent to the graphics card per frame grows to two and a half times in
+  4K. If it does not run as smoothly as before on a 4K screen, choose WQHD: that costs about as much as 5.9.1. With
+  a real graphics card this is unmeasured.
 - **Reduce motion**: no flicker, no collapsing picture, the running text stands at once, the grid, the stars, the
   star streaks and the search beam stand still. The grid then does not turn with the heading either and follows the
   altitude only in steps. If your operating system is set to reduce motion, this applies by itself.
@@ -957,7 +958,7 @@ English, keys 1 to 3, “Don’t ask again”, switching from the options of eve
 `/typ79a` and profiles naming the removed view end up at the chooser, which says why; plus Typ-79-C on a rotated
 monitor and its notice on small screens. English: all 30 pictures of Typ-79-C without untranslated, half-translated
 or shortened text. The time spent painting the screen picture was measured against 5.9.1 on five sheets in Full HD,
-WQHD and 4K; the figures are given with the options of Typ 79 under “Resolution”. Classic and Leitstand: the small
+WQHD and 4K; the figures are given with the options of Typ 79 under “Performance”. Classic and Leitstand: the small
 reading of temperature and breathable air was looked at on the picture, in landscape and portrait. In the program:
 the old address `/typ79a` redirects to the chooser, and a profile naming the removed view asks again. These bugs
 were found and fixed: a button triggered when the window format changed under a resting finger; the large banner cut

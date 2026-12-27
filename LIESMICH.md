@@ -47,7 +47,7 @@ Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `REA
   andere im Profil bleibt.
 - **Auswahl beim Start.** Drei Karten in einer Reihe, Tasten 1 bis 3.
 - **Geprüft nur im Test-Browser**, mit Beispieldaten und ohne Grafikkarte. Gemessen ist dort, wie lange das Malen
-  des Schirmbilds dauert: In Full HD braucht Typ-79-C weniger als die Hälfte der Zeit von 5.9.1, in WQHD 20 bis 60
+  des Schirmbilds dauert: In Full HD braucht Typ-79-C 40 bis 70 Prozent weniger Zeit als 5.9.1, in WQHD 20 bis 60
   Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent mehr. Wie flüssig es auf deinem Rechner
   läuft, zeigt sich erst dort.
 
@@ -774,10 +774,11 @@ Gut zu wissen:
 - **Leistung**: Nur was sich bewegt, wird mit jedem Bild neu gemalt (die Grafik des Blatts, die Herzlinie, die
   Laufschrift), der Rest zehnmal je Sekunde. Gemessen im Test-Browser ohne Grafikkarte, Malzeit des Schirmbilds je
   Sekunde Laufzeit auf fünf Blättern: 5.9.1 brauchte 165 bis 370 Millisekunden, 5.10 in Full HD 45 bis 135, in WQHD
-  63 bis 208, in 4K 98 bis 379. In 4K kosten Flug und Kampf damit so viel wie bisher, der Quantensprung rund 40
-  Prozent mehr, die Listen 40 Prozent weniger. Dazu wächst in 4K die Datenmenge, die je Bild an die Grafikkarte geht,
-  auf das Zweieinhalbfache. Läuft es auf einem 4K-Bildschirm nicht so flüssig wie bisher, wähle WQHD: Das kostet
-  etwa so viel wie 5.9.1. Mit einer echten Grafikkarte ist das ungemessen.
+  63 bis 208, in 4K 98 bis 379. In 4K kosten Flug und ruhiger Kampf damit so viel wie bisher, Kampf mit
+  Raketenalarm rund 20 Prozent mehr, der Quantensprung rund 40 Prozent mehr, die Listen 40 Prozent weniger. Dazu
+  wächst in 4K die Datenmenge, die je Bild an die Grafikkarte geht, auf das Zweieinhalbfache. Läuft es auf einem
+  4K-Bildschirm nicht so flüssig wie bisher, wähle WQHD: Das kostet etwa so viel wie 5.9.1. Mit einer echten
+  Grafikkarte ist das ungemessen.
 - **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort, Gitter,
   Sterne, Sternstreifen und Suchstrahl stehen still. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der
   Höhe nur in Stufen an. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
@@ -1272,7 +1273,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     Typ-79-C auf einem gedrehten Monitor und sein Hinweis auf kleinen Bildschirmen.
   - Englisch: alle 30 Bilder von Typ-79-C ohne unübersetzten, halb übersetzten oder gekürzten Text.
   - Malzeit des Schirmbilds gegen 5.9.1 gemessen, auf fünf Blättern in Full HD, WQHD und 4K. Die Zahlen stehen
-    bei den Optionen von Typ 79 unter „Auflösung“.
+    bei den Optionen von Typ 79 unter „Leistung“.
   - Klassik und Leitstand: die kleine Angabe zu Temperatur und Atemluft am Bild durchgesehen, quer und hochkant.
   - Im Programm: Die alte Adresse `/typ79a` leitet zur Auswahl um, ein Profil mit der entfernten Ansicht fragt neu.
 

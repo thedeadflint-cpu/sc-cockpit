@@ -23,9 +23,9 @@
 - Typ-79-C ist feiner und dichter gezeichnet: kleinere Schrift, neun Fenster statt acht, sechzehn Schnellbefehle
   statt acht. Die Reiter von Flug bis Quantum stehen je auf einem Schirm, neben der Grafik die Assistenten zum
   Antippen und die Daten des Schiffs.
-- Typ-79-C, Leistung: Gemessen ohne Grafikkarte braucht das Malen des Schirmbilds in Full HD weniger als die Hälfte
-  der Zeit von 5.9.1, in WQHD 20 bis 60 Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent mehr.
-  „Automatisch“ stellt weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
+- Typ-79-C, Leistung: Gemessen ohne Grafikkarte braucht das Malen des Schirmbilds in Full HD 40 bis 70 Prozent
+  weniger Zeit als in 5.9.1, in WQHD 20 bis 60 Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent
+  mehr. „Automatisch“ stellt weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
 - Typ-79-C: Ein großes Warnbanner verdeckt nichts mehr, was sich antippen lässt. Mit „Bewegung reduzieren“ stehen
   Gitter und Sterne still.
 - Auswahl beim Start: drei Karten, Tasten 1 bis 3. Auf kleinen Bildschirmen (Handy) verweist Typ-79-C auf Klassik
