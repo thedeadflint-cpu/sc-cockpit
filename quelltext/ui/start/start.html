@@ -9,28 +9,31 @@
 <title>SC Cockpit</title>
 <!--SCC-->
 <style>
-/* Auswahl der Ansicht beim Start. Die Seite ist bewusst schlicht: Die drei Bilder zeigen die Ansichten, wie sie sind. */
+/* Auswahl der Ansicht beim Start. Die Seite ist bewusst schlicht: Die Bilder zeigen die Ansichten, wie sie sind.
+   Oben stehen die drei Ansichten der Version 1, darunter die drei Geräte der Version 2 (Typ 79). */
 @font-face{font-family:"B612";src:url(/f/b612-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"B612";src:url(/f/b612-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
 html{font-size:clamp(13px,.55vmin + 9px,22px)}
 html,body{height:100%;margin:0}
 body{background:#0a0c0b;color:#e4ece7;font-family:"B612","Segoe UI",system-ui,sans-serif;line-height:1.4;-webkit-tap-highlight-color:transparent}
-main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:1.5rem;padding:max(1.4rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1.6rem,env(safe-area-inset-left));margin:0 auto;
-  max-width:max(44rem,min(150rem,calc((100dvh - 15rem) * 5.3333)))} /* drei Bilder 16:9 nebeneinander, ohne dass die Seite rollen muss */
+main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:1.3rem;padding:max(1.4rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1.6rem,env(safe-area-inset-left));margin:0 auto;
+  max-width:max(44rem,min(150rem,calc((100dvh - 32rem) * 2.6667 + 5rem)))} /* zwei Reihen mit je drei Bildern 16:9, ohne dass die Seite rollen muss */
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 2rem}
 h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:.02em}
 header p{margin:0;color:#a9b4ae;max-width:60rem}
 #marke{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:#7e8a84;flex:1 0 100%}
-#wahl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
+#wahl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem 1.1rem}
+.gr{grid-column:1/-1;margin:.2rem 0 -.25rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1rem;font-size:.85rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#c9d3cd}
+.gr small{font-size:.95rem;font-weight:400;letter-spacing:0;text-transform:none;color:#8e9a94}
 .karte{font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;background:#121514;border:1px solid #2d3331;border-radius:.5rem;overflow:hidden;position:relative;transition:border-color .15s,transform .15s}
 .karte:hover,.karte:focus-visible{border-color:#e4ece7;outline:none}
 .karte:focus-visible{box-shadow:0 0 0 3px rgba(228,236,231,.35)}
 .karte:active{transform:scale(.995)}
 /* Jede Karte zeigt die Ansicht als ganzen Bildschirm, im Format des Geräts: quer 16:9, hochkant 9:16 */
-.karte picture{display:block;flex:none;aspect-ratio:16/9;background:#050706;border-bottom:1px solid #2d3331}
+.karte picture{display:block;flex:none;aspect-ratio:16/9;background:#050706;border-bottom:1px solid #2d3331;overflow:hidden} /* overflow: siehe passe() */
 .karte img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
-.karte .kt{display:block;padding:.8rem 1rem 1rem}
+.karte .kt{display:block;padding:.7rem 1rem .85rem}
 .karte b{display:flex;align-items:center;gap:.7rem;font-size:1.35rem;letter-spacing:.02em}
 .karte .kb{display:block;color:#a9b4ae;margin-top:.25rem}
 .karte .kv{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0a0c0b;background:#e4ece7;border-radius:.2rem;padding:.12rem .5rem}
@@ -47,14 +50,17 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .chk input:focus-visible{outline:2px solid #e4ece7;outline-offset:2px}
 #fuss{font-size:.85rem;color:#7e8a84;text-align:right}
 #meld{flex:1 0 100%;margin:0;color:#ffb454} #meld[hidden]{display:none}
+/* Hochkant: Die Ansichten der Version 1 zeigen ihr Hochformat. Typ 79 gibt es nur quer, seine Bilder bleiben 16:9. */
 @media (max-aspect-ratio:1/1){
-  main{max-width:max(22rem,calc((100dvh - 19rem) * 1.6875))}
+  main{max-width:max(22rem,calc((100dvh - 36rem) * 1.282 + 5rem))}
   .karte picture{aspect-ratio:9/16}
+  .karte.quer picture{aspect-ratio:16/9}
 }
-/* Handy hochkant: die drei Ansichten untereinander, Bild links, Text rechts */
+/* Handy hochkant: die Ansichten untereinander, Bild links, Text rechts */
 @media (max-aspect-ratio:1/1) and (max-width:719px){
   main{max-width:none;justify-content:flex-start} #wahl{grid-template-columns:1fr}
   .karte{flex-direction:row} .karte picture{flex:0 0 30%;border-bottom:0;border-right:1px solid #2d3331} .karte .kt{align-self:center}
+  .karte.quer picture{flex-basis:46%;align-self:center;border-right:0}
 }
 @media (prefers-reduced-motion:reduce){ .karte{transition:none} }
 </style>
@@ -64,12 +70,17 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
   <header>
     <span id="marke">SC Cockpit</span>
     <h1>Wähle deine Ansicht</h1>
-    <p>Alle drei zeigen dieselben Daten und können dasselbe. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.</p>
+    <p>Alle Ansichten zeigen dieselben Daten. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.</p>
   </header>
   <div id="wahl">
+    <h2 class="gr">Version 1<small>Die drei bisherigen Ansichten können dasselbe.</small></h2>
     <button type="button" class="karte" data-l="klassik"><picture><source media="(max-aspect-ratio:1/1)" srcset="/v/klassik-hoch.webp" width="720" height="1280"><img src="/v/klassik.webp" width="1280" height="720" alt="Vorschau der klassischen Ansicht"></picture><span class="kt"><b>Klassisch<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.</span></span></button>
     <button type="button" class="karte" data-l="mfd"><picture><source media="(max-aspect-ratio:1/1)" srcset="/v/mfd-hoch.webp" width="720" height="1280"><img src="/v/mfd.webp" width="1280" height="720" alt="Vorschau der MFD-Ansicht"></picture><span class="kt"><b>MFD<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bildschirme mit Tasten wie im Cockpit, sparsam und gut für Tablets.</span></span></button>
     <button type="button" class="karte" data-l="leitstand"><picture><source media="(max-aspect-ratio:1/1)" srcset="/v/leitstand-hoch.webp" width="720" height="1280"><img src="/v/leitstand.webp" width="1280" height="720" alt="Vorschau des Leitstands"></picture><span class="kt"><b>Leitstand<span class="kv" hidden>Vorgabe</span></b><span class="kb">Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.</span></span></button>
+    <h2 class="gr">Version 2 · Typ 79<small>Drei Geräte im Retro-Stil mit eigener 3D-Grafik. Sie brauchen Querformat und WebGL 2.</small></h2>
+    <button type="button" class="karte quer" data-l="typ79a"><picture><img src="/v/typ79a.webp" width="1280" height="720" alt="Vorschau von Typ-79-A"></picture><span class="kt"><b>Typ-79-A<span class="kv" hidden>Vorgabe</span></b><span class="kb">Eine grüne Bildröhre, daneben Meldetafel, Vorrat und acht beleuchtete Tasten für die Befehle.</span></span></button>
+    <button type="button" class="karte quer" data-l="typ79b"><picture><img src="/v/typ79b.webp" width="1280" height="720" alt="Vorschau von Typ-79-B"></picture><span class="kt"><b>Typ-79-B<span class="kv" hidden>Vorgabe</span></b><span class="kb">Pult mit vier Monitoren, Meldetafel, Programmtasten und beleuchteten Schnellbefehlen.</span></span></button>
+    <button type="button" class="karte quer" data-l="typ79c"><picture><img src="/v/typ79c.webp" width="1280" height="720" alt="Vorschau von Typ-79-C"></picture><span class="kt"><b>Typ-79-C<span class="kv" hidden>Vorgabe</span></b><span class="kb">Flachschirm in Türkis mit acht Fenstern, alles auf einen Blick.</span></span></button>
   </div>
   <footer>
     <label class="chk"><input type="checkbox" id="merken"><span>Nicht mehr fragen<small>Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.</small></span></label>
@@ -83,11 +94,11 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 // ---------------------------------------------------------------- Auswahl der Ansicht beim Start
 // Die Wahl gehört zum Profil des Geräts: look nennt die Ansicht, wahl:0 stellt die Frage ab.
 (() => {
-  const ANSICHTEN = ['klassik', 'mfd', 'leitstand'];
+  const ANSICHTEN = ['klassik', 'mfd', 'leitstand', 'typ79a', 'typ79b', 'typ79c']; // typ79…: die drei Geräte der Version 2
   const vorgabe = ANSICHTEN.indexOf(PROF.d.look) >= 0 ? PROF.d.look : 'klassik'; // ohne Angabe gilt die klassische Ansicht
-  const wahl = document.getElementById('wahl'), merken = document.getElementById('merken');
+  const wahl = document.getElementById('wahl'), merken = document.getElementById('merken'), karten = wahl.querySelectorAll('.karte');
   trDom(document.body);
-  for (const k of wahl.children) {
+  for (const k of karten) {
     if (k.dataset.l === vorgabe) { k.querySelector('.kv').hidden = false; k.setAttribute('aria-current', 'true'); }
   }
   document.getElementById('fuss').textContent = Tf('Profil „{0}“', PROF.name(PROF.n)) + (SCC.v ? ' · SC Cockpit ' + SCC.v : '');
@@ -115,9 +126,23 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
     });
   }
   wahl.addEventListener('click', e => nimm(e.target.closest('.karte')));
-  // Tasten 1 bis 3 wählen wie ein Tipp auf die Karte
-  document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '123'.indexOf(e.key); if (i >= 0 && e.key) nimm(wahl.children[i]); });
+  // Tasten 1 bis 6 wählen wie ein Tipp auf die Karte
+  document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '123456'.indexOf(e.key); if (i >= 0 && e.key) nimm(karten[i]); });
   const k0 = wahl.querySelector('[data-l="' + vorgabe + '"]'); if (k0) k0.focus({preventScroll: true});
+  // Das Stylesheet bemisst die Karten so, dass zwei Reihen auf den Bildschirm passen. Brechen die Texte öfter um als gedacht
+  // (schmale Karten, Englisch, eine andere Schrift), fehlen ein paar Pixel: Dann zeigen die Bilder unten etwas weniger,
+  // bis nichts mehr rollt. Fehlt mehr als ein Viertel der Bildhöhe (Handy im Querformat), bleibt alles, wie es ist, und die Seite rollt.
+  const wurzel = document.documentElement, bilder = [...wahl.querySelectorAll('picture')];
+  function passe() {
+    for (const b of bilder) b.style.maxHeight = '';
+    if (getComputedStyle(wahl).gridTemplateColumns.split(' ').length < 3) return; // Handy hochkant: eine Liste, sie rollt
+    const zuviel = wurzel.scrollHeight - innerHeight; if (zuviel <= 0) return;
+    const h = bilder.map(b => b.getBoundingClientRect().height), summe = h[0] + h[3]; // je Reihe eine Bildhöhe
+    if (zuviel > summe * 0.25) return;
+    bilder.forEach((b, i) => { b.style.maxHeight = Math.floor(h[i] - zuviel * h[i] / summe) + 'px'; });
+  }
+  passe(); addEventListener('resize', passe);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(passe);
   // Kommt die Seite über „Zurück“ aus dem Speicher des Browsers, gilt ihr Stand nicht mehr: neu laden
   addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 })();

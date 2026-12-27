@@ -2348,7 +2348,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.8.0";
+const VERSION = "5.9.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
@@ -2745,14 +2745,14 @@ function renderOpt(){
   const row=(o,id,label,on,hint="")=>`<div class="orow${on?" on":""}" data-o="${o}" data-id="${id}"><span>${label}${hint?`<small>${hint}</small>`:""}</span><u></u></div>`;
   const pn=[1,2,3].map(i=>PROF.name(i));
   $("optBody").innerHTML = trHTML(
-    `<h4>Profil</h4><p>Ein Profil merkt sich die Ansicht (klassisch, MFD oder Leitstand), Fenster, Anordnung, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
+    `<h4>Profil</h4><p>Ein Profil merkt sich die Ansicht, Fenster, Anordnung, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
      <div class="ochips">${pn.map((l,i)=>`<button type="button" class="ochip${PROF.n===i+1?" on":""}" data-o="prof" data-id="${i+1}">${esc(l)}</button>`).join("")}</div>
      <div class="obtns"><input id="optPName" type="text" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(SCC.namen[PROF.n-1]||"")}" placeholder="${esc(pn[PROF.n-1])}"><button class="btn always" type="button" data-o="pren">Umbenennen</button></div>
      <div class="obtns"><select id="optPCopy">${[1,2,3].filter(i=>i!==PROF.n).map(i=>`<option value="${i}">Kopieren nach: ${esc(pn[i-1])}</option>`).join("")}</select><button class="btn always" type="button" data-o="pcopy">Kopieren</button><button class="btn always" type="button" data-o="preset">Dieses Profil zurücksetzen</button></div>
      <h4>Sprache</h4><select data-o="lang"><option value="auto"${SCC.sprache==="auto"?" selected":""}>Automatisch (Sprache des Browsers)</option><option value="de"${SCC.sprache==="de"?" selected":""}>Deutsch</option><option value="en"${SCC.sprache==="en"?" selected":""}>English</option></select>
-     <h4>Ansicht</h4><p>Drei Ansichten zeigen dieselben Daten: klassisch mit beweglichen Fenstern, MFD mit Bildschirmen und Tasten wie im Cockpit, Leitstand als technisches Blatt. Die Wahl gehört zum Profil.</p>
-     <div class="ochips">${[["klassik","Klassisch"],["mfd","MFD"],["leitstand","Leitstand"]].map(([id,l])=>`<button type="button" class="ochip${LOOK===id?" on":""}" data-o="look" data-id="${id}">${l}</button>`).join("")}</div>
-     ${row("wahl","wahl","Beim Start nach der Ansicht fragen",PROF.d.wahl!==0," zeigt alle drei zur Auswahl")}
+     <h4>Ansicht</h4><p>Alle Ansichten zeigen dieselben Daten: klassisch, MFD und Leitstand, dazu die drei Geräte Typ 79 mit eigener Grafik. Die Wahl gehört zum Profil.</p>
+     <div class="ochips">${[["klassik","Klassisch"],["mfd","MFD"],["leitstand","Leitstand"],["typ79a","Typ-79-A"],["typ79b","Typ-79-B"],["typ79c","Typ-79-C"]].map(([id,l])=>`<button type="button" class="ochip${LOOK===id?" on":""}" data-o="look" data-id="${id}">${l}</button>`).join("")}</div>
+     ${row("wahl","wahl","Beim Start nach der Ansicht fragen",PROF.d.wahl!==0," zeigt alle Ansichten zur Auswahl")}
      <h4>Fenster</h4>${LS&&LS.passt()? `<p>Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.</p>` : `<p>Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei.</p>
      <select data-o="optview">${VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>`<option value="${id}"${id===v?" selected":""}>Ansicht: ${l}${id===view?" (aktuell)":""}</option>`).join("")}</select>
      ${viewIds(v).map(([id,,art])=>row("vis",id,PN[id],visWahl(v,id), art==="g"? " nur auf Schiffen mit Quantum-Störgerät oder EMP" : "")).join("")}`}
