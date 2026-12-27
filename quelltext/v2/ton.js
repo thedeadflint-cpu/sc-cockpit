@@ -1,16 +1,19 @@
-/* Töne der Version 2: ruhige, reine Töne, die weich an- und abschwellen, wie von einem Messgerät. Nichts klickt, nichts gleitet.
+/* Töne der Version 2: ruhig und dunkel, wie von einem Messgerät. Nichts klickt, nichts zirpt.
    Vorbild ist der Dauerton der Herzlinie: Zwei fast gleiche Sinusschwingungen liegen übereinander, ihr kleiner Abstand lässt
-   den Ton in ruhigen Pulsen an- und abschwellen (Schwebung). So sind hier alle Töne gebaut. Basti am 27.12.2026 zur Fassung
-   davor, die klapperte und zirpte: „zu klicky und niedlich, das muss cooler und dunkler werden“, der Dauerton „ist cool“.
-   Alles entsteht im Browser (Web Audio) aus Sinusschwingungen, es gibt keine Aufnahmen.
+   den Ton in ruhigen Pulsen an- und abschwellen (Schwebung). So sind hier die Töne gebaut, bis auf den Schlag. Basti am
+   27.12.2026 zur Fassung davor, die klapperte und zirpte: „zu klicky und niedlich, das muss cooler und dunkler werden“, der
+   Dauerton „ist cool“. Alles entsteht im Browser (Web Audio) aus Sinusschwingungen, es gibt keine Aufnahmen.
    - puls: weiche Pulse auf fester Tonhöhe. Jeder Puls schwillt aus der Stille an und wieder ab.
-   - schlag: ein dumpfer, tiefer Schlag (Relais, Treffer).
-   - Die Tonhöhen sind Bruchteile der Tonhöhe des Dauertons (die Hälfte, ein Drittel, ein Viertel, zwei Drittel, drei Viertel):
-     So passen alle Töne zueinander, und keiner liegt höher als der Dauerton.
+   - schlag: ein dumpfer, tiefer Schlag (Relais, Treffer). Mit ihm schreibt auch die Laufschrift, ein Schlag je Wort. Basti hat
+     ihn dafür am 27.12.2026 an der zweiten Hörprobe gewählt: Nach dem Klang der Laufschrift gefragt, nannte er „Sekunde 17-18“,
+     dort stand dieser Schlag.
+   - Die Tonhöhen der Pulse sind Bruchteile der Tonhöhe des Dauertons (die Hälfte, ein Drittel, ein Viertel, zwei Drittel,
+     drei Viertel): So passen sie zueinander, und kein Ton liegt höher als der Dauerton.
    - Dringendes ist ein Zweiklang, der sich reibt, und pulst schneller. Je ruhiger der Anlass, desto langsamer und leiser.
    Ab Werk aus. Browser lassen Ton erst nach einem Tipp auf die Seite zu, deshalb weckt der erste Tipp die Tonausgabe.
    Ein Ton, der bis dahin fällig war, wird nicht nachgeholt. ab ist bei jedem Ton der Abstand zu jetzt in Sekunden. */
 const F = 980; // Tonhöhe des Dauertons in Hz
+const LAUT_WORT = 0.09; // Schlag der Laufschrift. Der Schlag einer Röhre hat 0.15, das sind gut 4 dB mehr.
 export const TON = {
   an: false, ctx: null, aus: null,
   schalte(an) {
@@ -56,9 +59,10 @@ export const TON = {
     g.connect(this.aus);
   },
 
-  /* Laufschrift (kern/zeichner.js, Fernschreiber): Mit jedem Wort schwillt ein leiser Ton an und wieder ab, so lange, wie das
-     Wort zum Schreiben braucht (dauer, in Sekunden). Zwischen den Wörtern ist es still. */
-  wort(ab = 0, dauer = 0.1) { if (this.bereit() && dauer > 0) this.puls(ab, { f: F / 2, takt: Math.max(0.05, dauer), laut: 0.009 }); },
+  /* Laufschrift (kern/zeichner.js, Fernschreiber): Mit dem ersten Zeichen jedes Wortes fällt ein dumpfer, tiefer Schlag. Es ist
+     derselbe wie beim Schalten einer Röhre (klack), nur leiser, weil er sich mit jedem Wort wiederholt. Zwischen den Wörtern
+     ist es still. Die Länge des Wortes (dauer, in Sekunden) ändert den Klang nicht. */
+  wort(ab = 0, dauer = 0.1) { if (this.bereit() && dauer > 0) this.schlag(ab, { laut: LAUT_WORT }); },
   // Eine ganze Zeile Laufschrift auf einmal, im Tempo des Fernschreibers (Hörprobe). Vom Text zählen nur die Längen der Wörter.
   zeile(text, ab = 0, cps = 30) {
     let i = 0;

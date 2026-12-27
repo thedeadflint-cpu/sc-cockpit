@@ -107,21 +107,25 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
 ## Töne
 
 Ab Werk aus (Optionen, „Töne“). `ton.js` erzeugt alles im Browser (Web Audio) aus Sinusschwingungen, es gibt keine
-Aufnahmen und nichts aus Filmen. Wie es klingen soll, hat Basti am 27.12.2026 an einer Hörprobe entschieden: Der
+Aufnahmen und nichts aus Filmen. Wie es klingen soll, hat Basti am 27.12.2026 an Hörproben entschieden: Der
 Dauerton der Herzlinie „ist cool“, eine erste Fassung mit Anschlägen, Rauschen und fallenden Tönen war „zu klicky und
-niedlich, das muss cooler und dunkler werden“. Deshalb ist jeder Ton gebaut wie der Dauerton:
+niedlich, das muss cooler und dunkler werden“. Deshalb sind die Töne gebaut wie der Dauerton, bis auf den Schlag:
 
 - `puls`: zwei Sinusschwingungen knapp nebeneinander, die zweite gegenläufig. Ihre Summe schwillt aus der Stille an und
   wieder ab, auf fester Tonhöhe. Nichts setzt hart ein, nichts gleitet.
-- Die Tonhöhen sind Bruchteile von 980 Hz, der Tonhöhe des Dauertons. Kein Ton liegt höher.
+- Die Tonhöhen der Pulse sind Bruchteile von 980 Hz, der Tonhöhe des Dauertons. Kein Ton liegt höher.
 - Dringendes (Alarm, abgebrochener Sprung, abgelehnte Taste) ist ein Zweiklang, der sich reibt, und pulst schneller.
-- `schlag`: ein dumpfer, tiefer Schlag für das Schalten einer Röhre und für Treffer.
-- Laufschrift: Mit jedem Wort schwillt ein leiser Ton an und ab, so lange, wie das Wort zum Schreiben braucht. Der
-  Fernschreiber meldet dafür jedes Wort mit seiner Dauer (`wort` in `kern/zeichner.js`).
+- `schlag`: ein dumpfer, tiefer Schlag für das Schalten einer Röhre und für Treffer. Seine Tonhöhe sackt von 120 auf
+  58 Hz ab.
+- Laufschrift: Mit jedem Wort fällt derselbe Schlag, gut 4 dB leiser, weil er sich wiederholt. Basti hat ihn an der
+  zweiten Hörprobe gewählt: Nach dem Klang der Laufschrift gefragt, nannte er „Sekunde 17-18“, dort stand dieser
+  Schlag. Die drei Fassungen aus weichen Pulsen, die zur Wahl standen (je Wort, je Zeile, je Zeichen), nahm er nicht.
+  Der Fernschreiber meldet jedes Wort mit seinem ersten Zeichen (`wort` in `kern/zeichner.js`).
 
 Nach Gehör lässt sich im Test-Browser nichts prüfen. `ton.cjs` misst deshalb nur, was messbar ist: Jeder Ton ist da,
-keiner übersteuert, keiner fällt in der Lautstärke aus der Reihe, keiner liegt über dem Dauerton, und oberhalb von
-2000 Hz ist praktisch nichts (dort läge, was klickt und zischt). Ob es gut klingt, entscheidet die Hörprobe.
+keiner übersteuert, keiner fällt in der Lautstärke aus der Reihe, keiner liegt über dem Dauerton, oberhalb von
+2000 Hz ist praktisch nichts (dort läge, was klickt und zischt), und die Laufschrift liegt so tief wie der Schlag.
+Ob es gut klingt, entscheidet die Hörprobe.
 
 ## Texte und Englisch
 

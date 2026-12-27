@@ -15,9 +15,9 @@
 - Typ-79-C: Kampf und Turret zeigen das Schiff nicht mehr ein zweites Mal neben dem festen Schiffsfenster, sondern
   einen Raketenwarner mit Suchstrahl. Auch Scan, Bergbau und Bergung zeigen dort nur noch die eigene Position oder den
   Strahlkopf.
-- Typ 79, Töne: neu gebaut, ruhiger und dunkler. Alle Töne schwellen weich an und ab, nichts klickt oder piepst mehr.
-  Die Laufschrift klingt mit jedem Wort. Beim Einschalten der Töne spielt eine kurze Hörprobe. Töne bleiben ab Werk
-  aus.
+- Typ 79, Töne: neu gebaut, ruhiger und dunkler. Die Töne schwellen weich an und ab, nichts klickt oder piepst mehr.
+  Die Laufschrift schreibt mit einem dumpfen, tiefen Schlag je Wort. Beim Einschalten der Töne spielt eine kurze
+  Hörprobe. Töne bleiben ab Werk aus.
 - Typ 79: Das Bild kippt und neigt sich nicht mehr mit dem Mauszeiger, die Kamera steht fest.
 - Auswahl beim Start: vier Karten in zwei Gruppen, Tasten 1 bis 4. Auf niedrigen Bildschirmen (kleiner Laptop,
   Tablet quer) stehen sie in einer Reihe, damit nichts rollt.

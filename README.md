@@ -31,7 +31,7 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
   now show a missile warner with a sweeping beam next to it. Scan, Mining and Salvage no longer show a second ship
   either.
 - **New sounds (Typ 79).** Calm, dark tones that swell and fade softly, instead of clicks and beeps. The running
-  text sounds with every word. Sounds are still off by default.
+  text types with a dull, low thump per word. Sounds are still off by default.
 - **The picture stands still (Typ 79).** It no longer tilts and leans with the mouse pointer.
 - **The chooser.** Four cards, keys 1 to 4. On low screens (a small laptop, a tablet in landscape) they stand in one
   row, so nothing scrolls.
@@ -566,8 +566,8 @@ Good to know:
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
   Quantum then also sends the matching mode to the game, one action per tap.
 - **Sounds** are off by default. Since 5.9.1 they are calm, dark tones that swell and fade softly; the running text
-  sounds with every word. Switching them on plays a short sample. The browser only allows sound after your first
-  tap on the page.
+  types with a dull, low thump per word. Switching them on plays a short sample. The browser only allows sound after
+  your first tap on the page.
 - **Landscape and WebGL 2**: Typ 79 exists in landscape only. In portrait the page asks you to turn the device. If
   the browser cannot do WebGL 2, the page says so and offers Classic and Leitstand.
 - **Small screens**: the picture is fitted as a whole. On a phone the lettering is very small.
@@ -840,14 +840,15 @@ cards at 15 screen sizes in German and English, keys 1 to 4, “Don’t ask agai
 view, fixed addresses; old bookmarks (`/mfd`, `/typ79b`) and profiles naming a removed view end up at the chooser,
 which says why. English: all 24 sheets and 13 events per device without untranslated, half-translated or shortened
 text. Sounds: all eleven computed silently and measured; none clips, none is higher than the continuous tone, and
-none has any share above 2000 Hz, where clicking would be. I have not heard them: how they sound is for the ear to
-decide. Classic and Leitstand in German and English: every tab switched through without the page reporting an
-error, the options offer the four views, settings from 5.1 arrive in an empty profile, and leftovers of the MFD
-view in a profile do no harm. In the program: the old addresses redirect to the chooser, and a profile naming a
-removed view asks again. One bug was found and fixed: with four cards the chooser did not fit small laptop screens
-(1366 × 768) without scrolling; on low screens the four cards now stand in one row. The older checks of Classic and
-Leitstand with the mock game did not run again: in both views only what the options say and offer about the view
-has changed, and from 5.1 only the settings of the classic view are taken over.
+none has any share above 2000 Hz, where clicking would be. The running text thumps once per word: ten words, ten
+separate thumps. I have not heard them: how they sound is for the ear to decide. Classic and Leitstand in German
+and English: every tab switched through without the page reporting an error, the options offer the four views,
+settings from 5.1 arrive in an empty profile, and leftovers of the MFD view in a profile do no harm. In the
+program: the old addresses redirect to the chooser, and a profile naming a removed view asks again. One bug was
+found and fixed: with four cards the chooser did not fit small laptop screens (1366 × 768) without scrolling; on
+low screens the four cards now stand in one row. The older checks of Classic and Leitstand with the mock game did
+not run again: in both views only what the options say and offer about the view has changed, and from 5.1 only the
+settings of the classic view are taken over.
 
 Not tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from
 a tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still

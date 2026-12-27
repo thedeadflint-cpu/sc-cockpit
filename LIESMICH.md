@@ -30,7 +30,7 @@ Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `REA
 - **Typ-79-C zeigt das Schiff nicht mehr doppelt.** Links steht das Schiff ohnehin fest. Kampf und Turret zeigen
   daneben jetzt einen Raketenwarner mit Suchstrahl. Auch Scan, Bergbau und Bergung zeigen kein zweites Schiff mehr.
 - **Neue Töne (Typ 79).** Ruhige, dunkle Töne, die weich an- und abschwellen, statt Klicken und Piepsen. Die
-  Laufschrift klingt mit jedem Wort. Töne sind weiter ab Werk aus.
+  Laufschrift schreibt mit einem dumpfen, tiefen Schlag je Wort. Töne sind weiter ab Werk aus.
 - **Das Bild steht fest (Typ 79).** Es kippt und neigt sich nicht mehr mit dem Mauszeiger.
 - **Auswahl beim Start.** Vier Karten, Tasten 1 bis 4. Auf niedrigen Bildschirmen (kleiner Laptop, Tablet quer)
   stehen sie in einer Reihe, damit nichts rollt.
@@ -701,8 +701,8 @@ Gut zu wissen:
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
   oder Quantum sendet dann zusätzlich den passenden Modus ans Spiel, eine Aktion je Tipp.
 - **Töne** sind ab Werk aus. Seit 5.9.1 sind es ruhige, dunkle Töne, die weich an- und abschwellen; die Laufschrift
-  klingt mit jedem Wort. Beim Einschalten spielt eine kurze Hörprobe. Der Browser lässt Ton erst nach deinem ersten
-  Tipp auf die Seite zu.
+  schreibt mit einem dumpfen, tiefen Schlag je Wort. Beim Einschalten spielt eine kurze Hörprobe. Der Browser lässt
+  Ton erst nach deinem ersten Tipp auf die Seite zu.
 - **Querformat und WebGL 2**: Typ 79 gibt es nur im Querformat. Hochkant bittet die Seite, das Gerät zu drehen. Kann
   der Browser kein WebGL 2, sagt sie das und bietet Klassik und Leitstand an.
 - **Kleine Bildschirme**: Das Bild wird als Ganzes eingepasst. Auf einem Handy ist die Schrift sehr klein.
@@ -1150,7 +1150,8 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     warum.
   - Englisch: alle 24 Blätter und 13 Ereignisse je Gerät ohne unübersetzten, halb übersetzten oder gekürzten Text.
   - Töne: alle elf stumm ausgerechnet und gemessen. Keiner übersteuert, keiner liegt höher als der Dauerton, keiner
-    hat Anteile über 2000 Hz, wo das Klicken läge. Gehört habe ich sie nicht: Wie sie klingen, zeigt erst das Ohr.
+    hat Anteile über 2000 Hz, wo das Klicken läge. Die Laufschrift schlägt einmal je Wort: zehn Wörter, zehn
+    getrennte Schläge. Gehört habe ich sie nicht: Wie sie klingen, zeigt erst das Ohr.
   - Klassik und Leitstand, Deutsch und Englisch: alle Reiter durchgeschaltet, ohne dass die Seite einen Fehler
     meldet. Die Optionen bieten die vier Ansichten an. Einstellungen aus 5.1 kommen in ein leeres Profil, Reste der
     MFD-Ansicht in einem Profil stören nicht.

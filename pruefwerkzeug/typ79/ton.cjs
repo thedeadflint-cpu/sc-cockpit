@@ -6,7 +6,8 @@
 // Spitze in dBFS (0 = Vollausschlag), mittlere Lautstärke, solange der Ton klingt, Dauer bis zum Abklingen, Schwerpunkt der
 // Tonhöhe und den Anteil der Leistung oberhalb von 2000 Hz (dort liegt, was klickt, zischt und klappert).
 // Geprüft wird, was sich messen lässt: Jeder Ton ist da, keiner übersteuert, keiner ist viel lauter oder leiser als die anderen,
-// keiner liegt höher als der Dauerton, keiner klickt. Dazu: Der Fernschreiber meldet dem Ton jedes Wort mit seiner Dauer.
+// keiner liegt höher als der Dauerton, keiner klickt. Dazu: Der Fernschreiber meldet dem Ton jedes Wort mit seiner Dauer,
+// und die Laufschrift liegt so tief wie der Schlag (Bastis Wahl vom 27.12.2026: ein dumpfer Schlag je Wort).
 // Ob es gut klingt, entscheidet nur das Ohr: Dafür schreibt --wav alle Töne hintereinander in eine Datei (Reihenfolge wie in
 // der Tabelle, dazwischen eine halbe Sekunde Pause). Die Tabelle nennt, von wann bis wann jeder Ton in der Datei steht.
 // Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
@@ -101,6 +102,9 @@ const SPITZE_MAX = -6, MITTEL_MIN = -46, MITTEL_MAX = -22, SCHWERPUNKT_MAX = 100
     if (w.schwerpunkt > SCHWERPUNKT_MAX) fehler.push(w.name + ': zu hell (Schwerpunkt ' + Math.round(w.schwerpunkt) + ' Hz, höchstens ' + SCHWERPUNKT_MAX + ')');
     if (w.hell > HELL_MAX) fehler.push(w.name + ': klickt oder zischt (' + (w.hell * 100).toFixed(2) + ' % der Leistung über 2000 Hz, höchstens ' + HELL_MAX * 100 + ')');
   });
+  // Die Laufschrift ist der dumpfe Schlag, einmal je Wort: Ihr Schwerpunkt liegt dort, wo der von „Röhre schaltet“ liegt
+  const lauf = aus.werte.find(w => w.name === 'Laufschrift'), schlag = aus.werte.find(w => w.name === 'Röhre schaltet, Treffer');
+  if (Math.abs(lauf.schwerpunkt - schlag.schwerpunkt) > 15) fehler.push('Laufschrift klingt nicht wie der Schlag: Schwerpunkt ' + Math.round(lauf.schwerpunkt) + ' Hz, der Schlag hat ' + Math.round(schlag.schwerpunkt));
   // ' AB CDE F' (das Leerzeichen vorn fällt beim Umbrechen weg). Das erste Bild schreibt „AB CDE“: AB beginnt sofort und dauert
   // 2 Zeichen, CDE beginnt 3 Zeichen später und dauert 3. Das zweite Bild schreibt „ F“: F beginnt 1 Zeichen später und dauert 1.
   const soll = JSON.stringify([[0, 2], [3, 3], [1, 1]]);
