@@ -50,6 +50,8 @@ uniform float uBrumm;      // wandernder dunkler Streifen
 uniform float uSchwarz;    // Restleuchten
 uniform vec3 uGrund;       // Farbe des Restleuchtens
 uniform float uWoelb;      // 1 = gewölbte Röhre, 0 = Flachschirm
+uniform float uStrahl;     // Unschärfe des Strahls in Bildpunkten des Bildes (waagerecht)
+uniform float uZittern;    // Zeilenzittern in Ruhe, als Anteil der Bildbreite
 varying vec2 vUv; varying vec3 vN; varying vec3 vP;
 
 float h11(float n){ return fract(sin(n * 127.1) * 43758.5453); }
@@ -80,13 +82,13 @@ void main(){
   float band = floor(uv.y * 24.0 + t * 7.0);
   float wurf = h11(band * 1.7 + tb * 13.3);
   float versatz = step(1.0 - uStoer * 0.55, wurf) * (h11(band * 3.1 + tb) - 0.5) * 0.16 * uStoer;
-  versatz += (h11(floor(uv.y * uRaster) * 0.37 + floor(t * 60.0) * 1.9) - 0.5) * (0.0005 + 0.012 * uStoer);
+  versatz += (h11(floor(uv.y * uRaster) * 0.37 + floor(t * 60.0) * 1.9) - 0.5) * (uZittern + 0.012 * uStoer);
   uv.x += versatz;
   if (uRollen != 0.0) uv.y = fract(uv.y + uRollen);
   vec2 e = 1.5 / uAufl;
   float innen = smoothstep(0.0, e.x, uv.x) * smoothstep(1.0, 1.0 - e.x, uv.x) * smoothstep(0.0, e.y, uv.y) * smoothstep(1.0, 1.0 - e.y, uv.y);
   // Der Strahl ist waagerecht etwas unscharf
-  vec2 dx = vec2(1.3 / uAufl.x, 0.0);
+  vec2 dx = vec2(uStrahl / uAufl.x, 0.0);
   vec3 c = textureGrad(tBild, uv, gx, gy).rgb * 0.56 + textureGrad(tBild, uv + dx, gx, gy).rgb * 0.22 + textureGrad(tBild, uv - dx, gx, gy).rgb * 0.22;
   c = pow(max(c, 0.0), vec3(2.2));
   // Zusammengefallenes Bild: nur noch ein heller Strich oder Punkt

@@ -147,7 +147,7 @@ func cleanName(n string) string {
 	return strings.TrimSpace(b.String())
 }
 
-// look nennt die Ansicht, die in einem Profil steht: "leitstand", "typ79a", "typ79c" oder (auch ohne Angabe) "klassik".
+// look nennt die Ansicht, die in einem Profil steht: "leitstand", "typ79c" oder (auch ohne Angabe) "klassik".
 func (s *profilStore) look(n int) string {
 	l, _ := s.ansicht(n)
 	return l
@@ -155,7 +155,8 @@ func (s *profilStore) look(n int) string {
 
 // ansicht nennt die Ansicht eines Profils und ob beim Start danach gefragt wird.
 // Gefragt wird, solange im Profil nicht "wahl":0 steht, also auch bei einem leeren Profil.
-// Die Ansichten "mfd" und "typ79b" gibt es seit 5.9.1 nicht mehr: Wer eine von ihnen gewählt hatte, wird neu gefragt.
+// Die Ansichten "mfd" und "typ79b" gibt es seit 5.9.1 nicht mehr, "typ79a" seit 5.10.0: Wer eine von ihnen gewählt
+// hatte, wird neu gefragt.
 func (s *profilStore) ansicht(n int) (string, bool) {
 	if n < 1 || n > 3 {
 		return "klassik", true
@@ -171,9 +172,9 @@ func (s *profilStore) ansicht(n int) (string, bool) {
 	s.mu.Unlock()
 	fragt := string(bytes.TrimSpace(d.Wahl)) != "0"
 	switch d.Look {
-	case "leitstand", "typ79a", "typ79c": // typ79…: die Geräte der Version 2
+	case "leitstand", "typ79c": // typ79c: das Gerät der Version 2
 		return d.Look, fragt
-	case "mfd", "typ79b":
+	case "mfd", "typ79a", "typ79b":
 		return "klassik", true
 	}
 	return "klassik", fragt

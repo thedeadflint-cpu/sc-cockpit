@@ -231,7 +231,9 @@ LS = (() => {
   const aufBau = () => `<div class="au1"><span class="lb2 u" id="lsAk">Verfolgter Auftrag</span><span id="lsAt">Kein Auftrag verfolgt</span><span id="lsAz"></span></div><div class="au2 mo"><span id="lsAq"></span><span id="lsAr"></span></div>`;
   function schriftBau() {
     const z = (a, id, kls, innen) => `<div class="${kls}"><span class="lb">${a}</span><span${id ? ` id="ls${id}"` : ""}>${innen}</span></div>`;
-    return z("Benennung", "Ben", "s1", "Anlagenschema Schiff") + z("Stand", "Stand", "s2", "—") + z("Blatt", "Bl", "s3", "1 / 1") + z("Server", "Srv", "s4", "—") + z("Ping", "Ping", "s4", "—") + z("Profil", "Prof", "s5", "—");
+    return z("Benennung", "Ben", "s1", "Anlagenschema Schiff") + z("Stand", "Stand", "s2", "—") + z("Blatt", "Bl", "s3", "1 / 1") + z("Server", "Srv", "s4", "—") + z("Ping", "Ping", "s4", "—") + z("Profil", "Prof", "s5", "—")
+      // schmale Zeile auf jedem Blatt: Temperatur und Atemluft am Platz der Figur
+      + `<div class="s6" title="Temperatur und Atemluft am Platz deiner Figur, wie das Spiel sie meldet"><span id="lsTemp">—</span><span id="lsLuft">—</span></div>`;
   }
   /* Zustand: was Riss und Tankfenster sonst zeigen, in einem kleinen Feld für die Blätter ohne Riss */
   function zustBau() {
@@ -679,6 +681,10 @@ LS = (() => {
     nm("Stand", `${zeit.getUTCFullYear()}-${zwei(zeit.getUTCMonth() + 1)}-${zwei(zeit.getUTCDate())} / ${zwei(zeit.getUTCHours())}:${zwei(zeit.getUTCMinutes())}:${zwei(zeit.getUTCSeconds())}`);
     const sfps = num(get(dbg, "server.fps")), ping = num(get(dbg, "network.pingMs")); nm("Srv", sfps === undefined ? "—" : NF0.format(sfps) + " FPS"); nm("Ping", ping === undefined ? "—" : NF0.format(ping) + " ms");
     roh("Prof", PROF.name(PROF.n));
+    { // Schwellen wie im Fenster „Pilot“ der klassischen Ansicht: Bernstein unter -20 und über 40 °C und wenn die Luft nicht atembar ist
+      const env = get(a, "environment"), ext = num(get(env, "externalTemperature"));
+      nm("Temp", !env || ext === undefined ? "—" : NF1.format(ext) + " °C"); kl("Temp", env && (ext < -20 || ext > 40) ? "w" : "");
+      tx("Luft", !env ? "—" : env.breathableAtmosphere ? "Luft atembar" : "Luft nicht atembar"); kl("Luft", env && !env.breathableAtmosphere ? "w" : ""); }
     /* Tasten */
     const taste = (k, text, lampe) => { tx("Ks_" + k, text); kl("Kl_" + k, lampe); };
     const gear = fs && fs.gear !== undefined ? en(fs.gear, "VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null, tuer = get(vs, "doors"), offen = tuer && en(tuer.openState, "DOOR_OPEN_STATE_"), zu = tuer && en(tuer.lockState, "DOOR_LOCK_STATE_");

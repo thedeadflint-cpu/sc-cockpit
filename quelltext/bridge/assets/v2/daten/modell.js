@@ -44,7 +44,9 @@ export function waffenInfo(roh) {
   let c = wMerk.get(roh); if (c) return c;
   const cls = String(roh).replace(/_\d{5,}$/, '').toLowerCase(); let rec = WD.k[cls];
   if (!rec) { const k2 = WD.n[String(roh).toLowerCase().replace(/[^a-z0-9]/g, '')]; if (k2) rec = WD.k[k2]; }
-  c = rec ? { n: rec[0], s: rec[1], dps: rec[3], rng: rec[5], ok: true } : { n: /_/.test(roh) ? huebsch(cls) : String(roh), ok: false };
+  // Tabelle: [Name, Größe, Alpha, DPS, Dauer-DPS, Reichweite m, Projektil m/s, Schuss/min, Schadensart]. Werte ab Werk, 0 heißt „keine Angabe“.
+  const w = i => rec && typeof rec[i] === 'number' && rec[i] > 0 ? rec[i] : null;
+  c = rec ? { n: rec[0], s: rec[1], alpha: w(2), dps: w(3), dauer: w(4), rng: w(5), tempo: w(6), rpm: w(7), art: rec[8] || '', ok: true } : { n: /_/.test(roh) ? huebsch(cls) : String(roh), ok: false };
   wMerk.set(roh, c); return c;
 }
 
@@ -58,7 +60,7 @@ export const W = {
   lang: null, breit: null, masse: null, scu: null, scm: null, boostMax: null, rumpfHP: null, panzerHP: null, schildHP: null,
   ort: [], koerper: '', recht: '', crime: 0, ruhezone: false, lage: '',
   op: '', mm: '', modus: '', bereit: false, auto: 'fuss', arbeit: '', energie: '',
-  tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false,
+  tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, kursRoh: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false,
   h2: null, qt: null, schild: leerSchild(), rumpf: null,
   leuchten: {}, meld: {}, anlagen: {}, strom: false, gelandet: false, fahrwerk: '', licht: false, tuer: '', schloss: '', ifcs: null,
   waffen: [], satz: '', taeusch: null, stoer: null, wset: null,
@@ -76,7 +78,7 @@ export function leere() {
   const p = W.pilot.tot;
   Object.assign(W, { ok: false, zuFuss: true, schiff: '', klasse: '', art: '', rolle: '', rolleRoh: '', rolleSchiff: '', sitz: '', sd: null, geraet: null, lang: null, breit: null, masse: null, scu: null, scm: null, boostMax: null,
     rumpfHP: null, panzerHP: null, schildHP: null, ort: [], koerper: '', recht: '', crime: 0, ruhezone: false, lage: '', op: '', mm: '', modus: '', bereit: false, auto: 'fuss', arbeit: '', energie: '',
-    tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false, h2: null, qt: null, schild: leerSchild(), rumpf: null,
+    tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, kursRoh: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false, h2: null, qt: null, schild: leerSchild(), rumpf: null,
     strom: false, gelandet: false, fahrwerk: '', licht: false, tuer: '', schloss: '', ifcs: null, waffen: [], satz: '', taeusch: null, stoer: null, wset: null, konto: null });
   for (const [k] of LAMPEN) { W.leuchten[k] = 0; W.meld[k] = ''; }
   for (const [k] of ANLAGEN) W.anlagen[k] = null;
@@ -117,7 +119,7 @@ export function leite(f) {
   if (typeof LEUCHTEN === 'object') LEUCHTEN.neu(v);
   if (!v) {
     Object.assign(W, { schiff: '', klasse: '', art: '', rolleSchiff: '', sd: null, geraet: null, lang: null, breit: null, masse: null, scu: null, scm: null, boostMax: null, rumpfHP: null, panzerHP: null, schildHP: null, mm: '', modus: '', bereit: false,
-      tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false, h2: null, qt: null, schild: leerSchild(), rumpf: null, strom: false, gelandet: false, fahrwerk: '',
+      tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, kursRoh: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false, h2: null, qt: null, schild: leerSchild(), rumpf: null, strom: false, gelandet: false, fahrwerk: '',
       licht: false, tuer: '', schloss: '', ifcs: null, waffen: [], satz: '', taeusch: null, stoer: null, wset: null, arbeit: '', energie: '', lage: 'Zu Fuß', auto: 'fuss' });
     for (const [k] of LAMPEN) { W.leuchten[k] = 0; W.meld[k] = ''; }
     for (const [k] of ANLAGEN) W.anlagen[k] = null;
@@ -136,6 +138,7 @@ export function leite(f) {
   W.tempo = ins && zahl(ins.speed) ? ins.speed : null; W.hoehe = W.nah ? ins.altitude : null;
   { const ra = ins ? ins.radarAltitude : null; W.radar = zahl(ra) && ra > 0 && ra < 1e9 ? ra : null; }
   W.steigen = ins && zahl(ins.verticalSpeedIndicator) ? ins.verticalSpeedIndicator : null; W.kurs = W.nah && zahl(ins.heading) ? ((ins.heading % 360) + 360) % 360 : null;
+  W.kursRoh = ins && zahl(ins.heading) ? ((ins.heading % 360) + 360) % 360 : null; // auch im freien Raum, falls das Spiel dort einen Kurs meldet: nur für die Drehung der Grafik
   W.g = ins && ins.gMeter && zahl(ins.gMeter.current) ? ins.gMeter.current : null; W.gSpitze = ins && ins.gMeter && zahl(ins.gMeter.max) ? ins.gMeter.max : null;
   W.boost = ins && ins.boost ? anteil(ins.boost.reserves) : null; W.boostAn = !!(ins && ins.boost && ins.boost.engaged); W.dichte = ins && zahl(ins.atmosphericDensity) ? ins.atmosphericDensity : null;
   W.h2 = ins ? anteil(ins.hydrogenFuel) : null; W.qt = ins ? anteil(ins.quantumFuel) : null;
@@ -157,7 +160,7 @@ export function leite(f) {
   // Waffen und Gegenmaßnahmen
   const wp = f.weapons || null;
   W.wset = wp ? wp.settings || null : null; W.satz = wp ? T(wp.presetName || '') : '';
-  W.waffen = wp && Array.isArray(wp.weapons) ? wp.weapons.map(w => { const i = waffenInfo(w.name || ''); return { name: i.n, gr: i.s ? 'S' + i.s : '', bereit: !!w.readyToFire, an: !!w.isPowered, imSatz: !!w.containedInPreset }; }) : [];
+  W.waffen = wp && Array.isArray(wp.weapons) ? wp.weapons.map(w => { const i = waffenInfo(w.name || ''); return { name: i.n, gr: i.s ? 'S' + i.s : '', bereit: !!w.readyToFire, an: !!w.isPowered, imSatz: !!w.containedInPreset, werk: i.ok ? i : null }; }) : [];
   W.taeusch = null; W.stoer = null;
   for (const c of (wp && wp.countermeasures) || []) { const t = en(c.type); if (t === 'DECOY') W.taeusch = +c.amount || 0; else if (t === 'NOISE') W.stoer = +c.amount || 0; }
   // Quantumantrieb

@@ -17,15 +17,13 @@
 html{font-size:clamp(13px,.55vmin + 9px,22px)}
 html,body{height:100%;margin:0}
 body{background:#0a0c0b;color:#e4ece7;font-family:"B612","Segoe UI",system-ui,sans-serif;line-height:1.4;-webkit-tap-highlight-color:transparent}
-main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:1.3rem;padding:max(1.4rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1.6rem,env(safe-area-inset-left));margin:0 auto;
-  max-width:max(44rem,min(100rem,calc((100dvh - 32rem) * 1.7778 + 4rem)))} /* zwei Reihen mit je zwei Bildern 16:9, ohne dass die Seite rollen muss */
+main{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;gap:1.5rem;padding:max(1.4rem,env(safe-area-inset-top)) max(1.6rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1.6rem,env(safe-area-inset-left));margin:0 auto;
+  max-width:max(44rem,min(150rem,calc((100dvh - 16rem) * 5.3333)))} /* drei Bilder 16:9 nebeneinander, ohne dass die Seite rollen muss */
 header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 2rem}
 h1{margin:0;font-size:1.9rem;font-weight:700;letter-spacing:.02em}
 header p{margin:0;color:#a9b4ae;max-width:60rem}
 #marke{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:#7e8a84;flex:1 0 100%}
-#wahl{flex:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem 1.1rem}
-.gr{grid-column:1/-1;margin:.2rem 0 -.25rem;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem 1rem;font-size:.85rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#c9d3cd}
-.gr small{font-size:.95rem;font-weight:400;letter-spacing:0;text-transform:none;color:#8e9a94}
+#wahl{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1rem}
 .karte{font:inherit;color:inherit;text-align:left;cursor:pointer;min-width:0;min-height:0;display:flex;flex-direction:column;padding:0;background:#121514;border:1px solid #2d3331;border-radius:.5rem;overflow:hidden;position:relative;transition:border-color .15s,transform .15s}
 .karte:hover,.karte:focus-visible{border-color:#e4ece7;outline:none}
 .karte:focus-visible{box-shadow:0 0 0 3px rgba(228,236,231,.35)}
@@ -33,7 +31,7 @@ header p{margin:0;color:#a9b4ae;max-width:60rem}
 /* Jede Karte zeigt die Ansicht als ganzen Bildschirm, im Format des Geräts: quer 16:9, hochkant 9:16 */
 .karte picture{display:block;flex:none;aspect-ratio:16/9;background:#050706;border-bottom:1px solid #2d3331;overflow:hidden} /* overflow: siehe passe() */
 .karte img{display:block;width:100%;height:100%;object-fit:cover;object-position:left top}
-.karte .kt{display:block;padding:.7rem 1rem .85rem}
+.karte .kt{display:block;padding:.8rem 1rem 1rem}
 .karte b{display:flex;align-items:center;gap:.7rem;font-size:1.35rem;letter-spacing:.02em}
 .karte .kb{display:block;color:#a9b4ae;margin-top:.25rem}
 .karte .kv{font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#0a0c0b;background:#e4ece7;border-radius:.2rem;padding:.12rem .5rem}
@@ -50,25 +48,16 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .chk input:focus-visible{outline:2px solid #e4ece7;outline-offset:2px}
 #fuss{font-size:.85rem;color:#7e8a84;text-align:right}
 #meld,#fort{flex:1 0 100%;margin:0;color:#ffb454} #meld[hidden],#fort[hidden]{display:none}
-/* Niedriger Bildschirm im Querformat (kleiner Laptop, Tablet quer): Passen zwei Reihen nicht, stehen alle vier Karten
-   nebeneinander, die beiden Gruppen durch eine doppelte Lücke getrennt. Die Klasse setzt passe(). */
-main.reihe{max-width:100rem}
-.reihe #wahl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 0 minmax(0,1fr) minmax(0,1fr)}
-.reihe #wahl>:nth-child(1){grid-area:1/1/2/3} .reihe #wahl>:nth-child(2){grid-area:2/1} .reihe #wahl>:nth-child(3){grid-area:2/2}
-.reihe #wahl>:nth-child(4){grid-area:1/4/2/6} .reihe #wahl>:nth-child(5){grid-area:2/4} .reihe #wahl>:nth-child(6){grid-area:2/5}
-.reihe .gr{align-self:end}
-/* Hochkant: Die Ansichten der Version 1 zeigen ihr Hochformat. Typ 79 gibt es nur quer, seine Bilder bleiben 16:9.
-   Als hochkant gilt ein Fenster erst ab 4:5: Ein fast quadratisches (halber Bildschirm) hat für die hohen Bilder keinen Platz. */
+/* Hochkant: Jede Ansicht zeigt ihr Hochformat. Als hochkant gilt ein Fenster erst ab 4:5: In einem fast quadratischen
+   (halber Bildschirm) zeigen die Ansichten ihr Querformat. */
 @media (max-aspect-ratio:4/5){
-  main{max-width:max(22rem,calc((100dvh - 36rem) * .8547 + 4rem))}
+  main{max-width:max(22rem,calc((100dvh - 20rem) * 1.6875))}
   .karte picture{aspect-ratio:9/16}
-  .karte.quer picture{aspect-ratio:16/9}
 }
-/* Handy hochkant: die Ansichten untereinander, Bild links, Text rechts */
+/* Handy hochkant: die drei Ansichten untereinander, Bild links, Text rechts */
 @media (max-aspect-ratio:4/5) and (max-width:719px){
   main{max-width:none;justify-content:flex-start} #wahl{grid-template-columns:1fr}
   .karte{flex-direction:row} .karte picture{flex:0 0 30%;border-bottom:0;border-right:1px solid #2d3331} .karte .kt{align-self:center}
-  .karte.quer picture{flex-basis:46%;align-self:center;border-right:0}
 }
 @media (prefers-reduced-motion:reduce){ .karte{transition:none} }
 </style>
@@ -82,12 +71,9 @@ main.reihe{max-width:100rem}
     <p id="fort" role="status" hidden></p>
   </header>
   <div id="wahl">
-    <h2 class="gr">Version 1<small>Beide Ansichten können dasselbe.</small></h2>
     <button type="button" class="karte" data-l="klassik"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/klassik-hoch.webp" width="720" height="1280"><img src="/v/klassik.webp" width="1280" height="720" alt="Vorschau der klassischen Ansicht"></picture><span class="kt"><b>Klassisch<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.</span></span></button>
     <button type="button" class="karte" data-l="leitstand"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/leitstand-hoch.webp" width="720" height="1280"><img src="/v/leitstand.webp" width="1280" height="720" alt="Vorschau des Leitstands"></picture><span class="kt"><b>Leitstand<span class="kv" hidden>Vorgabe</span></b><span class="kb">Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.</span></span></button>
-    <h2 class="gr">Version 2 · Typ 79<small>Zwei Geräte im Retro-Stil mit eigener 3D-Grafik. Sie brauchen Querformat und WebGL 2.</small></h2>
-    <button type="button" class="karte quer" data-l="typ79a"><picture><img src="/v/typ79a.webp" width="1280" height="720" alt="Vorschau von Typ-79-A"></picture><span class="kt"><b>Typ-79-A<span class="kv" hidden>Vorgabe</span></b><span class="kb">Eine grüne Bildröhre, daneben Meldetafel, Vorrat und acht beleuchtete Tasten für die Befehle.</span></span></button>
-    <button type="button" class="karte quer" data-l="typ79c"><picture><img src="/v/typ79c.webp" width="1280" height="720" alt="Vorschau von Typ-79-C"></picture><span class="kt"><b>Typ-79-C<span class="kv" hidden>Vorgabe</span></b><span class="kb">Flachschirm in Türkis mit acht Fenstern, alles auf einen Blick.</span></span></button>
+    <button type="button" class="karte" data-l="typ79c"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/typ79c-hoch.webp" width="720" height="1280"><img src="/v/typ79c.webp" width="1280" height="720" alt="Vorschau von Typ-79-C"></picture><span class="kt"><b>Typ-79-C<span class="kv" hidden>Vorgabe</span></b><span class="kb">Flachschirm im Retro-Stil mit neun Fenstern und eigener 3D-Grafik, für große Bildschirme. Braucht WebGL 2.</span></span></button>
   </div>
   <footer>
     <label class="chk"><input type="checkbox" id="merken"><span>Nicht mehr fragen<small>Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.</small></span></label>
@@ -101,7 +87,7 @@ main.reihe{max-width:100rem}
 // ---------------------------------------------------------------- Auswahl der Ansicht beim Start
 // Die Wahl gehört zum Profil des Geräts: look nennt die Ansicht, wahl:0 stellt die Frage ab.
 (() => {
-  const ANSICHTEN = ['klassik', 'leitstand', 'typ79a', 'typ79c']; // typ79…: die beiden Geräte der Version 2
+  const ANSICHTEN = ['klassik', 'leitstand', 'typ79c']; // typ79c: das Gerät der Version 2 (eigene 3D-Grafik)
   const vorgabe = ANSICHTEN.indexOf(PROF.d.look) >= 0 ? PROF.d.look : 'klassik'; // ohne Angabe gilt die klassische Ansicht
   const wahl = document.getElementById('wahl'), merken = document.getElementById('merken'), karten = wahl.querySelectorAll('.karte');
   trDom(document.body);
@@ -110,9 +96,9 @@ main.reihe{max-width:100rem}
   }
   document.getElementById('fuss').textContent = Tf('Profil „{0}“', PROF.name(PROF.n)) + (SCC.v ? ' · SC Cockpit ' + SCC.v : '');
   const meld = document.getElementById('meld');
-  // Die Ansichten MFD und Typ-79-B gibt es seit 5.9.1 nicht mehr. Wer mit einem alten Lesezeichen kommt (das Programm leitet
-  // es mit ?weg=… hierher) oder ein Profil hat, das eine der beiden nennt, erfährt hier, warum die Auswahl erscheint.
-  const FORT = new Map([['mfd', 'MFD'], ['typ79b', 'Typ-79-B']]), fort = FORT.get(new URLSearchParams(location.search).get('weg')) || FORT.get(PROF.d.look);
+  // Die Ansichten MFD und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.0. Wer mit einem alten Lesezeichen kommt
+  // (das Programm leitet es mit ?weg=… hierher) oder ein Profil hat, das eine von ihnen nennt, erfährt hier, warum die Auswahl erscheint.
+  const FORT = new Map([['mfd', 'MFD'], ['typ79b', 'Typ-79-B'], ['typ79a', 'Typ-79-A']]), fort = FORT.get(new URLSearchParams(location.search).get('weg')) || FORT.get(PROF.d.look);
   if (fort) { const h = document.getElementById('fort'); h.textContent = Tf('Die Ansicht {0} gibt es nicht mehr. Wähle eine andere.', fort); h.hidden = false; }
   let fertig = false;
   // Die Wahl kommt sofort ins Profil. Hat inzwischen ein anderes Gerät dasselbe Profil geändert (409), wird dessen Stand geholt
@@ -137,34 +123,19 @@ main.reihe{max-width:100rem}
     });
   }
   wahl.addEventListener('click', e => nimm(e.target.closest('.karte')));
-  // Tasten 1 bis 4 wählen wie ein Tipp auf die Karte
-  document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '1234'.indexOf(e.key); if (i >= 0 && e.key) nimm(karten[i]); });
+  // Tasten 1 bis 3 wählen wie ein Tipp auf die Karte
+  document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '123'.indexOf(e.key); if (i >= 0 && e.key) nimm(karten[i]); });
   const k0 = wahl.querySelector('[data-l="' + vorgabe + '"]'); if (k0) k0.focus({preventScroll: true});
-  // Das Stylesheet bemisst die Karten so, dass zwei Reihen auf den Bildschirm passen. Brechen die Texte öfter um als gedacht
+  // Das Stylesheet bemisst die Karten so, dass sie ohne Rollen auf den Bildschirm passen. Brechen die Texte öfter um als gedacht
   // (schmale Karten, Englisch, eine andere Schrift), fehlen ein paar Pixel: Dann zeigen die Bilder unten etwas weniger,
-  // bis nichts mehr rollt, höchstens aber ein Viertel weniger. Im Querformat gibt es dazu die Anordnung in einer Reihe
-  // (kleiner Laptop, Tablet quer): Es gilt die, die von den Bildern mehr zeigt. Passt keine von beiden (Handy im
-  // Querformat) oder wären die Karten für ihre Texte zu schmal, bleiben es zwei Reihen, und die Seite rollt.
-  const wurzel = document.documentElement, haupt = document.querySelector('main'), bilder = [...wahl.querySelectorAll('picture')];
-  const texte = [...wahl.querySelectorAll('.kb')], hochkant = matchMedia('(max-aspect-ratio:4/5)');
-  const zuviel = () => wurzel.scrollHeight - innerHeight;
-  const ganz = () => { for (const b of bilder) b.style.maxHeight = ''; };
-  // Zeigt von den Bildern unten so viel weniger, dass nichts mehr rollt. Geht das mit höchstens einem Viertel der Bildhöhe,
-  // ist das Ergebnis die sichtbare Fläche eines Bilds, sonst 0, und die Bilder bleiben ganz.
-  function kuerze(reihen) {
-    const z = Math.max(0, zuviel()), m = bilder.map(b => b.getBoundingClientRect()), summe = reihen === 2 ? m[0].height + m[2].height : m[0].height; // je Reihe eine Bildhöhe
-    if (z > summe * 0.25) return 0;
-    if (z) bilder.forEach((b, i) => { b.style.maxHeight = Math.floor(m[i].height - z * m[i].height / summe) + 'px'; });
-    const r = bilder[bilder.length - 1].getBoundingClientRect(); return r.width * r.height; // Typ 79: in jeder Lage 16:9
-  }
+  // bis nichts mehr rollt, höchstens aber ein Viertel weniger. Fehlt mehr (Handy im Querformat), bleiben die Bilder ganz, und die Seite rollt.
+  const wurzel = document.documentElement, bilder = [...wahl.querySelectorAll('picture')];
   function passe() {
-    haupt.classList.remove('reihe'); ganz();
+    for (const b of bilder) b.style.maxHeight = '';
     if (getComputedStyle(wahl).gridTemplateColumns.split(' ').length < 2) return; // Handy hochkant: eine Liste, sie rollt
-    if (zuviel() <= 0) return; // zwei Reihen passen, wie sie sind
-    const zwei = kuerze(2); if (hochkant.matches) return; // hochkant bleiben es zwei Reihen
-    ganz(); haupt.classList.add('reihe');
-    if (kuerze(1) > zwei && texte.every(e => e.scrollWidth <= e.clientWidth)) return;
-    haupt.classList.remove('reihe'); ganz(); kuerze(2);
+    const z = wurzel.scrollHeight - innerHeight; if (z <= 0) return;
+    const m = bilder.map(b => b.getBoundingClientRect().height); if (z > m[0] * 0.25) return;
+    bilder.forEach((b, i) => { b.style.maxHeight = Math.floor(m[i] - z) + 'px'; });
   }
   passe(); addEventListener('resize', passe);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(passe);

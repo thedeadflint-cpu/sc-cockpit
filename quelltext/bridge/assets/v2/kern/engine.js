@@ -1,6 +1,7 @@
 /* Die Engine: eine 3D-Szene (three.js) mit festem Blick auf das Gerät, dahinter die Nachbearbeitung wie durch eine Kamera
    (Überstrahlen, Farbsäume, Randabschattung, Korn). Die Bühne misst 1600 × 900 Einheiten und liegt bei z = 0,
-   x nach rechts, y nach oben, der Nullpunkt in der Mitte. Bauteile ragen dem Betrachter entgegen (z > 0). */
+   x nach rechts, y nach oben, der Nullpunkt in der Mitte. Bauteile ragen dem Betrachter entgegen (z > 0).
+   Ein Gerät, das auch hochkant gebaut ist (kannHoch), bekommt in einem hohen Fenster die Bühne 900 × 1600. */
 import * as THREE from '../lib/three.module.js';
 import { VS_VOLL, FS_HELL, FS_RUNTER, FS_HOCH, FS_SCHLUSS } from './shader.js';
 
@@ -10,13 +11,16 @@ const WENIGER = matchMedia('(prefers-reduced-motion: reduce)');
 export const RUHIG = { aus: false, get matches() { return this.aus || WENIGER.matches; }, get geraet() { return WENIGER.matches; } };
 export const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
 const FOV = 20, RAD = Math.PI / 180, LUFT = 1.012;   // LUFT: etwas Rand um die Bühne. Die Kamera steht fest: Das Bild kippt und schwenkt nicht.
-const ABSTAND = (BUEHNE.h / 2) * LUFT / Math.tan(FOV / 2 * RAD);
+const QUER = [1600, 900], ABSTAND = (QUER[1] / 2) * LUFT / Math.tan(FOV / 2 * RAD);
 
-// Gütestufen: Auflösung, Kantenglättung, Stufen des Überstrahlens, Bildrate
+/* Auflösungen zur Wahl: lange und kurze Seite des Bildes in Bildpunkten. Gerechnet wird in der Auflösung des Bildschirms,
+   höchstens in der gewählten. „Automatisch“ nimmt die Grenze der Gütestufe. */
+export const AUFL = { fhd: [1920, 1080], wqhd: [2560, 1440], uhd: [3840, 2160] };
+// Gütestufen: höchste Auflösung der Automatik, Kantenglättung, Stufen des Überstrahlens, Bildrate
 export const GUETE = {
-  hoch: { dpr: 2, msaa: 4, stufen: 6, fps: 60 },
-  mittel: { dpr: 1.25, msaa: 4, stufen: 5, fps: 60 },
-  sparsam: { dpr: 1, msaa: 0, stufen: 4, fps: 30 },
+  hoch: { aufl: 'uhd', msaa: 4, stufen: 6, fps: 60 },
+  mittel: { aufl: 'wqhd', msaa: 4, stufen: 5, fps: 60 },
+  sparsam: { aufl: 'fhd', msaa: 0, stufen: 4, fps: 30 },
 };
 
 export class Engine {
@@ -33,7 +37,8 @@ export class Engine {
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); this.quad.frustumCulled = false;
     this.quadSzene = new THREE.Scene(); this.quadSzene.add(this.quad);
     this.quadKamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.guete = 'mittel'; this.roehren = []; this.vorBild = []; this.ziele = [];
+    this.guete = 'mittel'; this.aufl = 'auto'; this.kannHoch = false; this.hoch = false; this.beiFormat = null; this.abstand = ABSTAND;
+    this.roehren = []; this.vorBild = []; this.ziele = [];
     this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, t: 0, wert: 60, langsam: 0 };
     this.matHell = this.mat(FS_HELL, { tBild: null, uHalb: new THREE.Vector2(), uSchwelle: 0.62, uKnie: 0.5 });
     this.matRunter = this.mat(FS_RUNTER, { tBild: null, uHalb: new THREE.Vector2() });
@@ -43,7 +48,11 @@ export class Engine {
     this.strahl = new THREE.Raycaster(); this.zeiger = new THREE.Vector2();
     this.#zeigerEin();
     this.passe();
-    if (window.ResizeObserver) new ResizeObserver(() => this.passe()).observe(this.rahmen);
+    // Wo der Browser sie nennt, zählt die Größe des Rahmens in echten Bildpunkten des Bildschirms: Dann liegt das Bild Punkt auf Punkt
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(es => { const d = es[0] && es[0].devicePixelContentBoxSize && es[0].devicePixelContentBoxSize[0]; this.geraetPx = d ? [d.inlineSize, d.blockSize] : null; this.passe(); });
+      try { ro.observe(this.rahmen, { box: 'device-pixel-content-box' }); } catch (e) { ro.observe(this.rahmen); }
+    }
     addEventListener('resize', () => this.passe());
   }
 
@@ -57,21 +66,27 @@ export class Engine {
   durchlauf(material, ziel) { this.quad.material = material; this.renderer.setRenderTarget(ziel); this.renderer.render(this.quadSzene, this.quadKamera); }
 
   setzeGuete(name) { if (!GUETE[name]) return; this.guete = name; this.passe(true); }
+  // Auflösung: 'auto' (die des Bildschirms, höchstens die der Gütestufe) oder eine feste Obergrenze aus AUFL
+  setzeAufloesung(name) { this.aufl = AUFL[name] ? name : 'auto'; this.passe(true); }
 
-  // Größe des Bildes an den Rahmen anpassen. Die Bühne bleibt ganz sichtbar, ein breiteres Fenster zeigt mehr vom Raum.
+  /* Größe des Bildes an den Rahmen anpassen. Die Bühne bleibt ganz sichtbar, ein breiteres Fenster zeigt mehr vom Raum.
+     Gerechnet wird in den Bildpunkten des Bildschirms, höchstens in der gewählten Auflösung. */
   passe(neu = false) {
     const w = Math.max(2, this.rahmen.clientWidth), h = Math.max(2, this.rahmen.clientHeight), G = GUETE[this.guete];
-    const dpr = Math.min(window.devicePixelRatio || 1, G.dpr);
-    const bw = Math.round(w * dpr), bh = Math.round(h * dpr);
-    if (!neu && bw === this.bw && bh === this.bh) return;
-    this.bw = bw; this.bh = bh; this.dpr = dpr;
+    const dw = window.devicePixelRatio || 1, gp = this.geraetPx, voll = gp && Math.abs(gp[0] - w * dw) < 2 && Math.abs(gp[1] - h * dw) < 2 ? gp : [w * dw, h * dw];
+    const grenze = AUFL[this.aufl] || AUFL[G.aufl], f = Math.min(1, grenze[0] / Math.max(voll[0], voll[1]), grenze[1] / Math.min(voll[0], voll[1]));
+    const bw = Math.max(2, Math.round(voll[0] * f)), bh = Math.max(2, Math.round(voll[1] * f)), hoch = this.kannHoch && w < h;
+    if (!neu && bw === this.bw && bh === this.bh && hoch === this.hoch) return;
+    const wechsel = hoch !== this.hoch; this.hoch = hoch;
+    BUEHNE.w = hoch ? QUER[1] : QUER[0]; BUEHNE.h = hoch ? QUER[0] : QUER[1];
+    this.bw = bw; this.bh = bh; this.dpr = bw / w;
     this.renderer.setPixelRatio(1); this.renderer.setSize(bw, bh, false);
     this.canvas.style.width = w + 'px'; this.canvas.style.height = h + 'px';
-    const asp = w / h, soll = BUEHNE.w / BUEHNE.h, k = this.kamera;
-    k.aspect = asp;
-    k.fov = asp >= soll ? FOV : 2 * Math.atan(Math.tan(FOV / 2 * RAD) * soll / asp) / RAD;
+    // Die Kamera steht in festem Abstand. Ihr Blickwinkel öffnet sich so weit, dass die Bühne in Höhe und Breite ins Bild passt.
+    const asp = w / h, k = this.kamera, tan = Math.max(BUEHNE.h / 2, BUEHNE.w / 2 / asp) * LUFT / ABSTAND;
+    k.aspect = asp; k.fov = 2 * Math.atan(tan) / RAD;
     k.updateProjectionMatrix();
-    this.massstab = bh / BUEHNE.h / LUFT * (asp >= soll ? 1 : asp / soll);   // Bildpunkte je Bühnen-Einheit
+    this.massstab = bh / 2 / (ABSTAND * tan);   // Bildpunkte je Bühnen-Einheit
     for (const z of [this.rtSzene, ...(this.rtRunter || []), ...(this.rtHoch || [])]) z && z.dispose();
     this.rtSzene = this.ziel(bw, bh, { depthBuffer: true, samples: G.msaa });
     this.rtRunter = []; this.rtHoch = [];
@@ -79,6 +94,7 @@ export class Engine {
     for (let i = 0; i < G.stufen; i++) { sw = Math.max(2, sw >> 1); sh = Math.max(2, sh >> 1); this.rtRunter.push(this.ziel(sw, sh)); if (i < G.stufen - 1) this.rtHoch.push(this.ziel(sw, sh)); }
     const roh = [1, 0.8, 0.62, 0.48, 0.38, 0.3].slice(0, G.stufen), sum = roh.reduce((a, b) => a + b, 0); this.gewichte = roh.map(v => v / sum);
     this.film.uAufl.value.set(bw, bh);
+    if (wechsel && this.beiFormat) this.beiFormat(hoch);   // das Gerät baut sich für das andere Format neu
     for (const r of this.roehren) r.passe();
   }
 
@@ -94,6 +110,7 @@ export class Engine {
     feld(0x9fb6c8, 0.5, 18, 5, [0, -2, 19], [0, 0, 0]);
     const pm = new THREE.PMREMGenerator(this.renderer);
     const rt = pm.fromScene(raum, 0.035);
+    if (this.raumZiel) this.raumZiel.dispose(); this.raumZiel = rt;
     this.szene.environment = rt.texture; this.szene.environmentIntensity = 1;
     pm.dispose(); kiste.geometry.dispose();
   }

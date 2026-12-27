@@ -1,13 +1,14 @@
-/* Regie der Version 2. Sie hält den Stand der Anzeige (V) aktuell, den die Geräte nur noch malen, und führt die Abläufe:
+/* Regie der Version 2. Sie hält den Stand der Anzeige (V) aktuell, den das Gerät nur noch malt, und führt die Abläufe:
    Einschalten, neuer Auftrag als Laufschrift, Warnungen, Raketenalarm, abgebrochener Quantensprung, Tod und Neustart.
    Dieselben Regeln wie in den anderen Ansichten: Die Automatik folgt dem Spiel erst nach drei gleichen Paketen, Hinweise
    zeigen nur an, und ans Spiel geht ausschließlich, was der Spieler selbst antippt (eine Aktion je Tipp, gefährliche nur
    nach Halten). Wartezeiten der Abläufe laufen auf der Uhr der Engine. */
-import { RUHIG, GUETE, klemme } from './kern/engine.js';
+import { RUHIG, GUETE, AUFL, klemme } from './kern/engine.js';
 import { G, GF, U, UF, zahl, zwei, dauer, sauber, strecke, n0 } from './kern/zeichner.js';
 import { W, leite, leere, en, statusMarke, STATUS_TEXT, QT_WORT, DATEN } from './daten/modell.js';
 import { DEMO, DEMO_GLOG } from './daten/demo.js';
 import { REITER, MODUS_AKT, blaetterVon, blattName, sitzText } from './blatt/blaetter.js';
+import { ruhebild, listenZeile } from './blatt/grafik.js';
 import { TON } from './ton.js';
 
 // Antworten des Programms auf eine Aktion (dieselben Worte wie in den anderen Ansichten)
@@ -17,7 +18,7 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true };
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true };
 const DATUM_F = new Intl.DateTimeFormat(typeof LOC === 'string' ? LOC : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const gross = s => sauber(s).toUpperCase();
 const punkt = s => /[.!?…]$/.test(s) ? s : s + '.';
@@ -31,8 +32,8 @@ export class Regie {
     this.akte = new Set(); this.sitzung = { flug: 0, spruenge: 0, vmax: 0, tode: 0 };
     this.autoSeite = 'flug'; this.autoWill = ''; this.autoZahl = 0; this.blattWahl = {}; this.zu = {};
     this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0;
-    this.letzt = -1; this.defSig = ''; this.listSig = ''; this.listAlt = 0; this.bannerSig = ''; this.paketZeit = 0;
-    this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, op: '', leuchten: {}, auftrag: '', status: '' };
+    this.letzt = -1; this.defSig = ''; this.listSig = ''; this.listAlt = 0; this.tafelSig = ''; this.tafelAlt = 0; this.bannerSig = ''; this.paketZeit = 0;
+    this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, leuchten: {}, auftrag: '', status: '' };
     this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0; this.demoLebt = 0;
     this.verbinde = null; this.menue = null; // setzt das Startprogramm
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
@@ -56,15 +57,18 @@ export class Regie {
 
   /* ---------------------------------------------------------------- Einstellungen */
   merke() { PROF.save(); }
+  // Güte und Auflösung. Die Auflösung ist eine eigene Wahl: „Automatisch“ folgt dem Bildschirm bis zur Grenze der Gütestufe,
+  // eine feste Angabe (Full HD, WQHD, 4K) gilt als Obergrenze, gleich welche Stufe läuft.
   setzeGuete() {
     const e = this.e, E = this.E, auto = !GUETE[E.guete];
+    if (!AUFL[E.aufl]) E.aufl = 'auto'; e.aufl = E.aufl;
     e.setzeGuete(auto ? (GUETE[E.gueteMerk] ? E.gueteMerk : 'hoch') : E.guete);
     // Automatik: Läuft das Bild einige Sekunden lang zu langsam, stellt sich die Grafik eine Stufe sparsamer und merkt sich das
     e.selbstSparen = auto ? () => { const n = e.guete === 'hoch' ? 'mittel' : e.guete === 'mittel' ? 'sparsam' : ''; if (!n) return; e.setzeGuete(n); E.gueteMerk = n; this.merke(); this.kurz(U('Grafik sparsamer gestellt')); } : null;
   }
   setze(o) { // aus den Optionen
     const E = this.E; Object.assign(E, o);
-    if ('guete' in o) { if (o.guete === 'auto') E.gueteMerk = ''; this.setzeGuete(); }
+    if ('guete' in o || 'aufl' in o) { if (o.guete === 'auto') E.gueteMerk = ''; this.setzeGuete(); }
     if ('ruhig' in o) RUHIG.aus = !!E.ruhig;
     if ('ton' in o) { TON.schalte(!!E.ton); E.ton = TON.an; if (TON.an) TON.probe(); }
     if ('sperre' in o) document.body.classList.toggle('locked', !!E.sperre);
@@ -217,20 +221,18 @@ export class Regie {
     // Schweigt das Spiel im Quantensprung, läuft der Countdown nach der eigenen Uhr weiter
     const stumm = !W.demo && W.status === 'connected' && W.ok ? RESTZEIT.stumm() : 0;
     if (stumm > 2.5 && W.f && W.sprung.zs === 'TRAVELING' && RESTZEIT.weiter(W.f)) { const q = W.f.vehicle.state.quantumTravel; W.sprung.eta = q.etaSeconds; if (zahl(q.remainingDistanceM)) W.sprung.rest = q.remainingDistanceM; }
-    // Reiter und Blatt. Im Raketenmodus des Spiels zeigt Kampf das Blatt Raketen.
-    const seite = E.seite === 'auto' ? (W.ok ? this.autoSeite : 'flug') : E.seite, M = this.merk;
-    if (W.op !== M.op) { if (W.op === 'MISSILE') this.blattWahl.kampf = 'raketen'; else if (M.op === 'MISSILE' && this.blattWahl.kampf === 'raketen') this.blattWahl.kampf = 'waffen'; M.op = W.op; }
+    // Reiter und Blatt
+    const seite = E.seite === 'auto' ? (W.ok ? this.autoSeite : 'flug') : E.seite;
     const bl = blaetterVon(seite); let nr = bl.findIndex(b => b.id === this.blattWahl[seite]); if (nr < 0) nr = 0;
     const def = bl[nr], zk = seite + '/' + def.id, zu = this.zu[zk] || (this.zu[zk] = { ab: 0, art: '' }), sig = zk + '|' + bl.length; C.S = zu;
     V.seite = seite; V.wahl = E.seite; V.blattNr = nr; V.def = def; V.zu = zu;
     V.blaetter = bl.map(b => G(blattName(b))); V.name = G(reiterName(seite)); V.kopf = gross(def.kopf ? def.kopf() : '');
-    // Messwerte, Balken, Leiste: Namen, Werte und Einheiten übersetzt und groß
+    // Messwerte und Balken: Namen, Werte und Einheiten übersetzt und groß
     V.werte = (def.werte ? def.werte(C, typ) : []).map(([n, w, e, art]) => { const roh = art === 'roh'; return [G(n), roh ? gross(w) : G(sauber(w == null ? '--' : w)), e ? G(e) : '', roh ? '' : art || '']; });
     V.balken = (def.balken ? def.balken(C, typ) : []).map(([n, v, art, marke]) => [G(n), zahl(v) ? v : null, art || '', zahl(marke) ? marke : null]);
-    const L0 = def.leiste ? def.leiste() : null; V.leiste = L0 ? { v: L0.v, marke: L0.marke, m: String(L0.m || '').toUpperCase(), r: String(L0.r || '').toUpperCase() } : null;
-    // Schnellbefehle: Name, Zustand, ob das Spiel die Aktion gerade anbietet
+    // Schnellbefehle, immer sechzehn Plätze: Name, Zustand, ob das Spiel die Aktion gerade anbietet. Leere Plätze bleiben leer.
     const kann = a => this.kann(a), tasten = [];
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 16; i++) {
       const k = def.tasten[i]; if (!k) { tasten.push(null); continue; }
       const name = typeof k.n === 'function' ? k.n() : k.n, a = k.f ? '' : typeof k.a === 'function' ? k.a(kann) : k.a, frei = k.f ? true : !!a && kann(a);
       let z = '', an = 0; if (k.z) { const r = k.z(C) || []; z = r[0]; an = r[1] ? 1 : 0; } else if (!k.f) z = frei ? 'Senden' : 'n/v';
@@ -246,6 +248,18 @@ export class Regie {
         try { V.L = def.liste(C, zu); } catch (e) { MESS.fehler(e); V.L = { kopf: '', zeilen: [], leer: U('Diese Liste lässt sich gerade nicht aufbauen.'), fuss: '' }; }
       }
     } else { V.L = null; this.listSig = ''; }
+    // Tafeln neben der Grafik: Listen und Kacheln, fünfmal je Sekunde neu. Zeigt das Blatt sein Ruhebild, gibt es keine.
+    const tafeln = def.tafeln && !ruhebild(def, W) ? def.tafeln : null;
+    if (!tafeln) { if (this.tafelSig) { V.T = {}; this.tafelSig = ''; } }
+    else if (this.tafelSig !== zk || ++this.tafelAlt >= 2) {
+      this.tafelSig = zk; this.tafelAlt = 0; const T = {};
+      for (const t of tafeln) {
+        const tk = zk + '/' + t.id, z = this.zu[tk] || (this.zu[tk] = { ab: 0, art: '' }); let L;
+        try { L = t.liste(C, z); } catch (e) { MESS.fehler(e); L = { kopf: '', zeilen: [], leer: U('Diese Liste lässt sich gerade nicht aufbauen.'), fuss: '' }; }
+        T[t.id] = { def: t, L, zu: z };
+      }
+      V.T = T;
+    }
     // Kleine Angabe neben jedem Reiter
     const nb = V.neben = {}, p = W.pilot;
     if (W.ok) {
@@ -321,21 +335,22 @@ export class Regie {
     const nr = i === '+' ? (this.V.blattNr + 1) % bl.length : klemme(i | 0, 0, bl.length - 1); if (nr === this.V.blattNr) return;
     this.blattWahl[seite] = bl[nr].id; TON.blatt(); this.stand();
   }
-  blaettere(d) { const z = this.V.zu, n = z.seiten || 1; if (n < 2) return; z.ab = (((z.ab | 0) + d) % n + n) % n; TON.blatt(); }
+  blaettere(d, z = this.V.zu) { const n = z.seiten || 1; if (n < 2) return; z.ab = (((z.ab | 0) + d) % n + n) % n; TON.blatt(); }
   taste(i) {
     const k = this.V.def.tasten[i], T = this.V.tasten[i]; if (!k || !T) return;
     if (this.E.sperre) return this.gesperrt();
-    if (k.f) { TON.druck(true); k.f(this.ctx); this.listSig = ''; this.stand(); return; }
+    if (k.f) { TON.druck(true); k.f(this.ctx); this.listSig = ''; this.tafelSig = ''; this.stand(); return; }
     const a = typeof k.a === 'function' ? k.a(x => this.kann(x)) : k.a;
     this.sende(a, { hold: k.hold, confirm: !!k.halten, titel: T.n });
   }
-  // Berührbare Stelle einer Liste: Zeile oder Kachel, oder eines der beiden Felder zum Blättern
+  // Berührbare Stelle einer Liste: Zeile oder Kachel, oder eines der beiden Felder zum Blättern. Stellen einer Tafel heißen „Tafel:Stelle“.
   feld(id) {
-    const V = this.V, z = V.zu;
-    if (id === 'seite-' || id === 'seite+') { this.blaettere(id === 'seite+' ? 1 : -1); this.stand(); return; }
-    const m = /^z(\d+)$/.exec(id), L = V.L, x = m && L && L.zeilen ? L.zeilen[(z.ab | 0) * (z.n || 0) + +m[1]] : null; if (!x || !(x.klick || x.a)) return;
+    const V = this.V, p = id.indexOf(':'), T = p > 0 ? V.T[id.slice(0, p)] : null, fid = p > 0 ? id.slice(p + 1) : id; if (p > 0 && !T) return;
+    const z = T ? T.zu : V.zu, L = T ? T.L : V.L;
+    if (fid === 'seite-' || fid === 'seite+') { this.blaettere(fid === 'seite+' ? 1 : -1, z); this.tafelSig = ''; this.stand(); return; }
+    const m = /^z(\d+)$/.exec(fid), j = m ? listenZeile(z, +m[1]) : -1, x = j >= 0 && L && L.zeilen ? L.zeilen[(z.ab | 0) * (z.n || 0) + j] : null; if (!x || !(x.klick || x.a)) return;
     if (this.E.sperre) return this.gesperrt();
-    if (x.klick) { TON.druck(true); x.klick(); this.listSig = ''; this.stand(); } else this.sende(x.a, { titel: gross((x.z && x.z[0]) || x.a) });
+    if (x.klick) { TON.druck(true); x.klick(); this.listSig = ''; this.tafelSig = ''; this.stand(); } else this.sende(x.a, { titel: gross((x.z && x.z[0]) || x.a) });
   }
   not() { // das Gerät meldet erst, nachdem die Taste anderthalb Sekunden gehalten wurde
     if (this.E.sperre) return this.gesperrt();
@@ -345,7 +360,7 @@ export class Regie {
   sende(name, o = {}) {
     if (!name) return;
     const mm = W.mm, titel = o.titel || name.toUpperCase(); QWARN.gesendet(name); // wer von hier aus den Sprung beendet, bekommt keine Warnung „abgebrochen“
-    if (W.demo) { DEMO.aktion(name); TON.druck(true); this.kurz('Demo · ' + titel); this.paket(DEMO.paket()); this.stand(); return; }
+    if (W.demo) { DEMO.aktion(name); TON.druck(true); this.kurz('Demo · ' + titel); this.paket(DEMO.paket()); this.tafelSig = ''; this.stand(); return; }
     fetch('/api/aktion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, hold: o.hold || 0, confirm: !!o.confirm }) })
       .then(r => r.json()).then(j => {
         const gut = j.status === 'ok', text = U(AKT_TEXT[j.status] || j.status); TON.druck(gut);
@@ -374,7 +389,7 @@ export class Regie {
     else {
       await this.warte(0.3); if (lauf !== this.lauf) return;
       TON.klack();
-      R.roehren.forEach((r, i) => { this.warte(i * 0.11).then(() => { if (lauf === this.lauf) r.ein(); }); });
+      R.roehren.forEach((r, i) => { this.warte(i * 0.11).then(() => { if (lauf === this.lauf && R.roehren[i]) R.roehren[i].ein(); }); }); // die Röhre von dann: Das Gerät kann sich inzwischen für das andere Format neu gebaut haben
       await this.warte(0.8 + R.roehren.length * 0.11); if (lauf !== this.lauf) return;
     }
     this.bildAn = true;
@@ -399,7 +414,7 @@ export class Regie {
     await this.warte(3.2); if (lauf !== this.lauf) return; R.roehren.forEach(r => r.stoerung(0.8, 0.5));
     await this.warte(3.1); if (lauf !== this.lauf) return;
     TON.klack();
-    await Promise.all(R.roehren.map((r, i) => this.warte(i * 0.12).then(() => r.aus()))); if (lauf !== this.lauf) return;
+    await Promise.all(R.roehren.map((r, i) => this.warte(i * 0.12).then(() => R.roehren[i] && R.roehren[i].aus()))); if (lauf !== this.lauf) return;
     R.rot(false); R.roehren.forEach(r => { r.flacker = 0; }); R.tod(false);
     for (let i = 0; i < 24 && this.tot; i++) { await this.warte(0.5); if (lauf !== this.lauf) return; }
     await this.warte(1.2); if (lauf !== this.lauf) return;

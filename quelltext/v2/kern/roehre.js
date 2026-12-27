@@ -24,43 +24,69 @@ function flackerTief(t) {
 
 export class Roehre {
   /* o: w, h = Glas in Bühnen-Einheiten. bild = [Breite, Höhe] in logischen Bildpunkten. scharf = Canvas-Punkte je logischem Punkt.
+     folgt = [kleinster, größter Wert für scharf]: Das Bild bekommt so viele Punkte, wie das Glas am Bildschirm hat, und liegt
+     Punkt auf Punkt (nur für flache Schirme: stich 0, woelb 0). beiGroesse() meldet dem Gerät, dass das Bild neu angelegt wurde.
      stich = Wölbung in Einheiten. ecke, rand. abkling = Sekunden je Farbkanal. maske = Streifenmaske 0..1. grund = Farbe des Restleuchtens.
-     zeile = Abstand der Rasterzeilen in Bildschirmpunkten. */
+     zeile = Abstand der Rasterzeilen in Bildschirmpunkten. strahl = Unschärfe des Strahls in Bildpunkten, zittern = Zeilenzittern in Ruhe. */
   constructor(engine, o) {
-    this.e = engine; this.o = o = { scharf: 2, stich: 24, ecke: 40, rand: 0.035, abkling: [0.05, 0.09, 0.05], maske: 0, grund: 0x0c3a1c, zeile: 3, rasterTiefe: 0.2, rausch: 0.05, glas: 1, hell: 2.0, schwarz: 0.05, woelb: 1, brumm: 0.05, ...o };
+    this.e = engine; this.o = o = { scharf: 2, folgt: null, stich: 24, ecke: 40, rand: 0.035, abkling: [0.05, 0.09, 0.05], maske: 0, grund: 0x0c3a1c, zeile: 3, rasterTiefe: 0.2, rausch: 0.05, glas: 1, hell: 2.0, schwarz: 0.05, woelb: 1, brumm: 0.05, strahl: 1.3, zittern: 0.0005, ...o };
     const [bw, bh] = o.bild; this.bw = bw; this.bh = bh;
-    this.cv = document.createElement('canvas'); this.cv.width = Math.round(bw * o.scharf); this.cv.height = Math.round(bh * o.scharf);
-    this.ctx = this.cv.getContext('2d', { alpha: false });
-    this.ctx.setTransform(o.scharf, 0, 0, o.scharf, 0, 0);
-    this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, bw, bh);
-    this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.NoColorSpace; this.tex.generateMipmaps = false; this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
-    const zo = { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true };
-    this.rt = [engine.ziel(this.cv.width, this.cv.height, zo), engine.ziel(this.cv.width, this.cv.height, zo)]; this.akt = 0;
-    this.matNach = engine.mat(FS_NACHLEUCHTEN, { tNeu: this.tex, tAlt: null, uAbkling: new THREE.Vector3(), uAbklingLang: new THREE.Vector3(), uLang: new THREE.Vector4(2, 2, 2, 2) });
+    this.cv = document.createElement('canvas'); this.ctx = this.cv.getContext('2d', { alpha: false });
+    this.tex = null; this.rt = null; this.akt = 0; this.platz = new THREE.Vector3(); this.beiGroesse = null;
+    this.matNach = engine.mat(FS_NACHLEUCHTEN, { tNeu: null, tAlt: null, uAbkling: new THREE.Vector3(), uAbklingLang: new THREE.Vector3(), uLang: new THREE.Vector4(2, 2, 2, 2) });
     this.langZeit = 1.2;
     const g = new THREE.PlaneGeometry(o.w, o.h, 40, 30), p = g.attributes.position;
     for (let i = 0; i < p.count; i++) { const u = p.getX(i) / (o.w / 2), v = p.getY(i) / (o.h / 2); p.setZ(i, -o.stich * (u * u + v * v) / 2); }
     g.computeVertexNormals();
     const U = v => ({ value: v });
     this.u = {
-      tBild: U(this.rt[0].texture), uAufl: U(new THREE.Vector2(this.cv.width, this.cv.height)), uGroesse: U(new THREE.Vector2(o.w, o.h)), uEcke: U(o.ecke), uRand: U(o.rand),
+      tBild: U(null), uAufl: U(new THREE.Vector2(1, 1)), uGroesse: U(new THREE.Vector2(o.w, o.h)), uEcke: U(o.ecke), uRand: U(o.rand),
       uZeit: U(0), uHell: U(0), uRaster: U(240), uRasterTiefe: U(o.rasterTiefe), uMaske: U(o.maske), uMaskeN: U(300), uEin: U(new THREE.Vector2(1, 1)), uBlitz: U(1),
-      uStoer: U(0), uRollen: U(0), uRausch: U(o.rausch), uRot: U(0), uGlas: U(o.glas), uBrumm: U(o.brumm), uSchwarz: U(o.schwarz), uGrund: U(new THREE.Color(o.grund)), uWoelb: U(o.woelb)
+      uStoer: U(0), uRollen: U(0), uRausch: U(o.rausch), uRot: U(0), uGlas: U(o.glas), uBrumm: U(o.brumm), uSchwarz: U(o.schwarz), uGrund: U(new THREE.Color(o.grund)), uWoelb: U(o.woelb),
+      uStrahl: U(o.strahl), uZittern: U(o.zittern)
     };
+    this.#bild(Math.round(bw * o.scharf), Math.round(bh * o.scharf));
     this.mat = new THREE.ShaderMaterial({ vertexShader: VS_SCHIRM, fragmentShader: FS_SCHIRM, uniforms: this.u });
     this.mesh = new THREE.Mesh(g, this.mat);
     this.mesh.userData.griff = { triff: t => this.#triff(t) };
     engine.ziele.push(this.mesh); engine.roehren.push(this);
-    this.flaechen = []; this.schmutz = true; this.an = false; this.anim = null; this.stoer = { bis: 0, von: 0, staerke: 0 }; this.rot = 0; this.hell = o.hell;
+    this.flaechen = []; this.decke = null; this.schmutz = true; this.an = false; this.anim = null; this.stoer = { bis: 0, von: 0, staerke: 0 }; this.rot = 0; this.hell = o.hell;
     this.licht = null; this.lichtStark = 0;
     this.passe();
   }
 
-  // Größe am Monitor hat sich geändert: Zeilenraster und Maske neu bemessen (grob genug, dass kein Moiré entsteht)
+  // Bild in cw × ch Punkten anlegen: Zeichenfläche, Textur und die beiden Speicher des Nachleuchtens. Meldet, ob sich die Größe geändert hat.
+  #bild(cw, ch) {
+    if (this.tex && cw === this.cv.width && ch === this.cv.height) return false;
+    this.cv.width = cw; this.cv.height = ch; this.sx = cw / this.bw; this.sy = ch / this.bh;
+    this.ctx.setTransform(this.sx, 0, 0, this.sy, 0, 0); this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, this.bw, this.bh);
+    if (this.tex) this.tex.dispose(); // eine Textur behält ihre Größe: für die neue Größe eine neue
+    this.tex = new THREE.CanvasTexture(this.cv); this.tex.colorSpace = THREE.NoColorSpace; this.tex.generateMipmaps = false; this.tex.minFilter = this.tex.magFilter = THREE.LinearFilter;
+    this.matNach.uniforms.tNeu.value = this.tex;
+    if (this.rt) for (const z of this.rt) z.setSize(cw, ch);
+    else { const zo = { minFilter: THREE.LinearMipmapLinearFilter, generateMipmaps: true }; this.rt = [this.e.ziel(cw, ch, zo), this.e.ziel(cw, ch, zo)]; }
+    this.u.tBild.value = this.rt[this.akt].texture; this.u.uAufl.value.set(cw, ch); this.schmutz = true;
+    return true;
+  }
+  // Lage des Glases auf der Bühne (Vektor aus stelle)
+  setze(ort) { this.platz.copy(ort); this.mesh.position.copy(ort); this.passe(); }
+
+  /* Größe am Monitor hat sich geändert. Folgt das Bild dem Bildschirm, bekommt es so viele Punkte, wie das Glas dort belegt, und
+     Lage und Größe des Glases rücken um Bruchteile eines Bildpunkts zurecht: So fällt jeder Punkt des Bildes genau auf einen
+     des Bildschirms, und feine Schrift bleibt scharf. Danach Zeilenraster und Maske neu bemessen (grob genug, dass kein Moiré entsteht). */
   passe() {
-    const o = this.o, px = o.h * (1 - o.rand) * this.e.massstab;
+    const o = this.o, e = this.e, m = e.massstab * e.abstand / (e.abstand - this.platz.z);   // Bildpunkte je Einheit in der Tiefe des Glases
+    if (o.folgt) {
+      const pw = o.w * (1 - o.rand) * m, ph = o.h * (1 - o.rand) * m, s = klemme(pw / this.bw, o.folgt[0], o.folgt[1]), genau = s === pw / this.bw;
+      const cw = Math.round(genau ? pw : this.bw * s), ch = Math.round(genau ? ph : this.bh * s), neu = this.#bild(cw, ch);
+      let dx = 0, dy = 0;
+      if (genau) { const links = e.bw / 2 + this.platz.x * m - cw / 2, oben = e.bh / 2 - this.platz.y * m - ch / 2; dx = (Math.round(links) - links) / m; dy = (oben - Math.round(oben)) / m; }
+      this.mesh.scale.set(genau ? cw / pw : 1, genau ? ch / ph : 1, 1); this.mesh.position.set(this.platz.x + dx, this.platz.y + dy, this.platz.z);
+      if (neu && this.beiGroesse) this.beiGroesse();
+    }
+    const px = o.h * (1 - o.rand) * m;
     this.u.uRaster.value = Math.max(60, Math.round(px / o.zeile));
-    this.u.uMaskeN.value = Math.max(80, Math.round(o.w * this.e.massstab / 3));
+    this.u.uMaskeN.value = Math.max(80, Math.round(o.w * m / 3));
   }
   neu() { this.schmutz = true; }
 
@@ -73,6 +99,7 @@ export class Roehre {
     const o = this.o; let qx = (t.uv.x * 2 - 1) / (1 - o.rand), qy = (t.uv.y * 2 - 1) / (1 - o.rand);
     const k = 1 + 0.016 * o.woelb * (qx * qx + qy * qy); qx *= k; qy *= k;
     const x = (qx * 0.5 + 0.5) * this.bw, y = (1 - (qy * 0.5 + 0.5)) * this.bh;
+    if (this.decke && this.decke(x, y)) return null;   // dort liegt etwas über dem Bild (Warnbanner, Todesbild): Was darunter steht, ist nicht zu sehen und nicht zu berühren
     for (let i = this.flaechen.length - 1; i >= 0; i--) { const f = this.flaechen[i]; if (x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h) return f; }
     return null;
   }
@@ -115,6 +142,8 @@ export class Roehre {
 
   weg() {
     const e = this.e; e.roehren.splice(e.roehren.indexOf(this), 1); e.ziele.splice(e.ziele.indexOf(this.mesh), 1);
+    this.leereFlaechen();   // was gerade gedrückt ist, gilt als losgelassen: Nach einem Umbau des Geräts löst ein liegender Finger nichts aus
+    if (this.nachAus) { this.nachAus(); this.nachAus = null; }   // wer auf das Ausschalten wartet, wartet sonst ewig
     this.rt[0].dispose(); this.rt[1].dispose(); this.tex.dispose(); this.mat.dispose(); this.matNach.dispose(); this.mesh.geometry.dispose();
   }
 }

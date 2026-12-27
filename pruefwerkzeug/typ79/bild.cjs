@@ -1,6 +1,6 @@
 // Standbilder der Version 2 (Typ 79) aus dem laufenden Programm, im Test-Browser (Node mit Playwright).
 //
-//   node bild.cjs <ziel.jpg|png> [--adresse=http://127.0.0.1:8942/typ79a] [--t=7] [--vor="JS"] [--nach=1.2]
+//   node bild.cjs <ziel.jpg|png> [--adresse=http://127.0.0.1:8942/typ79c] [--t=7] [--vor="JS"] [--nach=1.2]
 //   node bild.cjs <zielordner>   --folge=blaetter.json[,ereignisse.json] [--adresse=…] [--t=7]
 //
 // Die Uhr der Engine wird von Hand gestellt: Sie läuft in Schritten bis --t (Sekunden seit dem Einschalten, mehrere Werte
@@ -20,7 +20,7 @@ const arg = Object.fromEntries(process.argv.slice(3).map(a => { const m = a.matc
 const ziel = process.argv[2];
 if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--t=7] [--vor="JS"]  oder  node bild.cjs <ordner> --folge=datei.json'); process.exit(2); }
 (async () => {
-  const adresse = arg.adresse || 'http://127.0.0.1:8942/typ79a';
+  const adresse = arg.adresse || 'http://127.0.0.1:8942/typ79c';
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--headless=new', '--no-sandbox'] } : {});
   const k = await b.newContext({ viewport: { width: +(arg.b || 1600), height: +(arg.h || 900) }, deviceScaleFactor: +(arg.dpr || 1), locale: arg.sprache === 'en' ? 'en-US' : 'de-DE', reducedMotion: arg.ruhig ? 'reduce' : 'no-preference' });
   if (arg.profil) await k.addCookies([{ name: 'scp', value: String(arg.profil), url: new URL(adresse).origin }]);
@@ -31,7 +31,7 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
       P.text = function (x, y, s, o = {}) { s = String(s); let q = L.get(s); if (!q) L.set(s, q = { n: 0, eng: 1, kurz: false }); q.n++;
         if (o.max && this.breite(s, o) > o.max) { const e = this.passend(s, o, o.max); q.eng = Math.min(q.eng, Math.round(100 * (e.px || 12) / (o.px || 12)) / 100); if (this.breite(s, e) > o.max) q.kurz = true; }
         return alt.call(this, x, y, s, o); }; })();\n`;
-    await k.route(u => /^\/typ79[ac]$/.test(u.pathname), async r => { const a = await r.fetch(); const h = await a.text(); if (!h.includes(T_ALT)) console.error('--texte: T() in der Seite nicht gefunden'); await r.fulfill({ response: a, body: h.replace(T_ALT, () => T_NEU) }); });
+    await k.route(u => u.pathname === '/typ79c', async r => { const a = await r.fetch(); const h = await a.text(); if (!h.includes(T_ALT)) console.error('--texte: T() in der Seite nicht gefunden'); await r.fulfill({ response: a, body: h.replace(T_ALT, () => T_NEU) }); });
     await k.route(u => u.pathname.endsWith('/kern/zeichner.js'), async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: await a.text() + HAKEN }); });
   }
   const p = await k.newPage();

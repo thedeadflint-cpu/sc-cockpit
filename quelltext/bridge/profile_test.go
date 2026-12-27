@@ -199,8 +199,9 @@ func TestAnsichtUndAuswahl(t *testing.T) {
 			t.Errorf("%s liefert %q, erwartet %q", target, got, want)
 		}
 	}
-	// Die Ansichten MFD und Typ-79-B gibt es seit 5.9.1 nicht mehr: Ihre alten Adressen führen zur Auswahl, die das dazusagt
-	for _, alt := range []string{"mfd", "typ79b"} {
+	// Die Ansichten MFD und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.0: Ihre alten Adressen führen zur
+	// Auswahl, die das dazusagt
+	for _, alt := range []string{"mfd", "typ79b", "typ79a"} {
 		w := call(a, "GET", "/"+alt, pc, lh, nil, "")
 		if w.Code != 303 || w.Header().Get("Location") != "/start?weg="+alt || w.Header().Get("Cache-Control") != "no-store" {
 			t.Errorf("/%s: Status %d, Ziel %q, Cache %q", alt, w.Code, w.Header().Get("Location"), w.Header().Get("Cache-Control"))
@@ -226,6 +227,8 @@ func TestAnsichtUndAuswahl(t *testing.T) {
 		{"entfernte Ansicht MFD, Wechsel aus einer Ansicht: klassisch", `{"look":"mfd","wahl":0}`, "/?ansicht", "klassik"},
 		{"entferntes Gerät Typ-79-B als feste Vorgabe: fragt neu", `{"look":"typ79b","wahl":0}`, "/", "start"},
 		{"entferntes Gerät Typ-79-B, Demo: klassisch", `{"look":"typ79b","wahl":0}`, "/?demo", "klassik"},
+		{"entferntes Gerät Typ-79-A als feste Vorgabe: fragt neu", `{"look":"typ79a","wahl":0}`, "/", "start"},
+		{"entferntes Gerät Typ-79-A, Wechsel aus einer Ansicht: klassisch", `{"look":"typ79a","wahl":0}`, "/?ansicht", "klassik"},
 		{"klassisch als feste Vorgabe", `{"look":"klassik","wahl":0}`, "/", "klassik"},
 		{"feste Vorgabe ohne Ansicht: klassisch", `{"wahl":0}`, "/", "klassik"},
 		{"unbekannte Ansicht: klassisch", `{"look":"bordrechner","wahl":0}`, "/", "klassik"},
@@ -266,7 +269,7 @@ func TestAnsichtUndAuswahl(t *testing.T) {
 		t.Errorf("nach dem Zurücksetzen des Profils fragt der Start nicht wieder: %q", got)
 	}
 	// ansicht(): Wer eine entfernte Ansicht gewählt hatte, wird neu gefragt, auch wenn die Frage abgestellt war
-	for _, alt := range []string{"mfd", "typ79b"} {
+	for _, alt := range []string{"mfd", "typ79b", "typ79a"} {
 		setze(`{"look":"` + alt + `","wahl":0}`)
 		if l, fragt := a.prof.ansicht(1); l != "klassik" || !fragt {
 			t.Errorf("entfernte Ansicht %s: ansicht = %q, %v", alt, l, fragt)
@@ -274,12 +277,12 @@ func TestAnsichtUndAuswahl(t *testing.T) {
 	}
 	// Die Auswahl zeigt die beiden Ansichten der Version 1, je mit einem Bild quer und einem hochkant; die Bilder liefert das Programm selbst
 	start := call(a, "GET", "/start", pc, lh, nil, "").Body.String()
-	for _, weg := range []string{`data-l="mfd"`, `data-l="typ79b"`, `/v/mfd`, `/v/typ79b`} {
+	for _, weg := range []string{`data-l="mfd"`, `data-l="typ79b"`, `data-l="typ79a"`, `/v/mfd`, `/v/typ79b`, `/v/typ79a`} {
 		if strings.Contains(start, weg) {
 			t.Errorf("Auswahl nennt noch eine entfernte Ansicht: %s", weg)
 		}
 	}
-	for _, n := range []string{"mfd.webp", "mfd-hoch.webp", "typ79b.webp"} {
+	for _, n := range []string{"mfd.webp", "mfd-hoch.webp", "typ79b.webp", "typ79a.webp"} {
 		if w := call(a, "GET", "/v/"+n, pc, lh, nil, ""); w.Code != 404 {
 			t.Errorf("/v/%s: Status %d, das Bild einer entfernten Ansicht liegt noch im Programm", n, w.Code)
 		}

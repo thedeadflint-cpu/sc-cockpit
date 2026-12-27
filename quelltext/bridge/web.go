@@ -263,10 +263,9 @@ func (w *webServer) v2(rw http.ResponseWriter, r *http.Request, rest string) {
 
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
-// seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Die beiden Geräte der Version 2
-// (Typ-79-A und C) teilen sich eine Seite; welches Gerät sie zeigt, liest sie aus ihrer Adresse oder dem Profil.
+// seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Typ-79-C ist das Gerät der Version 2.
 func (w *webServer) seite(rw http.ResponseWriter, r *http.Request, who caller, name string) {
-	datei := map[string]string{"leitstand": "leitstand.html", "start": "start.html", "typ79a": "typ79.html", "typ79c": "typ79.html"}[name]
+	datei := map[string]string{"leitstand": "leitstand.html", "start": "start.html", "typ79c": "typ79.html"}[name]
 	if datei == "" {
 		datei = "klassik.html"
 	}
@@ -293,10 +292,11 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		} else {
 			w.seite(rw, r, who, look)
 		}
-	case p == "/klassik" || p == "/leitstand" || p == "/start" || p == "/typ79a" || p == "/typ79c":
+	case p == "/klassik" || p == "/leitstand" || p == "/start" || p == "/typ79c":
 		w.seite(rw, r, who, p[1:])
-	case p == "/mfd" || p == "/typ79b":
-		// Diese beiden Ansichten gibt es seit 5.9.1 nicht mehr. Ein altes Lesezeichen landet bei der Auswahl, die das dazusagt.
+	case p == "/mfd" || p == "/typ79b" || p == "/typ79a":
+		// Diese Ansichten gibt es nicht mehr (MFD und Typ-79-B seit 5.9.1, Typ-79-A seit 5.10.0). Ein altes Lesezeichen
+		// landet bei der Auswahl, die das dazusagt.
 		rw.Header().Set("Cache-Control", "no-store")
 		http.Redirect(rw, r, "/start?weg="+p[1:], http.StatusSeeOther)
 	case strings.HasPrefix(p, "/v2/"):

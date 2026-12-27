@@ -1,8 +1,12 @@
 """Versionsnummer an allen Stellen prüfen oder setzen.
   python3 quelltext/werkzeug/version.py            zeigt die Version, Fehler bei Widersprüchen
   python3 quelltext/werkzeug/version.py 5.4.0      setzt sie überall und baut die Oberflächen neu
-  python3 quelltext/werkzeug/version.py --notizen  gibt den Abschnitt aus CHANGELOG.md zu dieser Version aus"""
-import pathlib, re, subprocess, sys
+  python3 quelltext/werkzeug/version.py --notizen  gibt den Abschnitt aus CHANGELOG.md zu dieser Version aus
+
+Hat die neue Nummer eine andere Länge als die alte (5.9.1 zu 5.10.0), muss die Windows-Ressource neu erzeugt werden. Das
+macht das Skript selbst, wenn es das Werkzeug rsrc findet: im Suchpfad oder über die Umgebungsvariable RSRC.
+  go install github.com/akavel/rsrc@v0.10.2        (mit dieser Fassung ist die eingecheckte Datei erzeugt)"""
+import os, pathlib, re, shutil, subprocess, sys
 
 Q = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ("bridge/app.manifest", r'(<assemblyIdentity version=")(\d+\.\d+\.\d+)(\.0" processorArchitecture="amd64" name="SCCockpit")')
@@ -29,13 +33,21 @@ def setze(neu):
         sys.exit("Die Version muss aus drei Zahlen bestehen, etwa 5.4.0")
     alt = (Q / "bridge/app.manifest").read_bytes()
     manifest = re.sub(MANIFEST[1], rf"\g<1>{neu}\g<3>", alt.decode("utf-8")).encode("utf-8")
+    # Gleich lang: Das Manifest lässt sich in der Ressource an Ort und Stelle ersetzen. Sonst stimmen deren Längenangaben nicht mehr.
+    rsrc = None
     if len(manifest) != len(alt):
-        sys.exit(f"{neu} ist länger oder kürzer als bisher. Dann muss {SYSO.name} neu erzeugt werden, etwa mit github.com/akavel/rsrc:\n"
-                 "  rsrc -manifest app.manifest -ico assets/icon.ico -arch amd64 -o rsrc_windows_amd64.syso")
-    SYSO.write_bytes(SYSO.read_bytes().replace(alt, manifest))
+        rsrc = os.environ.get("RSRC") or shutil.which("rsrc")
+        if not rsrc:
+            sys.exit(f"{neu} ist länger oder kürzer als bisher. Dann muss {SYSO.name} neu erzeugt werden. Dazu fehlt das Werkzeug rsrc:\n"
+                     "  go install github.com/akavel/rsrc@v0.10.2\n"
+                     "Danach noch einmal aufrufen (rsrc im Suchpfad oder RSRC=<Pfad zu rsrc>).")
+    else:
+        SYSO.write_bytes(SYSO.read_bytes().replace(alt, manifest))
     for f, rx in STELLEN:
         p = Q / f
         p.write_bytes(re.sub(rx, rf"\g<1>{neu}\g<3>", p.read_bytes().decode("utf-8")).encode("utf-8"))
+    if rsrc:
+        subprocess.run([rsrc, "-manifest", "app.manifest", "-ico", "assets/icon.ico", "-arch", "amd64", "-o", SYSO.name], cwd=Q / "bridge", check=True)
     subprocess.run([sys.executable, str(Q / "ui/build.py")], check=True)
 
 

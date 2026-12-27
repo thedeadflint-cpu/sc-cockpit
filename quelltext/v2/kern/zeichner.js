@@ -42,7 +42,16 @@ export async function ladeSchriften() {
 // Gemessene Textbreiten: Dieselben Beschriftungen kommen mit jedem Bild wieder
 const BREITEN = new Map();
 export class Zeichner {
-  constructor(ctx) { this.c = ctx; this.sperrOk = 'letterSpacing' in ctx; }
+  constructor(ctx) { this.c = ctx; this.sperrOk = 'letterSpacing' in ctx; this.rx = 0; this.ry = 0; }
+  /* Raster der Zeichenfläche: sx, sy = Punkte der Zeichenfläche je logischem Punkt. Ist es gesetzt, rasten waagerechte und
+     senkrechte Linien, Kästen, Flächen und die Grundlinie der Schrift auf ganze Punkte ein. So bleiben feine Linien auch dann
+     scharf und gleich hell, wenn das Bild in einem krummen Maßstab gezeichnet wird (ein Schirm, der dem Bildschirm Punkt auf Punkt folgt). */
+  raster(sx, sy) { this.rx = sx || 0; this.ry = sy || sx || 0; }
+  // Dicke in ganzen Punkten der Zeichenfläche (mindestens einer) und die Mitte einer Linie dieser Dicke
+  #dick(d, s) { return Math.max(1, Math.round(d * s)); }
+  #mitte(v, n, s) { return (n % 2 ? Math.floor(v * s) + 0.5 : Math.round(v * s)) / s; }
+  // Liniendicke für eigene Pfade: auf ganze Punkte der Zeichenfläche gerundet
+  dicke(d) { return this.rx ? this.#dick(d, this.rx) / this.rx : d; }
   font(f, px, gewicht = 400) { this.c.font = gewicht + ' ' + px + 'px ' + (SCHRIFT[f] || f); }
   // Breite eines Textes ohne den Abstand hinter dem letzten Zeichen
   breite(s, { f = 'daten', px = 12, sperr = 0, gewicht = 400 } = {}) {
@@ -69,6 +78,7 @@ export class Zeichner {
     s = String(s); if (o.max) { o = this.passend(s, o, o.max); if (this.breite(s, o) > o.max) s = this.kurz(s, o.max, o); }
     const { f = 'daten', px = 12, farbe = '#fff', aus = 'l', sperr = 0, gewicht = 400, fett = 0 } = o, c = this.c;
     const b = this.breite(s, o), x0 = aus === 'l' ? x : aus === 'm' ? x - b / 2 : x - b;
+    if (this.ry) y = Math.round(y * this.ry) / this.ry;
     this.font(f, px, gewicht); c.fillStyle = farbe; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     if (fett) { c.strokeStyle = farbe; c.lineWidth = fett; c.lineJoin = 'round'; c.setLineDash([]); }
     if (!sperr) { if (this.sperrOk) c.letterSpacing = '0px'; c.fillText(s, x0, y); if (fett) c.strokeText(s, x0, y); }
@@ -76,10 +86,36 @@ export class Zeichner {
     else { let p = x0; for (const z of s) { c.fillText(z, p, y); p += c.measureText(z).width + sperr; } }
     return b;
   }
-  linie(x1, y1, x2, y2, farbe, dicke = 1, strich = null) { const c = this.c; c.strokeStyle = farbe; c.lineWidth = dicke; c.setLineDash(strich || []); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); if (strich) c.setLineDash([]); }
+  linie(x1, y1, x2, y2, farbe, dicke = 1, strich = null) {
+    const c = this.c;
+    if (this.rx && (x1 === x2 || y1 === y2)) { // gerade Linie: auf das Raster
+      if (y1 === y2) { const n = this.#dick(dicke, this.ry); y1 = y2 = this.#mitte(y1, n, this.ry); dicke = n / this.ry; x1 = Math.round(x1 * this.rx) / this.rx; x2 = Math.round(x2 * this.rx) / this.rx; }
+      else { const n = this.#dick(dicke, this.rx); x1 = x2 = this.#mitte(x1, n, this.rx); dicke = n / this.rx; y1 = Math.round(y1 * this.ry) / this.ry; y2 = Math.round(y2 * this.ry) / this.ry; }
+    }
+    c.strokeStyle = farbe; c.lineWidth = dicke; c.setLineDash(strich || []); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); if (strich) c.setLineDash([]);
+  }
   zug(pts, farbe, dicke = 1, zu = false) { const c = this.c; if (!pts.length) return; c.strokeStyle = farbe; c.lineWidth = dicke; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (zu) c.closePath(); c.stroke(); }
-  kasten(x, y, w, h, farbe, dicke = 1) { const c = this.c; c.strokeStyle = farbe; c.lineWidth = dicke; c.setLineDash([]); c.strokeRect(x + dicke / 2, y + dicke / 2, w - dicke, h - dicke); }
-  flaeche(x, y, w, h, farbe) { this.c.fillStyle = farbe; this.c.fillRect(x, y, w, h); }
+  kasten(x, y, w, h, farbe, dicke = 1) {
+    const c = this.c; c.strokeStyle = farbe; c.setLineDash([]);
+    if (this.rx) {
+      const sx = this.rx, sy = this.ry, n = this.#dick(dicke, sx), x0 = Math.round(x * sx), y0 = Math.round(y * sy), x1 = Math.max(x0 + 2 * n, Math.round((x + w) * sx)), y1 = Math.max(y0 + 2 * n, Math.round((y + h) * sy));
+      // der Rahmen als vier Flächen: So ist er auf jeder Seite genau n Punkte dick, auch wenn sx und sy sich leicht unterscheiden
+      c.fillStyle = farbe; c.fillRect(x0 / sx, y0 / sy, (x1 - x0) / sx, n / sy); c.fillRect(x0 / sx, (y1 - n) / sy, (x1 - x0) / sx, n / sy);
+      c.fillRect(x0 / sx, (y0 + n) / sy, n / sx, (y1 - y0 - 2 * n) / sy); c.fillRect((x1 - n) / sx, (y0 + n) / sy, n / sx, (y1 - y0 - 2 * n) / sy);
+      return;
+    }
+    c.lineWidth = dicke; c.strokeRect(x + dicke / 2, y + dicke / 2, w - dicke, h - dicke);
+  }
+  flaeche(x, y, w, h, farbe) {
+    const c = this.c; c.fillStyle = farbe;
+    if (this.rx) { const sx = this.rx, sy = this.ry, x0 = Math.round(x * sx), y0 = Math.round(y * sy), x1 = Math.max(x0 + (w > 0 ? 1 : 0), Math.round((x + w) * sx)), y1 = Math.max(y0 + (h > 0 ? 1 : 0), Math.round((y + h) * sy)); c.fillRect(x0 / sx, y0 / sy, (x1 - x0) / sx, (y1 - y0) / sy); return; }
+    c.fillRect(x, y, w, h);
+  }
+  // Für eigene Pfade: px, py legen eine feine Linie auf die Mitte eines Punkts der Zeichenfläche, gx, gy eine Kante auf die Grenze zwischen zwei Punkten
+  px(v) { return this.rx ? (Math.floor(v * this.rx) + 0.5) / this.rx : v; }
+  py(v) { return this.ry ? (Math.floor(v * this.ry) + 0.5) / this.ry : v; }
+  gx(v) { return this.rx ? Math.round(v * this.rx) / this.rx : v; }
+  gy(v) { return this.ry ? Math.round(v * this.ry) / this.ry : v; }
   kreis(x, y, r, farbe, dicke = 1, a0 = 0, a1 = Math.PI * 2, strich = null) { const c = this.c; c.strokeStyle = farbe; c.lineWidth = dicke; c.setLineDash(strich || []); c.beginPath(); c.arc(x, y, r, a0, a1); c.stroke(); if (strich) c.setLineDash([]); }
   punkt(x, y, r, farbe) { const c = this.c; c.fillStyle = farbe; c.beginPath(); c.arc(x, y, r, 0, 6.2832); c.fill(); }
   // Führungspunkte zwischen Name und Wert

@@ -1,15 +1,15 @@
-/* Gemeinsamer Unterbau der Geräte. Ein Gerät baut sein Gehäuse und malt seine Schirme, den Inhalt bekommt es von der Regie:
-   V ist der Stand der Anzeige (Reiter, Blatt, Messwerte, Balken, Tasten, Liste), W sind die Werte des Spiels (daten/modell.js).
-   Was hier steht, ist für alle Geräte gleich: Grafik des Blatts, Warnbanner, Todesbild, Halten berührbarer Stellen.
+/* Unterbau des Geräts. Das Gerät baut sein Gehäuse und malt seinen Schirm, den Inhalt bekommt es von der Regie:
+   V ist der Stand der Anzeige (Reiter, Blatt, Messwerte, Balken, Tasten, Liste, Tafeln), W sind die Werte des Spiels (daten/modell.js).
+   Hier steht, was nicht von der Anordnung des Schirms abhängt: Grafik des Blatts, Tafeln, Warnbanner, Todesbild, Halten berührbarer Stellen.
    Rückmeldungen an die Regie laufen über rufe(was, k):
-     'reiter' id · 'blatt' Nummer · 'taste' Nummer · 'feld' Kennung einer Listenstelle · 'not' · 'sperre' · 'menue' · 'ton' · 'schreiber' */
+     'reiter' id · 'blatt' Nummer · 'taste' Nummer · 'feld' Kennung einer Listenstelle (in einer Tafel: Tafel:Stelle) · 'not' · 'sperre' · 'menue' · 'ton' · 'schreiber' */
 import { RUHIG, klemme } from '../kern/engine.js';
 import { Geraet } from '../kern/bauteile.js';
 import { Herzlinie, G, zahl, dauer } from '../kern/zeichner.js';
 import { W, ANLAGEN } from '../daten/modell.js';
-import { GRAFIK, ruhebild, ruhe, listenFelder, umbruch } from '../blatt/grafik.js';
+import { GRAFIK, ruhebild, ruhe, listenFelder, tafelFelder, umbruch } from '../blatt/grafik.js';
 
-export const leerV = () => ({ seite: 'flug', wahl: 'auto', blattNr: 0, def: { id: '', g: 'flug', tasten: [] }, blaetter: [], name: '', kopf: '', werte: [], balken: [], leiste: null, tasten: [], L: null, zu: { ab: 0, art: '' },
+export const leerV = () => ({ seite: 'flug', wahl: 'auto', blattNr: 0, def: { id: '', g: 'flug', tasten: [] }, blaetter: [], name: '', kopf: '', werte: [], balken: [], tasten: [], L: null, T: {}, zu: { ab: 0, art: '' },
   neben: {}, marke: '', uhr: '--:--:--', datum: '', sperre: false, ton: false, auftragKopf: '', sitz: '', notFrei: true, meldung: null });
 export const kurs3 = v => zahl(v) ? String(Math.round(v) % 360).padStart(3, '0') : '---';
 export const pzt = v => zahl(v) ? Math.round(v) + ' %' : '--';
@@ -25,52 +25,57 @@ const ROTSTUFEN = ['#5a140c', '#8f1f12', '#c22a18', '#ff4332', '#ff6a55'];
 export class Typ extends Geraet {
   constructor(engine, kennung, titel) {
     super(engine); this.kennung = kennung; this.titel = titel; this.V = leerV();
-    this.bannerInfo = null; this.todAn = false; this.rotAn = false; this.todLinie = null; this.todMass = { w: 500, h: 96 }; this.halt = {}; this.felder = [];
+    this.bannerInfo = null; this.todAn = false; this.rotAn = false; this.todLinie = null; this.todMass = { w: 500, h: 96 }; this.halt = {};
   }
   rufe(was, k) { if (this.auf) this.auf(was, k); }
   // Ist die berührbare Stelle gerade gedrückt? (Jedes Gerät weiß, auf welcher Röhre seine Stellen liegen.)
   gedrueckt(id) { for (const r of this.roehren) { const f = r.flaechen.find(q => q.id === id); if (f) return !!f.gedrueckt; } return false; }
 
-  /* Berührbare Stellen einer Liste auf der Röhre r anlegen (Gruppe 'liste'): Zeilen oder Kacheln und die zwei Felder zum Blättern.
-     Die Stellen liegen fest. Welche Zeile dort gerade steht, weiß die Regie. */
-  listenStellen(r, R, P) {
-    r.leereFlaechen('liste'); this.felder = [];
-    const def = this.V.def; if (!def || def.g !== 'liste') return;
-    this.felder = listenFelder(def, R, P);
-    for (const f of this.felder) r.flaeche('feld-' + f.id, f.x, f.y, f.w, f.h, () => this.rufe('feld', f.id), 'liste');
+  /* Berührbare Stellen der Listen auf der Röhre r anlegen (Gruppe 'liste'): Zeilen oder Kacheln und die zwei Felder zum Blättern,
+     für die Liste des Blatts im Feld R und für jede Tafel in der Spalte Sp. Die Stellen liegen fest. Welche Zeile dort gerade
+     steht, weiß die Regie. */
+  listenStellen(r, R, P, Sp) {
+    r.leereFlaechen('liste');
+    const def = this.V.def; if (!def) return;
+    const lege = (d, F, vor) => { for (const f of listenFelder(d, F, P)) r.flaeche('feld-' + vor + f.id, f.x, f.y, f.w, f.h, () => this.rufe('feld', vor + f.id), 'liste'); };
+    if (def.g === 'liste') lege(def, R, '');
+    if (def.tafeln && Sp) tafelFelder(def.tafeln, Sp, P).forEach((F, i) => lege(def.tafeln[i], F, def.tafeln[i].id + ':'));
   }
-  // Grafik des Blatts in das Feld R malen. eigen: {flug, quantum} sind die Bilder, die jedes Gerät auf seine Art zeichnet.
+  // Grafik des Blatts in das Feld R malen. eigen: {flug, quantum} sind die Bilder, die das Gerät selbst zeichnet. Meldet, ob ein Bild steht (sonst das Ruhebild).
   maleGrafik(c, Z, R, P, t, eigen) {
     const V = this.V, def = V.def, info = ruhebild(def, W);
-    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, typ: this.kennung, ruhig: RUHIG.matches, schiffFest: !!this.schiffFest, fl: id => this.gedrueckt('feld-' + id) };
+    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, ruhig: RUHIG.matches, oben: this.bannerPlatz(), fl: id => this.gedrueckt('feld-' + id) };
     if (info) { ruhe(k, info); return false; }
     if (eigen && eigen[def.g]) { eigen[def.g](k); return true; }
     (GRAFIK[def.g] || GRAFIK.liste)(k); return true;
   }
-  /* Sprungtunnel im Bahnbild: Er erscheint erst, wenn der Sprung kommt (der Antrieb richtet aus oder springt), fährt dann von der Mitte
-     her auf und fällt nach dem Sprung wieder zusammen. Liefert, wie weit er offen ist (0 = kein Tunnel, 1 = ganz).
-     Mit „Bewegung reduzieren“ steht er sofort da oder ist sofort weg. */
-  tunnelBis(t) {
-    const zs = W.sprung.zs, an = zs === 'ALIGNING' || zs === 'TRAVELING', fest = RUHIG.matches || !!window.SCHNELL;
-    if (an !== this.tunnelAn) { this.tunnelSeit = this.tunnelAn === undefined && !an ? -9 : t; this.tunnelAn = an; }
-    if (t < this.tunnelSeit) this.tunnelSeit = -9; // die Uhr des Geräts wurde zurückgestellt
-    const d = t - this.tunnelSeit;
-    return an ? (fest ? 1 : klemme(d / 0.9, 0, 1)) : (fest ? 0 : 1 - klemme(d / 0.45, 0, 1));
+  // Tafeln des Blatts in ihre Spalte malen: Listen und Kacheln neben der Grafik
+  maleTafeln(c, Z, Sp, P, t) {
+    const V = this.V, tafeln = V.def.tafeln || [];
+    tafelFelder(tafeln, Sp, P).forEach((F, i) => {
+      const d = tafeln[i], T = V.T[d.id]; if (!T) return;
+      if (i) Z.linie(F.x + 8, F.y - 3.5, F.x + F.w - 8, F.y - 3.5, P.matt, 1);
+      GRAFIK.liste({ c, Z, R: F, P, W, t, blink: true, def: d, S: T.zu, L: T.L, ruhig: RUHIG.matches, fl: id => this.gedrueckt('feld-' + d.id + ':' + id) });
+    });
   }
   // Warnbanner mit Schraffur: P nennt die Farben, f die Schrift der zweiten Zeile
   maleBannerIn(Z, c, x, y, w, h, P, blink, zeile) {
     const I = this.bannerInfo; if (!I) return;
     const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, th = Math.round(h * 0.34), titel = I.titel.toUpperCase(), ts = { f: 'film', px: Math.min(14, th * 0.6), sperr: 3 };
-    // Die Schraffur an den Seiten weicht einem langen Titel: Dunkle Schrift auf leuchtendem Feld braucht Luft zwischen den Buchstaben, sonst überstrahlt sie
-    const rand = klemme((w - Z.breite(titel, ts) - 40) / 2, 14, Math.min(56, w * 0.11));
+    // Die Schraffur an den Seiten weicht einem langen Titel: Dunkle Schrift auf leuchtendem Feld braucht Luft zwischen den Buchstaben, sonst überstrahlt sie.
+    // Als breites Band behält das Banner sein Textfeld von höchstens 520 Punkten, die Schraffur füllt den Rest.
+    // In einem schmalen Banner weicht sie auch dem Hinweis, wenn seine Sätze dann je in eine Zeile passen.
+    const text = I.text.toUpperCase(), satz = text.indexOf('. '), saetze = satz > 0 ? [text.slice(0, satz + 1), text.slice(satz + 2)] : [text], lang = Math.max(...saetze.map(z => Z.breite(z, zeile)));
+    let rand = klemme((w - Z.breite(titel, ts) - 40) / 2, 14, Math.max(Math.min(56, w * 0.11), (w - 520) / 2));
+    if (lang > w - 2 * rand - 16 && lang <= w - 44) rand = Math.floor((w - 16 - lang) / 2);
     c.fillStyle = '#000'; c.fillRect(x - 4, y - 4, w + 8, h + 8);
     Z.beschneide(x, y, w, h, () => { c.strokeStyle = farbe; c.lineWidth = 8; c.setLineDash([]); c.globalAlpha = I.art === 'rot' && !blink ? 0.45 : 1; for (let i = -h; i < w + h; i += 22) { c.beginPath(); c.moveTo(x + i, y + h + 4); c.lineTo(x + i + h + 8, y - 4); c.stroke(); } c.globalAlpha = 1; });
     c.fillStyle = '#000'; c.fillRect(x + rand, y + 6, w - 2 * rand, h - 12);
     Z.kasten(x, y, w, h, farbe, 2);
     Z.invers(x + rand + 6, y + 11, w - 2 * rand - 12, th, titel, { ...ts, flaeche: farbe, tinte, aus: 'm', fett: 0.7 });
     // Der Hinweis darunter bricht in zwei Zeilen um, statt unlesbar klein zu werden
-    const mw = w - 2 * rand - 16, text = I.text.toUpperCase(), satz = text.indexOf('. '), saetze = satz > 0 ? [text.slice(0, satz + 1), text.slice(satz + 2)] : null;
-    const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze && saetze.every(z => Z.breite(z, zeile) <= mw) ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;
+    const mw = w - 2 * rand - 16;
+    const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze.length > 1 && lang <= mw ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;
     zl.forEach((z, i) => Z.text(x + w / 2, my + (i - (zl.length - 1) / 2) * zh, z, { ...zeile, farbe, aus: 'm', max: mw }));
   }
   // Schmale Warnzeile für eine Warnung, die lange stehen kann (Rakete erfasst uns): Sie verdeckt keine Grafik
@@ -114,11 +119,13 @@ export class Typ extends Geraet {
   }
 
   // ---- Schnittstelle der Regie
-  // Das Blatt hat gewechselt: Die Schnellbefehle bedeuten jetzt etwas anderes. Eine Taste, die gerade gedrückt ist, löst nichts mehr aus.
-  zeige() { for (const T of this.tasten || []) if (T && T.kappe) { T.gedrueckt = false; T.halt = 0; } }
+  // Das Blatt hat gewechselt: Die Schnellbefehle bedeuten jetzt etwas anderes. Das Gerät legt seine berührbaren Stellen neu.
+  zeige() {}
   wert() {}
   // klein: Die Warnung kann lange stehen und erscheint darum als schmale Zeile statt als Banner über der Grafik
   banner(an, titel, text, art, klein) { this.bannerInfo = an ? { titel, text, art, klein: !!klein } : null; }
+  // Höhe, die ein großes Banner oben im Blatt braucht, wenn das Blatt ihm Platz macht (k.oben für die Grafik). Das Gerät weiß, wann.
+  bannerPlatz() { return 0; }
   rot(an) { this.rotAn = an; }
   tod(an) {
     this.todAn = an;

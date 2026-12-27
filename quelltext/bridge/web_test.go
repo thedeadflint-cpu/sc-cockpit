@@ -68,6 +68,8 @@ func TestZugriff(t *testing.T) {
 		{"Alte MFD-Adresse: Tablet mit Cookie wird zur Auswahl geleitet", an, "GET", "/mfd", tablet, host, cookie, "", 303},
 		{"Alte Adresse von Typ-79-B: Tablet ohne Schlüssel", an, "GET", "/typ79b", tablet, host, nil, "", 403},
 		{"Alte Adresse von Typ-79-B: Tablet mit Cookie wird zur Auswahl geleitet", an, "GET", "/typ79b", tablet, host, cookie, "", 303},
+		{"Alte Adresse von Typ-79-A: Tablet ohne Schlüssel", an, "GET", "/typ79a", tablet, host, nil, "", 403},
+		{"Alte Adresse von Typ-79-A: Tablet mit Cookie wird zur Auswahl geleitet", an, "GET", "/typ79a", tablet, host, cookie, "", 303},
 		{"Auswahl der Ansicht: Tablet ohne Schlüssel", an, "GET", "/start", tablet, host, nil, "", 403},
 		{"Auswahl der Ansicht: Tablet mit Cookie", an, "GET", "/start", tablet, host, cookie, "", 200},
 		{"Vorschaubild: Tablet ohne Schlüssel", an, "GET", "/v/leitstand.webp", tablet, host, nil, "", 403},

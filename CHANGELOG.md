@@ -1,5 +1,52 @@
 # SC Cockpit: Änderungen
 
+## 5.10 (27.12.2026), gegenüber 5.9.1
+
+### Neu
+
+- Typ-79-C hochkant: Die Ansicht läuft auch auf einem gedrehten Monitor. Wird das Fenster höher als breit, baut sich
+  das Gerät von selbst um.
+- Typ-79-C, Auflösung wählbar: Das Bild wird so fein gezeichnet, wie der Bildschirm es zeigen kann, bis 4K. Unter
+  Optionen, Darstellung stehen Automatisch, Full HD, WQHD und 4K.
+- Typ-79-C, Flug: ein flaches Gitter unter dem Schiff. Es zieht mit dem Tempo durch, dreht mit dem Kurs und zeigt die
+  Höhe über Grund. Im freien Raum ziehen Sterne vorbei und stehen, wenn das Schiff steht. Seitwärts, rückwärts,
+  Nicken und Rollen meldet das Spiel nicht.
+- Typ-79-C, Kampf: je Bordwaffe Alpha-Schaden, DPS, Dauer-DPS, Reichweite, Projektiltempo, Schussfolge und
+  Schadensart ab Werk, dazu die Summe, „Feuerkraft nach Entfernung“, Raketen und Täuschkörper.
+- Typ-79-C, Quantum: Bahn und Antrieb stehen auf einem Schirm. Im Sprung laufen Sternstreifen aus der Bildmitte.
+- Temperatur und Atemluft am Platz deiner Figur stehen klein auf jedem Schirm, in Klassik, Leitstand und Typ-79-C.
+  Die Angabe wird gelb unter −20 und über 40 °C und bei nicht atembarer Luft. Ein Feuer an Bord meldet das Spiel
+  nicht, die Angabe kann ein indirektes Zeichen dafür sein.
+
+### Geändert
+
+- Typ-79-C ist feiner und dichter gezeichnet: kleinere Schrift, neun Fenster statt acht, sechzehn Schnellbefehle
+  statt acht. Die Reiter von Flug bis Quantum stehen je auf einem Schirm, neben der Grafik die Assistenten zum
+  Antippen und die Daten des Schiffs.
+- Typ-79-C, Leistung: Gemessen ohne Grafikkarte braucht das Malen des Schirmbilds in Full HD 40 bis 70 Prozent
+  weniger Zeit als in 5.9.1, in WQHD 20 bis 60 Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent
+  mehr. „Automatisch“ stellt weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
+- Typ-79-C: Ein großes Warnbanner verdeckt nichts mehr, was sich antippen lässt. Mit „Bewegung reduzieren“ stehen
+  Gitter und Sterne still.
+- Auswahl beim Start: drei Karten, Tasten 1 bis 3. Auf kleinen Bildschirmen (Handy) verweist Typ-79-C auf Klassik
+  und Leitstand.
+
+### Entfernt
+
+- Typ-79-A gibt es nicht mehr. Es bleiben Klassik, Leitstand und Typ-79-C. Hattest du Typ-79-A gewählt oder öffnest
+  du das alte Lesezeichen (`/typ79a`), kommt die Auswahl beim Start und sagt das dazu. Alle anderen Einstellungen
+  bleiben.
+- Typ-79-C: Die einzelnen Türbefehle (öffnen, schließen, verriegeln, entriegeln) sind entfallen. Es bleiben die
+  Umschalter „Türen“ und „Schlösser“.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten und ohne Grafikkarte, nicht mit dem echten Spiel. Wie flüssig 4K
+  auf einer echten Grafikkarte läuft, ist nicht gemessen: Ruckelt es, hilft WQHD oder Full HD.
+- Ungeprüft ist, ob die Temperatur bei einem Brand an Bord steigt, ob das Spiel im Sitz die Werte der Kabine meldet
+  und ob es im freien Raum Kurs und Steigrate liefert. Fehlen die, ziehen die Sterne nur geradeaus.
+- Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen nicht.
+
 ## 5.9.1 (27.12.2026), gegenüber 5.9
 
 ### Entfernt

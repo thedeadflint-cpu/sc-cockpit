@@ -74,7 +74,7 @@ export const DEMO = {
           uecBalance: 1284550, crimeStat: 0, playerName: 'Demo_Pilot',
           location: { hierarchy: [{ id: 'Stanton', displayName: 'Stanton' }, { id: 'Stanton2', displayName: 'Crusader' }, { id: 'Stanton2b', displayName: 'Daymar' }], jurisdiction: { id: 'CRUS', displayName: 'Crusader Industries' }, armisticeZone: D.gelandet || D.fuss },
           trackedContract: { revision: 3, details: { contractId: 'demo-1', title: 'Medizinische Fracht nach Port Tressler', giverName: 'Covalex Shipping', currentObjective: { text: 'Liefere die Kisten an das Frachtdeck von Port Tressler' }, objectivesCompleted: 2, objectivesTotal: 5, endsAtUnixMs: this.t0 + 2442000 } } },
-        environment: { externalTemperature: D.raum ? -120 : -8, ambientRadiationRate: 0, breathableAtmosphere: false }
+        environment: { externalTemperature: D.fuss ? -8 : 21.5 + 0.4 * s(t / 40), ambientRadiationRate: 0, breathableAtmosphere: !D.fuss }   // an Bord die Kabine, zu Fuß der Mond Daymar
       }
     };
     if (D.fuss) return f;
@@ -82,7 +82,7 @@ export const DEMO = {
     const sprung = D.qt === 'TRAVELING', ph = ((jetzt - this.sz) / 1000) % 412, hoehe = 4587 + 380 * s(t / 14);
     const ins = { speed: D.gelandet || D.tot ? 0 : sprung ? 2.4e7 : 168 + 22 * s(t / 5) + 6 * s(t * 1.3), hydrogenFuel: Math.max(0.05, 0.81 - t * 0.00012), quantumFuel: 0.64, gMeter: { current: 1.1 + 0.7 * Math.abs(s(t / 2.3)), max: 6.8 },
       boost: { engaged: D.op === 'COMBAT', output: 0.4, reserves: 0.84 + 0.08 * s(t / 9), critical: false }, radarAltitude: D.raum ? 0 : D.gelandet ? 0.5 : hoehe - 1350 + 60 * s(t / 3),
-      verticalSpeedIndicator: D.gelandet || D.raum ? 0 : 27 * Math.cos(t / 14), atmosphericDensity: D.raum ? 0 : 0.071, heading: D.raum ? 0 : (78 + t * 1.6 + 5 * s(t / 3.1) + 360) % 360 };
+      verticalSpeedIndicator: D.gelandet || D.raum ? 0 : 27 * Math.cos(t / 14), atmosphericDensity: D.raum ? 0 : 0.071, heading: (78 + t * 1.6 + 5 * s(t / 3.1) + 360) % 360 };   // auch im freien Raum: Die Demo dreht langsam, so ziehen die Sterne quer
     if (!D.raum) ins.altitude = D.gelandet ? 1237 : hoehe;
     const set = { ifcsProximityAssistLanding: av(1) }; for (const k in D.ifcs) set[k] = av(D.ifcs[k]);
     const N = 'ANNUNCIATOR_STATE_NOMINAL', schild = D.strom && D.schild;
