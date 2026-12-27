@@ -50,7 +50,7 @@ export class Roehre {
     this.mesh = new THREE.Mesh(g, this.mat);
     this.mesh.userData.griff = { triff: t => this.#triff(t) };
     engine.ziele.push(this.mesh); engine.roehren.push(this);
-    this.flaechen = []; this.schmutz = true; this.an = false; this.anim = null; this.stoer = { bis: 0, von: 0, staerke: 0 }; this.rot = 0; this.hell = o.hell;
+    this.flaechen = []; this.decke = null; this.schmutz = true; this.an = false; this.anim = null; this.stoer = { bis: 0, von: 0, staerke: 0 }; this.rot = 0; this.hell = o.hell;
     this.licht = null; this.lichtStark = 0;
     this.passe();
   }
@@ -99,6 +99,7 @@ export class Roehre {
     const o = this.o; let qx = (t.uv.x * 2 - 1) / (1 - o.rand), qy = (t.uv.y * 2 - 1) / (1 - o.rand);
     const k = 1 + 0.016 * o.woelb * (qx * qx + qy * qy); qx *= k; qy *= k;
     const x = (qx * 0.5 + 0.5) * this.bw, y = (1 - (qy * 0.5 + 0.5)) * this.bh;
+    if (this.decke && this.decke(x, y)) return null;   // dort liegt etwas über dem Bild (Warnbanner, Todesbild): Was darunter steht, ist nicht zu sehen und nicht zu berühren
     for (let i = this.flaechen.length - 1; i >= 0; i--) { const f = this.flaechen[i]; if (x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h) return f; }
     return null;
   }

@@ -602,7 +602,10 @@ far as the game reports it, and “N/A” when the command is not available righ
   us” (a narrow yellow line), “Quantum travel aborted”, a fault in power, weapons, thrusters, shield generators,
   cooling, quantum drive or radar, and the warning when mining or salvaging without power. The warning lights in the
   window “Systems” light up as well. Notices and “NAV mode not ready” run as a line on the teletype. Yellow means
-  notice, red means fault. Nothing blinks faster than once a second.
+  notice, red means fault. Nothing blinks faster than once a second. A large banner never covers anything
+  you can tap: lists and tables move down below it, and on Flight, Quantum, Scan, Mining, Salvage and Refuel it sits
+  inside the graphic. The picture shown on death lies over the sheet, and whatever it covers cannot be tapped for
+  that time.
 - **Temperature and breathable air**: in the window “Environment” the two fields turn yellow when it is colder than
   −20 or warmer than 40 °C at your character's position, or when the air is not breathable. The same reading is
   shown small in the header of the classic view and in the title block of the Leitstand. The game does not report a
@@ -643,8 +646,8 @@ Good to know:
   graphics card per frame grows to two and a half times in 4K. If it does not run as smoothly as before on a 4K
   screen, choose WQHD: that costs about as much as 5.9.1. With a real graphics card this is unmeasured.
 - **Reduce motion**: no flicker, no collapsing picture, the running text stands at once, the grid, the stars, the
-  star streaks and the search beam stand still. If your operating system is set to reduce motion, this applies by
-  itself.
+  star streaks and the search beam stand still. The grid then does not turn with the heading either and follows the
+  altitude only in steps. If your operating system is set to reduce motion, this applies by itself.
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
   Quantum then also sends the matching mode to the game, one action per tap.
 - **Sounds** are off by default. They are calm, dark tones that swell and fade softly; the running text types with
@@ -824,7 +827,8 @@ and `browser-profil` (a browser profile used only for the dashboard).
 ## State of testing
 
 This record has grown with the versions. The MFD view and Typ-79-B were removed in 5.9.1: what it says about them
-applies to the versions up to 5.9.0.
+applies to the versions up to 5.9.0. Typ-79-A was removed in 5.10: what it says about that device applies up to
+5.9.1.
 
 Tested against a rebuilt game with real mouse and touch input in a browser: profiles across
 a fresh browser and a program restart, two devices with separate and with shared profiles,
@@ -934,11 +938,44 @@ low screens the four cards now stand in one row. The older checks of Classic and
 not run again: in both views only what the options say and offer about the view has changed, and from 5.1 only the
 settings of the classic view are taken over.
 
+5.10.0 (Typ-79-C denser, in portrait and with a selectable resolution, Typ-79-A removed, temperature and breathable
+air in all views) was tested the same way, in the test browser without a graphics card and with the sample data of
+the demo; the mock game did not run. Looked at on the picture: all 17 sheets and 13 events of Typ-79-C in landscape
+(1920 × 1080) and portrait (1080 × 1920), single sheets in 4K, Flight above a celestial body and in open space,
+Quantum at rest and during the jump, the weapons table with four and with eighteen weapons, and the large banner on
+every kind of sheet in both layouts. “Reduce motion” was measured on series of pictures: star streaks and grid stand
+still, and the grid follows the altitude only in steps. The pointer test, 212 points each in landscape and portrait:
+every spot can be hit, one tap sends exactly one action, emergency exit and ejection only after holding, nothing is
+sent while locked, a button under which the sheet or the window format changes triggers nothing, and the keyboard
+never sends. With the banner “Missile incoming” on every sheet of every tab: it stays inside the sheet's window and
+nothing tappable lies underneath. List rows move with it and open their own entry at the new place, and a finger
+resting on a row when the banner appears triggers nothing. Nothing can be hit underneath the picture shown on death.
+Resolution and graphics in the options, 40 points on a 2560 × 1440 screen and on a 4K screen: “Automatic” follows the
+screen and the graphics level, the fixed steps limit the picture, the line below names its size, and the profile
+remembers the choice. The chooser and switching views, 605 points: three cards at 15 screen sizes in German and
+English, keys 1 to 3, “Don’t ask again”, switching from the options of every view, fixed addresses; the old bookmark
+`/typ79a` and profiles naming the removed view end up at the chooser, which says why; plus Typ-79-C on a rotated
+monitor and its notice on small screens. English: all 30 pictures of Typ-79-C without untranslated, half-translated
+or shortened text. The time spent painting the screen picture was measured against 5.9.1 on five sheets in Full HD,
+WQHD and 4K; the figures are given with the options of Typ 79 under “Resolution”. Classic and Leitstand: the small
+reading of temperature and breathable air was looked at on the picture, in landscape and portrait. In the program:
+the old address `/typ79a` redirects to the chooser, and a profile naming the removed view asks again. These bugs
+were found and fixed: a button triggered when the window format changed under a resting finger; the large banner cut
+tables and lists in the middle of a row and lay over fields that could still be tapped; with “Reduce motion” the
+grid on Flight still turned with the heading; 27 English texts were missing; and in the classic view the new
+temperature reading shortened the ship name on a rotated monitor. The older checks of Classic and Leitstand with the
+mock game did not run again: in both views the small reading of temperature and breathable air is new, along with
+what the options offer about the view.
+
 Not tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from
 a tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still
 open: how smoothly the picture runs and how much performance it takes from the game. The commands take the same
 route as in the other views, but from Typ 79 I have only triggered them against the demo. The new sounds have only
-been measured, not heard.
+been measured, not heard. The new version of Typ-79-C (5.10) has not run with the real game or a real graphics card
+yet: how smoothly the picture runs in 4K (only the painting time without a graphics card is measured), whether the
+game delivers usable values for heading and climb rate in open space (without them the stars only pass straight
+ahead), whether the temperature rises when there is a fire on board, and whether the game reports the cabin's values
+while you are seated.
 
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines

@@ -265,7 +265,8 @@ const SPALTEN = [['Gr.', 30], ['Alpha', 52], ['DPS', 52], ['Dauer-DPS', 66], ['R
 const kampfLinks = (R, P) => Math.round(klemme(R.w - 764 * P.sk, 250 * P.sk, 340 * P.sk));
 function kampf(k) {
   const { c, Z, P, W, blink } = k, R = k.R, sk = P.sk, m = W.leuchten.misl;
-  const aw = kampfLinks(R, P), A = { x: R.x, y: R.y, w: aw, h: R.h }, B = { x: R.x + aw, y: R.y, w: R.w - aw, h: R.h };
+  // k.oben: Platz für ein großes Warnbanner über den Tabellen. Sie rücken darunter zusammen, der Raketenwarner bleibt, wo er ist.
+  const aw = kampfLinks(R, P), bo = k.oben || 0, A = { x: R.x, y: R.y, w: aw, h: R.h }, B = { x: R.x + aw, y: R.y + bo, w: R.w - aw, h: R.h - bo };
   Z.linie(B.x + 0.5, R.y + 8, B.x + 0.5, R.y + R.h - 8, P.dunkel, 1);
   // Raketenwarner: füllt das linke Feld über den Täuschkörpern, die Bedrohung steht als Kasten in seiner unteren Hälfte
   const ty = A.y + A.h - 84 * sk, oben = A.y + 46 * sk, frei = ty - 24 * sk - oben, r = Math.min(A.w / 2 - 30 * sk, frei / 2 - 14 * sk), cx = A.x + A.w / 2, cy = oben + frei / 2;

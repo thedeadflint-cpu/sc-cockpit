@@ -96,7 +96,8 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
   1000 Höhe. Das Bild bleibt bedienbar.
 - „Bewegung reduzieren“ (Schalter in den Optionen oder die Einstellung des Betriebssystems, `RUHIG`): kein Flackern,
   kein Zusammenfallen der Röhre, die Laufschrift steht sofort, Gitter, Sterne, Sternstreifen, Suchstrahl und Herzlinie
-  stehen still. Die Kamera steht immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit 5.9.1
+  stehen still. Das Gitter zieht dann nicht durch, dreht nicht mit dem Kurs und folgt der Höhe nur in Stufen (erst
+  nach mehr als 15 % Änderung, `augBild`): Kurs, Tempo und Steigen zeigen die Bänder und Zahlen. Die Kamera steht immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit 5.9.1
   entfernt.
 - Blinken und Flackern: Alles, was blinkt, blinkt höchstens einmal je Sekunde (`blink`, Schreibzeiger). Das Flackern
   beim Tod (`flackerTief` in `roehre.js`) bricht höchstens zweimal je Sekunde ein. Die Grenze schützt lichtempfindliche
@@ -168,6 +169,15 @@ sieht, wählt in den Optionen WQHD oder Full HD.
   des Spielers: eine Aktion je Tipp. Notausstieg, Schleudersitz und „Fracht abwerfen“ lösen erst aus, wenn die Taste
   gehalten wurde (`halten` am Blatt, die Dauer misst das Gerät auf der Uhr der Engine).
 - Wechselt unter einer gedrückten Taste das Blatt, löst sie nichts mehr aus.
+- Das große Warnbanner verdeckt nichts, was sich antippen lässt, und schneidet keine Zeile an (`bannerOrt` und
+  `bannerPlatz` in `typ/c.js`). Blätter aus Text rücken darunter zusammen: Listen, das Blatt der Störgeräte und die
+  Figur in Zu Fuß ganz (`TEXTBLATT`, das Feld der Grafik beginnt dann tiefer), Kampf und Turret mit ihren Tabellen
+  rechts vom Raketenwarner (`k.oben`). Die berührbaren Stellen der Listen rücken mit (`legeListen`), ein Finger, der
+  dabei auf einer Zeile liegt, löst nichts aus. Über einer gezeichneten Grafik (Flug, Quantum, Scan, Bergbau, Bergung,
+  Tanken) liegt das Banner mittig in der Grafik, im Flug zwischen den Leitern für Tempo und Höhe. Ein neues Blatt
+  mit Text oder berührbaren Stellen in der Grafik gehört in `TEXTBLATT`.
+- Das Todesbild liegt über dem Blatt (`todOrt`). Was verdeckt ist, ist nicht zu berühren: Unter dem Todesbild und
+  unter einem Banner trifft ein Tipp nichts (`verdeckt` in `typ/c.js`, `decke` in `kern/roehre.js`).
 - Mit der Sperre senden Tasten, Listenzeilen und Notausstieg nichts. Reiter, Blätter und Optionen bleiben frei.
 - Die Tastatur sendet nie etwas: Pfeile wechseln Reiter und Blatt, M öffnet die Optionen. Das gilt auch mit der Option
   „Reiter schalten auch das Schiff um“, die sonst beim Tipp auf einen Reiter den passenden Modus sendet.
@@ -216,7 +226,8 @@ Alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright gegen da
 |---|---|
 | `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren |
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
-| `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel |
+| `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), Todesbild |
+| `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen, Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
 | `ton.cjs` | rechnet jeden Ton stumm aus und misst ihn (Pegel, Dauer, Schwerpunkt der Tonhöhe, Anteil über 2000 Hz); `--wav` schreibt alle Töne als Hörprobe in eine Datei |

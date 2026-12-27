@@ -44,7 +44,7 @@ export class Typ extends Geraet {
   // Grafik des Blatts in das Feld R malen. eigen: {flug, quantum} sind die Bilder, die das Gerät selbst zeichnet. Meldet, ob ein Bild steht (sonst das Ruhebild).
   maleGrafik(c, Z, R, P, t, eigen) {
     const V = this.V, def = V.def, info = ruhebild(def, W);
-    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, ruhig: RUHIG.matches, fl: id => this.gedrueckt('feld-' + id) };
+    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, ruhig: RUHIG.matches, oben: this.bannerPlatz(), fl: id => this.gedrueckt('feld-' + id) };
     if (info) { ruhe(k, info); return false; }
     if (eigen && eigen[def.g]) { eigen[def.g](k); return true; }
     (GRAFIK[def.g] || GRAFIK.liste)(k); return true;
@@ -62,16 +62,20 @@ export class Typ extends Geraet {
   maleBannerIn(Z, c, x, y, w, h, P, blink, zeile) {
     const I = this.bannerInfo; if (!I) return;
     const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, th = Math.round(h * 0.34), titel = I.titel.toUpperCase(), ts = { f: 'film', px: Math.min(14, th * 0.6), sperr: 3 };
-    // Die Schraffur an den Seiten weicht einem langen Titel: Dunkle Schrift auf leuchtendem Feld braucht Luft zwischen den Buchstaben, sonst überstrahlt sie
-    const rand = klemme((w - Z.breite(titel, ts) - 40) / 2, 14, Math.min(56, w * 0.11));
+    // Die Schraffur an den Seiten weicht einem langen Titel: Dunkle Schrift auf leuchtendem Feld braucht Luft zwischen den Buchstaben, sonst überstrahlt sie.
+    // Als breites Band behält das Banner sein Textfeld von höchstens 520 Punkten, die Schraffur füllt den Rest.
+    // In einem schmalen Banner weicht sie auch dem Hinweis, wenn seine Sätze dann je in eine Zeile passen.
+    const text = I.text.toUpperCase(), satz = text.indexOf('. '), saetze = satz > 0 ? [text.slice(0, satz + 1), text.slice(satz + 2)] : [text], lang = Math.max(...saetze.map(z => Z.breite(z, zeile)));
+    let rand = klemme((w - Z.breite(titel, ts) - 40) / 2, 14, Math.max(Math.min(56, w * 0.11), (w - 520) / 2));
+    if (lang > w - 2 * rand - 16 && lang <= w - 44) rand = Math.floor((w - 16 - lang) / 2);
     c.fillStyle = '#000'; c.fillRect(x - 4, y - 4, w + 8, h + 8);
     Z.beschneide(x, y, w, h, () => { c.strokeStyle = farbe; c.lineWidth = 8; c.setLineDash([]); c.globalAlpha = I.art === 'rot' && !blink ? 0.45 : 1; for (let i = -h; i < w + h; i += 22) { c.beginPath(); c.moveTo(x + i, y + h + 4); c.lineTo(x + i + h + 8, y - 4); c.stroke(); } c.globalAlpha = 1; });
     c.fillStyle = '#000'; c.fillRect(x + rand, y + 6, w - 2 * rand, h - 12);
     Z.kasten(x, y, w, h, farbe, 2);
     Z.invers(x + rand + 6, y + 11, w - 2 * rand - 12, th, titel, { ...ts, flaeche: farbe, tinte, aus: 'm', fett: 0.7 });
     // Der Hinweis darunter bricht in zwei Zeilen um, statt unlesbar klein zu werden
-    const mw = w - 2 * rand - 16, text = I.text.toUpperCase(), satz = text.indexOf('. '), saetze = satz > 0 ? [text.slice(0, satz + 1), text.slice(satz + 2)] : null;
-    const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze && saetze.every(z => Z.breite(z, zeile) <= mw) ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;
+    const mw = w - 2 * rand - 16;
+    const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze.length > 1 && lang <= mw ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;
     zl.forEach((z, i) => Z.text(x + w / 2, my + (i - (zl.length - 1) / 2) * zh, z, { ...zeile, farbe, aus: 'm', max: mw }));
   }
   // Schmale Warnzeile für eine Warnung, die lange stehen kann (Rakete erfasst uns): Sie verdeckt keine Grafik
@@ -120,6 +124,8 @@ export class Typ extends Geraet {
   wert() {}
   // klein: Die Warnung kann lange stehen und erscheint darum als schmale Zeile statt als Banner über der Grafik
   banner(an, titel, text, art, klein) { this.bannerInfo = an ? { titel, text, art, klein: !!klein } : null; }
+  // Höhe, die ein großes Banner oben im Blatt braucht, wenn das Blatt ihm Platz macht (k.oben für die Grafik). Das Gerät weiß, wann.
+  bannerPlatz() { return 0; }
   rot(an) { this.rotAn = an; }
   tod(an) {
     this.todAn = an;

@@ -735,7 +735,10 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
   (schmale gelbe Zeile), „Quantensprung abgebrochen“, eine Störung an Energie, Waffen, Triebwerken,
   Schildgeneratoren, Kühlung, Quantumantrieb oder Radar und die Warnung bei Bergbau oder Bergung ohne Energie. Dazu
   leuchten die Warnleuchten im Fenster „Anlagen“. Hinweise und „NAV-Modus nicht bereit“ laufen als Zeile über den
-  Fernschreiber. Gelb heißt Hinweis, Rot heißt Störung. Geblinkt wird höchstens einmal je Sekunde.
+  Fernschreiber. Gelb heißt Hinweis, Rot heißt Störung. Geblinkt wird höchstens einmal je Sekunde. Ein großes Banner
+  verdeckt nichts, was sich antippen lässt: Listen und Tabellen rücken darunter zusammen, in Flug, Quantum, Scan,
+  Bergbau, Bergung und Tanken liegt es in der Grafik. Das Bild beim Tod liegt über dem Blatt, was es verdeckt, lässt
+  sich so lange nicht antippen.
 - **Temperatur und Atemluft**: Im Fenster „Umgebung“ werden die beiden Felder gelb, wenn es am Platz deiner Figur
   kälter als −20 oder wärmer als 40 °C ist oder die Luft nicht atembar ist. Dieselbe Angabe steht klein im Kopf der
   klassischen Ansicht und im Schriftfeld des Leitstands. Ein Feuer an Bord meldet das Spiel nicht: Die Angabe kann
@@ -776,7 +779,8 @@ Gut zu wissen:
   auf das Zweieinhalbfache. Läuft es auf einem 4K-Bildschirm nicht so flüssig wie bisher, wähle WQHD: Das kostet
   etwa so viel wie 5.9.1. Mit einer echten Grafikkarte ist das ungemessen.
 - **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort, Gitter,
-  Sterne, Sternstreifen und Suchstrahl stehen still. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
+  Sterne, Sternstreifen und Suchstrahl stehen still. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der
+  Höhe nur in Stufen an. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
   oder Quantum sendet dann zusätzlich den passenden Modus ans Spiel, eine Aktion je Tipp.
 - **Töne** sind ab Werk aus. Es sind ruhige, dunkle Töne, die weich an- und abschwellen; die Laufschrift schreibt mit
@@ -1094,7 +1098,8 @@ zu jedem Reiter passende Werte; Tod, Raketenwarnung und ein Schiff mit Interdict
 ## Stand der Prüfung
 
 Die Liste ist mit den Versionen gewachsen. Die MFD-Ansicht und Typ-79-B gibt es seit 5.9.1 nicht mehr: Was hier zu
-ihnen steht, gilt für die Versionen bis 5.9.0.
+ihnen steht, gilt für die Versionen bis 5.9.0. Typ-79-A gibt es seit 5.10 nicht mehr: Was hier zu diesem Gerät
+steht, gilt bis 5.9.1.
 
 Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben im Browser:
 
@@ -1244,6 +1249,40 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen wieder nicht: An beiden hat sich nur
   geändert, was die Optionen zur Ansicht sagen und anbieten, und aus 5.1 kommen nur noch die Einstellungen der
   klassischen Ansicht.
+- **5.10.0** (Typ-79-C dichter, hochkant und mit wählbarer Auflösung, Typ-79-A entfernt, Temperatur und Atemluft in
+  allen Ansichten): geprüft im Test-Browser ohne Grafikkarte und mit den Beispieldaten der Demo. Das nachgebaute
+  Spiel lief nicht mit.
+  - Am Bild durchgesehen: alle 17 Blätter und 13 Ereignisse von Typ-79-C quer (1920 × 1080) und hochkant
+    (1080 × 1920), einzelne Blätter in 4K, der Flug über einem Himmelskörper und im freien Raum, Quantum in Ruhe
+    und im Sprung, die Waffentabelle mit vier und mit achtzehn Waffen und das große Banner auf jeder Art von Blatt
+    in beiden Formaten. „Bewegung reduzieren“ an Bildfolgen nachgemessen: Sternstreifen und Gitter stehen, das
+    Gitter folgt der Höhe nur in Stufen.
+  - Bedienprobe mit echtem Zeiger, quer und hochkant je 212 Punkte: Alle Stellen sind zu treffen, ein Tipp sendet
+    genau eine Aktion, Notausstieg und Schleudersitz nur nach dem Halten, mit Sperre sendet nichts, eine Taste,
+    unter der das Blatt oder das Format des Fensters wechselt, löst nichts aus, die Tastatur sendet nie. Mit dem
+    Banner „Rakete im Anflug“ auf jedem Blatt jedes Reiters: Es steht im Fenster des Blatts, und nichts Berührbares
+    liegt darunter. Listenzeilen rücken mit und öffnen an ihrem neuen Platz ihren Eintrag, ein Finger, der beim
+    Erscheinen des Banners auf einer Zeile liegt, löst nichts aus. Unter dem Bild beim Tod ist nichts zu treffen.
+  - Auflösung und Grafik in den Optionen, 40 Punkte auf einem Bildschirm mit 2560 × 1440 Punkten und auf einem
+    4K-Bildschirm: „Automatisch“ folgt dem Bildschirm und der Stufe der Grafik, die festen Stufen begrenzen das
+    Bild, die Zeile darunter nennt seine Größe, das Profil merkt sich die Wahl.
+  - Auswahl beim Start und Wechsel der Ansicht, 605 Punkte: drei Karten in 15 Bildschirmgrößen auf Deutsch und
+    Englisch, Tasten 1 bis 3, „Nicht mehr fragen“, Wechsel aus den Optionen jeder Ansicht, feste Adressen. Das alte
+    Lesezeichen `/typ79a` und Profile mit der entfernten Ansicht landen bei der Auswahl, und die sagt, warum. Dazu
+    Typ-79-C auf einem gedrehten Monitor und sein Hinweis auf kleinen Bildschirmen.
+  - Englisch: alle 30 Bilder von Typ-79-C ohne unübersetzten, halb übersetzten oder gekürzten Text.
+  - Malzeit des Schirmbilds gegen 5.9.1 gemessen, auf fünf Blättern in Full HD, WQHD und 4K. Die Zahlen stehen
+    bei den Optionen von Typ 79 unter „Auflösung“.
+  - Klassik und Leitstand: die kleine Angabe zu Temperatur und Atemluft am Bild durchgesehen, quer und hochkant.
+  - Im Programm: Die alte Adresse `/typ79a` leitet zur Auswahl um, ein Profil mit der entfernten Ansicht fragt neu.
+
+  Diese Fehler kamen dabei heraus und sind behoben: Eine Taste löste aus, wenn unter dem liegenden Finger das
+  Format des Fensters wechselte. Das große Banner schnitt Tabellen und Listen mitten in der Zeile ab und lag über
+  Feldern, die sich trotzdem antippen ließen. Mit „Bewegung reduzieren“ drehte das Gitter im Flug weiter mit dem
+  Kurs. Im Englischen fehlten 27 Texte. In der klassischen Ansicht kürzte die neue Angabe zur Temperatur auf einem
+  gedrehten Monitor den Schiffsnamen. Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel
+  liefen wieder nicht: An beiden ist die kleine Angabe zu Temperatur und Atemluft neu, dazu das, was die Optionen
+  zur Ansicht anbieten.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
@@ -1252,6 +1291,10 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   wie flüssig das Bild läuft und wie viel Leistung es dem Spiel nimmt. Die Befehle gehen denselben Weg wie in den
   anderen Ansichten, ausgelöst habe ich sie aus Typ 79 aber nur gegen die Demo. Die neuen Töne sind nur ausgemessen,
   nicht gehört,
+- die neue Fassung von Typ-79-C (5.10) mit dem echten Spiel und einer echten Grafikkarte: wie flüssig das Bild in 4K
+  läuft (gemessen ist nur die Malzeit ohne Grafikkarte), ob das Spiel im freien Raum brauchbare Werte für Kurs und
+  Steigrate liefert (fehlen sie, ziehen die Sterne nur geradeaus), ob die Temperatur bei einem Brand an Bord steigt
+  und ob das Spiel im Sitz die Werte der Kabine meldet,
 - Interdiction, EMP und die zwei Warnungen mit dem echten Spiel: ob ein ganz normaler Sprung ohne den großen Hinweis
   endet (wie genau das Spiel Restzeit und Reststrecke am Ende meldet, weiß ich nicht), ob ein Dampener den Flugmodus
   wirklich im Spulen hält (das ist eine Annahme), ob das Spiel die elf Schiffe unter den Klassennamen der Spieldaten

@@ -37,6 +37,9 @@ const HOCH = { hoch: true, B: { w: 1052, h: 1890 }, glas: { x: 450, y: 788, w: 8
     schiff: { x: 12, y: 792, w: 509, h: 330 }, anlagen: { x: 12, y: 1132, w: 509, h: 186 }, pilot: { x: 12, y: 1328, w: 509, h: 170 }, umwelt: { x: 12, y: 1508, w: 509, h: 160 }, konto: { x: 12, y: 1678, w: 509, h: 202 },
     werte: { x: 531, y: 792, w: 509, h: 300 }, befehle: { x: 531, y: 1102, w: 509, h: 388 }, auftrag: { x: 531, y: 1500, w: 509, h: 380 } } };
 const TAFEL_B = 416;   // Breite der Spalte für die Tafeln neben der Grafik
+const BANNER_H = 76;   // Höhe des großen Warnbanners
+const TEXTBLATT = { liste: 1, geraet: 1, koerper: 1 };   // Grafiken aus Text oder mit beschrifteten Teilen: Sie rücken unter ein großes Banner, statt verdeckt zu werden
+const LEITER_X = 80;   // Flug: Abstand der Leitern für Tempo und Höhe vom Rand der Grafik
 const ZEILE = 19;      // Zeilenabstand der Laufschrift
 const STUFE = { hoch: 'Hoch', mittel: 'Mittel', sparsam: 'Sparsam' };
 
@@ -45,7 +48,7 @@ export class TypC extends Typ {
     super(engine, 'c', 'Typ-79-C');
     this.letztBild = -1; this.letztVoll = -1; this.neuVoll = true; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
     // Bewegung des Schiffs für die Grafik: Ort über der Ebene (Meter), geglättete Werte für Tempo, Kurs, Höhe und Steigwinkel
-    this.ox = 0; this.oy = 0; this.vG = 0; this.kursG = null; this.augH = null; this.steigW = 0; this.sprungSt = 0; this.sprungLauf = 0;
+    this.ox = 0; this.oy = 0; this.vG = 0; this.kursG = null; this.augH = null; this.augBild = null; this.steigW = 0; this.sprungSt = 0; this.sprungLauf = 0;
     this.himmel = new Himmel(420, 3); this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(260, 7);
     this.fs = new Fernschreiber({ miss: (s, z) => this.Z.breite(s, this.stil(z)) });
     // Das Gerät ist für beide Formate gebaut: Die Engine nennt das Format, und bei einem Wechsel baut sich das Gerät neu
@@ -67,6 +70,7 @@ export class TypC extends Typ {
       hell: 1.95, schwarz: 0.035, brumm: 0, rausch: 0.03, glas: 0.8, strahl: 0.3, zittern: 0 });
     this.Z = new Zeichner(r.ctx);
     r.beiGroesse = () => this.neueGroesse();
+    r.decke = (x, y) => this.verdeckt(x, y);
     r.setze(stelle(g.x, g.y, 5)); this.gruppe.add(r.mesh); this.roehren.push(r);
     r.licht = this.licht(g.x, g.y, 420, 0x5ff2d6, 0); r.lichtStark = 0.8 * 9e4;
     e.film.uSaum.value = 0.0012;   // kaum Farbsaum: Er würde die feine Schrift in den Ecken verschmieren
@@ -112,9 +116,30 @@ export class TypC extends Typ {
   schriftOrt() { const R = this.L.F.auftrag; return this.L.hoch ? { x: R.x + 2, y: R.y + 20, w: R.w - 4, h: R.h - 86 } : { x: R.x + 2, y: R.y + 20, w: R.w - 212, h: R.h - 22 }; }
   // Spalte der Tafeln rechts im Feld des Blatts
   spalte() { const Fd = this.FELD; return { x: Fd.x + Fd.w - TAFEL_B + 4, y: Fd.y + 3, w: TAFEL_B - 6, h: Fd.h - 6 }; }
+  /* Das große Warnbanner im Fenster des Blatts. Es soll keine Zeile halb abschneiden und nichts verdecken, was sich antippen lässt.
+     Blätter aus Text machen ihm darum oben Platz und rücken zusammen (bannerPlatz): Listen, das Blatt der Geräte und die Figur mit
+     ihren Beschriftungen ganz, Kampf und Turret mit ihren Tabellen rechts vom Raketenwarner. Über einer gezeichneten Grafik liegt
+     es mittig in der Grafik (Flug, Quantum, Scan, Bergbau, Bergung, Tanken), im Flug zwischen den Leitern für Tempo und Höhe.
+     Nur wo beides nicht geht (Ruhebild), liegt es als Band über dem Blatt. */
+  bannerPlatz() { const I = this.bannerInfo, def = this.V && this.V.def; return I && !I.klein && def && (TEXTBLATT[def.g] || def.g === 'kampf') && !ruhebild(def, W) ? BANNER_H + 12 : 0; }
+  bannerOrt() {
+    const R = this.L.F.blatt, F0 = this.FELD, def = this.V.def, { GF, Sp } = this.teilung(), h = BANNER_H;
+    if (this.bannerPlatz()) { const links = def.g === 'kampf' ? BEWEGT.kampf(GF, C) : null, x0 = links ? links.x + links.w + 8 : GF.x + 7; return { x: x0, y: F0.y + 6, w: GF.x + GF.w - 7 - x0, h }; }
+    const b = Math.min(520, GF.w - (def && def.g === 'flug' ? 2 * (LEITER_X + 5) : 16));
+    if (Sp && b >= 400) return { x: GF.x + (GF.w - b) / 2, y: R.y + 96, w: b, h };
+    return { x: R.x + 8, y: R.y + 96, w: R.w - 16, h };
+  }
+  // Das Todesbild liegt über dem Blatt: neben Tafeln in der Grafik, wenn sie breit genug ist, sonst mittig im Fenster
+  todOrt() { const R = this.L.F.blatt, { GF, Sp } = this.teilung(), F = Sp && GF.w >= 612 ? GF : R; return { x: F.x + (F.w - 600) / 2, y: R.y + 150, w: 600, h: 230 }; }
+  // Was unter dem großen Banner oder dem Todesbild liegt, ist nicht zu sehen. Darum ist es dort auch nicht zu berühren.
+  verdeckt(x, y) {
+    const I = this.bannerInfo, unter = (q, r) => x >= q.x - r && x <= q.x + q.w + r && y >= q.y - r && y <= q.y + q.h + r;
+    return !!((I && !I.klein && unter(this.bannerOrt(), 4)) || (this.todAn && unter(this.todOrt(), 6)));
+  }
   // Feld der Grafik (GF) und Spalte der Tafeln (Sp). Ohne Tafeln und im Ruhebild gehört das ganze Feld der Grafik.
+  // Die Spalte der Tafeln bleibt, wo sie ist: Nur die Grafik macht einem Banner Platz.
   teilung() {
-    const Fd = this.FELD, def = this.V.def;
+    const F0 = this.FELD, def = this.V.def, p = def && TEXTBLATT[def.g] ? this.bannerPlatz() : 0, Fd = p ? { x: F0.x, y: F0.y + p, w: F0.w, h: F0.h - p } : F0;   // ein Blatt aus Text rückt unter das große Banner
     if (!def || !def.tafeln || !def.tafeln.length || ruhebild(def, W)) return { GF: Fd, Sp: null };
     return { GF: { x: Fd.x, y: Fd.y, w: Fd.w - TAFEL_B, h: Fd.h }, Sp: this.spalte() };
   }
@@ -130,8 +155,10 @@ export class TypC extends Typ {
     for (let i = 0; i < 16; i++) { const q = this.tastenOrt(i); this.tastenFl.push(r.flaeche('taste-' + i, q.x, q.y, q.w, q.h, () => { const k = this.V.tasten[i]; if (k && !k.halten) this.rufe('taste', i); })); }
     const n = this.notOrt(); this.notFl = r.flaeche('not', n.x, n.y, n.w, n.h, null);
     ['sperre', 'menue', 'ton'].forEach((id, i) => { const q = this.knopfOrt(i); r.flaeche('knopf-' + id, q.x, q.y, q.w, q.h, () => this.rufe(id)); });
-    this.listenStellen(r, this.FELD, C, def && def.tafeln ? this.spalte() : null);
+    this.legeListen();
   }
+  // Berührbare Stellen der Listen: Sie rücken mit dem Blatt, wenn es einem großen Banner Platz macht
+  legeListen() { const def = this.V.def; this.listenPlatz = this.bannerPlatz(); this.listenStellen(this.r, this.teilung().GF, C, def && def.tafeln ? this.spalte() : null); }
 
   // ---- Fenster: dünner Rahmen, Titel als gefüllte Lasche, abgeschrägte Ecke unten rechts. Gibt die Breite der Lasche zurück.
   fenster(Z, c, R, titel, nr, bis = 56) {
@@ -167,7 +194,8 @@ export class TypC extends Typ {
      Daraus rechnet das Gerät, was die Grafik zeigt: den Ort über der Ebene (das Gitter zieht mit dem Tempo durch und dreht mit dem
      Kurs), die Augenhöhe (das Gitter wird mit der Höhe feiner), den Steigwinkel (die Flugrichtungsmarke wandert) und die Fahrt der
      Sterne im freien Raum (bei Stillstand stehen sie). Seitwärts, rückwärts, Nicken und Rollen meldet das Spiel nicht.
-     Die Werte kommen zehnmal je Sekunde und werden für ein ruhiges Bild geglättet. Mit „Bewegung reduzieren“ zieht nichts. */
+     Die Werte kommen zehnmal je Sekunde und werden für ein ruhiges Bild geglättet. Mit „Bewegung reduzieren“ zieht und dreht nichts:
+     Gitter und Sterne stehen, das Gitter passt sich der Höhe nur noch in Stufen an. Kurs, Tempo und Steigen zeigen dann die Bänder und Zahlen. */
   bewege(dt) {
     const still = RUHIG.matches, a = still ? 1 : Math.min(1, dt * 5), fliegt = W.ok && !W.zuFuss;
     this.vG += ((fliegt && !W.pilot.tot && zahl(W.tempo) ? W.tempo : 0) - this.vG) * a;
@@ -176,6 +204,8 @@ export class TypC extends Typ {
     else { const d = ((kz - this.kursG + 540) % 360) - 180; if (Math.abs(d) > 30) this.kursG = kz; else { this.kursG = (this.kursG + d * a + 360) % 360; dreh = d * a * D; } }   // ein Sprung im Kurs ist keine Drehung
     const h = fliegt && W.nah ? (zahl(W.radar) ? W.radar : zahl(W.hoehe) && W.hoehe > 0 ? W.hoehe : null) : null;
     if (h === null) this.augH = null; else { const lg = Math.log(Math.max(1.5, h)); this.augH = this.augH === null ? lg : this.augH + (lg - this.augH) * a; }
+    // Gezeichnete Augenhöhe. Mit „Bewegung reduzieren“ folgt sie der Höhe erst, wenn die sich um mehr als 15 % geändert hat: Das Gitter springt selten, statt stetig zu ziehen
+    this.augBild = !still || this.augH === null || this.augBild === null || Math.abs(this.augH - this.augBild) > 0.14 ? this.augH : this.augBild;
     const steig = fliegt && zahl(W.steigen) ? W.steigen : 0, winkel = this.vG > 1 || Math.abs(steig) > 1 ? Math.asin(klemme(steig / Math.max(this.vG, Math.abs(steig), 1), -1, 1)) : 0;
     this.steigW += (winkel - this.steigW) * a;
     if (still) this.sterne.spur = 0;
@@ -349,6 +379,7 @@ export class TypC extends Typ {
   // ---- Fenster des Blatts: Titel ist der Reiter, rechts die Blätter, darunter Grafik und Tafeln, unten die Meldezeile
   maleBlatt(Z, c, t, blink) {
     const R = this.L.F.blatt, V = this.V, M = this.blattMass(), I = this.bannerInfo, ende = M.n > 1 ? M.x(0) - 8 : R.x + R.w - 56, { GF, Sp } = this.teilung();
+    if (this.listenPlatz !== this.bannerPlatz()) this.legeListen();   // das Blatt ist unter ein Banner gerückt oder zurück (auch ohne Wechsel des Banners, etwa wenn ein Ruhebild endet): Die Stellen der Listen rücken mit
     const tb = this.fenster(Z, c, R, V.name, M.n > 1 ? '' : 'C-04', R.x + R.w - ende);
     this.t(R.x + tb + 10, R.y + 12.5, V.kopf, 10.5, C.klar, { sperr: 1.2, max: ende - (R.x + tb + 10) - 8 });
     if (M.n > 1) V.blaetter.forEach((s, i) => {
@@ -357,9 +388,9 @@ export class TypC extends Typ {
       else { Z.kasten(bx, R.y + 3, bw, 18, druck ? C.hell : C.matt, 1); this.t(bx + bw / 2, R.y + 15.5, text, 10.5, C.teal, { aus: 'm', max: bw - 8 }); }
     });
     this.maleBild(Z, c, t);
-    if (Sp) { Z.linie(GF.x + GF.w, GF.y + 8, GF.x + GF.w, GF.y + GF.h - 8, C.dunkel, 1); this.maleTafeln(c, Z, Sp, C, t); }
-    if (I && !I.klein) this.maleBannerIn(Z, c, R.x + (R.w - 520) / 2, R.y + 96, 520, 76, C, blink, { f: 'fein', gewicht: 700, px: 12, sperr: 1 });
-    if (this.todAn) this.maleTodIn(Z, c, R.x + (R.w - 600) / 2, R.y + 150, 600, 230, C);
+    if (Sp) { const F0 = this.FELD; Z.linie(GF.x + GF.w, F0.y + 8, GF.x + GF.w, F0.y + F0.h - 8, C.dunkel, 1); this.maleTafeln(c, Z, Sp, C, t); }   // die Trennlinie gehört zur Spalte: Sie rückt nicht mit unter ein Banner
+    if (I && !I.klein) { const q = this.bannerOrt(); this.maleBannerIn(Z, c, q.x, q.y, q.w, q.h, C, blink, { f: 'fein', gewicht: 700, px: 12, sperr: 1 }); }
+    if (this.todAn) { const q = this.todOrt(); this.maleTodIn(Z, c, q.x, q.y, q.w, q.h, C); }
     // Meldezeile: Verbindung und Ort, rechts eine kurze Rückmeldung. Eine lang stehende Warnung nimmt die ganze Zeile.
     const zy = R.y + R.h - 20, zw = R.w - 16;
     Z.linie(R.x + 8, zy - 3.5, R.x + R.w - 8, zy - 3.5, C.dunkel, 1);
@@ -387,10 +418,10 @@ export class TypC extends Typ {
      Die Flugrichtungsmarke wandert mit dem Steigwinkel über oder unter die Horizontlinie. Dazu Kursband und Leitern für Tempo und Höhe.
      Das Gelände kennt das Programm nicht, und die Fluglage (Nicken, Rollen) meldet das Spiel nicht: Das Bild ist ein Schema. */
   maleFlug(k) {
-    const { c, Z, R } = k, x = R.x, y = R.y, w = R.w, h = R.h, mx = x + w / 2, hy = Math.round(y + h * 0.47), brenn = w * 0.9, kd = (this.kursG || 0) * D;
+    const { c, Z, R } = k, x = R.x, y = R.y, w = R.w, h = R.h, mx = x + w / 2, hy = Math.round(y + h * 0.47), brenn = w * 0.9, kd = RUHIG.matches ? 0 : (this.kursG || 0) * D;   // mit „Bewegung reduzieren“ dreht die Ebene nicht mit dem Kurs: Der steht im Kursband
     const versatz = klemme(Math.tan(this.steigW) * brenn, -h * 0.3, h * 0.3), fy = hy - versatz; let masche = 0;
     if (W.nah) {
-      const H = this.augH === null ? null : Math.exp(this.augH);
+      const H = this.augBild === null ? null : Math.exp(this.augBild);
       this.himmel.zeichne(c, { x, y, w, horizont: hy, brenn, kurs: kd, farben: [C.matt, C.klar] });
       masche = zeichneEbene(c, { x, y, w, h, horizont: hy, brenn, hoehe: H === null ? 1000 : H, ox: this.ox, oy: this.oy, kurs: kd, farben: H === null ? [C.fein, C.fein, C.dunkel] : [C.dunkel, C.matt, C.mittel], dicke: 1 });
       if (H === null) masche = 0;
@@ -417,8 +448,8 @@ export class TypC extends Typ {
       this.t(lx, ly - 7, name, 9.5, C.mittel, { aus: seite > 0 ? 'l' : 'r', sperr: 1.4, max: 72 }); this.t(lx, ly + lh + 15, einheit, 9.5, C.mittel, { aus: seite > 0 ? 'l' : 'r', sperr: 1.4 });
     };
     const weit = zahl(W.hoehe) && Math.abs(W.hoehe) > 20000;
-    leiter(x + 80, -1, W.tempo, 160, 10, 5, G('Tempo'), 'M/S', zahl(W.tempo) ? NF0.format(W.tempo) : '--');
-    leiter(x + w - 80, 1, W.hoehe, weit ? 16000 : 1600, weit ? 1000 : 100, 5, G('Höhe'), weit ? 'KM' : 'M', zahl(W.hoehe) ? NF0.format(weit ? W.hoehe / 1000 : W.hoehe) : '--', weit ? 1000 : 1);
+    leiter(x + LEITER_X, -1, W.tempo, 160, 10, 5, G('Tempo'), 'M/S', zahl(W.tempo) ? NF0.format(W.tempo) : '--');
+    leiter(x + w - LEITER_X, 1, W.hoehe, weit ? 16000 : 1600, weit ? 1000 : 100, 5, G('Höhe'), weit ? 'KM' : 'M', zahl(W.hoehe) ? NF0.format(weit ? W.hoehe / 1000 : W.hoehe) : '--', weit ? 1000 : 1);
     // Flugrichtung: Kreis mit Flügeln, wandert mit dem Steigwinkel
     Z.kreis(mx, fy, 8, C.weiss, 1.5); Z.linie(mx - 24, fy, mx - 8, fy, C.weiss, 1.5); Z.linie(mx + 8, fy, mx + 24, fy, C.weiss, 1.5); Z.linie(mx, fy - 8, mx, fy - 16, C.weiss, 1.5);
     // Radarhöhe unten in der Mitte
@@ -570,6 +601,6 @@ export class TypC extends Typ {
 
   // ---- Schnittstelle der Regie
   zeige() { this.setzeFlaechen(); this.neuVoll = true; }
-  banner(an, titel, text, art, klein) { super.banner(an, titel, text, art, klein); this.neuVoll = true; }
+  banner(an, titel, text, art, klein) { const vor = this.bannerPlatz(); super.banner(an, titel, text, art, klein); if (vor !== this.bannerPlatz()) this.legeListen(); this.neuVoll = true; }
   tod(an) { super.tod(an); this.neuVoll = true; }
 }

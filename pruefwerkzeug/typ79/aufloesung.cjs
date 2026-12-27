@@ -1,0 +1,56 @@
+// Optionen der Version 2 (Typ-79-C): die Auswahl „Auflösung“ und „Grafik“, im Test-Browser (Node mit Playwright).
+//
+//   node aufloesung.cjs [--adresse=http://127.0.0.1:8942] [--profil=3] [--bilder=<ordner>]
+//
+// Geprüft wird auf einem Bildschirm mit 2560 × 1440 Punkten und auf einem 4K-Bildschirm (1920 × 1080 mit Skalierung 200 %):
+// „Automatisch“ folgt dem Bildschirm und der Stufe der Grafik (hoch bis 4K, mittel bis WQHD, sparsam bis Full HD), die festen
+// Stufen begrenzen das Bild, der markierte Knopf und das Profil folgen der Wahl, und die Zeile darunter nennt die Größe.
+// --bilder legt je Bildschirm ein Bild der Optionen ab. Überschreibt die Darstellung im gewählten Profil und stellt sie am Ende
+// auf „Automatisch“ zurück. Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
+const { chromium } = require('playwright');
+const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
+(async () => {
+  const basis = String(arg.adresse || 'http://127.0.0.1:8942').replace(/\/$/, '');
+  const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--headless=new', '--no-sandbox'] } : {}); let schlecht = 0;
+  const pruefe = (gut, text) => { console.log((gut ? 'ok      ' : 'FEHLER  ') + text); if (!gut) schlecht++; };
+  for (const [w, h, dpr, name] of [[2560, 1440, 1, 'WQHD-Bildschirm'], [1920, 1080, 2, '4K-Bildschirm mit Skalierung 200 %']]) {
+    const k = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, locale: 'de-DE' });
+    await k.addCookies([{ name: 'scp', value: String(arg.profil || 3), url: basis }]);
+    const p = await k.newPage(); const fehler = [];
+    p.on('pageerror', e => fehler.push(String(e.stack || e).slice(0, 300)));
+    await p.addInitScript(() => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: '' }; window.SCHNELL = true; });
+    await p.goto(basis + '/typ79c');
+    await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 60000 });
+    await p.evaluate(() => { TYP79.regie.setze({ guete: 'hoch', aufl: 'auto' }); TYP79.engine.einzelbild(1); });
+    const lies = () => p.evaluate(() => { const e = TYP79.engine, r = TYP79.regie.akt.r; return { bw: e.bw, bh: e.bh, guete: e.guete, aufl: e.aufl, cv: [r.cv.width, r.cv.height], prof: PROF.d.t79.aufl, gp: PROF.d.t79.guete, zeile: (document.getElementById('o_rate') || {}).textContent || '', an: [...document.querySelectorAll('#o_aufl .on')].map(x => x.dataset.v).join(','), anG: [...document.querySelectorAll('#o_guete .on')].map(x => x.dataset.v).join(',') }; });
+    await p.evaluate(() => TYP79.regie.menue()); await p.waitForSelector('#o_aufl button', { timeout: 5000 });
+    let s = await lies(); const voll = [w * dpr, h * dpr];
+    console.log('--- ' + name + ': ' + JSON.stringify(s));
+    pruefe(s.bw === voll[0] && s.bh === voll[1], name + ', Automatisch und Hoch: Bild ' + s.bw + ' × ' + s.bh + ' (Bildschirm ' + voll.join(' × ') + ')');
+    pruefe(s.an === 'auto' && s.anG === 'hoch', 'Markiert sind Automatisch und Hoch (' + s.an + ', ' + s.anG + ')');
+    for (const [v, grenze] of [['fhd', [1920, 1080]], ['wqhd', [2560, 1440]], ['uhd', [3840, 2160]], ['auto', [3840, 2160]]]) {
+      await p.click('#o_aufl button[data-v="' + v + '"]'); await p.evaluate(() => TYP79.engine.einzelbild(TYP79.engine.zeit + 0.1)); s = await lies();
+      const soll = [Math.min(voll[0], grenze[0]), Math.min(voll[1], grenze[1])];
+      pruefe(s.bw === soll[0] && s.bh === soll[1], 'Auflösung ' + v + ': Bild ' + s.bw + ' × ' + s.bh + ' (Soll ' + soll.join(' × ') + '), Schirmbild ' + s.cv.join(' × '));
+      pruefe(s.an === v && s.prof === v, 'Auflösung ' + v + ': markiert ' + s.an + ', im Profil ' + s.prof);
+      pruefe(s.zeile.includes(s.bw + ' × ' + s.bh), 'Zeile darunter nennt die Größe: ' + s.zeile);
+    }
+    // Automatisch folgt der Stufe der Grafik
+    for (const [g, grenze] of [['mittel', [2560, 1440]], ['sparsam', [1920, 1080]], ['hoch', [3840, 2160]]]) {
+      await p.click('#o_guete button[data-v="' + g + '"]'); await p.evaluate(() => TYP79.engine.einzelbild(TYP79.engine.zeit + 0.1)); s = await lies();
+      const soll = [Math.min(voll[0], grenze[0]), Math.min(voll[1], grenze[1])];
+      pruefe(s.bw === soll[0] && s.bh === soll[1] && s.guete === g, 'Grafik ' + g + ' mit Auflösung Automatisch: Bild ' + s.bw + ' × ' + s.bh + ' (Soll ' + soll.join(' × ') + ')');
+    }
+    // Feste Auflösung gilt unabhängig von der Stufe
+    await p.click('#o_aufl button[data-v="uhd"]'); await p.click('#o_guete button[data-v="sparsam"]'); await p.evaluate(() => TYP79.engine.einzelbild(TYP79.engine.zeit + 0.1)); s = await lies();
+    pruefe(s.bw === Math.min(voll[0], 3840) && s.guete === 'sparsam', 'Sparsam mit fester Auflösung 4K: Bild ' + s.bw + ' × ' + s.bh);
+    await p.click('#o_aufl button[data-v="auto"]'); await p.click('#o_guete button[data-v="auto"]');
+    if (arg.bilder) await p.screenshot({ path: String(arg.bilder).replace(/\/$/, '') + '/optionen-' + w * dpr + 'x' + h * dpr + '.png' });
+    await p.waitForTimeout(1500);   // das Profil speichert verzögert: erst danach schließen, sonst bleibt ein Zwischenstand stehen
+    pruefe(!fehler.length, 'keine Fehler der Seite' + (fehler.length ? ': ' + fehler[0] : ''));
+    await k.close();
+  }
+  await b.close();
+  console.log(schlecht ? schlecht + ' FEHLER' : 'alles in Ordnung');
+  process.exit(schlecht ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(2); });

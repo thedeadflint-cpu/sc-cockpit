@@ -11,7 +11,8 @@
   Punkte groß und wurde auf den Bildschirm umgerechnet.
 - Typ-79-C, Flug: ein flaches Gitter unter dem Schiff. Es zieht mit dem Tempo durch, dreht mit dem Kurs und zeigt die
   Höhe über Grund. Im freien Raum ziehen Sterne vorbei und stehen, wenn das Schiff steht. Die Grafik folgt Tempo,
-  Steigen und Drehen. Seitwärts, rückwärts, Nicken und Rollen meldet das Spiel nicht.
+  Steigen und Drehen. Seitwärts, rückwärts, Nicken und Rollen meldet das Spiel nicht. Mit „Bewegung reduzieren“
+  stehen Gitter und Sterne still.
 - Typ-79-C, Kampf: je Bordwaffe Alpha-Schaden, DPS, Dauer-DPS, Reichweite, Projektiltempo, Schussfolge und
   Schadensart ab Werk, die Summe und das Bild „Feuerkraft nach Entfernung“, dazu Raketen ab Werk und Täuschkörper.
 - Typ-79-C, Quantum: Bahn und Antrieb stehen auf einem Schirm. Im Sprung laufen Sternstreifen aus der Bildmitte, der
@@ -31,6 +32,10 @@
   stellt Auflösung und Grafik weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
 - Typ-79-C zeigt auf kleinen Bildschirmen (Handy, kleines Fenster) einen Hinweis auf Klassik und Leitstand. Die
   Sperre im Hochformat ist entfallen.
+- Typ-79-C: Ein großes Warnbanner („Rakete im Anflug“, „Quantensprung abgebrochen“, Störungen) schneidet keine
+  Zeile mehr an und verdeckt nichts, was sich antippen lässt: Listen und Tabellen rücken darunter zusammen, in
+  Flug, Quantum, Scan, Bergbau, Bergung und Tanken liegt es in der Grafik. Unter dem Bild beim Tod lässt sich so
+  lange nichts antippen.
 - Auswahl beim Start: drei Karten in einer Reihe, Tasten 1 bis 3.
 - `quelltext/werkzeug/version.py` erzeugt die Windows-Ressource neu, wenn die neue Versionsnummer länger oder kürzer
   ist als die alte.

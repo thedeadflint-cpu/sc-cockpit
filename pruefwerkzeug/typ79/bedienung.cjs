@@ -4,8 +4,8 @@
 //
 // Geprüft wird in beiden Anordnungen (q = quer, h = hochkant), was die Lizenz der Fan-Werkzeuge und die eigene Vorsicht verlangen:
 // Ein Tipp löst genau eine Aktion aus, gefährliche Aktionen (Notausstieg, Schleudersitz) nur nach dem Halten, mit Sperre sendet
-// nichts, und eine Stelle, unter der das Blatt oder das Format wechselt, löst nichts mehr aus. Dazu: Reiter, Blätter, die Tafel
-// „Assistenten“ neben der Grafik, Menü und die Tastatur.
+// nichts, und eine Stelle, unter der das Blatt oder das Format wechselt, löst nichts mehr aus. Das große Warnbanner verdeckt
+// nichts Berührbares (Listen rücken darunter), was das Todesbild verdeckt, ist nicht zu treffen. Dazu: Reiter, Blätter, die Tafel „Assistenten“ neben der Grafik, Menü und die Tastatur.
 // Die Stellen zum Antippen sucht die Probe selbst: Sie fährt mit dem Zeiger ein Raster ab und merkt sich, was die Engine dort trifft.
 // Gedrückt und losgelassen wird danach mit der echten Maus des Test-Browsers. Die Uhr der Engine stellt die Probe von Hand,
 // so dauern Haltezeiten genau so lang wie verlangt. Aktionen gehen dabei nicht ans Spiel: Das Programm läuft mit Beispieldaten.
@@ -39,6 +39,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     // Helfer in der Seite. Die Seite verbietet eval, ein eingefügtes Skript ist erlaubt.
     await p.addScriptTag({ content: `
       window.zeige = (seite, blatt) => { const r = TYP79.regie; if (r.E.seite !== seite) r.reiter(seite); if (blatt) { r.blattWahl[r.V.seite] = blatt; r.stand(); } };
+      window.warte = ms => new Promise(r => setTimeout(r, ms));
       window.GESENDET = []; { const r = TYP79.regie, alt = r.sende.bind(r); r.sende = (name, o) => { window.GESENDET.push([name, o && o.confirm ? 1 : 0]); return alt(name, o); }; }
       // Raster mit dem Zeiger abfahren: Was trifft die Engine wo? Ergebnis: Mitte jeder Stelle in Bildpunkten der Seite
       window.suche = schritt => { const c = document.getElementById('bild'), q = c.getBoundingClientRect(), E = TYP79.engine, M = new Map();
@@ -206,6 +207,99 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     } else await drehe(lage);
     s = await lies(); pruefe(s.n === vor, '„' + haltName + '“ löst aus, obwohl das Format unter dem Finger gewechselt hat (' + (s.n - vor) + ')');
     pruefe(s.hoch === hoch, 'Das Gerät steht am Ende nicht wieder in der Anordnung ' + lage[0]);
+    // 12 Das große Warnbanner (Rakete im Anflug) verdeckt nichts, was sich antippen lässt: Listen, Tabellen und Blätter aus Text
+    //    rücken darunter zusammen, über einer Grafik liegt es in der Grafik. In einer Liste rücken die Zeilen mit: Wo vorher die
+    //    erste Zeile stand, ist mit Banner nichts zu treffen, jede gezeigte Zeile ist an ihrem neuen Platz zu treffen, ein Tipp
+    //    dort öffnet genau ihren Eintrag, und ein Finger, der beim Erscheinen des Banners auf einer Zeile liegt, löst nichts aus.
+    //    Danach auf jedem Blatt jedes Reiters: Das Banner steht ganz im Fenster des Blatts, und keine berührbare Stelle liegt
+    //    darunter. Das Todesbild liegt über dem Blatt: Was es verdeckt, ist nicht zu treffen.
+    const trifft = (x, y) => p.evaluate(({ x, y }) => { document.getElementById('bild').dispatchEvent(new PointerEvent('pointermove', { clientX: x, clientY: y, pointerType: 'mouse', bubbles: true })); const f = window.TYP79.engine.schwebt; return (f && f.id) || ''; }, { x, y });
+    const offen = () => p.evaluate(() => { const d = document.querySelector('dialog[open]'); return d ? d.textContent.replace(/\s+/g, ' ') : ''; });
+    const zu = async () => { await p.evaluate(() => { const d = document.querySelector('dialog[open]'); if (d) d.close(); }); await weiter(0.3); };
+    const klick = async o => { await p.mouse.move(o.x, o.y); await p.mouse.down(); await weiter(0.2); await p.mouse.up(); await weiter(0.3); };
+    // Lage des Banners: steht es groß, liegt es ganz im Fenster des Blatts, welche Stellen liegen darunter, macht das Blatt ihm Platz
+    const banner = () => p.evaluate(() => { const A = window.TYP79.regie.akt, I = A.bannerInfo, q = A.bannerOrt(), F = A.L.F.blatt;
+      return { gross: !!(I && !I.klein), platz: A.bannerPlatz(), g: (A.V.def && A.V.def.g) || '', innen: q.x >= F.x && q.y >= F.y && q.x + q.w <= F.x + F.w && q.y + q.h <= F.y + F.h,
+        unter: A.r.flaechen.filter(f => f.x < q.x + q.w && f.x + f.w > q.x && f.y < q.y + q.h && f.y + f.h > q.y).map(f => f.id) }; });
+    // Die gezeigten Zeilen der Liste des Blatts: Name der Stelle und des Eintrags, der dort steht
+    const gezeigt = () => p.evaluate(() => { const r = window.TYP79.regie, z = r.V.zu, L = r.V.L || {}, ab = (z.ab | 0) * (z.n || 0), n = Math.min((L.zeilen || []).length - ab, z.n || 0), P = [];
+      for (let j = 0; j < n; j++) P.push({ id: 'feld-z' + (z.je ? Math.floor(j / z.je) * z.reihen + j % z.je : j), name: String((L.zeilen[ab + j].z || [''])[0]) }); return P; });
+    const passt = (text, name) => text.toLowerCase().includes(name.toLowerCase());
+    await fuehre("TYP79.DEMO.rakFest = 0; zeige('inventar', 'plaene'); await warte(1500)"); await weiter(5.5); await suche();
+    const zeilen = Object.keys(ort).filter(id => /^feld-z\d+$/.test(id)).map(id => ({ id, x: ort[id].x, y: ort[id].y }));
+    let reihe = await gezeigt();
+    pruefe(reihe.length >= 6 && reihe.every(q => !!ort[q.id]), 'Inventar zeigt ' + reihe.length + ' Zeilen, zu treffen sind davon ' + reihe.filter(q => !!ort[q.id]).length);
+    const alt0 = ort['feld-z0'], alt1 = ort['feld-z1'], name0 = reihe.length ? reihe[0].name : '';
+    pruefe(!(await banner()).gross, 'Ausgangslage: Über dem Inventar steht schon ein Banner');
+    if (alt0 && alt1) {
+      // Der Finger liegt auf der zweiten Zeile, dann erscheint das Banner
+      vor = (await lies()).n;
+      await p.mouse.move(alt1.x, alt1.y); await p.mouse.down(); await weiter(0.2);
+      await fuehre("TYP79.DEMO.stelle('kampf'); TYP79.DEMO.rakFest = 2; await warte(400)"); await weiter(1.0);
+      let z = await banner();
+      pruefe(z.gross && z.platz > 0, 'Das Banner „Rakete im Anflug“ steht nicht über dem Inventar, oder das Blatt macht ihm keinen Platz');
+      await p.mouse.up(); await weiter(0.3);
+      pruefe(!await offen() && (await lies()).n === vor, 'Ein Finger, der beim Erscheinen des Banners auf einer Zeile liegt, löst beim Loslassen etwas aus');
+      await zu();
+      pruefe(z.innen && !z.unter.length, 'Inventar: Das Banner ragt aus dem Fenster oder liegt über berührbaren Stellen (' + z.unter.join(', ') + ')');
+      // Die Zeilen sind unter das Banner gerückt
+      await suche(); reihe = await gezeigt();
+      pruefe(reihe.length >= 6 && reihe.every(q => !!ort[q.id]), 'Mit Banner zeigt Inventar ' + reihe.length + ' Zeilen, zu treffen sind davon ' + reihe.filter(q => !!ort[q.id]).length);
+      pruefe(reihe.length > 0 && reihe[0].name === name0, 'Mit Banner beginnt die Liste mit einem anderen Eintrag');
+      pruefe(!!ort['feld-z0'] && ort['feld-z0'].y > alt0.y + 20, 'Mit Banner steht die erste Zeile nicht tiefer als vorher');
+      pruefe(await trifft(alt0.x, alt0.y) === '', 'Wo ohne Banner die erste Zeile stand, ist mit Banner etwas zu treffen');
+      vor = (await lies()).n; await klick(alt0);
+      pruefe(!await offen() && (await lies()).n === vor, 'Ein Tipp auf das Banner löst etwas aus');
+      await zu();
+      // Ein Tipp auf eine Zeile an ihrem neuen Platz öffnet ihren Eintrag: die erste, die letzte der linken Spalte, die letzte überhaupt
+      for (const q of [reihe[0], reihe[Math.ceil(reihe.length / 2) - 1], reihe[reihe.length - 1]]) {
+        if (!q || !ort[q.id]) { pruefe(false, 'Mit Banner fehlt die Stelle einer gezeigten Zeile'); continue; }
+        await klick(ort[q.id]); const text = await offen();
+        pruefe(passt(text, q.name), 'Mit Banner öffnet der Tipp auf „' + q.name + '“ ' + (text ? 'einen anderen Eintrag: ' + text.slice(0, 60) : 'nichts'));
+        await zu();
+      }
+      // Ohne Banner steht alles wieder am alten Platz
+      await fuehre("TYP79.DEMO.rakFest = 0; await warte(400)"); await weiter(1.0);
+      z = await banner();
+      pruefe(!z.gross && z.platz === 0, 'Das Banner steht noch, obwohl keine Rakete mehr anfliegt');
+      pruefe(await trifft(alt0.x, alt0.y) === 'feld-z0', 'Ohne Banner ist die erste Zeile nicht wieder an ihrem Platz zu treffen');
+      await klick(alt0); const text = await offen();
+      pruefe(passt(text, name0), 'Ohne Banner öffnet der Tipp auf die erste Zeile nicht ihren Eintrag');
+      await zu();
+    }
+    // Jedes Blatt jedes Reiters mit demselben Alarm: Das Banner steht im Fenster, und nichts Berührbares liegt darunter
+    const arten = {};
+    for (const seite of REITER.slice(1)) {
+      await fuehre("zeige('" + seite + "'); TYP79.DEMO.stelle('kampf'); TYP79.DEMO.rakFest = 2; await warte(300)"); await weiter(0.8);
+      const n = (await lies()).blaetter;
+      for (let i = 0; i < n; i++) {
+        if (i) { await fuehre('TYP79.regie.blatt(' + i + '); await warte(200)'); await weiter(0.8); }
+        const z = await banner(); arten[z.g] = 1;
+        pruefe(z.gross && z.innen && !z.unter.length, 'Reiter ' + seite + ', Blatt ' + (i + 1) + ': ' + (!z.gross ? 'Das Banner steht nicht' : !z.innen ? 'Das Banner ragt aus dem Fenster des Blatts' : 'Unter dem Banner liegen berührbare Stellen: ' + z.unter.join(', ')));
+      }
+      if (n > 1) { await fuehre('TYP79.regie.blatt(0); await warte(200)'); await weiter(0.4); }
+    }
+    // Das Blatt der Störgeräte gibt es nur mit einem Schiff, das eines trägt
+    await fuehre("TYP79.regie.demoZeige('inter'); TYP79.DEMO.rakFest = 2; await warte(600)"); await weiter(1.0);
+    { const z = await banner(); arten[z.g] = 1; pruefe(z.g === 'geraet' && z.gross && z.platz > 0 && z.innen && !z.unter.length, 'Blatt der Störgeräte: ' + JSON.stringify(z)); }
+    pruefe(['flug', 'kampf', 'scan', 'arbeit', 'tank', 'quantum', 'koerper', 'liste', 'geraet'].every(g => arten[g]), 'Nicht jede Art von Blatt kam mit Banner vor: ' + Object.keys(arten).join(', '));
+    // Flug mit demselben Alarm: Das Banner liegt in der Grafik, die Felder der Assistenten und die Schnellbefehle bleiben zu treffen
+    await fuehre("zeige('flug', 'lage'); TYP79.DEMO.stelle('kampf'); TYP79.DEMO.rakFest = 2; await warte(400)"); await weiter(1.0); await suche(); s = await lies();
+    pruefe((await banner()).gross, 'Das Banner „Rakete im Anflug“ steht in Flug nicht');
+    pruefe(s.felder.length === 14, 'Mit Banner hat die Tafel „Assistenten“ ' + s.felder.length + ' Felder statt 14');
+    for (let i = 0; i < s.felder.length; i++) pruefe(!!ort[N.feld(i)], 'Mit Banner ist Feld ' + (i + 1) + ' der Assistenten nicht zu treffen');
+    for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Mit Banner ist Schnellbefehl ' + (i + 1) + ' nicht zu treffen');
+    // Todesbild über der Liste: Was es verdeckt, ist nicht zu treffen
+    await fuehre("TYP79.DEMO.rakFest = null; zeige('inventar', 'plaene'); await warte(600)"); await weiter(1.5);
+    await fuehre("TYP79.regie.demoZeige('tod'); await warte(400)"); await weiter(1.0);
+    pruefe(await p.evaluate(() => !!window.TYP79.regie.akt.todAn), 'Das Todesbild steht nicht');
+    const unter = []; for (const z of zeilen) if (await trifft(z.x, z.y) === '') unter.push(z);
+    pruefe(unter.length >= 1 && unter.length < zeilen.length, 'Unter dem Todesbild liegen ' + unter.length + ' von ' + zeilen.length + ' Zeilen (erwartet: einige, nicht alle)');
+    vor = (await lies()).n;
+    if (unter.length) await klick(unter[0]);
+    pruefe(!await offen() && (await lies()).n === vor, 'Ein Tipp auf eine Zeile unter dem Todesbild löst etwas aus');
+    await zu();
+    s = await lies();
     await fuehre("zeige('auto')");
     console.log('Typ-79-C ' + lage[0] + ': ' + punkte + ' Prüfpunkte, ' + (fehler.length ? fehler.length + ' Fehler\n  ' + fehler.join('\n  ') : 'alles in Ordnung') + ' · gesendet in der Probe: ' + s.n);
     schlecht += fehler.length;
