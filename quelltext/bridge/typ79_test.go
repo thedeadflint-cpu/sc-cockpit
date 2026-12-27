@@ -7,8 +7,8 @@ import (
 	"testing"
 )
 
-// Version 2 (Typ 79): drei Adressen für eine Seite, die Module unter dem Stand des Programms, Schriften,
-// Vorschaubilder und die Auswahl beim Start mit sechs Karten.
+// Version 2 (Typ 79): zwei Adressen für eine Seite, die Module unter dem Stand des Programms, Schriften,
+// Vorschaubilder und die Auswahl beim Start mit vier Karten. Typ-79-B und die MFD-Ansicht gibt es seit 5.9.1 nicht mehr.
 func TestTyp79(t *testing.T) {
 	a := testApp(t, true)
 	pc, lh := "127.0.0.1:50000", "127.0.0.1:8942"
@@ -34,7 +34,7 @@ func TestTyp79(t *testing.T) {
 		return b
 	}
 	var typ79 string
-	for _, g := range []string{"a", "b", "c"} {
+	for _, g := range []string{"a", "c"} {
 		b := seite("/typ79" + g)
 		if !istTyp79(b) {
 			t.Errorf("/typ79%s liefert nicht die Seite der Version 2", g)
@@ -48,10 +48,13 @@ func TestTyp79(t *testing.T) {
 		}
 	}
 	// Die Seite bietet ohne WebGL 2 die anderen Ansichten an
-	for _, l := range []string{"klassik", "mfd", "leitstand"} {
+	for _, l := range []string{"klassik", "leitstand"} {
 		if !strings.Contains(typ79, `data-l="`+l+`"`) {
 			t.Errorf("Hinweis ohne Weg zur Ansicht %s", l)
 		}
+	}
+	if strings.Contains(typ79, `data-l="mfd"`) {
+		t.Errorf("Hinweis bietet noch die entfernte MFD-Ansicht an")
 	}
 	// Im Profil: als feste Vorgabe startet das Gerät direkt, sonst fragt die Auswahl; der Wechsel aus einer Ansicht kommt immer an
 	setze := func(daten string) {
@@ -60,7 +63,7 @@ func TestTyp79(t *testing.T) {
 			t.Fatalf("Profil speichern (%s): %d %s", daten, w.Code, w.Body.String())
 		}
 	}
-	for _, l := range []string{"typ79a", "typ79b", "typ79c"} {
+	for _, l := range []string{"typ79a", "typ79c"} {
 		setze(`{"look":"` + l + `","wahl":0}`)
 		if !istTyp79(seite("/")) || !istTyp79(seite("/index.html")) || !istTyp79(seite("/?demo")) {
 			t.Errorf("%s als feste Vorgabe: / liefert nicht Typ 79", l)
@@ -77,9 +80,6 @@ func TestTyp79(t *testing.T) {
 		}
 		if !istTyp79(seite("/?ansicht")) {
 			t.Errorf("%s: Wechsel mit ?ansicht kommt nicht bei Typ 79 an", l)
-		}
-		if b := seite("/?mfd"); !strings.Contains(b, `id="modes"`) || strings.Contains(b, `id="canvas"`) || istTyp79(b) { // die MFD-Seite: Reiterleiste, aber keine Fensterfläche
-			t.Errorf("%s: ?mfd bleibt nicht bei der MFD-Ansicht", l)
 		}
 	}
 	// Unbekannte Geräte gibt es nicht: klassisch
@@ -101,7 +101,7 @@ func TestTyp79(t *testing.T) {
 		}
 		return nil
 	})
-	if len(module) < 18 {
+	if len(module) < 17 {
 		t.Fatalf("nur %d Module eingebaut: %v", len(module), module)
 	}
 	vorhanden := map[string]bool{}
@@ -109,10 +109,13 @@ func TestTyp79(t *testing.T) {
 		vorhanden[m] = true
 	}
 	for _, muss := range []string{"haupt.js", "regie.js", "optionen.js", "ton.js", "kern/engine.js", "kern/roehre.js", "kern/shader.js", "kern/zeichner.js", "kern/bauteile.js", "kern/draht.js",
-		"daten/modell.js", "daten/demo.js", "blatt/blaetter.js", "blatt/grafik.js", "typ/basis.js", "typ/a.js", "typ/b.js", "typ/c.js", "lib/three.module.js", "lib/three.core.js"} {
+		"daten/modell.js", "daten/demo.js", "blatt/blaetter.js", "blatt/grafik.js", "typ/basis.js", "typ/a.js", "typ/c.js", "lib/three.module.js", "lib/three.core.js"} {
 		if !vorhanden[muss] {
 			t.Errorf("Modul %s fehlt im Programm", muss)
 		}
+	}
+	if vorhanden["typ/b.js"] {
+		t.Errorf("Das Modul des entfernten Geräts Typ-79-B liegt noch im Programm")
 	}
 	imp := regexp.MustCompile(`(?:from\s*|import\s*\(\s*|import\s+)['"](\.{1,2}/[^'"]+)['"]`)
 	for _, m := range module {
@@ -189,20 +192,20 @@ func TestTyp79(t *testing.T) {
 		}
 	}
 
-	// Auswahl beim Start: sechs Karten in fester Reihenfolge, die drei Geräte mit je einem Bild im Querformat
+	// Auswahl beim Start: vier Karten in fester Reihenfolge, die beiden Geräte mit je einem Bild im Querformat
 	start := seite("/start")
 	pos := -1
-	for _, n := range []string{"klassik", "mfd", "leitstand", "typ79a", "typ79b", "typ79c"} {
+	for _, n := range []string{"klassik", "leitstand", "typ79a", "typ79c"} {
 		i := strings.Index(start, `data-l="`+n+`"`)
 		if i < 0 || i < pos {
 			t.Errorf("Auswahl: Karte %s fehlt oder steht an falscher Stelle", n)
 		}
 		pos = i
 	}
-	if n := strings.Count(start, `class="karte`); n != 6 {
-		t.Errorf("Auswahl mit %d Karten, erwartet 6", n)
+	if n := strings.Count(start, `class="karte`); n != 4 {
+		t.Errorf("Auswahl mit %d Karten, erwartet 4", n)
 	}
-	for _, n := range []string{"typ79a", "typ79b", "typ79c"} {
+	for _, n := range []string{"typ79a", "typ79c"} {
 		if !strings.Contains(start, `"/v/`+n+`.webp"`) {
 			t.Errorf("Auswahl verweist nicht auf /v/%s.webp", n)
 		}

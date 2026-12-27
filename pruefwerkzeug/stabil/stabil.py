@@ -19,7 +19,7 @@ from playwright.async_api import async_playwright
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from aufbau import PASSPHRASE, SPIELER, WURZEL, Stand, warte  # noqa: E402
 
-ANSICHTEN = {"klassik": "/klassik", "mfd": "/?mfd", "leitstand": "/leitstand"}
+ANSICHTEN = {"klassik": "/klassik", "leitstand": "/leitstand"}
 
 # Findet die Suche nach Text einen Knopf nicht, steht hier je Ansicht ein CSS-Selektor:
 #   menue    öffnet Menü oder Optionen          trading  wechselt zum Reiter Trading
@@ -27,7 +27,6 @@ ANSICHTEN = {"klassik": "/klassik", "mfd": "/?mfd", "leitstand": "/leitstand"}
 #   start    JS-Ausdruck, der nach jedem Laden einmal läuft, etwa um eine Auswahl beim ersten Start zu schließen
 EIGENHEITEN = {
     "klassik": {"menue": "#optBtn"},
-    "mfd": {"menue": "#bmenu"},
     # Seit 5.6 ist im Leitstand jeder Reiter ein Blatt; dessen Menüknopf zeigt nur ein Symbol. Schmale Geräte haben weiter „Optionen“.
     "leitstand": {"menue": "#lsMenu:visible, #optBtn:visible"},
 }
@@ -287,7 +286,7 @@ async def teil_sprung(p, programm, ansichten, b, bilder):
             m = [x for x in s.meldungen if x.get("pakete", 0) > 0 and x.get("bilder", 0) > 0]
             name = str(m[0].get("ansicht", "")) if m else ""
             namen.append(name)
-            fremd = s.name in ("klassik", "mfd") and name != s.name  # dann zeigt die Adresse eine andere Ansicht als gedacht
+            fremd = s.name == "klassik" and name != s.name  # dann zeigt die Adresse eine andere Ansicht als gedacht
             b.pruefe(f"{s.name}: meldet dem Messprotokoll Pakete und Bilder unter eigenem Namen", bool(name) and not fremd,
                      (f"als „{name}“" + (f": Die Adresse {s.pfad} zeigt also nicht die Ansicht {s.name}" if fremd else "")) if name else f"{len(s.meldungen)} Meldungen: {s.meldungen[:1]}")
         if len(seiten) > 1:
@@ -518,8 +517,6 @@ async def teil_geraete(p, programm, ansichten, b, bilder):
         stand.programm_start()
         stand.spiel(qt="IDLE", op="FLIGHT", space=False)
         adressen = dict(ansichten)
-        if "mfd" in adressen and stand.gibt_es("/mfd"):
-            adressen["mfd"] = "/mfd"  # diese Adresse merkt sich die Ansicht im Profil, /?mfd tut das nicht
         if len(adressen) < 2:
             b.hinweis("Übersprungen: Dafür braucht es mindestens zwei Ansichten.")
             return

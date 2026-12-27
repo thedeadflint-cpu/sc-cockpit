@@ -1,6 +1,6 @@
 # three.js
 
-Grafikbibliothek der Ansichten Typ-79-A, Typ-79-B und Typ-79-C (Version 2 der Oberfläche, Quelltext unter `quelltext/v2/`).
+Grafikbibliothek der Ansichten Typ-79-A und Typ-79-C (Version 2 der Oberfläche, Quelltext unter `quelltext/v2/`).
 
 - Version 0.188.0, Lizenz MIT (`LICENSE` in diesem Ordner, auch unter `lizenzen/three.js-MIT.txt`)
 - Quelle: Paket `three` von npm (https://registry.npmjs.org/three/-/three-0.188.0.tgz), Ordner `build/`

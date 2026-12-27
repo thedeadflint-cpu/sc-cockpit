@@ -1,0 +1,36 @@
+name: Marke umsetzen
+# Von Hand unter „Actions“ starten. Setzt die Marke einer veröffentlichten Version auf den Commit von main mit demselben
+# Inhalt. Nötig nur, wenn main nach dem Veröffentlichen durch einen inhaltsgleichen Commit ersetzt wurde
+# (ENTWICKLUNG.md, „Marke umsetzen“). Release und Pakete bleiben unberührt.
+on:
+  workflow_dispatch:
+    inputs:
+      marke:
+        description: "Marke, etwa v5.9.0. Leer lassen: alle Versionsmarken, die nicht auf main liegen"
+        required: false
+        type: string
+      nur_pruefen:
+        description: "Nur nachsehen, nichts ändern"
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: version
+jobs:
+  marke:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Marke umsetzen
+        env:
+          MARKE: ${{ inputs.marke }}
+          NUR_PRUEFEN: ${{ inputs.nur_pruefen }}
+        run: |
+          schalter=()
+          if [ "$NUR_PRUEFEN" = "true" ]; then schalter+=(--nur-pruefen); fi
+          if [ -n "$MARKE" ]; then schalter+=("$MARKE"); fi
+          bash .github/marke/umsetzen.sh "${schalter[@]}"

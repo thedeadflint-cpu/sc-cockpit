@@ -111,7 +111,7 @@ const PROF = {
   setLang(s) { return fetch('/api/sprache', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s})}).then(() => { location.reload(); }).catch(() => {}); },
   // reload holt den Stand des Programms; eine noch nicht gesendete Änderung von hier entfällt
   reload() { clearTimeout(this.timer); this.timer = 0; location.reload(); },
-  // Eine feste Adresse (/klassik, /mfd, /leitstand) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
+  // Eine feste Adresse (/klassik, /leitstand, /typ79a, /typ79c) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
   // etwa weil ein anderes Gerät das Profil geändert hat, schreibt sie nicht noch einmal: Sonst laden sich zwei Geräte desselben
   // Profils, die verschiedene Ansichten zeigen, endlos gegenseitig neu. Jedes behält dann seine Adresse und seine Ansicht,
   // im Profil steht die zuletzt geöffnete.
@@ -164,19 +164,16 @@ const UPD = {
     this.neu = m.neu || ''; this.fehler = m.fehler || '';
   }
 };
-// Einstellungen aus Version 5.1 (im Browser gespeichert) einmalig in das noch leere Profil dieses Geräts holen
+// Einstellungen der klassischen Ansicht aus Version 5.1 (im Browser gespeichert) einmalig in das noch leere Profil dieses Geräts holen.
+// PROF.d.mfd sind Einstellungen der MFD-Ansicht, die es bis 5.9.0 gab: Ein Profil, das sie trägt, ist nicht leer.
 (function () {
   if (PROF.d.mfd || PROF.d.klassik || PROF.d.look) return;
   try {
     const g = k => { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; };
-    const mfd = g('scc5'), cfg = g('scc_cfg'), vis = g('scc_vis'), cus = g('scc_cus'), look = localStorage.getItem('scc5look');
-    if (!mfd && !cfg && !vis && !cus && !look) return;
-    if (mfd) PROF.d.mfd = mfd;
-    if (cfg || vis || cus) {
-      PROF.d.klassik = {cfg: cfg || {}, vis: vis || {}, cus: cus || {}, lv: localStorage.getItem('scc_lv') || ''};
-      for (const k of ['view', 'lock']) { const v = localStorage.getItem('scc_' + k); if (v) PROF.d.klassik[k] = v; }
-    }
-    if (look === 'klassik' || look === 'mfd') PROF.d.look = look;
+    const cfg = g('scc_cfg'), vis = g('scc_vis'), cus = g('scc_cus');
+    if (!cfg && !vis && !cus) return;
+    PROF.d.klassik = {cfg: cfg || {}, vis: vis || {}, cus: cus || {}, lv: localStorage.getItem('scc_lv') || ''};
+    for (const k of ['view', 'lock']) { const v = localStorage.getItem('scc_' + k); if (v) PROF.d.klassik[k] = v; }
     PROF.d.aus51 = true;
     PROF.save();
   } catch (e) {}

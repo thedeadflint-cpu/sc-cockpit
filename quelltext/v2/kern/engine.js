@@ -9,7 +9,7 @@ export const BUEHNE = { w: 1600, h: 900 };
 const WENIGER = matchMedia('(prefers-reduced-motion: reduce)');
 export const RUHIG = { aus: false, get matches() { return this.aus || WENIGER.matches; }, get geraet() { return WENIGER.matches; } };
 export const klemme = (v, a, b) => Math.max(a, Math.min(b, v));
-const FOV = 20, RAD = Math.PI / 180, LUFT = 1.012;   // LUFT: etwas Rand um die Bühne, damit beim Schwenk nichts abgeschnitten wird
+const FOV = 20, RAD = Math.PI / 180, LUFT = 1.012;   // LUFT: etwas Rand um die Bühne. Die Kamera steht fest: Das Bild kippt und schwenkt nicht.
 const ABSTAND = (BUEHNE.h / 2) * LUFT / Math.tan(FOV / 2 * RAD);
 
 // Gütestufen: Auflösung, Kantenglättung, Stufen des Überstrahlens, Bildrate
@@ -30,7 +30,6 @@ export class Engine {
     this.szene = new THREE.Scene();
     this.kamera = new THREE.PerspectiveCamera(FOV, 16 / 9, 200, 9000);
     this.kamera.position.set(0, 0, ABSTAND);
-    this.blick = new THREE.Vector3(0, 0, 0);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); this.quad.frustumCulled = false;
     this.quadSzene = new THREE.Scene(); this.quadSzene.add(this.quad);
     this.quadKamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -42,7 +41,6 @@ export class Engine {
     this.matSchluss = this.mat(FS_SCHLUSS, { tSzene: null, tBluete: null, uBluete: 0.62, uKorn: 0.032, uVignette: 0.42, uSaum: 0.0035, uZeit: 0, uBelichtung: 1, uAufl: new THREE.Vector2(1, 1) });
     this.film = this.matSchluss.uniforms;
     this.strahl = new THREE.Raycaster(); this.zeiger = new THREE.Vector2();
-    this.schwenk = { x: 0, y: 0, zx: 0, zy: 0, an: true };
     this.#zeigerEin();
     this.passe();
     if (window.ResizeObserver) new ResizeObserver(() => this.passe()).observe(this.rahmen);
@@ -116,9 +114,7 @@ export class Engine {
     const los = ev => { const g = gedrueckt; gedrueckt = null; if (!g) return; const jetzt = ev.type === 'pointerup' ? triff(ev) : null; g.hoch && g.hoch(jetzt === g || (jetzt && g.id && jetzt.id === g.id)); };
     c.addEventListener('pointerup', los); c.addEventListener('pointercancel', los);
     c.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse') return; const g = triff(ev); c.style.cursor = g && !g.stumm ? 'pointer' : 'default'; if (this.schwebt !== g) { this.schwebt && this.schwebt.schweb && this.schwebt.schweb(false); this.schwebt = g; g && g.schweb && g.schweb(true); } });
-    c.addEventListener('pointerleave', () => { this.schwebt && this.schwebt.schweb && this.schwebt.schweb(false); this.schwebt = null; this.schwenk.zx = this.schwenk.zy = 0; });
-    // Der Blick folgt dem Mauszeiger ein wenig: Glas und Tasten zeigen so ihre Tiefe
-    c.addEventListener('pointermove', ev => { if (ev.pointerType !== 'mouse' || RUHIG.matches || !this.schwenk.an) return; const b = c.getBoundingClientRect(); this.schwenk.zx = klemme((ev.clientX - b.left) / b.width * 2 - 1, -1, 1); this.schwenk.zy = klemme((ev.clientY - b.top) / b.height * 2 - 1, -1, 1); });
+    c.addEventListener('pointerleave', () => { this.schwebt && this.schwebt.schweb && this.schwebt.schweb(false); this.schwebt = null; });
   }
 
   // ---- Bildschleife
@@ -134,11 +130,6 @@ export class Engine {
     if (window.FILM) jetzt = window.FILM.t;
     else if (jetzt - this.letzte < 1 / G.fps - 0.004) return; // Obergrenze der Stufe: Ein Bildschirm mit 120 oder 144 Hz bekommt nur jedes zweite Bild (60 oder 72 je Sekunde)
     const dt = klemme(jetzt - this.letzte, 0, 0.1); this.letzte = jetzt; this.zeit = jetzt; this.bildNr++;
-    const sw = this.schwenk;
-    if (sw.x !== sw.zx || sw.y !== sw.zy) {
-      const k = Math.min(1, dt * 2.6); sw.x += (sw.zx - sw.x) * k; sw.y += (sw.zy - sw.y) * k; if (Math.abs(sw.zx - sw.x) < 0.002) sw.x = sw.zx; if (Math.abs(sw.zy - sw.y) < 0.002) sw.y = sw.zy;
-      const wx = sw.x * 2.4 * RAD, wy = -sw.y * 1.5 * RAD; this.kamera.position.set(Math.sin(wx) * ABSTAND, Math.sin(wy) * ABSTAND, Math.cos(wx) * Math.cos(wy) * ABSTAND); this.kamera.lookAt(this.blick);
-    }
     for (const f of this.vorBild) f(jetzt, dt);
     for (const r of this.roehren) r.leuchte(dt, jetzt);
     const R = this.renderer;

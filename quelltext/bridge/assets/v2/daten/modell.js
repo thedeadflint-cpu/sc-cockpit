@@ -1,5 +1,5 @@
 /* Modell der Version 2: bringt ein Datenpaket des Spiels (so, wie das Programm es unter /events sendet) auf die Werte,
-   die die drei Geräte zeigen. Alle Geräte lesen dasselbe Objekt W. Was das Spiel nicht meldet, steht als null da und
+   die die Geräte zeigen. Alle Geräte lesen dasselbe Objekt W. Was das Spiel nicht meldet, steht als null da und
    erscheint in der Anzeige als Strich: Hier wird nichts geschätzt und nichts erfunden.
    Regeln, die für alle Ansichten gelten (Triebwerksmeldungen nur im SCM-Modus, Arbeitsplatz im Turm eines Bergbauschiffs,
    Energie-Warnung, Geräte für Interdiction und EMP), kommen aus dem gemeinsamen Teil der Seite (ui/gemeinsam.js). */

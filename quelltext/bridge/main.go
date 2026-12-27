@@ -1,4 +1,4 @@
-// SC Cockpit 5 – Brücke zwischen der Star-Citizen-Telemetrie und dem MFD-Dashboard.
+// SC Cockpit 5 – Brücke zwischen der Star-Citizen-Telemetrie und den Ansichten im Browser.
 // Inoffizielles Community-Werkzeug, nicht von CIG/RSI unterstützt.
 package main
 
@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.9.0"
+const version = "5.9.1"
 
 //go:embed assets
 var assets embed.FS

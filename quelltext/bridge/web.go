@@ -263,11 +263,10 @@ func (w *webServer) v2(rw http.ResponseWriter, r *http.Request, rest string) {
 
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
-// seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Die drei Geräte der Version 2
-// (Typ-79-A, B und C) teilen sich eine Seite; welches Gerät sie zeigt, liest sie aus ihrer Adresse oder dem Profil.
+// seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Die beiden Geräte der Version 2
+// (Typ-79-A und C) teilen sich eine Seite; welches Gerät sie zeigt, liest sie aus ihrer Adresse oder dem Profil.
 func (w *webServer) seite(rw http.ResponseWriter, r *http.Request, who caller, name string) {
-	datei := map[string]string{"mfd": "index.html", "leitstand": "leitstand.html", "start": "start.html",
-		"typ79a": "typ79.html", "typ79b": "typ79.html", "typ79c": "typ79.html"}[name]
+	datei := map[string]string{"leitstand": "leitstand.html", "start": "start.html", "typ79a": "typ79.html", "typ79c": "typ79.html"}[name]
 	if datei == "" {
 		datei = "klassik.html"
 	}
@@ -283,23 +282,23 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 	switch {
 	case p == "/" || p == "/index.html":
 		// Die Startadresse zeigt die Ansicht, die im Profil des Geräts steht. Solange das Profil es nicht abstellt,
-		// kommt davor die Auswahl mit allen drei Ansichten. Mit ?ansicht (so wechseln die Seiten untereinander)
-		// und ?demo entfällt die Frage, mit ?mfd bleibt es bei der MFD-Ansicht.
+		// kommt davor die Auswahl mit allen Ansichten. Mit ?ansicht (so wechseln die Seiten untereinander)
+		// und ?demo entfällt die Frage.
 		q := r.URL.Query()
 		look, fragt := w.app.prof.ansicht(w.app.prof.active(r, who.local))
-		_, mfd := q["mfd"]
 		_, direkt := q["ansicht"]
 		_, demo := q["demo"]
-		switch {
-		case mfd:
-			w.seite(rw, r, who, "mfd")
-		case fragt && !direkt && !demo:
+		if fragt && !direkt && !demo {
 			w.seite(rw, r, who, "start")
-		default:
+		} else {
 			w.seite(rw, r, who, look)
 		}
-	case p == "/klassik" || p == "/leitstand" || p == "/mfd" || p == "/start" || p == "/typ79a" || p == "/typ79b" || p == "/typ79c":
+	case p == "/klassik" || p == "/leitstand" || p == "/start" || p == "/typ79a" || p == "/typ79c":
 		w.seite(rw, r, who, p[1:])
+	case p == "/mfd" || p == "/typ79b":
+		// Diese beiden Ansichten gibt es seit 5.9.1 nicht mehr. Ein altes Lesezeichen landet bei der Auswahl, die das dazusagt.
+		rw.Header().Set("Cache-Control", "no-store")
+		http.Redirect(rw, r, "/start?weg="+p[1:], http.StatusSeeOther)
 	case strings.HasPrefix(p, "/v2/"):
 		w.v2(rw, r, p[len("/v2/"):])
 	case strings.HasPrefix(p, "/v/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".webp"):

@@ -1,4 +1,4 @@
-/* Regie der Version 2. Sie hält den Stand der Anzeige (V) aktuell, den die drei Geräte nur noch malen, und führt die Abläufe:
+/* Regie der Version 2. Sie hält den Stand der Anzeige (V) aktuell, den die Geräte nur noch malen, und führt die Abläufe:
    Einschalten, neuer Auftrag als Laufschrift, Warnungen, Raketenalarm, abgebrochener Quantensprung, Tod und Neustart.
    Dieselben Regeln wie in den anderen Ansichten: Die Automatik folgt dem Spiel erst nach drei gleichen Paketen, Hinweise
    zeigen nur an, und ans Spiel geht ausschließlich, was der Spieler selbst antippt (eine Aktion je Tipp, gefährliche nur
@@ -38,7 +38,7 @@ export class Regie {
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
     const R = this.akt = new Typ(engine); this.V = R.V; R.auf = (was, k) => this.vomGeraet(was, k);
-    if (R.fs) R.fs.klick = () => TON.taste();
+    if (R.fs) R.fs.wort = (ab, dauer) => TON.wort(ab, dauer);
     this.setzeGuete();
     this.stand();
   }
@@ -66,7 +66,7 @@ export class Regie {
     const E = this.E; Object.assign(E, o);
     if ('guete' in o) { if (o.guete === 'auto') E.gueteMerk = ''; this.setzeGuete(); }
     if ('ruhig' in o) RUHIG.aus = !!E.ruhig;
-    if ('ton' in o) { TON.schalte(!!E.ton); E.ton = TON.an; if (TON.an) TON.piep(1200, 0.06); }
+    if ('ton' in o) { TON.schalte(!!E.ton); E.ton = TON.an; if (TON.an) TON.probe(); }
     if ('sperre' in o) document.body.classList.toggle('locked', !!E.sperre);
     this.merke(); this.stand();
   }
@@ -139,7 +139,7 @@ export class Regie {
     if (!still) {
       if (w.ab) {
         const x = QWARN.bannerText(strecke); this.sprungBanner = { titel: U(x[0]), text: x[1], art: 'rot', bis: this.uhr() + QWARN.DAUER };
-        if (TON.an) ALARMTON.sprung(); this.stoere(1, 0.5); this.melde([{ t: U(x[0]), u: true, k: 'rot', halt: 200 }, { t: x[1], k: 'rot' }]);
+        TON.abbruch(); this.stoere(1, 0.5); this.melde([{ t: U(x[0]), u: true, k: 'rot', halt: 200 }, { t: x[1], k: 'rot' }]);
       }
       if (w.nav && fz) { const x = QWARN.navText(); if (x) { TON.hinweis(); this.melde([{ t: U(x[0]), u: true, k: 'warn', halt: 200 }, { t: x[1], k: 'warn' }]); } }
       if (fz) {
@@ -175,7 +175,7 @@ export class Regie {
       const a = W.auftrag, as = a.da ? a.id + '\n' + a.ziel + '\n' + a.erledigt : '';
       if (as !== M.auftrag) {
         const neu = !M.auftrag || M.auftrag.split('\n')[0] !== a.id, war = !!M.auftrag; M.auftrag = as;
-        if (a.da) { TON.piep(1400, 0.08, 'square', 0.03); if (this.akt.aufmerken) this.akt.aufmerken(); this.melde(this.auftragZeilen(neu ? 'neu' : 'stand')); }
+        if (a.da) { if (neu) TON.auftrag(); else TON.hinweis(); if (this.akt.aufmerken) this.akt.aufmerken(); this.melde(this.auftragZeilen(neu ? 'neu' : 'stand')); }
         else if (war) this.melde(U('Kein Auftrag mehr verfolgt.'));
       }
     }
@@ -381,7 +381,7 @@ export class Regie {
     await this.melde(this.startZeilen()); if (lauf !== this.lauf) return;
     await this.warte(0.7); if (lauf !== this.lauf) return;
     const a = W.auftrag, M = this.merk; M.auftrag = a.da ? a.id + '\n' + a.ziel + '\n' + a.erledigt : ''; M.status = W.status; this.bereit = true;
-    if (a.da) { TON.piep(1400, 0.08, 'square', 0.03); this.melde(this.auftragZeilen('neu')); }
+    if (a.da) { TON.auftrag(); this.melde(this.auftragZeilen('neu')); }
   }
   setzeTot(an) {
     if (an === this.tot) return;

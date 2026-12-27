@@ -1,8 +1,8 @@
 @echo off
 rem Baut SC-Cockpit.exe aus dem Quelltext.
 rem Voraussetzung: Go 1.24 oder neuer (https://go.dev/dl/) und Git fuer die Abhaengigkeiten.
-rem Beide Oberflaechen liegen schon fertig in bridge\assets\ui (index.html = MFD, klassik.html = Klassik).
-rem Nach Aenderungen in ui\src, ui\klassik, ui\gemeinsam.js oder am Woerterbuch ui\i18n\en.json zuerst:
+rem Die Seiten liegen schon fertig in bridge\assets\ui (klassik.html, leitstand.html, start.html, typ79.html).
+rem Nach Aenderungen in ui, in v2 oder am Woerterbuch ui\i18n zuerst:
 rem   python ui\build.py
 cd /d "%~dp0bridge"
 go build -trimpath -ldflags "-H=windowsgui -s -w" -o "%~dp0SC-Cockpit.exe" .

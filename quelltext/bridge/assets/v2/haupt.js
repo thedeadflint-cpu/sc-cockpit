@@ -10,10 +10,10 @@ import { Regie } from './regie.js';
 import { Optionen } from './optionen.js';
 
 const el = id => document.getElementById(id);
-// Welches der drei Geräte: aus der Adresse (/typ79a, /typ79b, /typ79c), sonst aus dem Profil
+// Welches der beiden Geräte: aus der Adresse (/typ79a, /typ79c), sonst aus dem Profil
 // Jedes Gerät ist ein eigenes Modul: Geladen wird nur das gewählte
-const GERAETE = { a: () => import('./typ/a.js'), b: () => import('./typ/b.js'), c: () => import('./typ/c.js') };
-const kennung = () => { const m = /^\/typ79([abc])$/.exec(location.pathname) || /^typ79([abc])$/.exec(String(PROF.d.look || '')); return m && GERAETE[m[1]] ? m[1] : 'a'; };
+const GERAETE = { a: () => import('./typ/a.js'), c: () => import('./typ/c.js') };
+const kennung = () => { const m = /^\/typ79([ac])$/.exec(location.pathname) || /^typ79([ac])$/.exec(String(PROF.d.look || '')); return m ? m[1] : 'a'; };
 
 export async function start() {
   const k = kennung(), look = 'typ79' + k, probe = window.PROBE || {};

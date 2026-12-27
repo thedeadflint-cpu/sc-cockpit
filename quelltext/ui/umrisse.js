@@ -1,5 +1,5 @@
 // ---------------------------------------------------------------- Draufsichten der Fahrzeuge
-/* Umrisse der Schiffe und Fahrzeuge für die Schiffsansichten aller drei Ansichten. Das Spiel meldet nur den Klassennamen
+/* Umrisse der Schiffe und Fahrzeuge für die Schiffsansichten aller Ansichten. Das Spiel meldet nur den Klassennamen
    des gesteuerten Fahrzeugs (vehicle.state.className), keine Form. Die Tabelle (ui/umrisse.json) setzt das Bauskript hier ein.
    Ein Eintrag gilt für alle Fahrzeuge, deren Klassenname mit seinem Schlüssel beginnt ("drak_cutlass" für Black, Blue, Red
    und Steel); der längste passende Schlüssel gewinnt. Fahrzeuge ohne Eintrag behalten in jeder Ansicht den allgemeinen Umriss.

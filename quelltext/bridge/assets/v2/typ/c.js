@@ -26,7 +26,8 @@ const REITER_X = 184, REITER_B = 96;
 
 export class TypC extends Typ {
   constructor(engine) {
-    super(engine, 'c', 'Typ-79-C'); this.letztBild = -1; this.flugweg = 0; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
+    super(engine, 'c', 'Typ-79-C'); this.schiffFest = true; // das Schiff steht fest im linken Fenster: Die Grafik der Blätter zeigt es nicht ein zweites Mal
+    this.letztBild = -1; this.flugweg = 0; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
     this.bau();
   }
 
@@ -280,9 +281,9 @@ export class TypC extends Typ {
 
   // ---- Quantum: Blick in die Sprungbahn, das Ziel im Fadenkreuz, unten die Kennwerte des Antriebs
   maleQuantum(k) {
-    const { c, Z, R, t } = k, Q = W.sprung, x = R.x, y = R.y, w = R.w, h = R.h, zx = x + w / 2, zy = y + h * 0.44, lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel;
+    const { c, Z, R, t } = k, Q = W.sprung, x = R.x, y = R.y, w = R.w, h = R.h, zx = x + w / 2, zy = y + h * 0.44, lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel, bis = this.tunnelBis(t);
     zeichneSterne(c, { x, y, w, h, saatwert: 11, n: 150, farbe: C.matt, linien: 14, farbeLinie: C.fein });
-    zeichneTunnel(c, { cx: zx, cy: zy, gross: 330, t: lauf ? t : 0, tempo: 1, farben: lauf ? [C.dunkel, C.mittel, C.klar] : [C.fein, C.dunkel, C.dunkel], n: 12 });
+    if (bis > 0) zeichneTunnel(c, { cx: zx, cy: zy, gross: 330, t: lauf ? t : 0, tempo: 1, farben: lauf ? [C.dunkel, C.mittel, C.klar] : [C.fein, C.dunkel, C.matt], n: 12, bis }); // erst, wenn der Sprung kommt
     for (const [rr, st] of [[46, null], [86, [3, 5]], [132, [2, 7]]]) Z.kreis(zx, zy, rr, ziel ? C.teal : C.dunkel, 1, 0, Math.PI * 2, st);
     Z.ecken(zx - 24, zy - 24, 48, 48, 10, ziel ? C.weiss : C.matt, 2); Z.kreuz(zx, zy, 6, ziel ? C.weiss : C.matt, 1);
     if (ziel) {

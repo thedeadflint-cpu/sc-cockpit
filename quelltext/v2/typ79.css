@@ -7,7 +7,6 @@
 @font-face{font-family:'Oxanium';font-style:normal;font-weight:200 800;font-display:block;src:url('/f/oxanium-200-800.woff2') format('woff2')}
 /* Farben, die der gemeinsame Teil der Seite erwartet (Dialoge, Discord): je Gerät die Leuchtfarbe seines Schirms */
 :root{--ink:#4cf083;--holo:#4cf083;--wh:#e6efe9;--value:#e6efe9;--rd:#ff4332;--red:#ff4332;--am:#ffc933;--amber:#ffc933;--green:#4cf083;--dim:#93a59b;--faint:#2b3632;--grund:#050807}
-:root[data-typ="b"]{--ink:#62e4ff;--holo:#62e4ff;--green:#62e4ff}
 :root[data-typ="c"]{--ink:#56ecd2;--holo:#56ecd2;--green:#56ecd2}
 *{box-sizing:border-box}
 [hidden]{display:none!important}

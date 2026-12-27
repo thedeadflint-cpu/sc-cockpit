@@ -12,7 +12,7 @@ Ein Lauf dauert gut drei Minuten. Am Ende steht `… bestanden, … fehlgeschlag
 | Schalter | Wirkung |
 |---|---|
 | `--teil sprung,handel,last,geraete` | nur einzelne Teile |
-| `--ansicht NAME` oder `NAME=/adresse` | nur diese Ansichten, mehrfach möglich. Ohne Angabe: `klassik`, `mfd`, `leitstand`. Eine Adresse, die das Programm nicht kennt, wird übersprungen |
+| `--ansicht NAME` oder `NAME=/adresse` | nur diese Ansichten, mehrfach möglich. Ohne Angabe: `klassik` und `leitstand` (die MFD-Ansicht gibt es seit 5.9.1 nicht mehr). Eine Adresse, die das Programm nicht kennt, wird übersprungen |
 | `--programm PFAD` | ein fertiges Programm prüfen, etwa eine ältere Version zum Vergleich |
 | `--bilder ORDNER` | Bildschirmfotos jeder Station ablegen |
 
@@ -43,7 +43,7 @@ wird aus ihr gelesen.
 klassische Ansicht im Sprung beim 2,5-Fachen, das war dort die größte Last.
 
 **Mehrere Geräte.** Mehrere Geräte im selben Profil öffnen je eine andere Ansicht über deren feste Adresse (`/klassik`,
-`/mfd`, `/leitstand`). Dass eine Seite einmal neu lädt, wenn ein anderes Gerät ihr Profil ändert, ist gewollt. Danach
+`/leitstand`). Dass eine Seite einmal neu lädt, wenn ein anderes Gerät ihr Profil ändert, ist gewollt. Danach
 darf 10 Sekunden lang keine Seite mehr neu laden und niemand das Profil schreiben, und alle zeigen laufend Daten.
 Schreibt jede feste Adresse ihre Ansicht beim Laden ins Profil, laden sich die Seiten sonst gegenseitig endlos neu.
 
@@ -70,7 +70,7 @@ und `trading`, ein JS-Ausdruck für `eta` und einer für `start`, der nach jedem
 beim ersten Start zu schließen). Jede Ansicht läuft mit einem eigenen Profil (Cookie `scp`), damit sie einander nicht
 umstellen. Mehr als drei Ansichten zugleich teilen sich deshalb Profile.
 
-Die klassische und die MFD-Ansicht müssen sich im Messprotokoll als `klassik` und `mfd` melden. So fällt auf, wenn eine
+Die klassische Ansicht muss sich im Messprotokoll als `klassik` melden. So fällt auf, wenn eine
 Adresse einmal eine andere Ansicht zeigt als gedacht.
 
 ## Eine neue Ansicht

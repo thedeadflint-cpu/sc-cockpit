@@ -1,6 +1,6 @@
 #!/bin/bash
 # Test-Spiel und Brücke (neu gebaut) starten. FRISCH=1 leert die Profile, MOCK=1 startet auch das Test-Spiel neu, SPRACHE=en stellt Englisch ein,
-# LOOK=mfd oder LOOK=leitstand stellt alle drei Profile auf diese Ansicht. Die Auswahl beim Start ist dabei abgestellt ("wahl":0), damit die
+# LOOK=leitstand stellt alle drei Profile auf diese Ansicht. Die Auswahl beim Start ist dabei abgestellt ("wahl":0), damit die
 # Prüfskripte unter / gleich die Ansicht bekommen; WAHL=1 lässt sie an.
 set -e
 if [ "$MOCK" = "1" ] || ! pgrep -f mock_game3.py >/dev/null; then
@@ -11,7 +11,7 @@ if [ "$MOCK" = "1" ] || ! pgrep -f mock_game3.py >/dev/null; then
   sleep 2.5
 fi
 cd /home/claude/sc5/ui && python3 build.py >/dev/null
-node -e "const fs=require('fs');for(const f of ['index.html','klassik.html','leitstand.html','start.html']){const h=fs.readFileSync('/home/claude/sc5/bridge/assets/ui/'+f,'utf8');const m=h.match(/<script>([\s\S]*)<\/script>\s*<\/body>/);try{new Function(m[1])}catch(e){console.log('SYNTAXFEHLER in',f,e.message);process.exit(1)}}"
+node -e "const fs=require('fs');for(const f of ['klassik.html','leitstand.html','start.html']){const h=fs.readFileSync('/home/claude/sc5/bridge/assets/ui/'+f,'utf8');const m=h.match(/<script>([\s\S]*)<\/script>\s*<\/body>/);try{new Function(m[1])}catch(e){console.log('SYNTAXFEHLER in',f,e.message);process.exit(1)}}"
 cd /home/claude/sc5/bridge && export GOPROXY=direct GOSUMDB=off GOFLAGS=-mod=mod GOTOOLCHAIN=local PATH=$PATH:/usr/local/go/bin && go build -o /tmp/sc5bin/sc-cockpit .
 B=$(cat /tmp/sc5.pid 2>/dev/null || true); [ -n "$B" ] && grep -qa sc5bin /proc/$B/cmdline 2>/dev/null && kill $B || true; sleep 0.5
 mkdir -p /tmp/sc5run

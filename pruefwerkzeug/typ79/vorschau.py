@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Vorschaubilder der Version 2 (Typ-79-A, B und C) für die Auswahl beim Start.
+"""Vorschaubilder der Version 2 (Typ-79-A und C) für die Auswahl beim Start.
 
-Schreibt quelltext/bridge/assets/ui/v/typ79a.webp, typ79b.webp und typ79c.webp (1280 × 720). Die Bilder zeigen das
+Schreibt quelltext/bridge/assets/ui/v/typ79a.webp und typ79c.webp (1280 × 720). Die Bilder zeigen das
 Blatt „Flug“ mit den Beispielwerten der Demo, so wie die Ansicht im Browser aussieht. Typ 79 gibt es nur im
-Querformat, deshalb entsteht anders als bei Klassik, MFD und Leitstand kein Bild im Hochformat.
+Querformat, deshalb entsteht anders als bei Klassik und Leitstand kein Bild im Hochformat.
 
 Das Programm muss mit -demo laufen, zum Beispiel:  sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
 Aufruf:  python3 vorschau.py [http://127.0.0.1:8942]
@@ -25,7 +25,7 @@ if not umgebung.get("NODE_PATH"):
     umgebung["NODE_PATH"] = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True, check=True).stdout.strip()
 
 with tempfile.TemporaryDirectory() as tmp:
-    for nummer, typ in enumerate("abc", 1):
+    for nummer, typ in enumerate("ac", 1):
         png = os.path.join(tmp, f"typ79{typ}.png")
         # eigenes Profil je Gerät: Seiten im selben Profil laden sich sonst gegenseitig neu
         subprocess.run(["node", str(hier / "bild.cjs"), png, f"--adresse={basis}/typ79{typ}", f"--profil={nummer}",

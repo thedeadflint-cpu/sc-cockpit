@@ -1,4 +1,4 @@
-/* Inhalte der Reiter, für alle drei Geräte dieselben. Jeder Reiter hat ein bis vier Blätter. Ein Blatt nennt:
+/* Inhalte der Reiter, für beide Geräte dieselben. Jeder Reiter hat ein bis vier Blätter. Ein Blatt nennt:
      n       Name des Blatts
      g       Grafik: 'flug' und 'quantum' zeichnet jedes Gerät auf seine Art, alle anderen stehen in grafik.js
      kopf    Zeile neben dem Namen (fertiger Text)

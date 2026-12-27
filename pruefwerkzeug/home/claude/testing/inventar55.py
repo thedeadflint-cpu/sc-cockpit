@@ -1,10 +1,10 @@
 """Reiter Inventar gegen das Test-Spiel: Blueprints aus der Game.log und den alten Protokollen, eigene Schiffsliste, Handeinträge.
-Aufruf: inventar55.py mfd|klassik|leitstand   (vorher FRISCH=1 MOCK=1 up52.sh; Protokolle, Sprachdatei und handel.json legt das Skript selbst an, siehe start())
+Aufruf: inventar55.py klassik|leitstand   (vorher FRISCH=1 MOCK=1 up52.sh; Protokolle, Sprachdatei und handel.json legt das Skript selbst an, siehe start())
 Der Leitstand entsteht aus der Klassik-Quelle, seine beiden Fenster sind dieselben: Er durchläuft dieselben Schritte wie Klassik."""
 import asyncio, sys, json, time, os, datetime, subprocess, signal, shutil, urllib.request
 from playwright.async_api import async_playwright
 ART = sys.argv[1]; K = ART in ("klassik", "leitstand")
-if ART not in ("mfd", "klassik", "leitstand"): sys.exit("Aufruf: inventar55.py mfd|klassik|leitstand")
+if ART not in ("klassik", "leitstand"): sys.exit("Aufruf: inventar55.py klassik|leitstand (die MFD-Ansicht gibt es seit 5.9.1 nicht mehr)")
 KANAL = "/tmp/fakesc4/StarCitizen/LIVE"; LOG = KANAL + "/Game.log"; ALT = KANAL + "/logbackups"; ICH = "200000000001"
 UTC = datetime.timezone.utc
 def ctl(d): open('/tmp/mock_ctl.json', 'w').write(json.dumps(d)); time.sleep(.5)

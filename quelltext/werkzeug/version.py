@@ -5,9 +5,8 @@
 import pathlib, re, subprocess, sys
 
 Q = pathlib.Path(__file__).resolve().parent.parent
-STELLEN = [("bridge/main.go", r'(const version = ")(\d+\.\d+\.\d+)(")'), ("ui/src/core.js", r"(const VER = ')(\d+\.\d+\.\d+)(')"),
-           ("ui/klassik/klassik.html", r'(const VERSION = ")(\d+\.\d+\.\d+)(")'),
-           ("bridge/app.manifest", r'(<assemblyIdentity version=")(\d+\.\d+\.\d+)(\.0" processorArchitecture="amd64" name="SCCockpit")')]
+MANIFEST = ("bridge/app.manifest", r'(<assemblyIdentity version=")(\d+\.\d+\.\d+)(\.0" processorArchitecture="amd64" name="SCCockpit")')
+STELLEN = [("bridge/main.go", r'(const version = ")(\d+\.\d+\.\d+)(")'), ("ui/klassik/klassik.html", r'(const VERSION = ")(\d+\.\d+\.\d+)(")'), MANIFEST]
 SYSO = Q / "bridge/rsrc_windows_amd64.syso"  # enthält das Manifest noch einmal, dazu das Symbol
 
 
@@ -29,7 +28,7 @@ def setze(neu):
     if not re.fullmatch(r"(0|[1-9]\d*)(\.(0|[1-9]\d*)){2}", neu):
         sys.exit("Die Version muss aus drei Zahlen bestehen, etwa 5.4.0")
     alt = (Q / "bridge/app.manifest").read_bytes()
-    manifest = re.sub(STELLEN[3][1], rf"\g<1>{neu}\g<3>", alt.decode("utf-8")).encode("utf-8")
+    manifest = re.sub(MANIFEST[1], rf"\g<1>{neu}\g<3>", alt.decode("utf-8")).encode("utf-8")
     if len(manifest) != len(alt):
         sys.exit(f"{neu} ist länger oder kürzer als bisher. Dann muss {SYSO.name} neu erzeugt werden, etwa mit github.com/akavel/rsrc:\n"
                  "  rsrc -manifest app.manifest -ico assets/icon.ico -arch amd64 -o rsrc_windows_amd64.syso")

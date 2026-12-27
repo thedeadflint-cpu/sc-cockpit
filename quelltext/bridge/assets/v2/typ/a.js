@@ -272,11 +272,11 @@ export class TypA extends Typ {
 
   // ---- Quantum: Sprungbahn als Bahnbild mit Start, Ziel und Tunnel
   maleQuantum(Z, c, t) {
-    const R = GRAFIK, Q = W.sprung, ax = R.x + 112, ay = R.y + 232, zx = R.x + 404, zy = R.y + 138, lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel;
+    const R = GRAFIK, Q = W.sprung, ax = R.x + 112, ay = R.y + 232, zx = R.x + 404, zy = R.y + 138, lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel, bis = this.tunnelBis(t);
     const anteil = lauf && zahl(Q.rest) && Q.strecke > 0 ? klemme(1 - Q.rest / Q.strecke, 0, 1) : 0;
     Z.beschneide(R.x + 1, R.y + 1, R.w - 2, R.h - 2, () => {
       zeichneSterne(c, { x: R.x, y: R.y, w: R.w, h: R.h, saatwert: 11, n: 90, farbe: F.matt, linien: 9, farbeLinie: F.fein });
-      zeichneTunnel(c, { cx: zx, cy: zy, gross: 190, t: lauf ? t : 0, tempo: 1, farben: lauf ? [F.dunkel, F.matt, F.mittel] : [F.fein, F.dunkel, F.dunkel], n: 9 });
+      if (bis > 0) zeichneTunnel(c, { cx: zx, cy: zy, gross: 190, t: lauf ? t : 0, tempo: 1, farben: lauf ? [F.dunkel, F.matt, F.mittel] : [F.fein, F.dunkel, F.matt], n: 9, bis }); // erst, wenn der Sprung kommt
       // Start: der Himmelskörper, an dem das Schiff steht
       if (W.koerper) { c.fillStyle = '#000'; c.beginPath(); c.arc(ax, ay + 150, 192, 0, 6.2832); c.fill(); this.globus(W.koerper).zeichne(c, { cx: ax, cy: ay + 150, r: 190, dreh: t * 0.02, neig: 0.5, roll: 0.1, farben: { netz: F.dunkel, haupt: F.matt, rand: F.klar, stufen: [F.matt, F.mittel, F.mittel] } }); }
       // Bahnen um das Ziel
