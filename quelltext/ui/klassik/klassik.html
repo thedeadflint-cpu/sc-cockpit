@@ -2348,7 +2348,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.8.0";
+const VERSION = "5.9.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));

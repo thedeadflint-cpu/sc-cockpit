@@ -8,6 +8,20 @@ import { RUHIG, klemme } from './engine.js';
 const weich = t => t * t * (3 - 2 * t);
 const stueck = (t, a, b) => klemme((t - a) / (b - a), 0, 1);
 
+/* Takt des Flackerns, für alle Röhren eines Geräts derselbe. Ein Einbruch dauert 0,08 bis 0,16 s, danach bleibt das Bild
+   0,42 bis 0,9 s hell. Zwischen zwei Einbrüchen liegt also mindestens eine halbe Sekunde, das sind höchstens zwei je Sekunde.
+   Die Grenze ist Absicht: Schnelleres Flackern großer, zumal roter Flächen kann bei lichtempfindlichen Menschen Anfälle
+   auslösen (üblicher Richtwert: höchstens drei Wechsel je Sekunde). */
+const FLACKER = { bis: 0, tief: 0 };
+function flackerTief(t) {
+  const F = FLACKER;
+  if (t >= F.bis || t < F.bis - 1) { // die zweite Bedingung fängt eine zurückgestellte Uhr ab
+    if (F.tief) { F.tief = 0; F.bis = t + 0.42 + Math.random() * 0.48; }
+    else { F.tief = 0.35 + Math.random() * 0.4; F.bis = t + 0.08 + Math.random() * 0.08; }
+  }
+  return F.tief;
+}
+
 export class Roehre {
   /* o: w, h = Glas in Bühnen-Einheiten. bild = [Breite, Höhe] in logischen Bildpunkten. scharf = Canvas-Punkte je logischem Punkt.
      stich = Wölbung in Einheiten. ecke, rand. abkling = Sekunden je Farbkanal. maske = Streifenmaske 0..1. grund = Farbe des Restleuchtens.
@@ -85,8 +99,8 @@ export class Roehre {
         if (s >= 1) { this.anim = null; this.#setze(1, 1, 1, 1); }
       }
     } else if (this.an) u.uHell.value = this.hell * (this.pegel === undefined ? 1 : this.pegel);
-    // Flackern: das Bild bricht in unregelmäßigen Abständen kurz ein
-    if (this.flacker && !RUHIG.matches) { if (t >= (this.flackerBis || 0)) { this.flackerTief = Math.random() < 0.4 ? 0.25 + Math.random() * 0.5 : 0; this.flackerBis = t + 0.04 + Math.random() * 0.12; } u.uHell.value *= 1 - this.flacker * this.flackerTief; }
+    // Flackern (beim Tod): Das Bild bricht in unregelmäßigen Abständen kurz ein, auf allen Röhren im selben Takt
+    if (this.flacker && !RUHIG.matches) u.uHell.value *= 1 - this.flacker * flackerTief(t);
     const st = this.stoer; u.uStoer.value = t < st.bis ? st.staerke * (1 - (t - st.von) / (st.bis - st.von)) : (this.dauerStoer || 0);
     u.uRot.value = this.rot;
     if (this.licht) this.licht.intensity = this.lichtStark * (this.an || this.anim ? klemme(u.uHell.value / this.hell, 0, 1.6) : 0) * (1 + this.rot * 0.4);

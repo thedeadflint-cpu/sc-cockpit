@@ -264,7 +264,7 @@ export class Regie {
     // Kopf, Uhr, Schalter
     V.marke = stumm > 2.5 ? G('Spiel stumm') + ' ' + Math.round(stumm) + ' S' : statusMarke();
     V.uhr = zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + ':' + zwei(d.getSeconds()); V.datum = DATUM_F.format(d);
-    V.sperre = !!E.sperre; V.ton = TON.an; V.sitz = G(sitzText());
+    V.sperre = !!E.sperre; V.ton = TON.an; V.sitz = W.ok ? G(sitzText()) : ''; // ohne Daten kein Platz: „Zu Fuß“ wäre geraten
     const a = W.auftrag; V.auftragKopf = !W.ok ? '' : a.da ? GF('Ziele {0} von {1}', a.erledigt, a.gesamt) + (zahl(a.rest) ? ' · ' + LX('Rest', 'Time left').toUpperCase() + ' ' + dauer(a.rest) : '') : G('Kein Auftrag');
     V.meldung = this.meldung && jetzt < this.meldung.bis ? this.meldung : null;
     // Das Blatt hat gewechselt: berührbare Stellen neu legen, das Bild zuckt kurz
@@ -305,14 +305,15 @@ export class Regie {
   }
   gesperrt() { TON.druck(false); this.kurz(U('Bedienung gesperrt'), 'warn'); }
   // Reiter: Ein Tipp wählt ihn. Ein zweiter Tipp auf denselben blättert zu seinem nächsten Blatt.
-  reiter(id) {
+  // nurAnzeige: So ruft die Tastatur. Sie wechselt nur die Anzeige und schaltet nie das Spiel um, auch nicht bei gehaltener Pfeiltaste.
+  reiter(id, nurAnzeige) {
     const E = this.E; if (!REITER.some(r => r[0] === id)) return;
     if (id === E.seite) { if (blaetterVon(this.V.seite).length > 1) this.blatt('+'); return; }
     E.seite = id; this.merke(); TON.blatt();
     if (W.demo) { if (id !== 'kampf') this.demoFest = ''; DEMO.stelle(this.demoFest || (id === 'auto' ? 'flug' : id)); this.paket(DEMO.paket()); }
     // Auf Wunsch schaltet der Reiter auch den Modus im Spiel: genau eine Aktion je Tipp, und nur, wenn das Spiel noch nicht dort ist
     const m = MODUS_AKT[id];
-    if (m && E.tabAkt && !E.sperre && !W.demo && W.ok && !W.zuFuss && W.op !== m[1] && this.kann(m[0])) this.sende(m[0], { titel: G('Modus') + ' ' + G(reiterName(id)) });
+    if (m && !nurAnzeige && E.tabAkt && !E.sperre && !W.demo && W.ok && !W.zuFuss && W.op !== m[1] && this.kann(m[0])) this.sende(m[0], { titel: G('Modus') + ' ' + G(reiterName(id)) });
     this.stand();
   }
   blatt(i) {

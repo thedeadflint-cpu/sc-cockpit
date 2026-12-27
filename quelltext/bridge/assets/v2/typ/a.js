@@ -340,7 +340,7 @@ export class TypA extends Typ {
       const st = this.stil(z), farbe = z.k === 'rot' ? F.rot : z.k === 'warn' ? F.warn : z.k === 'hell' ? F.weiss : F.klar;
       const b = z.t ? Z.text(T.x + 18, y, z.t, { ...st, farbe }) : 0;
       if (z.u && z.t) Z.linie(T.x + 18, y + 5, T.x + 18 + b, y + 5, farbe, 1.4);
-      if (z.zeiger && (RUHIG.matches || (t * 2.2) % 1 < 0.6 || this.fs.beschaeftigt)) Z.flaeche(T.x + 18 + b + (z.t ? 5 : 0), y - 12, 9, 15, F.hell);
+      if (z.zeiger && (RUHIG.matches || t % 1 < 0.6 || this.fs.beschaeftigt)) Z.flaeche(T.x + 18 + b + (z.t ? 5 : 0), y - 12, 9, 15, F.hell);
       y += 25;
     }
   }

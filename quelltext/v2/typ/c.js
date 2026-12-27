@@ -309,7 +309,7 @@ export class TypC extends Typ {
       const st = this.stil(z), farbe = z.k === 'rot' ? C.rot : z.k === 'warn' ? C.warn : z.k === 'hell' ? C.weiss : C.klar;
       const b = z.t ? Z.text(R.x + 18, y, z.t, { ...st, farbe }) : 0;
       if (z.u && z.t) Z.linie(R.x + 18, y + 5, R.x + 18 + b, y + 5, farbe, 1.4);
-      if (z.zeiger && (RUHIG.matches || (t * 2.2) % 1 < 0.6 || this.fs.beschaeftigt)) Z.flaeche(R.x + 18 + b + (z.t ? 5 : 0), y - 12, 9, 15, C.weiss);
+      if (z.zeiger && (RUHIG.matches || t % 1 < 0.6 || this.fs.beschaeftigt)) Z.flaeche(R.x + 18 + b + (z.t ? 5 : 0), y - 12, 9, 15, C.weiss);
       y += 25;
     }
     Z.linie(sx - 12.5, R.y + 28, sx - 12.5, R.y + R.h - 12, C.dunkel, 1);

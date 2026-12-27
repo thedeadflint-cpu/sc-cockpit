@@ -3,32 +3,55 @@
 | Ordner | Inhalt |
 |---|---|
 | `quelltext/bridge` | Programm (Go), für Windows und Linux |
-| `quelltext/ui` | die drei Ansichten und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
+| `quelltext/ui` | Version 1 der Oberfläche (Klassik, MFD, Leitstand) und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
+| `quelltext/v2` | Version 2 der Oberfläche: die drei Geräte Typ 79 auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, `*.md` | gehören ins fertige Paket |
 
 ## Ändern
 
-1. Nach Änderungen in `quelltext/ui` immer `python3 quelltext/ui/build.py`. Die vier erzeugten Seiten in
-   `quelltext/bridge/assets/ui` werden mit eingecheckt; bei einem Konflikt dort einfach neu bauen.
+1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die fünf erzeugten
+   Seiten in `quelltext/bridge/assets/ui` und die Module in `quelltext/bridge/assets/v2` werden mit eingecheckt; bei
+   einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...`
 3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`. Zwei Fallen: Einen Eintrag mit `{0#}` (nur
    Zahlen) findet `T` am fertig zusammengesetzten Text, `Tf` an der Vorlage mit `{0}` findet ihn nicht. Und GROSS
    geschriebene Texte erst übersetzen, dann groß schreiben: `T(text).toUpperCase()`.
 4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
-   Es prüft an jeder Ansicht, was seit 5.4 für lange Sitzungen gilt, siehe `pruefwerkzeug/stabil/LIESMICH.md`.
+   Es prüft an Klassik, MFD und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
+   `pruefwerkzeug/stabil/LIESMICH.md`. Die Geräte Typ 79 kennt es noch nicht; für sie gibt es `pruefwerkzeug/typ79`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
-## Die drei Ansichten
+## Die Ansichten
 
 | Ansicht | Quelle | Seite |
 |---|---|---|
 | Klassik | `ui/klassik/klassik.html` | `klassik.html` |
 | MFD | `ui/src` | `index.html` |
 | Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
+| Typ-79-A, Typ-79-B, Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
 | Auswahl beim Start | `ui/start/start.html` | `start.html` |
+
+### Version 2: Typ 79
+
+- Seit 5.9 gibt es neben Klassik, MFD und Leitstand (Version 1) die drei Geräte Typ-79-A, B und C (Version 2). Sie
+  laufen im selben Programm, sind aber getrennt gebaut: eigene Seite, eigene Module ohne Bündler, eigene Grafik-Engine
+  auf three.js (WebGL 2). Aufbau, Regeln, Prüfwerkzeuge und was Version 2 noch nicht kann, stehen in
+  `quelltext/v2/LIESMICH.md`.
+- Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
+  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`), gelten damit auch für Typ 79.
+  Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
+- Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
+  (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
+- Die Auswahl beim Start zeigt sechs Karten in zwei Gruppen. Das Programm kennt die Ansichten `klassik`, `mfd`,
+  `leitstand`, `typ79a`, `typ79b` und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl
+  und in den Optionen aller Ansichten einen Eintrag.
+
+### Version 1: Klassik, MFD, Leitstand
+
+Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Leitstand gemeint.
 
 - Der Leitstand entsteht aus der klassischen Quelle. `build.py` setzt dort `LOOK` auf `"leitstand"`, tauscht die Farben
   nach `ui/leitstand/farben.json` und hängt `leitstand.css` und `leitstand.js` an.
@@ -123,16 +146,21 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
   Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
-  Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt.
+  Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt. Typ 79 hält dieselbe
+  Reihenfolge, lässt Fenster, Anordnung und Automatischer Wechsel aus und hat dafür „Bedienung“ (`v2/optionen.js`).
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
-  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu.
-- Die festen Adressen `/klassik`, `/mfd` und `/leitstand` merken ihre Ansicht im Profil über `PROF.merkeAnsicht`, und nur
-  wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite bei jedem Laden ins Profil, lüden sich zwei
-  Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig neu (`pruefwerkzeug/stabil/stabil.py`, Teil
-  `geraete`). Dasselbe gilt für alles andere, was eine Seite beim Laden von sich aus ins Profil schreibt.
+  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die drei der
+  Version 2 `pruefwerkzeug/typ79/vorschau.py`.
+- Die festen Adressen `/klassik`, `/mfd`, `/leitstand`, `/typ79a`, `/typ79b` und `/typ79c` merken ihre Ansicht im
+  Profil über `PROF.merkeAnsicht`, und nur wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite
+  bei jedem Laden ins Profil, lüden sich zwei Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig
+  neu (`pruefwerkzeug/stabil/stabil.py`, Teil `geraete`). Dasselbe gilt für alles andere, was eine Seite beim Laden von
+  sich aus ins Profil schreibt.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel: eine Aktion je Tipp, Gefährliches nur mit Halten.
-- Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), `start55.py` (Auswahl), dazu die älteren für MFD und
-  Klassik. Welche es gibt und was sie brauchen, steht in `pruefwerkzeug/LIESMICH.md`.
+- Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), dazu die älteren für MFD und Klassik. Die
+  Auswahl beim Start und den Wechsel zwischen allen sechs Ansichten prüft `pruefwerkzeug/typ79/start.cjs`, die drei
+  Geräte Typ 79 `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt und was sie brauchen, steht in
+  `pruefwerkzeug/LIESMICH.md`.
 
 ## Neue Version veröffentlichen
 

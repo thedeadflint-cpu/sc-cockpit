@@ -148,7 +148,7 @@ export class Optionen {
     const afk = () => { AFK.setze({ an: $('afk').checked, min: +$('afkm').value || 8, ton: $('afkt').checked }); $('afkm').value = AFK.c.min; };
     $('afk').onchange = $('afkm').onchange = $('afkt').onchange = afk;
     // Verbindung, Demo
-    ein('demo', an => { r.demo(an); this.fuelle(); });
+    ein('demo', an => { r.demo(an); if (!an && new URLSearchParams(location.search).has('demo')) history.replaceState(null, '', location.pathname); this.fuelle(); }); // sonst brächte ein Neuladen mit ?demo die Demo zurück
     $('vor').onclick = e => { const b = e.target.closest('[data-vor]'); if (!b) return; d.close(); r.demoZeige(b.dataset.vor); };
     $('bpass').onclick = () => post('/api/passphrase', { p: $('ipass').value }).then(j => { this.sage(j.ok ? 'Passphrase gespeichert, verbinde neu' : j.grund, !j.ok); if (j.ok) $('ipass').value = ''; }).catch(() => this.sage('Nicht gespeichert', 1));
     // Programm (nur am PC, an dem es läuft)

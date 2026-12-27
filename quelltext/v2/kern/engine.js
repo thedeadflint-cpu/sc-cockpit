@@ -132,7 +132,7 @@ export class Engine {
   bild(jetzt) {
     const G = GUETE[this.guete];
     if (window.FILM) jetzt = window.FILM.t;
-    else if (G.fps < 60 && jetzt - this.letzte < 1 / G.fps - 0.004) return;
+    else if (jetzt - this.letzte < 1 / G.fps - 0.004) return; // Obergrenze der Stufe: Ein Bildschirm mit 120 oder 144 Hz bekommt nur jedes zweite Bild (60 oder 72 je Sekunde)
     const dt = klemme(jetzt - this.letzte, 0, 0.1); this.letzte = jetzt; this.zeit = jetzt; this.bildNr++;
     const sw = this.schwenk;
     if (sw.x !== sw.zx || sw.y !== sw.zy) {

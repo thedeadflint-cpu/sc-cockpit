@@ -132,6 +132,33 @@ const NAMEN = {
     // Keine Taste der Tastatur löst eine Aktion des Spiels aus
     for (const t of ['Enter', ' ', '1', '2', 'f', 'e', 'F1', 'F8']) await p.keyboard.press(t);
     await weiter(0.5); s = await lies(); pruefe(s.n === vor && !s.offen, 'Eine Taste der Tastatur hat etwas gesendet oder geöffnet');
+    // 9 Option „Reiter schalten auch das Schiff um“. Diesen Weg gibt es nur mit echten Spieldaten, deshalb stellt die Probe für diesen
+    //   Abschnitt die Lage eines verbundenen Spiels nach (im Flugmodus, Modus-Aktionen erlaubt), hält die Beispieldaten an
+    //   und fängt das Senden ab. Am Ende schaltet sie die Beispieldaten wieder ein.
+    await fuehre(`const r = TYP79.regie, W = TYP79.W; window.__lage = { sende: r.sende, akte: r.akte, tab: r.E.tabAkt };
+      clearInterval(r.demoUhr); r.demo = () => {};
+      r.sende = (name, o) => { window.GESENDET.push([name, o && o.confirm ? 1 : 0]); };
+      r.akte = new Set(['v_set_flight_mode', 'v_set_guns_mode', 'v_set_scan_mode', 'v_set_quantum_mode']);
+      Object.defineProperty(W, 'demo', { get: () => false, set: () => {}, configurable: true });
+      W.ok = true; W.zuFuss = false; W.op = 'FLIGHT'; r.E.tabAkt = true; r.E.sperre = false; r.E.seite = 'flug'; r.stand();`);
+    await weiter(0.8); await suche(); s = await lies(); const m0 = s.n;
+    await p.keyboard.press('ArrowRight'); await weiter(0.3); s = await lies();
+    pruefe(s.seite === 'kampf' && s.n === m0, 'Mit „Reiter schalten auch das Schiff um“ sendet die Pfeiltaste (' + (s.n - m0) + ' Aktionen, Reiter ' + s.seite + ')');
+    await p.keyboard.press('ArrowLeft'); await weiter(0.3); s = await lies(); pruefe(s.seite === 'flug' && s.n === m0, 'Pfeil zurück sendet mit dieser Option etwas');
+    await tippe(N.reiter('kampf')); s = await lies();
+    pruefe(s.seite === 'kampf' && s.n === m0 + 1 && s.letzte && s.letzte[0] === 'v_set_guns_mode' && s.letzte[1] === 0, 'Tipp auf den Reiter Kampf sendet nicht genau den Modus Kampf (' + (s.n - m0) + ' Aktionen, zuletzt ' + (s.letzte && s.letzte[0]) + ')');
+    await weiter(1.0); s = await lies(); pruefe(s.n === m0 + 1, 'Nach dem Moduswechsel folgt von selbst eine weitere Aktion');
+    // Ist das Spiel schon in dem Modus, sendet der Reiter nichts
+    await fuehre("TYP79.W.op = 'SCANNING'"); await tippe(N.reiter('scan')); s = await lies(); pruefe(s.seite === 'scan' && s.n === m0 + 1, 'Reiter Scan sendet, obwohl das Spiel schon im Scan-Modus ist');
+    // Mit Sperre wechselt nur die Anzeige
+    await fuehre("TYP79.regie.E.sperre = true; TYP79.regie.stand()"); await weiter(0.3);
+    await tippe(N.reiter('quantum')); s = await lies(); pruefe(s.seite === 'quantum' && s.n === m0 + 1, 'Mit Sperre sendet der Reiter Quantum einen Modus');
+    // Ohne die Option sendet kein Reiter
+    await fuehre("TYP79.regie.E.sperre = false; TYP79.regie.E.tabAkt = false; TYP79.regie.stand()"); await weiter(0.3);
+    await tippe(N.reiter('flug')); s = await lies(); pruefe(s.seite === 'flug' && s.n === m0 + 1, 'Ohne die Option sendet der Reiter Flug einen Modus');
+    await fuehre(`const r = TYP79.regie, W = TYP79.W, L = window.__lage; r.sende = L.sende; r.akte = L.akte; r.E.tabAkt = L.tab;
+      delete W.demo; W.demo = false; delete r.demo; r.demo(true);`);
+    await weiter(0.5); s = await lies(); pruefe(await p.evaluate(() => window.TYP79.W.demo === true && window.TYP79.W.ok === true), 'Nach dem Abschnitt laufen die Beispieldaten nicht wieder');
     await fuehre("zeige('auto')");
     console.log('Typ-79-' + g.toUpperCase() + ': ' + punkte + ' Prüfpunkte, ' + (fehler.length ? fehler.length + ' Fehler\n  ' + fehler.join('\n  ') : 'alles in Ordnung') + ' · gesendet in der Probe: ' + s.n);
     schlecht += fehler.length;

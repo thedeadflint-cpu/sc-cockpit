@@ -42,11 +42,12 @@ export async function start() {
   AFK.start({ daten: () => W.ok && !W.demo && W.status === 'connected' ? W.f : null, zuFuss: () => W.zuFuss, kann: a => !regie.E.sperre && regie.kann(a), act: a => regie.sende(a) });
 
   // Tastatur: Pfeile links und rechts wechseln den Reiter, hoch und runter das Blatt, M öffnet die Optionen.
-  // Aktionen des Spiels liegen bewusst auf keiner Taste der Tastatur.
+  // Aktionen des Spiels liegen bewusst auf keiner Taste der Tastatur: Auch mit der Option „Reiter schalten auch das Schiff um“
+  // wechselt ein Pfeil nur die Anzeige.
   addEventListener('keydown', e => {
     if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
     const i = REITER.findIndex(r => r[0] === regie.E.seite), n = REITER.length;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') regie.reiter(REITER[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n][0]);
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') regie.reiter(REITER[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n][0], true);
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const b = blaetterVon(regie.V.seite).length; if (b > 1) regie.blatt((regie.V.blattNr + (e.key === 'ArrowDown' ? 1 : b - 1)) % b); }
     else if (e.key === 'm' || e.key === 'M') optionen.auf();
     else return;
@@ -56,6 +57,7 @@ export async function start() {
 
   window.TYP79 = { engine, regie, W, DEMO }; // für die Prüfskripte
   regie.verbinde();
+  if (new URLSearchParams(location.search).has('demo')) regie.demo(true); // wie in den anderen Ansichten: der Zusatz ?demo zeigt Beispieldaten
   if (probe.guete) engine.setzeGuete(probe.guete);
   if (!probe.halt) engine.start();
   regie.einschalten();

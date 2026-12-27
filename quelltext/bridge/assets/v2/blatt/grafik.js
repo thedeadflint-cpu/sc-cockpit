@@ -63,7 +63,7 @@ export function ruhe(k, info) {
   Z.ecken(cx - 150 * sk, cy - 54 * sk, 300 * sk, 108 * sk, 14 * sk, P.matt, 1);
   Z.text(cx, cy - 12 * sk, G(info[0]), tt(P, 15, { farbe: P.hell, aus: 'm', sperr: 3, max: 280 * sk }));
   umbruch(Z, gross(U(info[1])), Math.min(R.w - 40, 420 * sk), s, 3).forEach((z, i) => Z.text(cx, cy + (14 + i * 15) * sk, z, { ...s, farbe: P.mittel, aus: 'm' }));
-  if (k.ruhig || (t * 1.2) % 1 < 0.6) Z.flaeche(cx - 5 * sk, cy - 44 * sk, 10 * sk, 3 * sk, P.klar);
+  if (k.ruhig || t % 1 < 0.6) Z.flaeche(cx - 5 * sk, cy - 44 * sk, 10 * sk, 3 * sk, P.klar);
 }
 
 /* ---------------------------------------------------------------- Schiff, Schildring */

@@ -130,10 +130,14 @@ export class Fernschreiber {
   get beschaeftigt() { return !!(this.lauf || this.rest.length); }
   #loese() { const w = this.wartende; this.wartende = []; for (const r of w) r(); }
   schritt(dt) {
+    if (RUHIG.matches) { // Bewegung reduzieren: Der Text steht sofort da, ohne Tippen und ohne Pausen zwischen den Zeilen
+      if (this.lauf || this.rest.length) { if (this.lauf) this.fertig.push(this.lauf); this.fertig.push(...this.rest); this.lauf = null; this.rest = []; while (this.fertig.length > this.max - 1) this.fertig.shift(); this.geaendert = true; }
+      this.pause = 0; if (this.wartende.length) this.#loese(); return;
+    }
     if (this.pause > 0) { this.pause -= dt * 1000; return; }
     if (!this.lauf) { if (!this.rest.length) { if (this.wartende.length) this.#loese(); return; } this.lauf = this.rest.shift(); this.n = 0; this.acc = 0; this.geaendert = true; }
     const L = this.lauf, len = [...L.t].length;
-    if (RUHIG.matches || window.SCHNELL) this.n = len;
+    if (window.SCHNELL) this.n = len;
     else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; if (this.klick && [...L.t][this.n - 1] !== ' ') this.klick(); } }
     if (this.n >= len) { this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.geaendert = true; }
   }

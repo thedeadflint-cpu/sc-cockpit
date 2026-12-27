@@ -92,7 +92,9 @@ export class Typ extends Geraet {
   // Rotalarm, Puls und Laufschrift: je Bild
   takte(t, dt) {
     this.schritt(dt, t);
-    const rz = this.rotAn ? ((t % 1) < 0.5 || RUHIG.matches ? 1 : 0.72) : 0; for (const r of this.roehren) r.rot += (rz - r.rot) * Math.min(1, dt * 14);
+    // Rotalarm: Das rote Bild pulsiert einmal je Sekunde. Beim Tod steht das Rot still: Dort bricht schon die Helligkeit bis zu zweimal
+    // je Sekunde ein, und beides zusammen wären zu viele Wechsel (siehe flackerTief in kern/roehre.js).
+    const rz = this.rotAn ? ((t % 1) < 0.5 || this.todAn || RUHIG.matches ? 1 : 0.72) : 0; for (const r of this.roehren) r.rot += (rz - r.rot) * Math.min(1, dt * 14);
     // Bei „Bewegung reduzieren“ wandert die Herzlinie nicht: Sie steht als ein Durchgang da
     const still = RUHIG.matches, H = this.herz;
     if (H) { H.bpm = zahl(W.pilot.puls) && W.pilot.puls > 0 ? W.pilot.puls : 72; H.staerke = H.tot ? H.staerke : zahl(W.pilot.puls) ? 1 : 0.02; const stand = H.tot ? 'tot' : Math.round(H.bpm / 5) + '/' + H.staerke; if (!still) H.schritt(dt); else if (this.herzStand !== stand) { this.herzStand = stand; H.vorlauf(H.durchgang * (H.tot ? 2 : 1)); } }
