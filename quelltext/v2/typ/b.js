@@ -217,9 +217,9 @@ export class TypB extends Typ {
 
   // ---- Quantum: Blick in die Sprungbahn, das Ziel im Fadenkreuz
   maleQuantum(k) {
-    const { c, Z, R, t } = k, Q = W.sprung, zx = R.x + R.w / 2 - 6, zy = R.y + R.h / 2 - 10, lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel;
+    const { c, Z, R, t } = k, Q = W.sprung, zx = R.x + R.w / 2 - 6, zy = R.y + R.h / 2 - 10, lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel, bis = this.tunnelBis(t);
     zeichneSterne(c, { x: R.x, y: R.y, w: R.w, h: R.h, saatwert: 11, n: 110, farbe: P1.matt, linien: 12, farbeLinie: P1.fein });
-    zeichneTunnel(c, { cx: zx, cy: zy, gross: 230, t: lauf ? t : 0, tempo: 1, farben: lauf ? [P1.dunkel, C1.blau, C1.violett] : [P1.fein, P1.dunkel, P1.dunkel], n: 11 });
+    if (bis > 0) zeichneTunnel(c, { cx: zx, cy: zy, gross: 230, t: lauf ? t : 0, tempo: 1, farben: lauf ? [P1.dunkel, C1.blau, C1.violett] : [P1.fein, P1.dunkel, P1.matt], n: 11, bis }); // erst, wenn der Sprung kommt
     for (const [rr, st] of [[40, null], [74, [3, 5]], [112, [2, 7]]]) Z.kreis(zx, zy, rr, ziel ? C1.gruen : P1.dunkel, 1, 0, Math.PI * 2, st);
     Z.ecken(zx - 22, zy - 22, 44, 44, 9, ziel ? P1.weiss : P1.matt, 2); Z.kreuz(zx, zy, 5, ziel ? P1.weiss : P1.matt, 1);
     if (ziel) {

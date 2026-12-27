@@ -164,5 +164,9 @@
 "Diese Ansicht braucht das Programm SC Cockpit. Öffne sie über das Programm.": "This view needs the SC Cockpit program. Open it through the program.",
 "Diese Ansicht ließ sich nicht starten. Die anderen Ansichten zeigen dieselben Daten.": "This view could not be started. The other views show the same data.",
 "Diese Ansicht braucht die Grafikschnittstelle WebGL 2. Dieser Browser stellt sie nicht bereit. Die anderen Ansichten zeigen dieselben Daten.": "This view needs the WebGL 2 graphics interface. This browser does not provide it. The other views show the same data.",
+"Raketenwarner": "Missile warning system",
+"Erfasst": "Locked",
+"Im Anflug": "Incoming",
+"Die Richtung meldet das Spiel nicht": "The game does not report the direction",
 "Typ 79 ist für das Querformat gebaut. Drehe das Gerät.": "Typ 79 is built for landscape. Turn the device."
 }

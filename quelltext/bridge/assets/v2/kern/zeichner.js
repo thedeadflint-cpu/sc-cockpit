@@ -107,7 +107,9 @@ export class Zeichner {
 
 /* Laufschrift: schreibt Zeilen Zeichen für Zeichen, wie die Antworten des Bordrechners in den Filmen der späten Siebziger.
    zeilen: [{t: Text, u: unterstrichen, k: Art, halt: Pause danach in ms}] oder einfache Texte.
-   Der Umbruch misst die echte Breite der Schrift (miss), nicht die Zahl der Zeichen. */
+   Der Umbruch misst die echte Breite der Schrift (miss), nicht die Zahl der Zeichen.
+   klick(zeichen, ab) meldet jedes geschriebene Zeichen für den Ton, am Ende einer Zeile '\n'. ab ist der Abstand in Sekunden,
+   wenn in einem Bild mehrere Zeichen fällig sind: So klappert es auch bei wenigen Bildern je Sekunde gleichmäßig. */
 export class Fernschreiber {
   constructor({ zeilen = 8, cps = 30, klick = null, miss = null, breite = 400 } = {}) {
     this.max = zeilen; this.cps = cps; this.klick = klick; this.miss = miss; this.breite = breite;
@@ -136,10 +138,10 @@ export class Fernschreiber {
     }
     if (this.pause > 0) { this.pause -= dt * 1000; return; }
     if (!this.lauf) { if (!this.rest.length) { if (this.wartende.length) this.#loese(); return; } this.lauf = this.rest.shift(); this.n = 0; this.acc = 0; this.geaendert = true; }
-    const L = this.lauf, len = [...L.t].length;
+    const L = this.lauf, zs = [...L.t], len = zs.length; let nr = 0;
     if (window.SCHNELL) this.n = len;
-    else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; if (this.klick && [...L.t][this.n - 1] !== ' ') this.klick(); } }
-    if (this.n >= len) { this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.geaendert = true; }
+    else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; if (this.klick && zs[this.n - 1] !== ' ') this.klick(zs[this.n - 1], nr / this.cps); nr++; } }
+    if (this.n >= len) { if (this.klick && len && !window.SCHNELL) this.klick('\n', nr / this.cps); this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.geaendert = true; }
   }
   // Sichtbare Zeilen: [{t, u, k, zeiger}], die letzte trägt den Schreibzeiger
   sicht() {

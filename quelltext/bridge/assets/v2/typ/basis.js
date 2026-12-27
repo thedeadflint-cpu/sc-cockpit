@@ -42,10 +42,20 @@ export class Typ extends Geraet {
   // Grafik des Blatts in das Feld R malen. eigen: {flug, quantum} sind die Bilder, die jedes Gerät auf seine Art zeichnet.
   maleGrafik(c, Z, R, P, t, eigen) {
     const V = this.V, def = V.def, info = ruhebild(def, W);
-    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, typ: this.kennung, ruhig: RUHIG.matches, fl: id => this.gedrueckt('feld-' + id) };
+    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, typ: this.kennung, ruhig: RUHIG.matches, schiffFest: !!this.schiffFest, fl: id => this.gedrueckt('feld-' + id) };
     if (info) { ruhe(k, info); return false; }
     if (eigen && eigen[def.g]) { eigen[def.g](k); return true; }
     (GRAFIK[def.g] || GRAFIK.liste)(k); return true;
+  }
+  /* Sprungtunnel im Bahnbild: Er erscheint erst, wenn der Sprung kommt (der Antrieb richtet aus oder springt), fährt dann von der Mitte
+     her auf und fällt nach dem Sprung wieder zusammen. Liefert, wie weit er offen ist (0 = kein Tunnel, 1 = ganz).
+     Mit „Bewegung reduzieren“ steht er sofort da oder ist sofort weg. */
+  tunnelBis(t) {
+    const zs = W.sprung.zs, an = zs === 'ALIGNING' || zs === 'TRAVELING', fest = RUHIG.matches || !!window.SCHNELL;
+    if (an !== this.tunnelAn) { this.tunnelSeit = this.tunnelAn === undefined && !an ? -9 : t; this.tunnelAn = an; }
+    if (t < this.tunnelSeit) this.tunnelSeit = -9; // die Uhr des Geräts wurde zurückgestellt
+    const d = t - this.tunnelSeit;
+    return an ? (fest ? 1 : klemme(d / 0.9, 0, 1)) : (fest ? 0 : 1 - klemme(d / 0.45, 0, 1));
   }
   // Warnbanner mit Schraffur: P nennt die Farben, f die Schrift der zweiten Zeile
   maleBannerIn(Z, c, x, y, w, h, P, blink, zeile) {

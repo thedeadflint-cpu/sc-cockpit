@@ -100,11 +100,13 @@ export function zeichneGelaende(c, { x, y, w, h, t = 0, weg = 0, kurs = 0, hoehe
   return horizont;
 }
 
-/* ---------------------------------------------------------------- Sprungtunnel: verschachtelte Vierecke, die auf den Betrachter zufliegen */
-export function zeichneTunnel(c, { cx, cy, gross, t, tempo = 1, drall = 0.25, n = 11, farben, dicke = 1 }) {
+/* ---------------------------------------------------------------- Sprungtunnel: verschachtelte Vierecke, die auf den Betrachter zufliegen.
+   bis (0 bis 1) begrenzt, wie weit der Tunnel von der Mitte her schon aufgefahren ist: So erscheint und verschwindet er Viereck für Viereck. */
+export function zeichneTunnel(c, { cx, cy, gross, t, tempo = 1, drall = 0.25, n = 11, farben, dicke = 1, bis = 1 }) {
   c.setLineDash([]); c.lineJoin = 'miter';
   for (let i = 0; i < n; i++) {
-    const u = (i / n + t * 0.11 * tempo) % 1, r = 4 + u * u * gross, w = (u * 150 * drall + t * 9 * drall) * Math.PI / 180;
+    const u = (i / n + t * 0.11 * tempo) % 1; if (u > bis) continue;
+    const r = 4 + u * u * gross, w = (u * 150 * drall + t * 9 * drall) * Math.PI / 180;
     c.strokeStyle = farben[u < 0.25 ? 0 : u < 0.6 ? 1 : 2]; c.lineWidth = dicke * (0.7 + u * 0.9); c.beginPath();
     for (let k = 0; k < 4; k++) { const a = w + k * Math.PI / 2 + Math.PI / 4, px = cx + r * Math.cos(a), py = cy + r * Math.sin(a) * 0.8; if (k) c.lineTo(px, py); else c.moveTo(px, py); }
     c.closePath(); c.stroke();

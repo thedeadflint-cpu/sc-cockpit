@@ -586,8 +586,8 @@ Good to know:
   for a few seconds. The profile remembers the level reached. If it still stutters, choose “Economical”. Below the
   levels you can read which one applies and how many frames per second you get. If two devices share a profile,
   “Automatic” uses the lower level for both.
-- **Reduce motion**: no flicker, no collapsing tube, the running text stands at once, the picture does not sway with
-  the mouse. If your operating system is set to reduce motion, this applies by itself.
+- **Reduce motion**: no flicker, no collapsing tube, the running text stands at once, the jump tunnel and the search
+  beam stand still. If your operating system is set to reduce motion, this applies by itself.
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
   Quantum then also sends the matching mode to the game, one action per tap.
 - **Sounds** are off by default. The browser only allows sound after your first tap on the page.

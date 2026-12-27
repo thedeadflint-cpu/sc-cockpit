@@ -158,22 +158,56 @@ function liste(k) {
   }
 }
 
-/* ---------------------------------------------------------------- Kampf und Turm: Schiff im Schildring, Bordwaffen, Abwehr */
+/* ---------------------------------------------------------------- Kampf und Turm: Schiff im Schildring, Bordwaffen, Abwehr.
+   Zeigt ein Gerät das Schiff schon in einem festen Fenster (k.schiffFest), steht es in keiner Grafik ein zweites Mal:
+   Kampf und Turm zeigen dann den Raketenwarner, Scan ein Dreieck als eigene Position, Bergbau und Bergung den Strahlkopf. */
+// Eigene Position als kleines Dreieck, der Bug zeigt nach oben
+function eigenMarke(k, cx, cy, g, farbe) {
+  const { c, P } = k; c.strokeStyle = farbe || P.hell; c.lineWidth = 1.4 * P.sk; c.setLineDash([]); c.lineJoin = 'miter';
+  c.beginPath(); c.moveTo(cx, cy - g); c.lineTo(cx + g * 0.72, cy + g * 0.8); c.lineTo(cx, cy + g * 0.36); c.lineTo(cx - g * 0.72, cy + g * 0.8); c.closePath(); c.stroke();
+}
+/* Raketenwarner: Rundbild mit Kursring. Das Spiel meldet nur, ob eine Rakete erfasst hat oder anfliegt, keine Richtung und
+   keine Entfernung. Darum färbt sich das ganze Rundbild, eine Peilung zeigt es nicht (Schema).
+   Ruhe: Der Suchstrahl läuft um. Erfasst: Strahl und Ringe gelb. Im Anflug: Rote Ringe laufen auf die eigene Position zu,
+   jede Sekunde einer. Ohne Bewegung stehen die Ringe still, der Strahl fehlt. */
+function warner(k, cx, cy, r, m) {
+  const { c, Z, P, W, t } = k, sk = P.sk, farbe = m === 2 ? P.rot : m === 1 ? P.warn : P.mittel;
+  c.strokeStyle = P.dunkel; c.lineWidth = 1; c.setLineDash([]); c.beginPath(); // Speichen alle 30 Grad
+  for (let g = 30; g < 360; g += 30) { if (g % 90 === 0) continue; const s = Math.sin(g * D), q = -Math.cos(g * D); c.moveTo(cx + r / 3 * s, cy + r / 3 * q); c.lineTo(cx + r * s, cy + r * q); }
+  c.stroke();
+  Z.linie(cx - r, cy, cx + r, cy, P.matt, 1); Z.linie(cx, cy - r, cx, cy + r, P.matt, 1);
+  if (m === 2 && !k.ruhig) for (const versatz of [0, 0.5]) { const u = (t / 2 + versatz) % 1; Z.kreis(cx, cy, r * (1 - u * 0.84), P.rot, (u < 0.5 ? 1.2 : 2) * sk); }
+  else for (const f of [1 / 3, 2 / 3]) Z.kreis(cx, cy, r * f, m ? farbe : P.matt, 1, 0, Math.PI * 2, [2, 4]);
+  if (m < 2 && !k.ruhig) { // Suchstrahl mit Nachleuchten
+    const a0 = (t * 40) % 360; c.strokeStyle = m ? P.warn : P.klar;
+    for (let i = 0; i < 9; i++) { const a = (a0 - i * 3.2) * D; c.globalAlpha = (1 - i / 9) ** 1.6; c.lineWidth = i === 0 ? 1.6 : 1; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + r * Math.sin(a), cy - r * Math.cos(a)); c.stroke(); }
+    c.globalAlpha = 1;
+  }
+  Z.kreis(cx, cy, r, farbe, m ? 2 * sk : 1); kranz(k, cx, cy, r + 3 * sk, W.kurs);
+  c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, r * 0.1, 0, 6.2832); c.fill();
+  eigenMarke(k, cx, cy, 9 * sk, m ? farbe : P.hell);
+}
 function kampf(k) {
-  const { Z, P, W, blink } = k, sk = P.sk, [A, B] = teile(k.R, 0.46, 0.5), eng = B.y > A.y;
+  const { c, Z, P, W, blink } = k, sk = P.sk, [A, B] = teile(k.R, 0.46, 0.5), eng = B.y > A.y, fest = k.schiffFest, m = W.leuchten.misl;
   // Nebeneinander steht der Ring mittig und die Bedrohung darunter. Übereinander (schmales Feld) steht der Ring links, daneben Angaben, Bedrohung und Täuschkörper.
   const T = eng ? { x: A.x + Math.round(A.w * 0.5), y: A.y, w: A.w - Math.round(A.w * 0.5), h: A.h } : A;
   const cx = eng ? A.x + A.w * 0.25 : A.x + A.w / 2, cy = A.y + A.h / 2 + (eng ? 2 : 6) * sk;
-  const r = eng ? Math.min(A.w * 0.25 - 46 * sk, (A.h - 96 * sk) / 2) : Math.min(A.w / 2 - 52 * sk, A.h / 2 - 84 * sk); // die Zahlen der Schildseiten stehen außen am Ring, darunter bleibt Platz für die Bedrohung
-  kranz(k, cx, cy, r + 12 * sk, W.kurs); schildRing(k, cx, cy, r);
-  schiffsBild(k, cx, cy, r * 1.5, r * 1.5, r * 0.8);
-  for (const [key, a0, a1] of W.schild.bogen) { const m = (a0 + a1) / 2 * D, v = W.schild[key], rt = r + 34 * sk; Z.text(cx + rt * Math.sin(m), cy - rt * Math.cos(m) + 5 * sk, zahl(v) ? String(Math.round(v)) : '--', st(P, 15, { farbe: stand(P, v), aus: 'm' })); }
-  marke(k, T, G('Schild und Rumpf'), W.schild.da ? G('Schild') + ' ' + pz(W.schild.ges) + ' · ' + G('Rumpf') + ' ' + pz(W.rumpf) : G('Rumpf') + ' ' + pz(W.rumpf), stand(P, Math.min(zahl(W.schild.ges) ? W.schild.ges : 100, zahl(W.rumpf) ? W.rumpf : 100)));
-  // Bedrohung
-  const bw = Math.min(T.w - 28 * sk, 250 * sk), bx = eng ? T.x + 14 * sk : cx - bw / 2, by = eng ? T.y + 54 * sk : A.y + A.h - 30 * sk, bm = bx + bw / 2, m = W.leuchten.misl;
+  const r = fest ? (eng ? Math.min(A.w * 0.25 - 22 * sk, (A.h - 50 * sk) / 2) : Math.min(A.w / 2 - 34 * sk, A.h / 2 - 58 * sk)) // der Raketenwarner füllt das Feld, die Bedrohung steht in ihm
+    : eng ? Math.min(A.w * 0.25 - 46 * sk, (A.h - 96 * sk) / 2) : Math.min(A.w / 2 - 52 * sk, A.h / 2 - 84 * sk); // die Zahlen der Schildseiten stehen außen am Ring, darunter bleibt Platz für die Bedrohung
+  if (fest) warner(k, cx, cy, r, m);
+  else {
+    kranz(k, cx, cy, r + 12 * sk, W.kurs); schildRing(k, cx, cy, r);
+    schiffsBild(k, cx, cy, r * 1.5, r * 1.5, r * 0.8);
+    for (const [key, a0, a1] of W.schild.bogen) { const mi = (a0 + a1) / 2 * D, v = W.schild[key], rt = r + 34 * sk; Z.text(cx + rt * Math.sin(mi), cy - rt * Math.cos(mi) + 5 * sk, zahl(v) ? String(Math.round(v)) : '--', st(P, 15, { farbe: stand(P, v), aus: 'm' })); }
+  }
+  if (fest) { marke(k, T, G('Raketenwarner'), G(m === 2 ? 'Im Anflug' : m === 1 ? 'Erfasst' : 'Keine Bedrohung'), m === 2 ? P.rot : m === 1 ? P.warn : P.klar); schema(k, A, G('Schema') + ' · ' + G('Die Richtung meldet das Spiel nicht')); }
+  else marke(k, T, G('Schild und Rumpf'), W.schild.da ? G('Schild') + ' ' + pz(W.schild.ges) + ' · ' + G('Rumpf') + ' ' + pz(W.rumpf) : G('Rumpf') + ' ' + pz(W.rumpf), stand(P, Math.min(zahl(W.schild.ges) ? W.schild.ges : 100, zahl(W.rumpf) ? W.rumpf : 100)));
+  // Bedrohung: unter dem Ring oder neben ihm, im Raketenwarner als Kasten in dessen unterer Hälfte
+  const bw = fest ? Math.min(r * 1.5, 250 * sk) : Math.min(T.w - 28 * sk, 250 * sk), mittig = fest || !eng, bx = mittig ? cx - bw / 2 : T.x + 14 * sk, by = fest ? cy + r * 0.42 : eng ? T.y + 54 * sk : A.y + A.h - 30 * sk, bm = bx + bw / 2;
+  if (fest && m) { c.fillStyle = '#000'; c.fillRect(bx - 3, by - 3, bw + 6, 20 * sk + 6); }
   if (m === 2) { if (blink) Z.invers(bx, by, bw, 20 * sk, G('Rakete im Anflug'), tt(P, 10.5, { flaeche: P.rot, tinte: P.rotTinte, aus: 'm', sperr: 2 })); else { Z.kasten(bx, by, bw, 20 * sk, P.rot, 2); Z.text(bm, by + 14 * sk, G('Rakete im Anflug'), tt(P, 10.5, { farbe: P.rot, aus: 'm', sperr: 2, max: bw - 10 })); } }
   else if (m === 1) { Z.kasten(bx, by, bw, 20 * sk, P.warn, 1); Z.text(bm, by + 14 * sk, G('Rakete erfasst uns'), tt(P, 10.5, { farbe: P.warn, aus: 'm', sperr: 2, max: bw - 10 })); }
-  else Z.text(eng ? bx : bm, by + 14 * sk, G('Keine Bedrohung'), st(P, 10.5, { farbe: P.matt, aus: eng ? 'l' : 'm', sperr: 1.6, max: bw }));
+  else if (!fest) Z.text(mittig ? bm : bx, by + 14 * sk, G('Keine Bedrohung'), st(P, 10.5, { farbe: P.matt, aus: mittig ? 'm' : 'l', sperr: 1.6, max: bw })); // der Raketenwarner nennt die Ruhe in seiner Beschriftung
   // Bordwaffen
   const x = B.x + 12 * sk, w = B.w - 24 * sk, L = W.waffen, zh = 18 * sk; let y = B.y + 20 * sk;
   const bereit = L.filter(q => q.bereit).length;
@@ -210,8 +244,8 @@ function scan(k) {
   Z.text(cx, cy - r * 0.9 - 5 * sk, G('Scankegel'), st(P, 9.5, { farbe: P.mittel, aus: 'm', sperr: 1.2 }));
   // Suchstrahl mit Nachleuchten
   if (laeuft) { const a0 = (t * 70) % 360; for (let i = 0; i < 9; i++) { const a = (a0 - i * 3.2) * D; c.strokeStyle = i === 0 ? P.hell : i < 3 ? P.klar : i < 6 ? P.matt : P.dunkel; c.lineWidth = i === 0 ? 1.6 : 1; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + r * Math.sin(a), cy - r * Math.cos(a)); c.stroke(); } }
-  c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, r * 0.2, 0, 6.2832); c.fill();
-  schiffsBild(k, cx, cy, r * 0.34, r * 0.34, r * 0.19);
+  c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, r * (k.schiffFest ? 0.11 : 0.2), 0, 6.2832); c.fill();
+  if (k.schiffFest) eigenMarke(k, cx, cy, r * 0.065); else schiffsBild(k, cx, cy, r * 0.34, r * 0.34, r * 0.19);
   const wort = zs === 'NOMINAL' ? 'Bereit' : zs === 'OFF' ? 'Aus' : zs ? 'Störung' : '--', farbe = zs === 'NOMINAL' ? P.hell : zs === 'OFF' ? P.matt : zs ? P.warn : P.matt;
   marke(k, A, G('Rundsicht'), G('Radar') + ' ' + G(wort), farbe); schema(k, A);
   // Zustand und Bedienhilfe
@@ -229,15 +263,22 @@ function scan(k) {
 
 /* ---------------------------------------------------------------- Arbeit: Bergbau und Bergung. Das Spiel meldet weder Laser noch Ladung,
    darum zeigt das Feld das Schiff, die Energie und die Warnung, wenn Kraftwerk oder Waffenenergie fehlen. */
+// Strahlkopf: steht für den Bug, wo ein Gerät das Schiff schon in einem festen Fenster zeigt
+function strahlkopf(k, cx, y, an) {
+  const { Z, P } = k, sk = P.sk, farbe = an ? P.hell : P.klar;
+  Z.kasten(cx - 9 * sk, y, 18 * sk, 14 * sk, farbe, 1.4); Z.kasten(cx - 40 * sk, y + 14 * sk, 80 * sk, 26 * sk, farbe, 1.4);   // Mündung und Kopf
+  for (const s of [-1, 1]) { Z.linie(cx + s * 40 * sk, y + 27 * sk, cx + s * 64 * sk, y + 27 * sk, P.mittel, 1); Z.linie(cx + s * 64 * sk, y + 20 * sk, cx + s * 64 * sk, y + 34 * sk, P.mittel, 1); } // Halterung
+  for (const dx of [-27, -16, -5, 5, 16, 27]) Z.linie(cx + dx * sk, y + 20 * sk, cx + dx * sk, y + 34 * sk, P.matt, 1);            // Kühlrippen
+}
 function arbeit(k) {
   const { c, Z, P, W, t, blink, def } = k, sk = P.sk, [A, B] = teile(k.R, 0.44, 0.5), art = def.art === 'salv' ? 'salv' : 'mine';
   const cx = A.x + A.w / 2, cy = A.y + A.h * 0.6, gr = Math.min(A.w * 0.62, A.h * 0.5), aktiv = W.op === (art === 'mine' ? 'MINING' : 'SALVAGE'), strom = aktiv && !W.energie;
   // Arbeitsstrahl vor dem Bug
-  const bug = cy - gr / 2, oben = A.y + (A.h > 300 * sk ? 58 : 44) * sk; // im hohen Feld tiefer, damit der Zielkreis die Zeile der Betriebsart nicht berührt
+  const bug = k.schiffFest ? A.y + A.h * 0.78 : cy - gr / 2, oben = A.y + (A.h > 300 * sk ? 58 : 44) * sk; // im hohen Feld tiefer, damit der Zielkreis die Zeile der Betriebsart nicht berührt
   for (let i = -2; i <= 2; i++) { const dx = i * (art === 'mine' ? 5 : 16) * sk; c.strokeStyle = strom ? (i === 0 ? P.hell : P.klar) : P.dunkel; c.lineWidth = i === 0 && strom ? 1.6 : 1; c.setLineDash(strom ? [6 + (k.ruhig ? 0 : (t * 9 + i) % 3 | 0), 4] : [2, 5]); c.beginPath(); c.moveTo(cx + dx * 0.15, bug - 4 * sk); c.lineTo(cx + dx, oben); c.stroke(); }
   c.setLineDash([]);
   Z.kreis(cx, oben, 10 * sk, strom ? P.klar : P.matt, 1, 0, Math.PI * 2, [3, 3]); Z.kreuz(cx, oben, 5 * sk, strom ? P.hell : P.matt, 1);
-  schiffsBild(k, cx, cy, gr, gr);
+  if (k.schiffFest) strahlkopf(k, cx, bug, strom); else schiffsBild(k, cx, cy, gr, gr);
   marke(k, A, G(art === 'mine' ? 'Bergbau' : 'Bergung'), G(aktiv ? (art === 'mine' ? 'Bergbaumodus aktiv' : 'Bergungsmodus aktiv') : (art === 'mine' ? 'Bergbaumodus aus' : 'Bergungsmodus aus')), aktiv ? P.hell : P.mittel); schema(k, A);
   const x = B.x + 12 * sk, w = B.w - 24 * sk, ein = v => v === null ? '--' : G(v ? 'Ein' : 'Aus'), fe = v => v === null ? P.matt : v ? P.hell : P.rot; let y = B.y + 22 * sk;
   paar(k, x, y, w, G('Kraftwerk'), ein(W.anlagen.kraftwerk), fe(W.anlagen.kraftwerk), 12.5); y += 19 * sk;

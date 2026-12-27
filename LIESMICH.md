@@ -777,8 +777,8 @@ Gut zu wissen:
   Sekunden lang zu langsam läuft. Die erreichte Stufe merkt sich das Profil. Ruckelt es trotzdem, wähle „Sparsam“.
   Unter den Stufen steht, welche gerade gilt und wie viele Bilder je Sekunde es sind. Teilen sich zwei Geräte ein
   Profil, gilt bei „Automatisch“ für beide die sparsamere Stufe.
-- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen der Röhre, die Laufschrift steht sofort, das Bild
-  schwenkt nicht mit der Maus mit. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
+- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen der Röhre, die Laufschrift steht sofort, der
+  Sprungtunnel und der Suchstrahl stehen still. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
   oder Quantum sendet dann zusätzlich den passenden Modus ans Spiel, eine Aktion je Tipp.
 - **Töne** sind ab Werk aus. Der Browser lässt Ton erst nach deinem ersten Tipp auf die Seite zu.

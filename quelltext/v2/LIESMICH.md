@@ -68,7 +68,8 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
   Stufen des Überstrahlens und Bildrate. „Automatisch“ beginnt mit „hoch“ und stellt sich eine Stufe sparsamer, wenn die
   Bildrate vier Sekunden lang unter 62 Prozent des Solls bleibt. Die erreichte Stufe steht im Profil (`gueteMerk`).
 - „Bewegung reduzieren“ (Schalter in den Optionen oder die Einstellung des Betriebssystems, `RUHIG`): kein Flackern,
-  kein Zusammenfallen der Röhre, kein Mitschwenken mit der Maus, die Laufschrift steht sofort.
+  kein Zusammenfallen der Röhre, die Laufschrift steht sofort, Sprungtunnel und Suchstrahl stehen still. Die Kamera
+  steht immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit 5.9.1 entfernt.
 - Blinken und Flackern: Alles, was blinkt, blinkt höchstens einmal je Sekunde (`blink`, Meldeleuchten, Schreibzeiger).
   Das Flackern beim Tod (`flackerTief` in `roehre.js`) bricht höchstens zweimal je Sekunde ein, auf allen Röhren im
   selben Takt. Die Grenze schützt lichtempfindliche Menschen (üblicher Richtwert: höchstens drei Wechsel je Sekunde
