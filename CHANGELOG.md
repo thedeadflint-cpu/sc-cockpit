@@ -1,5 +1,27 @@
 # SC Cockpit: Änderungen
 
+## 5.10.1 (27.12.2026), gegenüber 5.10
+
+### Neu
+
+- Typ-79-C, Systemzeilen in der Laufschrift: Hat der Fernschreiber nichts zu melden, schreibt er matte Zeilen über
+  sich selbst, etwa „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“ oder „DBG · PC 4F2A · OPCODE 3C“. Sie sind erfunden und
+  reine Kulisse: Sie handeln nur vom erdachten Gerät, nie von Schiff, Figur, Auftrag oder Verbindung, gehen immer gut
+  aus und stehen nie in Gelb oder Rot. Echte Meldungen räumen sie weg. Sie machen keinen Ton und kommen nicht beim
+  Einschalten, im Tod, unter einem Banner oder mit „Bewegung reduzieren“. Abschalten: Optionen, Darstellung,
+  „Systemzeilen in der Laufschrift“.
+
+### Geändert
+
+- Typ-79-C: Im Betrieb meldet das Bordsystem, nicht mehr „das Spiel“. Eine Störung lautet „Das Bordsystem meldet eine
+  Störung an diesem Bauteil.“, eine abgelehnte Aktion „Das System hat die Aktion abgelehnt“, und was nicht gemeldet
+  wird, heißt „nicht erfasst“ oder „unbekannt“. Texte zum Einrichten und zur Verbindung nennen das Spiel weiter, weil
+  du dort im Spiel etwas tun musst. Klassik und Leitstand bleiben, wie sie sind.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel.
+
 ## 5.10 (27.12.2026), gegenüber 5.9.1
 
 ### Neu

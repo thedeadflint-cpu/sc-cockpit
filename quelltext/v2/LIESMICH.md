@@ -41,6 +41,7 @@ beiden Ansichten nennt, fragt neu.
 | `blatt/blaetter.js` | Inhalt jedes Reiters: Blätter, Messwerte, Balken, Schnellbefehle, Listen, Tafeln neben der Grafik |
 | `blatt/grafik.js` | Grafiken der Blätter: Kampf mit Waffentabelle und Feuerkraft nach Entfernung, Scan, Bergbau und Bergung, Tanks, Körper, Störgerät, Listen |
 | `regie.js` | hält den Stand der Anzeige `V` aktuell und führt die Abläufe: Einschalten, Laufschrift, Warnungen, Tod, Senden |
+| `kulisse.js` | erfundene Systemzeilen für die Laufschrift, deutsch und englisch, siehe „Regeln“ |
 | `typ/basis.js` | Unterbau des Geräts: Grafik des Blatts, Banner, Todesbild, Halten |
 | `typ/c.js` | das Gerät Typ-79-C: beide Anordnungen, die neun Fenster, Lage und Quantum als Bild, Maltakt |
 | `optionen.js` | Optionen als gewöhnlicher HTML-Dialog über dem Bild |
@@ -157,6 +158,11 @@ sieht, wählt in den Optionen WQHD oder Full HD.
 - Temperatur und Atemluft am Platz der Figur (`external_temperature`, `breathable_atmosphere`) stehen im Fenster
   „Umgebung“ auf jedem Schirm. Gelb unter −20 und über 40 °C und bei nicht atembarer Luft, wie in Klassik und
   Leitstand, kein Rot. Ob der Wert bei einem Brand an Bord steigt, ist ungeprüft.
+- Auf dem Schirm spricht das Gerät, nicht das Programm (Bastis Wunsch vom 27.12.2026). Meldungen und Beschriftungen im
+  Betrieb nennen deshalb nicht „das Spiel“: Eine Störung meldet „das Bordsystem“, eine Aktion lehnt „das System“ ab,
+  und was das Spiel nicht meldet, heißt „nicht erfasst“ oder „unbekannt“. Das Spiel nennen weiterhin die Texte, bei
+  denen man dort etwas tun oder nachsehen muss: Optionen, Passphrase, „Warte auf Spiel“, Laden, Hauptmenü, der Verweis
+  auf die Spieloption „Game Telemetry Actions“ und die Quellenangabe „Game.log“.
 - `V` ist der Stand der Anzeige, den die Regie zehnmal je Sekunde aus `W`, dem Blatt und den Einstellungen bildet. Das
   Gerät malt nur `V`. Rückmeldungen laufen über `rufe(was, k)` zur Regie (`vomGeraet`).
 - Einstellungen der Version 2 stehen im Profil unter `t79` (`VORGABE` in `regie.js`).
@@ -183,6 +189,24 @@ sieht, wählt in den Optionen WQHD oder Full HD.
   „Reiter schalten auch das Schiff um“, die sonst beim Tipp auf einen Reiter den passenden Modus sendet.
 - Gelb und Rot sind Warnfarben und stehen für nichts anderes. Geblinkt wird höchstens einmal je Sekunde.
 - Kleine Zahlen am Rand sind echte Werte (Paketfolge, Sitzung, Datum). Was nur Zeichnung ist, heißt „Schema“.
+- Erfunden ist auf dem Schirm nur eines, und das mit Absicht (Bastis Wunsch vom 27.12.2026): die Kulisse der
+  Laufschrift (`kulisse.js`). Zwischen den echten Meldungen schreibt das Gerät Prüfungen und Debug-Zeilen über sich
+  selbst, etwa „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“. Damit sie niemand für eine echte Angabe hält, gilt:
+  - Die Zeilen handeln nur vom erdachten Gerät: Speicher, Röhre, interner Bus, Taktgeber, Schreibwerk, Lochstreifen.
+    Nie vom Schiff, vom Piloten, vom Auftrag, von der Verbindung oder von etwas, das das Programm wirklich tut.
+  - Sie gehen immer gut aus. Störung, Fehler, Warnung, Alarm, Ausfall und Verwandte kommen nicht vor, auch nicht
+    verneint.
+  - Jede beginnt mit einer Kennung (SYS, MEM, CRT, BUS, CLK, TTY, DBG, I/O) und passt hochkant in eine Zeile.
+  - Sie stehen matt (`C.mittel`), nie in Gelb, Rot oder Weiß, und lösen keinen Ton aus.
+  - Sie stehen als Block von höchstens vier Zeilen unter den echten Zeilen (`Fernschreiber.neben`). Jede echte
+    Meldung räumt sie weg, der Verlauf der echten Zeilen bleibt unberührt. Danach bleibt die Kulisse mindestens neun
+    Sekunden still.
+  - Sie schweigt beim Einschalten, im Tod, unter einem Banner, mit „Bewegung reduzieren“ und wenn der Schalter
+    „Systemzeilen in der Laufschrift“ aus ist (`kulisse` im Profil, ab Werk an).
+  - In den Prüfwerkzeugen (`window.PROBE`) schweigt sie, damit jedes Bild wiederholbar bleibt. `PROBE.kulisse = 7`
+    schaltet sie dort mit festem Zufall ein.
+  Eine neue Zeile kommt in `KULISSE`, deutsch und englisch nebeneinander. `pruefwerkzeug/typ79/kulisse.cjs` prüft
+  jede Zeile gegen diese Regeln.
 - Alle Formen sind eigene Zeichnungen. Bilder, Namen, Logos oder Modelle aus dem Spiel, aus Filmen oder von Dritten
   kommen nicht ins Repository, auch nicht als Vorlage.
 
@@ -215,7 +239,8 @@ Texte stehen deutsch im Quelltext. Übersetzt wird beim Zeichnen mit `U(text)` u
 `kern/zeichner.js`; die Einträge stehen in `ui/i18n/en_typ79.json`. Findet `U` keinen Eintrag, nimmt es den groß
 geschriebenen der früheren MFD-Ansicht. Hat ein deutsches Wort im Wörterbuch schon eine andere Bedeutung oder wäre das
 englische zu lang, steht im Code `LX('deutsch', 'englisch')`. Zahlen kommen über Muster mit `{0#}` am fertig zusammengesetzten Text.
-Mehr dazu in `ui/i18n/LIESMICH.md`.
+Mehr dazu in `ui/i18n/LIESMICH.md`. Die erfundenen Zeilen der Kulisse stehen in beiden Sprachen in `kulisse.js` und nicht im
+Wörterbuch: Es gibt sie nur dort, und ihre Muster gälten sonst für alle Ansichten.
 
 ## Prüfen
 
@@ -224,19 +249,21 @@ Alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright gegen da
 
 | Werkzeug | Was es tut |
 |---|---|
-| `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren |
+| `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse |
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
 | `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), Todesbild |
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen, Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
+| `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Zeichen, Breite hochkant), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) |
 | `ton.cjs` | rechnet jeden Ton stumm aus und misst ihn (Pegel, Dauer, Schwerpunkt der Tonhöhe, Anteil über 2000 Hz); `--wav` schreibt alle Töne als Hörprobe in eine Datei |
 
 Dazu `bridge/typ79_test.go`: Adressen, Auslieferung der Module samt ihrer Importe, Schriften, Vorschaubilder, Profil.
 
 Für Prüfskripte gibt die Seite `window.TYP79` heraus (`engine`, `regie`, `W`, `DEMO`, `bereit`). `window.FILM` hält die
 Uhr an: `engine.einzelbild(t)` zeichnet genau ein Bild zur Zeit `t`. `window.PROBE = { halt, guete }` startet ohne
-eigene Bildschleife und mit fester Gütestufe, `window.SCHNELL` überspringt die Wartezeiten des Einschaltens.
+eigene Bildschleife und mit fester Gütestufe, `window.SCHNELL` überspringt die Wartezeiten des Einschaltens. Unter
+`PROBE` schweigt die Kulisse der Laufschrift, `PROBE.kulisse = Saat` schaltet sie mit festem Zufall ein.
 
 Stolpersteine: Zwei Läufe im selben Profil stören einander, weil sich Seiten eines Profils gegenseitig neu laden. Die
 Seite verbietet `eval`, Prüfskripte fügen deshalb Skripte ein (`addScriptTag`). Ohne Grafikkarte rechnet der Test-Browser

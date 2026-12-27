@@ -1,4 +1,4 @@
-# SC Cockpit 5.10.0
+# SC Cockpit 5.10.1
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -19,6 +19,19 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.10.1
+
+- **Typ-79-C: Es meldet das Bordsystem, nicht „das Spiel“.** Meldungen und Beschriftungen im Betrieb sprechen jetzt
+  aus der Sicht des Geräts. Eine Störung lautet „Das Bordsystem meldet eine Störung an diesem Bauteil.“, eine
+  abgelehnte Aktion „Das System hat die Aktion abgelehnt“, und was nicht gemeldet wird, heißt „nicht erfasst“ oder
+  „unbekannt“. Texte zum Einrichten und zur Verbindung nennen das Spiel weiter, weil du dort im Spiel etwas tun
+  musst. Klassik und Leitstand bleiben, wie sie sind.
+- **Typ-79-C: Systemzeilen in der Laufschrift.** Zwischen den echten Meldungen schreibt der Fernschreiber matte
+  Zeilen wie „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“ oder „DBG · PC 4F2A · OPCODE 3C“. Sie sind erfunden und reine
+  Kulisse: Sie handeln nur vom erdachten Gerät, nie vom Schiff, und gehen immer gut aus. Echte Meldungen räumen sie
+  weg. Abschalten lässt sich das unter Optionen, Darstellung, „Systemzeilen in der Laufschrift“. Siehe „Bedienung:
+  Typ 79“.
 
 ## Neu in 5.10
 
@@ -723,9 +736,17 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 
 **Was von selbst passiert:**
 
-- **Einschalten**: Das Bild läuft an, der Rechner meldet Version, Stand der Spieldaten, Profil und Verbindung.
+- **Einschalten**: Das Bild läuft an, der Rechner meldet Version, Datenstand, Profil und Verbindung.
 - **Neuer Auftrag**: Er läuft als Laufschrift über den Fernschreiber im Fenster „Auftrag“. Ein Tipp auf den
   Fernschreiber schreibt den verfolgten Auftrag noch einmal.
+- **Systemzeilen**: Hat der Fernschreiber nichts zu melden, schreibt er alle paar Sekunden eine matte Zeile über sich
+  selbst, mit einer Kennung davor: SYS, MEM, CRT, BUS, CLK, TTY, DBG oder I/O. Diese Zeilen sind erfunden, auch ihre
+  Zahlen. Sie sagen nichts über dein Schiff, deine Figur oder die Verbindung und stehen nie in Gelb oder Rot. Es
+  stehen höchstens drei davon unter den echten Zeilen, die nächste echte Meldung räumt sie weg. Beim Einschalten, im
+  Tod, unter einem Banner und mit „Bewegung reduzieren“ kommen keine. Sie machen keinen Ton.
+- **Wer meldet**: Auf dem Schirm spricht das Gerät. Eine Störung meldet „das Bordsystem“, eine Aktion lehnt „das
+  System“ ab. Gemeint ist in beiden Fällen, was das Spiel meldet. Wo das Spiel etwas nicht meldet, steht „nicht
+  erfasst“ oder „unbekannt“.
 - **Quantensprung**: Auf dem Blatt „Bahn“ fahren beim Ausrichten Sternstreifen aus der Bildmitte an, im Sprung laufen
   sie voll. Ohne Sprung stehen die Sterne als Punkte.
 - **Raketenwarner**: Das Schiff steht fest im Fenster links. Die Blätter Kampf und Turret zeigen es deshalb nicht noch
@@ -779,9 +800,11 @@ Gut zu wissen:
   wächst in 4K die Datenmenge, die je Bild an die Grafikkarte geht, auf das Zweieinhalbfache. Läuft es auf einem
   4K-Bildschirm nicht so flüssig wie bisher, wähle WQHD: Das kostet etwa so viel wie 5.9.1. Mit einer echten
   Grafikkarte ist das ungemessen.
-- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort, Gitter,
-  Sterne, Sternstreifen und Suchstrahl stehen still. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der
+- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort und schreibt
+  keine Systemzeilen, Gitter, Sterne, Sternstreifen und Suchstrahl stehen still. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der
   Höhe nur in Stufen an. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
+- **„Systemzeilen in der Laufschrift“** (ab Werk an): schaltet die erfundenen Zeilen des Fernschreibers aus und ein.
+  Echte Meldungen kommen immer.
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
   oder Quantum sendet dann zusätzlich den passenden Modus ans Spiel, eine Aktion je Tipp.
 - **Töne** sind ab Werk aus. Es sind ruhige, dunkle Töne, die weich an- und abschwellen; die Laufschrift schreibt mit
@@ -1284,6 +1307,27 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   gedrehten Monitor den Schiffsnamen. Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel
   liefen wieder nicht: An beiden ist die kleine Angabe zu Temperatur und Atemluft neu, dazu das, was die Optionen
   zur Ansicht anbieten.
+- **5.10.1** (Typ-79-C: Es meldet das Bordsystem, erfundene Systemzeilen in der Laufschrift): geprüft wie 5.10.0 im
+  Test-Browser ohne Grafikkarte und mit den Beispieldaten der Demo.
+  - Die erfundenen Zeilen, 176 Punkte: Jede der 44 Zeilen ist in beiden Sprachen mit kleinsten, größten und
+    gezogenen Werten ausgeschrieben (2502 Fassungen). Jede trägt ihre Kennung, keine enthält ein Wort, das nach
+    Störung klingt oder das man für eine Angabe über Schiff, Figur, Auftrag, Verbindung oder Programm halten könnte,
+    und die breiteste passt hochkant in eine Zeile (451 von 466 Punkten). Am laufenden Gerät, quer und hochkant: Die
+    Zeilen stehen matt und nur unter den echten, höchstens vier Reihen hoch, und lösen keinen Ton aus. Eine echte
+    Meldung räumt sie sofort weg, auch eine halb geschriebene, danach bleibt es mindestens neun Sekunden still. Keine
+    kommt beim Einschalten, im Todesbild, unter einem Banner, mit „Bewegung reduzieren“ oder mit ausgeschaltetem
+    Schalter, und das Profil merkt sich den Schalter.
+  - Der neue Wortlaut: die Störung an einem Bauteil in Banner und Laufschrift, quer und hochkant, deutsch und
+    englisch am Bild durchgesehen. Alle 17 neuen Texte haben ihre englische Fassung. Englisch: alle 32 Bilder von
+    Typ-79-C ohne unübersetzten, halb übersetzten oder gekürzten Text.
+  - Bedienprobe mit echtem Zeiger wie in 5.10.0, quer und hochkant je 212 Punkte. Auflösung und Grafik in den
+    Optionen, 40 Punkte. Die Töne sind ausgemessen wie in 5.9.1.
+
+  Nicht gelaufen ist die Probe der Auswahl beim Start (605 Punkte): An ihr hat sich nichts geändert. Die Antworten
+  auf eine abgelehnte oder gesperrte Aktion („Das System hat die Aktion abgelehnt“ und drei weitere) kommen in der
+  Demo nicht vor: Bei ihnen ist nur geprüft, dass Text und englische Fassung stimmen. Dieser Fehler kam dabei
+  heraus und ist behoben: Eine erfundene Zeile („Leitung in Ruhe“) hätte man für eine Angabe zur Verbindung halten
+  können, sie ist ersetzt.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

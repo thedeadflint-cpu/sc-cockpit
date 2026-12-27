@@ -1,4 +1,4 @@
-# SC Cockpit 5.10.0
+# SC Cockpit 5.10.1
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -19,6 +19,18 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.10.1
+
+- **Typ-79-C: the onboard system reports, not “the game”.** Messages and labels in operation now speak from the
+  device's point of view. A fault reads “The onboard system reports a fault in this component.”, a rejected action
+  “The system rejected the action”, and what is not reported is called “not tracked” or “unknown”. Texts for setting
+  up and for the connection still name the game, because there you have to do something in the game. Classic and
+  Leitstand stay as they are.
+- **Typ-79-C: system lines in the teletype.** Between the real messages the teletype writes dim lines such as
+  “MEM · BANK 3 VERIFIED · 8192 WORDS · OK” or “DBG · PC 4F2A · OPCODE 3C”. They are invented and pure set dressing:
+  they are only about the imaginary device, never about the ship, and they always end well. Real messages clear them
+  away. You can switch this off under Options, Appearance, “System lines in the teletype”. See “Typ 79 view”.
 
 ## New in 5.10
 
@@ -590,9 +602,18 @@ far as the game reports it, and “N/A” when the command is not available righ
 
 **What happens by itself:**
 
-- **Power-on**: the picture starts up, the computer reports version, state of the game data, profile and connection.
+- **Power-on**: the picture starts up, the computer reports the version, the state of its data, the profile and the
+  connection.
 - **New contract**: it comes in as running text on the teletype in the window “Contract”. A tap on the teletype
   writes the tracked contract once more.
+- **System lines**: when the teletype has nothing to report, it writes a dim line about itself every few seconds,
+  with a tag in front: SYS, MEM, CRT, BUS, CLK, TTY, DBG or I/O. These lines are invented, and so are their numbers.
+  They say nothing about your ship, your character or the connection and never appear in yellow or red. At most
+  three of them stand below the real lines, and the next real message clears them away. None appear during
+  power-on, during death, under a banner or with “Reduce motion”. They make no sound.
+- **Who reports**: on the screen the device speaks. A fault is reported by “the onboard system”, an action is
+  rejected by “the system”. In both cases this means what the game reports. Where the game does not report
+  something, the screen says “not tracked” or “unknown”.
 - **Quantum travel**: on the sheet “Path” star streaks start from the centre of the picture while aligning and run
   at full strength during the jump. Without a jump the stars stand as dots.
 - **Missile warner**: the ship is fixed in the window on the left. The sheets Combat and Turret therefore do not show
@@ -646,9 +667,11 @@ Good to know:
   percent less. In addition, the amount of data sent to the graphics card per frame grows to two and a half times in
   4K. If it does not run as smoothly as before on a 4K screen, choose WQHD: that costs about as much as 5.9.1. With
   a real graphics card this is unmeasured.
-- **Reduce motion**: no flicker, no collapsing picture, the running text stands at once, the grid, the stars, the
-  star streaks and the search beam stand still. The grid then does not turn with the heading either and follows the
+- **Reduce motion**: no flicker, no collapsing picture, the running text stands at once and writes no system lines,
+  the grid, the stars, the star streaks and the search beam stand still. The grid then does not turn with the heading either and follows the
   altitude only in steps. If your operating system is set to reduce motion, this applies by itself.
+- **“System lines in the teletype”** (on by default): switches the invented lines of the teletype off and on. Real
+  messages always come.
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
   Quantum then also sends the matching mode to the game, one action per tap.
 - **Sounds** are off by default. They are calm, dark tones that swell and fade softly; the running text types with
@@ -967,6 +990,24 @@ grid on Flight still turned with the heading; 27 English texts were missing; and
 temperature reading shortened the ship name on a rotated monitor. The older checks of Classic and Leitstand with the
 mock game did not run again: in both views the small reading of temperature and breathable air is new, along with
 what the options offer about the view.
+
+5.10.1 (Typ-79-C: the onboard system reports, invented system lines in the teletype) was tested the same way, in the
+test browser without a graphics card and with the sample data of the demo. The invented lines, 176 points: each of
+the 44 lines was written out in both languages with its smallest, largest and drawn values (2502 versions). Each
+carries its tag, none contains a word that sounds like a fault or that could be taken for a statement about the
+ship, the character, the contract, the connection or the program, and the widest one fits on one row in portrait
+(451 of 466 pixels). On the running device, in landscape and portrait: the lines are dim and stand only below the
+real ones, at most four rows high, and trigger no sound. A real message clears them at once, even a half-written
+one, and it then stays quiet for at least nine seconds. None appears during power-on, in the picture shown on death,
+under a banner, with “Reduce motion” or with the switch off, and the profile remembers the switch. The new wording:
+the fault in a component in banner and teletype, in landscape and portrait, was looked at on the picture in German
+and English. All 17 new texts have their English version. English: all 32 pictures of Typ-79-C without
+untranslated, half-translated or shortened text. The pointer test as for 5.10.0, 212 points each in landscape and
+portrait. Resolution and graphics in the options, 40 points. The sounds were measured as for 5.9.1. The check of the
+chooser (605 points) did not run: nothing about it has changed. The replies to a rejected or blocked action (“The
+system rejected the action” and three more) do not occur in the demo: for these, only the text and its English
+version were checked. This bug was found and fixed: one invented line (“Line idle”) could have been taken for a
+statement about the connection, and it was replaced.
 
 Not tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from
 a tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still

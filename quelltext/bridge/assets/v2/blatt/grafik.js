@@ -57,7 +57,7 @@ function hinweise(k, A, texte, farbe) {
 /* ---------------------------------------------------------------- Ruhebild: kein Spiel, kein Fahrzeug */
 export function ruhebild(def, W) {
   if (def.hd || def.inv) return null;
-  if (!W.ok) { const s = W.status === 'connected' ? (W.spiel === 'LOADING' ? ['Laden', 'Das Spiel lädt.'] : W.spiel === 'FRONT_END' ? ['Hauptmenü', 'Sobald du im Universum bist, geht es los.'] : ['Warte auf Daten', 'Das Spiel sendet gerade keine Daten.']) : STATUS_TEXT[W.status] || STATUS_TEXT.starting; return [s[0], s[1]]; }
+  if (!W.ok) { const s = W.status === 'connected' ? (W.spiel === 'LOADING' ? ['Laden', 'Das Spiel lädt.'] : W.spiel === 'FRONT_END' ? ['Hauptmenü', 'Sobald du im Universum bist, geht es los.'] : ['Warte auf Daten', 'Gerade kommen keine Daten.']) : STATUS_TEXT[W.status] || STATUS_TEXT.starting; return [s[0], s[1]]; }
   if (def.fz && W.zuFuss) return ['Kein Fahrzeug', 'Diese Seite braucht ein Schiff oder Fahrzeug.'];
   return null;
 }
@@ -284,7 +284,7 @@ function kampf(k) {
     Z.kasten(tx, ty, tw, 40 * sk, leer ? P.warn : P.matt, 1); Z.text(tx + 9 * sk, ty + 25 * sk, n.toUpperCase(), st(P, 11, { farbe: leer ? P.warn : P.mittel, sperr: 1.4 }));
     Z.text(tx + tw - 9 * sk, ty + 29 * sk, zahl(v) ? String(v) : '--', st(P, 24, { farbe: leer ? P.warn : zahl(v) ? P.hell : P.matt, aus: 'r' }));
   });
-  schema(k, A, G('Schema') + ' · ' + G('Die Richtung meldet das Spiel nicht'));
+  schema(k, A, G('Schema') + ' · ' + G('Richtung unbekannt'));
 
   // Bordwaffen als Tabelle
   const x = B.x + 14 * sk, w = B.w - 28 * sk, L = W.waffen, zh = Math.round(19 * sk), bereit = L.filter(q => q.bereit).length, msl = raketenAbWerk(), mz = msl && msl.length ? Math.min(msl.length, 5) : 1;
@@ -334,9 +334,9 @@ function kampf(k) {
     Z.text(x + w, ry, gross(U(LENK[q.lenk] || q.lenk || '--')), { ...zs, farbe: P.klar, aus: 'r', max: 150 * sk }); ry += zh;
   }
   if (msl && msl.length > mz) Z.text(kante[3], ry - zh, '+' + (msl.length - mz), { ...zs, farbe: P.mittel, aus: 'r' });
-  Z.text(x, ry - 2 * sk, gross(U('Den geladenen Bestand meldet das Spiel nicht.')), st(P, 9.5, { farbe: P.matt, sperr: 0.4, max: w }));
+  Z.text(x, ry - 2 * sk, gross(U('Der geladene Bestand wird nicht erfasst.')), st(P, 9.5, { farbe: P.matt, sperr: 0.4, max: w }));
   // Fußzeile: Herkunft der Werte und die Kürzel der Schadensart
-  Z.text(x, B.y + B.h - 9 * sk, gross(U('Werte ab Werk. Umbauten kennt das Dashboard nicht.')) + (DATEN.stand ? ' ' + G('Spieldaten') + ' ' + DATEN.stand + '.' : '') + '  E ' + G('Energie') + ' · B ' + G('Ballistik') + ' · D DISTORTION', st(P, 9.5, { farbe: P.mittel, sperr: 0.4, max: w }));
+  Z.text(x, B.y + B.h - 9 * sk, gross(U('Werte ab Werk. Umbauten sind nicht erfasst.')) + (DATEN.stand ? ' ' + G('Datenstand') + ' ' + DATEN.stand + '.' : '') + '  E ' + G('Energie') + ' · B ' + G('Ballistik') + ' · D DISTORTION', st(P, 9.5, { farbe: P.mittel, sperr: 0.4, max: w }));
 }
 
 /* ---------------------------------------------------------------- Scan: Rundsicht mit Suchstrahl (Schema), Zustand des Radars, Bedienhilfe */
@@ -403,12 +403,12 @@ function arbeit(k) {
     Z.kasten(x, y, w, h, farbe, rot && blink ? 2 : 1); Z.invers(x, y, w, 18 * sk, G(ENERGIE.kopf[W.energie]), tt(P, 10, { flaeche: farbe, tinte, aus: 'm', sperr: 2 }));
     zl.forEach((z, i) => Z.text(x + 8 * sk, y + (31 + i * 13) * sk, z, { ...s, farbe })); y += h + 8 * sk;
   }
-  hinweise(k, B, art === 'mine' ? [U('Laser, Gestein und Ladung meldet das Spiel nicht.')] : [U('Wie viel Material an Bord ist, meldet das Spiel nicht.')]);
+  hinweise(k, B, art === 'mine' ? [U('Laser, Gestein und Ladung werden nicht erfasst.')] : [U('Das Material an Bord wird nicht erfasst.')]);
 }
 
 /* ---------------------------------------------------------------- Tanks: Wasserstoff und Quantum-Treibstoff */
 function tank(k) {
-  const { c, Z, P, W } = k, R = k.R, sk = P.sk, S = W.sd, fuss = hinweise(k, R, [U('Den Durchfluss beim Betanken meldet das Spiel nicht.') + ' ' + U('Hier siehst du die eigenen Tanks.')]);
+  const { c, Z, P, W } = k, R = k.R, sk = P.sk, S = W.sd, fuss = hinweise(k, R, [U('Der Durchfluss beim Betanken wird nicht erfasst.') + ' ' + U('Hier siehst du die eigenen Tanks.')]);
   const oben = R.y + 46 * sk, hoch = R.h - 46 * sk - fuss - 62 * sk, bw = Math.min(110 * sk, R.w * 0.16);
   marke(k, R, G('Eigene Tanks'), S && (S.caps || []).includes('refuel') ? G('Tankschiff') : W.schiff ? gross(W.schiff) : '');
   [['Wasserstoff', 'H2', W.h2, S && S.h2], ['Quantum-Treibstoff', 'QT', W.qt, S && S.qf]].forEach(([name, kurz, v, menge], i) => {
@@ -499,7 +499,7 @@ function geraet(k) {
   const zeit = s0.s === 'ruhe' ? '--:--' : UHR.zeit(s0), bz = Z.text(x + 60 * sk, y, zeit, st(P, 30, { farbe: s0.s === 'ruhe' ? P.matt : f0 }));
   Z.text(x, y - 3 * sk, G(UHR.dazu(s0) || 'Uhr'), st(P, 11, { farbe: P.mittel, sperr: 1.2 })); if (s0.dauer) Z.text(x + 68 * sk + bz, y - 3 * sk, '/ ' + UHR.von(s0), st(P, 14, { farbe: P.mittel }));
   y += 9 * sk; Z.flaeche(x, y, w, 7 * sk, P.fein); Z.flaeche(x, y, w * klemme(s0.anteil, 0, 1), 7 * sk, f0); y += 21 * sk;
-  Z.text(x, y, gross(U('Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst.')), st(P, 10, { farbe: P.mittel, sperr: 0.4, max: w })); y += 18 * sk;
+  Z.text(x, y, gross(U('Die Uhr läuft nur hier: Tippe mit, wenn du auslöst.')), st(P, 10, { farbe: P.mittel, sperr: 0.4, max: w })); y += 18 * sk;
   // Was vor dem Auslösen selbst zu prüfen ist
   for (const z of GERAET.vorher(Gr, W.f && W.f.vehicle && W.f.vehicle.state, W.f && W.f.actor && W.f.actor.state).filter(q => q[2] !== 'live')) { if (y > R.y + R.h - 6 * sk) break; paar(k, x, y, w, gross(U(z[0])), G(z[1]), z[2] === 'hinweis' ? P.warn : P.mittel, 10.5); y += 15 * sk; }
 }

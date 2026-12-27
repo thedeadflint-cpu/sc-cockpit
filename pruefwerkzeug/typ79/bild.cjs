@@ -7,9 +7,12 @@
 // mit Komma ergeben mehrere Bilder). --vor ist JavaScript, das danach in der Seite läuft, dann laufen noch --nach Sekunden,
 // damit der Wechsel fertig gezeichnet ist. Mit --folge entsteht aus einer Liste von Schritten je ein Bild auf derselben Seite:
 //   [{ "name": "kampf-waffen", "vor": "zeige('kampf', 'waffen')", "nach": 1.2 }, …]
-// In --vor und in der Folge gibt es zeige(reiter, blatt) und warte(ms); TYP79.regie, TYP79.engine und TYP79.W sind die Seite selbst.
+// In --vor und in der Folge gibt es zeige(reiter, blatt), warte(ms) und spule(sek): spule stellt die Uhr des Geräts vor, ohne die Bilder
+// dazwischen zu rendern (Regie, Gerät und Röhren arbeiten, als wären sie gezeichnet worden). TYP79.regie, TYP79.engine und TYP79.W sind die Seite selbst.
 // Weitere Schalter: --b=1600 --h=900 --dpr=1 --sprache=de|en --profil=1 (Cookie scp) --guete=hoch|mittel|sparsam --ruhig (Bewegung reduzieren)
 // --schnell überspringt bis --t die Wartezeiten und die Laufschrift des Einschaltens (das Gerät ist dann sofort bereit)
+// --kulisse=7 schaltet die erfundenen Systemzeilen der Laufschrift ein, mit fester Saat für den Zufall. Ohne den Schalter schweigen
+// sie in allen Prüfwerkzeugen, damit jedes Bild wiederholbar bleibt.
 // --texte=datei.json schreibt mit, was die Seite übersetzen ließ (t: Text, Ergebnis, 1 = eigener Eintrag im Wörterbuch) und was sie auf
 // die Bildschirme und Gehäuse zeichnete (z: Text, wie oft, kleinste Verkleinerung, gekürzt). --ohne-bild lässt die Bilddateien weg.
 // Ausgewertet wird das von englisch.py.
@@ -36,13 +39,14 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   }
   const p = await k.newPage();
   const fehler = []; p.on('console', m => { if ((m.type() === 'error' || m.type() === 'warning') && !/GPU stall due to ReadPixels/.test(m.text())) fehler.push(m.type() + ': ' + m.text().slice(0, 600)); }); p.on('pageerror', e => fehler.push('uncaught: ' + String(e.stack || e).slice(0, 900)));
-  await p.addInitScript(a => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: a.guete || '' }; if (a.schnell) window.SCHNELL = true; }, arg);
+  await p.addInitScript(a => { window.FILM = { t: 0 }; window.PROBE = { halt: true, guete: a.guete || '' }; if (a.kulisse !== undefined) window.PROBE.kulisse = +a.kulisse || 0; if (a.schnell) window.SCHNELL = true; }, arg);
   await p.goto(adresse);
   try { await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 60000 }); } catch (e) { fehler.push('Die Seite wurde nicht bereit'); }
   try { await p.waitForFunction(() => window.TYP79.W.status !== 'starting' || window.TYP79.W.demo, null, { timeout: 5000 }); } catch (e) { fehler.push('Kein Status vom Programm'); }
   // Helfer für --vor: ein Blatt gezielt zeigen (der Reiter allein blättert sonst beim zweiten Tipp weiter)
   await p.addScriptTag({ content: `window.warte = ms => new Promise(r => setTimeout(r, ms));
-    window.zeige = (seite, blatt) => { const r = TYP79.regie; if (r.E.seite !== seite) r.reiter(seite); if (blatt) { r.blattWahl[r.V.seite] = blatt; r.stand(); } };` });
+    window.zeige = (seite, blatt) => { const r = TYP79.regie; if (r.E.seite !== seite) r.reiter(seite); if (blatt) { r.blattWahl[r.V.seite] = blatt; r.stand(); } };
+    window.spule = async sek => { const E = TYP79.engine; for (let i = 0; i < Math.round(sek * 10); i++) { const t = Math.round((E.zeit + 0.1) * 10) / 10; window.FILM = { t }; E.letzte = t; E.zeit = t; E.bildNr++; for (const f of E.vorBild) f(t, 0.1); for (const r of E.roehren) r.leuchte(0.1, t); await null; } };` });
   const schritt = +(arg.schritt || 0.1), t0 = Date.now();
   const lauf = (von, bis) => p.evaluate(async ({ von, bis, schritt }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + schritt; t < bis - 1e-9; t += schritt) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von, bis, schritt });
   // Die Seite verbietet eval (Content-Security-Policy), ein eingefügtes Skript ist erlaubt
@@ -55,12 +59,12 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   if (arg.folge) {
     fs.mkdirSync(ziel, { recursive: true });
     for (const s of String(arg.folge).split(',').flatMap(f => JSON.parse(fs.readFileSync(f, 'utf8')))) {
-      if (s.vor) await fuehre(s.vor, s.name);
+      if (s.vor) { await fuehre(s.vor, s.name); jetzt = Math.max(jetzt, await p.evaluate(() => window.TYP79.engine.zeit)); } // ein Schritt kann die Uhr selbst vorgestellt haben (spule)
       const bis = jetzt + (s.nach === undefined ? 1.2 : +s.nach); await lauf(jetzt, bis); jetzt = bis;
       if (s.name) { if (!arg['ohne-bild']) await foto(path.join(ziel, s.name + '.jpg')); bilder++; }
     }
   } else {
-    if (arg.vor) { await fuehre(arg.vor, '--vor'); const bis = jetzt + (arg.nach === undefined ? 1.2 : +arg.nach); await lauf(jetzt, bis); jetzt = bis; }
+    if (arg.vor) { await fuehre(arg.vor, '--vor'); jetzt = Math.max(jetzt, await p.evaluate(() => window.TYP79.engine.zeit)); const bis = jetzt + (arg.nach === undefined ? 1.2 : +arg.nach); await lauf(jetzt, bis); jetzt = bis; }
     const versatz = jetzt - zeiten[0];
     for (const t of zeiten) {
       if (bilder) { await lauf(jetzt, t + versatz); jetzt = t + versatz; }
