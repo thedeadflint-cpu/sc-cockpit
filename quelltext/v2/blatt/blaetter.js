@@ -1,0 +1,282 @@
+/* Inhalte der Reiter, für alle drei Geräte dieselben. Jeder Reiter hat ein bis vier Blätter. Ein Blatt nennt:
+     n       Name des Blatts
+     g       Grafik: 'flug' und 'quantum' zeichnet jedes Gerät auf seine Art, alle anderen stehen in grafik.js
+     kopf    Zeile neben dem Namen (fertiger Text)
+     werte   Messwerte: [Name, Wert, Einheit, Art]. Art: 'warn', 'rot', 'matt', dazu 'roh' für Daten, die nicht übersetzt werden
+     balken  Füllstände: [Name, Prozent oder null, Art, Marke in Prozent]
+     leiste  Tempoleiste unter dem ersten Wert (nur Typ-79-A): {v, marke, l, m, r}
+     tasten  acht Schnellbefehle: {n Name, a Aktion des Spiels, z Zustand → [Text, leuchtet], hold Haltedauer für das Spiel in ms,
+             halten so lange muss die Taste gehalten werden (gefährliche Aktionen), f eigene Funktion statt einer Aktion}
+     liste   für g 'liste': liefert {kopf, neben, zeilen, leer, fuss}; zh = Zeilen je Eintrag, raster = Kacheln nebeneinander,
+             breit = die Liste bekommt auch den Platz der Messwerte
+     da      das Blatt gibt es nur, wenn die Bedingung gilt
+   Namen, Werte und Einheiten von werte, balken und tasten übersetzen die Geräte. kopf und liste liefern fertige Texte.
+   Jede Taste und jede Zeile löst genau eine Aktion aus, und nur durch einen Tipp des Spielers. */
+import { W, QT_WORT, DATEN, ANLAGEN } from '../daten/modell.js';
+import { U, UF, NF0, NF1, NF3, n0, n1, zahl, dauer, strecke, sauber } from '../kern/zeichner.js';
+
+export const REITER = [['auto', 'Auto'], ['flug', 'Flug'], ['kampf', 'Kampf'], ['turret', 'Turret'], ['scan', 'Scan'], ['bergbau', 'Bergbau'], ['bergung', 'Bergung'],
+  ['tanken', 'Tanken'], ['quantum', 'Quantum'], ['fuss', 'Zu Fuß'], ['trading', 'Trading'], ['inventar', 'Inventar']];
+// Reiter, die ohne Verbindung zum Spiel laufen
+export const FREI = { trading: true, inventar: true };
+// Welche Aktion des Spiels zu einem Reiter gehört (Option „Reiter schaltet Spielmodus“) und woran man sieht, dass das Spiel schon dort ist
+export const MODUS_AKT = { flug: ['v_set_flight_mode', 'FLIGHT'], kampf: ['v_set_guns_mode', 'COMBAT'], scan: ['v_set_scan_mode', 'SCANNING'], bergbau: ['v_set_mining_mode', 'MINING'],
+  bergung: ['v_set_salvage_mode', 'SALVAGE'], tanken: ['v_set_refuel_mode', 'REFUEL'], quantum: ['v_set_quantum_mode', 'QUANTUM_NAVIGATION'] };
+
+/* ---------------------------------------------------------------- Formate */
+const kurs3 = v => zahl(v) ? String(Math.round(v) % 360).padStart(3, '0') : '---';
+const vz = v => zahl(v) ? (v >= 0 ? '+' : '−') + NF0.format(Math.abs(Math.round(v))) : '--';
+const pz = v => zahl(v) ? String(Math.round(v)) : '--';
+const knapp = v => !zahl(v) ? '' : v < 10 ? 'rot' : v < 25 ? 'warn' : '';
+const schwach = v => !zahl(v) ? '' : v < 35 ? 'rot' : v < 60 ? 'warn' : '';
+const gr = v => zahl(v) ? NF0.format(v) : '--';
+const sd = () => W.sd;
+const FAHRWERK = { DEPLOYED: 'ausgefahren', RETRACTED: 'eingefahren', DEPLOYING: 'fährt aus', RETRACTING: 'fährt ein' };
+const ROLLE_SITZ = { PILOT: 'Pilotensitz', GUNNER: 'Schützensitz', CREW: 'Besatzung' };
+export const sitzText = () => W.zuFuss ? 'Zu Fuß' : ROLLE_SITZ[W.rolleRoh] || 'An Bord';
+
+/* ---------------------------------------------------------------- Tasten */
+const zust = (v, a = 'ein', b = 'aus') => v === null || v === undefined ? ['--', 0] : [v ? a : b, v ? 1 : 0];
+const ifcs = k => () => { const s = W.ifcs && W.ifcs[k]; return !s || !s.enabled ? ['n/v', 0] : [s.active ? 'aktiv' : 'aus', s.active ? 1 : 0]; };
+const wset = (k, a, b) => () => W.wset ? [W.wset[k] ? a : b, W.wset[k] ? 1 : 0] : ['--', 0];
+const K = {
+  fahrwerk: { n: 'Fahrwerk', a: 'v_toggle_landing_system', z: () => [FAHRWERK[W.fahrwerk] || '--', W.fahrwerk === 'DEPLOYED' ? 1 : 0] },
+  licht: { n: 'Licht', a: 'v_lights', z: () => W.zuFuss ? ['--', 0] : zust(W.licht, 'an', 'aus') },
+  entkoppelt: { n: 'Kopplung', a: 'v_ifcs_vector_decoupling_toggle', z: () => { const s = W.ifcs && W.ifcs.ifcsCoupled; return !s || !s.enabled ? ['n/v', 0] : [s.active ? 'gekoppelt' : 'entkoppelt', s.active ? 0 : 1]; } },
+  atc: { n: 'ATC', a: 'v_atc_request' },
+  modus: { n: 'NAV / SCM', a: 'v_master_mode_cycle', z: () => [W.modus || '--', W.mm === 'NAVIGATION' ? 1 : 0] },
+  nav: { n: 'NAV', a: 'v_master_mode_set_nav', z: () => zust(W.mm ? W.mm === 'NAVIGATION' : null, 'gewählt', 'aus') },
+  scm: { n: 'SCM', a: 'v_master_mode_set_scm', z: () => zust(W.mm ? W.mm === 'SCM' : null, 'gewählt', 'aus') },
+  tueren: { n: 'Türen', a: 'v_toggle_all_doors', z: () => [W.tuer === 'OPENED' ? 'offen' : W.tuer === 'CLOSED' ? 'zu' : '--', W.tuer === 'OPENED' ? 1 : 0] },
+  schloss: { n: 'Schlösser', a: 'v_toggle_all_doorlocks', z: () => [W.schloss === 'LOCKED' ? 'verriegelt' : W.schloss === 'UNLOCKED' ? 'entriegelt' : '--', W.schloss === 'LOCKED' ? 1 : 0] },
+  auf: { n: 'Türen öffnen', a: 'v_open_all_doors' }, zu: { n: 'Türen schließen', a: 'v_close_all_doors' },
+  sperren: { n: 'Verriegeln', a: 'v_lock_all_doors' }, entsperren: { n: 'Entriegeln', a: 'v_unlock_all_doors' }, luken: { n: 'Lukensperre', a: 'v_toggle_all_portlocks' },
+  bereit: { n: 'Flugbereit', a: 'v_flightready' },
+  energie: { n: 'Energie', a: 'v_power_toggle', z: () => zust(W.anlagen.kraftwerk) },
+  trieb: { n: 'Triebwerke', a: 'v_power_toggle_thrusters', z: () => zust(W.anlagen.triebwerke) },
+  waffenE: { n: 'Waffenenergie', a: 'v_power_toggle_weapons', z: () => zust(W.anlagen.waffen) },
+  schilde: { n: 'Schilde', a: 'v_power_toggle_shields', z: () => zust(W.anlagen.schildgen) },
+  karte: { n: 'Sternkarte', a: 'v_starmap' }, mobi: { n: 'mobiGlas', a: 'mobiglas' },
+  limitM: { n: 'Limit −', a: 'v_ifcs_speed_limiter_down' }, limitP: { n: 'Limit +', a: 'v_ifcs_speed_limiter_up' },
+  gReset: { n: 'G-Spitze', a: 'v_ifcs_reset_gmeter_max', z: () => ['zurücksetzen', 0] },
+  hud: { n: 'HUD +', a: 'v_flight_advanced_hud_toggle', z: () => W.ifcs ? zust(W.mm === 'NAVIGATION' ? !!W.ifcs.advancedHudEnabledNav : !!W.ifcs.advancedHudEnabledScm) : ['--', 0] },
+  nacht: { n: 'Nachtsicht', a: 'v_light_amplification_toggle', z: () => W.ifcs ? zust(!!W.ifcs.flightLightAmplification) : ['--', 0] },
+  limit: { n: 'Tempolimit', a: 'v_ifcs_speed_limiter_toggle', z: ifcs('ifcsSpeedLimiter') }, esp: { n: 'ESP', a: 'v_ifcs_toggle_esp', z: ifcs('ifcsEsp') },
+  gimbal: { n: 'Gimbal', a: 'v_weapon_gimbals_state_toggle', z: wset('gimbalsLocked', 'fest', 'frei') }, staffel: { n: 'Staffelfeuer', a: 'v_weapon_staggered_fire_toggle', z: wset('staggeredFire', 'ein', 'aus') },
+  pip: { n: 'Zielpunkt', a: 'v_weapon_pip_toggle_lead_lag', z: wset('useLagPips', 'Nachlauf', 'Vorhalt') }, lupe: { n: 'Zielhilfe groß', a: 'v_weapon_ui_scale_toggle', z: wset('magnifiedUi', 'ein', 'aus') },
+  rakM: { n: 'Modus −', a: 'v_operator_mode_cycle_back' }, rakP: { n: 'Modus +', a: 'v_operator_mode_cycle_forward', z: () => zust(W.op ? W.op === 'MISSILE' : null, 'Raketen', 'Kanonen') },
+  qtModus: { n: 'QT-Modus', a: 'v_set_quantum_mode', z: () => zust(W.op ? W.op === 'QUANTUM_NAVIGATION' : null, 'an', 'aus') },
+  sprung: { n: 'Sprung', a: 'v_toggle_qdrive_engagement', z: () => [QT_WORT[W.sprung.zs] || '--', W.sprung.zs === 'TRAVELING' || W.sprung.zs === 'ALIGNING' ? 1 : 0] },
+  lampe: { n: 'Lampe', a: 'toggle_flashlight' }, helm: { n: 'Helm', a: 'toggleEquipHelmet' }, visier: { n: 'Visier wischen', a: 'visor_wipe' }
+};
+const EMO_EN = { agree: 'Agree', disagree: 'Disagree' }; // „Ja“ und „Nein“ heißen als Geste anders als als Antwort
+const emoName = (id, n) => EMO_EN[id] ? LX(n, EMO_EN[id]) : U(n);
+const emote = (id, n) => ({ n: () => emoName(id, n), a: 'emote_' + id });
+// Taste zur Energie-Warnung: schaltet gezielt ein, wenn das Spiel das anbietet
+const energieTaste = { n: () => W.energie === 'wp' ? 'Waffenenergie' : 'Energie', a: kann => ENERGIE.akt(W.energie === 'wp' ? 'wp' : 'pp', kann), z: () => W.energie === 'wp' ? zust(W.anlagen.waffen) : zust(W.anlagen.kraftwerk) };
+const uhrTaste = i => ({ n: () => { const g = W.geraet, a = g && g.arten[i]; return a ? GERAET.KURZ[a] : '--'; }, f: () => { const g = W.geraet, a = g && g.arten[i]; if (a) { UHR.fuer(W.klasse || W.schiff, g); UHR.tipp(a); } },
+  z: () => { const g = W.geraet, a = g && g.arten[i]; if (!a) return ['--', 0]; UHR.fuer(W.klasse || W.schiff, g); const st = UHR.stand(a); return [st.knopf || 'Läuft ab', st.s !== 'ruhe' ? 1 : 0]; } });
+
+/* ---------------------------------------------------------------- Bausteine für Werte */
+const wTempo = () => ['Tempo', n0(W.tempo), 'm/s'], wKurs = () => ['Kurs', kurs3(W.kurs), 'Grd'], wG = () => ['G-Last', n1(W.g), 'G'];
+const wSchild = () => ['Schild', W.schild.da ? pz(W.schild.ges) : 'n/v', W.schild.da ? '%' : '', schwach(W.schild.ges)], wRumpf = () => ['Rumpf', pz(W.rumpf), '%', schwach(W.rumpf)];
+const wModus = () => ['Flugmodus', W.modus || '--', '', ''];
+const bVorrat = () => [['H2', W.h2, knapp(W.h2)], ['QT', W.qt, knapp(W.qt)]];
+const bStand = () => [['Schild', W.schild.da ? W.schild.ges : null, schwach(W.schild.ges)], ['Rumpf', W.rumpf, schwach(W.rumpf)]];
+const bAlle = typ => typ === 'c' ? [['Tempo %', zahl(W.tempo) && W.boostMax ? Math.min(100, W.tempo / W.boostMax * 100) : null, '', W.scm && W.boostMax ? W.scm / W.boostMax * 100 : null], ['Boost', W.boost, ''], ...bVorrat(), ...bStand()] : [...bVorrat(), ...bStand()];
+const wStand = () => [wSchild(), wRumpf(), wTempo(), wModus()];
+
+/* ---------------------------------------------------------------- Listen */
+const zeile = (a, b, art) => ({ z: [a, b == null ? '' : b], art: art || '' });
+const IFCS = [['ifcsCoupled', 'Kopplung', 'v_ifcs_vector_decoupling_toggle'], ['ifcsEsp', 'ESP Zielhilfe', 'v_ifcs_toggle_esp'], ['ifcsGSafe', 'G-Schutz', 'v_ifcs_toggle_gforce_safety'], ['ifcsCruiseMode', 'Tempomat', 'v_ifcs_throttle_swap_mode'],
+  ['ifcsSpeedLimiter', 'Tempolimit', 'v_ifcs_speed_limiter_toggle'], ['ifcsProximityAssist', 'Nähe-Assistent', 'v_ifcs_proximity_assist_toggle'], ['ifcsStability', 'Stabilisierung', 'v_ifcs_stability_toggle'], ['ifcsCore', 'IFCS-Kern', 'v_ifcs_core_toggle'],
+  ['ifcsWindCompensation', 'Windausgleich', 'v_ifcs_wind_compensation_toggle'], ['ifcsCommandBehaviour', 'Kommando-Modus', 'v_ifcs_command_toggle'], ['ifcsGravityCompensation', 'Schwereausgleich', 'v_ifcs_gravity_compensation_toggle']];
+function listeIfcs() {
+  const S = W.ifcs || {};
+  return { kopf: U('Feld antippen schaltet um'), neben: 'IFCS', fuss: U('G-Kraft') + ' ' + n1(W.g) + ' · ' + U('Spitze') + ' ' + n1(W.gSpitze),
+    zeilen: IFCS.map(([k, name, a]) => { const s = S[k]; return !s || !s.enabled ? { z: [U(name), U('Nicht vorhanden')], art: 'matt' } : { z: [U(name), U(s.active ? 'Aktiv' : 'Aus')], an: !!s.active, a }; }) };
+}
+const TRK = { IR: 'IR Wärme', EM: 'EM Strahlung', CS: 'CS Querschnitt' };
+function listeSchiff() {
+  const S = sd();
+  if (!S) return { kopf: W.schiff, zeilen: [], leer: UF('Für „{0}“ liegen keine Daten vor.', W.klasse || W.schiff), fuss: '' };
+  const z = [['Rolle', S.role], ['Besatzung', S.crew], ['Länge × Breite', NF1.format(S.l) + ' × ' + NF1.format(S.w) + ' m'], ['Masse', gr(S.mass) + ' kg'], ['Fracht', S.cargo + ' SCU'], ['Tempo SCM / Boost / Max', S.scm + ' / ' + S.boost + ' / ' + S.max + ' m/s'],
+    ['Nicken / Gieren / Rollen', (S.pyr || []).join(' / ') + ' °/s'], ['Wasserstofftank', gr(S.h2)], ['Quantumtank', gr(S.qf)], ['Quantum-Reichweite', S.qrange ? NF0.format(S.qrange) + ' Gm' : '--'], ['QT-Spulzeit', S.qspool ? NF1.format(S.qspool) + ' s' : '--'],
+    ['Rumpf', gr(S.hull) + ' HP'], ['Panzerung', S.armor ? gr(S.armor) + ' HP' : '--'], ['Schild', gr(S.shield) + ' HP'], ['Decoy / Noise', (S.cm || []).join(' / ')],
+    ['Raketen', S.msl && S.msl.length ? S.msl.map(m => m[5] + '× S' + m[1]).join(', ') : U('keine')], ['Türen', S.doors && S.doors.length ? S.doors.map(U).join(', ') : '--']];
+  return { kopf: S.n, neben: DATEN.stand ? U('Stand') + ' ' + DATEN.stand : '', zeilen: z.map(([n, v]) => zeile(U(n), String(v == null ? '--' : v))), fuss: U('Werte ab Werk. Umbauten kennt das Dashboard nicht.') };
+}
+function listeRaketen() {
+  const S = sd(), L = S && S.msl || [];
+  return { kopf: U('Bestückung ab Werk laut Schiffsdaten'), neben: W.op === 'MISSILE' ? U('Raketenmodus aktiv') : '',
+    zeilen: L.map(m => ({ z: [m[5] + '× ' + m[0], 'S' + m[1]], u: U('Lenkung:') + ' ' + U(TRK[m[2]] || m[2]), ur: U('Schaden') + ' ' + gr(m[3]) + ' · ' + U('Reichweite') + ' ' + strecke(m[4]) })),
+    leer: !S ? U('Für dieses Schiff liegen keine Daten vor.') : U('Dieses Schiff trägt ab Werk keine Raketen.'), fuss: U('Den geladenen Bestand meldet das Spiel nicht.') + ' ' + U('IR sucht Wärme, EM Strahlung, CS den Querschnitt.') };
+}
+function listeAntrieb() {
+  const S = sd(), Q = W.sprung, nav = typeof QWARN === 'object' && !W.zuFuss ? QWARN.navText() : null;
+  const z = [zeile(U('Antrieb'), U(QT_WORT[Q.zs] || '--')), zeile(U('Flugmodus'), (W.modus || '--') + (W.mm === 'NAVIGATION' && !W.bereit ? ' · ' + U('spult') : '')), zeile(U('Ziel'), Q.ziel || '--'), zeile(U('Reststrecke'), strecke(Q.rest)), zeile(U('Ankunft in'), dauer(Q.eta)),
+    zeile(U('Quantum-Treibstoff'), zahl(W.qt) ? Math.round(W.qt) + ' %' : '--', knapp(W.qt)), zeile(U('Reichweite mit diesem Vorrat'), S && S.qrange && zahl(W.qt) ? NF0.format(S.qrange * W.qt / 100) + ' Gm' : '--'),
+    zeile(U('Quantum-Reichweite'), S && S.qrange ? NF0.format(S.qrange) + ' Gm' : '--'), zeile(U('Quantum-Tempo'), S && S.qspeed ? NF0.format(S.qspeed / 1000) + ' Mm/s' : '--'), zeile(U('QT-Spulzeit'), S && S.qspool ? NF1.format(S.qspool) + ' s' : '--'), zeile(U('Quantumtank'), S ? gr(S.qf) : '--')];
+  if (nav) z.unshift({ z: [U(nav[0]), ''], u: nav[1], art: 'rot' });
+  return { kopf: W.schiff, neben: U('Quantumantrieb'), zeilen: z, fuss: U('Werte ab Werk. Umbauten kennt das Dashboard nicht.') };
+}
+const SLOTS = [['helm', 'Helm'], ['ruck', 'Rucksack'], ['torso', 'Torso'], ['arme', 'Arme'], ['unter', 'Unteranzug'], ['beine', 'Beine']];
+export const INJ = { Head: 'Kopf', Torso: 'Torso', 'Left arm': 'linker Arm', 'Right arm': 'rechter Arm', 'Left leg': 'linkes Bein', 'Right leg': 'rechtes Bein' };
+const SEV = { Minor: 'leicht', Moderate: 'mittel', Severe: 'schwer' };
+export const verletzt = () => { const inj = W.glog && W.glog.verletzt || {}; return Object.keys(inj).filter(k => INJ[k]).map(k => U(INJ[k] + ' ' + (SEV[inj[k].sev] || '') + ' (Stufe ' + inj[k].tier + ')')); };
+function listeAusruestung() {
+  const G = W.glog || {}, S = G.slots || {}, ok = !!G.ok, z = [];
+  let n = 0; for (const [k, name] of SLOTS) { const it = S[k]; if (it) n++; z.push(zeile(U(name), it ? it.n : ok ? U('leer') : '', it ? '' : 'matt')); }
+  for (const w of G.waffen || []) z.push(zeile(U(String(w.ort)), w.n));
+  if (ok && !(G.waffen || []).length) z.push(zeile(U('Waffen und Werkzeug'), U('nichts erkannt'), 'matt'));
+  for (const c of G.sonst || []) z.push(zeile(U('Verbrauch'), c.anz + '× ' + c.n));
+  const il = verletzt();
+  return { kopf: W.spieler || U('Ausrüstung'), neben: ok ? UF('Rüstung {0} von 6', n) : '', zeilen: ok ? z : [], leer: U('Game.log nicht gefunden, Ausrüstung nicht lesbar.'),
+    fuss: !ok ? '' : il.length ? U('Verletzt:') + ' ' + il.join(', ') : U('Keine Verletzung gemeldet. Quelle: Game.log.'), fussArt: il.length ? 'warn' : '' };
+}
+const EMO = [['wave', 'Winken'], ['salute', 'Salut'], ['agree', 'Ja'], ['disagree', 'Nein'], ['greet', 'Grüßen'], ['come', 'Komm her'], ['wait', 'Warten'], ['point', 'Zeigen'], ['attention', 'Achtung'], ['atease', 'Rühren'], ['cheer', 'Jubeln'], ['clap', 'Klatschen'],
+  ['laugh', 'Lachen'], ['dance', 'Tanzen'], ['bow', 'Verbeugen'], ['sit', 'Sitzen'], ['sleep', 'Schlafen'], ['flex', 'Posieren'], ['whistle', 'Pfeifen'], ['gasp', 'Schreck'], ['cry', 'Weinen'], ['angry', 'Wütend'], ['bored', 'Langweile'], ['blah', 'Blabla'],
+  ['burp', 'Rülpsen'], ['smell', 'Riechen'], ['chicken', 'Huhn'], ['failure', 'Patzer'], ['flirt', 'Flirten'], ['gloat', 'Prahlen'], ['taunt', 'Spotten'], ['threaten', 'Drohen'], ['rude', 'Frech'], ['launch', 'Startfrei']];
+const listeGesten = () => ({ kopf: U('Gesten'), neben: U('Antippen löst die Geste aus'), zeilen: EMO.map(([id, n]) => ({ z: [emoName(id, n)], a: 'emote_' + id })), fuss: '' });
+const TOX = ['nüchtern', 'leicht berauscht', 'berauscht', 'Überdosis'];
+function listeUmgebung(R) {
+  const u = W.umwelt, sv = W.server, s = R && R.sitzung || {};
+  const z = [zeile(U('Standort'), W.ort.length ? W.ort.join(' > ') : '--'), zeile(U('Rechtsraum'), W.recht || '--'), zeile('CrimeStat', String(W.crime || 0), W.crime ? 'rot' : ''), zeile(U('Waffenruhezone'), U(W.ruhezone ? 'Ja' : 'Nein')),
+    zeile(U('Außentemperatur'), zahl(u.temp) ? NF0.format(u.temp) + ' °C' : '--'), zeile(U('Strahlung'), zahl(u.strahlung) ? NF1.format(u.strahlung) : '--', u.strahlung > 0 ? 'warn' : ''), zeile(U('Atemluft'), u.luft === null ? '--' : U(u.luft ? 'Ja' : 'Nein'), u.luft === false ? 'warn' : ''),
+    zeile(U('Schwerkraft'), zahl(u.schwerkraft) ? NF1.format(u.schwerkraft) + ' G' : '--'), zeile(U('Druck'), zahl(u.druck) ? NF1.format(u.druck) + ' atm' : '--'),
+    zeile('Server', sv.shard + ' · ' + (zahl(sv.sfps) ? Math.round(sv.sfps) + ' FPS' : '--') + ' · ' + (zahl(sv.ping) ? Math.round(sv.ping) + ' ms' : '--')), zeile(U('Paketverlust'), zahl(sv.verlust) ? NF1.format(sv.verlust) + ' %' : '--'),
+    zeile(U('Sitzung'), dauer((Date.now() - W.start) / 1000)), zeile(U('Flugzeit'), dauer(s.flug || 0)), zeile(U('Sprünge'), String(s.spruenge || 0)), zeile(U('Höchsttempo'), zahl(s.vmax) && s.vmax > 0 ? NF0.format(s.vmax) + ' m/s' : '--'), zeile(U('Tode'), String(s.tode || 0), s.tode ? 'warn' : '')];
+  return { kopf: W.spieler || U('Umgebung'), neben: U('Ort, Netz und Sitzung'), zeilen: z, fuss: '' };
+}
+
+/* ---------------------------------------------------------------- Trading und Inventar (gemeinsamer Teil der Seite: HD, INV)
+   Gerechnet und gespeichert wird im Programm. Ein Tipp auf eine Zeile öffnet das Dialogfenster der anderen Ansichten. */
+const hdSort = () => U((HD.SORT.find(x => x[0] === HD.f.sort) || HD.SORT[0])[1]);
+function listeRouten(R, S) {
+  const r = HD.r || {}, fr = (r.fracht || []).filter(x => x.ziele && x.ziele.length), bord = S.art === 'fracht' && fr.length > 0;
+  const L = bord ? fr.flatMap(x => x.ziele.map(z => Object.assign({ an: x }, z))) : r.routen || [];
+  return { kopf: sauber(HD.ortText() || U('Standort unbekannt')), neben: sauber((HD.schiffName() || U('Kein Schiff')) + ' · ' + HD.scu(r.raum || 0) + (r.mitGeld && !fr.length ? ' · ' + U('Budget') + ' ' + HD.kurz(r.budget) : '')),
+    zeilen: L.map(x => ({ z: [x.ware + ' ' + HD.scu(x.scu), HD.plus(x.gewinn)], art: x.gewinn < 0 ? 'rot' : x.illegal ? 'warn' : '',
+      u: sauber((bord ? '> ' : x.von + ' > ') + HD.mitSys(x.nach, x.nachSys)) + ' · ' + (bord ? '' : U('EK') + ' ' + HD.n0(x.kauf) + ' · ') + U('VK') + ' ' + HD.n0(x.verkauf),
+      ur: bord ? HD.alter(x.t) : (x.stunde != null ? HD.kah(x.stunde) + ' · ' : '') + HD.proz(x.rendite),
+      klick: () => { if (bord) { const v = HD.z && HD.z.vorgaenge.find(q => q.id === x.an.id); if (v) HD.vorgang(v); } else HD.route(x); } })),
+    leer: U(HD.leer()), fuss: (HD.demo ? U('Beispieldaten') + ' · ' : HD.standText() ? HD.standText() + ' · ' : '') + U(bord ? 'Beste Verkaufsorte für offene Fracht' : (HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]) + (bord ? '' : ', ' + U('nach') + ' ' + hdSort()) };
+}
+const HD_FILTER = [['', 'Alle'], ['laufend', 'Offen und geplant'], ['fertig', 'Abgeschlossen'], ['verloren', 'Mit Verlust']];
+const hdPasst = { '': () => true, laufend: v => v.rest > 0 || v.status === 'geplant', fertig: v => v.status === 'abgeschlossen', verloren: v => v.weg > 0 };
+function listeLog(R, S) {
+  const z = HD.z, s = z && z.summe || {}, art = S.art || '', L = (z && z.vorgaenge || []).filter(hdPasst[art] || hdPasst['']);
+  const weg = v => { const vk = v.verkaeufe || [], o = vk.length ? vk[vk.length - 1].ort : v.plan ? v.plan.nach : ''; return (v.ohne ? U('Einkauf unbekannt') : v.status === 'geplant' ? v.plan.von : v.ort || '–') + (o ? ' > ' + o : ''); };
+  return { kopf: U('Gewinn aus Handel') + ' ' + (z ? HD.plus(s.handel) : '–'), neben: (s.stunde != null ? HD.kah(s.stunde) + ' · ' : '') + U('Abgeschlossen') + ' ' + (z ? s.fertig : '–'),
+    zeilen: L.map(v => { const plan = v.status === 'geplant', offen = v.rest > 0 && !plan;
+      return { z: [v.ware + ' ' + HD.scu(plan ? v.plan.scu : v.scu), U(HD.STATUS[v.status]) + (offen ? ' · ' + U('Verlust melden: antippen') : '')], art: { verloren: 'rot', offen: 'warn', teilweise: 'warn', geplant: 'hell' }[v.status] || '',
+        u: sauber(HD.wann(v.t) + ' ' + weg(v)), ur: plan ? U('Erwartet') + ' ' + HD.plus(v.plan.erloes - v.plan.kauf) : (v.ohne ? '' : U('EK') + ' ' + HD.kurz(v.kosten) + ' · ') + U('Erlös') + ' ' + HD.kurz(v.erloes) + ' · ' + HD.plus(v.gewinn), klick: () => HD.vorgang(v) }; }),
+    leer: U(!z ? HD.fehler || 'Lädt …' : art ? 'Kein Vorgang mit diesem Status.' : 'Noch kein Handel. Käufe und Verkäufe am Terminal erscheinen hier von selbst.'),
+    fuss: (HD.demo ? U('Beispieldaten') + ' · ' : z && z.kanal ? z.kanal + ' · ' : '') + U((HD_FILTER.find(x => x[0] === art) || HD_FILTER[0])[1]) };
+}
+function listeFinanzen() {
+  const z = HD.z, s = z && z.summe || {}, B = z && z.buchungen || [];
+  return { kopf: U('Kontostand') + ' ' + (z && z.stand != null ? HD.n0(z.stand) : '–'), neben: U('Gebunden') + ' ' + (z ? HD.n0(s.geb) : '–') + ' · ' + U('Nettogewinn') + ' ' + (z ? HD.plus(s.netto) : '–'),
+    zeilen: B.map(x => { const un = HD.unklar(x); return { z: [HD.wann(x.t) + ' ' + U(HD.katName(x)) + (HD.fraglich(x) ? ' ?' : ''), HD.plus(x.betrag)], art: un ? 'warn' : x.betrag < 0 ? '' : 'hell', u: U(x.zweck || (un ? 'Antippen und Kategorie wählen' : '')), klick: () => HD.buchung(x) }; }),
+    leer: U(!z ? HD.fehler || 'Lädt …' : 'Noch keine Buchungen.'), fuss: (z ? sauber(HD.ablesen()) : '') + (s.unklar ? ' · ' + UF('{0} nicht zugeordnet', s.unklar) : '') };
+}
+const invName = (liste, v) => U((liste.find(x => x[0] === v) || liste[0])[1]);
+const invFuss = () => (HD.demo ? U('Beispieldaten') : INV.z && INV.z.kanal ? INV.z.kanal : '');
+function listePlaene() {
+  const L = INV.plaene();
+  return { kopf: INV.kopfP(L) || 'Blueprints', neben: (INV.such ? U('Suche') + ' „' + INV.such + '“ · ' : '') + invName(INV.ARTEN, INV.f.art) + ' · ' + invName(INV.SORT_P, INV.f.sortP),
+    zeilen: L.map(p => ({ z: [p.n, INV.zeitP(p)], u: U(INV.artName(p)), klick: () => INV.plan(p) })), leer: U(INV.leerP()), fuss: [invFuss(), INV.scanText()].filter(Boolean).join(' · ') };
+}
+function listeFlotte() {
+  const L = INV.schiffe(), hier = INV.z && INV.z.hier || [];
+  return { kopf: INV.kopfS() || U('Schiffe'), neben: hier.length ? U('Du bist hier:') + ' ' + hier.join(' > ') : invName(INV.SORT_S, INV.f.sortS),
+    zeilen: L.map(s => { const st = INV.status(s); return { z: [s.name, U(st[0])], art: { r: 'rot', a: 'warn', c: 'hell', d: 'matt' }[st[1]] || '', u: sauber(INV.ortText(s)), ur: [INV.zeitS(s), s.notiz].filter(Boolean).join(' · '), klick: () => INV.schiff(s) }; }),
+    leer: U(INV.leerS()), fuss: [invFuss(), hier.length ? invName(INV.SORT_S, INV.f.sortS) : ''].filter(Boolean).join(' · ') };
+}
+const blaettern = { n: 'Blättern', f: R => R.blaettere(1), z: R => [R.seitenText(), 0] };
+const wHandel = () => { const z = HD.z, s = z && z.summe || {}; return [['Kontostand', z && z.stand != null ? HD.n0(z.stand) : '--', 'aUEC'], ['Gewinn', z ? HD.plus(s.handel) : '--', ''], ['kaUEC/h', s.stunde != null ? HD.ka(s.stunde) : '--', ''], ['Gebunden', z ? HD.n0(s.geb) : '--', ''], ['Netto', z ? HD.plus(s.netto) : '--', ''], ['Abgeschlossen', z ? String(s.fertig) : '--', '']]; };
+const wInventar = () => { const z = INV.z; return [['Blueprints', z ? String((z.plaene || []).length) : '--', ''], ['Schiffe', z ? String((z.schiffe || []).length) : '--', ''], ['Konto', zahl(W.konto) ? NF0.format(W.konto) : '--', 'aUEC']]; };
+
+/* ---------------------------------------------------------------- Die Blätter */
+const kopfLage = () => U('Lage') + ' ' + U(W.lage) + (W.koerper ? ' · ' + W.koerper : '');
+const flugWerte = (R, typ) => { const a = [wTempo(), wKurs(), ['Höhe', n0(W.hoehe), 'm'], ['Radarhöhe', n0(W.radar), 'm'], ['Steigen', vz(W.steigen), 'm/s'], wG(), ['Boost', pz(W.boost), '%'], ['Luftdichte', zahl(W.dichte) ? NF3.format(W.dichte) : '--', '']];
+  return typ === 'c' ? [a[0], a[1], a[5], a[6], a[7], ['G-Spitze', n1(W.gSpitze), 'G']] : a; };
+const tempoLeiste = () => W.boostMax ? { v: zahl(W.tempo) ? Math.min(1, W.tempo / W.boostMax) : 0, marke: W.scm ? W.scm / W.boostMax : null, m: W.scm ? 'SCM ' + W.scm : '', r: 'Boost ' + W.boostMax } : null;
+const kampfWerte = () => [wSchild(), wRumpf(), ['Decoy', zahl(W.taeusch) ? String(W.taeusch) : '--', '', W.taeusch === 0 ? 'warn' : ''], ['Noise', zahl(W.stoer) ? String(W.stoer) : '--', '', W.stoer === 0 ? 'warn' : ''], wTempo(), wG(), ['Boost', pz(W.boost), '%'], ['Waffensatz', W.satz || '--', '', 'roh']];
+const kampfBalken = (R, typ) => { const S = W.schild, seiten = S.seiten.map(([k, n]) => [n, S[k], schwach(S[k])]); return typ === 'c' ? [...seiten.slice(0, 4), ['Rumpf', W.rumpf, schwach(W.rumpf)], ['Boost', W.boost, '']].slice(0, 6) : [...seiten.slice(0, 3), ['Rumpf', W.rumpf, schwach(W.rumpf)]]; };
+const kampfTasten = [K.gimbal, K.staffel, K.pip, K.waffenE, K.lupe, K.schilde, K.rakP, K.entkoppelt];
+const arbeitWerte = () => [wSchild(), wRumpf(), ['Kraftwerk', W.anlagen.kraftwerk === null ? '--' : W.anlagen.kraftwerk ? 'ein' : 'aus', '', W.anlagen.kraftwerk === 0 ? 'rot' : ''], ['Waffenenergie', W.anlagen.waffen === null ? '--' : W.anlagen.waffen ? 'ein' : 'aus', '', W.anlagen.waffen === 0 ? 'warn' : ''], wTempo(), wModus()];
+const BLATT_KAMPF = { id: 'waffen', n: 'Waffen', g: 'kampf', kopf: () => W.op === 'MISSILE' ? U('Raketenmodus aktiv') : W.satz || U('Bordwaffen'), werte: kampfWerte, balken: kampfBalken, tasten: kampfTasten };
+
+export const BLAETTER = {
+  flug: [
+    { id: 'lage', n: 'Lage', g: 'flug', kopf: kopfLage, werte: flugWerte, leiste: tempoLeiste, balken: (R, typ) => bAlle(typ), tasten: [K.fahrwerk, K.licht, K.entkoppelt, K.atc, K.modus, K.tueren, K.schloss, K.bereit] },
+    { id: 'steuerung', n: 'Steuerung', g: 'liste', raster: 2, th: 52, liste: listeIfcs, kopf: () => 'IFCS', werte: () => [wTempo(), wG(), ['G-Spitze', n1(W.gSpitze), 'G'], wModus(), ['Boost', pz(W.boost), '%']], balken: (R, typ) => bAlle(typ), tasten: [K.limitM, K.limitP, K.gReset, K.hud, K.nacht, K.limit, K.esp, K.entkoppelt] },
+    { id: 'anlagen', n: 'Anlagen', g: 'anlagen', kopf: () => U(ANLAGEN.filter(([k]) => W.anlagen[k]).length + ' von ' + ANLAGEN.length + ' ein'), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.energie, K.trieb, K.waffenE, K.schilde, K.auf, K.zu, K.sperren, K.entsperren] },
+    { id: 'schiff', n: 'Schiff', g: 'liste', liste: listeSchiff, kopf: () => U('Schiffsdaten'), werte: wStand, balken: (R, typ) => bAlle(typ), tasten: [K.bereit, K.luken, K.tueren, K.schloss, K.licht, K.fahrwerk, K.karte, { n: 'Schleudersitz', a: 'v_eject', halten: 1500, z: () => ['1,5 s halten', 0], rot: true }] }
+  ],
+  kampf: [
+    BLATT_KAMPF,
+    { id: 'raketen', n: 'Raketen', g: 'liste', zh: 2, liste: listeRaketen, kopf: () => U(W.op === 'MISSILE' ? 'Raketenmodus aktiv' : 'Raketenmodus über Modus + wählen'), werte: kampfWerte, balken: kampfBalken, tasten: [K.rakM, K.rakP, K.waffenE, K.schilde, K.gimbal, K.staffel, K.pip, K.entkoppelt] },
+    { id: 'geraet', n: () => W.geraet ? W.geraet.reiter : 'Interdiction', g: 'geraet', da: () => !!W.geraet, kopf: () => W.geraet ? U(W.geraet.titel) : '', werte: () => [...GERAET.live(W.f && W.f.vehicle && W.f.vehicle.state, W.f && W.f.actor && W.f.actor.state).map(l => [l[0], l[1], '', l[2] ? 'warn' : '']), wSchild(), wRumpf()], balken: kampfBalken,
+      tasten: [K.nav, K.scm, K.waffenE, uhrTaste(0), uhrTaste(1), { n: 'Uhr', f: () => UHR.zurueck('*'), z: () => ['auf null', 0] }, K.schilde, K.entkoppelt] }
+  ],
+  turret: [{ ...BLATT_KAMPF, id: 'turm', n: 'Turm', kopf: () => W.satz || U('Geschützturm'), tasten: [K.gimbal, K.staffel, K.pip, K.waffenE, K.lupe, null, null, null] }],
+  scan: [{ id: 'scan', n: 'Scan', g: 'scan', kopf: () => U(W.op === 'SCANNING' ? 'Scanmodus aktiv' : 'Radar'), werte: () => [['Radar', W.meld.radr === 'NOMINAL' ? 'bereit' : W.meld.radr === 'OFF' ? 'aus' : W.meld.radr ? 'Störung' : '--', '', W.meld.radr && W.meld.radr !== 'NOMINAL' ? 'warn' : ''], wTempo(), wKurs(), ['Höhe', n0(W.hoehe), 'm'], wModus()], balken: (R, typ) => bAlle(typ),
+    tasten: [{ n: 'Fokus −', a: 'v_dec_scan_focus_level' }, { n: 'Fokus +', a: 'v_inc_scan_focus_level' }, { n: 'Scan', a: 'v_scanning_trigger_scan' }, { n: 'Ping', a: 'v_invoke_ping' }, { n: 'Ping 2 s', a: 'v_invoke_ping', hold: 2000, z: () => ['aufgeladen', 0] }, K.licht, K.modus, K.entkoppelt] }],
+  bergbau: [{ id: 'bergbau', n: 'Bergbau', g: 'arbeit', art: 'mine', kopf: () => U(W.op === 'MINING' ? 'Bergbaumodus aktiv' : 'Bergbau'), werte: arbeitWerte, balken: (R, typ) => bAlle(typ),
+    tasten: [{ n: 'Modul 1', a: 'v_mining_use_consumable1' }, { n: 'Modul 2', a: 'v_mining_use_consumable2' }, { n: 'Modul 3', a: 'v_mining_use_consumable3' }, { n: 'Laserart', a: 'v_toggle_mining_laser_type', z: () => ['Brechen / Abbauen', 0] }, K.limitM, K.limitP, energieTaste,
+      { n: 'Fracht abwerfen', a: 'v_jettison_volatile_cargo', halten: 1000, z: () => ['1 s halten', 0], rot: true }] }],
+  bergung: [
+    { id: 'strahl', n: 'Strahl', g: 'arbeit', art: 'salv', kopf: () => U(W.op === 'SALVAGE' ? 'Bergungsmodus aktiv' : 'Bergung'), werte: arbeitWerte, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Strahl links', a: 'v_salvage_focus_left' }, { n: 'Strahl rechts', a: 'v_salvage_focus_right' }, { n: 'Alle Köpfe', a: 'v_salvage_focus_all_heads' }, { n: 'Gimbal zurück', a: 'v_salvage_reset_gimbal' }, { n: 'Fraktur', a: 'v_salvage_focus_fracture' }, { n: 'Zerlegen', a: 'v_salvage_focus_disintegrate' }, { n: 'Gimbal-Modus', a: 'v_salvage_toggle_gimbal_mode' }, energieTaste] },
+    { id: 'aufsatz', n: 'Aufsätze', g: 'arbeit', art: 'salv', kopf: () => U('Aufsätze, Abstand, Traktorstrahl'), werte: arbeitWerte, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Aufsatz links', a: 'v_salvage_cycle_modifiers_left' }, { n: 'Aufsatz rechts', a: 'v_salvage_cycle_modifiers_right' }, { n: 'Aufsatz Fokus', a: 'v_salvage_cycle_modifiers_focused' }, { n: 'Aufsatz Struktur', a: 'v_salvage_cycle_modifiers_structural' },
+        { n: 'Abstand enger', a: 'v_salvage_decrease_beam_spacing' }, { n: 'Abstand weiter', a: 'v_salvage_increase_beam_spacing' }, { n: 'Traktor näher', a: 'tractor_beam_vehicle_decrease_distance' }, { n: 'Traktor weiter', a: 'tractor_beam_vehicle_increase_distance' }] }
+  ],
+  tanken: [{ id: 'tanks', n: 'Tanks', g: 'tank', kopf: () => { const S = sd(); return S ? ((S.caps || []).includes('refuel') ? U('Tankschiff') : S.role || '') : ''; }, werte: () => [['Wasserstoff', pz(W.h2), '%', knapp(W.h2)], ['Quantum', pz(W.qt), '%', knapp(W.qt)], wTempo(), ['Fahrwerk', FAHRWERK[W.fahrwerk] || 'n/v', ''], wModus()], balken: (R, typ) => bAlle(typ),
+    tasten: [{ n: 'Andockanfrage', a: 'v_toggle_docking_request' }, K.atc, K.licht, K.tueren, K.fahrwerk, K.schloss, K.bereit, K.entkoppelt] }],
+  quantum: [
+    { id: 'bahn', n: 'Bahn', g: 'quantum', kopf: () => W.sprung.ziel ? U('Ziel') + ' ' + W.sprung.ziel : U('Kein Ziel gewählt'),
+      werte: (R, typ) => { const Q = W.sprung, a = [['Ankunft in', dauer(Q.eta), ''], ['Reststrecke', strecke(Q.rest), ''], ['Antrieb', QT_WORT[Q.zs] || '--', ''], ['Ziel', Q.ziel || '--', '', 'roh'], ['Strecke', strecke(Q.strecke), ''], wTempo()]; return typ === 'c' ? a : [a[3], a[2], a[4], a[1], a[0], a[5]]; },
+      balken: (R, typ) => { const Q = W.sprung, a = [['Spule', Q.spule, ''], ['Eichung', Q.eichung, ''], ['QT', W.qt, knapp(W.qt)]]; return typ === 'c' ? [...a, ['H2', W.h2, knapp(W.h2)], ...bStand()] : typ === 'b' ? a : [...a, ['H2', W.h2, knapp(W.h2)]]; },
+      tasten: [K.nav, K.scm, K.qtModus, K.sprung, K.karte, K.fahrwerk, K.licht, K.bereit] },
+    { id: 'antrieb', n: 'Antrieb', g: 'liste', liste: listeAntrieb, kopf: () => U('Quantumantrieb'), werte: () => [['Antrieb', QT_WORT[W.sprung.zs] || '--', ''], ['Quantum', pz(W.qt), '%', knapp(W.qt)], wModus(), wTempo()], balken: (R, typ) => bAlle(typ), tasten: [K.nav, K.scm, K.qtModus, K.sprung, K.karte, K.energie, K.trieb, K.bereit] }
+  ],
+  fuss: [
+    { id: 'koerper', n: 'Körper', g: 'koerper', kopf: () => W.spieler || U('Pilot'),
+      werte: () => { const p = W.pilot; return [['Gesundheit', pz(p.gesund), '', schwach(p.gesund)], ['Sauerstoff', pz(p.o2), '%', schwach(p.o2)], ['Puls', pz(p.puls), '/min', p.puls > 150 ? 'warn' : ''], ['Körpertemperatur', n1(p.temp), '°C', zahl(p.temp) && (p.temp > 39 || p.temp < 35) ? 'warn' : ''],
+        ['Nahrung', pz(p.hunger), '%', knapp(p.hunger)], ['Wasser', pz(p.durst), '%', knapp(p.durst)], ['Rausch', zahl(p.rausch) ? TOX[p.rausch] || String(p.rausch) : '--', '', p.rausch >= 3 ? 'rot' : p.rausch ? 'warn' : ''], ['Konto', zahl(W.konto) ? NF0.format(W.konto) : '--', 'aUEC']]; },
+      balken: () => { const p = W.pilot; return [['Gesundheit', p.gesund, schwach(p.gesund)], ['O2', p.o2, schwach(p.o2)], ['Nahrung', p.hunger, knapp(p.hunger)], ['Wasser', p.durst, knapp(p.durst)]]; },
+      tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, emote('wave', 'Winken'), emote('salute', 'Salut'), emote('agree', 'Ja')] },
+    { id: 'ausruestung', n: 'Ausrüstung', g: 'liste', liste: listeAusruestung, kopf: () => U('Rüstung, Waffen, Verbrauch'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
+    { id: 'gesten', n: 'Gesten', g: 'liste', raster: 3, th: 36, liste: listeGesten, kopf: () => U(EMO.length + ' Gesten'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] },
+    { id: 'umgebung', n: 'Umgebung', g: 'liste', liste: listeUmgebung, kopf: () => W.ort.length ? W.ort[W.ort.length - 1] : U('Ort unbekannt'), werte: () => BLAETTER.fuss[0].werte(), balken: () => BLAETTER.fuss[0].balken(), tasten: [K.mobi, K.karte, K.lampe, K.helm, K.visier, null, null, blaettern] }
+  ],
+  trading: [
+    { id: 'routen', n: 'Routen', g: 'liste', zh: 2, breit: true, hd: true, liste: listeRouten, kopf: () => U('Handelspotenzial'), werte: wHandel, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Sortierung', f: R => { R.S.ab = 0; HD.naechste('sort', HD.SORT); }, z: () => [hdSort(), 0] }, { n: 'Einkauf ab', f: R => { R.S.ab = 0; HD.naechste('ab', HD.AB); }, z: () => [U((HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]), 0] },
+        { n: 'Bestand egal', f: () => { const an = !(HD.f.lager && HD.f.bedarf); HD.setze({ lager: an, bedarf: an }); }, z: () => zust(!!(HD.f.lager && HD.f.bedarf), 'ja', 'nein') }, { n: 'Filter', f: () => HD.filter(), z: () => ['öffnen', 0] },
+        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? U(n + ' offen') : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } }, null, null, blaettern] },
+    { id: 'log', n: 'Logbuch', g: 'liste', zh: 2, breit: true, hd: true, liste: listeLog, kopf: () => U('Handelslog'), werte: wHandel, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Status', f: R => { const i = HD_FILTER.findIndex(x => x[0] === (R.S.art || '')); R.S.art = HD_FILTER[(i + 1) % HD_FILTER.length][0]; R.S.ab = 0; }, z: R => [U((HD_FILTER.find(x => x[0] === (R.S.art || '')) || HD_FILTER[0])[1]), R.S.art ? 1 : 0] },
+        { n: 'Einkauf eintragen', f: () => HD.kauf(), z: () => ['öffnen', 0] }, null, null, null, null, null, blaettern] },
+    { id: 'finanzen', n: 'Finanzen', g: 'liste', zh: 2, breit: true, hd: true, liste: listeFinanzen, kopf: () => U('Kassenbuch'), werte: wHandel, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Tage', f: () => HD.setze({ zeit: 'tag' }), z: () => zust(HD.f.zeit === 'tag', 'gewählt', '') }, { n: 'Wochen', f: () => HD.setze({ zeit: 'woche' }), z: () => zust(HD.f.zeit === 'woche', 'gewählt', '') }, { n: 'Monate', f: () => HD.setze({ zeit: 'monat' }), z: () => zust(HD.f.zeit === 'monat', 'gewählt', '') },
+        { n: 'Buchung eintragen', f: () => HD.buchung(), z: () => ['öffnen', 0] }, { n: 'Auswertung', f: () => HD.auswertung(), z: () => ['öffnen', 0] }, null, null, blaettern] }
+  ],
+  inventar: [
+    { id: 'plaene', n: 'Blueprints', g: 'liste', zh: 2, breit: true, inv: true, liste: listePlaene, kopf: () => U('Blueprints'), werte: wInventar, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Gruppe', f: R => { R.S.ab = 0; INV.naechste('art', INV.ARTEN); }, z: () => [invName(INV.ARTEN, INV.f.art), INV.f.art ? 1 : 0] }, { n: 'Sortierung', f: R => { R.S.ab = 0; INV.naechste('sortP', INV.SORT_P); }, z: () => [invName(INV.SORT_P, INV.f.sortP), 0] },
+        { n: 'Suchen', f: R => { R.S.ab = 0; INV.suchen(); }, z: () => [INV.such ? '„' + INV.such + '“' : 'öffnen', INV.such ? 1 : 0] }, { n: 'Eintragen', f: () => INV.planNeu(), z: () => ['öffnen', 0] }, { n: 'Info', f: () => INV.infoPlaene(), z: () => ['öffnen', 0] }, null, null, blaettern] },
+    { id: 'flotte', n: 'Schiffe', g: 'liste', zh: 2, breit: true, inv: true, minute: true, liste: listeFlotte, kopf: () => U('Eigene Schiffe'), werte: wInventar, balken: (R, typ) => bAlle(typ),
+      tasten: [{ n: 'Sortierung', f: R => { R.S.ab = 0; INV.naechste('sortS', INV.SORT_S); }, z: () => [invName(INV.SORT_S, INV.f.sortS), 0] }, { n: 'Eintragen', f: () => INV.schiffNeu(), z: () => ['öffnen', 0] }, { n: 'Info', f: () => INV.infoSchiffe(), z: () => ['öffnen', 0] }, null, null, null, null, blaettern] }
+  ]
+};
+// Diese Reiter brauchen ein Fahrzeug: zu Fuß zeigen ihre Blätter ein Ruhebild
+for (const id of ['flug', 'kampf', 'turret', 'scan', 'bergbau', 'bergung', 'tanken', 'quantum']) for (const b of BLAETTER[id]) b.fz = true;
+// Blätter eines Reiters, die es gerade gibt
+export const blaetterVon = id => (BLAETTER[id] || BLAETTER.flug).filter(b => !b.da || b.da());
+export const blattName = b => typeof b.n === 'function' ? b.n() : b.n;
+// Texte, die als Zustand einer Taste oder als Wert erscheinen und im Quelltext nur zusammengesetzt vorkommen (für das Wörterbuch)
+export const WORTE = ['ein', 'aus', 'an', 'offen', 'zu', 'verriegelt', 'entriegelt', 'gekoppelt', 'entkoppelt', 'aktiv', 'n/v', 'gewählt', 'fest', 'frei', 'Nachlauf', 'Vorhalt', 'Raketen', 'Kanonen', 'ja', 'nein', 'öffnen', 'nichts', 'bereit', 'Störung', 'Senden', ...Object.values(FAHRWERK), ...Object.values(QT_WORT), ...TOX];

@@ -1,21 +1,36 @@
-# SC Cockpit 5.8.0
+# SC Cockpit 5.9.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
-shows it on a second monitor, tablet or phone. There are three views, all in German and English:
+shows it on a second monitor, tablet or phone. There are six views, all in German and English:
 
 - **Classic**: the look from version 4 with free windows. It is the default.
 - **MFD**: multi-function displays with fixed pages and six keys each.
 - **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
   the classic view.
+- **Typ-79-A, Typ-79-B and Typ-79-C** (new in 5.9): three devices in the style of old shipboard computers with 3D
+  graphics of their own, meant for the second monitor or a tablet in landscape. See “Typ 79 view”.
 
-All three show the same data and can do the same. When it opens, the dashboard asks which one you want
-(see “Choosing a view”).
+All show the same data. Classic, MFD and Leitstand can do the same; what Typ 79 still lacks is listed in its section.
+When it opens, the dashboard asks which view you want (see “Choosing a view”).
 
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
+
+
+## New in 5.9
+
+- **Typ 79, version 2 of the interface.** Three new views in the style of old shipboard computers, next to Classic,
+  MFD and Leitstand: Typ-79-A (one green picture tube with a control panel), Typ-79-B (a bridge console with four
+  picture tubes) and Typ-79-C (a flat screen with windows in teal). All twelve tabs, the same data, 3D graphics of
+  their own with glowing screens. See “Typ 79 view”.
+- **Teletype, banners, flatline.** A new contract comes in as running text. Missile, aborted quantum travel and
+  faults appear as banners. When you die, the heart line goes flat, the picture flickers red and collapses.
+- **The chooser at startup has six cards** in two groups: version 1 (Classic, MFD, Leitstand) and version 2 (Typ 79).
+- **Tested in the test browser only**, with sample data and without a graphics card. How smoothly Typ 79 runs on
+  your machine will only show there. You set the graphics quality under Options, Appearance.
 
 
 ## New in 5.8
@@ -142,7 +157,8 @@ the dashboard's browser profile (`browser-profil`) is there.
 The program appears as an icon in the notification area (next to the clock) and opens the
 dashboard in a window of its own. With several monitors it takes the one in portrait, otherwise
 the secondary one, and goes full screen there. You do not have to type a passphrase: the
-program reads it from the game profile. First you choose the view: Classic, MFD or Leitstand.
+program reads it from the game profile. First you choose the view: Classic, MFD, Leitstand or one of the three
+Typ 79 devices.
 
 On the very first start Windows will probably warn you (“Windows protected your PC”), because
 the program is not signed. “More info” and “Run anyway” continue. The complete source code is
@@ -177,7 +193,7 @@ You can switch in two places: the options of every view and the right-click menu
 
 The language belongs to the program, not to a profile. All open displays switch at once.
 Names of ships, weapons and items come from the game data and are English in both languages.
-The name “Leitstand” stays as it is in English.
+The names “Leitstand” and “Typ 79” stay as they are in English.
 
 
 ## Profiles
@@ -187,6 +203,7 @@ them. A profile remembers the view and whether to ask for it at startup, the arr
 selection (MFD) or the windows (classic, Leitstand), colors, animations, shake, update rate, sounds,
 the landing prompt setting and the pinned view. Classic and Leitstand keep their switches separately. The sheets
 of the Leitstand are fixed; it has a window arrangement of its own only on narrow devices, where it stacks the windows.
+Typ 79 keeps the tab, graphics quality, sounds, lock and its notices in the profile, shared by its three devices.
 
 - **Choose** a profile under Options, Profile in any view, or with the button showing its name at the
   top right (MFD).
@@ -202,23 +219,24 @@ The profiles are in `profile.json` next to the program.
 
 ### Choosing a view
 
-When it opens, the dashboard shows the three views side by side, each with a preview. Tap a card (or press 1 to 3)
-to open that view; the profile remembers it. The view chosen last is marked “Default”, classic out of the box.
+When it opens, the dashboard shows all six views, each with a preview, in two groups: version 1 (Classic, MFD,
+Leitstand) and version 2 (Typ-79-A, B and C). Tap a card (or press 1 to 6) to open that view; the profile remembers
+it. The view chosen last is marked “Default”, classic out of the box.
 
 - **Don’t ask again**: tick it, then choose. This profile starts with that view from now on.
 - **Ask again**: Options, section View, “Ask for the view at startup”.
-- **Switch later**: Options, section View. Classic, MFD and Leitstand are next to each other, in the same place in
-  all three views.
+- **Switch later**: Options, section View. All six are next to each other, in the same place in every view. In
+  Typ 79 the “Menu” key opens the options.
 - The question belongs to the profile, so monitor and tablet can start differently.
 - After updating from 5.4 every profile asks until you tick “Don’t ask again”. Your previous view is the default;
   arrangements and switches are kept.
 
 | Address | Effect |
 |---|---|
-| `/klassik`, `/mfd`, `/leitstand` | opens this view without asking and stores it in the profile |
+| `/klassik`, `/mfd`, `/leitstand`, `/typ79a`, `/typ79b`, `/typ79c` | opens this view without asking and stores it in the profile |
 | `/start` | shows the chooser even when the question is switched off |
 | `/?mfd` | shows the MFD view once without storing it |
-| `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo` | the view with sample data |
+| `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo`, `/typ79a?demo` | the view with sample data |
 
 **Two devices, two views.** Tablets share one profile by default. If they should show different views, give each
 its direct address, for example `/leitstand` on one and `/klassik` on the other. Each then keeps its view. The
@@ -416,7 +434,8 @@ and finger.
 
 ### Options
 
-At the top right; up to 5.4 the button was called “Menu”. The sections come in the same order in all three views:
+At the top right; up to 5.4 the button was called “Menu”. The sections come in the same order in Classic, MFD and
+Leitstand (the options of Typ 79 are listed in its section):
 Profile, Language, View, Displays (classic and Leitstand: Windows), Arrangement, Automatic switching, Appearance
 (color, update rate, animations, sounds, shake on hits, full screen), Notices (warning without power, warning when
 quantum travel is aborted, notice when NAV mode does not become ready, landing prompt, AFK reminder), Connection and
@@ -492,6 +511,98 @@ sheets Flight to Inventory and all other states
 (landed, on foot, fault, no game) are derived from it.
 
 
+## Typ 79 view (version 2)
+
+Typ 79 is three devices in the style of old shipboard computers: picture tubes, keys and annunciator lamps, with fine
+technical graphics on them. They are version 2 of the interface and sit next to Classic, MFD and Leitstand. All three
+show the same content, only the device differs. They are meant for the second monitor or a tablet in landscape.
+
+| Device | What you see |
+|---|---|
+| Typ-79-A | one green picture tube: the folders (tabs) on the left, the large graphic of the sheet in the middle, the readings on the right, the teletype at the bottom. Next to the tube the control panel with annunciator, reserves, eight keys and emergency exit |
+| Typ-79-B | a bridge console with four picture tubes: M1 shows the sheet, M2 the teletype, M3 the systems, M4 the pilot. In front of them the console with annunciator, twelve program keys, clock and reserves, eight quick commands and emergency exit |
+| Typ-79-C | a flat screen with eight windows in teal: ship, systems, pilot, the sheet, contract, readings, quick commands, account and network. You operate it on the screen; there are no keys on the housing |
+
+**Tabs and sheets.** There are the same twelve tabs as in the other views. One tap selects a tab, a second tap on the
+same tab turns to its next sheet. The sheet marks on the sheet select directly.
+
+| Tab | Sheets |
+|---|---|
+| Auto | follows the mode in the game |
+| Flight | Situation, Assists, Systems, Ship |
+| Combat | Weapons, Missiles; on ships with a jamming device or EMP also Interdiction or EMP |
+| Turret | Turret |
+| Scan | Scan |
+| Mining | Mining |
+| Salvage | Beam, Modifiers |
+| Refuel | Tanks |
+| Quantum | Path, Drive |
+| On foot | Body, Equipment, Emotes, Environment |
+| Trading | Routes, Log, Finances |
+| Inventory | Blueprints, Ships |
+
+**Quick commands.** Every sheet has eight commands, on the keys F1 to F8 on A and B, in the window “Quick commands”
+on C. A key shows the state as far as the game reports it, and “N/A” when the command is not available right now.
+
+- One tap triggers exactly one action. Typ 79 never sends anything by itself.
+- **Hold**: emergency exit and eject only trigger after you have pressed for one and a half seconds, “Jettison
+  cargo” after one second. Let go earlier and nothing happens.
+- **Lock**: with “Lock” on, keys and lists send nothing until you release it. Tabs, sheets and options stay free.
+  This helps against accidental taps on a tablet.
+- **Menu** opens the options, **Sound** switches the sounds.
+- **Keyboard**: left and right arrow change the tab, up and down the sheet, M opens the options. No key of the
+  keyboard sends a command to the game.
+
+**What happens by itself:**
+
+- **Power-on**: the tubes warm up, the computer reports version, state of the game data, profile and connection.
+- **New contract**: it comes in as running text on the teletype. A tap on the teletype writes the tracked contract
+  once more.
+- **Banners**: “Missile incoming” (red, the whole picture turns red and pulses once a second), “Missile locked on
+  us” (a narrow yellow line), “Quantum travel aborted”, a fault in power, weapons, thrusters, shield generators,
+  cooling, quantum drive or radar, and the warning when mining or salvaging without power. The annunciator lamps
+  light up as well. Notices and “NAV mode not ready” run as a line on the teletype. Yellow means notice, red means
+  fault. Nothing blinks faster than once a second.
+- **Death**: the heart line goes flat, the picture flickers red and collapses into a line and a dot. When you are
+  alive again, the device powers on anew. The flicker is slow on purpose, at most two dips a second. If you are
+  sensitive to flicker, switch on “Reduce motion”: the picture then stands still.
+- **Without the game** the devices show the state of the connection, dashes instead of values and “N/A” on the keys.
+  Trading and Inventory work all the same.
+
+**Options** (“Menu” key or M):
+
+| Section | Content |
+|---|---|
+| Profile, Language, View | as in the other views |
+| Appearance | graphics quality (Automatic, High, Medium, Economical), reduce motion, picture glitch on hits, sounds, full screen |
+| Controls | “Tabs also switch the ship”, “Lock controls” |
+| Notices | warning without power, warning when quantum travel is aborted, notice about NAV mode, AFK reminder |
+| Connection and demo | state of the connection, on the PC the passphrase by hand, demo data. In the demo you can show death, missile warning and a ship with interdiction |
+| Program with Discord and Updates (on the PC only), Info | as in the other views |
+
+Good to know:
+
+- **Graphics quality**: “Automatic” starts with the highest level and steps down when the picture runs too slowly
+  for a few seconds. The profile remembers the level reached. If it still stutters, choose “Economical”. Below the
+  levels you can read which one applies and how many frames per second you get. If two devices share a profile,
+  “Automatic” uses the lower level for both.
+- **Reduce motion**: no flicker, no collapsing tube, the running text stands at once, the picture does not sway with
+  the mouse. If your operating system is set to reduce motion, this applies by itself.
+- **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
+  Quantum then also sends the matching mode to the game, one action per tap.
+- **Sounds** are off by default. The browser only allows sound after your first tap on the page.
+- **Landscape and WebGL 2**: Typ 79 exists in landscape only. In portrait the page asks you to turn the device. If
+  the browser cannot do WebGL 2, the page says so and offers Classic, MFD and Leitstand.
+- **Small screens**: the picture is fitted as a whole. On a phone the lettering is very small.
+- **Small numbers** at the edges are real values, such as packet sequence, session time and date. What is only a
+  drawing is labelled “Schematic”.
+- **Fonts and graphics**: Michroma, Share Tech Mono, Oxanium, Saira Stencil One and the digit font SCSegment, plus
+  the graphics library three.js. Everything ships with the program, nothing is loaded from the network.
+
+What Typ 79 cannot do yet: the card “Landed. Service?”, an arrangement of your own and operation with a screen
+reader. Classic, MFD and Leitstand offer those.
+
+
 ## Trading
 
 Tap “Trading” at the top. It also works while the game is not running. Tap a route and choose “Save as
@@ -517,7 +628,7 @@ last location is kept too, so routes stay visible after a reconnect or restart.
 
 ## Inventory
 
-Tap “Inventory” at the top. The tab exists in all three views. It never appears by itself and also works while
+Tap “Inventory” at the top. The tab exists in all views. It never appears by itself and also works while
 the game is not running.
 It shows two lists: your blueprints and your ships (the pages BLUEPRINTS and SHIPS in the MFD view).
 
@@ -598,6 +709,12 @@ The program itself needed 0.9 % and 16 MB. On the test machine the processor dra
 graphics card draws, so the absolute numbers are different on your PC. If you want it even
 lighter: update rate “Economical”, fewer displays, animation level “Off” in the classic view.
 
+**Typ 79** works differently. Its picture is redrawn all the time, at about 60 frames per second, at 30 in the level
+“Economical”, and the graphics card adds glow, scan lines and bloom. That costs clearly more than the other views.
+It has not been measured: the test machine has no graphics card. If the game already runs at the limit on the same
+PC, run Typ 79 on the second computer or a tablet, or use one of the other views. While the window is hidden, the
+browser draws nothing.
+
 
 ## Tablet and phone
 
@@ -634,6 +751,10 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   from a temporary folder; it then keeps settings and profiles under `%APPDATA%\SC Cockpit`
   and takes them over once you unpack the ZIP into a folder of its own.
 - **Wrong language**: Options, “Language”. “Automatic” follows the browser language.
+- **Typ 79 only shows a notice**: in portrait the page asks you to turn the device. If it says WebGL 2 is missing,
+  this browser or graphics card cannot draw the 3D graphics: use Classic, MFD or Leitstand.
+- **Typ 79 stutters**: Options, Appearance, graphics quality “Economical”. If that does not help, use one of the
+  other views; they need far less computing power.
 - **The view chooser appears at every start**: tick “Don’t ask again” there and choose the view.
 - **The chooser no longer appears but you want to switch**: Options, “View”, or the address `/start`.
 - **Port in use**: change `port` in `sc-cockpit.json`.
@@ -714,6 +835,29 @@ MFD view: blueprints from the running `Game.log` and from old logs, entries by h
 ships with their location, destruction according to the `Game.log`, a program restart, and running without the game.
 The German/English pass over all pages of all three views includes the tab: no untranslated text, no overflow.
 
+Typ 79, version 2 of the interface (5.9), was tested in the test browser without a graphics card and with the sample
+data of the demo; the mock game did not run this time. Looked at on the picture: all 24 sheets and 13 pictures of the
+events (missile warning, aborted jump, lock, teletype, death, options) per device, in German and in English, plus the
+state without the game, “Reduce motion” and the three quality levels. A pointer test with a real pointer, 72 points
+per device: every target can be hit, one tap sends exactly one action, emergency exit and eject only after holding,
+nothing is sent while locked, a key under which the sheet changes triggers nothing, the keyboard never sends, and a
+tab switches the ship only with the option for it. The chooser and switching views, 678 points: six cards at eleven
+screen sizes in German and English, keys 1 to 6, “Don’t ask again”, switching from the options of every view in both
+directions, fixed addresses, the notice without WebGL 2 and in portrait; also the options of Classic, MFD and
+Leitstand with six views, wide and on a phone. English: no untranslated or half-translated text, nothing cut off; the
+fonts contain every character used. In the program: the three addresses, delivery of all modules with their imports,
+fonts, previews, profiles, nothing loaded from outside. Bugs found and fixed include: the chooser with six cards did
+not fit small laptop screens without scrolling, the header said “On foot” without any data, “Heart rate” touched its
+unit in English, long key names were cut on the console of Typ-79-B, with “Tabs also switch the ship” the arrow
+keys would have sent the mode too, and with “Reduce motion” the running text still came line by line instead of at
+once. The red flicker on death changed about ten times a second, faster than is considered safe for people sensitive
+to light: it now dips at most twice a second (measured on all three devices; the missile alarm pulses once a second,
+and with “Reduce motion” both stand still). The older checks of Classic, MFD and Leitstand with the mock game did not run this
+time; in those views only what the options say and offer about the view has changed, which is covered above. Not
+tested: Typ 79 with the real game, on Windows and with a real graphics card, that is whether the game's values arrive
+the way the demo mimics them, how smoothly the picture runs and how much performance it takes from the game. The
+commands take the same route as in the other views, but from Typ 79 I have only triggered them against the demo.
+
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines
 for received blueprints and destroyed ships come from samples of other projects of December 2026), whether all
@@ -734,13 +878,16 @@ In the `quelltext` folder: `bridge` is the program (Go 1.24 or newer), `bauen.ba
 the chooser at startup, `ui/i18n/en.json` and the `en_*.json` files next to it the dictionary. The
 Leitstand is generated from the classic view when building: `ui/leitstand` only holds what differs
 (sheet, style, color table), so a new window in the classic view appears in the Leitstand by itself.
+`v2` is version 2 of the interface, the three Typ 79 devices: modules of their own without a bundler, on three.js
+(WebGL 2); `v2/LIESMICH.md` (German) explains structure, rules and test tools.
 `python ui/build.py` assembles everything for the program.
 
 
 ## Licenses
 
 See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612, B612 Mono,
-Orbitron and Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
-golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
+Orbitron and Saira, for Typ 79 also Michroma, Oxanium, Saira Stencil One, Share Tech Mono and the digit font SCSegment
+taken from DSEG7 (all SIL Open Font License), three.js for the graphics of Typ 79 (MIT), systray (Apache 2.0),
+go-qrcode (MIT), golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
 icons from the game are used. The top views of the ships are simplified drawings of my own without approval by
 Cloud Imperium (`UMRISSE.txt`).

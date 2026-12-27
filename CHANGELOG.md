@@ -1,5 +1,51 @@
 # SC Cockpit: Änderungen
 
+## 5.9 (27.12.2026), gegenüber 5.8
+
+### Neu
+
+- Version 2 der Oberfläche: drei neue Ansichten im Stil alter Bordrechner. Klassik, MFD und Leitstand bleiben, wie sie
+  sind; alle sechs zeigen dieselben Daten.
+  - Typ-79-A: eine grüne Bildröhre mit Ordnern, großer Vektorgrafik und Datenspalte, daneben Meldetafel, Vorrat und
+    acht beleuchtete Tasten.
+  - Typ-79-B: ein Brückenpult mit vier Bildröhren (Programm, Fernschreiber, Anlagen, Pilot), davor Meldetafel,
+    Programmtasten, Uhr und Schnellbefehle.
+  - Typ-79-C: ein Flachschirm mit acht Fenstern in Türkis, darunter der Bauplan des Schiffs, Anlagen, Pilot, Auftrag
+    und Konto.
+- Eigene 3D-Grafik: Die Schirme leuchten nach, haben Zeilenraster, gewölbtes Glas und Störungen, Gehäuse und Tasten sind
+  Körper. Drei Gütestufen; „Automatisch“ stellt sich sparsamer, wenn das Bild zu langsam läuft.
+- Alle zwölf Reiter von Auto bis Inventar, zusammen 24 Blätter, je Blatt acht Schnellbefehle. Trading und Inventar
+  zeigen dieselben Listen und Dialoge wie die anderen Ansichten.
+- Ein neuer Auftrag läuft als Laufschrift über den Fernschreiber. Rakete im Anflug, abgebrochener Quantensprung und
+  Störungen der Anlagen erscheinen als Banner. Stirbst du, läuft die Herzlinie flach, das Bild flackert rot (langsam,
+  höchstens zwei Einbrüche je Sekunde) und fällt zu einem Strich zusammen; lebst du wieder, schaltet sich das Gerät
+  neu ein.
+- Bedienung: Ein Tipp löst genau eine Aktion aus. Notausstieg, Schleudersitz und „Fracht abwerfen“ brauchen einen
+  gehaltenen Druck. Eine Sperre schützt vor versehentlichen Tipps. Töne sind ab Werk aus.
+- „Bewegung reduzieren“ (Schalter oder Einstellung des Betriebssystems): kein Flackern, kein Zusammenfallen des Bilds,
+  die Laufschrift steht sofort.
+- Auswahl beim Start: sechs Karten in zwei Gruppen, Version 1 und Version 2, Tasten 1 bis 6. In den Optionen jeder
+  Ansicht stehen alle sechs zur Wahl.
+- Alle drei Geräte gibt es auf Deutsch und Englisch.
+
+### Geändert
+
+- Auswahl beim Start: Auf kleinen Laptop-Bildschirmen (etwa 1366 × 768) zeigt die Seite die Vorschaubilder unten etwas
+  knapper, damit alle Karten ohne Rollen passen.
+- Optionen von Klassik, MFD und Leitstand, Abschnitte Profil und Ansicht: Die Texte zählen die Ansichten nicht mehr auf.
+
+### Offen
+
+- Typ 79 braucht das Querformat und einen Browser mit WebGL 2. Fehlt eines davon, sagt die Seite das und bietet die
+  anderen Ansichten an.
+- In Typ 79 fehlen noch: die Karte „Gelandet. Wartung?“, eine eigene Anordnung der Fenster und die Bedienung mit
+  Screenreader.
+- Geprüft im Test-Browser mit den Beispieldaten der Demo und ohne Grafikkarte. Nicht geprüft: das echte Spiel, Windows
+  und wie flüssig Typ 79 auf einer echten Grafikkarte läuft.
+- Teilen sich zwei Geräte ein Profil, gilt bei „Automatisch“ für beide die sparsamere Gütestufe. Abhilfe: die Stufe
+  fest wählen oder jedem Gerät ein eigenes Profil geben.
+- Das Programm ist durch die Grafikbibliothek rund 3 MB größer.
+
 ## 5.8 (25.12.2026), gegenüber 5.7
 
 ### Neu

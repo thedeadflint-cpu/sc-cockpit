@@ -1,21 +1,36 @@
-# SC Cockpit 5.8.0
+# SC Cockpit 5.9.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
-deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen drei
+deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Zur Wahl stehen sechs
 Ansichten, alle auf Deutsch und Englisch:
 
 - **Klassik**: die Optik aus Version 4 mit freien Fenstern. Sie ist die Vorgabe.
 - **MFD**: Mehrzweckanzeigen mit festen Seiten und sechs Tasten.
 - **Leitstand**: ein technisches Blatt mit Anlagenschema, dazu dieselben Fenster wie in der klassischen Ansicht.
+- **Typ-79-A, Typ-79-B und Typ-79-C** (neu in 5.9): drei Geräte im Stil alter Bordrechner mit eigener 3D-Grafik,
+  gedacht für den zweiten Monitor oder ein Tablet im Querformat. Siehe „Bedienung: Typ 79“.
 
-Alle drei zeigen dieselben Daten und können dasselbe. Beim Öffnen fragt das Dashboard, welche es sein soll
-(siehe „Ansicht wählen“).
+Alle zeigen dieselben Daten. Klassik, MFD und Leitstand können dasselbe; was Typ 79 noch fehlt, steht in seinem
+Abschnitt. Beim Öffnen fragt das Dashboard, welche Ansicht es sein soll (siehe „Ansicht wählen“).
 
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
+
+
+## Neu in 5.9
+
+- **Typ 79, Version 2 der Oberfläche.** Drei neue Ansichten im Stil alter Bordrechner, neben Klassik, MFD und
+  Leitstand: Typ-79-A (eine grüne Bildröhre mit Bedienfeld), Typ-79-B (Brückenpult mit vier Bildröhren) und Typ-79-C
+  (Flachschirm mit Fenstern in Türkis). Alle zwölf Reiter, dieselben Daten, eigene 3D-Grafik mit nachleuchtenden
+  Schirmen. Siehe „Bedienung: Typ 79“.
+- **Laufschrift, Banner, Todeslinie.** Ein neuer Auftrag läuft als Laufschrift ein. Rakete, abgebrochener Sprung und
+  Störungen kommen als Banner. Stirbst du, läuft die Herzlinie flach, das Bild flackert rot und fällt zusammen.
+- **Auswahl beim Start mit sechs Karten** in zwei Gruppen: Version 1 (Klassik, MFD, Leitstand) und Version 2 (Typ 79).
+- **Geprüft nur im Test-Browser**, mit Beispieldaten und ohne Grafikkarte. Wie flüssig Typ 79 auf deinem Rechner
+  läuft, zeigt sich erst dort. Die Güte der Grafik stellst du unter Optionen, Darstellung ein.
 
 
 ## Neu in 5.8
@@ -147,7 +162,8 @@ selbst mit.
 Das Programm erscheint als Symbol im Infobereich der Taskleiste (neben der Uhr) und öffnet das
 Dashboard als eigenes Fenster. Bei mehreren Monitoren nimmt es den, der hochkant steht, sonst
 den Zweitmonitor, und geht dort ins Vollbild. Eine Passphrase musst du nicht eintippen: das
-Programm liest sie aus dem Spielprofil. Als Erstes wählst du die Ansicht: Klassik, MFD oder Leitstand.
+Programm liest sie aus dem Spielprofil. Als Erstes wählst du die Ansicht: Klassik, MFD, Leitstand oder eines der
+drei Geräte Typ 79.
 
 Beim allerersten Start warnt Windows vermutlich („Der Computer wurde durch Windows geschützt“),
 weil das Programm nicht signiert ist. Über „Weitere Informationen“ und „Trotzdem ausführen“
@@ -168,14 +184,15 @@ umbenennen. Ein Profil merkt sich:
 
 | | MFD-Ansicht | Klassische Ansicht und Leitstand |
 |---|---|---|
-| Ansicht | Klassik, MFD oder Leitstand, und ob beim Start gefragt wird | dasselbe |
+| Ansicht | eine der sechs Ansichten, und ob beim Start gefragt wird | dasselbe |
 | Anordnung | Aufteilung oder eigene Anordnung, je Format (hoch, quer) | eigene Fensteranordnung je Ansicht |
 | Inhalt | Seitenwahl je Anzeige | ein- und ausgeblendete Fenster |
 | Aussehen | Farbe, Animationen, Ruckeln | Farbschema (nur Klassik), Animationsstufe, Ruckeln |
 | Verhalten | Bildrate, Warnton, Nachfrage nach der Landung, festgehaltene Ansicht | dasselbe, dazu Töne, automatischer Wechsel, Sperre |
 
 Klassik und Leitstand merken sich ihre Schalter getrennt. Die Blätter des Leitstands sind fest; eine eigene
-Fensteranordnung hat er nur auf schmalen Geräten, wo er die Fenster untereinander zeigt.
+Fensteranordnung hat er nur auf schmalen Geräten, wo er die Fenster untereinander zeigt. Typ 79 merkt sich im Profil
+den Reiter, die Güte der Grafik, Töne, Sperre und seine Hinweise, für alle drei Geräte gemeinsam.
 
 So gehst du damit um:
 
@@ -197,14 +214,14 @@ Speicher mehr, es ist also gleich, ob er Daten beim Schließen löscht.
 
 ### Ansicht wählen
 
-Beim Öffnen zeigt das Dashboard die drei Ansichten nebeneinander, jede mit einem Vorschaubild. Ein Tipp auf eine
-Karte (oder die Tasten 1 bis 3) öffnet die Ansicht und merkt sie im Profil. Die zuletzt gewählte trägt das Schild
-„Vorgabe“, ab Werk ist das die klassische.
+Beim Öffnen zeigt das Dashboard alle sechs Ansichten, jede mit einem Vorschaubild, in zwei Gruppen: Version 1
+(Klassik, MFD, Leitstand) und Version 2 (Typ-79-A, B und C). Ein Tipp auf eine Karte (oder die Tasten 1 bis 6) öffnet
+die Ansicht und merkt sie im Profil. Die zuletzt gewählte trägt das Schild „Vorgabe“, ab Werk ist das die klassische.
 
 - **Nicht mehr fragen**: ankreuzen, dann die Ansicht wählen. Dieses Profil startet künftig gleich damit.
 - **Wieder fragen**: Optionen, Abschnitt Ansicht, „Beim Start nach der Ansicht fragen“.
-- **Später wechseln**: Optionen, Abschnitt Ansicht. Dort stehen Klassisch, MFD und Leitstand nebeneinander, in allen
-  drei Ansichten an derselben Stelle.
+- **Später wechseln**: Optionen, Abschnitt Ansicht. Dort stehen alle sechs nebeneinander, in jeder Ansicht an
+  derselben Stelle. In Typ 79 öffnet die Taste „Menü“ die Optionen.
 - Die Frage gehört zum Profil. Monitor und Tablet können also verschieden starten, eines mit Frage, eines ohne.
 - Nach dem Update von 5.4 fragt jedes Profil, bis du „Nicht mehr fragen“ ankreuzt. Deine bisherige Ansicht ist
   die Vorgabe, Anordnungen und Schalter bleiben.
@@ -213,10 +230,10 @@ Direkte Adressen, falls du sie brauchst:
 
 | Adresse | Wirkung |
 |---|---|
-| `/klassik`, `/mfd`, `/leitstand` | öffnet diese Ansicht ohne Frage und merkt sie im Profil |
+| `/klassik`, `/mfd`, `/leitstand`, `/typ79a`, `/typ79b`, `/typ79c` | öffnet diese Ansicht ohne Frage und merkt sie im Profil |
 | `/start` | zeigt die Auswahl, auch wenn die Frage abgestellt ist |
 | `/?mfd` | zeigt die MFD-Ansicht einmal, ohne sie zu merken |
-| `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo` | die Ansicht mit Beispieldaten |
+| `/klassik?demo`, `/leitstand?demo`, `/?mfd&demo`, `/typ79a?demo` | die Ansicht mit Beispieldaten |
 
 **Zwei Geräte, zwei Ansichten.** Tablets teilen sich ab Werk ein Profil. Sollen sie verschiedene Ansichten zeigen, gib
 jedem seine direkte Adresse, etwa dem einen `/leitstand` und dem anderen `/klassik`. Jedes bleibt dann bei seiner
@@ -253,8 +270,8 @@ Symbol im Infobereich.
 | Deutsch, English | fest für das Programm und alle Geräte |
 
 Die Sprache gilt für das Programm, nicht für ein Profil. Alle offenen Anzeigen stellen sich
-sofort um. Übersetzt sind alle drei Ansichten, die Auswahl beim Start, das Menü am Symbol und die
-Seite „Tablet verbinden“. Der Name „Leitstand“ bleibt auch im Englischen stehen.
+sofort um. Übersetzt sind alle Ansichten, die Auswahl beim Start, das Menü am Symbol und die
+Seite „Tablet verbinden“. Die Namen „Leitstand“ und „Typ 79“ bleiben auch im Englischen stehen.
 Im Englischen stehen Zahlen mit Punkt und Komma wie dort üblich (7,200 HP, 1.0 g), Entfernungen
 in Mm und Gm wie im Spiel. Namen von Schiffen, Waffen und Gegenständen kommen aus den
 Spieldaten und sind in beiden Sprachen englisch.
@@ -556,13 +573,14 @@ Gut zu wissen:
 
 ### Optionen
 
-Rechts oben, bis 5.4 hieß der Knopf „Menü“. Die Abschnitte stehen in allen drei Ansichten in derselben Reihenfolge:
+Rechts oben, bis 5.4 hieß der Knopf „Menü“. Die Abschnitte stehen in Klassik, MFD und Leitstand in derselben
+Reihenfolge (die Optionen von Typ 79 stehen in dessen Abschnitt):
 
 | Abschnitt | Inhalt in der MFD-Ansicht |
 |---|---|
 | Profil | wählen, umbenennen, kopieren, zurücksetzen |
 | Sprache | Automatisch, Deutsch, English |
-| Ansicht | Klassisch, MFD, Leitstand; „Beim Start nach der Ansicht fragen“ |
+| Ansicht | Klassisch, MFD, Leitstand, Typ-79-A, Typ-79-B, Typ-79-C; „Beim Start nach der Ansicht fragen“ |
 | Anzeigen | Seitenwahl zurücksetzen |
 | Anordnung | Aufteilung, „Anzeigen frei anordnen“ |
 | Automatischer Wechsel | was „Auto“ tut |
@@ -683,6 +701,99 @@ Flug bis Inventar und alle übrigen
 Zustände (gelandet, zu Fuß, Störung, ohne Spiel) habe ich daraus abgeleitet.
 
 
+## Bedienung: Typ 79 (Version 2)
+
+Typ 79 sind drei Geräte im Stil alter Bordrechner: Bildröhren, Tasten und Meldeleuchten, darauf feine Technikgrafik.
+Sie sind Version 2 der Oberfläche und stehen neben Klassik, MFD und Leitstand. Alle drei zeigen denselben Inhalt, nur
+das Gerät ist ein anderes. Gedacht sind sie für den zweiten Monitor oder ein Tablet im Querformat.
+
+| Gerät | Was du siehst |
+|---|---|
+| Typ-79-A | eine grüne Bildröhre: links die Ordner (Reiter), in der Mitte die große Grafik des Blatts, rechts die Messwerte, unten der Fernschreiber. Neben der Röhre das Bedienfeld mit Meldetafel, Vorrat, acht Tasten und Notausstieg |
+| Typ-79-B | ein Brückenpult mit vier Bildröhren: M1 zeigt das Blatt, M2 den Fernschreiber, M3 die Anlagen, M4 den Piloten. Davor das Pult mit Meldetafel, zwölf Programmtasten, Uhr und Vorrat, acht Schnellbefehlen und Notausstieg |
+| Typ-79-C | ein Flachschirm mit acht Fenstern in Türkis: Schiff, Anlagen, Pilot, das Blatt, Auftrag, Messwerte, Schnellbefehle, Konto und Netz. Bedient wird auf dem Schirm, Tasten am Gehäuse gibt es nicht |
+
+**Reiter und Blätter.** Es gibt dieselben zwölf Reiter wie in den anderen Ansichten. Ein Tipp wählt den Reiter, ein
+zweiter Tipp auf denselben blättert zu seinem nächsten Blatt. Die Blattmarken am Blatt wählen direkt.
+
+| Reiter | Blätter |
+|---|---|
+| Auto | folgt dem Modus im Spiel |
+| Flug | Lage, Steuerung, Anlagen, Schiff |
+| Kampf | Waffen, Raketen; auf Schiffen mit Störgerät oder EMP dazu Interdiction oder EMP |
+| Turret | Turm |
+| Scan | Scan |
+| Bergbau | Bergbau |
+| Bergung | Strahl, Aufsätze |
+| Tanken | Tanks |
+| Quantum | Bahn, Antrieb |
+| Zu Fuß | Körper, Ausrüstung, Gesten, Umgebung |
+| Trading | Routen, Logbuch, Finanzen |
+| Inventar | Blueprints, Schiffe |
+
+**Schnellbefehle.** Jedes Blatt hat acht Befehle, bei A und B auf den Tasten F1 bis F8, bei C im Fenster
+„Schnellbefehle“. Eine Taste zeigt den Zustand, soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht
+verfügbar ist.
+
+- Ein Tipp löst genau eine Aktion aus. Von selbst sendet Typ 79 nichts.
+- **Halten**: Notausstieg und Schleudersitz lösen erst aus, wenn du anderthalb Sekunden drückst, „Fracht abwerfen“
+  nach einer Sekunde. Lässt du früher los, passiert nichts.
+- **Sperre**: Mit „Sperre“ senden Tasten und Listen nichts mehr, bis du sie wieder löst. Reiter, Blätter und
+  Optionen bleiben frei. Das hilft gegen versehentliche Tipps auf dem Tablet.
+- **Menü** öffnet die Optionen, **Ton** schaltet die Töne.
+- **Tastatur**: Pfeil links und rechts wechseln den Reiter, hoch und runter das Blatt, M öffnet die Optionen. Befehle
+  ans Spiel liegen auf keiner Taste der Tastatur.
+
+**Was von selbst passiert:**
+
+- **Einschalten**: Die Röhren laufen an, der Rechner meldet Version, Stand der Spieldaten, Profil und Verbindung.
+- **Neuer Auftrag**: Er läuft als Laufschrift über den Fernschreiber. Ein Tipp auf den Fernschreiber schreibt den
+  verfolgten Auftrag noch einmal.
+- **Banner**: „Rakete im Anflug“ (rot, das ganze Bild wird rot und pulsiert im Sekundentakt), „Rakete erfasst uns“
+  (schmale gelbe Zeile), „Quantensprung abgebrochen“, eine Störung an Energie, Waffen, Triebwerken,
+  Schildgeneratoren, Kühlung, Quantumantrieb oder Radar und die Warnung bei Bergbau oder Bergung ohne Energie. Dazu
+  leuchten die Meldeleuchten. Hinweise und „NAV-Modus nicht bereit“ laufen als Zeile über den Fernschreiber. Gelb
+  heißt Hinweis, Rot heißt Störung. Geblinkt wird höchstens einmal je Sekunde.
+- **Tod**: Die Herzlinie läuft flach, das Bild flackert rot und fällt zu einem Strich und einem Punkt zusammen. Lebst
+  du wieder, schaltet sich das Gerät neu ein. Das Flackern ist mit Absicht langsam, höchstens zwei Einbrüche je
+  Sekunde. Wer auf Flackern empfindlich reagiert, schaltet „Bewegung reduzieren“ ein: Dann steht das Bild still.
+- **Ohne Spiel** zeigen die Geräte den Zustand der Verbindung, Striche statt Werten und „N/V“ auf den Tasten. Trading
+  und Inventar funktionieren trotzdem.
+
+**Optionen** (Taste „Menü“ oder M):
+
+| Abschnitt | Inhalt |
+|---|---|
+| Profil, Sprache, Ansicht | wie in den anderen Ansichten |
+| Darstellung | Güte der Grafik (Automatisch, Hoch, Mittel, Sparsam), Bewegung reduzieren, Bildstörung bei Treffern, Töne, Vollbild |
+| Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
+| Hinweise | Warnung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis zum NAV-Modus, AFK-Erinnerung |
+| Verbindung und Demo | Zustand der Verbindung, am PC die Passphrase von Hand, Demo-Daten. In der Demo lassen sich Tod, Raketenwarnung und ein Schiff mit Interdiction vorführen |
+| Programm mit Discord und Updates (nur am PC), Info | wie in den anderen Ansichten |
+
+Gut zu wissen:
+
+- **Güte der Grafik**: „Automatisch“ beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige
+  Sekunden lang zu langsam läuft. Die erreichte Stufe merkt sich das Profil. Ruckelt es trotzdem, wähle „Sparsam“.
+  Unter den Stufen steht, welche gerade gilt und wie viele Bilder je Sekunde es sind. Teilen sich zwei Geräte ein
+  Profil, gilt bei „Automatisch“ für beide die sparsamere Stufe.
+- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen der Röhre, die Laufschrift steht sofort, das Bild
+  schwenkt nicht mit der Maus mit. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
+- **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
+  oder Quantum sendet dann zusätzlich den passenden Modus ans Spiel, eine Aktion je Tipp.
+- **Töne** sind ab Werk aus. Der Browser lässt Ton erst nach deinem ersten Tipp auf die Seite zu.
+- **Querformat und WebGL 2**: Typ 79 gibt es nur im Querformat. Hochkant bittet die Seite, das Gerät zu drehen. Kann
+  der Browser kein WebGL 2, sagt sie das und bietet Klassik, MFD und Leitstand an.
+- **Kleine Bildschirme**: Das Bild wird als Ganzes eingepasst. Auf einem Handy ist die Schrift sehr klein.
+- **Kleine Zahlen** am Rand sind echte Werte, etwa Paketfolge, Sitzungsdauer und Datum. Was nur Zeichnung ist, trägt
+  die Aufschrift „Schema“.
+- **Schriften und Grafik**: Michroma, Share Tech Mono, Oxanium, Saira Stencil One und die Ziffernschrift SCSegment,
+  dazu die Grafikbibliothek three.js. Alles liegt dem Programm bei, es wird nichts aus dem Netz geladen.
+
+Was Typ 79 noch nicht kann: die Karte „Gelandet. Wartung?“, eine eigene Anordnung der Fenster und die Bedienung mit
+einem Screenreader. Dafür gibt es Klassik, MFD und Leitstand.
+
+
 ## Trading
 
 Tippe oben auf „Trading“. Der Reiter kommt nie von selbst und bleibt, bis du einen anderen
@@ -731,7 +842,7 @@ zeigt der Reiter sie sofort wieder; „Zuletzt“ vor dem Ort heißt, dass das S
 
 ## Inventar
 
-Tippe oben auf „Inventar“. Den Reiter gibt es in allen drei Ansichten. Er kommt nie von selbst und funktioniert
+Tippe oben auf „Inventar“. Den Reiter gibt es in allen Ansichten. Er kommt nie von selbst und funktioniert
 auch, wenn das Spiel nicht läuft.
 Er zeigt zwei Listen: deine Blueprints und deine Schiffe (in der MFD-Ansicht die Seiten BLUEPRINTS und SCHIFFE).
 
@@ -898,6 +1009,12 @@ Was die Zahlen sagen und was nicht:
 Wenn es noch sparsamer sein soll: Bildrate „Sparsam“, in der MFD-Ansicht eine Aufteilung mit
 weniger Anzeigen, in der klassischen Ansicht Fenster ausblenden.
 
+**Typ 79** arbeitet anders. Sein Bild entsteht laufend neu, mit rund 60 Bildern je Sekunde, in der Stufe „Sparsam“ mit 30,
+und die Grafikkarte rechnet Leuchten, Raster und Überstrahlen dazu. Das kostet deutlich mehr als die anderen
+Ansichten. Gemessen ist es nicht: Im Testrechner gibt es keine Grafikkarte. Läuft das Spiel auf demselben PC schon an
+der Grenze, lass Typ 79 auf dem zweiten Rechner oder einem Tablet laufen, oder nimm eine der anderen Ansichten. Ist
+das Fenster verdeckt, zeichnet der Browser nichts.
+
 
 ## Tablet und Handy
 
@@ -960,6 +1077,10 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
 - **Die Anordnung ist verstellt**: MFD: Optionen, „Anzeigen frei anordnen“, zweimal „Standard“.
   Klassik und Leitstand: Optionen, „Automatisch anordnen“ oder „Alles zurücksetzen“. Oder das Profil
   zurücksetzen.
+- **Typ 79 zeigt nur einen Hinweis**: Im Hochformat bittet die Seite, das Gerät zu drehen. Meldet sie, dass WebGL 2
+  fehlt, kann dieser Browser oder diese Grafikkarte die 3D-Grafik nicht darstellen: Nimm Klassik, MFD oder Leitstand.
+- **Typ 79 ruckelt**: Optionen, Darstellung, Güte der Grafik auf „Sparsam“. Hilft das nicht, nimm eine der anderen
+  Ansichten, sie brauchen viel weniger Rechenleistung.
 - **Die Auswahl der Ansicht kommt bei jedem Start**: dort „Nicht mehr fragen“ ankreuzen und die Ansicht wählen.
 - **Die Auswahl kommt nicht mehr, du willst aber wechseln**: Optionen, „Ansicht“, oder die Adresse `/start`.
 - **Port belegt**: `port` in `sc-cockpit.json` ändern.
@@ -973,9 +1094,10 @@ Neben dem Programm entstehen `sc-cockpit.json` (Einstellungen des Programms), `p
 Nach einem Spiel-Patch: die Ordner `sc/game/telemetry/v1` aus der neuen SDK nach
 `proto\sc\game\telemetry\v1\` neben das Programm legen, sie haben dann Vorrang.
 
-Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“. In der MFD-Ansicht heißt der Schalter
+Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“. In der MFD-Ansicht und in Typ 79 heißt der Schalter
 „Demo-Daten zeigen“, in der klassischen Ansicht und im Leitstand „Demo starten“. Dort spielt die Demo in
-drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg durch.
+drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg durch. In Typ 79 zeigt die Demo
+zu jedem Reiter passende Werte; Tod, Raketenwarnung und ein Schiff mit Interdiction führst du über die Optionen vor.
 
 
 ## Stand der Prüfung
@@ -1079,9 +1201,38 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   MFD-Seite NAV zeigte den Hinweis halb deutsch. Zwei ältere: Die Raketenliste schnitt zweistellige Stückzahlen ab
   („1…“ statt „16×“, 78 Schiffe) und den Schaden der schwersten Torpedos und Raketen, und der englische Leitstand
   schrieb bei mehr als vier Meldungen „3 weitere“.
+- **Typ 79, Version 2 der Oberfläche** (5.9): geprüft im Test-Browser ohne Grafikkarte und mit den Beispieldaten der
+  Demo. Das nachgebaute Spiel lief diesmal nicht mit.
+  - Am Bild durchgesehen: alle 24 Blätter und 13 Bilder zu den Ereignissen (Raketenwarnung, abgebrochener Sprung,
+    Sperre, Laufschrift, Tod, Optionen) je Gerät, auf Deutsch und auf Englisch. Dazu der Zustand ohne Spiel,
+    „Bewegung reduzieren“ und die drei Gütestufen.
+  - Bedienprobe mit echtem Zeiger, 72 Punkte je Gerät: Jede Stelle ist zu treffen, ein Tipp sendet genau eine Aktion,
+    Notausstieg und Schleudersitz erst nach dem Halten, mit Sperre sendet nichts, eine Taste, unter der das Blatt
+    wechselt, löst nichts aus, die Tastatur sendet nie, und ein Reiter schaltet das Schiff nur mit der Option dafür um.
+  - Auswahl beim Start und Wechsel der Ansicht, 678 Punkte: sechs Karten in elf Bildschirmgrößen auf Deutsch und
+    Englisch, Tasten 1 bis 6, „Nicht mehr fragen“, Wechsel aus den Optionen jeder Ansicht in beide Richtungen, feste
+    Adressen, der Hinweis ohne WebGL 2 und im Hochformat. Dazu die Optionen von Klassik, MFD und Leitstand mit sechs
+    Ansichten, breit und auf dem Handy.
+  - Englisch: kein unübersetzter und kein halb übersetzter Text, nichts gekürzt. Die Schriften enthalten alle
+    verwendeten Zeichen.
+  - Im Programm: die drei Adressen, die Auslieferung aller Module samt ihrer Importe, Schriften, Vorschaubilder,
+    Profile, nichts wird von außen geladen.
+
+  Dabei kamen unter anderem diese Fehler heraus und sind behoben: Auf kleinen Laptop-Bildschirmen passte die Auswahl
+  mit sechs Karten nicht ohne Rollen. Ohne Daten stand im Kopf „Zu Fuß“. Im Englischen stieß „Heart rate“ an die
+  Einheit. Am Pult von Typ-79-B waren lange Tastennamen gekürzt. Mit der Option „Reiter schalten auch das Schiff um“
+  hätte auch die Pfeiltaste den Modus gesendet. Mit „Bewegung reduzieren“ kam die Laufschrift noch Zeile für Zeile
+  statt sofort. Das rote Flackern beim Tod wechselte rund zehnmal je Sekunde und damit schneller, als für
+  lichtempfindliche Menschen als sicher gilt: Es bricht jetzt höchstens zweimal je Sekunde ein (nachgemessen an allen
+  drei Geräten, der Raketenalarm pulsiert einmal je Sekunde, mit „Bewegung reduzieren“ steht beides still).
+  Die älteren Prüfungen von Klassik, MFD und Leitstand mit dem nachgebauten Spiel liefen diesmal nicht. An diesen
+  Ansichten hat sich nur geändert, was die Optionen zur Ansicht sagen und anbieten; das ist oben mitgeprüft.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- Typ 79 mit dem echten Spiel, unter Windows und mit einer echten Grafikkarte: ob die Werte des Spiels so ankommen,
+  wie die Demo sie nachstellt, wie flüssig das Bild läuft und wie viel Leistung es dem Spiel nimmt. Die Befehle gehen
+  denselben Weg wie in den anderen Ansichten, ausgelöst habe ich sie aus Typ 79 aber nur gegen die Demo,
 - Interdiction, EMP und die zwei Warnungen mit dem echten Spiel: ob ein ganz normaler Sprung ohne den großen Hinweis
   endet (wie genau das Spiel Restzeit und Reststrecke am Ende meldet, weiß ich nicht), ob ein Dampener den Flugmodus
   wirklich im Spulen hält (das ist eine Annahme), ob das Spiel die elf Schiffe unter den Klassennamen der Spieldaten
@@ -1131,6 +1282,9 @@ Im Ordner `quelltext`:
   die Auswahl beim Start. Der Leitstand entsteht beim Bauen aus der klassischen Ansicht: `ui\leitstand`
   enthält nur, was ihn unterscheidet (Blatt, Stil, Farbtabelle). Ein neues Fenster in der klassischen Ansicht
   erscheint damit von selbst auch im Leitstand. `python ui\build.py` setzt alles für das Programm zusammen.
+- `v2` ist Version 2 der Oberfläche, die drei Geräte Typ 79: eigene Module ohne Bündler auf three.js (WebGL 2).
+  `v2\LIESMICH.md` erklärt Aufbau, Regeln und Prüfwerkzeuge. Auch sie setzt `python ui\build.py` für das Programm
+  zusammen.
 - `ui\i18n\en.json` und die Dateien `en_*.json` daneben sind das Wörterbuch Deutsch → Englisch, Schlüssel ist der deutsche Text.
   Wer einen Begriff ändern will, ändert ihn dort und baut neu. `ui\i18n\LIESMICH.md` erklärt
   den Aufbau, `python werkzeug\texte_sammeln.py --fehlend` zeigt Texte ohne Eintrag.
@@ -1143,7 +1297,8 @@ Im Ordner `quelltext`:
 ## Lizenzen
 
 Siehe Ordner `lizenzen`: Telemetrie-Schnittstelle (Cloud Imperium, SDK-Lizenz), Schriften
-B612, B612 Mono, Orbitron und Saira (SIL Open Font License), systray (Apache 2.0), go-qrcode (MIT),
-golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
+B612, B612 Mono, Orbitron und Saira, für Typ 79 dazu Michroma, Oxanium, Saira Stencil One, Share Tech Mono und die
+Ziffernschrift SCSegment aus DSEG7 (alle SIL Open Font License), three.js für die Grafik von Typ 79 (MIT),
+systray (Apache 2.0), go-qrcode (MIT), golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
 Grafiken, Logos oder Symbole aus dem Spiel verwendet. Die Draufsichten der Schiffe sind eigene, vereinfachte Zeichnungen
 ohne Freigabe von Cloud Imperium (`UMRISSE.txt`).

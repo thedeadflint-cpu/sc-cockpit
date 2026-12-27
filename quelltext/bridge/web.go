@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -241,11 +242,32 @@ func (w *webServer) asset(rw http.ResponseWriter, r *http.Request, override, emb
 	rw.Write(data)
 }
 
+// v2Pfad: /v2/<Stand>/<Pfad zu einem Modul>. Erlaubt sind nur kleine Buchstaben, Ziffern, Punkt, Binde- und Unterstrich.
+var v2Pfad = regexp.MustCompile(`^[A-Za-z0-9._-]+/((?:[a-z0-9_-]+/)*[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.js)$`)
+
+// v2 liefert die Module der Version 2 (Typ 79, quelltext/v2). Der erste Teil des Pfads nennt den Stand. Ist das die
+// Version des Programms, darf der Browser die Datei behalten: Nach einem Update fragt die Seite unter der neuen
+// Version, und alle Module kommen frisch. Jeder andere Stand (etwa beim Entwickeln) wird nicht aufgehoben.
+func (w *webServer) v2(rw http.ResponseWriter, r *http.Request, rest string) {
+	m := v2Pfad.FindStringSubmatch(rest)
+	if m == nil {
+		deny(rw, 404, "nicht gefunden")
+		return
+	}
+	cache := "no-cache"
+	if strings.HasPrefix(rest, version+"/") {
+		cache = "public, max-age=31536000, immutable"
+	}
+	w.asset(rw, r, "", "assets/v2/"+m[1], "text/javascript; charset=utf-8", cache)
+}
+
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
-// seite liefert eine der vier Seiten: die drei Ansichten und die Auswahl beim Start.
+// seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Die drei Geräte der Version 2
+// (Typ-79-A, B und C) teilen sich eine Seite; welches Gerät sie zeigt, liest sie aus ihrer Adresse oder dem Profil.
 func (w *webServer) seite(rw http.ResponseWriter, r *http.Request, who caller, name string) {
-	datei := map[string]string{"mfd": "index.html", "leitstand": "leitstand.html", "start": "start.html"}[name]
+	datei := map[string]string{"mfd": "index.html", "leitstand": "leitstand.html", "start": "start.html",
+		"typ79a": "typ79.html", "typ79b": "typ79.html", "typ79c": "typ79.html"}[name]
 	if datei == "" {
 		datei = "klassik.html"
 	}
@@ -276,8 +298,10 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		default:
 			w.seite(rw, r, who, look)
 		}
-	case p == "/klassik" || p == "/leitstand" || p == "/mfd" || p == "/start":
+	case p == "/klassik" || p == "/leitstand" || p == "/mfd" || p == "/start" || p == "/typ79a" || p == "/typ79b" || p == "/typ79c":
 		w.seite(rw, r, who, p[1:])
+	case strings.HasPrefix(p, "/v2/"):
+		w.v2(rw, r, p[len("/v2/"):])
 	case strings.HasPrefix(p, "/v/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".webp"):
 		w.asset(rw, r, "", "assets/ui/v/"+p[3:], "image/webp", "no-cache") // nach einem Update gleich die neuen Bilder
 	case p == "/api/profil":

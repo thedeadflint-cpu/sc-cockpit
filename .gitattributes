@@ -2,3 +2,6 @@
 * -text
 # von quelltext/ui/build.py erzeugt: bei einem Konflikt neu bauen statt von Hand zusammenführen
 quelltext/bridge/assets/ui/*.html linguist-generated -diff
+# von quelltext/ui/build.py aus quelltext/v2/ kopiert; lib/ ist three.js, unverändert beigelegt
+quelltext/bridge/assets/v2/** linguist-generated
+quelltext/bridge/assets/v2/lib/** linguist-vendored
