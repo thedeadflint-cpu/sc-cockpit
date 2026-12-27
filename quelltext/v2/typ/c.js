@@ -82,6 +82,7 @@ export class TypC extends Typ {
     this.led = this.leuchtflaeche(ls.x + ls.w - 98, ls.y + 7, 76, 10, 12.4, { stark: 1.4 }); this.ledText = '';
     // Laufschrift (bleibt über einen Umbau erhalten und bricht für die neue Breite neu um) und Herzlinie
     const fs = this.fs; fs.max = L.schrift.zeilen; fs.cps = 36; fs.breite = L.schrift.breite;
+    fs.raeumeNeben(); // die Kulisse beginnt im neuen Format von vorn
     fs.fertig = fs.umbrich(fs.fertig).slice(-(fs.max - 1)); fs.rest = fs.umbrich(fs.rest); fs.geaendert = true;
     this.herz = new Herzlinie({ w: F.pilot.w - 134, h: 62 }); if (this.todAn) this.herz.sterbe();
     const H = this.herzOrt(); r.langesNachleuchten(H.x, H.y, H.w, H.h, 0.45);
@@ -266,7 +267,7 @@ export class TypC extends Typ {
     if (this.todAn || (I && !I.klein)) { this.teil(F.blatt, () => this.maleBlatt(Z, c, t, blink)); etwas = true; }   // ein Banner oder das Todesbild liegt über der Grafik
     else { const Bw = this.bewegt(); if (Bw) { this.teil(Bw, () => this.maleBild(Z, c, t)); etwas = true; } }
     if (!RUHIG.matches) { const H = this.herzOrt(); this.teil(H, () => this.herz.zeichne(c, H.x + 2, H.y + 2, this.herzFarben(C), 1.5)); etwas = true; }
-    if (fs.geaendert || fs.beschaeftigt) { this.teil(this.schriftOrt(), () => this.maleSchrift(Z, t)); etwas = true; }
+    if (fs.geaendert || fs.schreibt) { this.teil(this.schriftOrt(), () => this.maleSchrift(Z, t)); etwas = true; }
     if (this.halt.not > 0 || this.V.tasten.some((k, i) => k && k.halten && this.halt['taste-' + i] > 0)) { this.teil(F.befehle, () => this.maleBefehle(Z, c)); etwas = true; }
     if (etwas) r.neu();
   }
@@ -516,14 +517,14 @@ export class TypC extends Typ {
     this.t(sx, R.y + 186, G('Auftrag'), 9.5, C.mittel, { sperr: 1.6, max: b });
     if (A.da && A.titel) umbruch(Z, A.titel.toUpperCase(), b, s, 4).forEach((z, i) => Z.text(sx, R.y + 202 + i * 14, z, { ...s, farbe: C.klar, max: b })); else this.t(sx, R.y + 202, '--', 11, C.matt);
   }
-  // Die Zeilen der Laufschrift mit dem Schreibzeiger
+  // Die Zeilen der Laufschrift mit dem Schreibzeiger. Nebenzeilen (die erfundene Kulisse, kulisse.js) stehen matt und nie in einer Warnfarbe.
   maleSchrift(Z, t) {
     const R = this.L.F.auftrag, fs = this.fs; let y = R.y + 42;
     for (const z of fs.sicht()) {
-      const st = this.stil(z), farbe = z.k === 'rot' ? C.rot : z.k === 'warn' ? C.warn : z.k === 'hell' ? C.weiss : C.klar;
+      const st = this.stil(z), farbe = z.neben ? C.mittel : z.k === 'rot' ? C.rot : z.k === 'warn' ? C.warn : z.k === 'hell' ? C.weiss : C.klar;
       const b = z.t ? Z.text(R.x + 16, y, z.t, { ...st, farbe, max: fs.breite + 10 }) : 0;
       if (z.u && z.t) Z.linie(R.x + 16, y + 4, R.x + 16 + b, y + 4, farbe, 1);
-      if (z.zeiger && (RUHIG.matches || t % 1 < 0.6 || fs.beschaeftigt)) Z.flaeche(R.x + 16 + b + (z.t ? 5 : 0), y - 10, 7, 12, C.weiss);
+      if (z.zeiger && (RUHIG.matches || t % 1 < 0.6 || fs.schreibt)) Z.flaeche(R.x + 16 + b + (z.t ? 5 : 0), y - 10, 7, 12, z.neben ? C.teal : C.weiss);
       y += ZEILE;
     }
     fs.geaendert = false;
@@ -589,7 +590,7 @@ export class TypC extends Typ {
     this.t(R.x + 10, R.y + 36, G('Kontostand') + ' AUEC', 9.5, C.mittel, { sperr: 1.6, max: b });
     this.t(R.x + 10, R.y + 68, zahl(W.konto) ? NF0.format(W.konto) : '--', 30, zahl(W.konto) ? C.weiss : C.matt, { max: b });
     this.t(R.x + 10, R.y + 86, serverText(), 10, C.klar, { sperr: 0.6, max: b });
-    this.t(R.x + 10, R.y + 100, G('Spiel') + ' ' + (zahl(sv.fps) ? Math.round(sv.fps) : '--') + ' FPS · ' + G('Paketverlust') + ' ' + (zahl(sv.verlust) ? NF1.format(sv.verlust) + ' %' : '--'), 10, C.mittel, { sperr: 0.6, max: b });
+    this.t(R.x + 10, R.y + 100, 'CLIENT ' + (zahl(sv.fps) ? Math.round(sv.fps) : '--') + ' FPS · ' + G('Paketverlust') + ' ' + (zahl(sv.verlust) ? NF1.format(sv.verlust) + ' %' : '--'), 10, C.mittel, { sperr: 0.6, max: b });
     this.t(R.x + 10, R.y + 114, G('Paket') + ' ' + paket() + ' · ' + G('Sitzung') + ' ' + sitzung(), 10, C.mittel, { sperr: 0.6, max: b });
     this.t(R.x + 10, R.y + 128, G('Bild') + ' ' + r.cv.width + ' × ' + r.cv.height + ' · ' + Math.round(e.fpsMess.wert) + ' FPS · ' + LX('Stufe', 'Level').toUpperCase() + ' ' + (e.guete === 'mittel' ? LX('Mittel', 'Medium').toUpperCase() : G(STUFE[e.guete] || e.guete)), 10, C.mittel, { sperr: 0.6, max: b });
     [['sperre', G('Sperre'), G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre, C.warn], ['menue', G('Menü'), G('Optionen'), false], ['ton', G('Ton'), G(V.ton ? 'Ein' : 'Aus'), V.ton, C.flaeche]].forEach(([id, name, text, an, farbe], i) => {

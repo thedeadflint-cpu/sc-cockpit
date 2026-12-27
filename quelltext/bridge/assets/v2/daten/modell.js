@@ -196,6 +196,6 @@ export const STATUS_TEXT = {
   no_passphrase_yet: ['Spiel nicht bereit', 'Das Spiel hat noch keine Passphrase erzeugt. Öffne im Spiel die Optionen (Comms, FOIP, VR).'],
   schema_mismatch: ['Daten unlesbar', 'Die Daten passen nicht zur Spielversion. Ersetze die .proto-Dateien aus der aktuellen SDK.'],
   bridge_offline: ['Keine Verbindung', 'Das Programm SC Cockpit läuft nicht oder ist von diesem Gerät aus nicht erreichbar.'],
-  connected: ['Verbunden', 'Verbunden mit dem Spiel.'], demo: ['Demo', 'Demo-Daten aktiv.']
+  connected: ['Verbunden', 'Datenverbindung steht.'], demo: ['Demo', 'Demo-Daten aktiv.']
 };
 export const statusMarke = () => W.demo ? 'DEMO' : W.status === 'connected' && !W.ok ? (W.spiel === 'LOADING' ? U('LADEN') : W.spiel === 'FRONT_END' ? U('MENÜ') : U('WARTE')) : U(STATUS_KURZ[W.status] || 'WARTE');

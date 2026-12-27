@@ -44,6 +44,7 @@ const HTML = `<form method="dialog">
     <p class="oh" id="o_rate" role="status"></p>
     ${haken('ruhig', 'Bewegung reduzieren', 'kein Flackern, kein Zusammenfallen der Röhre, Laufschrift steht sofort')}
     ${haken('ruck', 'Bildstörung bei Treffern', 'das Bild zuckt kurz bei Rumpfschaden')}
+    ${haken('kulisse', 'Systemzeilen in der Laufschrift', 'erfundene Prüf- und Debug-Zeilen des Geräts zwischen den Meldungen, reine Kulisse')}
     ${haken('ton', 'Töne', 'Tasten, Laufschrift und Warnungen')}
     <div class="or"><button type="button" id="o_voll">Vollbild umschalten</button></div>
   </section>
@@ -149,7 +150,7 @@ export class Optionen {
     // Darstellung
     $('guete').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ guete: b.dataset.v }); this.fuelle(); this.rate(); };
     $('aufl').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ aufl: b.dataset.v }); this.fuelle(); this.rate(); };
-    ein('ruhig', an => r.setze({ ruhig: an })); ein('ruck', an => r.setze({ ruck: an })); ein('ton', an => { r.setze({ ton: an }); $('ton').checked = TON.an; });
+    ein('ruhig', an => r.setze({ ruhig: an })); ein('ruck', an => r.setze({ ruck: an })); ein('kulisse', an => r.setze({ kulisse: an })); ein('ton', an => { r.setze({ ton: an }); $('ton').checked = TON.an; });
     $('voll').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
     if (!document.fullscreenEnabled) $('voll').hidden = true;
     // Bedienung, Hinweise
@@ -182,7 +183,7 @@ export class Optionen {
     $('lang').value = SCC.sprache || 'auto'; $('wahl').checked = PROF.d.wahl !== 0;
     for (const [id, wert] of [['guete', E.guete || 'auto'], ['aufl', AUFL[E.aufl] ? E.aufl : 'auto']]) for (const b of $(id).children) { const an = b.dataset.v === wert; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); }
     $('ruhig').checked = !!E.ruhig; $('ruhig').disabled = RUHIG.geraet; if (RUHIG.geraet) $('ruhig').checked = true; // das Gerät selbst verlangt weniger Bewegung
-    $('ruck').checked = E.ruck !== false; $('ton').checked = TON.an; $('tab').checked = !!E.tabAkt; $('sperre').checked = !!E.sperre;
+    $('ruck').checked = E.ruck !== false; $('kulisse').checked = E.kulisse !== false; $('ton').checked = TON.an; $('tab').checked = !!E.tabAkt; $('sperre').checked = !!E.sperre;
     $('pw').checked = E.pw !== false; $('qab').checked = E.qab !== false; $('navh').checked = E.navh !== false;
     $('afk').checked = AFK.c.an; $('afkm').value = AFK.c.min; $('afkt').checked = AFK.c.ton;
     $('demo').checked = W.demo; $('vor').hidden = !W.demo; $('stat').textContent = this.statusText();

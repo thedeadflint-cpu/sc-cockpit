@@ -146,13 +146,17 @@ export class Zeichner {
    Der Umbruch misst die echte Breite der Schrift (miss), nicht die Zahl der Zeichen.
    wort(ab, dauer) meldet für den Ton jedes Wort, sobald sein erstes Zeichen geschrieben wird. dauer ist die Zeit, die das Wort
    zum Schreiben braucht, ab der Abstand zu jetzt, wenn in einem Bild mehrere Zeichen fällig sind (beides in Sekunden): So
-   bleibt der Ton auch bei wenigen Bildern je Sekunde gleichmäßig. */
+   bleibt der Ton auch bei wenigen Bildern je Sekunde gleichmäßig.
+   Nebenzeilen (neben: true, von schreibeNeben) sind Kulisse, siehe kulisse.js: Sie stehen als kurzer Block unter den echten
+   Zeilen und rollen nur dort (höchstens nebenMax Zeilen samt der Zeile mit dem Schreibzeiger), sie lösen keinen Ton aus,
+   und jede echte Zeile räumt sie weg. Der Verlauf der echten Zeilen (fertig) bleibt davon unberührt: Solange der Block
+   steht, verdeckt er höchstens die ältesten echten Zeilen. */
 export class Fernschreiber {
-  constructor({ zeilen = 8, cps = 30, wort = null, miss = null, breite = 400 } = {}) {
-    this.max = zeilen; this.cps = cps; this.wort = wort; this.miss = miss; this.breite = breite;
-    this.fertig = []; this.rest = []; this.lauf = null; this.n = 0; this.acc = 0; this.pause = 0; this.wartende = []; this.geaendert = true;
+  constructor({ zeilen = 8, cps = 30, wort = null, miss = null, breite = 400, nebenMax = 4 } = {}) {
+    this.max = zeilen; this.cps = cps; this.wort = wort; this.miss = miss; this.breite = breite; this.nebenMax = nebenMax;
+    this.fertig = []; this.neben = []; this.rest = []; this.lauf = null; this.n = 0; this.acc = 0; this.pause = 0; this.pauseNeben = false; this.wartende = []; this.geaendert = true;
   }
-  leere() { this.fertig = []; this.rest = []; this.lauf = null; this.pause = 0; this.acc = 0; this.#loese(); this.geaendert = true; }
+  leere() { this.fertig = []; this.neben = []; this.rest = []; this.lauf = null; this.pause = 0; this.pauseNeben = false; this.acc = 0; this.#loese(); this.geaendert = true; }
   umbrich(zeilen) {
     const aus = [];
     for (let z of zeilen) {
@@ -164,9 +168,21 @@ export class Fernschreiber {
     }
     return aus;
   }
-  schreibe(zeilen) { this.rest.push(...this.umbrich(zeilen)); return new Promise(r => this.wartende.push(r)); }
+  schreibe(zeilen) { this.raeumeNeben(); this.rest.push(...this.umbrich(zeilen)); return new Promise(r => this.wartende.push(r)); }
+  // Nebenzeilen warten nie hinter echten: Läuft oder wartet eine echte Zeile, werden sie nicht angenommen (Ergebnis false).
+  schreibeNeben(zeilen) { if (this.beschaeftigt) return false; this.rest.push(...this.umbrich(zeilen).map(z => ({ ...z, neben: true }))); return true; }
+  // Alle Nebenzeilen weg: die stehenden, die laufende und die wartenden
+  raeumeNeben() {
+    const lief = !!(this.lauf && this.lauf.neben);
+    if (!lief && !this.neben.length && !this.pauseNeben && !this.rest.some(z => z.neben)) return;
+    this.neben = []; this.rest = this.rest.filter(z => !z.neben);
+    if (lief) { this.lauf = null; this.acc = 0; }
+    if (lief || this.pauseNeben) { this.pause = 0; this.pauseNeben = false; }
+    this.geaendert = true;
+  }
   setze(zeilen) { this.leere(); this.fertig = this.umbrich(zeilen).slice(-(this.max - 1)); this.geaendert = true; }
-  get beschaeftigt() { return !!(this.lauf || this.rest.length); }
+  get beschaeftigt() { return !!((this.lauf && !this.lauf.neben) || this.rest.some(z => !z.neben)); } // eine echte Meldung läuft oder wartet
+  get schreibt() { return !!(this.lauf || this.rest.length); }                                          // irgendetwas läuft oder wartet, auch Kulisse
   #loese() { const w = this.wartende; this.wartende = []; for (const r of w) r(); }
   // Für den Ton: Beginnt mit dem Zeichen i ein Wort, die Zahl seiner Zeichen, sonst 0
   #wortAb(zs, i) {
@@ -176,19 +192,27 @@ export class Fernschreiber {
   }
   schritt(dt) {
     if (RUHIG.matches) { // Bewegung reduzieren: Der Text steht sofort da, ohne Tippen und ohne Pausen zwischen den Zeilen
-      if (this.lauf || this.rest.length) { if (this.lauf) this.fertig.push(this.lauf); this.fertig.push(...this.rest); this.lauf = null; this.rest = []; while (this.fertig.length > this.max - 1) this.fertig.shift(); this.geaendert = true; }
-      this.pause = 0; if (this.wartende.length) this.#loese(); return;
+      if (this.lauf || this.rest.length || this.neben.length) { // Nebenzeilen entfallen dabei ganz
+        if (this.lauf && !this.lauf.neben) this.fertig.push(this.lauf); this.fertig.push(...this.rest.filter(z => !z.neben)); this.lauf = null; this.rest = []; this.neben = [];
+        while (this.fertig.length > this.max - 1) this.fertig.shift(); this.geaendert = true;
+      }
+      this.pause = 0; this.pauseNeben = false; if (this.wartende.length) this.#loese(); return;
     }
     if (this.pause > 0) { this.pause -= dt * 1000; return; }
-    if (!this.lauf) { if (!this.rest.length) { if (this.wartende.length) this.#loese(); return; } this.lauf = this.rest.shift(); this.n = 0; this.acc = 0; this.geaendert = true; }
+    if (this.wartende.length && !this.beschaeftigt) this.#loese(); // die echten Zeilen sind geschrieben, auch wenn danach Kulisse läuft
+    if (!this.lauf) { if (!this.rest.length) return; this.lauf = this.rest.shift(); this.n = 0; this.acc = 0; this.geaendert = true; }
     const L = this.lauf, zs = [...L.t], len = zs.length; let nr = 0;
     if (window.SCHNELL) this.n = len;
-    else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; const w = this.wort ? this.#wortAb(zs, this.n - 1) : 0; if (w) this.wort(nr / this.cps, w / this.cps); nr++; } }
-    if (this.n >= len) { this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.geaendert = true; }
+    else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; const w = this.wort && !L.neben ? this.#wortAb(zs, this.n - 1) : 0; if (w) this.wort(nr / this.cps, w / this.cps); nr++; } }
+    if (this.n >= len) {
+      if (L.neben) { this.neben.push(L); while (this.neben.length > this.nebenMax - 1) this.neben.shift(); }
+      else { this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); }
+      this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.pauseNeben = !!L.neben; this.geaendert = true;
+    }
   }
-  // Sichtbare Zeilen: [{t, u, k, zeiger}], die letzte trägt den Schreibzeiger
+  // Sichtbare Zeilen: [{t, u, k, neben, zeiger}], die letzte trägt den Schreibzeiger
   sicht() {
-    const z = this.fertig.map(l => ({ ...l }));
+    const z = [...this.fertig, ...this.neben].map(l => ({ ...l }));
     if (this.lauf) z.push({ ...this.lauf, t: [...this.lauf.t].slice(0, this.n).join(''), zeiger: true }); else z.push({ t: '', zeiger: true });
     return z.slice(-this.max);
   }

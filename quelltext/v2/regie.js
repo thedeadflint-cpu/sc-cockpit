@@ -10,15 +10,17 @@ import { DEMO, DEMO_GLOG } from './daten/demo.js';
 import { REITER, MODUS_AKT, blaetterVon, blattName, sitzText } from './blatt/blaetter.js';
 import { ruhebild, listenZeile } from './blatt/grafik.js';
 import { TON } from './ton.js';
+import { auftritt, ruhe, zufallAus, RUHE_NACH_MELDUNG } from './kulisse.js';
 
-// Antworten des Programms auf eine Aktion (dieselben Worte wie in den anderen Ansichten)
+// Antworten des Programms auf eine Aktion. Wie in den anderen Ansichten, nur spricht hier das Gerät: Wo dort „das Spiel“ ablehnt
+// oder sperrt, ist es hier das System. Der Verweis auf die Spieloption bleibt, dort muss man im Spiel selbst etwas einstellen.
 const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optionen oder Spieloption „Game Telemetry Actions“)', blocked: 'Diese Aktion ist gesperrt', confirm_required: 'Zum Bestätigen halten',
-  unknown_action: 'Das Spiel bietet diese Aktion nicht an', map_inactive: 'Gerade nicht möglich (falscher Sitz oder Modus)', rate_limited: 'Zu schnell hintereinander', failed: 'Das Spiel hat die Aktion abgelehnt',
-  hold_not_allowed: 'Halten ist hier nicht erlaubt', filtered: 'Vom Spiel gesperrt', rpc_error: 'Keine Verbindung zum Spiel' };
+  unknown_action: 'Das System bietet diese Aktion nicht an', map_inactive: 'Gerade nicht möglich (falscher Sitz oder Modus)', rate_limited: 'Zu schnell hintereinander', failed: 'Das System hat die Aktion abgelehnt',
+  hold_not_allowed: 'Halten ist hier nicht erlaubt', filtered: 'Vom System gesperrt', rpc_error: 'Keine Verbindung zum System' };
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true };
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true };
 const DATUM_F = new Intl.DateTimeFormat(typeof LOC === 'string' ? LOC : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const gross = s => sauber(s).toUpperCase();
 const punkt = s => /[.!?…]$/.test(s) ? s : s + '.';
@@ -40,6 +42,9 @@ export class Regie {
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
     const R = this.akt = new Typ(engine); this.V = R.V; R.auf = (was, k) => this.vomGeraet(was, k);
     if (R.fs) R.fs.wort = (ab, dauer) => TON.wort(ab, dauer);
+    // Kulisse: In den Prüfwerkzeugen (window.PROBE) schweigt sie, damit jedes Bild wiederholbar bleibt. PROBE.kulisse = Saat schaltet sie dort mit festem Zufall ein.
+    const probe = window.PROBE, saat = probe && probe.kulisse;
+    this.kul = { an: !probe || saat != null, zufall: saat != null ? zufallAus(+saat) : Math.random, ab: 0, luecke: 0, zusatz: 0, zuletzt: [] };
     this.setzeGuete();
     this.stand();
   }
@@ -49,7 +54,22 @@ export class Regie {
     if (this.wecker.length) { const f = this.wecker.filter(w => w.t <= t); if (f.length) { this.wecker = this.wecker.filter(w => w.t > t); for (const w of f) w.r(); } }
     if (this.demoLebt && t >= this.demoLebt) { this.demoLebt = 0; DEMO.lebe(); }
     if (t - this.letzt >= 0.1 || t < this.letzt || window.FILM) { this.letzt = t; this.stand(); }
+    this.kulisse(t);
     this.akt.bild(t, dt);
+  }
+  /* Kulisse: erfundene Systemzeilen in der Laufschrift (kulisse.js), nur als Stimmung. Sie schreibt, solange das Gerät läuft
+     und nichts Echtes zu melden ist: nicht beim Einschalten, nicht im Tod, nicht unter einem Banner, nicht mit „Bewegung
+     reduzieren“ und nicht, wenn der Schalter in den Optionen aus ist. Nach jeder echten Meldung bleibt sie eine Weile still. */
+  kulisse(t) {
+    const K = this.kul, fs = this.akt.fs; if (!K.an || !fs) return;
+    if (this.E.kulisse === false || !this.bereit || this.totLauf || this.tot || RUHIG.matches) { fs.raeumeNeben(); K.ab = 0; return; }
+    if (this.akt.bannerInfo) fs.raeumeNeben();                              // unter einem Banner stehen nur echte Zeilen
+    if (fs.beschaeftigt || this.akt.bannerInfo) { K.ab = t + RUHE_NACH_MELDUNG + K.zusatz; return; }
+    if (fs.schreibt) { K.ab = t + K.luecke; return; }                       // die Ruhe zählt ab dem Ende des Auftritts
+    if (!K.ab || K.ab - t > 60) K.ab = t + 5 + K.zufall() * 4;              // frisch eingeschaltet (oder die Uhr wurde zurückgestellt)
+    if (t < K.ab) return;
+    K.luecke = ruhe(K.zufall); K.zusatz = K.zufall() * 5; K.ab = t + K.luecke;
+    fs.schreibeNeben(auftritt(K.zufall, LX(false, true), K.zuletzt).map(z => ({ ...z, t: gross(z.t) })));
   }
   warte(sek) { if (window.SCHNELL) sek = Math.min(sek, 0.03); return new Promise(r => this.wecker.push({ t: this.e.zeit + sek, r })); }
   // Uhr der Anzeige in Millisekunden: Sie läuft nur, solange das Bild läuft. Banner und Meldungen stehen so lange, wie man sie sehen kann.
@@ -79,6 +99,8 @@ export class Regie {
   // Laufschrift: ein Text oder Zeilen {t, k: 'rot' | 'warn' | 'hell', u: unterstrichen, halt: Pause in ms}
   melde(zeilen, art) {
     const fs = this.akt.fs; if (!fs) return Promise.resolve();
+    fs.raeumeNeben(); // eine echte Meldung räumt die Kulisse weg …
+    this.kul.ab = this.e.zeit + RUHE_NACH_MELDUNG + this.kul.zusatz; // … und danach schweigt sie eine Weile, auch wenn die Meldung schon in einem Bild fertig geschrieben ist
     if (fs.rest.length > 10) fs.rest.splice(0, fs.rest.length - 4); // Rückstau: ältere, noch nicht geschriebene Zeilen entfallen
     return fs.schreibe((Array.isArray(zeilen) ? zeilen : [zeilen]).map(x => typeof x === 'string' ? { t: x, k: art || '' } : x).map(x => ({ ...x, t: gross(x.t) })));
   }
@@ -161,7 +183,7 @@ export class Regie {
           const st = W.leuchten[k], vor = M.leuchten[k] || 0; if (st === vor) continue;
           if (st > vor && jetzt > (this.ruhe[k] || 0)) {
             this.ruhe[k] = jetzt + 20000;
-            if (st === 2) { const titel = UF('Störung: {0}', name()), text = U('Das Spiel meldet eine Störung an diesem Bauteil.'); TON.alarm(); this.stoere(0.7, 0.35); this.banner(titel, text, 'rot', 5200); this.melde([{ t: titel, u: true, k: 'rot', halt: 200 }, { t: text, k: 'rot' }]); }
+            if (st === 2) { const titel = UF('Störung: {0}', name()), text = U('Das Bordsystem meldet eine Störung an diesem Bauteil.'); TON.alarm(); this.stoere(0.7, 0.35); this.banner(titel, text, 'rot', 5200); this.melde([{ t: titel, u: true, k: 'rot', halt: 200 }, { t: text, k: 'rot' }]); }
             else { TON.hinweis(); this.melde(UF('Hinweis: {0}', name()) + '.', 'warn'); }
           }
         }
@@ -276,7 +298,7 @@ export class Regie {
     if (HD.z && HD.z.summe) nb.trading = HD.plus(HD.z.summe.handel);
     if (INV.z) nb.inventar = (INV.z.plaene || []).length + ' / ' + (INV.z.schiffe || []).length;
     // Kopf, Uhr, Schalter
-    V.marke = stumm > 2.5 ? G('Spiel stumm') + ' ' + Math.round(stumm) + ' S' : statusMarke();
+    V.marke = stumm > 2.5 ? G('Daten stumm') + ' ' + Math.round(stumm) + ' S' : statusMarke();
     V.uhr = zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + ':' + zwei(d.getSeconds()); V.datum = DATUM_F.format(d);
     V.sperre = !!E.sperre; V.ton = TON.an; V.sitz = W.ok ? G(sitzText()) : ''; // ohne Daten kein Platz: „Zu Fuß“ wäre geraten
     const a = W.auftrag; V.auftragKopf = !W.ok ? '' : a.da ? GF('Ziele {0} von {1}', a.erledigt, a.gesamt) + (zahl(a.rest) ? ' · ' + LX('Rest', 'Time left').toUpperCase() + ' ' + dauer(a.rest) : '') : G('Kein Auftrag');
@@ -371,7 +393,7 @@ export class Regie {
   /* ---------------------------------------------------------------- Abläufe */
   startZeilen() {
     const st = W.demo ? 'demo' : W.status, z = [{ t: 'SC Cockpit ' + (SCC.v || ''), k: 'hell', halt: 120 }, { t: this.akt.titel + ' · ' + U('Version') + ' 2', halt: 60 }];
-    if (DATEN.stand) z.push({ t: U('Spieldaten') + ' ........ ' + DATEN.stand, halt: 60 });
+    if (DATEN.stand) z.push({ t: U('Datenstand') + ' ........ ' + DATEN.stand, halt: 60 });
     z.push({ t: U('Profil') + ' ............ ' + PROF.name(PROF.n), halt: 60 });
     const x = STATUS_TEXT[st] || [st, W.detail], gut = st === 'connected' || st === 'demo';
     z.push({ t: U('Verbindung') + ' ........ ' + U(x[0]), k: gut ? '' : 'warn', halt: gut ? 160 : 200 });

@@ -101,7 +101,7 @@ function listeSchiff() {
     ['Nicken / Gieren / Rollen', (S.pyr || []).join(' / ') + ' °/s'], ['Wasserstofftank', gr(S.h2)], ['Quantumtank', gr(S.qf)], ['Quantum-Reichweite', S.qrange ? NF0.format(S.qrange) + ' Gm' : '--'], ['QT-Spulzeit', S.qspool ? NF1.format(S.qspool) + ' s' : '--'],
     ['Rumpf', gr(S.hull) + ' HP'], ['Panzerung', S.armor ? gr(S.armor) + ' HP' : '--'], ['Schild', gr(S.shield) + ' HP'], ['Decoy / Noise', (S.cm || []).join(' / ')],
     ['Raketen', S.msl && S.msl.length ? S.msl.map(m => m[5] + '× S' + m[1]).join(', ') : U('keine')], ['Türen', S.doors && S.doors.length ? S.doors.map(U).join(', ') : '--']];
-  return { kopf: S.n, neben: DATEN.stand ? U('Stand') + ' ' + DATEN.stand : '', zeilen: z.map(([n, v]) => zeile(U(n), String(v == null ? '--' : v))), fuss: U('Werte ab Werk. Umbauten kennt das Dashboard nicht.') };
+  return { kopf: S.n, neben: DATEN.stand ? U('Stand') + ' ' + DATEN.stand : '', zeilen: z.map(([n, v]) => zeile(U(n), String(v == null ? '--' : v))), fuss: U('Werte ab Werk. Umbauten sind nicht erfasst.') };
 }
 // Raketen ab Werk, für das Bild des Kampfblatts: [Anzahl, Name, Größe, Lenkung, Schaden, Reichweite in m]
 export const raketenAbWerk = () => { const S = sd(); return S ? (S.msl || []).map(m => ({ anz: m[5], name: m[0], gr: m[1], lenk: m[2], schaden: m[3], weit: m[4] })) : null; };
@@ -111,7 +111,7 @@ function listeAntrieb() {
     zeile(U('Quantum-Treibstoff'), zahl(W.qt) ? Math.round(W.qt) + ' %' : '--', knapp(W.qt)), zeile(U('Reichweite mit diesem Vorrat'), S && S.qrange && zahl(W.qt) ? NF0.format(S.qrange * W.qt / 100) + ' Gm' : '--'),
     zeile(U('Quantum-Reichweite'), S && S.qrange ? NF0.format(S.qrange) + ' Gm' : '--'), zeile(U('Quantum-Tempo'), S && S.qspeed ? NF0.format(S.qspeed / 1000) + ' Mm/s' : '--'), zeile(U('QT-Spulzeit'), S && S.qspool ? NF1.format(S.qspool) + ' s' : '--'), zeile(U('Quantumtank'), S ? gr(S.qf) : '--')];
   if (nav) z.unshift({ z: [U(nav[0]), ''], u: nav[1], art: 'rot' });
-  return { kopf: W.schiff, neben: U('Quantumantrieb'), zeilen: z, fuss: U('Werte ab Werk. Umbauten kennt das Dashboard nicht.') };
+  return { kopf: W.schiff, neben: U('Quantumantrieb'), zeilen: z, fuss: U('Werte ab Werk. Umbauten sind nicht erfasst.') };
 }
 export const INJ = { Head: 'Kopf', Torso: 'Torso', 'Left arm': 'linker Arm', 'Right arm': 'rechter Arm', 'Left leg': 'linkes Bein', 'Right leg': 'rechtes Bein' };
 const SEV = { Minor: 'leicht', Moderate: 'mittel', Severe: 'schwer' };
