@@ -4,7 +4,6 @@
 import * as THREE from '../lib/three.module.js';
 import { BUEHNE, RUHIG, klemme } from './engine.js';
 import { Zeichner } from './zeichner.js';
-import { Roehre } from './roehre.js';
 
 export const stelle = (x, y, z = 0) => new THREE.Vector3(x - BUEHNE.w / 2, BUEHNE.h / 2 - y, z);
 
@@ -91,13 +90,8 @@ export class Tafel {
 
 /* ---------------------------------------------------------------- Das Gerät: sammelt Bauteile, Leuchten und Griffe und räumt sie wieder ab */
 export class Geraet {
-  constructor(engine) { this.e = engine; this.gruppe = new THREE.Group(); engine.szene.add(this.gruppe); this.S = stoffe(); this.griffe = []; this.tafeln = []; this.takt = []; this.roehren = []; this.ziel = this.gruppe; }
-  // Baugruppe, die um ihre obere Kante (Bühnen-Höhe y) nach vorn geneigt ist, zum Beispiel ein Tastenpult. In bauen() landen alle Bauteile darin.
-  geneigt(y, grad, bauen) {
-    const gelenk = new THREE.Group(), innen = new THREE.Group(), p = stelle(BUEHNE.w / 2, y, 0); gelenk.position.copy(p); gelenk.rotation.x = -grad * Math.PI / 180; innen.position.copy(p).multiplyScalar(-1);
-    gelenk.add(innen); this.gruppe.add(gelenk); const vor = this.ziel; this.ziel = innen; try { bauen(); } finally { this.ziel = vor; } return gelenk;
-  }
-  dazu(obj, x, y, z = 0) { obj.position.copy(stelle(x, y, z)); this.ziel.add(obj); return obj; }
+  constructor(engine) { this.e = engine; this.gruppe = new THREE.Group(); engine.szene.add(this.gruppe); this.S = stoffe(); this.griffe = []; this.tafeln = []; this.takt = []; this.roehren = []; }
+  dazu(obj, x, y, z = 0) { obj.position.copy(stelle(x, y, z)); this.gruppe.add(obj); return obj; }
   netz(geo, stoff, x, y, z = 0) { return this.dazu(new THREE.Mesh(geo, stoff), x, y, z); }
   // Platte, Lage über die linke obere Ecke
   platte(x, y, w, h, o = {}) { return this.netz(platteGeo(w, h, o), o.stoff || this.S.lack, x + w / 2, y + h / 2, o.z || 0); }
@@ -155,17 +149,6 @@ export class Geraet {
     this.takt.push((dt, t) => { const an = L.stufe === 2 ? (o.blinkt === false || RUHIG.matches || (t % 1) < 0.5 ? 1 : 0.16) : L.stufe === 1 ? 1 : 0; const ziel = an * (L.stufe === 2 ? 1.45 : 1.2); mat.emissiveIntensity += (ziel - mat.emissiveIntensity) * Math.min(1, dt * 22); });
     L.setze(0); return L;
   }
-  /* Monitor: Blende mit einer Bildröhre darin. x, y, w, h = Außenmaß der Blende. Das Bild misst so viele logische Punkte
-     wie die Öffnung Einheiten. Gibt die Röhre zurück. */
-  monitor(x, y, w, h, o = {}) {
-    const { rahmen = 16, trichter = 16, tiefe = 34, grund = 10, r = 18, rInnen = 28, wulst = 4, stich = 14, lichtFarbe = 0x58ff9a, lichtStark = 0.5, glut = 0x0c3a1c, stoff, ...ro } = o;
-    const cx = x + w / 2, cy = y + h / 2, gw = w - 2 * (rahmen + trichter), gh = h - 2 * (rahmen + trichter);
-    this.netz(blendeGeo(w, h, { r, tiefe, rahmen, trichter, grund, rInnen, wulst }), stoff || this.S.kunststoff, cx, cy, 0);
-    const roehre = new Roehre(this.e, { w: gw + 10, h: gh + 9, stich, ecke: rInnen + 4, bild: [Math.round(gw), Math.round(gh)], grund: glut, ...ro });
-    roehre.mesh.position.copy(stelle(cx, cy, stich + 2)); this.ziel.add(roehre.mesh); this.roehren.push(roehre);
-    roehre.licht = this.licht(cx, cy, 220, lichtFarbe, 0); roehre.lichtStark = lichtStark * 9e4;
-    return roehre;
-  }
   // Glasscheibe vor einer Anzeige
   scheibe(x, y, w, h, z) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshPhysicalMaterial({ color: 0x0a0c0d, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.22, depthWrite: false })); m.renderOrder = 3; return this.dazu(m, x + w / 2, y + h / 2, z); }
   // Punktlicht vor einem Schirm oder einer Leuchte: taucht die Umgebung in dessen Farbe. stark = Beleuchtung im Abstand von 300 Einheiten
@@ -220,18 +203,5 @@ export function maleKlein(T) {
   l.c.fillStyle = '#000'; l.c.fillRect(0, 0, w, h);
   l.c.fillStyle = T.an ? T.farbe : '#0a1611'; l.c.fillRect(fx, 4, fw, h - 8);
   l.Z.text(fx + fw / 2, h / 2 + 3.6, T.text.toUpperCase(), { px: 10, farbe: T.an ? '#02100a' : '#2f5a47', aus: 'm', sperr: 0.8, fett: T.an ? 0.5 : 0, max: fw - 6 });
-  b.neu(); l.neu();
-}
-// Programmtaste: Nummer und Name, die gewählte Taste leuchtet als Ganzes
-export function maleProgramm(T) {
-  const { w, h, o } = T, b = T.bild, l = T.licht, name = (o.text || '').toUpperCase(); let px = 10.5;
-  while (px > 7 && b.Z.breite(name, { f: 'film', px, sperr: 0.8 }) > w - 9) px -= 0.5;
-  b.c.fillStyle = '#1c1e20'; b.c.fillRect(0, 0, w, h);
-  b.Z.text(7, 14, o.kurz || '', { px: 10, farbe: T.an ? '#060b08' : '#8a9795', sperr: 0.6 });
-  b.Z.text(w / 2, h / 2 + 7, name, { f: 'film', px, farbe: T.an ? '#000' : '#d6dbd8', aus: 'm', sperr: 0.8, fett: T.an ? 1.1 : 0 });
-  b.c.fillStyle = '#0a0c0c'; b.c.fillRect(6, h - 12, w - 12, 6);
-  l.c.fillStyle = '#000'; l.c.fillRect(0, 0, w, h);
-  if (T.an) { l.c.fillStyle = T.farbe; l.c.fillRect(0, 0, w, h); l.Z.text(7, 14, o.kurz || '', { px: 10, farbe: '#02100a', sperr: 0.6, fett: 0.4 }); l.Z.text(w / 2, h / 2 + 7, name, { f: 'film', px, farbe: '#000', aus: 'm', sperr: 0.8, fett: 1.1 }); }
-  else { l.c.fillStyle = '#0c1a14'; l.c.fillRect(6, h - 12, w - 12, 6); }
   b.neu(); l.neu();
 }

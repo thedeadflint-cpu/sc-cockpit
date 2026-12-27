@@ -25,8 +25,7 @@ const DC = (() => {
 #dcp li.dc-r{border-left-color:var(--green,var(--ink));background:rgba(255,255,255,.07)}#dcp li.dc-m svg{color:var(--red,var(--rd))}
 #dcp label{display:block;margin:.6rem 0 .2rem}#dcp input[type=text],#dcp input[type=password]{width:100%;padding:.5rem .6rem;border:1px solid rgba(255,255,255,.28);border-radius:.25rem;background:#05090b;color:inherit;font:inherit;-webkit-user-select:text;user-select:text}
 #dcp label.dc-c{display:flex;gap:.5rem;align-items:center}#dcp label.dc-c input{width:1.2em;height:1.2em;accent-color:var(--dcl)}
-#dcp .dc-w{margin:.6rem 0 0;padding:.4rem .6rem;border-left:.25rem solid var(--dcl);background:rgba(255,255,255,.06)}#dcp .dc-w.dc-x{border-left-color:var(--amber,var(--am))}
-@media (max-width:640px){#top:has(#dcbar:not([hidden])) #chips{display:none}} /* MFD am Handy: sonst rutscht „Menü“ aus dem Bild */`;
+#dcp .dc-w{margin:.6rem 0 0;padding:.4rem .6rem;border-left:.25rem solid var(--dcl);background:rgba(255,255,255,.06)}#dcp .dc-w.dc-x{border-left-color:var(--amber,var(--am))}`;
 
   const post = body => fetch('/api/discord', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   function sage(text, schlecht) {

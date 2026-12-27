@@ -1,6 +1,6 @@
 // Bedienprobe der Version 2 (Typ 79) mit echten Zeigern, im Test-Browser (Node mit Playwright).
 //
-//   node bedienung.cjs [--adresse=http://127.0.0.1:8942] [--geraete=abc] [--profil=3]
+//   node bedienung.cjs [--adresse=http://127.0.0.1:8942] [--geraete=ac] [--profil=3]
 //
 // Geprüft wird je Gerät, was die Lizenz der Fan-Werkzeuge und die eigene Vorsicht verlangen: Ein Tipp löst genau eine Aktion aus,
 // gefährliche Aktionen (Notausstieg, Schleudersitz, Fracht abwerfen) nur nach dem Halten, mit Sperre sendet nichts, und eine Taste,
@@ -12,10 +12,9 @@
 const { chromium } = require('playwright');
 const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
 const REITER = ['auto', 'flug', 'kampf', 'turret', 'scan', 'bergbau', 'bergung', 'tanken', 'quantum', 'fuss', 'trading', 'inventar'];
-// Wie die Stellen je Gerät heißen: A und B haben Tasten am Gehäuse, C zeichnet alles auf den Schirm
+// Wie die Stellen je Gerät heißen: A hat Tasten am Gehäuse, C zeichnet alles auf den Schirm
 const NAMEN = {
   a: { taste: i => 'taste-f' + (i + 1), not: 'taste-not', sperre: 'taste-sperre', menue: 'taste-menue', ton: 'taste-ton', reiter: id => 'ordner-' + id },
-  b: { taste: i => 'taste-f' + (i + 1), not: 'taste-not', sperre: 'taste-sperre', menue: 'taste-menue', ton: 'taste-ton', reiter: id => 'taste-p-' + id },
   c: { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue: 'knopf-menue', ton: 'knopf-ton', reiter: id => 'reiter-' + id }
 };
 
@@ -23,7 +22,7 @@ const NAMEN = {
   const basis = String(arg.adresse || 'http://127.0.0.1:8942').replace(/\/$/, '');
   const b = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME, args: ['--headless=new', '--no-sandbox'] } : {});
   let schlecht = 0;
-  for (const g of String(arg.geraete || 'abc')) {
+  for (const g of String(arg.geraete || 'ac')) {
     const N = NAMEN[g]; if (!N) continue;
     const k = await b.newContext({ viewport: { width: 800, height: 450 }, locale: 'de-DE' });
     await k.addCookies([{ name: 'scp', value: String(arg.profil || 3), url: basis }]);

@@ -8,7 +8,7 @@ import { TON } from './ton.js';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
-const ANSICHTEN = [['klassik', 'Klassisch'], ['mfd', 'MFD'], ['leitstand', 'Leitstand'], ['typ79a', 'Typ-79-A'], ['typ79b', 'Typ-79-B'], ['typ79c', 'Typ-79-C']];
+const ANSICHTEN = [['klassik', 'Klassisch'], ['leitstand', 'Leitstand'], ['typ79a', 'Typ-79-A'], ['typ79c', 'Typ-79-C']];
 const STATUS_MENUE = { connected: 'Verbunden mit dem Spiel.', game_offline: 'Wartet auf das Spiel.', need_passphrase: 'Keine Passphrase gefunden.', auth_failed: 'Das Spiel hat die Passphrase abgelehnt.',
   no_passphrase_yet: 'Das Spiel hat noch keine Passphrase erzeugt.', schema_mismatch: 'Die Daten passen nicht zur Spielversion.', bridge_offline: 'Das Programm SC Cockpit ist nicht erreichbar.', starting: 'Startet.', demo: 'Demo.' };
 const haken = (id, text, klein) => `<label class="oc"><span>${text}${klein ? `<small>${klein}</small>` : ''}</span><input type="checkbox" id="o_${id}"></label>`;
@@ -29,7 +29,7 @@ const HTML = `<form method="dialog">
     <div class="or"><select id="o_lang" aria-label="Sprache des Programms"><option value="auto">Automatisch (Sprache des Browsers)</option><option value="de">Deutsch</option><option value="en">English</option></select></div>
   </section>
   <section><h3>Ansicht</h3>
-    <p class="oh">Alle Ansichten zeigen dieselben Daten: klassisch, MFD und Leitstand, dazu die drei Geräte Typ 79 mit eigener Grafik. Die Wahl gehört zum Profil.</p>
+    <p class="oh">Alle Ansichten zeigen dieselben Daten: klassisch und Leitstand, dazu die beiden Geräte Typ 79 mit eigener Grafik. Die Wahl gehört zum Profil.</p>
     <div class="or" id="o_llist"></div>
     ${haken('wahl', 'Beim Start nach der Ansicht fragen', 'zeigt alle Ansichten zur Auswahl')}
   </section>

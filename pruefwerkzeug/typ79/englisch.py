@@ -1,14 +1,14 @@
 """Englische Fassung der Version 2 (Typ 79) prüfen.
 
-Lässt die drei Geräte im Test-Browser auf Englisch durch alle Blätter (blaetter.json) und Ereignisse (ereignisse.json)
+Lässt die beiden Geräte im Test-Browser auf Englisch durch alle Blätter (blaetter.json) und Ereignisse (ereignisse.json)
 laufen. bild.cjs schreibt dabei mit, was die Seite übersetzen ließ und was sie zeichnete. Gemeldet wird:
 
-  1. was unübersetzt blieb (weder ein Eintrag in normaler Schreibung noch der GROSS geschriebene der MFD-Ansicht),
+  1. was unübersetzt blieb (weder ein Eintrag in normaler Schreibung noch der GROSS geschriebene),
   2. was übersetzt wurde, aber noch ein deutsches Wort enthält (halb übersetzt), ebenso gezeichnete Texte und der
      Dialog „Optionen“ mit deutschem Wort oder Umlaut,
   3. was im Englischen stark verkleinert oder mit … gekürzt werden musste (am Bild ansehen).
 
-Aufruf:  python3 englisch.py [http://127.0.0.1:8942] [--bilder=<ordner>] [--auswerten=<ordner mit a.json, b.json, c.json>]
+Aufruf:  python3 englisch.py [http://127.0.0.1:8942] [--bilder=<ordner>] [--auswerten=<ordner mit a.json und c.json>]
 Ohne --bilder läuft der Durchlauf klein und ohne Bilddateien (rund drei Minuten). Mit --bilder entstehen alle 37 Bilder
 je Gerät in voller Größe (rund zehn Minuten ohne Grafikkarte). Das Programm muss laufen, siehe bild.cjs.
 Ende mit 1, wenn unter 1 oder 2 etwas steht.
@@ -19,10 +19,10 @@ HIER = pathlib.Path(__file__).resolve().parent
 I18N = HIER.parent.parent / "quelltext" / "ui" / "i18n"
 # In beiden Sprachen gleich: Namen, Kürzel und Begriffe des Spiels. Zahlen mit Einheit erkennt die Auswertung selbst.
 GLEICH = set("""/min Agree Alarm All ATC aUEC Auto Blueprints Boost Dampener Decoy Demo Deutsch Discord English ESP Gimbal Gold
-Hand Holster INFO Interdiction kaUEC/h Leitstand MFD mobiGlas Name NAV Noise PILOT Ping Profit QT QUANTUM Radar Radius Salute
+Hand Holster INFO Interdiction kaUEC/h Leitstand mobiGlas Name NAV Noise PILOT Ping Profit QT QUANTUM Radar Radius Salute
 SCAN SCM Snare Status TANKS Temp Titanium Torso Trading TURRET Unlocked Update Version Wave Window Medium OFFLINE""".split()) | {
     "Decoy / Noise", "From here", "HUD +", "Last used", "Limit +", "Limit −", "NAV / SCM", "Ping 2 s", "Quantum Enforcement",
-    "SC Cockpit · Typ 79", "Typ-79-A", "Typ-79-B", "Typ-79-C", "Time left", "Over 30 km from any armistice zone"}
+    "SC Cockpit · Typ 79", "Typ-79-A", "Typ-79-C", "Time left", "Over 30 km from any armistice zone"}
 WORT = re.compile(r"[A-Za-zÄÖÜäöüß]{2}")
 ZAHL = re.compile(r"[\d.,:+\-−% ]*\d[\d.,:+\-−% ]*(?:[A-Za-z/°]{1,7})?")
 
@@ -49,7 +49,7 @@ def laufe(adresse, bilder):
     env = dict(os.environ)
     if "NODE_PATH" not in env: env["NODE_PATH"] = subprocess.run(["npm", "root", "-g"], capture_output=True, text=True).stdout.strip()
     laeufe = []
-    for n, g in enumerate("abc", 1):
+    for n, g in enumerate("ac", 1):
         cmd = ["node", str(HIER / "bild.cjs"), str(pathlib.Path(bilder) / g if bilder else ziel / g), "--adresse=%s/typ79%s" % (adresse.rstrip("/"), g),
                "--folge=%s,%s" % (HIER / "blaetter.json", HIER / "ereignisse.json"), "--sprache=en", "--profil=%d" % n, "--schnell", "--t=4", "--texte=%s" % (ziel / (g + ".json"))]
         if not bilder: cmd += ["--ohne-bild", "--b=640", "--h=360", "--guete=sparsam"]
@@ -62,7 +62,7 @@ def laufe(adresse, bilder):
 
 def werte_aus(ordner):
     offen, halb, eng = {}, {}, {}
-    for g in "abc":
+    for g in "ac":
         d = json.loads((pathlib.Path(ordner) / (g + ".json")).read_text(encoding="utf-8"))
         if d["sprache"] != "en": sys.exit("Die Seite lief nicht auf Englisch (Typ-79-%s)" % g.upper())
         log = {s: e for s, e, hat in d["t"]}

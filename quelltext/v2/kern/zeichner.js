@@ -5,8 +5,8 @@ import { klemme, RUHIG } from './engine.js';
 export const SCHRIFT = { film: '"Michroma"', daten: '"Share Tech Mono"', schablone: '"Saira Stencil One"', segment: '"SCSegment"', fein: '"Oxanium"' };
 // Sprache und Zahlenformat kommen aus dem gemeinsamen Teil der Seite (ui/gemeinsam.js): T übersetzt, LOC nennt das Zahlenformat.
 const ORT = typeof LOC === 'string' ? LOC : 'de-DE';
-// U übersetzt. Fehlt im Englischen der Eintrag in normaler Schreibung, gilt der GROSS geschriebene der MFD-Ansicht
-// (dieselben Beschriftungen, einmal gepflegt). Auf den Schirmen steht ohnehin alles in Großbuchstaben.
+// U übersetzt. Fehlt im Englischen der Eintrag in normaler Schreibung, gilt der GROSS geschriebene (so stand er in der
+// früheren MFD-Ansicht: dieselben Beschriftungen, einmal gepflegt). Auf den Schirmen steht ohnehin alles in Großbuchstaben.
 export const U = typeof T !== 'function' ? s => s : typeof LANG === 'string' && LANG === 'en' ? s => {
   const e = T(s); if (e !== s || typeof s !== 'string') return e;
   const g = s.toUpperCase(); if (g === s) return e;
@@ -108,11 +108,12 @@ export class Zeichner {
 /* Laufschrift: schreibt Zeilen Zeichen für Zeichen, wie die Antworten des Bordrechners in den Filmen der späten Siebziger.
    zeilen: [{t: Text, u: unterstrichen, k: Art, halt: Pause danach in ms}] oder einfache Texte.
    Der Umbruch misst die echte Breite der Schrift (miss), nicht die Zahl der Zeichen.
-   klick(zeichen, ab) meldet jedes geschriebene Zeichen für den Ton, am Ende einer Zeile '\n'. ab ist der Abstand in Sekunden,
-   wenn in einem Bild mehrere Zeichen fällig sind: So klappert es auch bei wenigen Bildern je Sekunde gleichmäßig. */
+   wort(ab, dauer) meldet für den Ton jedes Wort, sobald sein erstes Zeichen geschrieben wird. dauer ist die Zeit, die das Wort
+   zum Schreiben braucht, ab der Abstand zu jetzt, wenn in einem Bild mehrere Zeichen fällig sind (beides in Sekunden): So
+   bleibt der Ton auch bei wenigen Bildern je Sekunde gleichmäßig. */
 export class Fernschreiber {
-  constructor({ zeilen = 8, cps = 30, klick = null, miss = null, breite = 400 } = {}) {
-    this.max = zeilen; this.cps = cps; this.klick = klick; this.miss = miss; this.breite = breite;
+  constructor({ zeilen = 8, cps = 30, wort = null, miss = null, breite = 400 } = {}) {
+    this.max = zeilen; this.cps = cps; this.wort = wort; this.miss = miss; this.breite = breite;
     this.fertig = []; this.rest = []; this.lauf = null; this.n = 0; this.acc = 0; this.pause = 0; this.wartende = []; this.geaendert = true;
   }
   leere() { this.fertig = []; this.rest = []; this.lauf = null; this.pause = 0; this.acc = 0; this.#loese(); this.geaendert = true; }
@@ -131,6 +132,12 @@ export class Fernschreiber {
   setze(zeilen) { this.leere(); this.fertig = this.umbrich(zeilen).slice(-(this.max - 1)); this.geaendert = true; }
   get beschaeftigt() { return !!(this.lauf || this.rest.length); }
   #loese() { const w = this.wartende; this.wartende = []; for (const r of w) r(); }
+  // Für den Ton: Beginnt mit dem Zeichen i ein Wort, die Zahl seiner Zeichen, sonst 0
+  #wortAb(zs, i) {
+    if (zs[i] === ' ' || (i > 0 && zs[i - 1] !== ' ')) return 0;
+    let w = 1; while (i + w < zs.length && zs[i + w] !== ' ') w++;
+    return w;
+  }
   schritt(dt) {
     if (RUHIG.matches) { // Bewegung reduzieren: Der Text steht sofort da, ohne Tippen und ohne Pausen zwischen den Zeilen
       if (this.lauf || this.rest.length) { if (this.lauf) this.fertig.push(this.lauf); this.fertig.push(...this.rest); this.lauf = null; this.rest = []; while (this.fertig.length > this.max - 1) this.fertig.shift(); this.geaendert = true; }
@@ -140,8 +147,8 @@ export class Fernschreiber {
     if (!this.lauf) { if (!this.rest.length) { if (this.wartende.length) this.#loese(); return; } this.lauf = this.rest.shift(); this.n = 0; this.acc = 0; this.geaendert = true; }
     const L = this.lauf, zs = [...L.t], len = zs.length; let nr = 0;
     if (window.SCHNELL) this.n = len;
-    else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; if (this.klick && zs[this.n - 1] !== ' ') this.klick(zs[this.n - 1], nr / this.cps); nr++; } }
-    if (this.n >= len) { if (this.klick && len && !window.SCHNELL) this.klick('\n', nr / this.cps); this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.geaendert = true; }
+    else { this.acc += dt * this.cps; while (this.acc >= 1 && this.n < len) { this.acc -= 1; this.n++; this.geaendert = true; const w = this.wort ? this.#wortAb(zs, this.n - 1) : 0; if (w) this.wort(nr / this.cps, w / this.cps); nr++; } }
+    if (this.n >= len) { this.fertig.push(L); while (this.fertig.length > this.max - 1) this.fertig.shift(); this.lauf = null; this.pause = window.SCHNELL ? 0 : (L.halt !== undefined ? L.halt : 140); this.geaendert = true; }
   }
   // Sichtbare Zeilen: [{t, u, k, zeiger}], die letzte trägt den Schreibzeiger
   sicht() {

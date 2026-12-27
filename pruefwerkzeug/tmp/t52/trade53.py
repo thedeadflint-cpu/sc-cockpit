@@ -1,8 +1,8 @@
 """Trading-Reiter gegen das Test-Spiel: vom Plan über Kauf, Teilverkauf und Bug bis zur Finanzübersicht.
-Aufruf: trade53.py mfd|klassik|leitstand   (der Leitstand benutzt die Fenster der klassischen Ansicht; vorher FRISCH=1 MOCK=1 up52.sh; handel.json und uex-cache.json legt das Skript selbst an, siehe start())"""
+Aufruf: trade53.py klassik|leitstand   (die MFD-Ansicht gibt es seit 5.9.1 nicht mehr; der Leitstand benutzt die Fenster der klassischen Ansicht; vorher FRISCH=1 MOCK=1 up52.sh; handel.json und uex-cache.json legt das Skript selbst an, siehe start())"""
 import asyncio, sys, json, time, os, datetime, subprocess, signal
 from playwright.async_api import async_playwright
-ART = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("mfd", "klassik", "leitstand") else sys.exit(__doc__); LOG = "/tmp/fakesc4/StarCitizen/LIVE/Game.log"; Q = "11111111-2222-3333-4444-555555555555"
+ART = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] in ("klassik", "leitstand") else sys.exit(__doc__); LOG = "/tmp/fakesc4/StarCitizen/LIVE/Game.log"; Q = "11111111-2222-3333-4444-555555555555"
 def ctl(d): open('/tmp/mock_ctl.json','w').write(json.dumps(d)); time.sleep(.5)
 def cache():
     n=int(time.time()*1000); Z=lambda i,o,s,**k: dict(id=i,id_orbit=o,id_star_system=s,is_available_live=1,**k)

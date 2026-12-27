@@ -1,101 +1,94 @@
-/* Töne der Version 2: Klappern, Relais, Rauschen und raue Summer wie aus einem alten Bordrechner, keine reinen Pieptöne.
-   Alles entsteht im Browser (Web Audio) aus Rauschen und einfachen Schwingungen, es gibt keine Aufnahmen.
-   - Ein Ton besteht aus kurzen Rauschstößen (stoss) und rauen Schwingungen mit gleitender Tonhöhe (schwing).
-   - Alles läuft durch einen „Lautsprecher“ (Hochpass, Tiefpass, leichte Sättigung): So klingt es nach einem kleinen Gerät.
-   - Tonhöhe und Lautstärke fallen jedes Mal ein wenig anders aus, wie bei einem mechanischen Teil.
+/* Töne der Version 2: ruhige, reine Töne, die weich an- und abschwellen, wie von einem Messgerät. Nichts klickt, nichts gleitet.
+   Vorbild ist der Dauerton der Herzlinie: Zwei fast gleiche Sinusschwingungen liegen übereinander, ihr kleiner Abstand lässt
+   den Ton in ruhigen Pulsen an- und abschwellen (Schwebung). So sind hier alle Töne gebaut. Basti am 27.12.2026 zur Fassung
+   davor, die klapperte und zirpte: „zu klicky und niedlich, das muss cooler und dunkler werden“, der Dauerton „ist cool“.
+   Alles entsteht im Browser (Web Audio) aus Sinusschwingungen, es gibt keine Aufnahmen.
+   - puls: weiche Pulse auf fester Tonhöhe. Jeder Puls schwillt aus der Stille an und wieder ab.
+   - schlag: ein dumpfer, tiefer Schlag (Relais, Treffer).
+   - Die Tonhöhen sind Bruchteile der Tonhöhe des Dauertons (die Hälfte, ein Drittel, ein Viertel, zwei Drittel, drei Viertel):
+     So passen alle Töne zueinander, und keiner liegt höher als der Dauerton.
+   - Dringendes ist ein Zweiklang, der sich reibt, und pulst schneller. Je ruhiger der Anlass, desto langsamer und leiser.
    Ab Werk aus. Browser lassen Ton erst nach einem Tipp auf die Seite zu, deshalb weckt der erste Tipp die Tonausgabe.
    Ein Ton, der bis dahin fällig war, wird nicht nachgeholt. ab ist bei jedem Ton der Abstand zu jetzt in Sekunden. */
-const zuf = (a, b) => a + Math.random() * (b - a);
-const SATZ = /[.,:;!?·…\-–]/;
+const F = 980; // Tonhöhe des Dauertons in Hz
 export const TON = {
-  an: false, ctx: null, aus: null, rauschen: null,
+  an: false, ctx: null, aus: null,
   schalte(an) {
     this.an = !!an;
     if (this.an && !this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { this.an = false; } }
     if (this.ctx && this.an) { this.baue(); this.ctx.resume().catch(() => {}); }
   },
   wecke() { if (this.an && this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {}); },
-  // Hörprobe beim Einschalten: eine kurze Zeile Laufschrift mit Wagenanschlag. Wartet, bis der Browser die Tonausgabe freigibt.
+  // Hörprobe beim Einschalten: der Ton einer Taste, dann eine kurze Zeile Laufschrift. Wartet, bis der Browser die Tonausgabe freigibt.
   probe() {
     const c = this.ctx; if (!this.an || !c) return;
-    const spiele = () => { if (!this.bereit()) return; this.druck(true); for (let i = 0; i < 12; i++) this.zeichen(i === 5 ? ' ' : 'x', 0.22 + i / 30); this.zeichen('\n', 0.22 + 12 / 30); };
+    const spiele = () => { if (!this.bereit()) return; this.druck(true); this.zeile('xxx xxx xx xxxxxxx', 0.25); };
     if (c.state === 'running') spiele(); else c.resume().then(spiele).catch(() => {});
   },
   bereit() { return !!(this.an && this.ctx && this.ctx.state === 'running' && this.aus); },
-  // Ausgang (Hochpass, Tiefpass, Sättigung, Gesamtlautstärke) und ein Vorrat an Rauschen, einmal je Tonausgabe
+  // Ausgang, einmal je Tonausgabe: Hochpass und Tiefpass begrenzen den Bereich, eine leichte Sättigung gibt lauten Tönen etwas Wärme
   baue() {
     const c = this.ctx; if (!c || (this.aus && this.aus.context === c)) return;
     const hp = c.createBiquadFilter(), tp = c.createBiquadFilter(), ws = c.createWaveShaper(), g = c.createGain();
-    hp.type = 'highpass'; hp.frequency.value = 150; hp.Q.value = 0.7; tp.type = 'lowpass'; tp.frequency.value = 5200; tp.Q.value = 0.8;
+    hp.type = 'highpass'; hp.frequency.value = 60; hp.Q.value = 0.7; tp.type = 'lowpass'; tp.frequency.value = 5200; tp.Q.value = 0.8;
     const n = 1024, kurve = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / (n - 1) * 2 - 1; kurve[i] = Math.tanh(2.2 * x) / Math.tanh(2.2); }
     ws.curve = kurve; g.gain.value = 0.9; hp.connect(tp); tp.connect(ws); ws.connect(g); g.connect(c.destination); this.aus = hp;
-    const lang = Math.round(c.sampleRate * 1.5), puffer = c.createBuffer(1, lang, c.sampleRate), d = puffer.getChannelData(0);
-    for (let i = 0; i < lang; i++) d[i] = Math.random() * 2 - 1;
-    this.rauschen = puffer;
   },
-  // Rauschstoß: gefiltertes Rauschen mit hartem Anschlag und kurzem Ausklang. f2 lässt den Filter gleiten.
-  stoss(ab, { f = 2400, f2 = 0, q = 2, lang = 0.012, laut = 0.1, typ = 'bandpass' } = {}) {
-    const c = this.ctx, t = c.currentTime + ab, quelle = c.createBufferSource(), fi = c.createBiquadFilter(), g = c.createGain();
-    quelle.buffer = this.rauschen; fi.type = typ; fi.Q.value = q; fi.frequency.setValueAtTime(f, t); if (f2) fi.frequency.exponentialRampToValueAtTime(f2, t + lang);
-    g.gain.setValueAtTime(laut, t); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
-    quelle.connect(fi); fi.connect(g); g.connect(this.aus); quelle.start(t, Math.random() * 1.2, lang + 0.03);
+  /* n weiche Pulse der Länge takt (Sekunden) auf der Tonhöhe f. Dahinter stehen zwei Sinusschwingungen im Abstand 1/takt,
+     die zweite gegenläufig: Ihre Summe ist am Anfang und am Ende jedes Pulses still und dazwischen ein reiner Ton.
+     f2 legt einen zweiten Ton dazu (Zweiklang). laut ist der Ausschlag einer einzelnen Schwingung. */
+  puls(ab, { f = F / 2, f2 = 0, takt = 0.2, n = 1, laut = 0.012 } = {}) {
+    const c = this.ctx, t = c.currentTime + ab, ende = t + n * takt, g = c.createGain(), gegen = c.createGain();
+    g.gain.value = laut; gegen.gain.value = -1; gegen.connect(g); g.connect(this.aus);
+    for (const ton of f2 ? [f, f2] : [f]) for (const seite of [1, -1]) {
+      const o = c.createOscillator(); o.frequency.value = ton + seite * 0.5 / takt; o.connect(seite > 0 ? g : gegen); o.start(t); o.stop(ende);
+    }
   },
-  // Raue Schwingung: Die Tonhöhe gleitet von f nach f2. verstimmt setzt zwei leicht verschiedene Schwingungen übereinander, halten hält die Lautstärke bis kurz vor Schluss.
-  schwing(ab, { f = 440, f2 = 0, lang = 0.1, laut = 0.05, art = 'square', an = 0.002, verstimmt = 0, halten = false } = {}) {
+  // Dumpfer, tiefer Schlag: Die Tonhöhe sackt schnell ab. Der Einsatz dauert einige Millisekunden, damit nichts klickt.
+  schlag(ab, { f = 120, f2 = 58, lang = 0.16, laut = 0.15 } = {}) {
     const c = this.ctx, t = c.currentTime + ab, g = c.createGain();
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + an); if (halten) g.gain.setValueAtTime(laut, t + lang - Math.min(0.5, lang * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + lang);
-    for (const v of verstimmt ? [-verstimmt, verstimmt] : [0]) {
-      const o = c.createOscillator(); o.type = art; o.frequency.setValueAtTime(f * (1 + v), t); if (f2) o.frequency.exponentialRampToValueAtTime(f2 * (1 + v), t + lang);
-      o.connect(g); o.start(t); o.stop(t + lang + 0.03);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(laut, t + 0.006); g.gain.setTargetAtTime(0, t + 0.006, lang / 4);
+    for (const [vielfach, anteil] of [[1, 1], [2, 0.3]]) { // der Oberton trägt den Schlag auf kleinen Lautsprechern
+      const o = c.createOscillator(), og = c.createGain(); og.gain.value = anteil;
+      o.frequency.setValueAtTime(f * vielfach, t); o.frequency.exponentialRampToValueAtTime(f2 * vielfach, t + lang * 0.6);
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + lang * 2 + 0.02);
     }
     g.connect(this.aus);
   },
 
-  /* Ein Zeichen der Laufschrift: der Anschlag als heller Rauschstoß, darunter ein kurzes Zirpen des Rechners, ab und zu ein tieferes Klappern.
-     Satzzeichen schlagen tiefer an, Leerzeichen bleiben still. '\n' ist das Zeilenende: Der Wagen schlägt an. */
-  zeichen(z = 'x', ab = 0) {
-    if (!this.bereit() || z === ' ') return;
-    if (z === '\n') { this.stoss(ab, { f: 520, q: 0.9, lang: 0.05, laut: 0.24, typ: 'lowpass' }); this.stoss(ab + 0.014, { f: 1500, q: 3, lang: 0.022, laut: 0.1 }); return; }
-    const f = SATZ.test(z) ? zuf(1250, 1650) : zuf(2300, 3900);
-    this.stoss(ab, { f, q: zuf(2.5, 5), lang: zuf(0.008, 0.013), laut: zuf(0.15, 0.22) });
-    this.schwing(ab, { f: f * 0.5, f2: f * 0.42, lang: 0.018, laut: 0.022 });
-    if (Math.random() < 0.18) this.stoss(ab + 0.004, { f: zuf(600, 900), q: 1.5, lang: 0.02, laut: 0.08 });
+  /* Laufschrift (kern/zeichner.js, Fernschreiber): Mit jedem Wort schwillt ein leiser Ton an und wieder ab, so lange, wie das
+     Wort zum Schreiben braucht (dauer, in Sekunden). Zwischen den Wörtern ist es still. */
+  wort(ab = 0, dauer = 0.1) { if (this.bereit() && dauer > 0) this.puls(ab, { f: F / 2, takt: Math.max(0.05, dauer), laut: 0.009 }); },
+  // Eine ganze Zeile Laufschrift auf einmal, im Tempo des Fernschreibers (Hörprobe). Vom Text zählen nur die Längen der Wörter.
+  zeile(text, ab = 0, cps = 30) {
+    let i = 0;
+    for (const w of text.split(' ')) { const n = [...w].length; if (n) this.wort(ab + i / cps, n / cps); i += n + 1; }
   },
-  // Taste gedrückt: dumpfer Tastenhub und Kontakt. Angenommen: Das Relais zieht an. Abgelehnt: zwei raue Summer.
+  // Taste gedrückt. Angenommen: ein kurzer, tiefer Puls. Abgelehnt: zwei Pulse eines Zweiklangs, der sich reibt.
   druck(gut = true, ab = 0) {
     if (!this.bereit()) return;
-    this.stoss(ab, { f: 900, q: 0.9, lang: 0.03, laut: 0.36, typ: 'lowpass' }); this.stoss(ab + 0.002, { f: 3200, q: 4, lang: 0.008, laut: 0.12 });
-    if (gut) { this.stoss(ab + 0.07, { f: 2600, q: 5, lang: 0.012, laut: 0.14 }); this.schwing(ab + 0.07, { f: 1850, f2: 1740, lang: 0.045, laut: 0.04, art: 'triangle' }); }
-    else for (const d of [0.06, 0.2]) this.schwing(ab + d, { f: 150, f2: 135, lang: 0.11, laut: 0.055, art: 'sawtooth', an: 0.004, verstimmt: 0.012 });
+    if (gut) this.puls(ab, { f: F / 3, takt: 0.07, laut: 0.016 });
+    else this.puls(ab, { f: F / 3, f2: F / 3 * 1.0595, takt: 0.13, n: 2, laut: 0.013 });
   },
-  // Reiter, Blatt oder Seite gewechselt: Relais und ein kurzes Wischen
-  blatt(ab = 0) { if (!this.bereit()) return; this.stoss(ab, { f: 1800, q: 2, lang: 0.02, laut: 0.3 }); this.stoss(ab + 0.012, { f: 900, f2: 2600, q: 6, lang: 0.09, laut: 0.14 }); },
-  // Schweres Relais: Eine Röhre schaltet, das Schiff bekommt einen Treffer
-  klack(ab = 0) {
+  // Reiter, Blatt oder Seite gewechselt: ein sehr kurzer, leiser Puls
+  blatt(ab = 0) { if (this.bereit()) this.puls(ab, { f: F / 2, takt: 0.045, laut: 0.008 }); },
+  // Eine Röhre schaltet, das Schiff bekommt einen Treffer: ein dumpfer Schlag
+  klack(ab = 0) { if (this.bereit()) this.schlag(ab); },
+  // Hinweis: zwei ruhige Pulse
+  hinweis(ab = 0) { if (this.bereit()) this.puls(ab, { f: F * 2 / 3, takt: 0.17, n: 2, laut: 0.016 }); },
+  // Alarm: vier schnelle Pulse eines Zweiklangs im Tritonus
+  alarm(ab = 0) { if (this.bereit()) this.puls(ab, { f: F / 2, f2: F / 2 * Math.SQRT2, takt: 0.12, n: 4, laut: 0.022 }); },
+  // Abgebrochener Quantensprung: drei langsame, tiefe Pulse eines Zweiklangs im Tritonus
+  abbruch(ab = 0) { if (this.bereit()) this.puls(ab, { f: F / 4, f2: F / 4 * Math.SQRT2, takt: 0.36, n: 3, laut: 0.026 }); },
+  // Neuer Auftrag: drei ruhige Pulse, dann schreibt die Laufschrift
+  auftrag(ab = 0) { if (this.bereit()) this.puls(ab, { f: F * 3 / 4, takt: 0.26, n: 3, laut: 0.016 }); },
+  // Tod: der Dauerton der Herzlinie. Zwei Sinusschwingungen knapp neben 980 Hz, der Ton pulst ruhig, rund dreimal je Sekunde.
+  dauerton(sek = 2.6, ab = 0) {
     if (!this.bereit()) return;
-    this.stoss(ab, { f: 500, q: 0.8, lang: 0.09, laut: 0.24, typ: 'lowpass' }); this.schwing(ab, { f: 190, f2: 90, lang: 0.12, laut: 0.1, art: 'sine' }); this.stoss(ab + 0.004, { f: 2100, q: 3, lang: 0.012, laut: 0.1 });
-  },
-  // Hinweis: zwei kurze, raue Rufe mit hartem Anschlag, die Tonhöhe fällt ab
-  hinweis(ab = 0) {
-    if (!this.bereit()) return;
-    for (const d of [0, 0.13]) { this.stoss(ab + d, { f: 2400, q: 4, lang: 0.012, laut: 0.1 }); this.schwing(ab + d, { f: 1120, f2: 830, lang: 0.085, laut: 0.03, verstimmt: 0.014 }); this.stoss(ab + d, { f: 1000, q: 1.2, lang: 0.07, laut: 0.03 }); }
-  },
-  // Alarm: zwei Stöße einer rauen Hupe, die Tonhöhe sackt ab
-  alarm(ab = 0) {
-    if (!this.bereit()) return;
-    for (const d of [0, 0.34]) { this.schwing(ab + d, { f: 470, f2: 400, lang: 0.27, laut: 0.11, art: 'sawtooth', an: 0.012, verstimmt: 0.015 }); this.stoss(ab + d, { f: 1200, q: 0.8, lang: 0.2, laut: 0.035 }); }
-  },
-  // Abgebrochener Quantensprung: drei abfallende Hupstöße
-  abbruch(ab = 0) {
-    if (!this.bereit()) return;
-    for (let i = 0; i < 3; i++) { const d = ab + i * 0.4; this.schwing(d, { f: 620, f2: 330, lang: 0.3, laut: 0.11, art: 'sawtooth', an: 0.01, verstimmt: 0.012 }); this.stoss(d, { f: 900, q: 0.8, lang: 0.16, laut: 0.035 }); }
-  },
-  // Neuer Auftrag: ein kurzer Datenstoß, schnelle Töne in wechselnder Höhe wie von einem Rechner, der eine Sendung annimmt
-  auftrag(ab = 0) {
-    if (!this.bereit()) return;
-    for (let i = 0; i < 12; i++) { const d = ab + i * 0.04, f = zuf(900, 2700); this.schwing(d, { f, f2: f * zuf(0.9, 1.1), lang: 0.03, laut: 0.022, an: 0.003, verstimmt: 0.01 }); this.stoss(d, { f: zuf(2400, 3600), q: 5, lang: 0.008, laut: i % 3 ? 0.04 : 0.09 }); }
-  },
-  // Tod: der Dauerton der Herzlinie
-  dauerton(sek = 2.6, ab = 0) { if (!this.bereit()) return; this.schwing(ab, { f: 980, lang: sek, laut: 0.012, art: 'sine', an: 0.01, halten: true, verstimmt: 0.0015 }); }
+    const c = this.ctx, t = c.currentTime + ab, g = c.createGain(), laut = 0.012;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(laut, t + 0.01); g.gain.setValueAtTime(laut, t + sek - Math.min(0.5, sek * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + sek);
+    for (const v of [-0.0015, 0.0015]) { const o = c.createOscillator(); o.frequency.value = F * (1 + v); o.connect(g); o.start(t); o.stop(t + sek + 0.03); }
+    g.connect(this.aus);
+  }
 };
 addEventListener('pointerdown', () => TON.wecke(), true);

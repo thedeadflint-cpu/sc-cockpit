@@ -13,8 +13,8 @@ ZIEL = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "/home/claude/sc5/brid
 BASIS = sys.argv[2] if len(sys.argv) > 2 else "http://127.0.0.1:8942"
 # Die Demo der klassischen Ansicht und des Leitstands läuft als Film. Ihr Hinweis „Demomodus“ steht zwölf Sekunden lang:
 # Das Bild entsteht danach, bei Sekunde 20 des Films (ruhiger Flug über Daymar).
-SEITEN = {"klassik": "/klassik?demo=6", "mfd": "/mfd", "leitstand": "/leitstand?demo=6"}
-WARTE = {"klassik": 12500, "mfd": 3500, "leitstand": 12500}
+SEITEN = {"klassik": "/klassik?demo=6", "leitstand": "/leitstand?demo=6"}
+WARTE = {"klassik": 12500, "leitstand": 12500}
 # Der Name des Demo-Piloten soll in den Bildern neutral sein.
 NEUTRAL = """(()=>{ const w=document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
   while ((n=w.nextNode())) { if (/basti/i.test(n.nodeValue)) n.nodeValue=n.nodeValue.replace(/basti(_test)?/ig, m=> m===m.toUpperCase()? 'DEMO_PILOT':'Demo_Pilot'); } })()"""
@@ -27,8 +27,6 @@ async def bild(br, name, pfad, w, h):
     g.on("pageerror", lambda e: fehler.append(str(e)[:300]))
     await g.goto(BASIS + pfad)
     await g.wait_for_timeout(1500)
-    if name == "mfd":
-        await g.evaluate("startDemo()")
     await g.wait_for_timeout(WARTE[name])
     await g.evaluate(NEUTRAL)
     roh = await g.screenshot()

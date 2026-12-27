@@ -1,16 +1,14 @@
-"""Setzt die MFD-Oberfläche aus src/ zu einer Datei zusammen (bridge/assets/ui/index.html)
-und legt die klassische Ansicht (klassik/klassik.html), den Leitstand (dieselbe Quelle
-mit dem Blatt aus leitstand/) und die Auswahl beim Start (start/start.html) daneben."""
-import pathlib
-
-here = pathlib.Path(__file__).parent
-src = here / "src"
-html = (src / "index.html").read_text(encoding="utf-8")
-css = (src / "style.css").read_text(encoding="utf-8")
+"""Baut die Seiten des Programms nach bridge/assets/ui: die klassische Ansicht (klassik/klassik.html), den Leitstand
+(dieselbe Quelle mit dem Blatt aus leitstand/), die Auswahl beim Start (start/start.html) und die Seite der Version 2
+(Typ 79, ../v2/typ79.html). Die Module der Version 2 kopiert es nach bridge/assets/v2."""
 import json
+import pathlib
 import re
 
-# Wörterbuch Deutsch -> Englisch (i18n/en.json) und der gemeinsame Teil beider Ansichten
+here = pathlib.Path(__file__).parent
+ziel_ordner = here.parent / "bridge" / "assets" / "ui"
+
+# Wörterbuch Deutsch -> Englisch (i18n/en.json) und der gemeinsame Teil aller Ansichten
 en = {}
 for f in sorted((here / "i18n").glob("en*.json")):
     for k, v in json.loads(f.read_text(encoding="utf-8")).items():
@@ -25,13 +23,13 @@ gem_src = (here / "gemeinsam.js").read_text(encoding="utf-8")
 assert gem_src.count('/*I18N*/"{}"') == 1
 # als Zeichenkette eingesetzt: der Browser liest sie nur im Englischen (JSON.parse), im Deutschen kostet sie nichts
 gem = gem_src.replace('/*I18N*/"{}"', json.dumps(json.dumps(en, ensure_ascii=False, separators=(",", ":")), ensure_ascii=False).replace("</", "<\\/"))
-handel = (here / "handel.js").read_text(encoding="utf-8") + "\n" + (here / "afk.js").read_text(encoding="utf-8")  # Trading und AFK-Erinnerung: gemeinsame Teile beider Ansichten
+handel = (here / "handel.js").read_text(encoding="utf-8") + "\n" + (here / "afk.js").read_text(encoding="utf-8")  # Trading und AFK-Erinnerung: gemeinsame Teile der Ansichten
 handel += "\n" + (here / "inventar.js").read_text(encoding="utf-8")  # Inventar (Blueprints, Schiffsliste): nutzt die Dialoge aus handel.js
-discord = (here / "discord.js").read_text(encoding="utf-8")  # Discord: Bedienfeld beider Ansichten
+discord = (here / "discord.js").read_text(encoding="utf-8")  # Discord: Bedienfeld der Ansichten
 
 
 def umrisse():
-    """Draufsichten der Fahrzeuge (umrisse.json) für alle drei Ansichten: geprüft und knapp in umrisse.js eingesetzt."""
+    """Draufsichten der Fahrzeuge (umrisse.json) für alle Ansichten: geprüft und knapp in umrisse.js eingesetzt."""
     quelle = (here / "umrisse.js").read_text(encoding="utf-8")
     assert quelle.count("/*UMRISSE*/{}") == 1
     tab = json.loads((here / "umrisse.json").read_text(encoding="utf-8"))["d"]
@@ -60,12 +58,7 @@ def umrisse():
 
 
 umr = umrisse()
-js = gem + "\n" + umr + "\n" + discord + "\n" + handel + "\n" + "\n".join((src / n).read_text(encoding="utf-8") for n in ["core.js", "frei.js", "pages1.js", "pages2.js", "seiten_handel.js", "seiten_inventar.js", "demo.js", "boot.js"])
-assert "</script" not in js.lower()
-out = html.replace("/*CSS*/", css).replace("/*JS*/", js)
-target = here.parent / "bridge" / "assets" / "ui" / "index.html"
-target.write_text(out, encoding="utf-8")
-print(f"{target} geschrieben, {len(out.encode()) // 1024} KB")
+assert "</script" not in (gem + umr + discord + handel).lower()  # diese Teile stehen in jeder Seite in einem Skript-Element
 
 # Klassische Ansicht und Leitstand entstehen aus derselben Quelle. Der Leitstand bekommt dazu sein Blatt
 # (leitstand/leitstand.js) und seine Gestaltung (leitstand/leitstand.css); LOOK sagt der Seite, welche der beiden sie ist.
@@ -131,30 +124,33 @@ def seite(quelle):
     return aus
 
 
-assert "/*I18N*/" not in out
 for name, quelle in (("klassik", ksrc.replace(LOOKCSS, "").replace(LOOKJS, "")),
                      ("leitstand", leitstand_farben(ksrc).replace(LOOK, 'const LOOK = "leitstand";').replace(LOOKCSS, leitstand_schriften(ksrc) + lcss).replace(LOOKJS, ljs))):
     text = seite(quelle)
-    ziel = target.with_name(name + ".html")
+    ziel = ziel_ordner / (name + ".html")
     ziel.write_text(text, encoding="utf-8")
     print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")
 
 # Auswahl der Ansicht beim Start (start/start.html): eine kleine Seite mit dem gemeinsamen Teil für Profil und Sprache.
 # Ihre Vorschaubilder liegen fertig unter bridge/assets/ui/v/ (erzeugt mit pruefwerkzeug/home/claude/testing/vorschau.py,
-# die drei der Version 2 mit pruefwerkzeug/typ79/vorschau.py).
+# die beiden der Version 2 mit pruefwerkzeug/typ79/vorschau.py).
 ssrc = (here / "start" / "start.html").read_text(encoding="utf-8")
 if ssrc.count("/*GEMEINSAM*/") != 1:
     raise SystemExit("start.html: die Marke /*GEMEINSAM*/ muss genau einmal vorkommen")
-for bild in ("klassik", "mfd", "leitstand", "klassik-hoch", "mfd-hoch", "leitstand-hoch", "typ79a", "typ79b", "typ79c"):
-    if f'"/v/{bild}.webp"' not in ssrc or not (target.parent / "v" / f"{bild}.webp").is_file():
+BILDER = ("klassik", "leitstand", "klassik-hoch", "leitstand-hoch", "typ79a", "typ79c")
+for bild in BILDER:
+    if f'"/v/{bild}.webp"' not in ssrc or not (ziel_ordner / "v" / f"{bild}.webp").is_file():
         raise SystemExit(f"Startauswahl: das Vorschaubild v/{bild}.webp fehlt")
+for bild in sorted(p.stem for p in (ziel_ordner / "v").glob("*.webp")):
+    if bild not in BILDER:
+        raise SystemExit(f"Startauswahl: v/{bild}.webp gehört zu keiner Karte (eine entfernte Ansicht?). Bitte löschen.")
 text = ssrc.replace("/*GEMEINSAM*/", gem)
-ziel = target.with_name("start.html")
+ziel = ziel_ordner / "start.html"
 ziel.write_text(text, encoding="utf-8")
 print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")
 
 # ---------------------------------------------------------------- Version 2 (Typ 79)
-# Die drei Geräte Typ-79-A, B und C laufen auf einer eigenen Engine (quelltext/v2, siehe LIESMICH.md dort). Ihre Module liegen
+# Die beiden Geräte Typ-79-A und C laufen auf einer eigenen Engine (quelltext/v2, siehe LIESMICH.md dort). Ihre Module liegen
 # einzeln im Programm (bridge/assets/v2) und werden vom Browser nachgeladen, ohne Bündler. Hier werden sie dorthin kopiert und
 # geprüft, und die Seite typ79.html bekommt denselben gemeinsamen Teil wie die anderen Ansichten.
 import hashlib
@@ -209,9 +205,9 @@ for marke in ("/*CSS*/", "/*GEMEINSAM*/", "/*HANDEL*/", "<!--SCC-->"):
 tcss = (v2 / "typ79.css").read_text(encoding="utf-8")
 assert "</style" not in tcss.lower()
 for schrift in re.findall(r"url\('/f/([^']+)'\)", tcss):
-    if not (target.parent / "f" / schrift).is_file():
+    if not (ziel_ordner / "f" / schrift).is_file():
         raise SystemExit(f"typ79.css: die Schrift f/{schrift} fehlt")
 text = seite(tsrc.replace("/*CSS*/", tcss))
-ziel = target.with_name("typ79.html")
+ziel = ziel_ordner / "typ79.html"
 ziel.write_text(text, encoding="utf-8")
 print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")

@@ -1,5 +1,34 @@
 # SC Cockpit: Änderungen
 
+## 5.9.1 (27.12.2026), gegenüber 5.9
+
+### Entfernt
+
+- Die MFD-Ansicht und das Gerät Typ-79-B gibt es nicht mehr. Es bleiben vier Ansichten: Klassik, Leitstand, Typ-79-A
+  und Typ-79-C. Hattest du eine der beiden gewählt oder öffnest du ein altes Lesezeichen (`/mfd`, `/typ79b`), kommt
+  die Auswahl beim Start und sagt das dazu. Alle anderen Einstellungen bleiben.
+
+### Geändert
+
+- Typ 79, Quantum: Der Tunnel aus Quadraten erscheint erst, wenn der Sprung kommt. Beim Ausrichten fährt er auf, im
+  Sprung läuft er, danach schließt er sich. In Ruhe bleibt das Feld frei.
+- Typ-79-C: Kampf und Turret zeigen das Schiff nicht mehr ein zweites Mal neben dem festen Schiffsfenster, sondern
+  einen Raketenwarner mit Suchstrahl. Auch Scan, Bergbau und Bergung zeigen dort nur noch die eigene Position oder den
+  Strahlkopf.
+- Typ 79, Töne: neu gebaut, ruhiger und dunkler. Alle Töne schwellen weich an und ab, nichts klickt oder piepst mehr.
+  Die Laufschrift klingt mit jedem Wort. Beim Einschalten der Töne spielt eine kurze Hörprobe. Töne bleiben ab Werk
+  aus.
+- Typ 79: Das Bild kippt und neigt sich nicht mehr mit dem Mauszeiger, die Kamera steht fest.
+- Auswahl beim Start: vier Karten in zwei Gruppen, Tasten 1 bis 4. Auf niedrigen Bildschirmen (kleiner Laptop,
+  Tablet quer) stehen sie in einer Reihe, damit nichts rollt.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel. Die neuen Töne sind nur ausgemessen
+  (Lautstärke, Tonhöhe, nichts klickt): Wie sie klingen, entscheidet das Ohr.
+- Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen nicht. An beiden hat sich nur
+  geändert, was die Optionen zur Ansicht sagen und anbieten.
+
 ## 5.9 (27.12.2026), gegenüber 5.8
 
 ### Neu

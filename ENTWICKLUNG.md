@@ -3,15 +3,15 @@
 | Ordner | Inhalt |
 |---|---|
 | `quelltext/bridge` | Programm (Go), für Windows und Linux |
-| `quelltext/ui` | Version 1 der Oberfläche (Klassik, MFD, Leitstand) und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
-| `quelltext/v2` | Version 2 der Oberfläche: die drei Geräte Typ 79 auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
+| `quelltext/ui` | Version 1 der Oberfläche (Klassik, Leitstand) und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
+| `quelltext/v2` | Version 2 der Oberfläche: die Geräte Typ-79-A und Typ-79-C auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, `*.md` | gehören ins fertige Paket |
 
 ## Ändern
 
-1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die fünf erzeugten
+1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die vier erzeugten
    Seiten in `quelltext/bridge/assets/ui` und die Module in `quelltext/bridge/assets/v2` werden mit eingecheckt; bei
    einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...`
@@ -19,7 +19,7 @@
    Zahlen) findet `T` am fertig zusammengesetzten Text, `Tf` an der Vorlage mit `{0}` findet ihn nicht. Und GROSS
    geschriebene Texte erst übersetzen, dann groß schreiben: `T(text).toUpperCase()`.
 4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
-   Es prüft an Klassik, MFD und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
+   Es prüft an Klassik und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
    `pruefwerkzeug/stabil/LIESMICH.md`. Die Geräte Typ 79 kennt es noch nicht; für sie gibt es `pruefwerkzeug/typ79`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
@@ -29,29 +29,34 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 | Ansicht | Quelle | Seite |
 |---|---|---|
 | Klassik | `ui/klassik/klassik.html` | `klassik.html` |
-| MFD | `ui/src` | `index.html` |
 | Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
-| Typ-79-A, Typ-79-B, Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
+| Typ-79-A, Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
 | Auswahl beim Start | `ui/start/start.html` | `start.html` |
 
 ### Version 2: Typ 79
 
-- Seit 5.9 gibt es neben Klassik, MFD und Leitstand (Version 1) die drei Geräte Typ-79-A, B und C (Version 2). Sie
-  laufen im selben Programm, sind aber getrennt gebaut: eigene Seite, eigene Module ohne Bündler, eigene Grafik-Engine
-  auf three.js (WebGL 2). Aufbau, Regeln, Prüfwerkzeuge und was Version 2 noch nicht kann, stehen in
-  `quelltext/v2/LIESMICH.md`.
+- Seit 5.9 gibt es neben Klassik und Leitstand (Version 1) die Geräte Typ 79 (Version 2), seit 5.9.1 sind es Typ-79-A
+  und Typ-79-C. Sie laufen im selben Programm, sind aber getrennt gebaut: eigene Seite, eigene Module ohne Bündler,
+  eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Prüfwerkzeuge und was Version 2 noch nicht kann, stehen
+  in `quelltext/v2/LIESMICH.md`.
 - Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
   Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`), gelten damit auch für Typ 79.
   Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
 - Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
   (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
-- Die Auswahl beim Start zeigt sechs Karten in zwei Gruppen. Das Programm kennt die Ansichten `klassik`, `mfd`,
-  `leitstand`, `typ79a`, `typ79b` und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl
-  und in den Optionen aller Ansichten einen Eintrag.
+- Die Auswahl beim Start zeigt vier Karten in zwei Gruppen. Das Programm kennt die Ansichten `klassik`, `leitstand`,
+  `typ79a` und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl und in den Optionen
+  aller Ansichten einen Eintrag. Die Karten stehen in zwei Reihen. Reicht die Höhe dafür nicht, zeigt `passe()` in
+  `start.html` von den Bildern unten bis zu einem Viertel weniger oder stellt im Querformat alle vier in eine Reihe:
+  Es gilt, was von den Bildern mehr zeigt. Als hochkant gilt ein Fenster ab 4:5, auf dem Handy wird daraus eine Liste.
+- Die MFD-Ansicht und Typ-79-B gibt es seit 5.9.1 nicht mehr. Ihre Adressen `/mfd` und `/typ79b` leiten zur Auswahl
+  beim Start (`/start?weg=mfd`), und ein Profil, das eine der beiden gewählt hatte, wird beim nächsten Start neu
+  gefragt, auch mit „Nicht mehr fragen“ (`ansicht` in `profile.go`). Die Auswahl nennt in beiden Fällen den Grund
+  (`FORT` in `start.html`). Einstellungen der MFD-Ansicht bleiben ungenutzt im Profil stehen (`mfd`). Die GROSS
+  geschriebenen Einträge in `i18n/en.json` stammen aus der MFD-Ansicht und bleiben: Typ 79 greift auf sie zurück
+  (`U` in `v2/kern/zeichner.js`).
 
-### Version 1: Klassik, MFD, Leitstand
-
-Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Leitstand gemeint.
+### Version 1: Klassik und Leitstand
 
 - Der Leitstand entsteht aus der klassischen Quelle. `build.py` setzt dort `LOOK` auf `"leitstand"`, tauscht die Farben
   nach `ui/leitstand/farben.json` und hängt `leitstand.css` und `leitstand.js` an.
@@ -69,13 +74,12 @@ Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Le
   die Tastenreihe. Die Karten „Gelandet. Wartung?“ und der Abwehrhinweis liegen über dem Blatt (`KARTEN`).
 - Regeln des Blatts in `leitstand.css` gelten nicht in den Fenstern: allgemeine Selektoren wie `#ls button` tragen
   deshalb `:where(:not(.gw *))`. Was ein Fenster auf dem Blatt anders braucht, steht unter „Fenster als Felder des Blatts“.
-- Raketen gehören seit 5.6 zu Kampf. Klassik und Leitstand zeigen das Fenster „Raketen“ in der Ansicht Kampf; in der
-  MFD-Ansicht rücken im Raketenmodus die Seiten von Kampf um (`KAMPF_RAK` in `core.js`). Alte Angaben (`?view=missile`,
-  festgehaltene Ansicht `RAK`) führen zu Kampf.
+- Raketen gehören seit 5.6 zu Kampf. Klassik und Leitstand zeigen das Fenster „Raketen“ in der Ansicht Kampf. Die alte
+  Angabe `?view=missile` führt zu Kampf.
 - Was nur eine der beiden betrifft, hängt in der klassischen Quelle an `LOOK` oder am Objekt `LS`.
-- Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit die MFD-Ansicht
-  es mitbekommt.
-- Seit 5.6.1 stehen dort auch Regeln, die alle drei Ansichten teilen. `PLATZ.arbeit` sagt, ob ein Platz Bergbau
+- Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit Typ 79 es
+  mitbekommt.
+- Seit 5.6.1 stehen dort auch Regeln, die alle Ansichten teilen. `PLATZ.arbeit` sagt, ob ein Platz Bergbau
   oder Bergung ist: Der Modus des Platzes geht vor der Rolle Schütze, und ein Turm auf einem Schiff mit `caps`
   „mining“ zählt als Bergbau. `LEUCHTEN` gibt die Warnleuchten so zurück, wie die Ansichten sie zeigen: Hinweise und
   Störungen der Triebwerke gelten im NAV-Modus und im Quantensprung als unauffällig, dazu drei Sekunden danach.
@@ -88,11 +92,11 @@ Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Le
   stimmen nicht, sobald der Spieler etwas anderes einbaut.
 - Seit 5.7 zeigen die Schiffsansichten das geflogene Fahrzeug von oben. Das Spiel meldet nur den Klassennamen
   (`vehicle.state.className`), die Form kommt aus `ui/umrisse.json`. `build.py` prüft die Tabelle und setzt sie in
-  `ui/umrisse.js` ein (Baustein `RISS`), der in allen drei Ansichten steckt. Wer ein Fahrzeug zeichnet, fragt
+  `ui/umrisse.js` ein (Baustein `RISS`), der in allen Ansichten steckt. Wer ein Fahrzeug zeichnet, fragt
   `RISS.form(klasse)` und `RISS.zeichnung(form, cx, cy, lang, breit, kreis)`: Ohne Eintrag kommt `null` zurück, dann
   zeichnet jede Ansicht ihren allgemeinen Umriss wie bisher. Es zeichnen: `umriss`, `rissZeichne` und `lageZeichne` in
-  `leitstand.js` (Felder `riss` und `lage`), `defV4` und `renderDoors` in `klassik.html`, die Seite `schild` in
-  `src/pages1.js`.
+  `leitstand.js` (Felder `riss` und `lage`), `defV4` und `renderDoors` in `klassik.html`, in Version 2
+  `v2/blatt/grafik.js` und `v2/kern/draht.js`.
 - Die Tabelle hat einen Eintrag je Baureihe. Schlüssel ist der Anfang des Klassennamens, klein geschrieben und bis zu
   einem Unterstrich (`drak_cutlass` gilt für `DRAK_Cutlass_Black`, nicht für `drak_cutlassx`); der längste passende
   gewinnt. Ein Text als Wert verweist auf einen anderen Schlüssel (`"orig_350r": "orig_300i"`), ein leerer Text nimmt
@@ -114,7 +118,7 @@ Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Le
   stehen. Werte ab Werk sind hier vertretbar, anders als beim Bergbau: Die Plätze sind fest verbaut. Nur die zwei EMP der
   Sabre Raven lassen sich umrüsten (`fest: false`), die Anzeige sagt das dazu. Das Spiel meldet für diese Geräte nichts
   und lässt sie nicht schalten: kein Feld der Telemetrie, keine auslösbare Aktion.
-- Die Logik steht in `ui/gemeinsam.js` und gilt für alle drei Ansichten. `GERAET.von(schiff)` gibt die Geräte des
+- Die Logik steht in `ui/gemeinsam.js` und gilt für alle Ansichten. `GERAET.von(schiff)` gibt die Geräte des
   besetzten Schiffs zurück oder `null`, dazu Namen, Werte ab Werk (`werte`), die Reichweiten für die Zeichnung, was das
   Spiel rundherum meldet (`live`: Flugmodus, Quantumantrieb, Waffen-Energie, Waffenruhezone) und die Liste „Vor dem
   Auslösen“ (`vorher`). `UHR` ist die eigene Uhr je Gerät: Der Spieler tippt an, wenn er im Spiel lädt, auslöst oder
@@ -130,7 +134,7 @@ Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Le
   Dampener den Modus so festhält, ist eine Annahme und am echten Spiel nicht geprüft. Jede Ansicht ruft `QWARN.neu`
   einmal je echtem Datenpaket (nicht für fortgerechnete), meldet eigene Tasten mit `QWARN.gesendet` und `QWARN.wirkte`
   (ein Abbruch kurz nach einer eigenen Taste bleibt ohne Warnung) und zeigt nur, was `QWARN` zurückgibt. Beide Warnungen
-  haben in allen drei Ansichten einen Schalter im Abschnitt „Hinweise“ und sind ab Werk an. Der Ton zum Banner
+  haben in allen Ansichten einen Schalter im Abschnitt „Hinweise“ und sind ab Werk an. Der Ton zum Banner
   (`ALARMTON.sprung`) folgt dem Schalter für die Warntöne.
 - Wo die Anzeige steht. Klassik: Fenster `idev` in Kampf. In den Vorlagen steht dafür statt der 0 ein `"g"` (Fenster
   nur auf Geräteschiffen, dort anfangs an) und bei den Raketen ein `"ng"` (anfangs an, nur auf Geräteschiffen anfangs
@@ -139,28 +143,27 @@ Wo in diesem Abschnitt „alle drei Ansichten“ steht, sind Klassik, MFD und Le
   in einem solchen Schiff sitzt, und benennt ihn nach dem Gerät („Interdiction“ oder „EMP“). „Auto“ wechselt nie
   dorthin, weil das Spiel keinen Modus dafür meldet; eine gespeicherte Wahl gilt ohne Gerät als „Auto“ (`modus()`) und
   wird dabei nicht überschrieben. Im Anlagenschema trägt der Abgang Q9 (`res`) das Gerät mit dem Stand der eigenen Uhr,
-  auf anderen Schiffen bleibt er Reserve. MFD: Seite `inter` (`src/pages1.js`), `pagesFor` setzt sie in Kampf an die
-  zweite Stelle, solange `ST.ger` wahr ist. Eine Seite kann ihre Überschrift mit `kopf` je Schiff bestimmen.
-- Zum Ansehen ohne Spiel kennt die Demo aller drei Ansichten `?schiff=<Klassenname>` (etwa `rsi_mantis`),
+  auf anderen Schiffen bleibt er Reserve.
+- Zum Ansehen ohne Spiel kennt die Demo von Klassik und Leitstand `?schiff=<Klassenname>` (etwa `rsi_mantis`),
   `?abbruch` (der Sprung endet vorzeitig) und `?navsperre` (NAV wird nicht bereit). Der Leitstand öffnet den Reiter mit
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
-- Die Optionen haben in allen Ansichten dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
-  Fenster (MFD: Anzeigen), Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm,
-  Discord, Updates, Info. Ein neuer Schalter kommt in allen dreien in denselben Abschnitt. Typ 79 hält dieselbe
-  Reihenfolge, lässt Fenster, Anordnung und Automatischer Wechsel aus und hat dafür „Bedienung“ (`v2/optionen.js`).
+- Die Optionen von Klassik und Leitstand haben dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
+  Fenster, Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm, Discord, Updates,
+  Info. Typ 79 hält dieselbe Reihenfolge, lässt Fenster, Anordnung und Automatischer Wechsel aus und hat dafür
+  „Bedienung“ (`v2/optionen.js`). Ein neuer Schalter kommt in beiden Fassungen in denselben Abschnitt.
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
-  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die drei der
+  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden der
   Version 2 `pruefwerkzeug/typ79/vorschau.py`.
-- Die festen Adressen `/klassik`, `/mfd`, `/leitstand`, `/typ79a`, `/typ79b` und `/typ79c` merken ihre Ansicht im
+- Die festen Adressen `/klassik`, `/leitstand`, `/typ79a` und `/typ79c` merken ihre Ansicht im
   Profil über `PROF.merkeAnsicht`, und nur wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite
   bei jedem Laden ins Profil, lüden sich zwei Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig
   neu (`pruefwerkzeug/stabil/stabil.py`, Teil `geraete`). Dasselbe gilt für alles andere, was eine Seite beim Laden von
   sich aus ins Profil schreibt.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel: eine Aktion je Tipp, Gefährliches nur mit Halten.
-- Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), dazu die älteren für MFD und Klassik. Die
-  Auswahl beim Start und den Wechsel zwischen allen sechs Ansichten prüft `pruefwerkzeug/typ79/start.cjs`, die drei
-  Geräte Typ 79 `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt und was sie brauchen, steht in
-  `pruefwerkzeug/LIESMICH.md`.
+- Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), dazu die älteren für Klassik. Die Auswahl beim
+  Start und den Wechsel zwischen allen vier Ansichten prüft `pruefwerkzeug/typ79/start.cjs`, die beiden Geräte Typ 79
+  `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt, was sie brauchen und welche älteren Skripte noch Schritte für
+  die entfernte MFD-Ansicht enthalten, steht in `pruefwerkzeug/LIESMICH.md`.
 
 ## Neue Version veröffentlichen
 
@@ -172,6 +175,23 @@ Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselb
 
 Paketnamen, Ordnername darin und die Marke `v5.4.0` sind mit `quelltext/bridge/update.go` verabredet. Eine Version, die den
 Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update einspielen.
+
+### Marke umsetzen
+
+Pull Requests werden lokal mit git zusammengeführt, nicht über den Knopf auf GitHub: Der Knopf trägt die echte
+E-Mail-Adresse des Kontos in den Merge ein, solange dort „Keep my email addresses private“ aus ist. Passiert es doch und
+wird `main` danach durch einen inhaltsgleichen Commit ersetzt, zeigt die Marke einer inzwischen veröffentlichten Version
+weiter auf den ersetzten Commit. So war es bei `v5.9.0`.
+
+Dafür gibt es unter Actions „Marke umsetzen“ (`.github/workflows/marke-umsetzen.yml`, Skript
+`.github/marke/umsetzen.sh`), von Hand auf `main` zu starten. Ohne Angabe sieht es alle Versionsmarken durch; mit „Nur
+nachsehen“ ändert es nichts und sagt, was geschähe. Eine Marke, deren Commit auf `main` liegt, bleibt. Sonst sucht es auf
+`main` den Commit mit genau demselben Inhalt, bei mehreren den mit denselben Eltern, und setzt die Marke dorthin. Findet
+es keinen oder bleibt es mehrdeutig, ändert es nichts und endet mit einem Fehler. Das Release und seine Pakete bleiben,
+wie sie sind: Sie hängen am Namen der Marke, und die Update-Funktion fragt nur nach dem neuesten Release.
+
+Das Skript wird ohne Netz an einem nachgebauten Repository erprobt: `bash .github/marke/test_umsetzen.sh`. Die Probe
+läuft bei jedem Push mit (`pruefen.yml`).
 
 ## Frühere Stände
 

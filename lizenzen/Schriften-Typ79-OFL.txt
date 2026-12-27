@@ -1,4 +1,4 @@
-Schriften der Ansichten Typ-79-A, Typ-79-B und Typ-79-C (Version 2 der Oberfläche)
+Schriften der Ansichten Typ-79-A und Typ-79-C (Version 2 der Oberfläche)
 ====================================================================================
 
 Diese Schriften liegen unter quelltext/bridge/assets/ui/f/ und stehen unter der SIL Open Font License,

@@ -147,7 +147,7 @@ func cleanName(n string) string {
 	return strings.TrimSpace(b.String())
 }
 
-// look nennt die Ansicht, die in einem Profil steht: "mfd", "leitstand", "typ79a", "typ79b", "typ79c" oder (auch ohne Angabe) "klassik".
+// look nennt die Ansicht, die in einem Profil steht: "leitstand", "typ79a", "typ79c" oder (auch ohne Angabe) "klassik".
 func (s *profilStore) look(n int) string {
 	l, _ := s.ansicht(n)
 	return l
@@ -155,6 +155,7 @@ func (s *profilStore) look(n int) string {
 
 // ansicht nennt die Ansicht eines Profils und ob beim Start danach gefragt wird.
 // Gefragt wird, solange im Profil nicht "wahl":0 steht, also auch bei einem leeren Profil.
+// Die Ansichten "mfd" und "typ79b" gibt es seit 5.9.1 nicht mehr: Wer eine von ihnen gewählt hatte, wird neu gefragt.
 func (s *profilStore) ansicht(n int) (string, bool) {
 	if n < 1 || n > 3 {
 		return "klassik", true
@@ -170,8 +171,10 @@ func (s *profilStore) ansicht(n int) (string, bool) {
 	s.mu.Unlock()
 	fragt := string(bytes.TrimSpace(d.Wahl)) != "0"
 	switch d.Look {
-	case "mfd", "leitstand", "typ79a", "typ79b", "typ79c": // typ79…: die drei Geräte der Version 2
+	case "leitstand", "typ79a", "typ79c": // typ79…: die Geräte der Version 2
 		return d.Look, fragt
+	case "mfd", "typ79b":
+		return "klassik", true
 	}
 	return "klassik", fragt
 }
@@ -333,7 +336,7 @@ func (w *webServer) boot(r *http.Request, who caller, n int) map[string]any {
 		"profil": n, "namen": names, "rev": p.Rev, "daten": p.Daten, "temp": a.temp}
 }
 
-// page liefert eine der drei Ansichten oder die Auswahl beim Start aus und bettet die Startdaten ein. So startet die Seite ohne Rückfrage
+// page liefert eine der Ansichten oder die Auswahl beim Start aus und bettet die Startdaten ein. So startet die Seite ohne Rückfrage
 // mit der richtigen Sprache und Anordnung, und nichts hängt am Speicher des Browsers.
 func (w *webServer) page(rw http.ResponseWriter, r *http.Request, who caller, override, embedded string) {
 	data, err := os.ReadFile(w.app.path(override))

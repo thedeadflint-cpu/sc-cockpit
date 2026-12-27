@@ -1,4 +1,4 @@
-/* Grafiken der Blätter, die auf allen drei Geräten gleich aufgebaut sind: Listen, Kampf, Scan, Arbeit (Bergbau, Bergung), Tanks,
+/* Grafiken der Blätter, die auf beiden Geräten gleich aufgebaut sind: Listen, Kampf, Scan, Arbeit (Bergbau, Bergung), Tanks,
    Körper, Anlagen und Gerät (Interdiction, EMP). Jedes Gerät ruft sie mit seinem Zeichner, seinem Feld und seiner Palette auf.
    Die Blätter „Lage“ (Flug) und „Bahn“ (Quantum) zeichnet jedes Gerät auf seine eigene Art.
    Ein Aufruf bekommt: c (Canvas), Z (Zeichner), R (Feld {x, y, w, h}), P (Palette), W (Werte), t (Zeit in s), blink (1 Hz),

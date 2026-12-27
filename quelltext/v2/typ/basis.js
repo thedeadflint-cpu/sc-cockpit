@@ -1,4 +1,4 @@
-/* Gemeinsamer Unterbau der drei Geräte. Ein Gerät baut sein Gehäuse und malt seine Schirme, den Inhalt bekommt es von der Regie:
+/* Gemeinsamer Unterbau der Geräte. Ein Gerät baut sein Gehäuse und malt seine Schirme, den Inhalt bekommt es von der Regie:
    V ist der Stand der Anzeige (Reiter, Blatt, Messwerte, Balken, Tasten, Liste), W sind die Werte des Spiels (daten/modell.js).
    Was hier steht, ist für alle Geräte gleich: Grafik des Blatts, Warnbanner, Todesbild, Halten berührbarer Stellen.
    Rückmeldungen an die Regie laufen über rufe(was, k):

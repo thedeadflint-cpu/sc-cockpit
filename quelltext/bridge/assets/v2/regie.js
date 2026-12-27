@@ -1,4 +1,4 @@
-/* Regie der Version 2. Sie hält den Stand der Anzeige (V) aktuell, den die drei Geräte nur noch malen, und führt die Abläufe:
+/* Regie der Version 2. Sie hält den Stand der Anzeige (V) aktuell, den die Geräte nur noch malen, und führt die Abläufe:
    Einschalten, neuer Auftrag als Laufschrift, Warnungen, Raketenalarm, abgebrochener Quantensprung, Tod und Neustart.
    Dieselben Regeln wie in den anderen Ansichten: Die Automatik folgt dem Spiel erst nach drei gleichen Paketen, Hinweise
    zeigen nur an, und ans Spiel geht ausschließlich, was der Spieler selbst antippt (eine Aktion je Tipp, gefährliche nur
@@ -38,7 +38,7 @@ export class Regie {
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
     const R = this.akt = new Typ(engine); this.V = R.V; R.auf = (was, k) => this.vomGeraet(was, k);
-    if (R.fs) R.fs.klick = (z, ab) => TON.zeichen(z, ab);
+    if (R.fs) R.fs.wort = (ab, dauer) => TON.wort(ab, dauer);
     this.setzeGuete();
     this.stand();
   }

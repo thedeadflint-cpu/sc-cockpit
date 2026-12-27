@@ -31,7 +31,7 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
       P.text = function (x, y, s, o = {}) { s = String(s); let q = L.get(s); if (!q) L.set(s, q = { n: 0, eng: 1, kurz: false }); q.n++;
         if (o.max && this.breite(s, o) > o.max) { const e = this.passend(s, o, o.max); q.eng = Math.min(q.eng, Math.round(100 * (e.px || 12) / (o.px || 12)) / 100); if (this.breite(s, e) > o.max) q.kurz = true; }
         return alt.call(this, x, y, s, o); }; })();\n`;
-    await k.route(u => /^\/typ79[abc]$/.test(u.pathname), async r => { const a = await r.fetch(); const h = await a.text(); if (!h.includes(T_ALT)) console.error('--texte: T() in der Seite nicht gefunden'); await r.fulfill({ response: a, body: h.replace(T_ALT, () => T_NEU) }); });
+    await k.route(u => /^\/typ79[ac]$/.test(u.pathname), async r => { const a = await r.fetch(); const h = await a.text(); if (!h.includes(T_ALT)) console.error('--texte: T() in der Seite nicht gefunden'); await r.fulfill({ response: a, body: h.replace(T_ALT, () => T_NEU) }); });
     await k.route(u => u.pathname.endsWith('/kern/zeichner.js'), async r => { const a = await r.fetch(); await r.fulfill({ response: a, body: await a.text() + HAKEN }); });
   }
   const p = await k.newPage();

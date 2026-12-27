@@ -8,19 +8,21 @@ wenn Englisch gewählt ist.
   Schreibung (`FAHRWERK` wird `LANDING GEAR`), ein eigener Eintrag in Großbuchstaben geht vor.
 - Muster für zusammengesetzte Texte: `"Rumpftreffer −{0#} %": "Hull hit −{0} %"`. `{0}` steht für beliebigen
   Text (er wird selbst übersetzt), `{0#}` nur für Zahlen.
-- Tastenbeschriftungen der MFD-Ansicht mit zwei Zeilen trennt ein senkrechter Strich: `"FLUG-|BEREIT": "FLIGHT|READY"`.
+- Die GROSS geschriebenen Einträge stammen aus der MFD-Ansicht, die es bis 5.9.0 gab. Sie bleiben, weil Typ 79 auf sie
+  zurückgreift (siehe unten). Zwei Zeilen einer Tastenbeschriftung trennt dort ein senkrechter Strich:
+  `"FLUG-|BEREIT": "FLIGHT|READY"`.
 
 Was noch fehlt, zeigt `python3 werkzeug/texte_sammeln.py --fehlend` (sucht im Quelltext nach deutschen Texten
 ohne Eintrag; Namen und Kennungen meldet es mit, die brauchen keinen).
 
 ## Version 2 (Typ 79)
 
-Die Einträge der drei Geräte Typ 79 stehen in `en_typ79.json`. Wie alle `en*.json` wird die Datei in jede Seite
+Die Einträge der Geräte Typ 79 stehen in `en_typ79.json`. Wie alle `en*.json` wird die Datei in jede Seite
 eingesetzt; das Bauskript bricht ab, wenn zwei Dateien denselben Schlüssel verschieden übersetzen.
 
 - Version 2 zeichnet ihre Texte und übersetzt dabei mit `U(text)` und `G(text)` aus `v2/kern/zeichner.js`. Findet `U`
-  keinen Eintrag in normaler Schreibung, nimmt es den GROSS geschriebenen der MFD-Ansicht und schreibt ihn wie den
-  deutschen Text. So braucht ein Wort, das die MFD-Ansicht schon kennt, keinen zweiten Eintrag.
+  keinen Eintrag in normaler Schreibung, nimmt es den GROSS geschriebenen der früheren MFD-Ansicht und schreibt ihn
+  wie den deutschen Text. So braucht ein Wort, das es dort schon gibt, keinen zweiten Eintrag.
 - Kein neuer Eintrag „Groß am Anfang“, wenn es den Text klein geschrieben schon mit anderer Bedeutung gibt: `T` findet
   für GROSS geschriebene Texte beide Schreibungen, und die andere Ansicht bekäme die falsche (`mittel` heißt im Trading
   „moderate“, als Gütestufe „Medium“).
