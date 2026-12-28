@@ -431,38 +431,57 @@ function tank(k) {
   Z.text(R.x + R.w / 2, my + 16 * sk, zahl(W.tempo) ? NF0.format(W.tempo) + ' M/S' : '', st(P, 12, { farbe: P.klar, aus: 'm' }));
 }
 
-/* ---------------------------------------------------------------- Körper: Figur im Kampfanzug von vorn (eigene Zeichnung des Projekts), Rüstungsteile, Verletzungen */
-const FIG = {
-  head: [[[470, 150], [530, 150], [544, 172], [546, 214], [532, 246], [468, 246], [454, 214], [456, 172]]],
-  torso: [[[414, 266], [586, 266], [600, 300], [592, 372], [566, 430], [434, 430], [408, 372], [400, 300]], [[440, 436], [560, 436], [552, 500], [448, 500]], [[436, 506], [564, 506], [576, 546], [424, 546]]],
-  arm: [[[590, 262], [652, 274], [672, 318], [660, 356], [616, 344], [600, 300]], [[622, 350], [658, 360], [664, 446], [630, 452]], [[626, 484], [670, 480], [678, 566], [640, 574]], [[642, 580], [678, 574], [684, 612], [664, 632], [644, 620]]],
-  leg: [[[504, 552], [574, 552], [582, 676], [526, 684]], [[524, 690], [584, 682], [590, 728], [530, 736]], [[530, 742], [590, 734], [582, 836], [540, 842]], [[538, 848], [584, 842], [606, 872], [606, 886], [534, 886]]],
-  pack: [[[548, 232], [600, 232], [608, 262], [552, 262]]]
-};
-// Teil der Figur: [Vielecke, gespiegelt, Platz der Rüstung, Schlüssel der Verletzung]. Von vorn gesehen liegt der linke Arm rechts im Bild.
-const FIG_TEILE = [[FIG.pack, 0, 'ruck', ''], [FIG.pack, 1, 'ruck', ''], [FIG.torso, 0, 'torso', 'Torso'], [FIG.head, 0, 'helm', 'Head'], [FIG.arm, 0, 'arme', 'Left arm'], [FIG.arm, 1, 'arme', 'Right arm'], [FIG.leg, 0, 'beine', 'Left leg'], [FIG.leg, 1, 'beine', 'Right leg']];
-const FIG_SLOTS = [['helm', 'Helm', 546, 200], ['ruck', 'Rucksack', 606, 248], ['torso', 'Torso', 598, 330], ['arme', 'Arme', 670, 410], ['unter', 'Unteranzug', 556, 470], ['beine', 'Beine', 584, 620]];
+/* ---------------------------------------------------------------- Körper: die Figur als Hologramm, Rüstungsteile, Verletzungen
+   Die Figur ist dieselbe Zeichnung wie in den anderen Ansichten (ui/figur.js, im gemeinsamen Teil der Seite als FIGUR): ein flaches
+   Bild von vorn, kein 3D-Körper, nichts dreht sich. Hier steht sie in den Farben des Schemas und ohne Schein, denn die Röhre
+   leuchtet selbst: Flächen in „satt“, Linien in „klar“, der Umriss in „hell“. Gelb und Rot gehören den Verletzungen, ein Platz
+   ohne Rüstung ist matter. Gemalt wird sie einmal in ein eigenes Bild (in Punkten der Zeichenfläche) und von dort übernommen,
+   bis sich Größe, Schema, Rüstung oder Verletzungen ändern. Ein schwer verletztes Körperteil blinkt einmal je Sekunde, durch die
+   Figur steigt langsam ein Lichtband. Mit „Bewegung reduzieren“ steht beides still. */
+// Körperteile der Zeichnung (1 bis 6): [Platz der Rüstung, Schlüssel der Verletzung]. Von vorn gesehen liegt der linke Arm rechts im Bild.
+const FIG_TEILE = [null, ['helm', 'Head'], ['torso', 'Torso'], ['arme', 'Left arm'], ['arme', 'Right arm'], ['beine', 'Left leg'], ['beine', 'Right leg']];
+// Rüstungsteile: [Platz, Name, Bezugspunkt in der Zeichnung]
+const FIG_SLOTS = [['helm', 'Helm', 'helm'], ['ruck', 'Rucksack', 'ruck'], ['torso', 'Torso', 'brust'], ['arme', 'Arme', 'arme'], ['unter', 'Unteranzug', 'unter'], ['beine', 'Beine', 'beine']];
+const FIG_SOCKEL = 0.19, FIG_RAND = FIG_SOCKEL * 1.36;   // halbe Breite des Sockels und seiner Teilstriche, als Anteil der Figurhöhe
+const HOLO = { sig: '', bild: null, fig: null, puls: null, mx: 0, my: 0, ox: 0 };
+// Das stehende Bild: Sockel und Figur, hoehe Punkte hoch. wund und matt je Körperteil (Index 1 bis 6).
+function hologramm(P, hoehe, wund, matt) {
+  const sig = [hoehe, P.satt, P.klar, P.hell, P.warn, P.rot, wund.join(''), matt.join(''), FIGUR.bereit() ? 1 : 0].join('|');
+  if (sig === HOLO.sig) return HOLO;
+  const linien = [P.klar, P.klar, P.hell].map(FIGUR.hex), T = [null], schwer = [];
+  for (let n = 1; n < FIG_TEILE.length; n++) {
+    const v = wund[n], f = FIGUR.hex(v === 3 ? P.rot : v ? P.warn : P.satt); if (v === 3) schwer.push(n);
+    T[n] = { f, l: v ? [f, f, f] : linien, deck: matt[n] && !v ? 0.45 : 1 };
+  }
+  const o = { luecke: 1, unruhe: 0.3 }, fig = FIGUR.bild(hoehe, T, o), r = hoehe * FIG_SOCKEL, rand = Math.ceil(hoehe * FIG_RAND) + 3;
+  const b = HOLO.bild || (HOLO.bild = document.createElement('canvas')); b.width = 2 * rand; b.height = Math.ceil(fig.y + fig.boden + r * 0.2 * 1.36) + 3;
+  const g = b.getContext('2d'); HOLO.mx = rand; HOLO.my = Math.round(fig.y + fig.boden); HOLO.ox = Math.round(rand - fig.x - FIGUR.breit * hoehe / 2);
+  FIGUR.sockel(g, HOLO.mx, HOLO.my, r, FIGUR.hex(P.satt), { art: 'strich', kegel: 0.3, hoehe: hoehe * 0.98, strich: Math.max(1, hoehe / 520) });
+  g.globalCompositeOperation = 'lighter'; g.drawImage(fig.c, HOLO.ox, 0);
+  HOLO.fig = fig; HOLO.puls = schwer.length ? FIGUR.bild(hoehe, T, { ...o, nur: schwer }) : null; HOLO.sig = sig;
+  return HOLO;
+}
 function koerper(k) {
   const { c, Z, P, W, blink } = k, R = k.R, sk = P.sk, G0 = W.glog || {}, S = G0.slots || {}, ok = !!G0.ok, inj = G0.verletzt || {};
-  const fh = R.h - 78 * sk, s = fh / 760, fx = R.x + Math.max(110 * sk, R.w * 0.2), X = x => fx + (x - 500) * s, Y = y => R.y + 46 * sk + (y - 140) * s;
-  c.lineJoin = 'round'; c.setLineDash([]);
-  for (const [teil, spiegel, slot, wund] of FIG_TEILE) {
-    const v = wund && inj[wund] ? (inj[wund].sev === 'Severe' ? 3 : inj[wund].sev === 'Moderate' ? 2 : 1) : 0, hat = !ok || !!S[slot];
-    for (const p of teil) {
-      c.beginPath(); p.forEach((q, i) => { const px = X(spiegel ? 1000 - q[0] : q[0]), py = Y(q[1]); if (i) c.lineTo(px, py); else c.moveTo(px, py); }); c.closePath();
-      if (v) { c.fillStyle = v === 3 ? P.rot : P.warn; c.globalAlpha = v === 3 && !blink ? 0.3 : 0.5; c.fill(); c.globalAlpha = 1; }
-      c.strokeStyle = v ? (v === 3 ? P.rot : P.warn) : hat ? P.klar : P.dunkel; c.lineWidth = (v ? 1.6 : 1.2) * sk; c.stroke();
-    }
+  // Platz der Figur: unter der Beschriftung, über der Fußzeile, links von den Rüstungsteilen. Der Sockel ragt unter die Standfläche.
+  const oben = R.y + 46 * sk, fh = Math.max(40, Math.min((R.h - 78 * sk) / (1 + FIG_RAND * 0.2 + 0.01), (R.w - 190 * sk) / (FIG_RAND + 0.283))), boden = oben + fh;
+  const fx = R.x + Math.max(110 * sk, R.w * 0.2, fh * FIG_RAND + 8 * sk);
+  if (typeof FIGUR === 'object') {
+    const wund = [0], matt = [0];
+    for (let n = 1; n < FIG_TEILE.length; n++) { const [slot, name] = FIG_TEILE[n], v = inj[name]; wund[n] = v ? (v.sev === 'Severe' ? 3 : v.sev === 'Moderate' ? 2 : 1) : 0; matt[n] = ok && !S[slot] ? 1 : 0; }
+    const m = c.getTransform(), H = hologramm(P, Math.round(fh * m.d), wund, matt), bx = Math.round(fx * m.a + m.e) - H.mx, by = Math.round(boden * m.d + m.f) - H.my;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0);   // das fertige Bild liegt Punkt auf Punkt der Zeichenfläche
+    c.drawImage(H.bild, bx, by);
+    if (H.puls && blink) c.drawImage(H.puls.c, bx + H.ox, by);   // schwer verletzt: im Takt noch einmal darüber, das Teil leuchtet auf
+    if (!k.ruhig) FIGUR.band(c, H.fig, bx + H.ox, by, (k.t / 9) % 1 * 1.25, 0.16, 1.2);
+    c.restore();
   }
-  // Visier und Kern der Rüstung
-  c.strokeStyle = P.mittel; c.lineWidth = sk; c.beginPath(); [[464, 186], [536, 186], [540, 204], [520, 222], [480, 222], [460, 204]].forEach((q, i) => i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1]))); c.closePath(); c.stroke();
-  c.beginPath(); [[500, 316], [514, 324], [514, 340], [500, 348], [486, 340], [486, 324]].forEach((q, i) => i ? c.lineTo(X(q[0]), Y(q[1])) : c.moveTo(X(q[0]), Y(q[1]))); c.closePath(); c.stroke();
   marke(k, R, G('Kampfanzug von vorn'), W.spieler ? gross(W.spieler) : gross(U(sitzText())));
   // Rüstungsteile mit Bezugslinie
-  const lx = fx + 215 * s + 26 * sk, lw = R.x + R.w - 12 * sk - lx, zeilen = FIG_SLOTS.length, zh = Math.min(48 * sk, (fh - 4 * sk) / zeilen); let n = 0;
-  FIG_SLOTS.forEach(([slot, name, ax, ay], i) => {
-    const it = S[slot], y = R.y + 52 * sk + i * zh; if (it) n++;
-    Z.zug([[lx - 4 * sk, y + 6 * sk], [lx - 14 * sk, y + 6 * sk], [X(ax), Y(ay)]], it ? P.mittel : P.dunkel, 1); Z.punkt(X(ax), Y(ay), 2 * sk, it ? P.hell : P.matt);
+  const lx = fx + 0.283 * fh + 26 * sk, lw = R.x + R.w - 12 * sk - lx, zh = Math.min(64 * sk, fh * 0.135); let n = 0;   // die Zeilen stehen etwa auf der Höhe ihres Rüstungsteils
+  FIG_SLOTS.forEach(([slot, name, anker], i) => {
+    const it = S[slot], y = R.y + 52 * sk + i * zh, q = typeof FIGUR === 'object' ? FIGUR.punkt(anker) : [0, 0.5], ax = fx + q[0] * fh, ay = boden - q[1] * fh; if (it) n++;
+    Z.zug([[lx - 4 * sk, y + 6 * sk], [lx - 14 * sk, y + 6 * sk], [ax, ay]], it ? P.mittel : P.dunkel, 1); Z.punkt(ax, ay, 2 * sk, it ? P.hell : P.matt);
     Z.text(lx, y + 4 * sk, G(name), st(P, 10, { farbe: P.mittel, sperr: 1.4 }));
     Z.text(lx, y + 19 * sk, it ? gross(it.n) : ok ? G('leer') : '--', st(P, 12, { farbe: it ? P.hell : P.matt, sperr: 0.6, max: lw }));
   });

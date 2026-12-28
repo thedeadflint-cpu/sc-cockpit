@@ -10,7 +10,7 @@ import { DEMO, DEMO_GLOG } from './daten/demo.js';
 import { REITER, MODUS_AKT, blaetterVon, blattName, sitzText } from './blatt/blaetter.js';
 import { ruhebild, listenZeile } from './blatt/grafik.js';
 import { TON } from './ton.js';
-import { auftritt, ruhe, zufallAus, RUHE_NACH_MELDUNG } from './kulisse.js';
+import { auftritt, ruhe, zufallAus, RUHE_NACH_MELDUNG, RUHE_BIS } from './kulisse.js';
 import { schema } from './farben.js';
 
 // Antworten des Programms auf eine Aktion. Wie in den anderen Ansichten, nur spricht hier das Gerät: Wo dort „das Spiel“ ablehnt
@@ -46,7 +46,7 @@ export class Regie {
     if (R.fs) R.fs.wort = (ab, dauer) => TON.wort(ab, dauer);
     // Kulisse: In den Prüfwerkzeugen (window.PROBE) schweigt sie, damit jedes Bild wiederholbar bleibt. PROBE.kulisse = Saat schaltet sie dort mit festem Zufall ein.
     const probe = window.PROBE, saat = probe && probe.kulisse;
-    this.kul = { an: !probe || saat != null, zufall: saat != null ? zufallAus(+saat) : Math.random, ab: 0, luecke: 0, zusatz: 0, zuletzt: [] };
+    this.kul = { an: !probe || saat != null, zufall: saat != null ? zufallAus(+saat) : Math.random, ab: 0, ende: 0, luecke: 0, zusatz: 0, zuletzt: [] };
     this.setzeGuete();
     this.stand();
   }
@@ -61,18 +61,21 @@ export class Regie {
   }
   /* Kulisse: erfundene Systemzeilen in der Laufschrift (kulisse.js), nur als Stimmung. Sie schreibt, solange das Gerät läuft
      und nichts Echtes zu melden ist: nicht beim Einschalten, nicht im Tod, nicht unter einem Banner, nicht mit „Bewegung
-     reduzieren“ und nicht, wenn der Schalter in den Optionen aus ist. Nach jeder echten Meldung bleibt sie eine Weile still. */
+     reduzieren“ und nicht, wenn der Schalter in den Optionen aus ist. Sie schreibt etwa einmal je Minute, und nach jeder echten
+     Meldung bleibt sie mindestens eine Weile still. K.ab: ab wann sie wieder darf, K.ende: wann sie zuletzt schrieb. */
   kulisse(t) {
     const K = this.kul, fs = this.akt.fs; if (!K.an || !fs) return;
-    if (this.E.kulisse === false || !this.bereit || this.totLauf || this.tot || RUHIG.matches) { fs.raeumeNeben(); K.ab = 0; return; }
+    if (this.E.kulisse === false || !this.bereit || this.totLauf || this.tot || RUHIG.matches) { fs.raeumeNeben(); K.ab = 0; K.ende = 0; return; }
     if (this.akt.bannerInfo) fs.raeumeNeben();                              // unter einem Banner stehen nur echte Zeilen
-    if (fs.beschaeftigt || this.akt.bannerInfo) { K.ab = t + RUHE_NACH_MELDUNG + K.zusatz; return; }
-    if (fs.schreibt) { K.ab = t + K.luecke; return; }                       // die Ruhe zählt ab dem Ende des Auftritts
-    if (!K.ab || K.ab - t > 60) K.ab = t + 5 + K.zufall() * 4;              // frisch eingeschaltet (oder die Uhr wurde zurückgestellt)
+    if (fs.beschaeftigt || this.akt.bannerInfo) { K.ab = this.kulisseNach(t); return; }
+    if (fs.schreibt) { K.ende = t; K.ab = t + K.luecke; return; }           // die Ruhe zählt ab dem Ende des Auftritts
+    if (!K.ab || K.ab - t > RUHE_BIS + 30 || K.ende > t) { K.ab = t + 5 + K.zufall() * 4; K.ende = 0; }   // frisch eingeschaltet (oder die Uhr wurde zurückgestellt)
     if (t < K.ab) return;
-    K.luecke = ruhe(K.zufall); K.zusatz = K.zufall() * 5; K.ab = t + K.luecke;
-    fs.schreibeNeben(auftritt(K.zufall, LX(false, true), K.zuletzt).map(z => ({ ...z, t: gross(z.t) })));
+    K.luecke = ruhe(K.zufall); K.zusatz = K.zufall() * 5; K.ab = t + K.luecke; K.ende = t;
+    fs.schreibeNeben(auftritt(K.zufall, LX(false, true), K.zuletzt, W.ok && !W.zuFuss).map(z => ({ ...z, t: gross(z.t) })));
   }
+  // Ab wann die Kulisse nach einer echten Meldung wieder schreiben darf: nach der Ruhe, aber nie früher als eine Minute nach ihrer letzten Zeile
+  kulisseNach(t) { const K = this.kul; return Math.max(t + RUHE_NACH_MELDUNG + K.zusatz, K.ende ? K.ende + K.luecke : 0); }
   warte(sek) { if (window.SCHNELL) sek = Math.min(sek, 0.03); return new Promise(r => this.wecker.push({ t: this.e.zeit + sek, r })); }
   // Uhr der Anzeige in Millisekunden: Sie läuft nur, solange das Bild läuft. Banner und Meldungen stehen so lange, wie man sie sehen kann.
   uhr() { return this.e.zeit * 1000; }
@@ -103,7 +106,7 @@ export class Regie {
   melde(zeilen, art) {
     const fs = this.akt.fs; if (!fs) return Promise.resolve();
     fs.raeumeNeben(); // eine echte Meldung räumt die Kulisse weg …
-    this.kul.ab = this.e.zeit + RUHE_NACH_MELDUNG + this.kul.zusatz; // … und danach schweigt sie eine Weile, auch wenn die Meldung schon in einem Bild fertig geschrieben ist
+    this.kul.ab = this.kulisseNach(this.e.zeit); // … und danach schweigt sie eine Weile, auch wenn die Meldung schon in einem Bild fertig geschrieben ist
     if (fs.rest.length > 10) fs.rest.splice(0, fs.rest.length - 4); // Rückstau: ältere, noch nicht geschriebene Zeilen entfallen
     return fs.schreibe((Array.isArray(zeilen) ? zeilen : [zeilen]).map(x => typeof x === 'string' ? { t: x, k: art || '' } : x).map(x => ({ ...x, t: gross(x.t) })));
   }

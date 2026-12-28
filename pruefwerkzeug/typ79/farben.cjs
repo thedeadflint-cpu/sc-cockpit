@@ -14,6 +14,9 @@
 // Restleuchten und Schein des Schirms, Leitfarbe der Seite), das Profil merkt es sich, und nach dem Neuladen und nach dem Drehen
 // ins Hochformat gilt das Schema weiter. Mit einem anderen Schema als Türkis darf auf keinem Blatt mehr eine der zehn türkisen
 // Farben gemalt werden, und Gelb und Rot bleiben dieselben. Dazu hört die Prüfung mit, welche Farben der Schirm beim Malen setzt.
+// Die Figur unter „Zu Fuß“ kommt seit 5.11.0 als fertig eingefärbtes Bild auf den Schirm. Ihre Farben setzt der Schirm also nicht
+// selbst, darum liest die Prüfung sie Punkt für Punkt ab: ohne Verletzung nur der Farbton des Schemas, mit Verletzungen dazu das
+// Gelb und das Rot der Warnungen.
 // --liste druckt jedes Schema mit Kontrasten und Abständen.
 //
 // Gerechnet wird ohne Grafikkarte: Die Prüfung ruft Bild für Bild, was die Engine vor dem Rendern ruft, und rendert nicht. Sie
@@ -50,6 +53,12 @@ const HELFER = `window.FP = {
   // den Schirm einmal ganz malen (fester Teil und alles andere) und die gesetzten Farben nennen
   male() { const g = TYP79.regie.akt; this.horche(g.r.ctx); this.log = new Set(); g.malFest(); this.horche(g.fest.getContext('2d', { alpha: false })); g.malFest(); g.neuVoll = true; this.bild(2); const aus = [...this.log]; this.log = null; return aus; },
   geh(seite) { const r = TYP79.regie; if (r.E.seite !== seite) r.reiter(seite); r.blatt(0); this.bild(8); },
+  // die Farbtöne im Feld der Blattgrafik: je Grad des Farbkreises die Zahl der leuchtenden, bunten Punkte (graue und dunkle zählen nicht)
+  toene(verletzt) { const W = TYP79.W.glog, alt = W.verletzt; W.verletzt = verletzt; this.bild(3); const g = TYP79.regie.akt, R = g.r, GF = g.teilung().GF;
+    const w = Math.round(GF.w * R.sx), h = Math.round(GF.h * R.sy), d = R.ctx.getImageData(Math.round(GF.x * R.sx), Math.round(GF.y * R.sy), w, h).data, H = new Array(360).fill(0);
+    for (let i = 0; i < d.length; i += 4) { const r = d[i], gr = d[i + 1], b = d[i + 2], mx = Math.max(r, gr, b), sp = mx - Math.min(r, gr, b); if (mx < 60 || sp < 0.25 * mx) continue;
+      H[Math.floor(60 * (mx === r ? ((gr - b) / sp + 6) % 6 : mx === gr ? (b - r) / sp + 2 : (r - gr) / sp + 4)) % 360]++; }
+    W.verletzt = alt; this.bild(1); return H; },
   stand() { const g = TYP79.regie.akt, r = g.r, st = document.documentElement.style; return { farbe: TYP79.regie.E.farbe, profil: PROF.d.t79 && PROF.d.t79.farbe, ink: st.getPropertyValue('--ink').trim(), holo: st.getPropertyValue('--holo').trim(), green: st.getPropertyValue('--green').trim(),
     grund: '#' + r.u.uGrund.value.getHexString(), licht: '#' + r.licht.color.getHexString(), hoch: TYP79.engine.hoch, seite: TYP79.regie.V.seite, blaetter: TYP79.regie.V.blaetter.length }; }
 };
@@ -152,6 +161,16 @@ const HELFER = `window.FP = {
       for (let i = 0; i < n; i++) { if (i) await p.evaluate(i => { TYP79.regie.blatt(i); FP.bild(4); }, i); for (const c of await p.evaluate(() => FP.male())) alle.add(c); blaetter.push(seite + ' ' + (i + 1)); }
       if (n > 1) await p.evaluate(() => { TYP79.regie.blatt(0); FP.bild(2); });
     }
+    // Die Figur unter „Zu Fuß“: ein fertig eingefärbtes Bild, dessen Farben der Schirm nicht selbst setzt. Abgelesen wird der Farbton.
+    const ton = h => { const [r, g, b] = rgb(h), mx = Math.max(r, g, b), sp = mx - Math.min(r, g, b); return 60 * (mx === r ? ((g - b) / sp + 6) % 6 : mx === g ? (b - r) / sp + 2 : (r - g) / sp + 4); };
+    const fern = (a, b) => Math.abs(((a - b) % 360 + 540) % 360 - 180), zaehle = (H, f) => H.reduce((s, n, i) => s + (f(i + 0.5) ? n : 0), 0);
+    const tonS = ton(probe.f.satt), tonG = ton(GELB), tonR = ton(ROT);
+    await p.evaluate(() => FP.geh('fuss'));
+    const heil = await p.evaluate(() => FP.toene({})), wund = await p.evaluate(() => FP.toene({ 'Right leg': { sev: 'Severe', tier: 3 }, 'Left arm': { sev: 'Moderate', tier: 2 } }));
+    const figEigen = zaehle(heil, t => fern(t, tonS) <= 25), figFremd = zaehle(heil, t => fern(t, tonS) > 25);
+    pruefe(figEigen >= 10000 && !figFremd, 'Magenta: Die Figur unter „Zu Fuß“ steht im Farbton des Schemas (' + figEigen + ' bunte Punkte um ' + Math.round(tonS) + '°, ' + figFremd + ' in einem anderen Farbton)');
+    const rote = zaehle(wund, t => fern(t, tonR) <= 10), gelbe = zaehle(wund, t => fern(t, tonG) <= 10), kalt = zaehle(wund, t => t > 70 && t < 290);
+    pruefe(rote >= 2000 && gelbe >= 2000 && !kalt, 'Magenta: Mit einem schwer verletzten Bein und einem verletzten Arm zeigt die Figur das Rot und das Gelb der Warnungen (' + rote + ' Punkte um ' + Math.round(tonR) + '°, ' + gelbe + ' um ' + Math.round(tonG) + '°), ' + kalt + ' Punkte in einem Farbton zwischen Gelbgrün und Blau');
     // dazu die Warnungen: Rakete im Anflug (Banner), Tod (Todesbild)
     await p.evaluate(() => { FP.geh('kampf'); TYP79.DEMO.rakFest = 2; FP.bild(12); }); for (const c of await p.evaluate(() => FP.male())) alle.add(c);
     await p.evaluate(() => { TYP79.DEMO.rakFest = 1; FP.bild(12); }); for (const c of await p.evaluate(() => FP.male())) alle.add(c);

@@ -1,4 +1,4 @@
-# SC Cockpit 5.10.2
+# SC Cockpit 5.11.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -20,6 +20,20 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.11.0
+
+- **Zu Fuß: die Figur als Hologramm, in allen drei Ansichten.** Unter „Zu Fuß“ steht eine neue Figur: ein Mensch im
+  Kampfanzug von vorn, fein gezeichnet und als Hologramm gemalt, mit Licht in waagerechten Zeilen auf einem runden
+  Leuchtsockel. Sie ist flach, es dreht sich nichts. Jede Ansicht malt sie in ihren Farben: Klassik leuchtend in der
+  gewählten Farbe, Leitstand nüchtern mit hellen Linien, Typ-79-C im gewählten Farbschema. Verletzungen und Rüstung
+  zeigt sie wie bisher: Ein verletztes Körperteil färbt sich, ein schwer verletztes blinkt, ein Platz ohne Rüstung
+  ist matter. Siehe „Bedienung: klassische Ansicht“.
+- **Typ-79-C: Systemzeilen nur noch etwa einmal je Minute, dafür mehr Star Citizen.** Die erfundenen Zeilen des
+  Fernschreibers kommen etwa einmal je Minute statt rund viermal, und jedes Mal steht nur eine Meldung da. Dazu gibt
+  es 33 neue, die nach der Technik von Star Citizen klingen, etwa „NAV · OM-TABELLE GELADEN · 6 MARKER“, „IFCS ·
+  TRÄGHEITSPLATTFORM ABGEGLICHEN“ oder „COMM · NORMZEIT SET · VERSATZ 3 MS“. Auch sie sind erfunden und reine Kulisse.
+  Siehe „Bedienung: Typ 79“.
 
 ## Neu in 5.10.2
 
@@ -566,6 +580,14 @@ Aufbau und Bedienung sind wie in Version 4: oben die Ansichtsleiste mit „Auto�
 Fenster der jeweiligen Ansicht. Knöpfe mit „halten“ lösen erst nach dem Halten aus, „Sperre“
 oben rechts schaltet alle Knöpfe ab. Doppelklick auf eine freie Stelle schaltet das Vollbild um.
 
+**Die Figur unter „Zu Fuß“** ist seit 5.11 ein Hologramm: ein Mensch im Kampfanzug von vorn, in der gewählten Farbe,
+auf einem runden Leuchtsockel. Sie ist ein flaches Bild und dreht sich nicht. Die Beschriftungen zeigen auf Kopf, Torso,
+Arme und Beine. Ein verletztes Körperteil färbt sich gelb (leicht), orange (mittel) oder rot (schwer), ein schwer
+verletztes blinkt dazu. Ein Körperteil ohne Rüstung ist matter gezeichnet. Verletzungen und Rüstung liest SC Cockpit
+aus der `Game.log`. Mit der Animationsstufe „Voll“ wandert ein Lichtband durch die Figur, sonst steht sie still. Der
+Leitstand zeigt dieselbe Figur in seinen Farben, Typ-79-C im gewählten Farbschema. Woher die Zeichnung stammt, steht
+unter „Lizenzen“.
+
 Unter „Optionen“:
 
 - **Profil**, **Sprache** und **Ansicht**: siehe oben.
@@ -710,7 +732,7 @@ direkt.
 | Bergung | Strahl, mit den Befehlen für Strahl, Aufsätze, Abstand und Traktorstrahl |
 | Tanken | Tanks |
 | Quantum | Bahn: Sternstreifen, Ziel, Ankunft, Antrieb, Spule und Eichung; daneben Antrieb sowie Reise und Sitzung |
-| Zu Fuß | Körper (mit Gepäck und Gesten), Umgebung |
+| Zu Fuß | Körper: die Figur als Hologramm mit Rüstung und Verletzungen, daneben Gepäck und Gesten; Umgebung |
 | Trading | Routen, Logbuch, Finanzen |
 | Inventar | Blueprints, Schiffe |
 
@@ -751,11 +773,15 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 - **Einschalten**: Das Bild läuft an, der Rechner meldet Version, Datenstand, Profil und Verbindung.
 - **Neuer Auftrag**: Er läuft als Laufschrift über den Fernschreiber im Fenster „Auftrag“. Ein Tipp auf den
   Fernschreiber schreibt den verfolgten Auftrag noch einmal.
-- **Systemzeilen**: Hat der Fernschreiber nichts zu melden, schreibt er ab und zu eine matte Zeile über sich
-  selbst, im Mittel rund vier je Minute, mit einer Kennung davor: SYS, MEM, BUS, CLK, TTY, DBG oder I/O. Diese
-  Zeilen sind erfunden, auch ihre Zahlen. Sie sagen nichts über dein Schiff, deine Figur oder die Verbindung und stehen nie in Gelb oder Rot. Es
-  stehen höchstens drei davon unter den echten Zeilen, die nächste echte Meldung räumt sie weg. Beim Einschalten, im
-  Tod, unter einem Banner und mit „Bewegung reduzieren“ kommen keine. Sie machen keinen Ton.
+- **Systemzeilen**: Hat der Fernschreiber nichts zu melden, schreibt er etwa einmal je Minute eine matte Zeile, mit
+  einer Kennung davor. Die einen handeln vom Gerät selbst (SYS, MEM, BUS, CLK, TTY, DBG, I/O), die anderen klingen
+  nach der Technik von Star Citizen (NAV, IFCS, AVI, MFD, HUD, MOBI, COMM, REG, ATC, SIG, LOG), etwa „NAV · OM-TABELLE
+  GELADEN · 6 MARKER“ oder „MOBI · JOURNAL INDIZIERT · 48 EINTRÄGE“. Es gibt 69 verschiedene. Diese Zeilen sind
+  erfunden, auch ihre Zahlen. Sie sagen nichts über dein Schiff, deine Figur, deinen Auftrag oder die Verbindung und
+  stehen nie in Gelb oder Rot. Über ein Bauteil, das die Anzeige überwacht, steht höchstens, dass eine Messreihe
+  abgelegt wurde (Kennung LOG), nie, wie es ihm geht. Zeilen über die Technik eines Schiffs kommen nur, solange du in
+  einem Fahrzeug sitzt. Es stehen höchstens drei davon unter den echten Zeilen, die nächste echte Meldung räumt sie
+  weg. Beim Einschalten, im Tod, unter einem Banner und mit „Bewegung reduzieren“ kommen keine. Sie machen keinen Ton.
 - **Wer meldet**: Auf dem Schirm spricht das Gerät. Eine Störung meldet „das Bordsystem“, eine Aktion lehnt „das
   System“ ab. Gemeint ist in beiden Fällen, was das Spiel meldet. Wo das Spiel etwas nicht meldet, steht „nicht
   erfasst“ oder „unbekannt“.
@@ -821,8 +847,8 @@ Gut zu wissen:
   4K-Bildschirm nicht so flüssig wie bisher, wähle WQHD: Das kostet etwa so viel wie 5.9.1. Mit einer echten
   Grafikkarte ist das ungemessen.
 - **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort und schreibt
-  keine Systemzeilen, Gitter, Sterne, Sternstreifen und Suchstrahl stehen still. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der
-  Höhe nur in Stufen an. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
+  keine Systemzeilen, Gitter, Sterne, Sternstreifen und Suchstrahl stehen still, ebenso das Lichtband der Figur unter
+  „Zu Fuß“. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der Höhe nur in Stufen an. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
 - **„Systemzeilen in der Laufschrift“** (ab Werk an): schaltet die erfundenen Zeilen des Fernschreibers aus und ein.
   Echte Meldungen kommen immer.
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
@@ -967,7 +993,8 @@ Stufen der klassischen Ansicht und des Leitstands:
 | Dezent (Vorgabe) | nur aus Anlass: Raketenwarnung, Warnblinken, Meldungen, Übergänge beim Umschalten |
 | Voll | alles wie in Version 4: Sterne, Suchstrahlen, Schimmer, nachgleitende Zeiger und Balken, dauernd. Kommen die Bilder nicht nach, stehen die Sterne für 30 Sekunden |
 
-Das Ruckeln bei Treffern hat seinen eigenen Schalter.
+Das Ruckeln bei Treffern hat seinen eigenen Schalter. Die Figur unter „Zu Fuß“ steht in „Aus“ und „Dezent“ still, in
+„Voll“ wandert ein Lichtband durch sie. Ein schwer verletztes Körperteil blinkt in jeder Stufe.
 
 **Seit 5.4** steht das Sternbild der Stufe „Dezent“ auch im Quantensprung. Im nachgebauten Sprung fiel die Rechenzeit des
 Hauptthreads dadurch von 120 auf 53 ms je Sekunde. Die Tabellen unten sind älter und enthalten das noch nicht.
@@ -1372,9 +1399,54 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Nicht gelaufen sind die Probe der Auswahl beim Start (605 Punkte) und die Messung der Töne: An beiden hat sich
   nichts geändert. Eine winzige Abweichung in Türkis: Der Leuchtpunkt „Daten“ am Gehäuse ist in Ruhe jetzt in der
   dunklen Farbe des Schemas gezeichnet (#0e453f statt #0e3a34).
+- **5.11.0** (die Figur unter „Zu Fuß“ als Hologramm in allen drei Ansichten; Typ-79-C: Systemzeilen etwa einmal je
+  Minute und 33 neue): geprüft im Test-Browser ohne Grafikkarte und mit den Beispieldaten der Demo.
+  - Die Figur, 123 Punkte (neues Werkzeug `figur/figur.cjs`). Klassik und Leitstand je in acht Fenstergrößen von 4K
+    bis zum Handy, auch hochkant und mit doppelter und dreifacher Punktdichte: Die Zeichenfläche deckt ihr Feld
+    Punkt für Punkt, die Figur steht ganz im Feld, die sechs Beschriftungen liegen im Fenster und überdecken einander
+    nicht, und ihre Punkte sitzen auf dem Körperteil (größte Abweichung 0,6 Punkte). Auf Full HD: Ein verletztes
+    Körperteil steht in der Farbe seiner Schwere, so wie der Punkt seiner Beschriftung, ein Bein bis hinunter zum
+    Fuß. Das schwer verletzte blinkt einmal je Sekunde, in „Aus“ im Takt der Seite. Ein Platz ohne Rüstung ist
+    matter, Klassik folgt der gewählten Farbe. In „Aus“ und „Dezent“ steht das Bild, in „Voll“ wandert das
+    Lichtband und hellt nur auf. Verlangt das Betriebssystem weniger Bewegung, steht es auch dann. Typ-79-C quer
+    und hochkant: Die Figur steht ganz im Feld der Grafik, Rot gibt es nur für ein schwer verletztes Körperteil, es
+    leuchtet einmal je Sekunde auf, das Lichtband bewegt nur die Figur, und mit „Bewegung reduzieren“ steht alles
+    still.
+  - Was die Figur kostet: Das stehende Bild entsteht einmal und wird nur neu gemalt, wenn sich Größe, Farbe,
+    Verletzungen oder Rüstung ändern. In „Voll“ kostet ein Bild ohne Grafikkarte 0,3 ms auf Full HD und 1,4 ms in
+    4K (Klassik; Leitstand 0,1 und 0,5 ms), gemalt wird zwanzigmal je Sekunde.
+  - Die Zeichnung: Das Werkzeug `quelltext/werkzeug/figur` erzeugt aus dem Grundkörper von MakeHuman Byte für Byte
+    die eingecheckte Tabelle.
+  - Die erfundenen Zeilen, 236 Punkte: Jeder der 69 Einträge ist in beiden Sprachen mit kleinsten, größten und
+    gezogenen Werten ausgeschrieben. Jede Zeile trägt ihre Kennung, keine enthält ein Wort, das nach Störung klingt
+    oder das man für eine Angabe über Pilot, Auftrag, Ort oder Verbindung halten könnte. Ein überwachtes Bauteil
+    kommt nur als abgelegte Messreihe unter LOG vor, und die breiteste Zeile passt hochkant in eine Reihe (463 von
+    466 Punkten). Über 400 Auftritte je Sprache: je Auftritt ein Eintrag, keiner wiederholt sich binnen zwanzig
+    Auftritten, zu Fuß kommt keine Zeile über die Technik eines Schiffs. Am laufenden Gerät gezählt: 21 Auftritte in
+    20 Minuten, das ist 1,05 je Minute (5.10.2: rund vier Zeilen je Minute), dazwischen 52 bis 65 Sekunden. Nach
+    einer echten Meldung kommt die nächste Zeile nicht früher als ohne sie. Das übrige Verhalten ist geprüft wie in
+    5.10.1, quer und hochkant.
+  - Die Farbschemata, 102 Punkte: wie in 5.10.2, dazu die Figur in Magenta. Sie kommt als fertig eingefärbtes Bild
+    auf den Schirm, darum liest die Prüfung ihre Farben vom Schirm ab: ohne Verletzung nur der Farbton des Schemas,
+    mit Verletzungen dazu das Rot und das Gelb der Warnungen.
+  - Englisch: alle 32 Bilder von Typ-79-C ohne unübersetzten, halb übersetzten oder gekürzten Text. Bedienprobe mit
+    echtem Zeiger wie in 5.10.0, quer und hochkant je 212 Punkte. Auflösung und Grafik in den Optionen, 38 Punkte.
+    Am Bild durchgesehen: „Zu Fuß“ in allen drei Ansichten mit und ohne Verletzungen, dazu der Fernschreiber mit
+    den neuen Zeilen.
+
+  Nicht gelaufen sind die Probe der Auswahl beim Start (605 Punkte) und die Messung der Töne: An beiden hat sich
+  nichts geändert. Die älteren Prüfskripte für Klassik und Leitstand liefen nicht, ihnen fehlten auf diesem Prüfstand
+  Bausteine (Playwright für Python, gRPC). Geändert ist in beiden Ansichten nur die Figur, und die prüft das neue
+  Werkzeug. Diese Fehler kamen bei der Prüfung heraus und sind behoben: Das Licht des Sockels verwusch in Klassik die
+  Farbe eines verletzten Beins (ein rotes Bein stand unten blassrosa da), jetzt bleibt die Farbe bis zum Fuß rein.
+  Und das Lichtband kostete in 4K 9,8 ms je Bild, weil es jedes Mal die ganze Figur neu rechnete. Jetzt rechnet es
+  nur seinen Streifen.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die Figur unter „Zu Fuß“ (5.11) mit dem echten Spiel: Verletzungen und Rüstung habe ich gestellt, nicht aus einer
+  echten `Game.log` gelesen (wie sie gelesen werden, ist unverändert). Wie das Hologramm auf einem echten Tablet oder
+  Handy und mit einer Grafikkarte aussieht und läuft, zeigt erst dein Blick darauf,
 - Typ 79 mit dem echten Spiel, unter Windows und mit einer echten Grafikkarte. Bekannt ist bisher nur, was Bilder
   eines Testers vom 27.12.2026 zeigen: Typ-79-C läuft mit dem echten Spiel, Anzeige und Reiter stimmen. Offen bleibt,
   wie flüssig das Bild läuft und wie viel Leistung es dem Spiel nimmt. Die Befehle gehen denselben Weg wie in den
@@ -1452,4 +1524,5 @@ B612, B612 Mono, Orbitron und Saira, für Typ 79 dazu Michroma, Oxanium, Saira S
 Ziffernschrift SCSegment aus DSEG7 (alle SIL Open Font License), three.js für die Grafik von Typ 79 (MIT),
 systray (Apache 2.0), go-qrcode (MIT), golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
 Grafiken, Logos oder Symbole aus dem Spiel verwendet. Die Draufsichten der Schiffe sind eigene, vereinfachte Zeichnungen
-ohne Freigabe von Cloud Imperium (`UMRISSE.txt`).
+ohne Freigabe von Cloud Imperium (`UMRISSE.txt`). Die Figur unter „Zu Fuß“ ist eine eigene Zeichnung: Der Kampfanzug ist
+selbst entworfen, die Körperform stammt aus dem gemeinfreien Grundkörper des Projekts MakeHuman (CC0 1.0, `FIGUR.txt`).

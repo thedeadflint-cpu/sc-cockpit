@@ -58,7 +58,68 @@ def umrisse():
 
 
 umr = umrisse()
-assert "</script" not in (gem + umr + discord + handel).lower()  # diese Teile stehen in jeder Seite in einem Skript-Element
+
+
+def figur():
+    """Figur unter „Zu Fuß“ (figur.json) für alle Ansichten: geprüft und knapp in figur.js eingesetzt."""
+    import base64
+
+    quelle = (here / "figur.js").read_text(encoding="utf-8")
+    assert quelle.count("/*FIGUR*/{}") == 1
+    roh = (here / "figur.json").read_bytes()
+    if len(roh) > 120_000:
+        raise SystemExit(f"figur.json: {len(roh) // 1024} KB sind zu viel, die Tabelle steht in jeder Ansicht (Graubild verkleinern, Linien vereinfachen)")
+    tab = json.loads(roh.decode("utf-8"))
+    tab.pop("_hinweis", None)
+    falsch = SystemExit("figur.json ist nicht in der Form, die figur.js beschreibt")
+    if set(tab) != {"b", "boden", "anker", "l", "t", "ton"}:
+        raise falsch
+    ganz = lambda v: isinstance(v, int) and not isinstance(v, bool)
+    b = tab["b"]
+    if not (isinstance(b, list) and len(b) == 2 and all(ganz(v) and v > 0 for v in b) and ganz(tab["boden"]) and 0 < tab["boden"] <= b[1]):
+        raise falsch
+
+    def punkte(d, mindestens):
+        """Punkte stehen als Differenzen. Prüft die Form und dass keiner außerhalb der Zeichnung liegt."""
+        if not (isinstance(d, list) and len(d) % 2 == 0 and len(d) >= 2 * mindestens and all(ganz(v) for v in d)):
+            raise falsch
+        x = y = 0
+        for i in range(0, len(d), 2):
+            x, y = x + d[i], y + d[i + 1]
+            if not (0 <= x <= b[0] and 0 <= y <= b[1]):
+                raise SystemExit("figur.json: Ein Punkt liegt außerhalb der Zeichnung")
+
+    if not (isinstance(tab["l"], list) and tab["l"]):
+        raise falsch
+    for e in tab["l"]:
+        if not (isinstance(e, list) and len(e) == 3 and e[0] in (1, 2, 3) and e[1] in (1, 2, 3, 4, 5, 6)):
+            raise falsch
+        punkte(e[2], 2)
+    if not (isinstance(tab["t"], dict) and set(tab["t"]) == {"1", "2", "3", "4", "5", "6"}):
+        raise SystemExit("figur.json: Unter t stehen die sechs Körperteile 1 bis 6")
+    for ringe in tab["t"].values():
+        if not (isinstance(ringe, list) and ringe):
+            raise falsch
+        for r in ringe:
+            punkte(r, 3)
+    # Bezugspunkte: Körperteile für Klassik und Leitstand, Rüstungsplätze für Typ-79-C
+    namen = {"kopf", "torso", "armR", "armL", "beinR", "beinL", "helm", "ruck", "brust", "arme", "unter", "beine"}
+    if not (isinstance(tab["anker"], dict) and set(tab["anker"]) == namen):
+        raise SystemExit("figur.json: Unter anker stehen genau diese Punkte: " + ", ".join(sorted(namen)))
+    for a in tab["anker"].values():
+        if not (isinstance(a, list) and len(a) == 2 and all(ganz(v) for v in a) and 0 <= a[0] <= b[0] and 0 <= a[1] <= b[1]):
+            raise falsch
+    kopf = "data:image/webp;base64,"
+    if not (isinstance(tab["ton"], str) and tab["ton"].startswith(kopf)):
+        raise SystemExit("figur.json: ton muss ein Graubild als Daten-URL sein (WebP)")
+    bild = base64.b64decode(tab["ton"][len(kopf):], validate=True)
+    if bild[:4] != b"RIFF" or bild[8:12] != b"WEBP":
+        raise SystemExit("figur.json: ton ist kein WebP-Bild")
+    return quelle.replace("/*FIGUR*/{}", json.dumps(tab, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/"))
+
+
+fig = figur()
+assert "</script" not in (gem + umr + fig + discord + handel).lower()  # diese Teile stehen in jeder Seite in einem Skript-Element
 
 # Klassische Ansicht und Leitstand entstehen aus derselben Quelle. Der Leitstand bekommt dazu sein Blatt
 # (leitstand/leitstand.js) und seine Gestaltung (leitstand/leitstand.css); LOOK sagt der Seite, welche der beiden sie ist.
@@ -119,8 +180,8 @@ def leitstand_schriften(text):
 
 
 def seite(quelle):
-    aus = quelle.replace("/*GEMEINSAM*/", gem + "\n" + umr).replace("/*HANDEL*/", discord + "\n" + handel)
-    assert "/*HANDEL*/" not in aus and "/*I18N*/" not in aus and "/*LOOK" not in aus and "/*UMRISSE*/" not in aus
+    aus = quelle.replace("/*GEMEINSAM*/", gem + "\n" + umr + "\n" + fig).replace("/*HANDEL*/", discord + "\n" + handel)
+    assert "/*HANDEL*/" not in aus and "/*I18N*/" not in aus and "/*LOOK" not in aus and "/*UMRISSE*/" not in aus and "/*FIGUR*/" not in aus
     return aus
 
 

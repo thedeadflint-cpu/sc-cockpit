@@ -1,4 +1,4 @@
-# SC Cockpit 5.10.2
+# SC Cockpit 5.11.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -20,6 +20,20 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.11.0
+
+- **On foot: the figure as a hologram, in all three views.** Under “On foot” there is a new figure: a person in a
+  combat suit seen from the front, finely drawn and painted as a hologram, with light in horizontal lines on a round
+  glowing base. It is flat and nothing rotates. Each view paints it in its own colors: Classic glowing in the chosen
+  color, Leitstand sober with light lines, Typ-79-C in the chosen color scheme. It shows injuries and armor as
+  before: an injured body part changes color, a severely injured one blinks, a place without armor is dimmer. See
+  “Classic view”.
+- **Typ-79-C: system lines only about once a minute, but more Star Citizen.** The invented lines of the teletype
+  now come about once a minute instead of about four times, and each time there is only one message. There are 33
+  new ones that sound like the technology of Star Citizen, such as “NAV · OM TABLE LOADED · 6 MARKERS”, “IFCS ·
+  INERTIAL PLATFORM ALIGNED” or “COMM · SET TIME BASE · SKEW 3 MS”. They too are invented and pure set dressing. See
+  “Typ 79 view”.
 
 ## New in 5.10.2
 
@@ -476,6 +490,14 @@ dashboard when the program starts, actions, monitor, connect tablet, diagnostics
 (off by default, stays on this PC, no names, balance or location), Discord and updates. Info shows the version and
 the state of the game data. The Leitstand has the same options in the same order.
 
+**The figure under “On foot”** has been a hologram since 5.11: a person in a combat suit seen from the front, in the
+chosen color, on a round glowing base. It is a flat picture and does not rotate. The labels point to head, torso, arms
+and legs. An injured body part turns yellow (minor), orange (moderate) or red (severe), and a severely injured one
+blinks as well. A body part without armor is drawn dimmer. SC Cockpit reads injuries and armor from the `Game.log`.
+With the animation level “Full” a band of light travels through the figure, otherwise it stands still. The Leitstand
+shows the same figure in its colors, Typ-79-C in the chosen color scheme. Where the drawing comes from is described
+under “Licenses”.
+
 
 ## Leitstand view
 
@@ -574,7 +596,7 @@ directly.
 | Salvage | Beam, with the commands for beam, modifiers, spacing and tractor beam |
 | Refuel | Tanks |
 | Quantum | Path: star streaks, destination, arrival, drive, spool and calibration; next to it drive data and trip and session |
-| On foot | Body (with equipment and emotes), Environment |
+| On foot | Body: the figure as a hologram with armor and injuries, next to it equipment and emotes; Environment |
 | Trading | Routes, Log, Finances |
 | Inventory | Blueprints, Ships |
 
@@ -618,12 +640,15 @@ far as the game reports it, and “N/A” when the command is not available righ
   connection.
 - **New contract**: it comes in as running text on the teletype in the window “Contract”. A tap on the teletype
   writes the tracked contract once more.
-- **System lines**: when the teletype has nothing to report, it writes a dim line about itself now and then, about
-  four a minute on average, with a tag in front: SYS, MEM, BUS, CLK, TTY, DBG or I/O. These lines are invented, and
-  so are their numbers.
-  They say nothing about your ship, your character or the connection and never appear in yellow or red. At most
-  three of them stand below the real lines, and the next real message clears them away. None appear during
-  power-on, during death, under a banner or with “Reduce motion”. They make no sound.
+- **System lines**: when the teletype has nothing to report, it writes a dim line about once a minute, with a tag in
+  front. Some are about the device itself (SYS, MEM, BUS, CLK, TTY, DBG, I/O), the others sound like the technology
+  of Star Citizen (NAV, IFCS, AVI, MFD, HUD, MOBI, COMM, REG, ATC, SIG, LOG), such as “NAV · OM TABLE LOADED · 6
+  MARKERS” or “MOBI · JOURNAL INDEXED · 48 ENTRIES”. There are 69 different ones. These lines are invented, and so
+  are their numbers. They say nothing about your ship, your character, your contract or the connection and never
+  appear in yellow or red. About a component that the display monitors, a line says at most that a series of
+  measurements was filed (tag LOG), never how the component is doing. Lines about the technology of a ship only come
+  while you sit in a vehicle. At most three of them stand below the real lines, and the next real message clears
+  them away. None appear during power-on, during death, under a banner or with “Reduce motion”. They make no sound.
 - **Who reports**: on the screen the device speaks. A fault is reported by “the onboard system”, an action is
   rejected by “the system”. In both cases this means what the game reports. Where the game does not report
   something, the screen says “not tracked” or “unknown”.
@@ -689,8 +714,8 @@ Good to know:
   4K. If it does not run as smoothly as before on a 4K screen, choose WQHD: that costs about as much as 5.9.1. With
   a real graphics card this is unmeasured.
 - **Reduce motion**: no flicker, no collapsing picture, the running text stands at once and writes no system lines,
-  the grid, the stars, the star streaks and the search beam stand still. The grid then does not turn with the heading either and follows the
-  altitude only in steps. If your operating system is set to reduce motion, this applies by itself.
+  the grid, the stars, the star streaks and the search beam stand still, and so does the band of light of the figure
+  under “On foot”. The grid then does not turn with the heading either and follows the altitude only in steps. If your operating system is set to reduce motion, this applies by itself.
 - **“System lines in the teletype”** (on by default): switches the invented lines of the teletype off and on. Real
   messages always come.
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
@@ -1053,7 +1078,46 @@ missile warning, On foot, the options and portrait. The check of the chooser (60
 sounds did not run: nothing about them has changed. One tiny deviation in turquoise: the “Data” light on the housing
 is now drawn in the dark color of the scheme when idle (#0e453f instead of #0e3a34).
 
-Not tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from
+5.11.0 (the figure under “On foot” as a hologram in all three views; Typ-79-C: system lines about once a minute and 33
+new ones) was tested the same way, in the test browser without a graphics card and with the sample data of the demo.
+The figure, 123 points (new tool `figur/figur.cjs`): Classic and Leitstand each in eight window sizes from 4K down to
+a phone, also in portrait and at double and triple pixel density. The canvas covers its field pixel for pixel, the
+figure stands completely inside the field, the six labels lie inside the window without covering each other, and their
+dots sit on the body part (largest deviation 0.6 pixels). On Full HD: an injured body part stands in the color of its
+severity, the same as the dot of its label, a leg all the way down to the foot. The severely injured one blinks once a
+second, with animations “Off” in the rhythm of the page. A place without armor is dimmer, and Classic follows the
+chosen color. With “Off” and “Subtle” the picture stands still, with “Full” the light band travels and only brightens,
+and when the operating system asks for reduced motion it stands still even then. Typ-79-C in landscape and portrait:
+the figure stands completely inside the field of the graphic, red exists only for a severely injured body part, it
+lights up once a second, the light band moves only the figure, and with “Reduce motion” everything stands still. What
+the figure costs: the standing picture is painted once and only again when size, color, injuries or armor change. With
+“Full” one frame costs 0.3 ms on Full HD and 1.4 ms in 4K without a graphics card (Classic; Leitstand 0.1 and 0.5 ms),
+painted twenty times a second. The drawing: the tool `quelltext/werkzeug/figur` reproduces the checked-in table byte
+for byte from the MakeHuman base mesh. The invented lines, 236 points: each of the 69 entries was written out in both
+languages with smallest, largest and drawn values. Every line carries its tag, none contains a word that sounds like a
+fault or could be taken for a statement about pilot, mission, place or connection. A monitored component appears only
+as a filed series of readings under LOG, and the widest line fits on one row in portrait (463 of 466 pixels). Over 400
+appearances per language: one entry per appearance, none repeats within twenty appearances, and on foot no line about
+a ship's technology comes up. Counted on the running device: 21 appearances in 20 minutes, that is 1.05 a minute
+(5.10.2: about four lines a minute), with 52 to 65 seconds in between. After a real message the next line comes no
+sooner than without it. The remaining behavior was checked as for 5.10.1, in landscape and portrait. The color
+schemes, 102 points: as for 5.10.2, plus the figure in Magenta. It reaches the screen as a finished, tinted picture,
+so the check reads its colors off the screen: without injuries only the hue of the scheme, with injuries also the red
+and the yellow of the warnings. English: all 32 pictures of Typ-79-C without untranslated, half-translated or
+shortened text. The pointer test as for 5.10.0, 212 points each in landscape and portrait. Resolution and graphics in
+the options, 38 points. Looked at on the picture: “On foot” in all three views with and without injuries, plus the
+teletype with the new lines. The check of the chooser (605 points) and the measurement of the sounds did not run:
+nothing about them has changed. The older test scripts for Classic and Leitstand did not run either, this test stand
+lacked parts they need (Playwright for Python, gRPC). In both views only the figure has changed, and the new tool
+checks it. Two defects came out of the testing and were fixed: in Classic the light of the base washed out the color
+of an injured leg (a red leg stood pale pink at the bottom), now the color stays clean down to the foot. And the light
+band cost 9.8 ms per frame in 4K because it recomputed the whole figure every time. Now it computes only its own
+strip.
+
+Not tested: the figure under “On foot” (5.11) with the real game. I set up injuries and armor by hand instead of
+reading them from a real `Game.log` (how they are read has not changed), and how the hologram looks and runs on a
+real tablet or phone and with a graphics card only your own look will show. Also not tested: Typ 79 with the real
+game, on Windows and with a real graphics card. All that is known so far comes from
 a tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still
 open: how smoothly the picture runs and how much performance it takes from the game. The commands take the same
 route as in the other views, but from Typ 79 I have only triggered them against the demo. The new sounds have only
@@ -1095,4 +1159,5 @@ Orbitron and Saira, for Typ 79 also Michroma, Oxanium, Saira Stencil One, Share 
 taken from DSEG7 (all SIL Open Font License), three.js for the graphics of Typ 79 (MIT), systray (Apache 2.0),
 go-qrcode (MIT), golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
 icons from the game are used. The top views of the ships are simplified drawings of my own without approval by
-Cloud Imperium (`UMRISSE.txt`).
+Cloud Imperium (`UMRISSE.txt`). The figure under “On foot” is a drawing of my own: the combat suit is my own design,
+the body shape comes from the public-domain base mesh of the MakeHuman project (CC0 1.0, `FIGUR.txt`, in German).
