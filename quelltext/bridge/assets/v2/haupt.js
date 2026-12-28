@@ -7,7 +7,7 @@ import { W, ladeDaten } from './daten/modell.js';
 import { DEMO } from './daten/demo.js';
 import { REITER, blaetterVon } from './blatt/blaetter.js';
 import { Regie } from './regie.js';
-import { Optionen } from './optionen.js';
+import { starteOptionen } from './optionen.js';
 import { TypC } from './typ/c.js';
 
 const el = id => document.getElementById(id);
@@ -33,22 +33,24 @@ export async function start() {
     f: f => { if (W.demo) return; RESTZEIT.neu(f); regie.paket(f); },
     weg: () => regie.weg()
   });
-  const optionen = new Optionen(regie, engine, look); regie.menue = () => optionen.auf();
-  el('updk').onclick = () => optionen.auf();
+  // Optionen: die Leiste am rechten Rand (ui/optionen.js). Die Taste „Menü“ des Geräts und die Taste M öffnen und schließen sie.
+  starteOptionen(regie, engine, look); regie.menue = () => OPT.um();
+  el('updk').onclick = () => OPT.auf('updates');
   DC.start(el('dcanker'));
   // Trading und Inventar melden neue Daten: Die Liste baut sich beim nächsten Takt neu auf
   HD.hooks.push(() => { regie.listSig = ''; }); INV.hooks.push(() => { regie.listSig = ''; });
   AFK.start({ daten: () => W.ok && !W.demo && W.status === 'connected' ? W.f : null, zuFuss: () => W.zuFuss, kann: a => !regie.E.sperre && regie.kann(a), act: a => regie.sende(a) });
 
-  // Tastatur: Pfeile links und rechts wechseln den Reiter, hoch und runter das Blatt, M öffnet die Optionen.
+  // Tastatur: Pfeile links und rechts wechseln den Reiter, hoch und runter das Blatt, M öffnet und schließt die Optionen.
   // Aktionen des Spiels liegen bewusst auf keiner Taste der Tastatur: Auch mit der Option „Reiter schalten auch das Schiff um“
-  // wechselt ein Pfeil nur die Anzeige.
+  // wechselt ein Pfeil nur die Anzeige. Steht der Fokus in den Optionen, gehören die Pfeile der Leiste.
   addEventListener('keydown', e => {
-    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(e.target.tagName)) return;
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || document.querySelector('dialog[open]') || /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (e.key === 'm' || e.key === 'M') { OPT.um(); e.preventDefault(); return; }
+    if (e.target.tagName === 'BUTTON' || (e.target.closest && e.target.closest('#opt'))) return;
     const i = REITER.findIndex(r => r[0] === regie.E.seite), n = REITER.length;
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') regie.reiter(REITER[(i + (e.key === 'ArrowRight' ? 1 : n - 1)) % n][0], true);
     else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { const b = blaetterVon(regie.V.seite).length; if (b > 1) regie.blatt((regie.V.blattNr + (e.key === 'ArrowDown' ? 1 : b - 1)) % b); }
-    else if (e.key === 'm' || e.key === 'M') optionen.auf();
     else return;
     e.preventDefault();
   });

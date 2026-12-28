@@ -44,6 +44,7 @@ uniform float uBlitz;      // Überhöhung beim Zusammenfallen
 uniform float uStoer;      // Bildstörung 0..1
 uniform float uRollen;     // Bild läuft senkrecht durch
 uniform float uRausch;
+uniform float uFlimm;      // Flimmern der Helligkeit: 1 = an, 0 = aus (Krisseln in den Optionen)
 uniform float uRot;        // Alarm: Bild schlägt nach Rot um
 uniform float uGlas;       // Stärke der Spiegelung
 uniform float uBrumm;      // wandernder dunkler Streifen
@@ -122,7 +123,7 @@ void main(){
   c *= mix(vec3(1.0), mk * 1.35 + 0.3, uMaske * (1.0 - smoothstep(0.22, 0.42, dm)));
   // Brummstreifen und Flimmern
   float brumm = 1.0 - uBrumm * pow(0.5 + 0.5 * sin(6.2831853 * (uv.y * 1.1 - t * 0.17)), 6.0);
-  float flimm = 1.0 + 0.010 * sin(t * 314.0) + 0.016 * (h11(floor(t * 50.0)) - 0.5);
+  float flimm = 1.0 + uFlimm * (0.010 * sin(t * 314.0) + 0.016 * (h11(floor(t * 50.0)) - 0.5));
   c *= brumm * flimm * uHell * uBlitz;
   // Rauschen und Schnee
   float n = h21(floor(uv * uAufl * 0.75) + floor(t * 30.0) * 17.0);

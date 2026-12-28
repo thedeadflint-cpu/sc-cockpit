@@ -94,7 +94,7 @@ export class TypC extends Typ {
     fs.raeumeNeben(); // die Kulisse beginnt im neuen Format von vorn
     fs.fertig = fs.umbrich(fs.fertig).slice(-(fs.max - 1)); fs.rest = fs.umbrich(fs.rest); fs.geaendert = true;
     this.herz = new Herzlinie({ w: F.pilot.w - 134, h: 62 }); if (this.todAn) this.herz.sterbe();
-    const H = this.herzOrt(); r.langesNachleuchten(H.x, H.y, H.w, H.h, 0.45);
+    this.setzeHerz(this.herzAn);
     this.neueGroesse();
     this.setzeFlaechen();
   }
@@ -119,6 +119,14 @@ export class TypC extends Typ {
     this.ledText = ''; this.malFest(); this.neuVoll = true;
   }
 
+  /* Puls-Animation (Optionen). An: Die Herzlinie läuft, und ihr Feld leuchtet länger nach als der Rest des Schirms. Aus: Sie
+     läuft nicht und wird nicht gezeigt, in ihrem Feld steht eine matte Grundlinie mit dem Hinweis. Das Feld leuchtet dann wie
+     der Rest: So muss die Grafik nach einer Änderung im Fenster nicht zwei Sekunden lang nachrechnen. */
+  setzeHerz(an) {
+    this.herzAn = !!an; const H = this.herzOrt();
+    if (this.herzAn) this.r.langesNachleuchten(H.x, H.y, H.w, H.h, 0.45); else this.r.langesNachleuchten();
+  }
+
   // ---- Stil der Laufschrift: breite Filmschrift
   stil(z) { return { f: 'film', px: z && z.u ? 11.5 : 11, sperr: 1.8 }; }
   // Text in der schmalen Technikschrift des Flachschirms
@@ -133,6 +141,8 @@ export class TypC extends Typ {
   notOrt() { const R = this.L.F.befehle; return { x: R.x + 10, y: R.y + 340, w: R.w - 20, h: 38 }; }
   knopfOrt(i) { const R = this.L.F.konto, w = (R.w - 28) / 3; return { x: R.x + 10 + i * (w + 4), y: R.y + R.h - 44, w, h: 34 }; }
   herzOrt() { const R = this.L.F.pilot; return { x: R.x + 10, y: R.y + 25, w: this.herz.w + 4, h: 66 }; }
+  // Feld im Fenster „Konto und Netz“ für die vier Zeilen, die sich laufend ändern (Server, Client, Paket, Bild)
+  taktOrt() { const R = this.L.F.konto; return { x: R.x + 9, y: R.y + 76, w: R.w - 18, h: 58 }; }
   schriftOrt() { const R = this.L.F.auftrag; return this.L.hoch ? { x: R.x + 2, y: R.y + 20, w: R.w - 4, h: R.h - 86 } : { x: R.x + 2, y: R.y + 20, w: R.w - 212, h: R.h - 22 }; }
   // Spalte der Tafeln rechts im Feld des Blatts
   spalte() { const Fd = this.FELD; return { x: Fd.x + Fd.w - TAFEL_B + 4, y: Fd.y + 3, w: TAFEL_B - 6, h: Fd.h - 6 }; }
@@ -300,7 +310,7 @@ export class TypC extends Typ {
     paar('auftrag', F.auftrag, () => this.maleAuftrag(Z, t), 'schrift', null, () => this.maleSchrift(Z, t));
     einzeln('werte', F.werte, () => this.maleWerte(Z, S));
     einzeln('befehle', F.befehle, () => this.maleBefehle(Z, S));
-    einzeln('konto', F.konto, () => this.maleKonto(Z));
+    paar('konto', F.konto, () => this.maleKonto(Z), 'takt', this.taktOrt(), () => this.maleTakt());
     if (alles) r.neu();
   }
   /* Das Fenster des Blatts in drei Lagen: Kopf (Rahmen, Titel, Blätter), Bild (die Grafik in ihrem Feld), Rest (Tafeln, Banner,
@@ -329,7 +339,7 @@ export class TypC extends Typ {
   maleSchnell(t) {
     const Z = this.Z, S = this.spur, fs = this.fs, blink = RUHIG.matches || (t % 1) < 0.5;
     this.pruefeBlatt(t, blink, false, false);
-    if (this.nimm('herz', () => this.maleHerz(S))) this.lege(this.pix(this.herzOrt()), ['herz'], false);
+    if (this.herzAn && this.nimm('herz', () => this.maleHerz(S))) this.lege(this.pix(this.herzOrt()), ['herz'], false);   // ohne Puls-Animation steht das Feld: Die Prüfung aller Fenster genügt
     if ((fs.geaendert || fs.schreibt) && this.nimm('schrift', () => this.maleSchrift(Z, t))) this.lege(this.schriftFeld(), ['schrift'], false);
     if ((this.halt.not > 0 || this.V.tasten.some((k, i) => k && k.halten && this.halt['taste-' + i] > 0)) && this.nimm('befehle', () => this.maleBefehle(Z, S))) this.lege(this.pix(this.L.F.befehle), ['befehle'], false);
   }
@@ -406,8 +416,13 @@ export class TypC extends Typ {
     });
   }
 
-  // Die Herzlinie in ihrem Feld (eigenes Stück: Sie läuft mit jedem Bild weiter)
-  maleHerz(c) { const H = this.herzOrt(); this.herz.zeichne(c, H.x + 2, H.y + 2, this.herzFarben(C), 1.5); }
+  // Die Herzlinie in ihrem Feld (eigenes Stück: Sie läuft mit jedem Bild weiter). Ohne Puls-Animation: Grundlinie und Hinweis.
+  maleHerz(c) {
+    const H = this.herzOrt();
+    if (this.herzAn) { this.herz.zeichne(c, H.x + 2, H.y + 2, this.herzFarben(C), 1.5); return; }
+    this.Z.punkte(H.x + 8, H.x + H.w - 8, H.y + 2 + Math.round(this.herz.h * 0.66), C.matt, 5);
+    this.t(H.x + H.w / 2, H.y + 24, G('Herzlinie aus'), 9.5, C.matt, { aus: 'm', sperr: 1.4, max: H.w - 16 });
+  }
   // Pilot: Puls und Vitalwerte, links das Feld der Herzlinie
   malePilot(Z, c) {
     const R = this.L.F.pilot, p = W.pilot, H = this.herzOrt(), px = H.x + H.w + 12, sw = (R.w - 20) / 5;
@@ -704,20 +719,30 @@ export class TypC extends Typ {
     this.t(x + nw / 2, y + 23.5, halt > 0 ? G('Halten') + ' …' : G('Notausstieg') + ' · ' + G(frei ? '1,5 s halten' : 'n/v'), 11.5, halt > 0.4 ? C.rotTinte : frei ? C.rot : '#c22a18', { aus: 'm', sperr: 1.8, gewicht: 700, max: nw - 56, fett: halt > 0.4 ? 0.6 : 0 });
   }
 
-  // ---- Konto und Netz: Kontostand, Server, Sitzung, das Bild des Schirms (Punkte, Bildrate, Gütestufe), Bedienung
+  // ---- Konto und Netz: Kontostand und Bedienung. Server, Sitzung und das Bild des Schirms stehen in einem eigenen Feld (maleTakt)
   maleKonto(Z) {
-    const R = this.L.F.konto, V = this.V, r = this.r, e = this.e, sv = W.server, b = R.w - 20;
+    const R = this.L.F.konto, V = this.V, b = R.w - 20;
     this.t(R.x + 10, R.y + 36, G('Kontostand') + ' AUEC', 9.5, C.mittel, { sperr: 1.6, max: b });
     this.t(R.x + 10, R.y + 68, zahl(W.konto) ? NF0.format(W.konto) : '--', 30, zahl(W.konto) ? C.weiss : C.matt, { max: b });
-    this.t(R.x + 10, R.y + 86, serverText(), 10, C.klar, { sperr: 0.6, max: b });
-    this.t(R.x + 10, R.y + 100, 'CLIENT ' + (zahl(sv.fps) ? Math.round(sv.fps) : '--') + ' FPS · ' + G('Paketverlust') + ' ' + (zahl(sv.verlust) ? NF1.format(sv.verlust) + ' %' : '--'), 10, C.mittel, { sperr: 0.6, max: b });
-    this.t(R.x + 10, R.y + 114, G('Paket') + ' ' + paket() + ' · ' + G('Sitzung') + ' ' + sitzung(), 10, C.mittel, { sperr: 0.6, max: b });
-    this.t(R.x + 10, R.y + 128, G('Bild') + ' ' + r.cv.width + ' × ' + r.cv.height + ' · ' + Math.round(e.fpsMess.wert) + ' FPS · ' + LX('Stufe', 'Level').toUpperCase() + ' ' + (e.guete === 'mittel' ? LX('Mittel', 'Medium').toUpperCase() : G(STUFE[e.guete] || e.guete)), 10, C.mittel, { sperr: 0.6, max: b });
     [['sperre', G('Sperre'), G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre, C.warn], ['menue', G('Menü'), G('Optionen'), false], ['ton', G('Ton'), G(V.ton ? 'Ein' : 'Aus'), V.ton, C.flaeche]].forEach(([id, name, text, an, farbe], i) => {
       const { x, y, w, h } = this.knopfOrt(i), druck = this.gedrueckt('knopf-' + id), voll = an ? { fett: 0.6 } : null;
       if (an) Z.flaeche(x, y, w, h, druck ? C.hell : farbe); else Z.kasten(x, y, w, h, druck ? C.hell : C.matt, 1);
       this.t(x + 7, y + 13, name, 9.5, an ? '#000' : C.mittel, { sperr: 1.2, gewicht: 700, max: w - 14, ...voll }); this.t(x + 7, y + 28, text, 11.5, an ? '#000' : C.hell, { sperr: 0.8, gewicht: 700, max: w - 14, ...voll });
     });
+  }
+  /* Die vier Zeilen im Konto-Fenster, die sich laufend ändern: Server, Client, Paketzähler mit Sitzung, das Bild des Schirms (Punkte,
+     Bildrate, Gütestufe). Sie haben ihr eigenes Feld (taktOrt) und stehen einmal je Sekunde neu, im Takt der Uhr im Kopfband.
+     Bis 5.12 entstand ihretwegen das ganze Fenster mit jedem Datenpaket neu, und kein Bild glich dem vorigen. */
+  maleTakt() {
+    const R = this.L.F.konto, r = this.r, e = this.e, sv = W.server, ks = this.V.uhr + '|' + r.cv.width + '|' + r.cv.height + '|' + e.guete + '|' + W.ok + '|' + W.status;
+    if (ks !== this.taktKs || !this.taktZeilen) {
+      this.taktKs = ks;
+      this.taktZeilen = [serverText(),
+        'CLIENT ' + (zahl(sv.fps) ? Math.round(sv.fps) : '--') + ' FPS · ' + G('Paketverlust') + ' ' + (zahl(sv.verlust) ? NF1.format(sv.verlust) + ' %' : '--'),
+        G('Paket') + ' ' + paket() + ' · ' + G('Sitzung') + ' ' + sitzung(),
+        G('Bild') + ' ' + r.cv.width + ' × ' + r.cv.height + ' · ' + Math.round(e.fpsMess.wert) + ' FPS · ' + LX('Stufe', 'Level').toUpperCase() + ' ' + (e.guete === 'mittel' ? LX('Mittel', 'Medium').toUpperCase() : G(STUFE[e.guete] || e.guete))];
+    }
+    this.taktZeilen.forEach((z, i) => this.t(R.x + 10, R.y + 86 + i * 14, z, 10, i ? C.mittel : C.klar, { sperr: 0.6, max: R.w - 20 }));
   }
 
   // ---- Schnittstelle der Regie

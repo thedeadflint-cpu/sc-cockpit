@@ -455,6 +455,77 @@ const QWARN = {
   navKurz() { const n = this.nav; return !n ? '' : n.art === 'spult' ? 'NAV nicht bereit' : 'NAV ohne Wirkung'; },
   navText() { const n = this.nav; return !n ? null : n.art === 'spult' ? ['NAV-Modus nicht bereit', Tf('Der Antrieb spult seit {0} s. Mögliche Quantum-Sperre.', Math.round((performance.now() - n.seit) / 1000))] : ['NAV-Modus nicht erreicht', T('Der Wechsel blieb ohne Wirkung. Mögliche Quantum-Sperre.')]; }
 };
+// ---------------------------------------------------------------- Abwehrhinweis und Nachfrage nach der Landung
+/* Abwehrhinweis bei Raketenwarnung: was zu tun ist, je nachdem, welche Gegenmaßnahmen an Bord sind. Eine Regel für alle
+   Ansichten. stufe: 0 = keine Warnung, 1 = eine Rakete hat uns erfasst, 2 = Rakete im Anflug. cm = {d, n}: Bestand an Decoys
+   und Noise, undefined, wo das Spiel ihn nicht meldet (es meldet ihn nur an einem Platz mit Waffensteuerung). Die Lenkart der
+   Rakete meldet das Spiel nicht. Die Texte stehen deutsch da, die Ansicht übersetzt sie beim Zeigen. */
+const ABWEHR = {
+  // Bestand aus dem Waffenteil eines Datenpakets
+  bestand(w) {
+    let d, n;
+    for (const c of (w && w.countermeasures) || []) { const t = String(c.type || '').replace(/^COUNTERMEASURE_TYPE_/, ''), a = Number(c.amount) || 0; if (t === 'DECOY') d = (d || 0) + a; else if (t === 'NOISE') n = (n || 0) + a; }
+    return {d, n};
+  },
+  // Die Schritte als Liste
+  rat(stufe, cm) {
+    const A = [], hatD = cm.d > 0, hatN = cm.n > 0, bekannt = cm.d !== undefined || cm.n !== undefined;
+    if (stufe === 0) {
+      if (!bekannt) return ['Gegenmaßnahmen meldet das Spiel nur an einem Platz mit Waffensteuerung.'];
+      A.push(hatN && hatD ? 'Bei einer Warnung: erst Noise, dann Decoys in kurzen Stößen.' : hatD ? 'Bei einer Warnung: Decoys in kurzen Stößen und ausweichen.' : hatN ? 'Bei einer Warnung: Noise setzen und ausweichen.' : 'Keine Gegenmaßnahmen an Bord. Bei einer Warnung bleibt nur Ausweichen.');
+      if (cm.d !== undefined && cm.d < 8) A.push('Decoys gehen zur Neige. Nach der Landung aufmunitionieren.');
+      return A;
+    }
+    if (!hatD && !hatN) A.push(bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : 'Gegenmaßnahmen auswerfen, falls vorhanden.');
+    if (hatN) A.push('Noise setzen. Es stört die Zielerfassung jeder Lenkart.');
+    if (hatD) A.push('Decoys in kurzen Stößen auswerfen.');
+    A.push('Quer zur Rakete drehen und boosten, nicht geradeaus fliehen.');
+    return A;
+  },
+  // Dasselbe in einem Satz, für ein Banner
+  kurz(stufe, cm) {
+    const hatD = cm.d > 0, hatN = cm.n > 0, bekannt = cm.d !== undefined || cm.n !== undefined;
+    if (!hatD && !hatN) return bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : stufe === 2 ? 'Täuschkörper auswerfen und Kurs hart ändern.' : 'Täuschkörper bereithalten.';
+    if (stufe !== 2) return 'Täuschkörper bereithalten.';
+    return hatN && hatD ? 'Noise setzen, Decoys auswerfen, quer zur Rakete boosten.' : hatN ? 'Noise setzen und quer zur Rakete boosten.' : 'Decoys auswerfen und quer zur Rakete boosten.';
+  }
+};
+/* Nachfrage „Gelandet. Wartung?“: Nach der Landung zeigt die Ansicht, was dem Schiff fehlt. Eine Regel für alle Ansichten.
+   Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen (Stationen, Raumhäfen, Landezonen) sind die
+   beste Näherung. wahl: 'zone' = nur dort, 'immer', 'aus'. Gefragt wird, wenn das Schiff seit zwei Sekunden steht, etwas
+   fehlt, der Spieler nicht „Später“ gewählt hat und er Pilot ist (nicht als Schütze oder Besatzung; fehlt die Rolle, wird
+   gefragt). Nach drei Sekunden in der Luft beginnt alles von vorn. Die Ansicht ruft neu() einmal je Datenpaket und zeigt nur
+   an: Gewartet wird im Spiel. */
+const WARTUNG = {
+  seit: 0, luft: 0, weg: false,
+  TEILE: [['pwr', () => LX('Energie', 'Power')], ['cool', () => 'Kühlung'], ['thr', () => 'Triebwerke'], ['wpn', () => 'Waffen'], ['shld', () => 'Schildgeneratoren'], ['qdrv', () => 'Quantum-Antrieb'], ['radr', () => 'Radar']],
+  leer() { this.seit = 0; this.luft = 0; this.weg = false; },
+  spaeter() { this.weg = true; },
+  // Antwort: {gelandet, bedarf, zeigen}
+  neu(f, sd, wahl) {
+    const vs = f && f.vehicle && f.vehicle.state || null, fl = vs && vs.flight || null, ins = fl && fl.instruments || null, a = f && f.actor && f.actor.state || null, jetzt = performance.now();
+    const gelandet = !!(fl && fl.state && fl.state.isLanded) && (Number(ins && ins.speed) || 0) < 2;
+    if (gelandet) { if (!this.seit) this.seit = jetzt; this.luft = 0; }
+    else { if (!this.luft) this.luft = jetzt; if (jetzt - this.luft > 3000) { this.seit = 0; this.weg = false; } }
+    const bedarf = this.bedarf(vs, ins, f && f.weapons, sd), rolle = a && typeof a.crewRole === 'string' ? a.crewRole.replace(/^ACTOR_CREW_ROLE_/, '') : 'UNSPECIFIED';
+    const hier = wahl === 'immer' || (wahl !== 'aus' && !!(a && a.location && a.location.armisticeZone));
+    return {gelandet, bedarf, zeigen: hier && gelandet && jetzt - this.seit > 2000 && !this.weg && bedarf.length > 0 && (rolle === 'PILOT' || rolle === 'UNSPECIFIED')};
+  },
+  // Was dem Schiff fehlt: [Name, Wert, Stufe] mit Stufe 'r' (dringend), 'a' (auffällig) oder ''. sd: Werksdaten des Schiffs (cm = Täuschkörper ab Werk).
+  bedarf(vs, ins, w, sd) {
+    const aus = [], z = v => { if (v === undefined || v === null) return undefined; const n = Number(v); return Number.isFinite(n) ? n : undefined; }, pz = v => Math.round(Math.max(0, Math.min(1, v)) * 100) + ' %';
+    if (!vs) return aus;
+    const hp = z(vs.health); if (hp !== undefined && hp < 0.995) aus.push(['Rumpf', pz(hp), hp < 0.5 ? 'r' : 'a']);
+    const h2 = z(ins && ins.hydrogenFuel); if (h2 !== undefined && h2 < 0.9) aus.push(['Wasserstoff', pz(h2), h2 < 0.2 ? 'r' : '']);
+    const qf = z(ins && ins.quantumFuel); if (qf !== undefined && qf < 0.9) aus.push(['Quantum', pz(qf), qf < 0.15 ? 'r' : '']);
+    const an = LEUCHTEN.meld(vs);
+    if (an) { const schlecht = this.TEILE.filter(([k]) => /MINOR|MAJOR/.test(String(an[k] || ''))).map(([, name]) => name()); if (schlecht.length) aus.push(['Störungen', schlecht.join(', '), 'a']); }
+    // Täuschkörper: unter dem Bestand ab Werk (falls bekannt), sonst unter fünf Stück
+    const cc = ABWEHR.bestand(w), cap = (sd && sd.cm) || [0, 0], wenig = (v, c) => v !== undefined && v !== null && (c ? v < c : v < 5);
+    if (wenig(cc.d, cap[0]) || wenig(cc.n, cap[1])) aus.push(['Täuschkörper', 'Decoy ' + (cc.d ?? '—') + ', Noise ' + (cc.n ?? '—'), cc.d === 0 || cc.n === 0 ? 'r' : 'a']);
+    return aus;
+  }
+};
 // Warnton zum abgebrochenen Sprung: drei fallende Doppeltöne. Ob Töne an sind, entscheidet die Ansicht.
 // Solange die Seite nach dem Laden noch nie angetippt wurde, hält der Browser jeden Ton an. Dann wird die Tonausgabe erst geweckt;
 // gelingt das nicht gleich, bleibt es still: Ein Warnton, der Minuten später beim ersten Tipp nachkäme, wäre falsch.

@@ -4,7 +4,11 @@
 
    Zur Grafikkarte geht nur, was neu gemalt wurde: neu() meldet das ganze Bild, neuTeil() einen Ausschnitt. Die Röhre hat zwei
    Körper derselben Form: mesh zeigt das Bild und liegt in der Szene der Schirme (engine.schirme), loch ist sein Platzhalter im
-   Bild des Gehäuses und gehört in die Gruppe des Geräts. */
+   Bild des Gehäuses und gehört in die Gruppe des Geräts.
+
+   Ruhe: leuchte() meldet der Engine, ob der Schirm anders aussehen kann als im Bild davor. Das ist so, solange etwas neu gemalt
+   wurde, das Nachleuchten noch ausklingt, sich ein Wert des Shaders geändert hat oder etwas von der Zeit abhängt (Krisseln,
+   Störung). Sonst rechnet die Engine kein neues Bild (siehe „Ruhe“ in engine.js). */
 import * as THREE from '../lib/three.module.js';
 import { VS_VOLL, VS_SCHIRM, FS_SCHIRM, FS_LOCH, FS_NACHLEUCHTEN } from './shader.js';
 import { RUHIG, klemme } from './engine.js';
@@ -47,7 +51,7 @@ export class Roehre {
     this.u = {
       tBild: U(null), uAufl: U(new THREE.Vector2(1, 1)), uGroesse: U(new THREE.Vector2(o.w, o.h)), uEcke: U(o.ecke), uRand: U(o.rand),
       uZeit: U(0), uHell: U(0), uRaster: U(240), uRasterTiefe: U(o.rasterTiefe), uMaske: U(o.maske), uMaskeN: U(300), uEin: U(new THREE.Vector2(1, 1)), uBlitz: U(1),
-      uStoer: U(0), uRollen: U(0), uRausch: U(o.rausch), uRot: U(0), uGlas: U(o.glas), uBrumm: U(o.brumm), uSchwarz: U(o.schwarz), uGrund: U(new THREE.Color(o.grund)), uWoelb: U(o.woelb),
+      uStoer: U(0), uRollen: U(0), uRausch: U(o.rausch), uFlimm: U(1), uRot: U(0), uGlas: U(o.glas), uBrumm: U(o.brumm), uSchwarz: U(o.schwarz), uGrund: U(new THREE.Color(o.grund)), uWoelb: U(o.woelb),
       uStrahl: U(o.strahl), uZittern: U(o.zittern), tHaus: U(null), uBildAufl: U(new THREE.Vector2(1, 1))
     };
     this.#bild(Math.round(bw * o.scharf), Math.round(bh * o.scharf));
@@ -66,6 +70,9 @@ export class Roehre {
     this.mesh.material = this.matFein; engine.renderer.compile(engine.schirme, engine.kamera); this.mesh.material = this.mat; engine.renderer.compile(engine.schirme, engine.kamera);
     this.flaechen = []; this.decke = null; this.schmutz = true; this.an = false; this.anim = null; this.stoer = { bis: 0, von: 0, staerke: 0 }; this.rot = 0; this.hell = o.hell;
     this.licht = null; this.lichtStark = 0;
+    // Ruhe: wie viel vom alten Bild höchstens noch nachleuchtet (klingt, im Feld des langen Nachleuchtens klingtLang), und die Werte des Shaders vom letzten Bild
+    this.klingt = 0; this.klingtLang = 0; this.nachlauf = false; this.lang = null; this.mipWar = false; this.lief = false; this.frisch = true;
+    this.uNamen = Object.keys(this.u).filter(k => k[0] === 'u' && k !== 'uZeit'); this.uAlt = [];
     this.passe();
   }
 
@@ -137,12 +144,24 @@ export class Roehre {
   ein(sofort = false) { this.an = true; this.anim = sofort || RUHIG.matches ? null : { art: 'ein', t: 0, dauer: 0.72 }; if (!this.anim) this.#setze(1, 1, 1, 1); }
   aus(sofort = false) { this.anim = sofort || RUHIG.matches ? null : { art: 'aus', t: 0, dauer: 1.5 }; if (!this.anim) { this.an = false; this.#setze(1, 1, 1, 0); } return new Promise(r => { this.nachAus = r; if (!this.anim) r(); }); }
   stoerung(staerke = 1, sek = 0.28) { if (RUHIG.matches) return; this.stoer = { von: this.e.zeit, bis: this.e.zeit + sek, staerke }; }
-  langesNachleuchten(x, y, w, h, sek = 1.2) { this.matNach.uniforms.uLang.value.set(x / this.bw, 1 - (y + h) / this.bh, (x + w) / this.bw, 1 - y / this.bh); this.langZeit = sek; }
+  // Ein Feld des Bildes leuchtet länger nach (x, y, w, h in logischen Punkten). Ohne Angabe: keines mehr.
+  langesNachleuchten(x, y, w, h, sek = 1.2) {
+    this.klingt = 1;   // was gerade noch nachleuchtet, klingt ab jetzt nach der neuen Regel aus
+    if (x === undefined) { this.matNach.uniforms.uLang.value.set(2, 2, 2, 2); this.lang = null; this.klingtLang = 0; return; }
+    this.matNach.uniforms.uLang.value.set(x / this.bw, 1 - (y + h) / this.bh, (x + w) / this.bw, 1 - y / this.bh); this.langZeit = sek; this.lang = [x, y, x + w, y + h]; this.klingtLang = 1;
+  }
   #setze(sx, sy, blitz, hell) { this.u.uEin.value.set(sx, sy); this.u.uBlitz.value = blitz; this.u.uHell.value = hell * this.hell; this.pegel = hell; }
 
-  // ---- je Bild: Nachleuchten rechnen, Effekte fortschreiben
+  /* ---- je Bild: Effekte fortschreiben, Nachleuchten rechnen. Meldet, ob der Schirm danach anders aussehen kann als im Bild davor.
+     Das Nachleuchten wird nur gerechnet, solange es etwas zu tun hat: nach jedem Hochladen, bis vom alten Bild nichts mehr übrig
+     sein kann. Die Rechnung im Shader ist neu = max(Zeichnung, alt × Abklingen − 0,0012). Der Rest über der Zeichnung ist nach
+     einem Hochladen höchstens 1 und fällt mit jedem Durchlauf wie hier mitgerechnet (klingt, mit einem Promille Zugabe für die
+     Rundung der Grafikkarte). Ist er bei null, steht genau die Zeichnung im Speicher, und jeder weitere Durchlauf ergäbe dasselbe.
+     Am Prüfstand (FILM) und ohne Gleitkomma-Speicher läuft das Nachleuchten wie früher mit jedem Bild. */
   leuchte(dt, t) {
-    const u = this.u, o = this.o; u.uZeit.value = RUHIG.matches ? 0 : t;
+    const u = this.u, o = this.o, e = this.e, ruhig = RUHIG.matches; u.uZeit.value = ruhig ? 0 : t;
+    // Krisseln (Optionen): Stärke des Rauschens, und nur in voller Stärke flimmert die Helligkeit
+    u.uRausch.value = o.rausch * e.krissel; u.uFlimm.value = e.krissel >= 1 ? 1 : 0;
     if (this.anim) {
       const a = this.anim; a.t += dt; const s = klemme(a.t / a.dauer, 0, 1);
       if (a.art === 'aus') {
@@ -156,32 +175,62 @@ export class Roehre {
       }
     } else if (this.an) u.uHell.value = this.hell * (this.pegel === undefined ? 1 : this.pegel);
     // Flackern (beim Tod): Das Bild bricht in unregelmäßigen Abständen kurz ein, auf allen Röhren im selben Takt
-    if (this.flacker && !RUHIG.matches) u.uHell.value *= 1 - this.flacker * flackerTief(t);
+    if (this.flacker && !ruhig) u.uHell.value *= 1 - this.flacker * flackerTief(t);
     const st = this.stoer; u.uStoer.value = t < st.bis ? st.staerke * (1 - (t - st.von) / (st.bis - st.von)) : (this.dauerStoer || 0);
     u.uRot.value = this.rot;
     if (this.licht) this.licht.intensity = this.lichtStark * (this.an || this.anim ? klemme(u.uHell.value / this.hell, 0, 1.6) : 0) * (1 + this.rot * 0.4);
-    this.#lade();
-    const mip = this.mipImmer || !!this.anim; for (const z of this.rt) z.texture.mipmapsAutoUpdate = mip;
+    const geladen = this.#lade();
+    const mip = this.mipImmer || !!this.anim, mipNeu = mip !== this.mipWar; this.mipWar = mip; for (const z of this.rt) z.texture.mipmapsAutoUpdate = mip;
     this.mesh.material = mip ? this.mat : this.matFein;
-    const n = this.matNach.uniforms, k = o.abkling, f = RUHIG.matches || this.ohneNachleuchten ? 0 : 1;
-    n.uAbkling.value.set(f * Math.exp(-dt / k[0]), f * Math.exp(-dt / k[1]), f * Math.exp(-dt / k[2]));
-    n.uAbklingLang.value.setScalar(f * Math.exp(-dt / this.langZeit));
-    n.tAlt.value = this.rt[this.akt].texture; this.akt = 1 - this.akt;
-    this.e.durchlauf(this.matNach, this.rt[this.akt]);
-    u.tBild.value = this.rt[this.akt].texture;
+    const immer = !e.halb || !!window.FILM, offen = this.klingt > 0 || this.klingtLang > 0;
+    const lauf = immer || geladen || offen || this.nachlauf || (mip && mipNeu);   // die verkleinerten Kopien entstehen mit dem Durchlauf: Darum einer, sobald der Schirm sie braucht
+    if (lauf) {
+      const n = this.matNach.uniforms, k = o.abkling, f = ruhig || this.ohneNachleuchten ? 0 : 1;
+      n.uAbkling.value.set(f * Math.exp(-dt / k[0]), f * Math.exp(-dt / k[1]), f * Math.exp(-dt / k[2]));
+      n.uAbklingLang.value.setScalar(f * Math.exp(-dt / this.langZeit));
+      n.tAlt.value = this.rt[this.akt].texture; this.akt = 1 - this.akt;
+      e.durchlauf(this.matNach, this.rt[this.akt]);
+      u.tBild.value = this.rt[this.akt].texture;
+      if (f) {
+        this.klingt = this.klingt > 0 ? this.klingt * Math.exp(-dt / Math.max(k[0], k[1], k[2])) * 1.001 - 0.00119 : 0;
+        this.klingtLang = this.klingtLang > 0 && this.lang ? this.klingtLang * Math.exp(-dt / this.langZeit) * 1.001 - 0.00119 : 0;
+        this.nachlauf = offen && this.klingt <= 0 && this.klingtLang <= 0;   // ausgeklungen: ein Durchlauf zur Sicherheit, dann ist Ruhe
+      } else { this.klingt = 0; this.klingtLang = 0; this.nachlauf = false; }   // ohne Nachleuchten steht nach einem Durchlauf genau die Zeichnung da
+    }
+    // Hängt das Bild gerade von der Zeit ab? Krisseln, Flimmern, eine Störung, Brummstreifen und Zeilenzittern sehen in jedem Bild anders aus.
+    const laeuft = !ruhig && (u.uRausch.value > 0 || u.uFlimm.value > 0 || u.uStoer.value > 0 || u.uBrumm.value > 0 || u.uZittern.value > 0);
+    const gleich = this.#werteGleich(), anders = immer || lauf || mipNeu || !gleich || laeuft || laeuft !== this.lief || this.frisch;
+    this.lief = laeuft; this.frisch = false;
+    return anders;
+  }
+  // Die Werte des Schirm-Shaders (ohne Zeit und Bilder) mit denen vom letzten Bild vergleichen und merken
+  #werteGleich() {
+    const A = this.uAlt; let i = 0, gleich = true;
+    for (const name of this.uNamen) {
+      const v = this.u[name].value;
+      if (typeof v === 'number') { if (A[i] !== v) { A[i] = v; gleich = false; } i++; continue; }
+      const a = v.isColor ? v.r : v.x, b = v.isColor ? v.g : v.y, c = v.isColor ? v.b : 0;
+      if (A[i] !== a || A[i + 1] !== b || A[i + 2] !== c) { A[i] = a; A[i + 1] = b; A[i + 2] = c; gleich = false; }
+      i += 3;
+    }
+    return gleich;
   }
 
   /* Die Zeichnung zur Grafikkarte bringen: ganz oder nur die neu gemalten Ausschnitte. Sind die Ausschnitte zusammen größer
-     als das halbe Bild, geht es ganz. */
+     als das halbe Bild, geht es ganz. Meldet, ob etwas hochgeladen wurde. Danach leuchtet das alte Bild dort nach (klingt), im
+     Feld des langen Nachleuchtens nur, wenn der Ausschnitt es berührt. */
   #lade() {
-    const T = this.teile, H = this.cv.height, G = this.geladen;
+    const T = this.teile, H = this.cv.height, G = this.geladen, L = this.lang; let neu = false;
     if (!this.schmutz && T.length) { let summe = 0; for (const q of T) summe += q[2] * q[3]; if (summe > this.cv.width * H * 0.5) this.schmutz = true; }
-    if (this.schmutz) { this.tex.needsUpdate = true; this.schmutz = false; G.ganz++; G.punkte += this.cv.width * H; }
+    if (this.schmutz) { this.tex.needsUpdate = true; this.schmutz = false; G.ganz++; G.punkte += this.cv.width * H; neu = true; this.klingt = 1; this.klingtLang = L ? 1 : 0; }
     else for (const [x, y, w, h] of T) {
       this.kasten.min.set(x, y); this.kasten.max.set(x + w, y + h); this.ziel.set(x, y);
       this.e.renderer.copyTextureToTexture(this.quelle, this.tex, this.kasten, this.ziel); G.teile++; G.punkte += w * h;
+      neu = true; this.klingt = 1;
+      if (L && x < L[2] * this.sx && x + w > L[0] * this.sx && y < L[3] * this.sy && y + h > L[1] * this.sy) this.klingtLang = 1;
     }
     T.length = 0;
+    return neu;
   }
   // Was das Gehäuse von dieser Röhre sieht: ihren Schein, in Stufen von einem halben Prozent, und seine Farbe
   hausKennung() { const l = this.licht; return l ? Math.round(l.intensity / (this.lichtStark || 1) * 200) + '#' + l.color.getHex() : ''; }

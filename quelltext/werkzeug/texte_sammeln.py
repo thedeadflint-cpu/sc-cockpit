@@ -4,7 +4,7 @@ Aufruf: python3 texte_sammeln.py [--fehlend]"""
 import json, re, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "ui"
-FILES = [ROOT / "klassik" / "klassik.html", ROOT / "leitstand" / "leitstand.js", ROOT / "start" / "start.html", ROOT / "gemeinsam.js", ROOT / "handel.js", ROOT / "afk.js", ROOT / "inventar.js"]
+FILES = [ROOT / "klassik" / "klassik.html", ROOT / "leitstand" / "leitstand.js", ROOT / "start" / "start.html", ROOT / "gemeinsam.js", ROOT / "handel.js", ROOT / "afk.js", ROOT / "inventar.js", ROOT / "optionen.js"]
 # Version 2 (Typ 79): alle Module und die Seite. Die Schattierer (kern/shader.js) sind Programmtext und bleiben draußen.
 V2 = ROOT.parent / "v2"
 FILES += [f for f in sorted(V2.rglob("*.js")) if f.name != "shader.js"] + [V2 / "typ79.html"]

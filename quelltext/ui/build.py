@@ -25,6 +25,7 @@ assert gem_src.count('/*I18N*/"{}"') == 1
 gem = gem_src.replace('/*I18N*/"{}"', json.dumps(json.dumps(en, ensure_ascii=False, separators=(",", ":")), ensure_ascii=False).replace("</", "<\\/"))
 handel = (here / "handel.js").read_text(encoding="utf-8") + "\n" + (here / "afk.js").read_text(encoding="utf-8")  # Trading und AFK-Erinnerung: gemeinsame Teile der Ansichten
 handel += "\n" + (here / "inventar.js").read_text(encoding="utf-8")  # Inventar (Blueprints, Schiffsliste): nutzt die Dialoge aus handel.js
+handel += "\n" + (here / "optionen.js").read_text(encoding="utf-8")  # Optionen: ein Menü für alle Ansichten (Leiste rechts)
 discord = (here / "discord.js").read_text(encoding="utf-8")  # Discord: Bedienfeld der Ansichten
 
 

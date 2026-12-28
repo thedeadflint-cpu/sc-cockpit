@@ -134,9 +134,27 @@ LS = (() => {
       s += `<g id="lsQ${i + 1}" class="fd na"><path class="dr l" d="M490 ${y}H454M410 ${y}H358"/><path class="pf" d="M351 ${y}l8 -4v8Z"/>${sch(432, y)}</g><path class="mw" d="M150 ${y}H130"/>`;
       s += `<g id="lsQ${i + 6}" class="fd na"><path class="dr l" d="M498 ${y}H534M578 ${y}H630"/><path class="pf" d="M637 ${y}l-8 -4v8Z"/>${sch(556, y)}</g><path class="mw" d="M838 ${y}H858"${i === 3 ? ' id="lsMw_res" hidden' : ""}/>`;
     });
-    s += `<g id="lsFh" class="fl"><path class="fz" d="M372 604H250V567"/><path class="pf" d="M250 551l-8 16h16Z"/></g><g id="lsFq" class="fl"><path class="fz" d="M616 604H738V567"/><path class="pf" d="M738 551l-8 16h16Z"/></g>`;
-    s += `<g id="lsKk" class="kk"><path class="fz" d="M217 170V54H355M364 82H283V161"/><path class="pf" d="M363 54l-8 -4v8ZM283 169l-4 -8h8Z"/></g>`;
-    s += pumpe(336, 604, 0) + ventil(290, 604) + pumpe(652, 604, 1) + ventil(698, 604) + "</svg>";
+    s += "</svg>";
+    /* Fließende Leitungen (Treibstoff, Kühlkreis). Jedes gerade Stück ist ein Ausschnitt (.fs) mit einem eigenen kleinen Bild, das um eine
+       Musterlänge länger ist als der Ausschnitt. In der Stufe „Voll“ schiebt der Browser dieses Bild als Ganzes weiter (leitstand.css: lsfl,
+       lsfr, lsfo, lsfu); das erledigt die Grafikkarte. Bis 5.12 lief das Muster über stroke-dashoffset im großen Bild des Schemas: Das
+       rechnet der Browser selbst, 60-mal je Sekunde, und vermisst dabei jedes Mal das Blatt.
+       stueck: von (x1, y1) nach (x2, y2) in Flussrichtung, b breit, per = Länge des Strichmusters, s0 = Weg vom Anfang der Leitung bis
+       hierher (damit das Muster über die Ecke hinweg stimmt), v und n = Überstand an Anfang und Ende (an einer Ecke die halbe Breite). */
+    const stueck = (x1, y1, x2, y2, b, per, s0, v, n) => {
+      const quer = y1 === y2, r = Math.sign(quer ? x2 - x1 : y2 - y1), lang = Math.abs(quer ? x2 - x1 : y2 - y1) + v + n, P = 18, d = b + 2, c = d / 2, L = lang + P;
+      const ab = (((s0 - v - P) % per) + per) % per; // Stand des Musters am Anfang des Strichs
+      const x = quer ? Math.min(x1 - r * v, x2 + r * n) : x1 - c, y = quer ? y1 - c : Math.min(y1 - r * v, y2 + r * n);
+      const weg = quer ? (r > 0 ? `M0 ${c}H${L}` : `M${L} ${c}H0`) : (r > 0 ? `M${c} 0V${L}` : `M${c} ${L}V0`);
+      return `<div class="la fs" style="left:${x}px;top:${y}px;width:${quer ? lang : d}px;height:${quer ? d : lang}px"><svg class="la fg${quer ? (r > 0 ? "r" : "l") : (r > 0 ? "u" : "o")}" aria-hidden="true" width="${quer ? L : d}" height="${quer ? d : L}" fill="none" style="left:${quer && r > 0 ? -P : 0}px;top:${!quer && r > 0 ? -P : 0}px"><path class="fz" d="${weg}" stroke-dashoffset="${ab}"/></svg></div>`;
+    };
+    const klein = (x, y, w, h, innen) => `<svg class="la" aria-hidden="true" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}" fill="none" style="left:${x}px;top:${y}px">${innen}</svg>`; // ein Ausschnitt des Schemas als eigenes Bild
+    s += `<div id="lsFh" class="fl">${stueck(372, 604, 250, 604, 4, 18, 0, 0, 2)}${stueck(250, 604, 250, 567, 4, 18, 122, 2, 0)}${klein(240, 549, 20, 20, '<path class="pf" d="M250 551l-8 16h16Z"/>')}</div>`;
+    s += `<div id="lsFq" class="fl">${stueck(616, 604, 738, 604, 4, 18, 0, 0, 2)}${stueck(738, 604, 738, 567, 4, 18, 122, 2, 0)}${klein(728, 549, 20, 20, '<path class="pf" d="M738 551l-8 16h16Z"/>')}</div>`;
+    s += `<div id="lsKk" class="kk">${stueck(217, 170, 217, 54, 2, 9, 0, 0, 1)}${stueck(217, 54, 355, 54, 2, 9, 116, 1, 0)}${stueck(364, 82, 283, 82, 2, 9, 0, 0, 1)}${stueck(283, 82, 283, 161, 2, 9, 81, 1, 0)}`
+      + `${klein(353, 48, 12, 12, '<path class="pf" d="M363 54l-8 -4v8Z"/>')}${klein(277, 159, 12, 12, '<path class="pf" d="M283 169l-4 -8h8Z"/>')}</div>`;
+    // Pumpen und Ventile liegen über den Leitungen
+    s += klein(276, 590, 74, 28, pumpe(336, 604, 0) + ventil(290, 604)) + klein(638, 590, 74, 28, pumpe(652, 604, 1) + ventil(698, 604));
     const karte = (x, y, k, titel) => A(x, y - 26, 200, 52, "lc na", `<i class="lamp"></i><span class="ct mo"><b id="lsCt_${k}">${titel}</b><br><span id="lsCs_${k}" class="u">—</span></span>`, ` id="lsC_${k}"`);
     const feld = (x, y, innen, mehr) => A(x, y - 26, 114, 52, "lmf mo", innen, mehr);
     // Q9 trägt auf Schiffen mit Quantum-Störgerät oder EMP das Gerät: Sein Messfeld nennt die Reichweiten ab Werk und steht nur dann da.
@@ -152,7 +170,10 @@ LS = (() => {
       h += marke(337, y - 39, ABG[i][0]) + marke(825, y - 39, ABG[i + 5][0]);
       for (const [n, cx] of [[i, 432], [i + 5, 556]]) if (ABG[n][4]) h += `<button type="button" class="la lq" data-act="${ABG[n][4]}" style="left:${cx - 26}px;top:${y - 16}px;width:52px;height:30px" title="${ABG[n][1]} schalten" aria-label="${ABG[n][1]} schalten"></button>`;
     });
-    const reaktor = `<svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"><circle cx="22" cy="22" r="20" stroke-width="2"/><circle class="rt" cx="22" cy="22" r="13.5" stroke-width="3" stroke-dasharray="10 11.2"/><circle cx="22" cy="22" r="6" fill="currentColor" stroke="none"/></svg>`;
+    // Das Kraftwerk-Zeichen: Außenring und Kern stehen, nur der Strichring dazwischen dreht sich. Er ist ein eigenes Bild über dem Zeichen,
+    // damit ihn die Grafikkarte dreht (leitstand.css: .rt). Als Kreis im selben Bild musste der Browser das Zeichen in jedem Bild neu malen.
+    const reaktor = `<span class="rk"><svg aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"><circle cx="22" cy="22" r="20" stroke-width="2"/><circle cx="22" cy="22" r="6" fill="currentColor" stroke="none"/></svg>`
+      + `<svg class="rt" aria-hidden="true" width="44" height="44" viewBox="0 0 44 44" fill="none" stroke="currentColor"><circle cx="22" cy="22" r="13.5" stroke-width="3" stroke-dasharray="10 11.2"/></svg></span>`;
     h += A(364, 26, 260, 84, "lc na", `${reaktor}<span class="ct mo"><b>Kraftwerk</b><br><span id="lsCs_pp" class="u">—</span></span>`, ' id="lsC_pp"') + marke(611, 13, "pp");
     h += `<button type="button" class="la lq" id="lsQ0b" data-act="v_power_toggle" data-confirm="1500" style="left:472px;top:115px;width:44px;height:52px" title="Hauptschalter: zum Ausschalten gedrückt halten" aria-label="Hauptschalter: zum Ausschalten gedrückt halten"><i class="hp"></i></button>`;
     h += A(372, 564, 112, 80, "ltank", `<span class="mo"><b>Wasserstoff</b><br><span id="lsH2">—</span></span>`, ' id="lsTh"') + A(504, 564, 112, 80, "ltank", `<span class="mo"><b>Quantum</b><br><span id="lsQf">—</span></span>`, ' id="lsTq"');
@@ -181,9 +202,12 @@ LS = (() => {
       if (k % 3) t += `<text x="${(cx + 157 * Math.sin(a)).toFixed(1)}" y="${(cy - 157 * Math.cos(a) + 4).toFixed(1)}">${String(k * 30).padStart(3, "0")}</text>`; }
     p += `<path d="${sp}" stroke="${STILL}"/><g id="lsSek"></g>`;
     for (const [r, l] of [[33, "25"], [66, "50"], [99, "75"]]) t += `<text x="${(cx + r * .707 + 2).toFixed(1)}" y="${(cy + r * .707 + 13).toFixed(1)}" paint-order="stroke" stroke="${BG}" stroke-width="4" stroke-linejoin="round" fill="${LINE}">${l}</text>`;
-    p += `<g class="mo" font-size="12" text-anchor="middle" fill="${MID}">${t}</g><path class="sw" d="M${cx} ${cy}V${cy - R}" stroke="${FLOW}" stroke-width="1.5" opacity=".85"/><circle cx="${cx}" cy="${cy}" r="4" fill="${BG}" stroke="${LINE}" stroke-width="1.5"/>`;
+    p += `<g class="mo" font-size="12" text-anchor="middle" fill="${MID}">${t}</g><circle cx="${cx}" cy="${cy}" r="4" fill="${BG}" stroke="${LINE}" stroke-width="1.5"/>`;
+    // Der Suchzeiger ist ein eigenes Bild über dem Diagramm: So dreht ihn die Grafikkarte. Als Strich im Diagramm selbst musste der Browser
+    // 60-mal je Sekunde das ganze Diagramm samt Leuchtschein neu malen. Er beginnt am Rand des Mittelpunkts, der sonst über ihm lag.
+    const zeiger = `<svg class="la sw" aria-hidden="true" width="296" height="296" viewBox="${cx - 148} ${cy - 148} 296 296" fill="none" style="left:${cx - 148}px;top:${cy - 148}px"><path d="M${cx} ${cy - 5}V${cy - R}" stroke="${FLOW}" stroke-width="1.5" opacity=".85"/></svg>`;
     const fl = (x, y, w, i, kls) => A(x, y, w, null, "lpf mo " + kls, `<span class="u" id="lsPn${i}"></span><b id="lsPv${i}"></b>`, ` id="lsPf${i}"`);
-    return `<svg id="lsPolarS" class="la gl" role="img" width="410" height="392" viewBox="0 0 410 392" fill="none" style="left:0;top:0">${p}</svg>` + reiter("Schild", "Polardiagramm")
+    return `<svg id="lsPolarS" class="la gl" role="img" width="410" height="392" viewBox="0 0 410 392" fill="none" style="left:0;top:0">${p}</svg>` + zeiger + reiter("Schild", "Polardiagramm")
       + fl(cx - 70, cy - 174, 140, 0, "q") + fl(cx - 70, cy + 148, 140, 1, "q") + fl(cx - 205, cy - 17, 62, 2, "s") + fl(cx + 143, cy - 17, 62, 3, "s")
       + marke(cx + 52, cy + 144, "f1") + marke(cx + 52, cy - 178, "f0") + marke(cx - 186, cy - 42, "f2") + marke(cx + 162, cy - 42, "f3")
       + A(290, 30, 110, null, "pg", `<span class="lb">Gesamt</span><b class="mo" id="lsShG">—</b><span class="mo dm" id="lsShHp"></span>`);
@@ -696,6 +720,8 @@ LS = (() => {
     taste("qm", vs ? (opm === "QUANTUM_NAVIGATION" ? "Modus ein" : "Modus aus") : "—", opm === "QUANTUM_NAVIGATION" ? "an" : "");
     if (seite === "flight") { const vtol = fs && fs.vtol !== undefined ? en(fs.vtol, "VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null;
       taste("mm", mm ? (TXT.mm[en(mm.mode, "VEHICLE_MASTER_MODE_")] || "—") : "—", !mm ? "" : mm.spooled ? "an" : "w"); taste("vtol", vtol ? TXT.dep[vtol] : "—", vtol === "DEPLOYED" ? "an" : ""); }
+    // Ohne Fahrzeug zeigen die Tasten des Schiffs nur Striche. Auf den Blättern, auf denen man üblicherweise zu Fuß ist, bleibt die Reihe dann weg.
+    zeig("Tasten", !!vs || !(seite === "foot" || seite === "trade" || seite === "inv"));
     /* Leiste: Discord und Sperre */
     // Knopf und Zahl der Leute im Kanal nehmen den Reitern Platz weg: erst beides setzen, dann die Reiter neu einpassen. Die Zahl ändert sich auch, während der Knopf steht.
     const d = typeof DC === "object" && DC && DC.st, dn = d && d.phase === "bereit" && d.kanal ? String((d.leute || []).length) : "", dz = el("DcN"), dneu = !!dz && dz._t !== dn;
