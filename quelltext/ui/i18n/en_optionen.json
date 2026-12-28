@@ -52,5 +52,13 @@
 "Fahrzeugwartung im mobiGlas, solange du im Pilotensitz bleibst.": "Vehicle Maintenance Services in the mobiGlas while you stay in the pilot seat.",
 "Noise setzen, Decoys auswerfen, quer zur Rakete boosten.": "Drop Noise, drop Decoys, boost perpendicular to the missile.",
 "Noise setzen und quer zur Rakete boosten.": "Drop Noise and boost perpendicular to the missile.",
-"Decoys auswerfen und quer zur Rakete boosten.": "Drop Decoys and boost perpendicular to the missile."
+"Decoys auswerfen und quer zur Rakete boosten.": "Drop Decoys and boost perpendicular to the missile.",
+"Schaden am Schiffsbild": "Damage on the ship outline",
+"Nur Anlagen": "Systems only",
+"Anlagen und Trefferseite": "Systems and hit side",
+"„Nur Anlagen“ färbt, was das Spiel meldet: gestörte Anlagen und den Zustand des Rumpfs. Mit Trefferseite ist auch die Seite schraffiert, auf der der Rumpf Schaden nahm. Sie ist geschätzt, denn das Spiel meldet nur einen Wert für den ganzen Rumpf: Die Seite folgt aus der Schildfläche, die dabei fällt oder leer ist.": "“Systems only” colours what the game reports: faulty systems and the state of the hull. With the hit side, the side where the hull took damage is hatched as well. It is an estimate, because the game reports only one value for the whole hull: the side follows from the shield face that drops or is empty at that moment.",
+"Treffer von der Seite": "Hit from the side",
+"Trefferseite geschätzt": "Hit side estimated",
+"Trefferseite": "Hit side",
+"geschätzt": "estimated"
 }

@@ -1,4 +1,4 @@
-# SC Cockpit 5.13.0
+# SC Cockpit 5.14.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -20,6 +20,21 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.14.0
+
+- **Schaden am Schiffsbild, in allen drei Ansichten.** Die Draufsicht deines Schiffs zeigt, welche Anlagen gestört
+  sind und auf welcher Seite der Rumpf Schaden nahm: Die Bereiche der sieben Anlagen färben sich nach ihrer
+  Warnleuchte im Spiel, die getroffene Seite ist schraffiert. In der Klassik in „Schilde und Schäden“, im Leitstand
+  im Riss und im Feld „Schild, Draufsicht“, in Typ-79-C im Fenster „Schiff“.
+- **Die Trefferseite ist geschätzt.** Das Spiel meldet nur einen Wert für den ganzen Rumpf, keine Bauteile und keine
+  Richtung. SC Cockpit schließt die Seite aus der Schildfläche, die beim Verlust fällt oder leer ist, und schreibt
+  „Trefferseite geschätzt“ dazu. Siehe „Schaden am Schiffsbild“.
+- **In den Optionen in drei Stufen schaltbar.** „Aus“, „Nur Anlagen“ (nur was das Spiel meldet) und „Anlagen und
+  Trefferseite“ (ab Werk). Optionen, Darstellung.
+- **Demo: „Treffer von der Seite“.** Unter Vorführen zeigt die Demo den Ablauf in einer halben Minute.
+
+Was mit dem echten Spiel noch offen ist, steht unter „Stand der Prüfung“.
 
 ## Neu in 5.13.0
 
@@ -622,6 +637,36 @@ deshalb seit 5.7 eigene, vereinfachte Umrisse mit: die Kontur von oben, Bug oben
 - Bilder oder Modelle aus dem Spiel sind nicht enthalten. Die Zeichnungen sind eine Fan-Arbeit ohne Freigabe von
   Cloud Imperium, siehe `lizenzen\UMRISSE.txt`.
 
+**Schaden am Schiffsbild.** Seit 5.14 zeigt die Draufsicht in allen drei Ansichten den Zustand des Schiffs, soweit das
+Spiel ihn meldet, und eine Schätzung darüber hinaus:
+
+| Was | Woher | Wie es aussieht |
+|---|---|---|
+| Sieben Anlagen: Radar, Schildgenerator, Kraftwerk, Kühlung, Waffen, Quantum-Antrieb, Triebwerke | Warnleuchten des Spiels | Bereich im Umriss gefüllt: orange bei einem Hinweis, rot bei einer Störung. Er blinkt, wenn die Leuchte im Spiel blinkt. Eine abgeschaltete Anlage hat in Leitstand und Typ-79-C einen gestrichelten Rand |
+| Rumpf als Ganzes | Wert des Spiels für das ganze Schiff | Rand des Umrisses: in Klassik und Leitstand orange unter 50 und rot unter 25 Prozent, in Typ-79-C unter 60 und unter 35 Prozent. In der Klassik dazu Risse |
+| Trefferseite: Bug, Heck, links, rechts | geschätzt | Seite schraffiert: orange, wenn sie ein Zehntel ihres Anteils am Rumpf verloren hat, rot ab der Hälfte. Darunter steht „Trefferseite geschätzt“ |
+
+- **Warum geschätzt:** Das Spiel färbt in seinem eigenen Hologramm einzelne Teile wie Flügel oder Bug. Diese Angaben
+  gibt es nicht heraus, auch nicht die Richtung eines Treffers oder den Stand der Panzerung. Gemeldet werden der Rumpf
+  als eine Zahl und der Schild je Fläche.
+- **Die Regel:** Sinkt der Rumpf, zählt der Verlust zu den Schildflächen, die in den letzten anderthalb Sekunden
+  gefallen sind (je stärker der Fall, desto mehr) oder leer sind. Meldet das Spiel den Fall des Schilds erst kurz nach
+  dem Rumpf, wartet der Verlust eine halbe Sekunde darauf. Gibt es keinen Hinweis, etwa bei einem Zusammenstoß, bei
+  unverändertem Schild oder wenn alle Flächen leer sind, bleibt der Verlust ohne Seite: Dann zeigt ihn nur der Rand.
+- **Zwei, eine oder vier Flächen:** Ein Schiff mit vier Schildflächen zeigt vier Seiten, eines mit zwei die vordere
+  und die hintere Hälfte. Bei einer Fläche rundum gibt es keine Seite.
+- **Reparatur:** Steigt der Rumpf wieder, schrumpfen alle Seiten im selben Verhältnis. Bei 100 Prozent ist das Bild
+  wieder frei.
+- **Was sich das Gerät merkt:** Die Seiten gelten je Gerät und je Schiffsklasse. Sie überstehen das Neuladen der
+  Seite, den Wechsel der Ansicht und das Aus- und Einsteigen, solange der Browser offen bleibt. Was in der
+  Zwischenzeit am Rumpf geschah, zählt ohne Seite. Ein Tablet, das erst nach dem Treffer dazukommt, zeigt deshalb
+  weniger als eines, das dabei war.
+- **Wo es danebenliegen kann:** wenn Geschosse den Schild durchschlagen, ohne ihn zu senken, oder wenn das Spiel
+  Schild und Rumpf zeitlich weit auseinander meldet. Mit dem echten Spiel ist die Regel noch nicht geprüft.
+- **Abschalten:** Optionen, Darstellung, „Schaden am Schiffsbild“. „Nur Anlagen“ zeigt allein, was das Spiel meldet.
+  „Aus“ lässt das Schiffsbild neutral; Zahlen, Schildring und die Liste der Anlagen bleiben.
+- Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
+
 
 ## Optionen
 
@@ -636,11 +681,11 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Sprache | Automatisch, Deutsch oder English |
 | Ansicht | Klassik, Leitstand oder Typ-79-C, dazu „Beim Start nach der Ansicht fragen“ |
 | Fenster, Anordnung, Automatischer Wechsel | nur Klassik und Leitstand, siehe dort |
-| Darstellung | Farbe (Klassik) oder Farbschema, Güte der Grafik, Auflösung und Kantenglättung (Typ-79-C), dann Bildrate, „Sparsam einstellen“, Töne und „Vollbild umschalten“ |
+| Darstellung | Farbe (Klassik) oder Farbschema, Güte der Grafik, Auflösung und Kantenglättung (Typ-79-C), dann Bildrate, „Sparsam einstellen“, „Schaden am Schiffsbild“ (Aus, Nur Anlagen, Anlagen und Trefferseite), Töne und „Vollbild umschalten“ |
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
-| Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung und einem Schiff mit Interdiction |
+| Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor, Tablet verbinden, Diagnose, Messprotokoll, dazu „Discord einrichten“ und die Updates |
 | Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
 
@@ -1218,7 +1263,8 @@ wieder so da. Sollen beide dasselbe zeigen, wähle auf beiden dasselbe Profil.
 
 Diese Dinge fehlen in der Telemetrie 5.0 und lassen sich deshalb nicht anzeigen oder steuern:
 Spielerzahlen, einzelne Türen (nur alle gemeinsam), Typ der anfliegenden Rakete, Auslösen von
-Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren, die Form des
+Täuschkörpern, Raketenbestand, Bergbau- und Scanwerte, Fluglage (Nicken, Rollen), Reparieren, den Zustand einzelner
+Rumpfteile, die Panzerung und die Richtung eines Treffers (siehe „Schaden am Schiffsbild“), die Form des
 Schiffs (gemeldet wird nur der Name seiner Klasse, siehe „Draufsicht des Schiffs“), Zustand und Auslösen von
 Quantum Snare, Quantum Dampener und EMP, Punktverteidigung (PDC), und ob dich jemand aus dem Sprung holt oder
 deinen Antrieb sperrt (siehe „Abgebrochener Quantensprung“ und „Interdiction und EMP“).
@@ -1643,6 +1689,34 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Zeichenfläche, darum entstand jedes Fenster nach neuem Text zweimal. Und die Fenster folgten einem Datenpaket über
   mehrere Bilder verteilt statt im selben Bild.
 
+- **5.14.0** (Schaden am Schiffsbild in allen drei Ansichten, Option in drei Stufen): geprüft im Test-Browser ohne
+  Grafikkarte, mit den Beispieldaten der Demo und am nachgebauten Spiel.
+  - Die Regel ohne Browser (neues Werkzeug `schaden/schaden.cjs`, 72 Punkte, mit gestellter Uhr): Eine Fläche fällt und
+    der Rumpf verliert, der Schild wird kurz nach dem Rumpf gemeldet, leere Flächen, alle Flächen leer, Zusammenstoß,
+    zwei Flächen, eine, keine, Reparatur, Aus- und Einsteigen, anderes Schiff, die drei Stufen, die Anlagen, der
+    Sitzungsspeicher. Über 4000 zufällige Pakete ist die Summe aller Seiten immer der gemeldete Verlust.
+  - Der Weg vom Spiel bis ins Bild (neues Werkzeug `schaden/ansichten.py`, 228 Punkte): Klassik, Leitstand mit Riss
+    und mit Lagefeld und Typ-79-C zugleich am nachgebauten Spiel. Jede Ansicht zeigt dieselbe Seite in derselben
+    Stufe, mit vier, zwei und einer Schildfläche, mit eigenem und allgemeinem Umriss, nach dem Neuladen der Seite,
+    nach dem Aus- und Einsteigen, nach einer Reparatur und am Platz des Schützen. Die Option ist mit echten Klicks im
+    Menü geschaltet. Keine Seite meldet einen Fehler.
+  - Am Bild angesehen: die drei Stufen in jeder Ansicht, Deutsch und Englisch, Typ-79-C quer und hochkant, das Fenster
+    „Schilde und Schäden“ der Klassik in sechs Fenstergrößen von 4K bis zum Handy, und alle 69 Zeichnungen mit ihren
+    Bereichen und den Keilen für vier und für zwei Flächen: Die Keile decken jeden Umriss ganz.
+  - Typ-79-C mit der neuen Szene „Treffer“: Teilbild gleich Vollbild quer und hochkant, 1316 Prüfungen, 1263
+    Zwischenbilder und 3840 Vergleiche der Textur ohne Befund. Ruhe im Bild, 43 Fälle quer und hochkant: 8060 Bilder,
+    2760 davon übersprungen und verglichen, keines sähe anders aus; mit „Bewegung reduzieren“ entstehen im Kampf mit
+    Schaden 18 von 90 Bildern, das Fenster „Schiff“ malt also nicht dauernd neu.
+  - Wie in 5.13.0 und ohne Befund: Bedienprobe mit echtem Zeiger quer und hochkant je 213 Punkte, Auswahl beim Start
+    606 Punkte, Farbschemata 102, Stabilität von Klassik und Leitstand 58 Punkte. Englisch: alle 35 Bilder von
+    Typ-79-C (neu: Treffer von der Seite) ohne unübersetzten, halb übersetzten oder gekürzten Text. Die Tests im
+    Programm laufen durch, das Windows-Programm lässt sich bauen.
+
+  Nicht gelaufen sind Auflösung und Grafik, der direkte Leseweg des Schirms, Figur, erfundene Zeilen, Töne und die
+  Leistungsmessung: An ihnen hat sich nichts geändert. Dieser Mangel kam bei der Prüfung heraus und ist behoben: Die
+  Seiten gingen verloren, sobald die Seite neu lud, etwa weil ein zweites Gerät im selben Profil eine Option
+  änderte. Jetzt merkt sie sich der Browser für die Sitzung.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
 - die Neuerungen von 5.13 mit einer echten Grafikkarte und dem echten Spiel: wie viel die Ruhe im Bild dort spart, wie
@@ -1668,6 +1742,11 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   endet (wie genau das Spiel Restzeit und Reststrecke am Ende meldet, weiß ich nicht), ob ein Dampener den Flugmodus
   wirklich im Spulen hält (das ist eine Annahme), ob das Spiel die elf Schiffe unter den Klassennamen der Spieldaten
   meldet, und ob die Werte ab Werk im Spiel so gelten,
+- den Schaden am Schiffsbild (5.14) mit dem echten Spiel: ob die geschätzte Seite zu dem passt, was das Hologramm im
+  Spiel zeigt. Offen ist, wie das Spiel Schild und Rumpf bei einem Treffer zeitlich meldet, ob Ballistik den Rumpf
+  trifft, ohne den Schild zu senken (dann bleibt der Verlust ohne Seite), in welcher Reihenfolge es zwei und vier
+  Schildflächen meldet (angenommen: vorn, hinten, links, rechts, wie der Schildring sie seit jeher zeigt) und wie viele
+  Flächen welches Schiff hat,
 - die Draufsicht mit dem echten Spiel: ob es jede Schiffsklasse unter dem Namen meldet, der in den Spieldaten steht.
   Bei einem anderen Namen bleibt der allgemeine Umriss. Gezeichnet sind die Umrisse nach Bildern, nicht nach dem
   Spiel: Ob du dein Schiff darin wiedererkennst, zeigt erst dein Blick darauf,

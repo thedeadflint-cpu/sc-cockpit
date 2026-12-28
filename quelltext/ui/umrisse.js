@@ -113,6 +113,17 @@ const RISS = (() => {
     const Z = {F, s, kontur, linien, X: u => cx + u * s, Y: u => cy + u * s, hw: (u, links) => breite(F, u, links) * s, wand: (u, links) => wand(F, u, links) * s};
     BILDER.set(merk, Z); return Z;
   }
+  /* Die Seiten des Fahrzeugs für die geschätzte Trefferseite (SCHADEN in gemeinsam.js): bei vier Schildflächen vier Keile von der
+     Mitte zu den Ecken des umschriebenen Rechtecks (v vorn, h hinten, l links, r rechts), bei zwei Flächen die vordere und die
+     hintere Hälfte. Sie reichen über die Kontur hinaus, die Ansicht beschneidet sie an ihr. keile rechnet für ein beliebiges
+     Rechteck (links, oben, rechts, unten), seiten für eine Zeichnung. */
+  function keile(xl, yo, xr, yu, n) {
+    const mx = (xl + xr) / 2, my = (yo + yu) / 2, P = (...p) => 'M' + p.map(q => r1(q[0]) + ' ' + r1(q[1])).join('L') + 'Z';
+    if (n === 2) return {v: P([xl, yo], [xr, yo], [xr, my], [xl, my]), h: P([xl, my], [xr, my], [xr, yu], [xl, yu])};
+    if (n !== 4) return {};
+    return {v: P([mx, my], [xl, yo], [xr, yo]), h: P([mx, my], [xr, yu], [xl, yu]), l: P([mx, my], [xl, yu], [xl, yo]), r: P([mx, my], [xr, yo], [xr, yu])};
+  }
+  const seiten = (Z, n) => { const B = Z.F.halb + 20; return keile(Z.X(-B), Z.Y(-520), Z.X(B), Z.Y(520), n); };
   /* Bereiche für die Anzeige der Anlagen im Fenster „Schilde und Schäden“: Radar am Bug, dahinter der Schild, Kraftwerk und Kühler
      mittschiffs, Waffen an der breitesten Stelle, Quantumantrieb achtern, Triebwerke am Heck. Die Lage ist schematisch, nicht die
      Lage der Bauteile im Schiff. Die Bereiche reichen über die Kontur hinaus und werden beim Zeichnen an ihr beschnitten.
@@ -143,5 +154,5 @@ const RISS = (() => {
     return {radr: kasten(-B, oben, B, rad), shld: mitte(U(-340), U(-265), .6, 30), pwr: mitte(U(-75), U(75), .3, 26), cool: beide(kb * .45, U(-55), kb * .8, U(55)),
       wpn: kasten(W.r * .55, W.y - 45, B, W.y + 45) + kasten(-B, W.y - 45, -W.l * .55, W.y + 45), qdrv: mitte(U(150), U(290), .3, 24), thr: kasten(-B, U(425), B, U(520))};
   }
-  return {schluessel, form, zeichnung, zonen, breite, pfad, ecken, zahl: KEYS.filter(k => typeof D[k] === 'object').length};
+  return {schluessel, form, zeichnung, zonen, seiten, keile, breite, pfad, ecken, zahl: KEYS.filter(k => typeof D[k] === 'object').length};
 })();

@@ -1,4 +1,4 @@
-# SC Cockpit 5.13.0
+# SC Cockpit 5.14.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -20,6 +20,21 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.14.0
+
+- **Damage on the ship outline, in all three views.** The top view of your ship shows which systems are faulty and on
+  which side the hull took damage: the areas of the seven systems are colored by their warning light in the game, the
+  side that was hit is hatched. In Classic in “Shields and damage”, in the Leitstand in the drawing and in the field
+  “Shield, top view”, in Typ-79-C in the window “Ship”.
+- **The hit side is an estimate.** The game reports only one value for the whole hull, no parts and no direction.
+  SC Cockpit infers the side from the shield face that drops or is empty when the hull loses, and labels it “Hit side
+  estimated”. See “Damage on the ship outline”.
+- **Three levels in the options.** “Off”, “Systems only” (only what the game reports) and “Systems and hit side”
+  (default). Options, Appearance.
+- **Demo: “Hit from the side”.** Under the demo showcases, it plays the sequence in half a minute.
+
+What is still open with the real game is listed under “State of testing”.
 
 ## New in 5.13.0
 
@@ -527,6 +542,36 @@ the ship in the ring of its shield faces) and on the Flight sheet (“Doors and 
   see `lizenzen\UMRISSE.txt` (in German).
 
 
+**Damage on the ship outline.** Since 5.14 the top view in all three views shows the state of the ship as far as the
+game reports it, and an estimate beyond that:
+
+| What | Source | How it looks |
+|---|---|---|
+| Seven systems: radar, shield generator, power plant, cooling, weapons, quantum drive, thrusters | warning lights of the game | area inside the outline filled: orange for a notice, red for a fault. It flashes when the light in the game flashes. A system that is switched off has a dashed border in Leitstand and Typ-79-C |
+| Hull as a whole | the game's value for the whole ship | border of the outline: in Classic and Leitstand orange below 50 and red below 25 percent, in Typ-79-C below 60 and below 35 percent. Classic adds cracks |
+| Hit side: bow, stern, left, right | estimated | side hatched: orange once it has lost a tenth of its share of the hull, red from half. Below it says “Hit side estimated” |
+
+- **Why estimated:** in its own hologram the game colors single parts such as a wing or the bow. It does not hand out
+  that information, nor the direction of a hit or the state of the armor. It reports the hull as one number and the
+  shield per face.
+- **The rule:** when the hull drops, the loss counts toward the shield faces that dropped in the last one and a half
+  seconds (the bigger the drop, the more) or are empty. If the game reports the shield drop shortly after the hull,
+  the loss waits half a second for it. Without any clue, for example after a collision, with an unchanged shield or
+  when all faces are empty, the loss stays without a side: then only the border shows it.
+- **Two, one or four faces:** a ship with four shield faces shows four sides, one with two shows the front and the
+  rear half. With a single face all around there is no side.
+- **Repair:** when the hull rises again, all sides shrink in the same proportion. At 100 percent the picture is clear.
+- **What the device remembers:** the sides belong to the device and to the ship class. They survive reloading the
+  page, switching the view and leaving and re-entering the ship, as long as the browser stays open. Whatever happened
+  to the hull in between counts without a side. A tablet that joins after the hit therefore shows less than one that
+  was there.
+- **Where it can be wrong:** when projectiles pass the shield without lowering it, or when the game reports shield and
+  hull far apart in time. The rule has not been tested with the real game yet.
+- **Switching it off:** Options, Appearance, “Damage on the ship outline”. “Systems only” shows just what the game
+  reports. “Off” leaves the ship outline neutral; numbers, shield ring and the list of systems stay.
+- The areas of the systems are placed schematically inside the outline, not where the components sit in the ship.
+
+
 ## Options
 
 Since 5.13 all three views have the same menu: a panel at the right edge, with the display still visible next to it.
@@ -540,11 +585,11 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Language | Automatic, Deutsch or English |
 | View | Classic, Leitstand or Typ-79-C, plus “Ask for the view at startup” |
 | Windows, Arrangement, Automatic switching | Classic and Leitstand only, see there |
-| Appearance | color (Classic) or color scheme, graphics quality, resolution and anti-aliasing (Typ-79-C), then update rate or frame rate, “Set to economical”, sounds and “Toggle full screen” |
+| Appearance | color (Classic) or color scheme, graphics quality, resolution and anti-aliasing (Typ-79-C), then update rate or frame rate, “Set to economical”, “Damage on the ship outline” (Off, Systems only, Systems and hit side), sounds and “Toggle full screen” |
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
-| Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning and a ship with interdiction |
+| Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode, full screen, opening the dashboard when the program starts, actions, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), plus “Set up Discord” and the updates |
 | Info | version, state of the game data, fonts and licenses |
 
@@ -975,7 +1020,8 @@ From the tablet you can change profiles and language, that is, only what concern
 
 These are missing in the 5.0 telemetry and cannot be shown or controlled: player counts,
 individual doors (only all together), the type of an incoming missile, launching
-countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing,
+countermeasures, missile stock, mining and scan values, attitude (pitch, roll), repairing, the state of single hull
+parts, the armor and the direction of a hit (see “Damage on the ship outline”),
 whether a landing pad offers services, the shape of the ship (only its class name is reported, see “Top view of
 the ship”), state and triggering of Quantum Snare, Quantum Dampener and EMP, point defense (PDC), and whether
 someone pulls you out of a jump or blocks your drive (see “Aborted quantum travel” and “Interdiction and EMP”).
@@ -1302,7 +1348,35 @@ teletype line lay exactly on the bound of its field, so it was missing or stayed
 Measuring a text width changed the font of the canvas, so every window was painted twice after new text. And the
 windows followed a data packet spread over several frames instead of in the same frame.
 
-Not tested: the new features of 5.13 with a real graphics card and the real game: how much the rest in the picture
+5.14.0 (damage on the ship outline in all three views, option in three levels), tested in the test browser without a
+graphics card, with the sample data of the demo and against the rebuilt game. The rule without a browser (new tool
+`schaden/schaden.cjs`, 72 points, with a set clock): a face drops and the hull loses, the shield is reported shortly
+after the hull, empty faces, all faces empty, collision, two faces, one, none, repair, leaving and re-entering,
+another ship, the three levels, the systems, the session storage. Over 4000 random packets the sum of all sides is
+always the reported loss. The path from the game to the picture (new tool `schaden/ansichten.py`, 228 points):
+Classic, Leitstand with the drawing and with the shield field, and Typ-79-C at the same time against the rebuilt game.
+Every view shows the same side at the same level, with four, two and one shield face, with its own and with the
+generic outline, after reloading the page, after leaving and re-entering, after a repair and in the gunner's seat. The
+option was switched with real clicks in the menu. No page reports an error. Looked at on the picture: the three levels
+in every view, German and English, Typ-79-C in landscape and portrait, the window “Shields and damage” of Classic in
+six window sizes from 4K to a phone, and all 69 drawings with their areas and the wedges for four and for two faces:
+the wedges cover every outline completely. Typ-79-C with the new scene “hit”: partial frame equals full frame in
+landscape and portrait, 1316 checks, 1263 intermediate frames and 3840 texture comparisons without a finding. Rest in
+the picture, 43 cases in landscape and portrait: 8060 frames, 2760 of them skipped and compared, none would look
+different; with “Reduce motion” 18 of 90 frames are computed in combat with damage, so the window “Ship” is not
+repainted all the time. As for 5.13.0 and without a finding: the pointer test in landscape and portrait, 213 points
+each, the chooser 606 points, the color schemes 102, stability of Classic and Leitstand 58 points. English: all 35
+pictures of Typ-79-C (new: hit from the side) without untranslated, half-translated or shortened text. The tests in
+the program pass, the Windows program builds. Resolution and graphics, the direct reading path of the screen, the
+figure, the invented lines, the sounds and the performance measurement did not run: nothing about them has changed.
+This defect came out of testing and was fixed: the sides were lost as soon as the page reloaded, for example because
+a second device in the same profile changed an option. Now the browser remembers them for the session.
+
+Not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
+in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
+without lowering the shield (then the loss stays without a side), in which order it reports two and four shield faces
+(assumed: front, rear, left, right, as the shield ring has always shown them) and how many faces which ship has. Also
+not tested: the new features of 5.13 with a real graphics card and the real game: how much the rest in the picture
 saves there, how “Reduced” looks on a real screen, and whether the defense hint and “Landed. Service?” in Typ-79-C
 come at the right time with real values (the rules are the same as in Classic and Leitstand). Also not tested: the
 rebuild of Typ-79-C (5.12) with a real graphics card. How much more smoothly the picture runs there has not been

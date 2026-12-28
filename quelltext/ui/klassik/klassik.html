@@ -266,6 +266,10 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .zone.minor{fill:rgba(255,177,59,.45);stroke:var(--amber)}
 .zone.major{fill:rgba(255,61,77,.55);stroke:var(--red)}
 .zone.flash{animation:blink 1s steps(1) infinite}
+/* Geschätzte Trefferseite (SCHADEN in gemeinsam.js): schraffiert, damit sie sich von den gemeldeten Anlagen abhebt */
+.seite{fill:none;stroke:none} .seite.s1{fill:url(#schrA)} .seite.s2{fill:url(#schrR)}
+#defSvg{grid-column:1;grid-row:1} #defInfo{grid-column:2;grid-row:1}
+#sdNote{grid-column:1;grid-row:1;align-self:end;justify-self:start;display:none;max-width:8.5rem;font-size:1.1rem;line-height:1.15;color:var(--label);pointer-events:none} #sdNote.show{display:block} /* in der freien Ecke unter dem Schildring */
 #hullBody{transition:stroke .3s}
 .shseg{fill:none;stroke-width:9;stroke-linecap:butt;transition:stroke .25s,opacity .25s}
 .facepct{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:17px}
@@ -1052,6 +1056,8 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
         <defs>
           <pattern id="cracks" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M2 8 L14 14 L10 24 L22 30 M24 2 L30 12 L38 14 M6 34 L16 38" stroke="#ff3d4d" stroke-width="1.2" fill="none"/></pattern>
           <clipPath id="hullClip"><path id="hullClipP" d=""/></clipPath>
+          <pattern id="schrA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(255,177,59,.14)"/><rect width="7" height="2.4" fill="#ffb13b" fill-opacity=".8"/></pattern>
+          <pattern id="schrR" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(255,61,77,.2)"/><rect width="7" height="3" fill="#ff3d4d" fill-opacity=".85"/></pattern>
         </defs>
         <circle cx="160" cy="160" r="156" fill="none" stroke="var(--holo)" stroke-opacity=".18" stroke-dasharray="1 4"/>
         <g id="shSegs"></g>
@@ -1059,6 +1065,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
           <path id="hullBody" d="M0 -98 L14 -70 L18 -36 L60 -8 L92 26 L92 44 L40 34 L26 62 L34 84 L12 80 L0 92 L-12 80 L-34 84 L-26 62 L-40 34 L-92 44 L-92 26 L-60 -8 L-18 -36 L-14 -70 Z" fill="rgb(var(--hr) / .04)" stroke="#7fa6bd" stroke-width="2" stroke-linejoin="round"/>
           <path id="hullCracks" d="M0 -98 L14 -70 L18 -36 L60 -8 L92 26 L92 44 L40 34 L26 62 L34 84 L12 80 L0 92 L-12 80 L-34 84 L-26 62 L-40 34 L-92 44 L-92 26 L-60 -8 L-18 -36 L-14 -70 Z" fill="url(#cracks)" opacity="0"/>
           <path id="hullLines" d="" fill="none" stroke="#7fa6bd" stroke-opacity=".45" stroke-linejoin="round"/>
+          <g id="seitG" clip-path="url(#hullClip)"><path class="seite" id="sd_v" d=""/><path class="seite" id="sd_h" d=""/><path class="seite" id="sd_l" d=""/><path class="seite" id="sd_r" d=""/></g>
           <g id="zoneG">
           <path class="zone" id="z_radr" d="M0 -92 L9 -72 L-9 -72 Z"/>
           <path class="zone" id="z_pwr" d="M-10 -20 L10 -20 L13 12 L-13 12 Z"/>
@@ -1071,6 +1078,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
         </g>
         <g id="facePcts"></g>
       </svg>
+      <div id="sdNote">Trefferseite geschätzt</div>
       <div id="defInfo">
         <div><div class="lbl">Schilde gesamt</div><div class="big glow" id="shTot">—</div></div>
         <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div></div>
@@ -1620,6 +1628,7 @@ function onFrame(f){
   const bal=num(get(f,"actor.state.uecBalance")); if (bal && sess.uec0===undefined) sess.uec0=bal;
   lastFrameAt=now;
   LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
+  SCHADEN.neu(st, demo);  // Anlagen und geschätzte Trefferseite für das Schiffsbild
   watchQuantum(f);
   watchComfort(f);
   watchV4(f);
@@ -1909,15 +1918,19 @@ function renderDefense(vs){
   const hp=num(get(vs,"health"));
   setHTML("hull", hp===undefined? "—" : `${pct(hp)}<span class="unit">%</span>${absHp(hp,"hull")}`); $("hull").style.color = hp===undefined? "" : colorFor(hp*100,50,25);
   setText("armor", vs&&shipRec&&shipRec.armor? `Panzerung ab Werk ${NF0.format(shipRec.armor)} HP` : "");
-  setAttr("hullBody","stroke", hp===undefined? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
-  setAttr("hullCracks","opacity", hp===undefined? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
+  // Schaden am Schiffsbild in drei Stufen (SCHADEN in gemeinsam.js): aus, nur Gemeldetes, dazu die geschätzte Trefferseite
+  const sb=SCHADEN.bild(CFG.schaden);
+  setAttr("hullBody","stroke", hp===undefined||!sb? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
+  setAttr("hullCracks","opacity", hp===undefined||!sb? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
+  for (const k of "vhlr"){ const q= sb? sb.seiten.find(x=>x.k===k) : null, z=$("sd_"+k), zc="seite"+(q&&q.st? " s"+q.st : ""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc); }
+  $("sdNote").classList.toggle("show", !!(sb&&sb.da));
   { const krit = hp!==undefined && hp<0.4; $("hullWarn").classList.toggle("show", krit); $("defInfo").classList.toggle("krit", krit); }
   const an=LEUCHTEN.meld(vs), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
   for (const [k] of COMP){
     const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
     const off = s==="OFF" || (pw && pwOf[k] && pw[pwOf[k]]===false);
     const cls = s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor": off?"off":"";
-    const z=$("z_"+k), zc="zone"+(cls?" "+cls:"")+(s.endsWith("FLASHING")?" flash":""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc);
+    const z=$("z_"+k), zc= !sb? "zone" : "zone"+(cls?" "+cls:"")+(s.endsWith("FLASHING")?" flash":""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc);
     const word = !an? "—" : cls==="major"? '<span class="r">Störung</span>' : cls==="minor"? '<span class="a">Hinweis</span>' : cls==="off"? '<span class="mut">aus</span>' : '<span class="g">in Ordnung</span>';
     setHTML($("cp_"+k).lastElementChild, word);
   }
@@ -2393,7 +2406,7 @@ function startDemo(){
             currentObjective:{text:"Liefere die Kisten an das Frachtdeck von Port Tressler"},objectivesCompleted:2,objectivesTotal:5,endsAtUnixMs:String(Date.now()+ (2460-t)*1000)}}},
         environment:{externalTemperature: foot||landed? 18.5 : 21.5, ambientRadiationRate: 0.02, breathableAtmosphere: true}} };   // im Sitz: die Kabine
     if(!foot){
-      const faces = !D.shd? [0,0,0,0] : hit? [0.81, cyc<44?0.5:0.12, 0.66, cyc<45?0.6:0.31] : cyc<75? [Math.min(0.98,0.3+(cyc-62)*0.05>0?0.3+(cyc-62)*0.05:0.98),Math.min(0.9,0.12+(cyc-62)*0.05>0?0.12+(cyc-62)*0.05:0.9),0.95,0.93] : [0.98,0.9,0.95,0.93];
+      const faces = !D.shd? [0,0,0,0] : hit? [0.81, cyc<44?0.5: cyc<51?0.12:0, 0.66, cyc<45?0.6:0.31] : cyc<75? [Math.min(0.98,0.3+(cyc-62)*0.05>0?0.3+(cyc-62)*0.05:0.98),Math.min(0.9,0.12+(cyc-62)*0.05>0?0.12+(cyc-62)*0.05:0.9),0.95,0.93] : [0.98,0.9,0.95,0.93];
       f.vehicle={state:{name:dsd? dsd.n:"Drake Cutlass Black",className:dsd? D.schiff.toUpperCase():"DRAK_Cutlass_Black",manufacturer:dsd? dsd.mn||"":"Drake Interplanetary",type:"VEHICLE_TYPE_SPACESHIP",lightsEnabled:D.lights,
         doors:{openState:"DOOR_OPEN_STATE_"+D.doors,lockState:"DOOR_LOCK_STATE_"+D.lock},
         annunciators:{pwr:ann("NOMINAL"),wpn:ann(D.wpn?"NOMINAL":"OFF"),thr: cyc>46? ann("MINOR_ON"):ann("NOMINAL"),shld: !D.shd? ann("OFF"): hit? ann("MINOR_ON"):ann("NOMINAL"),cool: cyc>50&&cyc<128? ann("MAJOR_ON"):ann("NOMINAL"),qdrv: qtPhase==="COOLDOWN"?ann("MINOR_FLASHING"):ann("NOMINAL"),
@@ -2435,10 +2448,11 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.13.0";
+const VERSION = "5.14.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
-/* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
-const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
+/* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
+   schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
+const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", schaden:"voll", auto:{}}, jget("cfg",{}));
 if (CFG.shake===undefined) CFG.shake = (CFG.anim|0)>0 ? 1 : 0; // bis 5.1 hing das Ruckeln an den Animationen
 function saveCfg(){ store.set("cfg", JSON.stringify(CFG)); }
 AN = CALM ? 0 : Math.max(0, Math.min(2, CFG.anim|0)); LOW = AN===0; HZ = [5,10,20].includes(+CFG.hz) ? +CFG.hz : 10;
@@ -2886,12 +2900,12 @@ function optSparsam(){
   if (HZ!==5){ setzeHz(5); was.push("Bildrate 5 pro Sekunde"); }
   return {was, zurueck:()=>{ CFG.anim=alt.anim; saveCfg(); setAnim(Math.max(0,Math.min(2,CFG.anim|0))); if (HZ!==alt.hz) setzeHz(alt.hz); }};
 }
-/* Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Schiff mit Interdiction */
+/* Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Treffer, Schiff mit Interdiction */
 function demoZeige(was){
   if (!demo) return;
   if (was==="tod"){ onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_DEAD"}],wall:Date.now()}); kick(); return; }
   D.schiff= was==="inter"&&SDB.rsi_mantis? "rsi_mantis" : (params.get("schiff")||"").toLowerCase();
-  demoT0=performance.now()-(was==="rakete"? 38:9)*1000; demoSprung=true; // die Raketenwarnung der Demo beginnt in ihrer vierzigsten Sekunde
+  demoT0=performance.now()-(was==="rakete"? 38 : was==="treffer"? 42 : 9)*1000; demoSprung=true; // die Raketenwarnung der Demo beginnt in ihrer vierzigsten Sekunde, die Treffer kurz danach
   // Das Störgerät hat im Leitstand einen eigenen Reiter. In der Klassik ist es ein Fenster unter „Kampf“: Einen Reiter „inter“ gibt es dort nicht.
   pickView(was==="inter"&&SDB.rsi_mantis&&VIEWS.some(v=>v[0]==="inter")? "inter":"combat");
 }
@@ -2910,6 +2924,7 @@ function initOpt(){
     tab:cfgSchalter("tabAct"), sperre:{ist:()=>controlsLocked, setze:setLock},
     abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true),
     wartung:{ist:()=>CFG.svc, setze:v=>{ CFG.svc=v; saveCfg(); }},
+    schaden:{ist:()=>SCHADEN.stufe(CFG.schaden), setze:v=>{ CFG.schaden=v; saveCfg(); kick(); }},
     vollbild:()=>$("fsBtn").click(),
     ueber:()=>Tf(LS? "SC Cockpit {0}, Leitstand." : "SC Cockpit {0}, klassische Ansicht.", VERSION)+" "+(DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", DSTAND) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")),
     schriften: LS? "Schriften: B612, B612 Mono (SIL Open Font License)." : "Schriften: Orbitron, Saira (SIL Open Font License)."});
@@ -2985,13 +3000,14 @@ function thrKarte(c){
    auf das Seitenverhältnis des Fahrzeugs gebracht. */
 let hullKey=null, HULL0=null;
 function defV4(){
-  const sd=shipRec, vs=get(F,"vehicle.state"), Z=vs? RISS.zeichnung(RISS.form(vs.className), 0, 0, 190, 184, 126) : null, key=Z? Z.F.key+"|"+Z.s.toFixed(4) : "";
+  const sd=shipRec, vs=get(F,"vehicle.state"), Z=vs? RISS.zeichnung(RISS.form(vs.className), 0, 0, 190, 184, 126) : null, nf=SCHADEN.n, key=(Z? Z.F.key+"|"+Z.s.toFixed(4) : "")+"|"+nf;
   if (key!==hullKey){
     if (!HULL0){ HULL0={hull:$("hullBody").getAttribute("d")}; for (const [k] of COMP) HULL0[k]=$("z_"+k).getAttribute("d"); }
     hullKey=key; const zo=Z? RISS.zonen(Z) : HULL0, d=Z? Z.kontur : HULL0.hull;
     for (const id of ["hullBody","hullCracks","hullClipP"]) $(id).setAttribute("d", d);
     $("hullLines").setAttribute("d", Z? Z.linien : ""); for (const [k] of COMP) $("z_"+k).setAttribute("d", zo[k]);
     if (Z) $("zoneG").setAttribute("clip-path","url(#hullClip)"); else $("zoneG").removeAttribute("clip-path");
+    const se= Z? RISS.seiten(Z, nf) : RISS.keile(-96, -100, 96, 94, nf); for (const k of "vhlr") $("sd_"+k).setAttribute("d", se[k]||""); // Keile der geschätzten Trefferseite
   }
   let sx=1, sy=1;
   if (!Z&&sd&&sd.l&&sd.w){ const r=(sd.l/sd.w)/1.03; if (r>1) sx=Math.max(.5,1/r); else sy=Math.max(.5,r); }

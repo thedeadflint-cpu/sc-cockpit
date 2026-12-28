@@ -9,12 +9,13 @@
 //   look                  'klassik', 'leitstand' oder 'typ79c'
 //   sage(text, schlecht)  kurze Rückmeldung in der Ansicht, wenn die Leiste schon zu ist (der Text ist fertig übersetzt)
 //   zustand()             Zustand der Verbindung zum Spiel, wie ihn das Programm meldet (connected, game_offline, …)
-//   demo                  {ist(), fest(), setze(an), zeige(was)}: Demo-Daten; zeige führt 'tod', 'rakete' oder 'inter' vor
+//   demo                  {ist(), fest(), setze(an), zeige(was)}: Demo-Daten; zeige führt 'tod', 'rakete', 'treffer' oder 'inter' vor
 //   eigen(abschnitt)      Zeilen, die nur diese Ansicht hat, für: fenster, anordnung, auto, darstellung (oben), darstellung2 (unten),
 //                         animationen, verbindung
 //   ton, puls, treffer, tab, sperre, abwehr, energie, qab, navh    je {ist(), setze(an)}, dazu nach Bedarf h (Hinweis) und fest
 //   bildrate              {von: [[wert, name]], ist(), setze(wert), gerade(), h, titel}
 //   wartung               {ist(), setze(wert)} mit 'zone', 'immer' oder 'aus'
+//   schaden               {ist(), setze(wert)} mit 'aus', 'anlagen' oder 'voll': Schaden am Schiffsbild (SCHADEN in gemeinsam.js)
 //   sparsam()             stellt die Ansicht auf ihre sparsamste Fassung; Antwort {was: [Texte], zurueck()}
 //   vollbild()            schaltet das Vollbild um (fehlt es, tut es die Leiste selbst)
 //   ueber()               erster Absatz unter „Info“ (fertig übersetzt), schriften: Satz zu den Schriften der Ansicht
@@ -153,6 +154,8 @@ const OPT = (() => {
           z.push({a: 'knoepfe', von: [{o: 'spar', t: 'Sparsam einstellen', tu: sparsam}, spar && spar.zurueck ? {o: 'sparz', t: 'Rückgängig', tu: () => { spar.zurueck(); spar = {text: T('Zurückgestellt auf den Stand davor.')}; }} : null]});
           z.push(spar ? {a: 'text', eid: 'optSpar', kl: 'ostat', t: spar.text, roh: true} : text('Stellt Darstellung und Animationen auf die sparsamste Fassung und nennt, was sich dabei geändert hat.'));
         }
+        if (A.schaden) z.push(titel('Schaden am Schiffsbild'), {a: 'wahl', o: 'schaden', t: 'Schaden am Schiffsbild', von: SCHADEN.STUFEN, ist: A.schaden.ist, setze: A.schaden.setze},
+          text('„Nur Anlagen“ färbt, was das Spiel meldet: gestörte Anlagen und den Zustand des Rumpfs. Mit Trefferseite ist auch die Seite schraffiert, auf der der Rumpf Schaden nahm. Sie ist geschätzt, denn das Spiel meldet nur einen Wert für den ganzen Rumpf: Die Seite folgt aus der Schildfläche, die dabei fällt oder leer ist.'));
         z.push(...eigen('darstellung2'), schalter('cfg', 'sound', 'Töne', A.ton));
         if (document.fullscreenEnabled) z.push({a: 'knoepfe', von: [{o: 'voll', t: 'Vollbild umschalten', tu: vollbild}]});
         return z;
@@ -190,7 +193,7 @@ const OPT = (() => {
           z.push({a: 'schalter', o: 'demo', id: 'demo', t: 'Demo-Daten zeigen', h: prog ? 'an, weil SC Cockpit im Demo-Modus gestartet wurde' : 'Beispieldaten ohne Spiel', ist: d.ist, setze: d.setze, fest: prog || !!(d.fest && d.fest())});
           z.push(...eigen('verbindung'));
           if (d.ist() && d.zeige) z.push(titel('In der Demo vorführen'),
-            {a: 'knoepfe', von: [['tod', 'Tod'], ['rakete', 'Raketenwarnung'], ['inter', 'Schiff mit Interdiction']].map(([w, t]) => ({o: 'vor', id: w, t, tu: () => { zu(); d.zeige(w); return false; }}))});
+            {a: 'knoepfe', von: [['tod', 'Tod'], ['rakete', 'Raketenwarnung'], ['treffer', 'Treffer von der Seite'], ['inter', 'Schiff mit Interdiction']].map(([w, t]) => ({o: 'vor', id: w, t, tu: () => { zu(); d.zeige(w); return false; }}))});
         }
         return z;
       }

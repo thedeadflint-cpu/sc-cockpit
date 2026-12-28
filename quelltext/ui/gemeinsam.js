@@ -295,6 +295,117 @@ const LEUCHTEN = {
   meld(vs) { const a = vs && vs.annunciators; return a && this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
 };
 
+// ---------------------------------------------------------------- Schaden am Schiffsbild
+/* Was die Schiffsbilder aller Ansichten als Schaden zeigen (seit 5.14). Das Spiel meldet dazu dreierlei: den Rumpf als eine Zahl für
+   das ganze Schiff (health), die Schildflächen (eine, zwei oder vier) und die Warnleuchten der Anlagen. Welches Teil des Rumpfs
+   beschädigt ist, meldet es nicht, auch nicht die Richtung eines Treffers. Drei Stufen, in den Optionen jeder Ansicht gleich:
+     aus      Das Schiffsbild bleibt neutral.
+     anlagen  Nur, was das Spiel meldet: die sieben Anlagen in der Farbe ihrer Warnleuchte, der Rand in der Farbe des Rumpfs.
+     voll     Dazu die Seite, auf der der Rumpf Schaden nahm. Das ist eine Schätzung, und so heißt sie in jeder Ansicht.
+   Die Schätzung: Sinkt der Rumpf, zählt der Verlust zu den Schildflächen, die gerade fallen (mindestens 1 % in anderthalb Sekunden,
+   gewichtet nach der Größe des Falls) oder leer sind (höchstens 2 %). Meldet das Spiel den Fall des Schilds erst kurz nach dem
+   Rumpf, wartet der Verlust eine halbe Sekunde darauf. Gibt es keinen Hinweis (Schild unverändert, alle Flächen leer, Zusammenstoß)
+   oder hat das Schiff nur eine Schildfläche, bleibt der Verlust ohne Seite: Dann zeigt ihn nur der Rand des ganzen Schiffs.
+   Steigt der Rumpf wieder (Reparatur), schrumpfen alle Seiten im selben Verhältnis. Die Summe aller Seiten und des Rests ohne
+   Seite ist immer der gemeldete Verlust des Rumpfs.
+   Eine Seite steht für ihren Anteil am Rumpf (bei vier Flächen ein Viertel): Hat sie davon ein Zehntel verloren, gilt sie als
+   Hinweis (orange), ab der Hälfte als Störung (rot). Am echten Spiel ist die Zuordnung ungeprüft. Sie kann danebenliegen, etwa
+   wenn Geschosse den Schild durchschlagen, ohne ihn zu senken.
+   Die Seiten gehören zu diesem Gerät und dieser Sitzung des Browsers (sessionStorage, je Fahrzeugklasse, höchstens acht): Sie
+   überstehen das Neuladen der Seite und den Wechsel der Ansicht. In das Profil schreibt die Regel nichts, und in der Demo
+   merkt sie sich nichts über das Neuladen hinaus (neu(vs, true)).
+   Die Ansichten rufen neu() einmal je Datenpaket, nach LEUCHTEN.neu(), und zeichnen, was bild() zurückgibt. */
+const SCHADEN = {
+  STUFEN: [['aus', 'Aus'], ['anlagen', 'Nur Anlagen'], ['voll', 'Anlagen und Trefferseite']],
+  ANLAGEN: ['radr', 'shld', 'pwr', 'cool', 'wpn', 'qdrv', 'thr'],
+  STROM: {pwr: 'powerplants', cool: 'coolers', thr: 'engines', wpn: 'weapons', shld: 'shieldGenerators', radr: 'sensors'},
+  SPANNE: 1500, WARTE: 500, FALL: 0.01, LEER: 0.02, HINWEIS: 0.1, ROT: 0.5,
+  cls: '', hp: null, n: 0, d: {v: 0, h: 0, l: 0, r: 0, o: 0}, spur: [], offen: [], merk: new Map(), an: null,
+  geladen: false, fluechtig: false, kennung: '', zuletzt: 0, // Sitzungsspeicher: schon gelesen, Demo, zuletzt geschriebener Stand und wann
+  stufe(w) { return w === 'aus' || w === 'anlagen' ? w : 'voll'; },
+  leer() { this.cls = ''; this.hp = null; this.n = 0; this.d = {v: 0, h: 0, l: 0, r: 0, o: 0}; this.spur.length = 0; this.offen.length = 0; this.merk.clear(); this.an = null; this.kennung = ''; this.zuletzt = 0; },
+  lade() {
+    try {
+      const j = JSON.parse(sessionStorage.getItem('sccSchaden') || 'null'), gut = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1;
+      if (Array.isArray(j)) for (const e of j.slice(-8)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0] && e[1] && gut(e[1].hp) && e[1].d && ['v', 'h', 'l', 'r', 'o'].every(k => gut(e[1].d[k])))
+        this.merk.set(e[0], {hp: e[1].hp, d: {v: e[1].d.v, h: e[1].d.h, l: e[1].d.l, r: e[1].d.r, o: e[1].d.o}});
+    } catch (e) {}
+  },
+  merke() {
+    if (this.fluechtig) return;
+    const m = new Map(this.merk); if (this.cls && this.hp !== null) { m.delete(this.cls); m.set(this.cls, {hp: this.hp, d: this.d}); }
+    try { sessionStorage.setItem('sccSchaden', JSON.stringify([...m].slice(-8))); } catch (e) {}
+  },
+  // Die Anlagen, wie die Warnleuchten sie melden: st 0 unauffällig, 1 Hinweis, 2 Störung; aus: abgeschaltet; blink: Die Leuchte blinkt.
+  lies(vs) {
+    if (!vs) return null;
+    const a = LEUCHTEN.meld(vs), p = vs.power || null, aus = {};
+    for (const k of this.ANLAGEN) {
+      const s = a ? String(a[k] || '') : '', f = this.STROM[k];
+      aus[k] = {st: /MAJOR/.test(s) ? 2 : /MINOR/.test(s) ? 1 : 0, aus: /_OFF$/.test(s) || !!(p && f && p[f] === false), blink: /FLASHING$/.test(s)};
+    }
+    return aus;
+  },
+  // Wer das Fahrzeug verlässt, findet seine Seiten beim Wiedereinsteigen vor (je Klasse, für diese Sitzung der Seite)
+  ablegen() { if (this.cls && this.hp !== null) { this.merk.delete(this.cls); this.merk.set(this.cls, {hp: this.hp, d: Object.assign({}, this.d)}); if (this.merk.size > 8) this.merk.delete(this.merk.keys().next().value); this.merke(); } this.cls = ''; this.hp = null; this.spur.length = 0; this.offen.length = 0; },
+  /* Gewichte der Flächen für einen Verlust, null ohne Hinweis. fl: Stand der Flächen, fall: ihr Fall in der Spanne. nurFall: nur
+     fallende Flächen zählen (für Verluste, die auf den Schild warten). */
+  gewichte(fl, fall, nurFall) {
+    const n = fl.length; if (n < 2) return null;
+    const top = Math.max(...fall), g = fl.map(() => 0); let sum = 0, lo = Infinity, hi = 0;
+    if (top >= this.FALL) fall.forEach((f, i) => { if (f >= this.FALL) g[i] = f / top; });
+    if (!nurFall) fl.forEach((v, i) => { if (v <= this.LEER && !g[i]) g[i] = top >= this.FALL ? .5 : 1; }); // eine leere Fläche zählt halb, solange eine andere gerade fällt
+    for (const x of g) { sum += x; lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    if (!(sum > 0) || (lo > 0 && hi - lo < .15 * hi)) return null; // nichts, oder alle Flächen gleich: kein Hinweis auf eine Seite
+    return g.map(x => x / sum);
+  },
+  verteile(m, g) { const D = this.d; 'vhlr'.slice(0, g.length).split('').forEach((k, i) => { D[k] += m * g[i]; }); },
+  neu(vs, fluechtig) { // einmal je Datenpaket; fluechtig: Demo-Daten, sie kommen nicht in den Sitzungsspeicher
+    const jetzt = performance.now(), zahl = v => typeof v === 'number' && isFinite(v);
+    if (!this.geladen || !!fluechtig !== this.fluechtig) { if (this.geladen) this.leer(); this.geladen = true; this.fluechtig = !!fluechtig; if (!fluechtig) this.lade(); } // Wechsel zwischen Demo und Spiel: von vorn
+    this.an = this.lies(vs);
+    const hp = vs && zahl(vs.health) ? Math.max(0, Math.min(1, vs.health)) : null, cls = vs ? String(vs.className || '') : '';
+    if (hp === null) { this.ablegen(); this.n = 0; return; } // kein Fahrzeug, oder das Spiel meldet für dieses keinen Rumpf
+    const roh = vs.shields && Array.isArray(vs.shields.faces) ? vs.shields.faces : [], n = roh.length >= 4 ? 4 : roh.length >= 2 ? 2 : roh.length ? 1 : 0;
+    const fl = roh.slice(0, n).map(v => zahl(+v) ? Math.max(0, Math.min(1, +v)) : 0), D0 = {v: 0, h: 0, l: 0, r: 0, o: 0};
+    if (cls !== this.cls || this.hp === null) { // eingestiegen: Was sich seit dem Aussteigen am Rumpf getan hat, hat keine Seite
+      this.ablegen(); const m = this.merk.get(cls);
+      this.cls = cls; this.d = m ? Object.assign(D0, m.d) : D0; this.hp = m ? m.hp : 1;
+      if (hp < this.hp) { this.d.o += this.hp - hp; this.hp = hp; }
+    }
+    this.n = n;
+    const S = this.spur, D = this.d; S.push([jetzt, fl]); while (S.length > 1 && jetzt - S[0][0] > this.SPANNE) S.shift();
+    const fall = fl.map((v, i) => { let m = v; for (const e of S) if (e[1].length === n && e[1][i] > m) m = e[1][i]; return m - v; });
+    const diff = this.hp - hp;
+    if (diff < -1e-6) { const k = this.hp < 1 ? (1 - hp) / (1 - this.hp) : 0; for (const s in D) D[s] *= k; this.offen.length = 0; } // repariert
+    else if (diff > 1e-6) { const g = this.gewichte(fl, fall, false); if (g) this.verteile(diff, g); else { D.o += diff; if (n > 1) this.offen.push([jetzt, diff]); } }
+    if (this.offen.length) { // Verluste, die auf den Schild warten
+      const g = this.gewichte(fl, fall, true);
+      for (let i = this.offen.length - 1; i >= 0; i--) {
+        if (g) { const m = Math.min(this.offen[i][1], D.o); D.o -= m; this.verteile(m, g); this.offen.splice(i, 1); }
+        else if (jetzt - this.offen[i][0] > this.WARTE) this.offen.splice(i, 1);
+      }
+    }
+    this.hp = hp;
+    let sum = 0; for (const s in D) sum += D[s];
+    if (sum > 1e-9) { const k = (1 - hp) / sum; for (const s in D) D[s] *= k; } else { for (const s in D) D[s] = 0; D.o = 1 - hp; }
+    // Sitzungsspeicher: nur, wenn sich etwas getan hat, und höchstens einmal je Sekunde (unter Dauerfeuer ändert sich der Rumpf mit jedem Paket)
+    const kennung = cls + '|' + hp.toFixed(4) + '|' + D.v.toFixed(4) + D.h.toFixed(4) + D.l.toFixed(4) + D.r.toFixed(4);
+    if (kennung !== this.kennung && (!this.zuletzt || jetzt - this.zuletzt >= 1000)) { this.kennung = kennung; this.zuletzt = jetzt; this.merke(); }
+  },
+  /* Was das Schiffsbild zeigt, null in der Stufe „aus“ und ohne Fahrzeug. an: die Anlagen (lies). rumpf: Zustand des Rumpfs 0 bis 1
+     oder null. seiten: nur in der Stufe „voll“ und ab zwei Schildflächen, je Seite {k: v, h, l oder r; w: verlorener Anteil dieser
+     Seite 0 bis 1; st: 0, 1 Hinweis, 2 Störung}. ohne: Verlust ohne Seite als Anteil des ganzen Rumpfs. kenn: ändert sich genau
+     dann, wenn das Bild neu gezeichnet werden muss. */
+  bild(stufe) {
+    const s = this.stufe(stufe); if (s === 'aus' || !this.an) return null;
+    const n = this.hp !== null && this.n > 1 ? this.n : 0, D = this.d, seiten = []; let kenn = s + n, da = false;
+    if (s === 'voll' && n) for (const k of n === 4 ? 'vhlr' : 'vh') { const w = Math.min(1, D[k] * n), st = w >= this.ROT ? 2 : w >= this.HINWEIS ? 1 : 0; seiten.push({k, w, st}); kenn += st; if (st) da = true; }
+    for (const k of this.ANLAGEN) { const a = this.an[k]; kenn += '' + a.st + (a.aus ? 'a' : '') + (a.blink ? 'b' : ''); }
+    return {voll: s === 'voll', an: this.an, rumpf: this.hp, n, seiten, da, ohne: this.hp === null ? 0 : n === 4 ? D.o : n === 2 ? D.o + D.l + D.r : 1 - this.hp, kenn};
+  }
+};
+
 // ---------------------------------------------------------------- Interdiction und EMP
 // Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP. Welche das sind und was ihre Geräte ab Werk leisten, steht in den
 // Schiffsdaten (schiffe.json, Felder qig und emp; werkzeug/daten_bauen.py). Die Plätze sind fest verbaut, nur die zwei EMP der

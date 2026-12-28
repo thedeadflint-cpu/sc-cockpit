@@ -117,6 +117,7 @@ export function leite(f) {
   sv.ping = dbg && dbg.network && zahl(dbg.network.pingMs) ? dbg.network.pingMs : null; sv.verlust = dbg && dbg.network && zahl(dbg.network.packetLossPercent) ? dbg.network.packetLossPercent : null;
   // Fahrzeug
   if (typeof LEUCHTEN === 'object') LEUCHTEN.neu(v);
+  if (typeof SCHADEN === 'object') SCHADEN.neu(v, W.demo);   // Anlagen und geschätzte Trefferseite für das Schiffsbild (gemeinsam.js)
   if (!v) {
     Object.assign(W, { schiff: '', klasse: '', art: '', rolleSchiff: '', sd: null, geraet: null, lang: null, breit: null, masse: null, scu: null, scm: null, boostMax: null, rumpfHP: null, panzerHP: null, schildHP: null, mm: '', modus: '', bereit: false,
       tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, kursRoh: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false, h2: null, qt: null, schild: leerSchild(), rumpf: null, strom: false, gelandet: false, fahrwerk: '',

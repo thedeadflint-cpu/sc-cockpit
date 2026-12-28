@@ -137,6 +137,21 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 - `RISS.zonen` legt die Bereiche der Anlagen für „Schilde und Schäden“ in den Umriss. Sie werden an der Kontur
   beschnitten, deshalb richten sie sich nach der Strecke, auf der der Rumpf die Mittellinie deckt, und zwei von ihnen
   (Radar, Waffen) nach der Fläche, die nach dem Beschneiden bleibt. `umriss57.py` misst das für jede Zeichnung nach.
+- Schaden am Schiffsbild (seit 5.14.0): Die Regel steht einmal in `ui/gemeinsam.js` (`SCHADEN`) und gilt für alle drei
+  Ansichten. Jede ruft `SCHADEN.neu(fahrzeug, demo)` einmal je Datenpaket, gleich nach `LEUCHTEN.neu`, und zeichnet,
+  was `SCHADEN.bild(stufe)` zurückgibt: die sieben Anlagen mit Stufe, „aus“ und „blinkt“ (aus `LEUCHTEN.meld` und
+  `power`), den Rumpf, und in der Stufe `voll` je Seite den verlorenen Anteil mit Stufe. `kenn` ändert sich genau dann,
+  wenn neu gezeichnet werden muss. Das Spiel meldet für den Rumpf nur `health` für das ganze Schiff. Die Seite ist
+  deshalb eine Schätzung aus den Schildflächen, und jede Ansicht schreibt „Trefferseite geschätzt“ dazu, solange eine
+  Seite schraffiert ist. Wie geschätzt wird, steht im Kopf des Bausteins; die Schwellen sind dort Konstanten
+  (`SPANNE`, `WARTE`, `FALL`, `LEER`, `HINWEIS`, `ROT`). Gemeldetes ist gefüllt, Geschätztes schraffiert: Diese
+  Trennung gilt auch für eine weitere Ansicht. Die Seiten stehen im Sitzungsspeicher des Browsers (`sccSchaden`, je
+  Klasse, nichts im Profil, nichts aus der Demo). `RISS.seiten(Z, n)` gibt die Keile für vier oder zwei Flächen zu
+  einer Zeichnung, `RISS.keile` dasselbe für ein Rechteck (allgemeiner Umriss der Klassik). Beschnitten wird an der
+  Kontur. Die Option heißt in allen Profilen `schaden` (`aus`, `anlagen`, `voll`; ohne Eintrag `voll`). Die Demo
+  führt unter „Treffer von der Seite“ einen Ablauf vor (Klassik und Leitstand: `demoZeige('treffer')` springt in die
+  Trefferszene der Demo; Typ-79-C: `DEMO.treffer`, für Prüfbilder `DEMO.trefferFest`). Geprüft wird die Regel ohne
+  Browser mit `pruefwerkzeug/schaden/schaden.cjs`, der Weg vom Spiel bis ins Bild mit `schaden/ansichten.py`.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
