@@ -1,0 +1,39 @@
+Figur unter "Zu Fuss" als Hologramm (quelltext/ui/figur.json, von quelltext/ui/build.py in die drei
+Ansichten unter quelltext/bridge/assets/ui eingesetzt)
+
+Die Figur ist eine eigene Zeichnung: ein Mensch im Kampfanzug von vorn, flach, ohne 3D-Koerper im
+Programm. Die Tabelle enthaelt 260 Linien, sechs Flaechen fuer die Koerperteile, zwoelf Bezugspunkte
+fuer die Beschriftung und ein kleines Graubild der Helligkeit. Daraus malt quelltext/ui/figur.js in
+jeder Ansicht das Hologramm.
+
+So ist sie entstanden (Werkzeug und Ablauf: quelltext/werkzeug/figur/LIESMICH.md):
+
+- Koerperform: Proportionen und Gliederung stammen aus dem Grundkoerper des Projekts MakeHuman
+  (https://github.com/makehumancommunity/makehuman, Stand 28.12.2026): das Gitter base.obj, in Haltung
+  gebracht mit dem Skelett default.mhskel und den Gewichten default_weights.mhw. Das Projekt hat seine
+  mitgelieferten Daten gemeinfrei gestellt (CC0 1.0 Universal, LICENSE.md des Projekts, Abschnitt C:
+  "These assets have been released under CC0 1.0 Universal") und erhebt keine Ansprueche auf
+  Ergebnisse, die daraus entstehen (Abschnitt D). Skelett und Gewichte sind dort nicht eigens
+  aufgezaehlt. Sie sind Daten, die zum Bild beitragen, kein Programmcode, und fallen damit unter
+  Abschnitt C. Haltung (Arme gesenkt, Beine leicht geschlossen) und Statur sind selbst eingestellt.
+- Kampfanzug: Helm, Visier, Platten, Lamellen, Guertel, Rucksack, Taschen, Holster und alle Felder sind
+  ein eigener Entwurf (quelltext/werkzeug/figur/ruestung.py), als Schalen ueber dem geglaetteten
+  Koerper. Er zeigt keine bestimmte Ruestung, keinen Hersteller und keine Figur aus dem Spiel, aus
+  einem Film oder von Dritten.
+- Zeichnung: Das Werkzeug rechnet aus Koerper und Anzug eine Ansicht von vorn und daraus die Linien
+  (Umriss, Plattenkanten, Felder), die Flaechen der Koerperteile und die Helligkeit. Nur dieses
+  Ergebnis steht im Repository.
+
+Nicht enthalten sind der Grundkoerper von MakeHuman, sein Skelett und seine Gewichte, ueberhaupt
+kein 3D-Modell und kein Programmcode von MakeHuman (der steht unter der AGPL und wurde nicht
+benutzt). Wer die Figur neu erzeugen will, laedt die drei Dateien selbst; Adressen und Pruefsummen
+stehen in quelltext/werkzeug/figur/LIESMICH.md.
+
+Nicht enthalten sind ausserdem Bilder, Renderings, 3D-Modelle, Texturen, Logos oder Symbole aus dem
+Spiel, von Cloud Imperium, aus Filmen oder von Dritten, auch nicht als Vorlage. Das Beispielbild, das
+den Stil vorgab (eine gravierte Leuchtscheibe), liegt weder dem Programm noch dem Quelltext bei; von
+ihm stammt nur die Art der Darstellung: Licht in waagerechten Zeilen auf einem runden Leuchtsockel.
+
+Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der
+Cloud Imperium Rights LLC. SC Cockpit ist ein inoffizielles Fan-Werkzeug und
+steht in keiner Verbindung zu Cloud Imperium Games.

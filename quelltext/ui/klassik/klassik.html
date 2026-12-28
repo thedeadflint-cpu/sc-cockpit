@@ -403,9 +403,8 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #char .body{display:grid;grid-template-columns:38rem 1fr;grid-template-rows:1fr auto auto;gap:1.2rem 1.6rem}
 #charLeft{grid-column:1;grid-row:1} #doll{grid-column:2;grid-row:1} #slots{grid-column:1/-1;grid-row:2} #gearBox{grid-column:1/-1;grid-row:3;min-height:0}
 #gearBox>.lbl{margin-bottom:.5rem}
-#dollVisor{fill:var(--holo);opacity:.9} #dollCore{fill:#eaf8ff}
-body:not(.an2) #dollScan{display:none}
-.bp polygon{stroke-linejoin:round}
+#dollHolo,#dollPuls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* die Figur als Hologramm, gemalt von holoMale() */
+#dollPuls{display:none} #dollPuls.hat{display:block;animation:blinkSoft 1s ease-in-out infinite} /* schwer verletzte Körperteile liegen noch einmal als Licht darüber, das einmal je Sekunde nachlässt */
 .ring{position:relative;width:100%;aspect-ratio:1;max-width:16rem;margin:0 auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -420,14 +419,8 @@ body:not(.an2) #dollScan{display:none}
 #doll{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
 #dollSvg{position:absolute;inset:0;height:100%;width:100%;overflow:visible}
 #doll{position:relative}
-.bp{fill:rgb(var(--hr) / .07);stroke:rgb(var(--hr) / .75);stroke-width:2;transition:fill .3s}
-.bp.armored{fill:rgb(var(--hr) / .16)}
-.bp.inj-minor{fill:rgba(255,177,59,.55);stroke:var(--amber)}
-.bp.inj-moderate{fill:rgba(255,122,46,.6);stroke:var(--orange)}
-.bp.inj-severe{fill:rgba(255,61,77,.65);stroke:var(--red);animation:blinkSoft 1s ease-in-out infinite}
-.scan{fill:url(#scanGrad);opacity:.5}
 .co line,.co polyline{fill:none;stroke:rgb(var(--hr) / .55);stroke-width:1.3}
-.co circle{fill:#52d9ff}
+.co circle{fill:var(--holo)}
 .co .cl{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.16em;fill:var(--label)}
 .co .cs{font-family:var(--num);font-stretch:72%;font-weight:600;font-size:24px;fill:var(--dim)}
 .co.ok .cs{fill:#3be38f}
@@ -1143,14 +1136,8 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
         <div><div class="lbl">Gemeldete Verletzungen</div><div id="injList"><div class="mut">Keine gemeldet</div></div><div class="srcNote" id="injNote"></div></div>
       </div>
       <div id="doll">
-        <svg id="dollSvg" viewBox="-168 0 636 640" aria-label="Körperstatus">
-          <defs><linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--holo)" stop-opacity="0"/><stop offset=".5" stop-color="var(--holo)" stop-opacity=".5"/><stop offset="1" stop-color="var(--holo)" stop-opacity="0"/></linearGradient></defs>
-          <ellipse cx="150" cy="620" rx="110" ry="14" fill="none" stroke="var(--holo)" stroke-opacity=".35"/>
-          <ellipse cx="150" cy="620" rx="70" ry="8" fill="none" stroke="var(--holo)" stroke-opacity=".5"/>
-          <g id="dollBack" fill="none" stroke="var(--holo)" stroke-opacity=".5" stroke-width="1.5"><polygon points="189.1,80.8 231.5,80.8 238.0,105.3 192.4,105.3"/><polygon points="110.9,80.8 68.5,80.8 62.0,105.3 107.6,105.3"/><path d="M223.3 80.8V58.0M76.7 80.8V58.0"/></g><g id="dollParts"><g class="bp" id="bp_Torso"><polygon points="79.9,108.5 220.1,108.5 231.5,136.2 225.0,194.9 203.8,242.2 96.2,242.2 75.0,194.9 68.5,136.2"/><polygon points="101.1,247.1 198.9,247.1 192.4,299.2 107.6,299.2"/><polygon points="97.8,304.1 202.2,304.1 211.9,336.7 88.1,336.7"/></g><g class="bp" id="bp_Head"><polygon points="125.5,14.0 174.4,14.0 185.9,31.9 187.5,66.2 176.1,92.2 123.9,92.2 112.5,66.2 114.1,31.9"/></g><g class="bp" id="bp_Left_arm"><polygon points="223.3,105.3 273.9,115.1 290.2,150.9 280.4,181.9 244.5,172.1 231.5,136.2"/><polygon points="249.4,177.0 278.8,185.1 283.7,255.2 255.9,260.1"/><polygon points="252.7,286.2 288.5,282.9 295.1,353.0 264.1,359.6"/><polygon points="265.7,364.4 295.1,359.6 300.0,390.5 283.7,406.8 267.4,397.0"/></g><g class="bp" id="bp_Right_arm"><polygon points="76.7,105.3 26.1,115.1 9.8,150.9 19.6,181.9 55.5,172.1 68.5,136.2"/><polygon points="50.6,177.0 21.2,185.1 16.3,255.2 44.1,260.1"/><polygon points="47.3,286.2 11.5,282.9 4.9,353.0 35.9,359.6"/><polygon points="34.3,364.4 4.9,359.6 0.0,390.5 16.3,406.8 32.6,397.0"/></g><g class="bp" id="bp_Left_leg"><polygon points="153.3,341.6 210.3,341.6 216.8,442.7 171.2,449.2"/><polygon points="169.6,454.1 218.5,447.6 223.3,485.1 174.4,491.6"/><polygon points="174.4,496.5 223.3,490.0 216.8,573.1 182.6,578.0"/><polygon points="181.0,582.9 218.5,578.0 236.4,602.4 236.4,613.8 177.7,613.8"/></g><g class="bp" id="bp_Right_leg"><polygon points="146.7,341.6 89.7,341.6 83.2,442.7 128.8,449.2"/><polygon points="130.4,454.1 81.5,447.6 76.7,485.1 125.5,491.6"/><polygon points="125.5,496.5 76.7,490.0 83.2,573.1 117.4,578.0"/><polygon points="119.0,582.9 81.5,578.0 63.6,602.4 63.6,613.8 122.3,613.8"/></g></g><g id="dollDetail" fill="none" stroke="var(--holo)" stroke-opacity=".45" stroke-width="1.2"><path d="M125.5 108.5L150.0 136.2L174.4 108.5M150.0 178.6V242.2M93.0 203.1L119.0 219.4M207.1 203.1L181.0 219.4M107.6 265.0H192.4M110.9 282.9H189.1M125.5 80.8H174.4M236.4 136.2L277.1 150.9M260.8 299.2L290.2 296.0M262.5 323.7L292.6 319.6M63.6 136.2L22.9 150.9M39.2 299.2L9.8 296.0M37.5 323.7L7.4 319.6M161.4 380.8L213.6 377.5M179.3 524.2L220.1 519.3M177.7 548.6L218.5 543.8M138.6 380.8L86.4 377.5M120.7 524.2L79.9 519.3M122.3 548.6L81.5 543.8"/></g><polygon id="dollVisor" points="120.7,43.3 179.3,43.3 182.6,58.0 166.3,72.7 133.7,72.7 117.4,58.0"/><polygon id="dollCore" points="150.0,149.3 161.4,155.8 161.4,168.8 150.0,175.4 138.6,168.8 138.6,155.8"/><g id="dollJoints" fill="#010409" stroke="var(--holo)" stroke-width="1.5"><rect x="138.6" y="92.2" width="22.8" height="16.3"/><circle cx="270.6" cy="273.2" r="5"/><circle cx="29.4" cy="273.2" r="5"/></g>
-          <g id="callouts"></g>
-          <rect class="scan" id="dollScan" x="-10" y="0" width="320" height="60"/>
-        </svg>
+        <canvas id="dollHolo" aria-hidden="true"></canvas><canvas id="dollPuls" aria-hidden="true"></canvas>
+        <svg id="dollSvg" viewBox="-168 0 636 640" aria-label="Körperstatus"><g id="callouts"></g></svg>
       </div>
       <div id="slots"></div>
       <div id="gearBox"><div class="lbl">Waffen und Werkzeug</div><div id="gearList"></div><div class="srcNote" id="gearNote"></div></div>
@@ -1438,7 +1425,7 @@ let kicked=false, wantFull=true;
 function kick(frame){ if (!frame) wantFull=true; if (kicked) return; kicked=true; setTimeout(flush,0); }
 function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); }catch(e){ console.error(e); } }
 /* Blinken ohne Animation: Warnungen wechseln zweieinhalbmal pro Sekunde die Helligkeit. */
-const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,.bp.inj-severe,.ck.bad i";
+const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,#dollPuls.hat,.ck.bad i";
 let blinkEls=[], blinkPh=-1;
 function blinkTick(){
   if (AN>0){ if (blinkEls.length){ for (const e of blinkEls) e.style.opacity=""; blinkEls=[]; } return; }
@@ -1511,8 +1498,9 @@ const EMOTES = [["emote_wave","Winken"],["emote_salute","Salut"],["emote_agree",
                 ["emote_gasp","Staunen"],["emote_cry","Weinen"],["emote_angry","Wütend"],["emote_bored","Gelangweilt"],["emote_sleep","Schlafen"],["emote_blah","Bla bla"],
                 ["emote_burp","Rülpsen"],["emote_smell","Stinkt"],["emote_chicken","Huhn"],["emote_failure","Pech gehabt"],["emote_flirt","Flirten"],["emote_gloat","Schadenfroh"],
                 ["emote_taunt","Spotten"],["emote_threaten","Drohen"],["emote_rude","Unhöflich"],["emote_launch","Abflug"]];
-const CALLOUTS = [["Head","KOPF",188,55,1,40],["Torso","TORSO",72,161,-1,150],["Right arm","ARM R",13,226,-1,280],["Left arm","ARM L",287,226,1,280],
-                  ["Right leg","BEIN R",88,462,-1,470],["Left leg","BEIN L",212,462,1,470]];
+// Beschriftung der Figur: Körperteil, Text, Bezugspunkt an der Figur (figur.json, anker), Seite (-1 links, 1 rechts), Höhe der Zeile über (-) oder unter dem Bezugspunkt
+const CALLOUTS = [["Head","KOPF","kopf",1,-22],["Torso","TORSO","torso",-1,-22],["Right arm","ARM R","armR",-1,19],["Left arm","ARM L","armL",1,19],
+                  ["Right leg","BEIN R","beinR",-1,23],["Left leg","BEIN L","beinL",1,23]];
 const SLOTS = [["Armor_Helmet","Helm"],["Armor_Torso","Torso"],["Armor_Arms","Arme"],["Armor_Legs","Beine"],["Armor_Undersuit","Unteranzug"],["backpack","Rucksack"]];
 const MFR = {cds:"CDS",behr:"Behring",klwe:"Klaus & Werner",ksar:"Kastak Arms",crlf:"CureLife",rsi:"RSI",grin:"Greycat",apar:"Apocalypse Arms",gmni:"Gemini",
   hdtc:"Hedeby",lbco:"Lightning Bolt",sasu:"Sakura Sun",volt:"VOLT",kbar:"KnightBridge",doom:"Doomsday",qrt:"Quirinus",vgl:"Virgil",ccc:"CCC",syfb:"Syang"};
@@ -1570,9 +1558,9 @@ function buildStatic(){
   $("shSegs").innerHTML=s;
   const lp=[[160,11,"middle"],[160,317,"middle"],[30,166,"start"],[290,166,"end"]];
   $("facePcts").innerHTML=lp.map(([x,y,a],i)=>`<text class="facepct" id="fp${i}" x="${x}" y="${y}" text-anchor="${a}" fill="#eaf8ff"></text>`).join("");
-  $("callouts").innerHTML=CALLOUTS.map(([p,l,ax,ay,side,ty])=>{ const ex= side<0? -40 : 340, tx= side<0? -48 : 348, an= side<0? "end":"start";
-    return `<g class="co" id="co_${p.replace(" ","_")}"><circle cx="${ax}" cy="${ay}" r="3.5"/><polyline points="${ax},${ay} ${ax+(side<0?-24:24)},${ty} ${ex},${ty}"/>`
-      + `<text class="cl" x="${tx}" y="${ty-6}" text-anchor="${an}">${l}</text><text class="cs" x="${tx}" y="${ty+20}" text-anchor="${an}">—</text></g>`; }).join("");
+  $("callouts").innerHTML=CALLOUTS.map(([p,l,,side])=>{ const tx= side<0? -48 : 348, an= side<0? "end":"start";
+    return `<g class="co" id="co_${p.replace(" ","_")}"><circle r="3.5"/><polyline points=""/><text class="cl" x="${tx}" text-anchor="${an}">${l}</text><text class="cs" x="${tx}" text-anchor="${an}">—</text></g>`; }).join("");
+  holoLinien(holoLage(0,0));
   $("comps").innerHTML=COMP.map(([k,l])=>`<div id="cp_${k}"><span>${l}</span><b>—</b></div>`).join("");
 }
 
@@ -2042,12 +2030,13 @@ function renderChar(a){
   setText("charNote", a? [TXT.loco[loco], get(st,"location.armisticeZone")?"Waffenruhezone":""].filter(Boolean).join(", ") : "");
   // Verletzungen aus Game.log
   const inj = GL.ok ? (GL.injuries||{}) : {};
-  for (const p of ["Head","Torso","Left arm","Right arm","Left leg","Right leg"]){
-    const el=$("bp_"+p.replace(" ","_")); const i=inj[p]; const armored = isArmored(p);
-    const c="bp"+(armored?" armored":"")+(i? " inj-"+i.sev.toLowerCase():""); if(el.getAttribute("class")!==c) el.setAttribute("class",c);
+  for (let n=1; n<HOLO_TEIL.length; n++){
+    const p=HOLO_TEIL[n], i=inj[p], armored = isArmored(p);
+    HOLO.wund[n]= !i? 0 : i.sev==="Severe"? 3 : i.sev==="Moderate"? 2 : 1; HOLO.matt[n]= GL.ok && !armored ? 1 : 0;
     const co=$("co_"+p.replace(" ","_")), cc="co "+(i? i.sev.toLowerCase() : GL.ok? "ok":""); if(co.getAttribute("class")!==cc) co.setAttribute("class",cc);
     setText(co.lastElementChild, i? `${TXT.sev[i.sev]||i.sev}, Stufe ${i.tier}` : GL.ok? (armored? "OK, gepanzert":"OK") : "—");
   }
+  if (AN<2 || !rafOn) holoMale(); // in „Voll“ malt die Schleife
   const keys=Object.keys(inj);
   setHTML("injList", keys.length? keys.map(p=>{ const i=inj[p]; const c=i.sev==="Severe"?"r":i.sev==="Moderate"?"o":"a";
       return `<div><span>${esc(TXT.part[p]||p)}</span><span class="${c}">${TXT.sev[i.sev]||i.sev}, Stufe ${i.tier}</span><span class="mut">${i.atMs?ago(i.atMs):""}</span></div>`; }).join("")
@@ -2127,7 +2116,74 @@ function spark(cv, data, color, lo, hi){
   c.lineTo(xs(data.length-1),h); c.lineTo(xs(first),h); c.closePath(); c.fillStyle=grd; c.fill();
 }
 
-/* ---------- Animation (60 Hz): Kompass, Tempo, Sternenfeld, Körperscan ---------- */
+/* ---------- Figur als Hologramm ----------
+   Die Zeichnung und das Malen stehen in figur.js (FIGUR, dieselbe Figur in allen Ansichten): ein flaches Bild von vorn, nichts
+   dreht sich. Hier bekommt sie Farben, Größe und Ort. Klassisch leuchtet sie in der Farbe des Themas, mit Schein und Licht vom
+   Sockel. Im Leitstand ist sie eine helle Zeichnung ohne Schein. Verletzte Körperteile stehen in den Warnfarben, ein Körperteil
+   ohne Rüstung ist matter. Ein schwer verletztes Körperteil liegt als zweites Bild darüber (#dollPuls) und blinkt wie die anderen
+   Warnungen einmal je Sekunde. In der Stufe „Voll“ wandert außerdem ein Lichtband von unten nach oben durch die Figur. Sonst
+   steht das Bild still. */
+const HOLO={ sig:"", zeit:0, steht:false, band:null, wund:[0,0,0,0,0,0,0], matt:[0,0,0,0,0,0,0], fest:null, fig:null, x:0, y:0, vh:0 };
+/* Die Beschriftung liegt als SVG über der Figur. Ihr Maß (viewBox von #dollSvg) ist 636 breit und so hoch, wie das Feld es zulässt:
+   In einem hohen Feld wird die Figur größer, die Schrift bleibt gleich. x: Mitte der Figur, oben und unten: Rand über dem Scheitel
+   und unter den Sohlen (dort liegt der Sockel). */
+const HOLO_MASS={ x:150, oben:25, unten:40 };
+function holoLage(w, h){ const vh= w&&h? Math.max(640,Math.min(900,Math.round(636*h/w))) : 640; return { vh, y:vh-HOLO_MASS.unten, h:vh-HOLO_MASS.oben-HOLO_MASS.unten }; }
+// Bezugslinien und Texte der Beschriftung an die Figur setzen
+function holoLinien(L){
+  if (HOLO.vh===L.vh) return; HOLO.vh=L.vh; $("dollSvg").setAttribute("viewBox",`-168 0 636 ${L.vh}`);
+  for (const [p,,anker,side,dy] of CALLOUTS){
+    const k=$("co_"+p.replace(" ","_")).children, q=FIGUR.punkt(anker), ax=HOLO_MASS.x+q[0]*L.h, ay=L.y-q[1]*L.h, ty=Math.round(ay+dy);
+    k[0].setAttribute("cx",ax.toFixed(1)); k[0].setAttribute("cy",ay.toFixed(1));
+    k[1].setAttribute("points",`${ax.toFixed(1)},${ay.toFixed(1)} ${(ax+(side<0?-24:24)).toFixed(1)},${ty} ${side<0?-40:340},${ty}`);
+    k[2].setAttribute("y",ty-6); k[3].setAttribute("y",ty+20);
+  }
+}
+const HOLO_TEIL=["","Head","Torso","Left arm","Right arm","Left leg","Right leg"]; // Körperteil der Zeichnung (figur.js) und sein Schlüssel in den Verletzungen
+function holoFlaeche(name, b, h){ const f=HOLO[name]||(HOLO[name]=document.createElement("canvas")); if (f.width!==b||f.height!==h){ f.width=b; f.height=h; } return f; }
+/* Das stehende Bild neu aufbauen: Sockel und Figur in ihren Farben. Die Schleife legt in „Voll“ nur noch das Lichtband darüber. */
+function holoBaue(bw, bh, L){
+  const u=Math.min(bw/636,bh/L.vh), fx=(bw-636*u)/2+(168+HOLO_MASS.x)*u, fy=(bh-L.vh*u)/2+L.y*u, hoehe=L.h*u, LST= LOOK==="leitstand";
+  const WEISS=[255,255,255], grund=FIGUR.hex(THEME_HEX), flaeche= LST? FIGUR.hex("#7fa6bd") : grund, WUND=[null,FIGUR.hex("#ffb13b"),FIGUR.hex("#ff7a2e"),FIGUR.hex("#ff3d4d")];
+  const T=[null], schwer=[];
+  for (let n=1; n<HOLO_TEIL.length; n++){ const v=HOLO.wund[n]; if (v===3) schwer.push(n);
+    T[n]={ f: v? WUND[v] : flaeche, l: (LST? [.05,.09,.15] : [.165,.33,.55]).map(m=>FIGUR.misch(v? WUND[v] : grund, WEISS, m)), deck: (LST? .95 : 1)*(HOLO.matt[n]&&!v? .45 : 1), rein: !!v }; }
+  const klemm=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const o= LST? { fuss:.12, luecke:.9 } : { unruhe:.6, fuss:.4, schein:klemm(hoehe/70,6,14), scheinA:.45, linienSchein:klemm(hoehe/250,2,5) };
+  const fig=HOLO.fig=FIGUR.bild(hoehe,T,o);
+  HOLO.x=Math.round(fx-FIGUR.breit*hoehe/2)-fig.x; HOLO.y=Math.round(fy-fig.boden)-fig.y; // die Mitte der Zeichnung liegt auf fx, auf einen ganzen Punkt gerundet
+  const pc=$("dollPuls"); pc.classList.toggle("hat",schwer.length>0);
+  if (schwer.length){ // nur die schwer verletzten Teile, ohne Schein: Das Bild hat darum einen schmaleren Rand als die Figur
+    const p=FIGUR.bild(hoehe,T,Object.assign({},o,{ nur:schwer, schein:0, linienSchein:0 })); pc.width=bw; pc.height=bh;
+    pc.getContext("2d").drawImage(p.c,HOLO.x+fig.x-p.x,HOLO.y+fig.y-p.y);
+  } else if (pc.width>1){ pc.width=1; pc.height=1; }
+  const fest=holoFlaeche("fest",bw,bh), c=fest.getContext("2d"); c.clearRect(0,0,bw,bh);
+  FIGUR.sockel(c,fx,fy,hoehe*.19,grund, LST? { art:"strich", kegel:.35, hoehe:hoehe*.98, strich:Math.max(1,u) } : { art:"licht", hoehe:hoehe*.98, hell:FIGUR.misch(grund,WEISS,.6), strich:Math.max(1,u) });
+  // Hinter einem verletzten Körperteil bleibt vom Licht des Sockels nur ein Rest: Sonst mischt es sich mit der Farbe der Verletzung, und ein rotes Bein steht unten blassrosa da
+  const wunde=[]; for (let n=1; n<HOLO_TEIL.length; n++) if (HOLO.wund[n]) wunde.push(n);
+  if (wunde.length){ c.globalCompositeOperation="destination-out"; c.globalAlpha=.85; c.drawImage(FIGUR.form(fig,wunde),HOLO.x,HOLO.y); c.globalAlpha=1; }
+  c.globalCompositeOperation="lighter"; c.drawImage(fig.c,HOLO.x,HOLO.y); c.globalCompositeOperation="source-over";
+}
+/* Die Figur malen. ts: Zeitstempel der Schleife in „Voll“ (dann bewegt sich das Licht), sonst leer. */
+function holoMale(ts){
+  const cv=$("dollHolo"); if (!cv || !MOUNTED.has("char") || !FIGUR.bereit(holoNeu)) return;
+  if (cv._g!==geoRev){ cv._g=geoRev; const r=cv.getBoundingClientRect(); cv._w=r.width; cv._h=r.height; } // die Größe am Bildschirm: Der Leitstand verkleinert sein Blatt, gemalt wird trotzdem Punkt für Punkt
+  const w=cv._w, h=cv._h; if (!w||!h){ cv._g=-1; return; }
+  const dpr=window.devicePixelRatio||1, bw=Math.round(w*dpr), bh=Math.round(h*dpr), lebt= AN===2 && ts!==undefined;
+  const sig=[bw,bh,THEME_HEX,HOLO.wund.join(""),HOLO.matt.join("")].join("|"), neu= sig!==HOLO.sig;
+  if (!neu && !lebt && HOLO.steht) return; // das stehende Bild ist schon gemalt
+  if (neu){ HOLO.sig=sig; if (cv.width!==bw||cv.height!==bh){ cv.width=bw; cv.height=bh; } const L=holoLage(w,h); holoLinien(L); holoBaue(bw,bh,L); }
+  const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0);
+  if (neu || !lebt || HOLO.steht){ c.globalCompositeOperation="copy"; c.drawImage(HOLO.fest,0,0); c.globalCompositeOperation="source-over"; } // das stehende Bild
+  else if (HOLO.band){ const a=Math.max(0,HOLO.band[0]), n=Math.min(bh,HOLO.band[1])-a; if (n>0){ c.clearRect(0,a,bw,n); c.drawImage(HOLO.fest,0,a,bw,n,0,a,bw,n); } } // sonst nur den Streifen, in dem das Band zuletzt stand
+  HOLO.steht=!lebt; HOLO.band=null; if (!lebt) return;
+  // Lichtband: steigt in gut sieben Sekunden vom Sockel zum Scheitel, dann knapp zwei Sekunden Pause
+  const s=FIGUR.band(c,HOLO.fig,HOLO.x,HOLO.y,(ts/9000)%1*1.25,.16,2); if (s) HOLO.band=[HOLO.y+s[0],HOLO.y+s[1]];
+}
+function holoNeu(){ HOLO.sig=""; const cv=$("dollHolo"); if (cv) cv._g=-1; if (AN<2 || !rafOn) holoMale(); } // neu messen und malen: die Figur ist geladen, oder das Feld hat eine neue Größe
+function holoWacht(){ if (window.ResizeObserver) new ResizeObserver(holoNeu).observe($("doll")); }
+
+/* ---------- Animation (60 Hz): Kompass, Tempo, Sternenfeld, Figur ---------- */
 const stars=[]; let stCv, stCx, sW=0, sH=0, sDpr=1, lastA=0;
 const fpsParam = Number(params.get("fps")); const FPSCAP = fpsParam>0 ? Math.max(10, Math.min(144, fpsParam)) : 0;
 function initStars(){ stCv=$("stars"); stCx=stCv.getContext("2d"); for(let i=0;i<340;i++) stars.push(newStar(true)); }
@@ -2167,9 +2223,7 @@ function animate(ts){
     heroDraw();
     drawStars(dt);
   }
-  if (AN===2 && MOUNTED.has("char")){
-    const sc=$("dollScan"); const y=((ts/40)%720)-60; sc.setAttribute("y", y.toFixed(1));
-  }
+  if (MOUNTED.has("char") && ts-HOLO.zeit>=48){ HOLO.zeit=ts; holoMale(ts); } // die Figur: zwanzig Bilder je Sekunde
 }
 /* Ohne Dauerschleife springen Zeiger direkt auf den neuen Wert, die Sterne stehen still. */
 function snapAnim(){
@@ -2363,7 +2417,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.10.2";
+const VERSION = "5.11.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
@@ -3191,7 +3245,7 @@ function initV4(){
 /* ---------- Start ---------- */
 /*LOOKJS*/
 PROF.merkeAnsicht(LOOK); // wer diese Seite geöffnet hat, sieht diese Ansicht: so steht es dann auch im Profil (nicht bei bloßem Neuladen, siehe dort)
-buildStatic(); initStars(); initV4(); applyLayout(false); watchStars(); setAnim(AN);
+buildStatic(); initStars(); initV4(); applyLayout(false); watchStars(); holoWacht(); setAnim(AN);
 trDom(document.body); // feste Texte der Seite in der gewählten Sprache, einmal beim Start
 document.fonts?.ready.then(()=>{ $("crumb")._k=null; $("shipName")._n=null; }); renderLock(); refreshActAvail();
 if (!LOW){ setTimeout(()=>document.body.classList.add("booted","booting"), 1350); setTimeout(()=>document.body.classList.remove("booting"), 3000); }

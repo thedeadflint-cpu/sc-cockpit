@@ -4,15 +4,20 @@
 //
 // Teil 1, die Zeilen selbst (quelltext/v2/kulisse.js). Jeder Eintrag wird deutsch und englisch mit den kleinsten, den größten
 // und 60 gezogenen Werten ausgeschrieben. Jede Zeile muss
-//   - mit einer Kennung beginnen (SYS, MEM, BUS, CLK, TTY, DBG, I/O; die Zeilen zur Bildröhre mit CRT gibt es seit 5.10.2
-//     nicht mehr) und darf keinen offenen Platzhalter haben,
+//   - mit einer Kennung beginnen (achtzehn, siehe KENNUNG; die Zeilen zur Bildröhre mit CRT gibt es seit 5.10.2 nicht mehr)
+//     und darf keinen offenen Platzhalter haben,
 //   - ohne die Wörter Störung, Fehler, Warnung, Alarm, Ausfall und ihre Verwandten auskommen, auch verneint,
-//   - ohne Wörter auskommen, die nach Schiff, Pilot, Auftrag, Verbindung oder nach einer echten Funktion des Programms klingen,
+//   - ohne Wörter auskommen, die nach Pilot, Auftrag, Ort, Verbindung oder nach einer echten Funktion des Programms klingen,
+//   - ein Bauteil, das die Anzeige überwacht (Kraftwerk, Schilde, Kühlung, Quantum-Antrieb, Triebwerke, Radar, Sensoren,
+//     Lebenserhaltung, Schwerkraft), nur als Buchhaltung nennen: Kennung LOG, nur im Fahrzeug, am Ende „archiviert“,
+//     „abgelegt“ oder „verdichtet“, kein Wort über seinen Zustand (seit 5.11.0, vorher kam kein Bauteil vor),
 //   - nur Zeichen enthalten, die auch sonst in der Laufschrift stehen, im Englischen ohne Umlaute und ohne deutsche Wörter,
 //   - hochkant in eine Zeile der Laufschrift passen. Gemessen wird mit der Schrift des Geräts, und zwar die breiteste Fassung,
 //     die es geben kann: jeder Platzhalter mit seinem längsten Wert aus den breitesten Ziffern.
+// Zu Fuß und ohne Daten kommt keine Zeile über die Technik eines Schiffs, und kein Eintrag wiederholt sich binnen zwanzig Auftritten.
 // Teil 2, das Verhalten in der Seite, quer und hochkant: In den Prüfwerkzeugen schweigt die Kulisse. Eingeschaltet schreibt sie
-// matt, stumm und nur als kurzer Block unter den echten Zeilen, dieselbe Saat gibt dieselben Zeilen. Eine echte Meldung, ein Tipp
+// matt, stumm, nie öfter als einmal je Minute (seit 5.11.0) und nur als kurzer Block unter den echten Zeilen, dieselbe Saat gibt
+// dieselben Zeilen. Eine echte Meldung, ein Tipp
 // auf das Fenster, ein Banner, der Tod, „Bewegung reduzieren“ und der Schalter in den Optionen räumen sie weg, danach kommt sie
 // wieder. --liste druckt jede Zeile in beiden Sprachen mit ihrer breitesten möglichen Fassung, --kurz nur die Fehlschläge.
 // --teil lässt von Teil 2 nur einen Abschnitt laufen: still, block, farben, meldung, tipp, schalter, ruhig, banner, bauteil, tod, format.
@@ -24,24 +29,31 @@
 const { chromium } = require('playwright');
 const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
 
-const KENNUNG = /^(SYS|MEM|BUS|CLK|TTY|DBG|I\/O) · \S/;
+const KENNUNGEN = ['SYS', 'MEM', 'BUS', 'CLK', 'TTY', 'DBG', 'I/O', 'NAV', 'IFCS', 'AVI', 'MFD', 'HUD', 'MOBI', 'COMM', 'REG', 'ATC', 'SIG', 'LOG'];
+const KENNUNG = /^(SYS|MEM|BUS|CLK|TTY|DBG|I\/O|NAV|IFCS|AVI|MFD|HUD|MOBI|COMM|REG|ATC|SIG|LOG) · \S/;
 // Was eine erfundene Zeile nie sagen darf: alles, was nach einem Schaden oder einer Gefahr klingt …
 const VERBOTEN = ['STÖRUNG', 'STOERUNG', 'GESTÖRT', 'FEHLER', 'WARNUNG', 'WARNE', 'ALARM', 'AUSFALL', 'AUSGEFALLEN', 'DEFEKT', 'KRITISCH', 'GEFAHR', 'NOTFALL', 'SCHADEN', 'BESCHÄDIG', 'ABBRUCH', 'ABGEBROCHEN', 'VERSAGT', 'ÜBERHITZ', 'ÜBERLAST',
   'FAULT', 'ERROR', 'WARNING', 'FAIL', 'DEFECT', 'CRITICAL', 'DANGER', 'EMERGENCY', 'DAMAGE', 'ABORT', 'OVERHEAT', 'OVERLOAD', 'MALFUNCTION'];
-// … und alles, was man für eine Angabe über das Schiff, den Piloten, den Auftrag, die Verbindung oder das Programm halten könnte
-const VERWECHSELBAR = ['SCHIFF', 'SCHILD', 'TRIEBWERK', 'WAFFE', 'RAKETE', 'ENERGIE', 'KÜHL', 'QUANT', 'RADAR', 'TREIBSTOFF', 'WASSERSTOFF', 'TANK', 'RUMPF', 'TÜR', 'FRACHT', 'FAHRWERK', 'PILOT', 'PULS', 'SAUERSTOFF', 'LUFT', 'TEMPERATUR',
-  'HEIZ', 'HITZE', 'FEUER', 'BRAND', 'LECK', 'DRUCK', 'STRAHLUNG', 'AUFTRAG', 'ZIEL', 'VERBINDUNG', 'VERBUNDEN', 'TELEMETRIE', 'SPIEL', 'SENDE', 'GESENDET', 'BEFEHL', 'AKTION', 'GESPEICHERT', 'PROFIL', 'KONTO', 'KANAL', 'SPRUNG', 'KURS', 'HÖHE',
+// … und alles, was man für eine Angabe über den Piloten, den Auftrag, den Ort, die Verbindung oder das Programm halten könnte
+const VERWECHSELBAR = ['SCHIFF', 'WAFFE', 'RAKETE', 'ANFLUG', 'TREIBSTOFF', 'WASSERSTOFF', 'TANK', 'RUMPF', 'TÜR', 'FRACHT', 'FAHRWERK', 'PILOT', 'PULS', 'SAUERSTOFF', 'LUFT', 'TEMPERATUR',
+  'HEIZ', 'HITZE', 'FEUER', 'BRAND', 'LECK', 'DRUCK', 'STRAHLUNG', 'AUFTRAG', 'ZIEL', 'STANDORT', 'STERNKARTE', 'VERBINDUNG', 'VERBUNDEN', 'TELEMETRIE', 'SPIEL', 'SENDE', 'GESENDET', 'BEFEHL', 'AKTION', 'GESPEICHERT', 'PROFIL', 'KONTO', 'KANAL', 'SPRUNG', 'KURS', 'HÖHE',
   'TEMPO', 'UEC', 'DISCORD', 'UPDATE',
-  'SHIP', 'SHIELD', 'THRUSTER', 'ENGINE', 'WEAPON', 'MISSILE', 'POWER', 'COOL', 'FUEL', 'HYDROGEN', 'HULL', 'DOOR', 'CARGO', 'GEAR', 'OXYGEN', ' AIR', 'TEMPERATURE', 'HEAT', 'FIRE', 'LEAK', 'PRESSURE', 'RADIATION', 'MISSION', 'CONTRACT', 'TARGET',
+  'SHIP', 'WEAPON', 'MISSILE', 'INBOUND', 'FUEL', 'HYDROGEN', 'HULL', 'DOOR', 'CARGO', 'GEAR', 'OXYGEN', ' AIR', 'TEMPERATURE', 'HEAT', 'FIRE', 'LEAK', 'PRESSURE', 'RADIATION', 'MISSION', 'CONTRACT', 'TARGET', 'LOCATION', 'STARMAP',
   'CONNECT', 'LINK', 'TELEMETRY', 'GAME', 'SENT', 'SEND', 'COMMAND', 'ACTION', 'SAVED', 'PROFILE', 'ACCOUNT', 'CHANNEL', 'JUMP', 'HEADING', 'ALTITUDE', 'SPEED'];
+/* Bauteile, die die Anzeige überwacht. Über sie darf nur Buchhaltung stehen (seit 5.11.0): Kennung LOG, nur im Fahrzeug, am Ende
+   eines der Buchhaltungswörter und kein Wort über einen Zustand. Bis 5.10.2 waren diese Wörter ganz verboten. */
+const BAUTEIL = ['SCHILD', 'TRIEBWERK', 'KRAFTWERK', 'ENERGIE', 'KÜHL', 'QUANT', 'RADAR', 'SENSOR', 'LEBENSERH', 'SCHWERKRAFT', 'GRAVIT', 'ANTRIEB',
+  'SHIELD', 'THRUSTER', 'ENGINE', 'POWER', 'COOL', 'LIFE SUPPORT', 'DRIVE'];
+const ABGELEGT = / (ARCHIVIERT|ABGELEGT|VERDICHTET|ARCHIVED|FILED|COMPACTED)$/;
+const ZUSTAND = [' OK', 'BEREIT', 'STABIL', 'SOLL', 'GÜLTIG', 'AKTIV', ' AN ', ' AUS ', 'NOMINAL', 'READY', 'STABLE', 'VALID', 'ACTIVE', 'ONLINE', 'OFFLINE', ' ON ', ' OFF '];
 // Wörter, die deutsch und englisch gleich lauten dürfen
-const GEMEINSAM = ['BANK', 'WATCHDOG', 'INTERRUPT', 'DRIFT', 'OPCODE', 'FLAGS', 'REGISTER', 'RASTER'];
+const GEMEINSAM = ['BANK', 'WATCHDOG', 'INTERRUPT', 'DRIFT', 'OPCODE', 'FLAGS', 'REGISTER', 'RASTER', 'IFCS', 'MOBI', 'COMM', 'MOBIGLAS', 'JOURNAL', 'MARKER', 'LAGRANGE', 'BLADE', 'REGTAG', 'QUANTUM', 'RADAR', 'ECHO', 'MRAD'];
 const HOCHKANT = 466;   // Breite der Laufschrift im Hochformat, in logischen Punkten (L.schrift.breite in typ/c.js)
 
 // Helfer in der Seite. bild() stellt die Uhr und ruft, was die Engine vor jedem Bild ruft (Regie, Gerät, Röhren), ohne zu rendern.
 const HELFER = `window.KP = {
   t: 0, worte: 0, farben: null, gesehen: new Set(), log: [],
-  an(saat) { const k = TYP79.regie.kul; Object.assign(k, { an: true, zufall: this.K.zufallAus(saat), ab: 0, luecke: 0, zusatz: 0, zuletzt: [] }); },
+  an(saat) { const k = TYP79.regie.kul; Object.assign(k, { an: true, zufall: this.K.zufallAus(saat), ab: 0, ende: 0, luecke: 0, zusatz: 0, zuletzt: [] }); },
   fs() { return TYP79.regie.akt.fs; },
   bild() { const E = TYP79.engine, t = this.t = Math.round((this.t + 0.1) * 10) / 10; window.FILM = { t }; const dt = Math.min(0.1, Math.max(0, t - E.letzte)); E.letzte = t; E.zeit = t; E.bildNr++; for (const f of E.vorBild) f(t, dt); for (const r of E.roehren) r.leuchte(dt, t); },
   paket() { if (TYP79.W.demo) TYP79.regie.paket(TYP79.DEMO.paket()); },
@@ -110,19 +122,21 @@ const HELFER = `window.KP = {
           for (let n = 0; n < 60; n++) proben.push(K.zeilenVon(e, z, en));
           const texte = [...new Set(proben.flat().map(s => s.toUpperCase()))];
           const grenze = e.z.map(q => q[en ? 1 : 0].replace(/\{(\d)\}/g, (m, n) => groesster(e.w[n], en)).toUpperCase());
-          aus.push({ i, en, zeilen: e.z.length, roh: e.z.map(q => q[en ? 1 : 0]), texte: texte.map(s => [s, Math.round(miss(s) * 10) / 10]), grenze: grenze.map(s => [s, Math.round(miss(s) * 10) / 10]), beispiel: K.zeilenVon(e, K.zufallAus(5 + i), en).map(s => s.toUpperCase()) });
+          aus.push({ i, en, fz: !!e.fz, zeilen: e.z.length, roh: e.z.map(q => q[en ? 1 : 0]), texte: texte.map(s => [s, Math.round(miss(s) * 10) / 10]), grenze: grenze.map(s => [s, Math.round(miss(s) * 10) / 10]), beispiel: K.zeilenVon(e, K.zufallAus(5 + i), en).map(s => s.toUpperCase()) });
         }
       });
-      // der Zufall selbst: 400 Auftritte je Sprache
-      const auf = {}; for (const en of [false, true]) { const z = K.zufallAus(42), zuletzt = [], laengen = {}, alle = new Set(), ruhe = []; let doppelt = 0, vor = null;
-        for (let n = 0; n < 400; n++) { const a = K.auftritt(z, en, zuletzt); laengen[a.length] = (laengen[a.length] || 0) + 1; for (const q of a) { if (q.t === vor) doppelt++; vor = q.t; alle.add(q.t.replace(/[0-9A-F]{2,}|\d+([.,]\d+)?/g, '#')); if (!(q.halt >= 100 && q.halt <= 1700)) doppelt += 1000; } ruhe.push(K.ruhe(z)); }
-        auf[en ? 'en' : 'de'] = { laengen, muster: alle.size, doppelt, ruheMin: Math.min(...ruhe), ruheMax: Math.max(...ruhe), ruheMittel: ruhe.reduce((a, b) => a + b, 0) / ruhe.length }; }
+      // der Zufall selbst: 400 Auftritte je Sprache im Fahrzeug, dazu 400 zu Fuß
+      const auf = {}; for (const en of [false, true]) { const z = K.zufallAus(42), zuletzt = [], laengen = {}, alle = new Set(), ruhe = []; let doppelt = 0, vor = null, bald = 0, mehr = 0;
+        for (let n = 0; n < 400; n++) { const davor = zuletzt.slice(), a = K.auftritt(z, en, zuletzt), i = zuletzt[zuletzt.length - 1]; if (davor.includes(i)) bald++; if (a.length !== K.KULISSE[i].z.length) mehr++;
+          laengen[a.length] = (laengen[a.length] || 0) + 1; for (const q of a) { if (q.t === vor) doppelt++; vor = q.t; alle.add(q.t.replace(/[0-9A-F]{2,}|\d+([.,]\d+)?/g, '#')); if (!(q.halt >= 100 && q.halt <= 1700)) doppelt += 1000; } ruhe.push(K.ruhe(z)); }
+        const zf = K.zufallAus(43), zl = [], fuss = new Set(); let fzZuFuss = 0; for (let n = 0; n < 400; n++) { K.auftritt(zf, en, zl, false); const i = zl[zl.length - 1]; fuss.add(i); if (K.KULISSE[i].fz) fzZuFuss++; }
+        auf[en ? 'en' : 'de'] = { laengen, muster: alle.size, doppelt, bald, mehr, fzZuFuss, fuss: fuss.size, ruheMin: Math.min(...ruhe), ruheMax: Math.max(...ruhe), ruheMittel: ruhe.reduce((a, b) => a + b, 0) / ruhe.length }; }
       const s1 = K.zufallAus(7), s2 = K.zufallAus(7), s3 = K.zufallAus(8);
-      return { aus, auf, n: K.KULISSE.length, breite: g.fs.breite, gleich: [1, 2, 3, 4, 5].every(() => s1() === s2()), anders: s1() !== s3(), ruheNach: K.RUHE_NACH_MELDUNG };
+      return { aus, auf, n: K.KULISSE.length, ohneFz: K.KULISSE.filter(e => !e.fz).length, merke: K.MERKE, kennungen: K.KENNUNGEN, breite: g.fs.breite, gleich: [1, 2, 3, 4, 5].every(() => s1() === s2()), anders: s1() !== s3(), ruheNach: K.RUHE_NACH_MELDUNG };
     });
     console.log('--- Die Zeilen: ' + r.n + ' Einträge, Laufschrift hochkant ' + r.breite + ' Punkte breit');
     pruefe(r.breite === HOCHKANT, 'Die Laufschrift ist hochkant ' + HOCHKANT + ' Punkte breit (' + r.breite + ')');
-    pruefe(r.n >= 32, r.n + ' Einträge (mindestens 32)');
+    pruefe(r.n >= 69, r.n + ' Einträge (mindestens 69), davon ' + r.ohneFz + ' auch zu Fuß');
     const kennungen = new Set(); let zeilen = 0, breiteste = ['', 0];
     for (const q of r.aus) {
       const wo = 'Eintrag ' + (q.i + 1) + (q.en ? ' englisch' : ' deutsch') + ' „' + q.roh.join(' / ') + '“: ';
@@ -133,6 +147,10 @@ const HELFER = `window.KP = {
         if (/[{}]|UNDEFINED|NAN/.test(s)) mangel.push('offener Platzhalter: ' + s);
         const v = VERBOTEN.find(x => s.includes(x)); if (v) mangel.push('verbotenes Wort ' + v + ': ' + s);
         const c = VERWECHSELBAR.find(x => s.includes(x)); if (c) mangel.push('verwechselbar (' + c.trim() + '): ' + s);
+        const bt = BAUTEIL.find(x => s.includes(x)), log = s.startsWith('LOG · ');
+        if (bt && !log) mangel.push('nennt ein überwachtes Bauteil (' + bt + ') ohne die Kennung LOG: ' + s);
+        if (log) { if (!q.fz) mangel.push('LOG-Zeile, die auch zu Fuß käme: ' + s); if (!bt) mangel.push('LOG-Zeile ohne Bauteil: ' + s); if (!ABGELEGT.test(s)) mangel.push('LOG-Zeile endet nicht mit einem Buchhaltungswort: ' + s);
+          const zu = ZUSTAND.find(x => (s + ' ').includes(x)); if (zu) mangel.push('LOG-Zeile nennt einen Zustand (' + zu.trim() + '): ' + s); }
         if (!(q.en ? /^[A-Z0-9 ·\/,.\-]+$/ : /^[A-ZÄÖÜ0-9 ·\/,.\-]+$/).test(s)) mangel.push('fremdes Zeichen: ' + s);
         if (w > HOCHKANT) mangel.push('zu breit (' + w + '): ' + s);
         if (s !== s.trim() || / {2}/.test(s)) mangel.push('Leerzeichen: ' + s);
@@ -148,25 +166,28 @@ const HELFER = `window.KP = {
       const de = r.aus.find(q => q.i === i && !q.en), en = r.aus.find(q => q.i === i && q.en), mangel = [];
       de.roh.forEach((d, j) => {
         const e = en.roh[j], ph = s => (s.match(/\{\d\}/g) || []).sort().join('');
-        if (d.slice(0, 3) !== e.slice(0, 3)) mangel.push('Kennung verschieden');
+        if (d.split(' · ')[0] !== e.split(' · ')[0]) mangel.push('Kennung verschieden');
         if (ph(d) !== ph(e)) mangel.push('Platzhalter verschieden');
-        const wd = d.toUpperCase().split(/[^A-ZÄÖÜ]+/).filter(x => x.length >= 4), we = e.toUpperCase().split(/[^A-ZÄÖÜ]+/), halb = wd.filter(x => we.includes(x) && !GEMEINSAM.includes(x) && !/^(SYS|MEM|BUS|CLK|TTY|DBG)$/.test(x));
+        const wd = d.toUpperCase().split(/[^A-ZÄÖÜ]+/).filter(x => x.length >= 4), we = e.toUpperCase().split(/[^A-ZÄÖÜ]+/), halb = wd.filter(x => we.includes(x) && !GEMEINSAM.includes(x));
         if (d !== e && halb.length) mangel.push('im Englischen steht deutsch: ' + halb.join(', '));
         if (d === e && wd.some(x => !GEMEINSAM.includes(x) && x !== 'OPCODE')) mangel.push('nicht übersetzt: ' + d);
       });
       if (mangel.length) pruefe(false, 'Eintrag ' + (i + 1) + ' „' + de.roh.join(' / ') + '“: ' + mangel.join(' | '));
     }
     pruefe(true, 'Deutsch und Englisch passen je Eintrag zusammen (Kennung, Platzhalter, keine deutschen Wörter im Englischen)');
-    pruefe(kennungen.size === 7 && !kennungen.has('CRT'), 'Alle sieben Kennungen kommen vor, keine Zeile zur Bildröhre: ' + [...kennungen].join(', '));
+    pruefe(kennungen.size === KENNUNGEN.length && KENNUNGEN.every(x => kennungen.has(x)) && JSON.stringify(r.kennungen) === JSON.stringify(KENNUNGEN) && !kennungen.has('CRT'), 'Alle ' + KENNUNGEN.length + ' Kennungen kommen vor, keine Zeile zur Bildröhre: ' + [...kennungen].join(', '));
+    pruefe(r.aus.filter(q => q.fz).every(q => /^(IFCS|REG|ATC|LOG) · /.test(q.roh[0])) && r.aus.filter(q => /^(IFCS|REG|ATC|LOG) · /.test(q.roh[0])).every(q => q.fz), 'Nur im Fahrzeug: genau die Zeilen mit IFCS, REG, ATC und LOG (' + r.aus.filter(q => q.fz && !q.en).length + ' Einträge)');
     pruefe(new Set(r.aus.filter(q => !q.en).flatMap(q => q.roh)).size === r.aus.filter(q => !q.en).reduce((a, q) => a + q.zeilen, 0), 'Kein deutscher Text steht doppelt');
     pruefe(new Set(r.aus.filter(q => q.en).flatMap(q => q.roh)).size === r.aus.filter(q => q.en).reduce((a, q) => a + q.zeilen, 0), 'Kein englischer Text steht doppelt');
     console.log('        ' + zeilen + ' ausgeschriebene Zeilen geprüft, die breiteste mögliche: ' + breiteste[1] + ' von ' + HOCHKANT + ' Punkten „' + breiteste[0] + '“');
     for (const sp of ['de', 'en']) {
       const a = r.auf[sp];
-      pruefe(a.doppelt === 0 && a.laengen[1] > a.laengen[2] && a.laengen[2] > (a.laengen[3] || 0) + (a.laengen[4] || 0) * 0 && Object.keys(a.laengen).every(n => n >= 1 && n <= 4),
-        '400 Auftritte ' + sp + ': Zeilen je Auftritt ' + JSON.stringify(a.laengen) + ', keine Zeile zweimal hintereinander, Pausen in Ordnung');
+      pruefe(a.doppelt === 0 && a.mehr === 0 && a.laengen[1] > (a.laengen[2] || 0) * 10 && Object.keys(a.laengen).every(n => n >= 1 && n <= 2),
+        '400 Auftritte ' + sp + ': je Auftritt ein Eintrag, Zeilen je Auftritt ' + JSON.stringify(a.laengen) + ', keine Zeile zweimal hintereinander, Pausen in Ordnung');
       pruefe(a.muster >= r.n, '400 Auftritte ' + sp + ': ' + a.muster + ' verschiedene Zeilen (ohne die Zahlen), jeder Eintrag kommt vor');
-      pruefe(a.ruheMin >= 9 && a.ruheMax <= 48 && a.ruheMittel >= 19 && a.ruheMittel <= 24, 'Ruhe zwischen zwei Auftritten ' + sp + ': ' + a.ruheMin.toFixed(1) + ' bis ' + a.ruheMax.toFixed(1) + ' s, im Mittel ' + a.ruheMittel.toFixed(1) + ' s (Soll 9 bis 48, im Mittel 19 bis 24)');
+      pruefe(a.bald === 0 && r.merke === 20, '400 Auftritte ' + sp + ': Kein Eintrag wiederholt sich binnen ' + r.merke + ' Auftritten');
+      pruefe(a.fzZuFuss === 0 && a.fuss === r.ohneFz, '400 Auftritte zu Fuß ' + sp + ': keine Zeile über die Technik eines Schiffs, alle ' + r.ohneFz + ' übrigen Einträge kommen vor (' + a.fuss + ')');
+      pruefe(a.ruheMin >= 50 && a.ruheMax <= 66 && a.ruheMittel >= 56 && a.ruheMittel <= 60, 'Ruhe zwischen zwei Auftritten ' + sp + ': ' + a.ruheMin.toFixed(1) + ' bis ' + a.ruheMax.toFixed(1) + ' s, im Mittel ' + a.ruheMittel.toFixed(1) + ' s (Soll 50 bis 66, im Mittel 56 bis 60)');
     }
     pruefe(r.gleich && r.anders, 'Der feste Zufall: gleiche Saat gleiche Folge, andere Saat andere Folge');
     if (arg.liste) for (const q of r.aus) q.beispiel.forEach((s, j) => console.log('        ' + String(q.i + 1).padStart(2) + (q.en ? ' en ' : ' de ') + String(q.grenze[j][1]).padStart(6) + '  ' + s));
@@ -193,8 +214,10 @@ const HELFER = `window.KP = {
     }
     await teil('block', async () => { // Eingeschaltet, mit fester Saat
       const echt0 = (await stand()).fertig;
-      a = await lauf(180);
-      pruefe(a.neben.length >= 6, name + ': In 180 s schreibt die Kulisse ' + a.neben.length + ' Zeilen (mindestens 6)');
+      a = await lauf(300);
+      pruefe(a.neben.length >= 4 && a.neben.length <= 8, name + ': In 300 s schreibt die Kulisse ' + a.neben.length + ' Zeilen (Soll 4 bis 8)');
+      const luecken = a.neben.slice(1).map((x, i) => Math.round((x[0] - a.neben[i][0]) * 10) / 10);
+      pruefe(luecken.every(d => d < 4 || d >= 50), name + ': Zwischen zwei Auftritten liegen mindestens 50 s (Abstände ' + luecken.join(', ') + ' s; unter 4 s gehören zwei Zeilen zu einem Eintrag)');
       pruefe(a.erste >= 5 && a.erste <= 9.3, name + ': Die erste Zeile beginnt nach ' + a.erste + ' s (Soll 5 bis 9)');
       pruefe(a.nebenMax <= s.nebenMax && a.nebenMax >= 3, name + ': Der Block ist höchstens ' + a.nebenMax + ' Zeilen hoch, samt Schreibzeile (Grenze ' + s.nebenMax + ')');
       pruefe(a.sichtMax <= s.max, name + ': Sichtbar sind höchstens ' + a.sichtMax + ' Zeilen (Fenster ' + s.max + ')');
@@ -205,16 +228,17 @@ const HELFER = `window.KP = {
       pruefe(a.neben.every(([, t]) => KENNUNG.test(t) && t === t.toUpperCase() && !VERBOTEN.some(x => t.includes(x))), name + ': Jede geschriebene Zeile trägt eine Kennung, steht groß und ohne verbotenes Wort');
       const folge1 = a.neben.map(x => x[1]);
       // Dieselbe Saat, dieselben Zeilen
-      await p.evaluate(() => { KP.fs().raeumeNeben(); KP.gesehen.clear(); KP.an(7); }); a = await lauf(180);
+      await p.evaluate(() => { KP.fs().raeumeNeben(); KP.gesehen.clear(); KP.an(7); }); a = await lauf(300);
       pruefe(JSON.stringify(a.neben.map(x => x[1])) === JSON.stringify(folge1), name + ': Dieselbe Saat schreibt dieselben ' + folge1.length + ' Zeilen noch einmal');
-      // Wie oft: halb so oft wie in 5.10.1 (dort rund acht Zeilen je Minute). Gezählt über zwanzig Minuten mit einer anderen Saat.
+      // Wie oft: etwa einmal je Minute (in 5.10.2 rund vier Zeilen je Minute, in 5.10.1 rund acht). Gezählt über zwanzig Minuten mit einer anderen Saat.
       if (name === 'quer') { await p.evaluate(() => { KP.fs().raeumeNeben(); KP.gesehen.clear(); KP.an(11); }); a = await lauf(1200);
-        pruefe(a.neben.length >= 62 && a.neben.length <= 96, name + ': In 20 Minuten schreibt die Kulisse ' + a.neben.length + ' Zeilen, das sind ' + (a.neben.length / 20).toFixed(1).replace('.', ',') + ' je Minute (Soll 3,1 bis 4,8; in 5.10.1 waren es rund 8)'); }
+        const auftritte = a.neben.filter((x, i) => !i || x[0] - a.neben[i - 1][0] >= 4).length;
+        pruefe(auftritte >= 18 && auftritte <= 23 && a.neben.length <= 26, name + ': In 20 Minuten schreibt die Kulisse ' + auftritte + ' Mal (' + a.neben.length + ' Zeilen), das ist ' + (auftritte / 20).toFixed(2).replace('.', ',') + ' Mal je Minute (Soll 0,9 bis 1,15; in 5.10.2 waren es rund vier Zeilen je Minute)'); }
     });
     await teil('farben', async () => { // echte Zeilen in jeder Art, darunter erfundene
       const farben = await p.evaluate(async () => {
         const r = TYP79.regie; r.melde([{ t: 'Art normal', k: '' }, { t: 'Art hell', k: 'hell' }, { t: 'Art warn', k: 'warn' }, { t: 'Art rot', k: 'rot' }]);
-        await KP.lauf(8, f => !f.beschaeftigt); await KP.lauf(240, f => f.neben.length >= 2 && f.lauf && f.lauf.neben && f.n > 4);
+        await KP.lauf(8, f => !f.beschaeftigt); await KP.lauf(300, f => f.neben.length >= 2 && f.lauf && f.lauf.neben && f.n > 4);
         return { liste: KP.male(), neben: KP.fs().sicht().filter(z => z.neben).map(z => z.t) };
       });
       const farbe = t => (farben.liste.find(x => x[0] === t) || [])[1], echtF = ['ART NORMAL', 'ART HELL', 'ART WARN', 'ART ROT'].map(farbe), nebenF = [...new Set(farben.neben.filter(Boolean).map(farbe))];
@@ -223,14 +247,19 @@ const HELFER = `window.KP = {
       pruefe(farben.neben.length >= 3 && nebenF.length === 1 && !echtF.includes(nebenF[0]) && hell(nebenF[0]) < hell(echtF[0]) * 0.7, name + ': Erfundene Zeilen stehen in einer eigenen, matten Farbe: ' + nebenF.join(', ') + ' (Helligkeit ' + Math.round(hell(nebenF[0])) + ' gegen ' + Math.round(hell(echtF[0])) + ')');
     });
     await teil('meldung', async () => { // Eine echte Meldung räumt sie weg, mitten in einer Zeile
-      a = await lauf(120, 'f.neben.length >= 1 && f.lauf && f.lauf.neben && f.n > 4');
+      a = await lauf(150, 'f.neben.length >= 1 && f.lauf && f.lauf.neben && f.n > 4');
       pruefe(a.ende !== null, name + ': Eine erfundene Zeile wird gerade geschrieben');
       s = await p.evaluate(() => { TYP79.regie.melde('Prüfmeldung eins.', 'warn'); return KP.stand(); });
       pruefe(!s.neben.length && !s.lauf && !s.restNeben && s.restEcht === 1 && s.besch, name + ': Eine echte Meldung räumt die Kulisse sofort weg, auch die halb geschriebene Zeile');
       a = await lauf(10, '!f.beschaeftigt');
       pruefe(a.worte === 2 && a.stand.fertig[a.stand.fertig.length - 1] === 'PRÜFMELDUNG EINS.' && !a.neben.length, name + ': Die echte Meldung steht, mit Ton je Wort (' + a.worte + ' Rufe)');
-      a = await lauf(20, 'f.schreibt');
-      pruefe(a.ende >= 8.7 && a.ende <= 14.5, name + ': Danach bleibt die Kulisse ' + a.ende + ' s still (Soll 9 bis 14)');
+      a = await lauf(90, 'f.schreibt');
+      pruefe(a.ende >= 44 && a.ende <= 67, name + ': Danach bleibt die Kulisse ' + a.ende + ' s still: Ihre letzte Zeile ist erst eine Minute her (Soll 44 bis 67)');
+      // War die nächste Zeile ohnehin gleich fällig, hält die echte Meldung sie noch 9 bis 14 s zurück
+      await lauf(20, '!f.schreibt'); s = await p.evaluate(() => { const K = TYP79.regie.kul; return Math.round((K.ab - KP.t) * 10) / 10; });
+      await lauf(Math.max(0.5, s - 4)); s = await p.evaluate(() => { TYP79.regie.melde('Prüfmeldung zwei.', 'warn'); return KP.stand(); });
+      a = await lauf(10, '!f.beschaeftigt'); a = await lauf(30, 'f.schreibt');
+      pruefe(a.ende >= 8.7 && a.ende <= 14.5, name + ': Kurz vor der nächsten Zeile gemeldet: Die Kulisse bleibt danach ' + a.ende + ' s still (Soll 9 bis 14)');
     });
     await teil('tipp', async () => { // Tipp auf das Fenster: druckt den Auftrag, auch während eine erfundene Zeile läuft
       a = await lauf(60, 'f.lauf && f.lauf.neben && f.n > 4');
@@ -295,11 +324,11 @@ const HELFER = `window.KP = {
       pruefe(a.ende >= 9, name + ': Danach schreibt die Kulisse nach ' + a.ende + ' s wieder');
     });
     if (name === 'quer') await teil('format', async () => { // Anderes Format: Der Block beginnt von vorn und passt
-      a = await lauf(180, 'f.neben.length >= 2');
+      a = await lauf(240, 'f.neben.length >= 2');
       await p.setViewportSize({ width: 1080, height: 1920 }); await p.waitForTimeout(700);
       a = await lauf(2); s = a.stand;
       pruefe(s.max === 15 && s.breite === HOCHKANT && !s.neben.length && !a.zuBreit.length, name + ': Nach dem Drehen ins Hochformat (' + s.max + ' Zeilen, ' + s.breite + ' Punkte) ist der Block weg, und jede sichtbare Zeile passt' + (a.zuBreit.length ? ': ' + a.zuBreit[0] : ''));
-      a = await lauf(180, 'f.neben.length >= 2');
+      a = await lauf(240, 'f.neben.length >= 2');
       pruefe(a.ende !== null && !a.zuBreit.length && a.reihenfolge, name + ': Im neuen Format schreibt die Kulisse weiter');
     });
     await p.evaluate(() => { TYP79.regie.setze({ kulisse: true, ruhig: false }); TYP79.DEMO.rakFest = null; });

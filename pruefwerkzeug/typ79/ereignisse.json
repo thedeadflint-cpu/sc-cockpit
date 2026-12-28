@@ -8,7 +8,7 @@
   { "name": "kein-fahrzeug", "vor": "zeige('kampf', 'waffen'); TYP79.DEMO.stelle('fuss'); await warte(400)", "nach": 3.4 },
   { "name": "auftrag-laufschrift", "vor": "zeige('flug', 'lage'); TYP79.regie.akt.fs.leere(); TYP79.regie.vomGeraet('schreiber')", "nach": 3.4 },
   { "name": "stoerung-bauteil", "vor": "const D = TYP79.DEMO, alt = D.paket; D.paket = function () { const f = alt.call(this); if (f.vehicle) f.vehicle.state.annunciators.cool = 'ANNUNCIATOR_STATE_MAJOR_ON'; return f; }; TYP79.regie.paket(D.paket()); await warte(300); D.paket = alt", "nach": 3.4 },
-  { "name": "kulisse", "vor": "const K = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/kulisse\\.js$/.test(n))); Object.assign(TYP79.regie.kul, { an: true, zufall: K.zufallAus(7), ab: 0, luecke: 0, zusatz: 0, zuletzt: [] }); await spule(44)", "nach": 0.6 },
+  { "name": "kulisse", "vor": "const K = await import(performance.getEntriesByType('resource').map(e => e.name).find(n => /\\/kulisse\\.js$/.test(n))); const R = TYP79.regie; Object.assign(R.kul, { an: true, zufall: K.zufallAus(7), ab: 0, ende: 0, luecke: 0, zusatz: 0, zuletzt: [] }); await spule(10); for (let i = 0; i < 2; i++) { while (R.akt.fs.schreibt) await spule(0.5); R.kul.ab = TYP79.engine.zeit; await spule(4); } while (R.akt.fs.schreibt) await spule(0.5)", "nach": 0.6 },
   { "vor": "TYP79.regie.kul.an = false; TYP79.regie.akt.fs.raeumeNeben()", "nach": 0.2 },
   { "name": "tod-1", "vor": "TYP79.regie.demoZeige('tod'); await warte(400)", "nach": 2.0 },
   { "name": "tod-2", "nach": 3.0 },

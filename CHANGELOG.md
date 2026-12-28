@@ -1,5 +1,35 @@
 # SC Cockpit: Änderungen
 
+## 5.11.0 (28.12.2026), gegenüber 5.10.2
+
+### Neu
+
+- Zu Fuß, die Figur als Hologramm: Unter „Zu Fuß“ steht in allen drei Ansichten eine neue Figur, ein Mensch im
+  Kampfanzug von vorn, fein gezeichnet und als Hologramm gemalt: Licht in waagerechten Zeilen, durchscheinend, auf
+  einem runden Leuchtsockel. Die Figur ist flach, es dreht sich nichts. Jede Ansicht malt sie in ihren Farben:
+  Klassik leuchtend in der gewählten Farbe, Leitstand nüchtern mit hellen Linien, Typ-79-C im gewählten Farbschema.
+  Verletzungen und Rüstung zeigt sie wie bisher: Ein verletztes Körperteil färbt sich, ein schwer verletztes blinkt,
+  ein Platz ohne Rüstung ist matter. Mit der Animationsstufe „Voll“ (Klassik, Leitstand) wandert ein Lichtband durch
+  die Figur, in Typ-79-C immer, außer mit „Bewegung reduzieren“. Der Kampfanzug ist ein eigener Entwurf, die
+  Körperform stammt aus dem gemeinfreien Grundkörper von MakeHuman (CC0), siehe `lizenzen/FIGUR.txt`.
+
+### Geändert
+
+- Typ-79-C, Systemzeilen in der Laufschrift: Die erfundenen Zeilen kommen nur noch etwa einmal je Minute statt rund
+  viermal, und jedes Mal steht nur eine Meldung da. Dazu kommen 33 neue, die nach der Technik von Star Citizen
+  klingen, zusammen sind es 69: etwa „NAV · OM-TABELLE GELADEN · 6 MARKER“, „IFCS · TRÄGHEITSPLATTFORM ABGEGLICHEN“,
+  „MOBI · JOURNAL INDIZIERT · 48 EINTRÄGE“ oder „COMM · NORMZEIT SET · VERSATZ 3 MS“. Neue Kennungen: NAV, IFCS, AVI,
+  MFD, HUD, MOBI, COMM, REG, ATC, SIG und LOG. Auch die neuen Zeilen sind erfunden und reine Kulisse: Sie nennen nie
+  einen Zustand oder Wert von etwas, das die Anzeige echt zeigt. Über Kraftwerk, Schilde, Kühlung, Quantum-Antrieb,
+  Triebwerke und Radar steht nur, dass eine Messreihe abgelegt wurde, nie, wie es dem Bauteil geht. Zeilen über die
+  Technik eines Schiffs kommen nur, solange du in einem Fahrzeug sitzt.
+- Klassik und Leitstand, Zu Fuß: Die Punkte, an denen die Beschriftungen der Figur ansetzen, folgen jetzt der
+  gewählten Farbe.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel.
+
 ## 5.10.2 (28.12.2026), gegenüber 5.10.1
 
 ### Neu

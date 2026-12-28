@@ -116,6 +116,24 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   Zeichnungen auf einem Blatt zum Ansehen) und `pruefwerkzeug/home/claude/testing/umriss57.py`. Die Zeichnungen sind
   eigene Arbeit nach Augenmaß. Bilder, Renderings oder Modelle aus dem Spiel oder von Dritten kommen nicht ins
   Repository, auch nicht als Vorlage oder Zwischenstand, und nichts wird maschinell abgepaust (`lizenzen/UMRISSE.txt`).
+- Seit 5.11 zeigen alle Ansichten unter „Zu Fuß“ dieselbe Figur als Hologramm: ein flaches Bild von vorn, kein
+  3D-Körper, nichts dreht sich (Bastis Vorgabe vom 28.12.2026). Die Zeichnung steht in `ui/figur.json` (Linien, Flächen
+  der sechs Körperteile, Bezugspunkte der Beschriftung, ein kleines Graubild der Helligkeit). `build.py` prüft die
+  Tabelle und setzt sie in `ui/figur.js` ein (Baustein `FIGUR`), der in allen Ansichten steckt. `FIGUR` kennt keine
+  Farbe: Jede Ansicht reicht ihre Farben herein und bestimmt Größe und Ort. `FIGUR.bild` malt die Figur einmal in ein
+  eigenes Bild (Zeilen, Linien, Schein), `FIGUR.sockel` den Leuchtsockel, `FIGUR.band` legt das wandernde Lichtband
+  darüber, `FIGUR.punkt(name)` gibt die Bezugspunkte der Beschriftung. Es malen: `holoBaue` und `holoMale` in
+  `klassik.html` (Fläche `#dollHolo`, das schwer verletzte Körperteil blinkt in `#dollPuls`, die Beschriftung liegt als
+  SVG darüber), in Version 2 `hologramm` und `koerper` in `v2/blatt/grafik.js`. Das stehende Bild entsteht nur neu,
+  wenn sich Größe, Farbe, Verletzungen oder Rüstung ändern. In Klassik und Leitstand bewegt sich nur in der Stufe
+  „Voll“ etwas (das Lichtband), in Typ-79-C nichts mit „Bewegung reduzieren“. Das Lichtband rechnet und malt nur
+  den Streifen, in dem es gerade steht, und `holoMale` setzt beim nächsten Bild nur diesen Streifen zurück (in 4K
+  ohne Grafikkarte 1,7 statt 9,8 ms je Bild). Die Farbe einer Verletzung ist eine Aussage und bleibt rein: Ein
+  verletztes Körperteil bekommt keine Aufhellung von unten (`rein` in `FIGUR.bild`), und `holoBaue` nimmt das Licht
+  des Sockels hinter ihm weg (`FIGUR.form`). Ohne das stand ein rot verletztes Bein in Klassik unten blassrosa da.
+- Die Figur neu erzeugen: `quelltext/werkzeug/figur` (Ablauf und Adressen in der `LIESMICH.md` dort). Die Körperform
+  stammt aus dem gemeinfreien Grundkörper von MakeHuman (CC0 1.0), der Kampfanzug ist ein eigener Entwurf. Ins
+  Repository kommt nur die Zeichnung, nicht der Grundkörper (`lizenzen/FIGUR.txt`).
 - `RISS.zonen` legt die Bereiche der Anlagen für „Schilde und Schäden“ in den Umriss. Sie werden an der Kontur
   beschnitten, deshalb richten sie sich nach der Strecke, auf der der Rumpf die Mittellinie deckt, und zwei von ihnen
   (Radar, Waffen) nach der Fläche, die nach dem Beschneiden bleibt. `umriss57.py` misst das für jede Zeichnung nach.

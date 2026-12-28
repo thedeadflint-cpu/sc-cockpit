@@ -39,7 +39,7 @@ beiden Ansichten nennt, fragt neu.
 | `daten/modell.js` | macht aus einem Datenpaket des Spiels die Werte `W`, die das Gerät liest, dazu die Tabellen der Schiffe und Waffen ab Werk |
 | `daten/demo.js` | Demo: Datenpakete in der Form des Spiels, ohne Spiel |
 | `blatt/blaetter.js` | Inhalt jedes Reiters: Blätter, Messwerte, Balken, Schnellbefehle, Listen, Tafeln neben der Grafik |
-| `blatt/grafik.js` | Grafiken der Blätter: Kampf mit Waffentabelle und Feuerkraft nach Entfernung, Scan, Bergbau und Bergung, Tanks, Körper, Störgerät, Listen |
+| `blatt/grafik.js` | Grafiken der Blätter: Kampf mit Waffentabelle und Feuerkraft nach Entfernung, Scan, Bergbau und Bergung, Tanks, Körper (die Figur als Hologramm), Störgerät, Listen |
 | `regie.js` | hält den Stand der Anzeige `V` aktuell und führt die Abläufe: Einschalten, Laufschrift, Warnungen, Tod, Senden |
 | `kulisse.js` | erfundene Systemzeilen für die Laufschrift, deutsch und englisch, siehe „Regeln“ |
 | `farben.js` | die Farbschemata des Schirms: zehn Rollen je Schema, dazu Restleuchten und Schein, siehe „Regeln“ |
@@ -164,6 +164,16 @@ sieht, wählt in den Optionen WQHD oder Full HD.
   und was das Spiel nicht meldet, heißt „nicht erfasst“ oder „unbekannt“. Das Spiel nennen weiterhin die Texte, bei
   denen man dort etwas tun oder nachsehen muss: Optionen, Passphrase, „Warte auf Spiel“, Laden, Hauptmenü, der Verweis
   auf die Spieloption „Game Telemetry Actions“ und die Quellenangabe „Game.log“.
+- Das Blatt „Körper“ (Zu Fuß) zeigt die Figur als Hologramm: ein flaches Bild von vorn, kein 3D-Körper, nichts dreht
+  sich (Bastis Vorgabe vom 28.12.2026). Gemalt wird sie von `FIGUR` aus dem gemeinsamen Teil (`ui/figur.js`, Zeichnung
+  in `ui/figur.json`), dieselbe Figur wie in Klassik und Leitstand. `koerper` in `blatt/grafik.js` reicht nur Rollen
+  des Farbschemas herein: Flächen in `satt`, Linien in `klar` und `hell`, der Sockel in `satt`. Ein verletztes
+  Körperteil steht ganz in Warngelb, ein schwer verletztes in Rot und leuchtet einmal je Sekunde auf. Ein Platz ohne
+  Rüstung ist matter. Ein Lichtband wandert in neun Sekunden vom Boden zum Scheitel; mit „Bewegung reduzieren“ steht
+  alles still. Das fertige Bild liegt in einem Zwischenspeicher (`hologramm`) und entsteht nur neu, wenn sich Größe,
+  Farbschema, Verletzungen oder Rüstung ändern. Es wird Punkt auf Punkt der Zeichenfläche gelegt, und seine Zeilen
+  sind ganze Punkte hoch: Schräg oder skaliert gäben sie mit den Zeilen der Röhre ein Flimmern. Der Schein um die
+  Figur entfällt hier, den macht die Röhre selbst. Ohne `FIGUR` bleibt das Blatt ohne Figur, die Texte stehen.
 - `V` ist der Stand der Anzeige, den die Regie zehnmal je Sekunde aus `W`, dem Blatt und den Einstellungen bildet. Das
   Gerät malt nur `V`. Rückmeldungen laufen über `rufe(was, k)` zur Regie (`vomGeraet`).
 - Einstellungen der Version 2 stehen im Profil unter `t79` (`VORGABE` in `regie.js`).
@@ -204,28 +214,46 @@ sieht, wählt in den Optionen WQHD oder Full HD.
   Umschalten keine Farbe eines anderen Schemas mehr gemalt wird.
 - Kleine Zahlen am Rand sind echte Werte (Paketfolge, Sitzung, Datum). Was nur Zeichnung ist, heißt „Schema“.
 - Erfunden ist auf dem Schirm nur eines, und das mit Absicht (Bastis Wunsch vom 27.12.2026): die Kulisse der
-  Laufschrift (`kulisse.js`). Zwischen den echten Meldungen schreibt das Gerät Prüfungen und Debug-Zeilen über sich
-  selbst, etwa „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“. Damit sie niemand für eine echte Angabe hält, gilt:
-  - Die Zeilen handeln nur vom erdachten Gerät: Speicher, interner Bus, Taktgeber, Schreibwerk, Lochstreifen.
-    Zeilen zur Bildröhre (Kennung CRT) gab es nur in 5.10.1, Basti hat sie am 27.12.2026 streichen lassen.
-    Nie vom Schiff, vom Piloten, vom Auftrag, von der Verbindung oder von etwas, das das Programm wirklich tut.
+  Laufschrift (`kulisse.js`). Zwischen den echten Meldungen schreibt das Gerät Prüfungen und Debug-Zeilen, etwa
+  „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“ oder „NAV · OM-TABELLE GELADEN · 6 MARKER“. Damit sie niemand für eine echte
+  Angabe hält, gilt:
+  - Die Zeilen handeln vom erdachten Gerät selbst (Speicher, interner Bus, Taktgeber, Schreibwerk, Lochstreifen) und,
+    seit 5.11.0, von seiner Buchhaltung rund um die Technik von Star Citizen (Bastis Wunsch vom 28.12.2026: „noch mehr
+    nach der Technik von Star Citizen“): Kataloge und Tabellen der Navigation (OM, QT-Marker, Lagrange-Punkte), IFCS,
+    Avionik-Blades, MFD, HUD, mobiGlas, Normzeit SET, RegTag, Landeprotokoll, Signaturtabellen. Zeilen zur Bildröhre
+    (Kennung CRT) gab es nur in 5.10.1, Basti hat sie am 27.12.2026 streichen lassen.
+  - Nie nennen sie einen Zustand, einen Messwert oder ein Ereignis von etwas, das die Anzeige echt zeigt oder nach dem
+    der Pilot handelt: nichts über Ort, Ziel, Auftrag, Konto, Pilot, Waffen, Raketen, Treibstoff, Rumpf oder Türen,
+    nichts über die Verbindung zum Spiel und nichts, was das Programm wirklich tut.
+  - Über ein Bauteil, das die Anzeige überwacht (Kraftwerk, Schilde, Kühlung, Quantum-Antrieb, Triebwerke, Radar),
+    steht nur Buchhaltung, und nur unter der Kennung LOG: Eine Messreihe wurde abgelegt, eine Kennlinie archiviert.
+    Nie, wie es dem Bauteil geht. So kann keine Zeile einer echten Meldung widersprechen.
+  - Zeilen über die Technik eines Schiffs (`fz`: IFCS, REG, ATC, LOG) kommen nur, solange der Pilot in einem Fahrzeug
+    sitzt. Zu Fuß und ohne Daten bleiben die übrigen 56 Einträge.
   - Sie gehen immer gut aus. Störung, Fehler, Warnung, Alarm, Ausfall und Verwandte kommen nicht vor, auch nicht
     verneint.
-  - Jede beginnt mit einer Kennung (SYS, MEM, BUS, CLK, TTY, DBG, I/O) und passt hochkant in eine Zeile.
+  - Jede beginnt mit einer Kennung und passt hochkant in eine Zeile. Vom Gerät: SYS, MEM, BUS, CLK, TTY, DBG, I/O.
+    Aus der Technik von Star Citizen: NAV, IFCS, AVI, MFD, HUD, MOBI, COMM, REG, ATC, SIG, LOG.
   - Sie stehen matt (`C.mittel`), nie in Gelb, Rot oder Weiß, und lösen keinen Ton aus.
   - Sie stehen als Block von höchstens vier Zeilen unter den echten Zeilen (`Fernschreiber.neben`). Jede echte
     Meldung räumt sie weg, der Verlauf der echten Zeilen bleibt unberührt. Danach bleibt die Kulisse mindestens neun
     Sekunden still.
-  - Zwischen zwei Auftritten liegen meist 9 bis 25 Sekunden, ab und zu 26 bis 48, im Mittel gut 21 (`ruhe` in
-    `kulisse.js`). Das sind rund vier Zeilen je Minute, halb so viele wie in 5.10.1 (Bastis Wunsch vom 27.12.2026).
+  - Sie kommt etwa einmal je Minute, und jedes Mal mit nur einem Eintrag (Bastis Wunsch vom 28.12.2026: „nur 1 mal
+    pro Minute“): Nach einem Auftritt ruht sie 50 bis 66 Sekunden, im Mittel 58 (`ruhe` in `kulisse.js`). Öfter
+    schreibt sie nie, auch nicht nach einer echten Meldung (`kulisseNach` in `regie.js`). Die erste Zeile kommt fünf
+    bis neun Sekunden nach dem Einschalten. Ein Eintrag wiederholt sich frühestens nach zwanzig anderen (`MERKE`). In
+    5.10.2 waren es rund vier Zeilen je Minute, in 5.10.1 rund acht.
   - Sie schweigt beim Einschalten, im Tod, unter einem Banner, mit „Bewegung reduzieren“ und wenn der Schalter
     „Systemzeilen in der Laufschrift“ aus ist (`kulisse` im Profil, ab Werk an).
   - In den Prüfwerkzeugen (`window.PROBE`) schweigt sie, damit jedes Bild wiederholbar bleibt. `PROBE.kulisse = 7`
     schaltet sie dort mit festem Zufall ein.
-  Eine neue Zeile kommt in `KULISSE`, deutsch und englisch nebeneinander. `pruefwerkzeug/typ79/kulisse.cjs` prüft
+  Ein neuer Eintrag kommt in `KULISSE`, deutsch und englisch nebeneinander. `pruefwerkzeug/typ79/kulisse.cjs` prüft
   jede Zeile gegen diese Regeln.
 - Alle Formen sind eigene Zeichnungen. Bilder, Namen, Logos oder Modelle aus dem Spiel, aus Filmen oder von Dritten
-  kommen nicht ins Repository, auch nicht als Vorlage.
+  kommen nicht ins Repository, auch nicht als Vorlage. Eine Ausnahme gibt es, mit Bastis Einverständnis vom
+  28.12.2026: Die Körperform der Figur unter „Zu Fuß“ stammt aus dem gemeinfreien Grundkörper von MakeHuman (CC0 1.0).
+  Auch er liegt nicht im Repository, nur die daraus gezeichnete Ansicht von vorn; der Kampfanzug ist ein eigener
+  Entwurf (`lizenzen/FIGUR.txt`, Werkzeug: `quelltext/werkzeug/figur`).
 
 ## Töne
 
@@ -261,7 +289,7 @@ Wörterbuch: Es gibt sie nur dort, und ihre Muster gälten sonst für alle Ansic
 
 ## Prüfen
 
-Alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright gegen das laufende Programm, zum Beispiel
+Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright gegen das laufende Programm, zum Beispiel
 `sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc`. Aufruf mit `NODE_PATH=$(npm root -g)`.
 
 | Werkzeug | Was es tut |
@@ -272,8 +300,9 @@ Alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright gegen da
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen, Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
-| `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Zeichen, Breite hochkant), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) und wie oft sie kommen |
-| `farben.cjs` | die Farbschemata: jedes Schema gegen die Regeln (Rollen, Kontrast wie Türkis, Abstand zu Gelb und Rot, Unterschied zu den anderen), dazu am laufenden Gerät quer und hochkant: Auswahl in den Optionen, Umschalten, nur Farben des gewählten Schemas auf dem Schirm, Profil, Rückfall auf Türkis |
+| `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Bauteile nur als Buchhaltung unter LOG, Zeichen, Breite hochkant), die Auswahl (ein Eintrag je Auftritt, keine frühe Wiederholung, zu Fuß nichts über Schiffstechnik), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) und wie oft sie kommen |
+| `farben.cjs` | die Farbschemata: jedes Schema gegen die Regeln (Rollen, Kontrast wie Türkis, Abstand zu Gelb und Rot, Unterschied zu den anderen), dazu am laufenden Gerät quer und hochkant: Auswahl in den Optionen, Umschalten, nur Farben des gewählten Schemas auf dem Schirm (die Figur unter „Zu Fuß“ ist ein fertig eingefärbtes Bild, ihre Farben liest die Prüfung vom Schirm ab), Profil, Rückfall auf Türkis |
+| `../figur/figur.cjs` | die Figur unter „Zu Fuß“ in allen drei Ansichten. Für Typ-79-C quer und hochkant: Die Figur steht ganz im Feld der Grafik, Rot nur für ein schwer verletztes Körperteil (leuchtet einmal je Sekunde auf), Gelb für ein verletztes, das Lichtband bewegt nur die Figur, mit „Bewegung reduzieren“ steht alles still |
 | `ton.cjs` | rechnet jeden Ton stumm aus und misst ihn (Pegel, Dauer, Schwerpunkt der Tonhöhe, Anteil über 2000 Hz); `--wav` schreibt alle Töne als Hörprobe in eine Datei |
 
 Dazu `bridge/typ79_test.go`: Adressen, Auslieferung der Module samt ihrer Importe, Schriften, Vorschaubilder, Profil.
