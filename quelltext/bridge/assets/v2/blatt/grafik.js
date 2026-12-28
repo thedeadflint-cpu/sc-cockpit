@@ -10,6 +10,7 @@
 import { klemme } from '../kern/engine.js';
 import { U, UF, G, NF0, NF1, zahl, sauber } from '../kern/zeichner.js';
 import { schiffsForm } from '../kern/draht.js';
+import { standVon } from '../kern/spur.js';
 import { STATUS_TEXT, DATEN } from '../daten/modell.js';
 import { INJ, sitzText, raketenAbWerk } from './blaetter.js';
 
@@ -459,6 +460,8 @@ function hologramm(P, hoehe, wund, matt) {
   FIGUR.sockel(g, HOLO.mx, HOLO.my, r, FIGUR.hex(P.satt), { art: 'strich', kegel: 0.3, hoehe: hoehe * 0.98, strich: Math.max(1, hoehe / 520) });
   g.globalCompositeOperation = 'lighter'; g.drawImage(fig.c, HOLO.ox, 0);
   HOLO.fig = fig; HOLO.puls = schwer.length ? FIGUR.bild(hoehe, T, { ...o, nur: schwer }) : null; HOLO.sig = sig;
+  // Beide Bilder ändern sich nur mit sig: Das Gerät malt das Feld dann nicht neu, solange sonst nichts wechselt (kern/spur.js)
+  standVon(b, sig); if (HOLO.puls) standVon(HOLO.puls.c, sig + '|puls');
   return HOLO;
 }
 function koerper(k) {

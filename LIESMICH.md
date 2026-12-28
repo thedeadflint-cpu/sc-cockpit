@@ -1,4 +1,4 @@
-# SC Cockpit 5.11.0
+# SC Cockpit 5.12.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -20,6 +20,20 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.12.0
+
+- **Typ-79-C braucht viel weniger Leistung, und das Bild sieht aus wie bisher.** Das Gerät rechnet 30 statt 60
+  Bilder je Sekunde (öfter wechselte der Inhalt nie), das Gehäuse wird einmal gerechnet und dann nur kopiert, und
+  gemalt und zur Grafikkarte geladen wird nur noch, was sich geändert hat. Gemessen im Test-Browser ohne
+  Grafikkarte: in Full HD 83 bis 87 Prozent weniger Rechenarbeit als 5.10.2, in 4K 82 bis 85 Prozent. Mit einer
+  echten Grafikkarte ist es ungemessen. Siehe „Leistung“ unter „Bedienung: Typ 79“.
+- **Typ-79-C, Flug: eine Fluganzeige wie in der klassischen Ansicht.** Statt des Gitters zeigt das Blatt „Lage“ einen
+  Kompassring mit Windrose, darin Kurs, Flugmodus und das Tempo groß, dazu G-Last und Boost als Bögen, links das Band
+  der Höhe über Grund, rechts das der Steigrate, unten Radarhöhe und Luftdichte. Gezeichnet ist sie im Stil und im
+  Farbschema des Geräts. Siehe „Bedienung: Typ 79“.
+- **Typ-79-C: Kantenglättung als Option, ab Werk aus.** Sie glättet die Kanten des Gehäuses und kostet jetzt kaum
+  noch Rechenzeit, nur Grafikspeicher. Optionen, Darstellung.
 
 ## Neu in 5.11.0
 
@@ -724,7 +738,7 @@ direkt.
 | Reiter | Blätter |
 |---|---|
 | Auto | folgt dem Modus im Spiel |
-| Flug | Lage: Gitter oder Sterne, Kursband, Leitern für Tempo und Höhe, Radarhöhe; daneben Assistenten und Schiffsdaten |
+| Flug | Lage: die Fluganzeige mit Kompassring, Tempo, Höhe, Steigrate, G-Last und Boost; daneben Assistenten und Schiffsdaten |
 | Kampf | Waffen: Raketenwarner, Bordwaffen mit Werten ab Werk, Feuerkraft nach Entfernung, Raketen, Täuschkörper. Auf Schiffen mit Störgerät oder EMP dazu Interdiction oder EMP |
 | Turret | Turm: wie Kampf, mit den Befehlen des Turms |
 | Scan | Scan |
@@ -738,14 +752,20 @@ direkt.
 
 **Was die Grafik zeigt und was nicht:**
 
-- **Flug nahe einem Himmelskörper**: Unter dem Schiff liegt ein flaches Gitter. Es zieht mit dem Tempo durch, dreht
-  mit dem Kurs und wird mit der Höhe über Grund feiner. Unten rechts steht die Maschenweite, etwa „Masche 1,0 km“.
-  Die Marke in der Mitte wandert mit dem Steigwinkel über oder unter den Horizont. Das Gelände kennt das Programm
-  nicht: Die Ebene ist errechnet und trägt die Aufschrift „Schema“. Meldet das Spiel keine Höhe über Grund, bleibt
-  das Gitter blass und sagt das dazu.
-- **Flug im freien Raum**: Sterne ziehen mit dem Tempo am Schiff vorbei. Steht das Schiff, stehen die Sterne.
+- **Flug**: Das Blatt „Lage“ ist eine Fluganzeige, aufgebaut wie die der klassischen Ansicht und gezeichnet im Stil
+  und im Farbschema des Geräts. In der Mitte steht der Kompassring. Seine Windrose dreht mit dem Kurs, die Marke oben
+  zeigt, wohin du fliegst. Im Ring stehen der Kurs als Zahl, der Flugmodus, das Tempo groß in m/s und klein in km/h
+  und ein Balken des Tempos mit der Marke für SCM. Zwei Bögen im Ring: links die G-Last mit einer Marke für die
+  Spitze (gelb ab 4 g, rot ab 7 g), rechts die Reserve des Boosts (gelb unter 35, rot unter 15 Prozent). Links läuft
+  das Band der Höhe über Grund, rechts das Band der Steigrate. Unten stehen vier Felder: G-Last mit Spitze, Radarhöhe,
+  Luftdichte und Boost. Unter dem Ring steht der Himmelskörper, in dessen Nähe du bist, sonst „Freier Raum“.
+- **Flug im freien Raum**: Einen Kurs meldet das Spiel nur in der Nähe eines Himmelskörpers. Im freien Raum steht die
+  Windrose still und matt, und statt des Kurses steht ein Strich.
+- **Sterne hinter der Fluganzeige**: Sie ziehen mit dem Tempo am Schiff vorbei. Steht das Schiff, stehen die Sterne,
+  und auch der umlaufende Zierring der Anzeige steht.
 - **Was das Spiel zur Bewegung meldet**: Tempo (ohne Richtung), Kurs, Steigrate, Höhe und Höhe über Grund. Seitwärts,
-  rückwärts, Nicken und Rollen meldet es nicht. Fliegst du rückwärts, zieht das Gitter trotzdem nach vorn durch.
+  rückwärts, Nicken und Rollen meldet es nicht, darum zeigt die Anzeige sie nicht. Das flache Gitter von 5.10 bis
+  5.11 gibt es nicht mehr.
 - **Waffen**: Live meldet das Spiel je Waffe nur Name, Strom, Bereitschaft und Waffensatz. Größe, Alpha-Schaden, DPS,
   Dauer-DPS, Reichweite, Projektiltempo, Schussfolge und Schadensart sind die Werte ab Werk aus den Spieldaten 5.0.
   Umbauten kennt das Dashboard nicht. Die Summe und das Bild „Feuerkraft nach Entfernung“ gelten für den gewählten
@@ -814,7 +834,7 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 | Abschnitt | Inhalt |
 |---|---|
 | Profil, Sprache, Ansicht | wie in den anderen Ansichten |
-| Darstellung | Farbschema (Türkis und zehn weitere), Güte der Grafik (Automatisch, Hoch, Mittel, Sparsam), Auflösung (Automatisch, Full HD, WQHD, 4K), Bewegung reduzieren, Bildstörung bei Treffern, Systemzeilen in der Laufschrift, Töne, Vollbild |
+| Darstellung | Farbschema (Türkis und zehn weitere), Güte der Grafik (Automatisch, Hoch, Mittel, Sparsam), Auflösung (Automatisch, Full HD, WQHD, 4K), Kantenglättung, Bewegung reduzieren, Bildstörung bei Treffern, Systemzeilen in der Laufschrift, Töne, Vollbild |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Warnung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis zum NAV-Modus, AFK-Erinnerung |
 | Verbindung und Demo | Zustand der Verbindung, am PC die Passphrase von Hand, Demo-Daten. In der Demo lassen sich Tod, Raketenwarnung und ein Schiff mit Interdiction vorführen |
@@ -838,17 +858,21 @@ Gut zu wissen:
   Auflösung. „Automatisch“ richtet sich nach der Stufe der Grafik: Hoch zeichnet bis 4K, Mittel bis WQHD, Sparsam bis
   Full HD. Bis 5.9.1 war das Schirmbild fest 2304 × 1224 Punkte groß. Eine kleinere Auflösung entlastet Rechner und
   Grafikkarte, das Bild wird dafür weicher.
-- **Leistung**: Nur was sich bewegt, wird mit jedem Bild neu gemalt (die Grafik des Blatts, die Herzlinie, die
-  Laufschrift), der Rest zehnmal je Sekunde. Gemessen im Test-Browser ohne Grafikkarte, Malzeit des Schirmbilds je
-  Sekunde Laufzeit auf fünf Blättern: 5.9.1 brauchte 165 bis 370 Millisekunden, 5.10 in Full HD 45 bis 135, in WQHD
-  63 bis 208, in 4K 98 bis 379. In 4K kosten Flug und ruhiger Kampf damit so viel wie bisher, Kampf mit
-  Raketenalarm rund 20 Prozent mehr, der Quantensprung rund 40 Prozent mehr, die Listen 40 Prozent weniger. Dazu
-  wächst in 4K die Datenmenge, die je Bild an die Grafikkarte geht, auf das Zweieinhalbfache. Läuft es auf einem
-  4K-Bildschirm nicht so flüssig wie bisher, wähle WQHD: Das kostet etwa so viel wie 5.9.1. Mit einer echten
-  Grafikkarte ist das ungemessen.
+- **Kantenglättung** (ab Werk aus): glättet die Kanten des Gehäuses um den Schirm. Der Schirm selbst braucht sie
+  nicht, sein Bild ist so oder so scharf. Seit 5.12 wird die Glättung nur noch gerechnet, wenn sich am Gehäuse etwas
+  ändert. Sie kostet darum Grafikspeicher, aber kaum Rechenzeit. Bis 5.11 war sie in den Stufen Hoch und Mittel
+  immer an und einer der großen Posten. Schalte sie ein, wenn dir die Kanten des Rahmens zu stufig aussehen.
+- **Leistung**: Seit 5.12.0 entsteht ein Fenster nur neu, wenn sich sein Inhalt geändert hat, und nur die geänderten
+  Stellen gehen zur Grafikkarte. Die 3D-Kette rechnet 30 statt 60 Bilder je Sekunde (öfter wechselt der Inhalt nie),
+  das Gehäuse liegt vorab gerechnet bereit, und die Kantenglättung ist eine Option. Gemessen im Test-Browser ohne
+  Grafikkarte, Rechenarbeit je Sekunde Laufzeit auf sieben Blättern in der Stufe „Hoch“: in Full HD 83 bis 87 Prozent
+  weniger als 5.10.2, in 4K 82 bis 85 Prozent. Der Test-Browser rechnet die Grafik auf dem Prozessor, darum taugen
+  die Zahlen zum Vergleich und nicht als Aussage über eine Grafikkarte: Mit einer echten ist es ungemessen. Läuft es
+  auf einem 4K-Bildschirm trotzdem nicht flüssig, wähle WQHD oder Full HD.
 - **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort und schreibt
-  keine Systemzeilen, Gitter, Sterne, Sternstreifen und Suchstrahl stehen still, ebenso das Lichtband der Figur unter
-  „Zu Fuß“. Das Gitter dreht dann auch nicht mit dem Kurs und passt sich der Höhe nur in Stufen an. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
+  keine Systemzeilen, Sterne, Sternstreifen und Suchstrahl stehen still, ebenso das Lichtband der Figur unter „Zu
+  Fuß“ und die Zier der Fluganzeige. Windrose, Bänder und Zahlen folgen weiter den Werten. Ist das im Betriebssystem
+  so eingestellt, gilt es von selbst.
 - **„Systemzeilen in der Laufschrift“** (ab Werk an): schaltet die erfundenen Zeilen des Fernschreibers aus und ein.
   Echte Meldungen kommen immer.
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
@@ -1070,10 +1094,10 @@ Was die Zahlen sagen und was nicht:
 
 Wenn es noch sparsamer sein soll: Bildrate „Sparsam“ wählen und Fenster ausblenden.
 
-**Typ-79-C** arbeitet anders. Sein Bild entsteht laufend neu, mit rund 60 Bildern je Sekunde, in der Stufe „Sparsam“
-mit 30, und die Grafikkarte rechnet Leuchten, Raster und Überstrahlen dazu. Das kostet deutlich mehr als die anderen
-Ansichten. Mit einer Grafikkarte ist es nicht gemessen: Im Testrechner gibt es keine. Gemessen ist dort nur das Malen
-des Schirmbilds, siehe „Leistung“ unter „Bedienung: Typ 79“. Läuft das Spiel auf demselben PC schon an der Grenze,
+**Typ-79-C** arbeitet anders. Sein Bild entsteht laufend neu, mit 30 Bildern je Sekunde (bis 5.11 mit rund 60), und
+die Grafikkarte rechnet Leuchten, Raster und Überstrahlen dazu. Das kostet mehr als die anderen Ansichten, seit 5.12
+aber nur noch einen Bruchteil von vorher. Mit einer Grafikkarte ist es nicht gemessen: Im Testrechner gibt es keine.
+Was dort gemessen ist, steht bei „Leistung“ unter „Bedienung: Typ 79“. Läuft das Spiel auf demselben PC schon an der Grenze,
 wähle in den Optionen eine kleinere Auflösung und die Stufe „Sparsam“, lass Typ-79-C auf dem zweiten Rechner laufen,
 oder nimm eine der anderen Ansichten. Ist das Fenster verdeckt, zeichnet der Browser nichts.
 
@@ -1441,9 +1465,53 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Farbe eines verletzten Beins (ein rotes Bein stand unten blassrosa da), jetzt bleibt die Farbe bis zum Fuß rein.
   Und das Lichtband kostete in 4K 9,8 ms je Bild, weil es jedes Mal die ganze Figur neu rechnete. Jetzt rechnet es
   nur seinen Streifen.
+- **5.12.0** (Typ-79-C: neue Fluganzeige, rund ein Sechstel der Rechenarbeit, Kantenglättung als Option): geprüft im
+  Test-Browser ohne Grafikkarte und mit den Beispieldaten der Demo.
+  - Teilbild gleich Vollbild (neues Werkzeug `typ79/teilbild.cjs`): Das Gerät malt und lädt wie im Betrieb, und nach
+    jedem Bild vergleicht die Prüfung Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob
+    auf der Grafikkarte dasselbe liegt. 19 Szenen mit Eingriffen (Tippen und Halten, Laufschrift, kurze Meldung,
+    neuer Auftrag, Farbwechsel, Bewegung reduzieren an und aus, Figur mit Verletzungen), quer, hochkant und in
+    doppelter Punktdichte: je 613 Prüfungen, 607 Zwischenbilder und 1824 Vergleiche der Textur, kein Befund.
+  - Alt gegen neu: 24 Blätter und Szenen von 5.10.2 und vom neuen Stand nebeneinander, Zeichnung gegen Zeichnung.
+    Außerhalb der Fluganzeige steht alles wie bisher, bis auf Stellen, die kein Auge sieht: Geglättete Randpunkte
+    des Warnrings weichen um höchstens 7 von 255 Stufen ab und einzelne weitere Punkte ähnlich wenig, weil der
+    Browser einen Strich in einem Feld mit geraden Grenzen etwas anders rastert. Anders mit Absicht: die
+    Fluganzeige, die Zeile zur Bildrate, und die Sterne im Quantum kommen ohne Sprung jetzt ganz zur Ruhe, statt
+    endlos auszulaufen. Das fertige Bild mit Röhre, Gehäuse und
+    Überstrahlen weicht im Mittel um eine von 255 Stufen ab und ist 0,6 Prozent dunkler (das Überstrahlen beginnt
+    kleiner). Ein- und Ausschalten an neun Stellen der Bewegung nebeneinander angesehen: gleich.
+  - Der direkte Leseweg des Schirms (neues Werkzeug `typ79/schirmbild.cjs`): dasselbe Bild auf beiden Wegen, quer,
+    hochkant und in Full HD auf je vier Blättern. Kein einziger Wert weicht ab, die Kontrolle mit einem verstellten
+    Wert schlägt auf jedem Blatt an (200.000 bis 500.000 Werte).
+  - Leistung (neues Werkzeug `typ79/messen.cjs`), Rechenarbeit je Sekunde Laufzeit in der Stufe „Hoch“ auf sieben
+    Blättern: in Full HD 10 bis 13 Sekunden statt 78 bis 83 bei 5.10.2, in 4K 47 bis 56 statt 306 bis 325. Zur
+    Grafikkarte gehen in Full HD 6 bis 32 Millionen Bildpunkte je Sekunde statt 54, in 4K 28 bis 128 statt 214. Mit
+    Kantenglättung kostet ein Bild dasselbe, außer wenn das Gehäuse neu entsteht. Die Tabellen stehen in
+    `quelltext/v2/LIESMICH.md`.
+  - Kantenglättung, Auflösung und Grafik in den Optionen, 48 Punkte, davon fünf neu: ab Werk aus, das Häkchen
+    glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil.
+  - Bedienprobe mit echtem Zeiger wie in 5.10.0, quer und hochkant je 212 Punkte. Die Farbschemata, 102 Punkte. Die
+    Figur, 123 Punkte. Die erfundenen Zeilen, 236 Punkte. Englisch: alle 34 Bilder von Typ-79-C ohne unübersetzten,
+    halb übersetzten oder gekürzten Text, neu dabei die Fluganzeige im freien Raum und im NAV-Modus. Die Tests im
+    Programm laufen durch.
+  - Am Bild durchgesehen: die Fluganzeige quer und hochkant über Grund, im freien Raum und im NAV-Modus. Die beiden
+    Vorschaubilder der Auswahl beim Start sind neu aufgenommen.
+
+  Nicht gelaufen sind die Probe der Auswahl beim Start (605 Punkte) und die Messung der Töne: An beiden hat sich
+  nichts geändert. Diese Fehler kamen bei der Prüfung des Umbaus heraus und sind behoben: Die Reiter vor dem
+  gewählten hatten zunächst spitze statt runde Ecken, weil bis 5.11 eine Einstellung der Zeichenfläche von Fenster
+  zu Fenster stehen blieb und der Umbau damit aufräumt. Ein Strich von einem Punkt Breite an der Grenze eines Felds
+  hinterließ im Nachbarfeld eine Spur, und eine Grenze mitten durch eine schräge Kante oder einen Text ließ zwei
+  Punkte abweichen: Daraus sind die Regeln für Felder geworden. Der Schirm las sein Bild auch im Betrieb über den
+  Weg für die verkleinerten Kopien, das war ohne Grafikkarte der größte Posten. Und zwei Beschriftungen der
+  Fluganzeige („Freier Raum“, „Radarhöhe“) hatten keine englische Fassung.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- den Umbau von Typ-79-C (5.12) mit einer echten Grafikkarte: Wie viel flüssiger das Bild dort läuft, ist nicht
+  gemessen, alle Zahlen stammen aus dem Test-Browser, der die Grafik auf dem Prozessor rechnet. Die neue Fluganzeige
+  hat das echte Spiel noch nicht gesehen: ob die Windrose nahe einem Himmelskörper ruhig dem Kurs folgt und ob das
+  Spiel im freien Raum wirklich keinen Kurs meldet (dann steht dort ein Strich),
 - die Figur unter „Zu Fuß“ (5.11) mit dem echten Spiel: Verletzungen und Rüstung habe ich gestellt, nicht aus einer
   echten `Game.log` gelesen (wie sie gelesen werden, ist unverändert). Wie das Hologramm auf einem echten Tablet oder
   Handy und mit einer Grafikkarte aussieht und läuft, zeigt erst dein Blick darauf,

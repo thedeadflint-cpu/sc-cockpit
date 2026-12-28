@@ -46,6 +46,7 @@ const HTML = `<form method="dialog">
     <div class="or" id="o_aufl"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="fhd">Full HD</button><button type="button" data-v="wqhd">WQHD</button><button type="button" data-v="uhd">4K</button></div>
     <p class="oh">Das Bild wird so fein gezeichnet, wie der Bildschirm es zeigen kann, höchstens in der gewählten Auflösung. Automatisch richtet sich nach der Stufe der Grafik: Hoch zeichnet bis 4K, Mittel bis WQHD, Sparsam bis Full HD. Eine kleinere Auflösung entlastet die Grafikkarte, das Bild wird dafür weicher.</p>
     <p class="oh" id="o_rate" role="status"></p>
+    ${haken('glatt', 'Kantenglättung', 'glättet die Kanten des Gehäuses, braucht mehr Grafikspeicher')}
     ${haken('ruhig', 'Bewegung reduzieren', 'kein Flackern, kein Zusammenfallen der Röhre, Laufschrift steht sofort')}
     ${haken('ruck', 'Bildstörung bei Treffern', 'das Bild zuckt kurz bei Rumpfschaden')}
     ${haken('kulisse', 'Systemzeilen in der Laufschrift', 'erfundene Prüf- und Debug-Zeilen des Geräts zwischen den Meldungen, reine Kulisse')}
@@ -156,7 +157,7 @@ export class Optionen {
     $('farbe').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ farbe: b.dataset.v }); this.fuelle(); };
     $('guete').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ guete: b.dataset.v }); this.fuelle(); this.rate(); };
     $('aufl').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ aufl: b.dataset.v }); this.fuelle(); this.rate(); };
-    ein('ruhig', an => r.setze({ ruhig: an })); ein('ruck', an => r.setze({ ruck: an })); ein('kulisse', an => r.setze({ kulisse: an })); ein('ton', an => { r.setze({ ton: an }); $('ton').checked = TON.an; });
+    ein('glatt', an => r.setze({ glatt: an })); ein('ruhig', an => r.setze({ ruhig: an })); ein('ruck', an => r.setze({ ruck: an })); ein('kulisse', an => r.setze({ kulisse: an })); ein('ton', an => { r.setze({ ton: an }); $('ton').checked = TON.an; });
     $('voll').onclick = () => { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); };
     if (!document.fullscreenEnabled) $('voll').hidden = true;
     // Bedienung, Hinweise
@@ -188,7 +189,7 @@ export class Optionen {
     this.fuelleProfile();
     $('lang').value = SCC.sprache || 'auto'; $('wahl').checked = PROF.d.wahl !== 0;
     for (const [id, wert] of [['farbe', E.farbe], ['guete', E.guete || 'auto'], ['aufl', AUFL[E.aufl] ? E.aufl : 'auto']]) for (const b of $(id).children) { const an = b.dataset.v === wert; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); }
-    $('ruhig').checked = !!E.ruhig; $('ruhig').disabled = RUHIG.geraet; if (RUHIG.geraet) $('ruhig').checked = true; // das Gerät selbst verlangt weniger Bewegung
+    $('glatt').checked = !!E.glatt; $('ruhig').checked = !!E.ruhig; $('ruhig').disabled = RUHIG.geraet; if (RUHIG.geraet) $('ruhig').checked = true; // das Gerät selbst verlangt weniger Bewegung
     $('ruck').checked = E.ruck !== false; $('kulisse').checked = E.kulisse !== false; $('ton').checked = TON.an; $('tab').checked = !!E.tabAkt; $('sperre').checked = !!E.sperre;
     $('pw').checked = E.pw !== false; $('qab').checked = E.qab !== false; $('navh').checked = E.navh !== false;
     $('afk').checked = AFK.c.an; $('afkm').value = AFK.c.min; $('afkt').checked = AFK.c.ton;

@@ -1,5 +1,40 @@
 # SC Cockpit: Änderungen
 
+## 5.12.0 (28.12.2026), gegenüber 5.11.0
+
+### Neu
+
+- Typ-79-C, Flug: Das Blatt „Lage“ ist jetzt eine Fluganzeige, aufgebaut wie die der klassischen Ansicht und
+  gezeichnet im Stil und im Farbschema des Geräts. In der Mitte der Kompassring mit der Windrose, die mit dem Kurs
+  dreht, darin Kurs, Flugmodus, das Tempo groß in m/s und klein in km/h und der Balken mit der Marke für SCM. Im Ring
+  zwei Bögen: links die G-Last mit der Marke der Spitze, rechts die Reserve des Boosts. Links das Band der Höhe über
+  Grund, rechts das Band der Steigrate, unten vier Felder für G-Last, Radarhöhe, Luftdichte und Boost. Dahinter
+  ziehen matt die Sterne, so schnell wie das Schiff. Das flache Gitter gibt es nicht mehr: Es war die teuerste
+  Zeichnung des Geräts.
+- Typ-79-C, Option „Kantenglättung“ (Optionen, Darstellung), ab Werk aus: glättet die Kanten des Gehäuses. Sie wird
+  nur noch gerechnet, wenn sich am Gehäuse etwas ändert, und kostet darum Grafikspeicher, aber kaum Rechenzeit.
+
+### Geändert
+
+- Typ-79-C braucht viel weniger Leistung, und das Bild sieht aus wie bisher. Gemessen im Test-Browser ohne
+  Grafikkarte, Rechenarbeit je Sekunde Laufzeit auf sieben Blättern: in Full HD 83 bis 87 Prozent weniger als
+  5.10.2, in 4K 82 bis 85 Prozent. Dafür:
+  - Das Gerät rechnet 30 statt 60 Bilder je Sekunde. Der Inhalt des Schirms wechselte nie öfter.
+  - Das Gehäuse wird einmal gerechnet und dann nur noch kopiert, bis sich sein Licht ändert.
+  - Der Schirm liest sein Bild auf dem direkten Weg. Die verkleinerten Kopien des Bilds entstehen nur noch beim
+    Ein- und Ausschalten, wo sie gebraucht werden.
+  - Gemalt und zur Grafikkarte geladen wird nur noch, was sich geändert hat: einzelne Fenster statt des ganzen
+    Schirms.
+  - Das Überstrahlen beginnt bei einem Viertel der Auflösung.
+  - Die Kantenglättung des ganzen Bilds entfällt (siehe oben).
+- Typ-79-C, Flug: Entfallen sind mit dem Gitter die Marke für den Steigwinkel und die Angabe der Maschenweite. Die
+  Windrose dreht nur in der Nähe eines Himmelskörpers: Im freien Raum meldet das Spiel keinen Kurs.
+
+### Offen
+
+- Geprüft und gemessen ist das im Test-Browser mit Beispieldaten und ohne Grafikkarte. Wie viel es auf einer echten
+  Grafikkarte bringt, ist ungemessen.
+
 ## 5.11.0 (28.12.2026), gegenüber 5.10.2
 
 ### Neu

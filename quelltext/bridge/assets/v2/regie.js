@@ -21,7 +21,7 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis' };
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis' };
 const DATUM_F = new Intl.DateTimeFormat(typeof LOC === 'string' ? LOC : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const gross = s => sauber(s).toUpperCase();
 const punkt = s => /[.!?…]$/.test(s) ? s : s + '.';
@@ -86,14 +86,14 @@ export class Regie {
   // eine feste Angabe (Full HD, WQHD, 4K) gilt als Obergrenze, gleich welche Stufe läuft.
   setzeGuete() {
     const e = this.e, E = this.E, auto = !GUETE[E.guete];
-    if (!AUFL[E.aufl]) E.aufl = 'auto'; e.aufl = E.aufl;
+    if (!AUFL[E.aufl]) E.aufl = 'auto'; e.aufl = E.aufl; e.glatt = !!E.glatt;   // Kantenglättung des Gehäuses: ab Werk aus
     e.setzeGuete(auto ? (GUETE[E.gueteMerk] ? E.gueteMerk : 'hoch') : E.guete);
     // Automatik: Läuft das Bild einige Sekunden lang zu langsam, stellt sich die Grafik eine Stufe sparsamer und merkt sich das
     e.selbstSparen = auto ? () => { const n = e.guete === 'hoch' ? 'mittel' : e.guete === 'mittel' ? 'sparsam' : ''; if (!n) return; e.setzeGuete(n); E.gueteMerk = n; this.merke(); this.kurz(U('Grafik sparsamer gestellt')); } : null;
   }
   setze(o) { // aus den Optionen
     const E = this.E; Object.assign(E, o);
-    if ('guete' in o || 'aufl' in o) { if (o.guete === 'auto') E.gueteMerk = ''; this.setzeGuete(); }
+    if ('guete' in o || 'aufl' in o || 'glatt' in o) { if (o.guete === 'auto') E.gueteMerk = ''; this.setzeGuete(); }
     if ('ruhig' in o) RUHIG.aus = !!E.ruhig;
     if ('ton' in o) { TON.schalte(!!E.ton); E.ton = TON.an; if (TON.an) TON.probe(); }
     if ('sperre' in o) document.body.classList.toggle('locked', !!E.sperre);

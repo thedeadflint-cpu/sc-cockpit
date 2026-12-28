@@ -7,14 +7,17 @@
    sich neu. Das Bild des Schirms folgt dem Bildschirm Punkt auf Punkt (kern/roehre.js, folgt): Darum ist die Schrift klein und
    scharf, und ein Bildschirm mit mehr Punkten zeigt dasselbe Bild feiner.
 
-   Leistung: Ganz neu gemalt wird das Bild zehnmal je Sekunde, so oft kommen die Daten. Dazwischen malt das Gerät nur, was sich
-   bewegt: die Grafik des Blatts, die Herzlinie, die Laufschrift, eine gehaltene Taste. */
+   Leistung: Gemalt wird nur, was sich geändert hat. Jedes Fenster malt zuerst in eine Aufzeichnung (kern/spur.js). Sieht sie aus
+   wie beim letzten Mal, bleibt das Fenster stehen. Sonst wird die Aufzeichnung auf dem Schirm abgespielt, und nur dieser
+   Ausschnitt geht zur Grafikkarte. Geprüft werden alle Fenster zehnmal je Sekunde (so oft kommen die Daten), dazwischen nur,
+   was sich bewegt: die Grafik des Blatts, die Herzlinie, die Laufschrift, eine gehaltene Taste. Siehe „Malen“ weiter unten. */
 import * as THREE from '../lib/three.module.js';
 import { klemme, RUHIG } from '../kern/engine.js';
 import { Roehre } from '../kern/roehre.js';
 import { blendeGeo, stelle, stoffe } from '../kern/bauteile.js';
-import { Zeichner, Fernschreiber, Herzlinie, G, UF, NF0, NF1, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
-import { zeichneEbene, Himmel, Sternflug, Sprungsterne } from '../kern/draht.js';
+import { Zeichner, Fernschreiber, Herzlinie, G, UF, NF0, NF1, NF3, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
+import { Spur, spiele } from '../kern/spur.js';
+import { Sternflug, Sprungsterne } from '../kern/draht.js';
 import { W, LAMPEN, ANLAGEN, QT_WORT } from '../daten/modell.js';
 import { REITER } from '../blatt/blaetter.js';
 import { schiffsBild, schildRing, stand, ruhebild, umbruch, BEWEGT } from '../blatt/grafik.js';
@@ -42,7 +45,8 @@ const HOCH = { hoch: true, B: { w: 1052, h: 1890 }, glas: { x: 450, y: 788, w: 8
 const TAFEL_B = 416;   // Breite der Spalte für die Tafeln neben der Grafik
 const BANNER_H = 76;   // Höhe des großen Warnbanners
 const TEXTBLATT = { liste: 1, geraet: 1, koerper: 1 };   // Grafiken aus Text oder mit beschrifteten Teilen: Sie rücken unter ein großes Banner, statt verdeckt zu werden
-const LEITER_X = 80;   // Flug: Abstand der Leitern für Tempo und Höhe vom Rand der Grafik
+const FLUG_BAND = 78;  // Flug: Breite der Bänder für Höhe und Steigrate
+const FLUG_RAND = 105; // Flug: Platz je Seite für ein Band samt Abstand, dazwischen liegen der Kompassring und ein großes Banner
 const ZEILE = 19;      // Zeilenabstand der Laufschrift
 const STUFE = { hoch: 'Hoch', mittel: 'Mittel', sparsam: 'Sparsam' };
 
@@ -50,9 +54,11 @@ export class TypC extends Typ {
   constructor(engine) {
     super(engine, 'c', 'Typ-79-C');
     this.letztBild = -1; this.letztVoll = -1; this.neuVoll = true; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
-    // Bewegung des Schiffs für die Grafik: Ort über der Ebene (Meter), geglättete Werte für Tempo, Kurs, Höhe und Steigwinkel
-    this.ox = 0; this.oy = 0; this.vG = 0; this.kursG = null; this.augH = null; this.augBild = null; this.steigW = 0; this.sprungSt = 0; this.sprungLauf = 0;
-    this.himmel = new Himmel(420, 3); this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(260, 7);
+    // Bewegung des Schiffs für die Grafik: geglättete Werte für Tempo, Kurs, Höhe und Steigrate, dazu der Lauf des Schmucks der Fluganzeige
+    this.vG = 0; this.kursG = null; this.hoeheG = null; this.steigG = null; this.zier = 0; this.sprungSt = 0; this.sprungLauf = 0;
+    this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(260, 7);
+    // Aufzeichnung der Zeichenbefehle und je Stück des Schirms die letzte Aufzeichnung mit ihrer Kennung
+    this.spur = new Spur(); this.stueck = {}; this.bildGanz = '';
     this.fs = new Fernschreiber({ miss: (s, z) => this.Z.breite(s, this.stil(z)) });
     // Das Gerät ist für beide Formate gebaut: Die Engine nennt das Format, und bei einem Wechsel baut sich das Gerät neu
     engine.kannHoch = true; engine.beiFormat = null; engine.passe(true);
@@ -71,10 +77,10 @@ export class TypC extends Typ {
     this.netz(blendeGeo(L.rahmen[0], L.rahmen[1], { r: 12, tiefe: 16, rahmen: 14, trichter: 6, grund: 6, rInnen: 6, wulst: 2 }), S.lackHell, g.x, g.y, 0);
     const r = this.r = new Roehre(e, { w: g.w, h: g.h, bild: [B.w, B.h], scharf: 1, folgt: [0.5, 2.2], stich: 0, woelb: 0, ecke: 8, rand: 0.004, abkling: [0.03, 0.04, 0.04], maske: 0.2, grund: FARBE.grund, zeile: 3, rasterTiefe: 0.1,
       hell: 1.95, schwarz: 0.035, brumm: 0, rausch: 0.03, glas: 0.8, strahl: 0.3, zittern: 0 });
-    this.Z = new Zeichner(r.ctx);
+    this.Z = new Zeichner(this.spur);   // alles, was der Schirm zeigt, malt zuerst in die Aufzeichnung (siehe „Malen“)
     r.beiGroesse = () => this.neueGroesse();
     r.decke = (x, y) => this.verdeckt(x, y);
-    r.setze(stelle(g.x, g.y, 5)); this.gruppe.add(r.mesh); this.roehren.push(r);
+    this.gruppe.add(r.loch); r.setze(stelle(g.x, g.y, 5)); this.roehren.push(r);   // im Gehäuse steht der Platzhalter des Schirms, der Schirm selbst in der Szene der Schirme
     r.licht = this.licht(g.x, g.y, 420, FARBE.licht, 0); r.lichtStark = 0.8 * 9e4;
     e.film.uSaum.value = 0.0012;   // kaum Farbsaum: Er würde die feine Schrift in den Ecken verschmieren
     // Leiste unter dem Schirm: Typenschild und drei Leuchtpunkte (Netz, Daten, Alarm)
@@ -133,13 +139,13 @@ export class TypC extends Typ {
   /* Das große Warnbanner im Fenster des Blatts. Es soll keine Zeile halb abschneiden und nichts verdecken, was sich antippen lässt.
      Blätter aus Text machen ihm darum oben Platz und rücken zusammen (bannerPlatz): Listen, das Blatt der Geräte und die Figur mit
      ihren Beschriftungen ganz, Kampf und Turret mit ihren Tabellen rechts vom Raketenwarner. Über einer gezeichneten Grafik liegt
-     es mittig in der Grafik (Flug, Quantum, Scan, Bergbau, Bergung, Tanken), im Flug zwischen den Leitern für Tempo und Höhe.
+     es mittig in der Grafik (Flug, Quantum, Scan, Bergbau, Bergung, Tanken), im Flug zwischen den Bändern für Höhe und Steigrate.
      Nur wo beides nicht geht (Ruhebild), liegt es als Band über dem Blatt. */
   bannerPlatz() { const I = this.bannerInfo, def = this.V && this.V.def; return I && !I.klein && def && (TEXTBLATT[def.g] || def.g === 'kampf') && !ruhebild(def, W) ? BANNER_H + 12 : 0; }
   bannerOrt() {
     const R = this.L.F.blatt, F0 = this.FELD, def = this.V.def, { GF, Sp } = this.teilung(), h = BANNER_H;
     if (this.bannerPlatz()) { const links = def.g === 'kampf' ? BEWEGT.kampf(GF, C) : null, x0 = links ? links.x + links.w + 8 : GF.x + 7; return { x: x0, y: F0.y + 6, w: GF.x + GF.w - 7 - x0, h }; }
-    const b = Math.min(520, GF.w - (def && def.g === 'flug' ? 2 * (LEITER_X + 5) : 16));
+    const b = Math.min(520, GF.w - (def && def.g === 'flug' ? 2 * FLUG_RAND : 16));
     if (Sp && b >= 400) return { x: GF.x + (GF.w - b) / 2, y: R.y + 96, w: b, h };
     return { x: R.x + 8, y: R.y + 96, w: R.w - 16, h };
   }
@@ -201,35 +207,33 @@ export class TypC extends Typ {
     const farbe = alarm ? (RUHIG.matches || (this.e.zeit % 1) < 0.5 ? '#ff4332' : '#3a1410') : hinweis ? '#ffc933' : '#2a1512', ks = daten + farbe;
     if (ks === this.ledText) return;
     this.ledText = ks; const l = this.led; l.c.fillStyle = '#000'; l.c.fillRect(0, 0, l.w, l.h);
-    l.c.fillStyle = '#35e089'; l.c.fillRect(4, 2, 16, 6); l.c.fillStyle = daten ? C.klar : C.dunkel; l.c.fillRect(30, 2, 16, 6); l.c.fillStyle = farbe; l.c.fillRect(56, 2, 16, 6); l.neu();
+    l.c.fillStyle = '#35e089'; l.c.fillRect(4, 2, 16, 6); l.c.fillStyle = daten ? C.klar : C.dunkel; l.c.fillRect(30, 2, 16, 6); l.c.fillStyle = farbe; l.c.fillRect(56, 2, 16, 6); l.neu(); this.e.hausNeu();   // die Leuchtpunkte gehören zum Gehäuse: Sein Bild entsteht neu
   }
 
-  /* ---- Bewegung des Schiffs, mit jedem Bild. Das Spiel meldet Tempo (ohne Richtung), Kurs, Steigrate und die Höhe über Grund.
-     Daraus rechnet das Gerät, was die Grafik zeigt: den Ort über der Ebene (das Gitter zieht mit dem Tempo durch und dreht mit dem
-     Kurs), die Augenhöhe (das Gitter wird mit der Höhe feiner), den Steigwinkel (die Flugrichtungsmarke wandert) und die Fahrt der
-     Sterne im freien Raum (bei Stillstand stehen sie). Seitwärts, rückwärts, Nicken und Rollen meldet das Spiel nicht.
-     Die Werte kommen zehnmal je Sekunde und werden für ein ruhiges Bild geglättet. Mit „Bewegung reduzieren“ zieht und dreht nichts:
-     Gitter und Sterne stehen, das Gitter passt sich der Höhe nur noch in Stufen an. Kurs, Tempo und Steigen zeigen dann die Bänder und Zahlen. */
+  /* ---- Bewegung des Schiffs, mit jedem Bild. Das Spiel meldet Tempo (ohne Richtung), Kurs, Steigrate und Höhe zehnmal je Sekunde.
+     Für ein ruhiges Bild werden sie geglättet: Die Windrose dreht, die Bänder für Höhe und Steigrate gleiten, die Sterne ziehen
+     mit dem Tempo vorbei (bei Stillstand stehen sie) und wandern quer, wenn das Schiff dreht. Seitwärts, rückwärts, Nicken und
+     Rollen meldet das Spiel nicht. Ein geglätteter Wert rastet auf seinem Ziel ein, sobald er es fast erreicht hat: Danach ändert
+     sich an der Zeichnung nichts mehr, und der Schirm muss nicht neu gemalt werden.
+     Mit „Bewegung reduzieren“ gleitet und zieht nichts: Die Werte springen, Sterne und Schmuck stehen. */
   bewege(dt) {
     const still = RUHIG.matches, a = still ? 1 : Math.min(1, dt * 5), fliegt = W.ok && !W.zuFuss;
-    this.vG += ((fliegt && !W.pilot.tot && zahl(W.tempo) ? W.tempo : 0) - this.vG) * a;
+    const folge = (ist, soll, fein) => { const n = ist + (soll - ist) * a; return Math.abs(soll - n) < fein ? soll : n; };
+    this.vG = folge(this.vG, fliegt && !W.pilot.tot && zahl(W.tempo) ? W.tempo : 0, 0.02);
     let dreh = 0; const kz = fliegt && zahl(W.kursRoh) ? W.kursRoh : null;
     if (kz === null || this.kursG === null) this.kursG = kz;
-    else { const d = ((kz - this.kursG + 540) % 360) - 180; if (Math.abs(d) > 30) this.kursG = kz; else { this.kursG = (this.kursG + d * a + 360) % 360; dreh = d * a * D; } }   // ein Sprung im Kurs ist keine Drehung
-    const h = fliegt && W.nah ? (zahl(W.radar) ? W.radar : zahl(W.hoehe) && W.hoehe > 0 ? W.hoehe : null) : null;
-    if (h === null) this.augH = null; else { const lg = Math.log(Math.max(1.5, h)); this.augH = this.augH === null ? lg : this.augH + (lg - this.augH) * a; }
-    // Gezeichnete Augenhöhe. Mit „Bewegung reduzieren“ folgt sie der Höhe erst, wenn die sich um mehr als 15 % geändert hat: Das Gitter springt selten, statt stetig zu ziehen
-    this.augBild = !still || this.augH === null || this.augBild === null || Math.abs(this.augH - this.augBild) > 0.14 ? this.augH : this.augBild;
-    const steig = fliegt && zahl(W.steigen) ? W.steigen : 0, winkel = this.vG > 1 || Math.abs(steig) > 1 ? Math.asin(klemme(steig / Math.max(this.vG, Math.abs(steig), 1), -1, 1)) : 0;
-    this.steigW += (winkel - this.steigW) * a;
+    else { const d = ((kz - this.kursG + 540) % 360) - 180; if (Math.abs(d) > 30 || Math.abs(d) < 0.02) this.kursG = kz; else { this.kursG = (this.kursG + d * a + 360) % 360; dreh = d * a * D; } }   // ein Sprung im Kurs ist keine Drehung
+    const hz = fliegt && zahl(W.hoehe) ? W.hoehe : null, sz = fliegt && zahl(W.steigen) ? W.steigen : null;
+    this.hoeheG = hz === null || this.hoeheG === null || Math.abs(hz - this.hoeheG) > 3000 ? hz : folge(this.hoeheG, hz, 0.05);
+    this.steigG = sz === null || this.steigG === null ? sz : folge(this.steigG, sz, 0.01);
     if (still) this.sterne.spur = 0;
     else {
-      if (h !== null && this.kursG !== null) { const vh = Math.sqrt(Math.max(0, this.vG * this.vG - steig * steig)), k = this.kursG * D; this.ox += Math.sin(k) * vh * dt; this.oy += Math.cos(k) * vh * dt; }
-      this.sterne.schritt(dt, 1.8 * (1 - Math.exp(-this.vG / 450)), W.nah ? 0 : dreh);
+      this.sterne.schritt(dt, 1.8 * (1 - Math.exp(-this.vG / 450)), dreh);
+      this.zier += dt * klemme(this.vG / 30, 0, 1);   // der Schmuck der Fluganzeige läuft nur in Fahrt
     }
     // Quantensprung: Die Streifen fahren mit dem Ausrichten an und laufen im Sprung voll
-    const zs = fliegt ? W.sprung.zs : '', ziel = zs === 'TRAVELING' ? 1 : zs === 'ALIGNING' ? 0.4 : 0;
-    this.sprungSt = still || window.SCHNELL ? ziel : this.sprungSt + (ziel - this.sprungSt) * Math.min(1, dt * (ziel > this.sprungSt ? 1.4 : 3));
+    const zs = fliegt ? W.sprung.zs : '', ziel = zs === 'TRAVELING' ? 1 : zs === 'ALIGNING' ? 0.4 : 0, st = this.sprungSt + (ziel - this.sprungSt) * Math.min(1, dt * (ziel > this.sprungSt ? 1.4 : 3));
+    this.sprungSt = still || window.SCHNELL || Math.abs(ziel - st) < 0.002 ? ziel : st;
     if (!still) this.sprungLauf += dt * 0.85 * this.sprungSt;
   }
 
@@ -240,49 +244,94 @@ export class TypC extends Typ {
     // Gehaltene Stellen: Schnellbefehle mit Haltezeit und der Notausstieg
     this.V.tasten.forEach((k, i) => { if (k && k.halten) this.halte(dt, this.tastenFl[i], 'taste-' + i, k.halten, () => this.rufe('taste', i)); });
     this.halte(dt, this.notFl, 'not', 1500, () => this.rufe('not'));
-    // Ganz neu: zehnmal je Sekunde, nach einem Wechsel und sobald eine Stelle berührt wurde. Dazwischen nur das Bewegte, in der sparsamen Stufe seltener.
-    const r = this.r, voll = !!window.FILM || this.neuVoll || r.schmutz || t - this.letztVoll >= 0.098 || t < this.letztVoll;
-    if (!voll && t - this.letztBild < (this.e.guete === 'sparsam' ? 1 / 21 : 1 / 31) && t >= this.letztBild) return;
+    /* Alle Fenster prüfen: zehnmal je Sekunde, nach einem Wechsel und sobald eine Stelle berührt wurde. Dazwischen nur das Bewegte,
+       in der sparsamen Stufe seltener. Alles ohne Prüfung neu malen: nach einem Wechsel (neuVoll) und am Prüfstand, der die Uhr
+       stellt (FILM). FILM.teilweise lässt den Prüfstand die Uhr stellen und das Gerät malen wie im Betrieb. */
+    const r = this.r, alles = this.neuVoll || (!!window.FILM && !window.FILM.teilweise), pruef = alles || r.beruehrt || t - this.letztVoll >= 0.098 || t < this.letztVoll;
+    if (!pruef && t - this.letztBild < (this.e.guete === 'sparsam' ? 1 / 21 : 1 / 40) && t >= this.letztBild) return;
     this.letztBild = t;
-    if (voll) { this.letztVoll = t; this.neuVoll = false; this.male(t); } else this.maleSchnell(t);
+    if (pruef) { this.letztVoll = t; this.neuVoll = false; r.beruehrt = false; this.male(t, alles); } else this.maleSchnell(t);
   }
 
-  male(t) {
-    const r = this.r, c = r.ctx, Z = this.Z, blink = RUHIG.matches || (t % 1) < 0.5;
-    c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.fest, 0, 0); c.setTransform(r.sx, 0, 0, r.sy, 0, 0);
-    this.maleKopf(Z, c);
-    this.maleSchiff(Z, c);
-    this.maleAnlagen(Z, blink);
-    this.malePilot(Z, c);
-    this.maleUmwelt(Z);
-    this.maleBlatt(Z, c, t, blink);
-    this.maleAuftrag(Z, t);
-    this.maleWerte(Z, c);
-    this.maleBefehle(Z, c);
-    this.maleKonto(Z);
-    r.neu();
+  /* ---- Malen. Der Schirm besteht aus Stücken: dem Kopfband und den neun Fenstern, drei davon in Lagen (Pilot und Herzlinie,
+     Auftrag und Laufschrift, das Blatt mit Kopf, Bild und Rest). nimm() lässt ein Stück in die Aufzeichnung malen und meldet, ob
+     es anders aussieht als beim letzten Mal. lege() belegt einen Ausschnitt des Schirms neu: erst der feste Teil des Bildes,
+     darauf die Aufzeichnungen der genannten Stücke, und meldet den Ausschnitt der Röhre zum Hochladen.
+     Ein Stück malt nur in seinem Rechteck, und kein anderes malt dort hinein: Darum darf jedes für sich neu entstehen.
+     Die Herzlinie, die Laufschrift und die Grafik des Blatts haben im Fenster ihr eigenes Feld, das ebenso nur ihnen gehört. */
+  // Rechteck in ganzen Punkten der Zeichenfläche [links, oben, rechts, unten]: nach außen gerundet, mit innen nach innen
+  pix(R, innen = false) {
+    const r = this.r, a = R.x * r.sx, b = R.y * r.sy, c = (R.x + R.w) * r.sx, d = (R.y + R.h) * r.sy;
+    return innen ? [Math.ceil(a), Math.ceil(b), Math.floor(c), Math.floor(d)] : [Math.floor(a), Math.floor(b), Math.ceil(c), Math.ceil(d)];
   }
-  // Einen Teil des Bildes neu malen: auf ganze Punkte der Zeichenfläche begrenzt und mit dem festen Teil belegt
-  teil(R, f) {
-    const r = this.r, c = r.ctx, x0 = Math.floor(R.x * r.sx), y0 = Math.floor(R.y * r.sy), w = Math.ceil((R.x + R.w) * r.sx) - x0, h = Math.ceil((R.y + R.h) * r.sy) - y0;
-    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(x0, y0, w, h); c.clip();
-    c.drawImage(this.fest, x0, y0, w, h, x0, y0, w, h); c.setTransform(r.sx, 0, 0, r.sy, 0, 0);
-    try { f(); } finally { c.restore(); }
+  /* Die Felder, die im Fenster für sich neu entstehen, in ganzen Punkten der Zeichenfläche. Sie halten Abstand zu allem, was der
+     Rest des Fensters malt: die Grafik des Blatts zum Rahmen links und zur Trennlinie vor den Tafeln, die Laufschrift zum
+     Rahmen, der bei einem neuen Auftrag hell aufleuchtet. */
+  bildFeld() { const { GF, Sp } = this.teilung(); return this.pix({ x: GF.x + 1, y: GF.y, w: GF.w - (Sp ? 2 : 1), h: GF.h }, true); }
+  schriftFeld() { const S = this.schriftOrt(); return this.pix({ x: S.x + 2, y: S.y, w: S.w - 4, h: S.h - 2 }, true); }
+  kopfOrt() { const q = this.L.reiter; return { x: 0, y: 0, w: this.L.B.w, h: q.y + Math.ceil(12 / q.je) * (q.h + 4) - 4 }; }
+  nimm(id, f) {
+    const S = this.spur, r = this.r, m = this.stueck[id] || (this.stueck[id] = { ops: [], a: 0, b: 0, da: false });
+    S.beginne(m.ops, r.sx, r.sy); try { f(); } finally { S.ende(); }
+    const neu = !m.da || S.fluechtig || m.a !== S.a || m.b !== S.b;
+    m.a = S.a; m.b = S.b; m.da = true;
+    return neu;
   }
-  // Teil des Blatts, der sich mit jedem Bild bewegt: die Grafik oder ein Stück von ihr. Nichts, wenn sie stillsteht.
-  bewegt() {
-    const def = this.V.def; if (!def || RUHIG.matches || ruhebild(def, W)) return null;
-    const GF = this.teilung().GF;
-    return def.g === 'flug' || def.g === 'quantum' ? GF : BEWEGT[def.g] ? BEWEGT[def.g](GF, C) : null;
+  lege(P, ids, alles) {
+    const r = this.r, c = r.ctx, w = P[2] - P[0], h = P[3] - P[1]; if (w <= 0 || h <= 0) return;
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(P[0], P[1], w, h); c.clip();
+    if (!alles) c.drawImage(this.fest, P[0], P[1], w, h, P[0], P[1], w, h);   // malt das Gerät alles neu, liegt der feste Teil schon überall
+    c.setTransform(r.sx, 0, 0, r.sy, 0, 0);
+    try { for (const id of ids) spiele(c, this.stueck[id].ops); } finally { c.restore(); }
+    if (!alles) r.neuTeil(P[0], P[1], w, h);
   }
+  // Alle Stücke prüfen. alles: ohne Prüfung jedes neu malen und das ganze Bild hochladen.
+  male(t, alles) {
+    const r = this.r, c = r.ctx, Z = this.Z, S = this.spur, F = this.L.F, blink = RUHIG.matches || (t % 1) < 0.5;
+    if (alles) { c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(this.fest, 0, 0); c.setTransform(r.sx, 0, 0, r.sy, 0, 0); }
+    const einzeln = (id, R, f) => { if (this.nimm(id, f) || alles) this.lege(this.pix(R), [id], alles); };
+    const paar = (id, R, f, id2, R2, f2) => { const a = this.nimm(id, f), b = this.nimm(id2, f2); if (a || alles) this.lege(this.pix(R), [id, id2], alles); else if (b) this.lege(R2 ? this.pix(R2) : this.schriftFeld(), [id2], false); };
+    einzeln('kopf', this.kopfOrt(), () => this.maleKopf(Z, S));
+    einzeln('schiff', F.schiff, () => this.maleSchiff(Z, S));
+    einzeln('anlagen', F.anlagen, () => this.maleAnlagen(Z, blink));
+    paar('pilot', F.pilot, () => this.malePilot(Z, S), 'herz', this.herzOrt(), () => this.maleHerz(S));
+    einzeln('umwelt', F.umwelt, () => this.maleUmwelt(Z));
+    this.pruefeBlatt(t, blink, alles, true);
+    paar('auftrag', F.auftrag, () => this.maleAuftrag(Z, t), 'schrift', null, () => this.maleSchrift(Z, t));
+    einzeln('werte', F.werte, () => this.maleWerte(Z, S));
+    einzeln('befehle', F.befehle, () => this.maleBefehle(Z, S));
+    einzeln('konto', F.konto, () => this.maleKonto(Z));
+    if (alles) r.neu();
+  }
+  /* Das Fenster des Blatts in drei Lagen: Kopf (Rahmen, Titel, Blätter), Bild (die Grafik in ihrem Feld), Rest (Tafeln, Banner,
+     Todesbild, Meldezeile). Ändert sich nur das Bild, entsteht nur sein Feld neu, zwischen zwei Prüfungen sogar nur der Teil,
+     in dem sich die Grafik bewegt (BEWEGT in blatt/grafik.js): Was außerhalb liegt, holt die nächste Prüfung nach (bildGanz
+     merkt, welches Bild zuletzt im ganzen Feld stand). Ändert sich nur der Rest, entstehen die Spalte der Tafeln rechts vom
+     Bild und der Streifen der Meldezeile unter beiden neu. Liegt ein Banner oder das Todesbild über der Grafik, entsteht stets
+     das ganze Fenster neu, damit sie oben bleiben. */
+  pruefeBlatt(t, blink, alles, pruef) {
+    const Z = this.Z, S = this.spur, I = this.bannerInfo, ueber = this.todAn || !!(I && !I.klein), m = this.stueck; let kopf = false, rest = false;
+    if (pruef || ueber) { kopf = this.nimm('blattKopf', () => this.maleBlattKopf(Z, S)); rest = this.nimm('blattRest', () => this.maleBlattRest(Z, S, t, blink)); }
+    const neu = this.nimm('bild', () => this.maleBild(Z, S, t)), ks = m.bild.a + ':' + m.bild.b;
+    if (alles || kopf || ((rest || neu) && ueber)) { this.lege(this.pix(this.L.F.blatt), ['blattKopf', 'bild', 'blattRest'], alles); this.bildGanz = ks; return; }
+    const P = this.bildFeld();
+    if (rest) {   // die Grenzen liegen so, dass keine schräge Kante und keine Schrift sie kreuzt: Der Browser glättet eine geteilte Kante anders als eine ganze
+      const B = this.pix(this.L.F.blatt);
+      if (this.teilung().Sp) this.lege([P[2], P[1], B[2], P[3]], ['blattKopf', 'blattRest'], false);
+      this.lege([B[0], P[3], B[2], B[3]], ['blattKopf', 'blattRest'], false);
+    }
+    if (!neu && !(pruef && ks !== this.bildGanz)) return;
+    const def = this.V.def, Bw = !pruef && def && BEWEGT[def.g] && !ruhebild(def, W) ? BEWEGT[def.g](this.teilung().GF, C) : null;
+    if (Bw) { const Q = this.pix(Bw); this.lege([Math.max(P[0], Q[0]), Math.max(P[1], Q[1]), Math.min(P[2], Q[2]), Math.min(P[3], Q[3])], ['bild'], false); }
+    else { this.lege(P, ['bild'], false); this.bildGanz = ks; }
+  }
+  // Zwischen zwei Prüfungen: nur, was sich mit jedem Bild bewegen kann
   maleSchnell(t) {
-    const r = this.r, c = r.ctx, Z = this.Z, F = this.L.F, blink = RUHIG.matches || (t % 1) < 0.5, I = this.bannerInfo, fs = this.fs; let etwas = false;
-    if (this.todAn || (I && !I.klein)) { this.teil(F.blatt, () => this.maleBlatt(Z, c, t, blink)); etwas = true; }   // ein Banner oder das Todesbild liegt über der Grafik
-    else { const Bw = this.bewegt(); if (Bw) { this.teil(Bw, () => this.maleBild(Z, c, t)); etwas = true; } }
-    if (!RUHIG.matches) { const H = this.herzOrt(); this.teil(H, () => this.herz.zeichne(c, H.x + 2, H.y + 2, this.herzFarben(C), 1.5)); etwas = true; }
-    if (fs.geaendert || fs.schreibt) { this.teil(this.schriftOrt(), () => this.maleSchrift(Z, t)); etwas = true; }
-    if (this.halt.not > 0 || this.V.tasten.some((k, i) => k && k.halten && this.halt['taste-' + i] > 0)) { this.teil(F.befehle, () => this.maleBefehle(Z, c)); etwas = true; }
-    if (etwas) r.neu();
+    const Z = this.Z, S = this.spur, fs = this.fs, blink = RUHIG.matches || (t % 1) < 0.5;
+    this.pruefeBlatt(t, blink, false, false);
+    if (this.nimm('herz', () => this.maleHerz(S))) this.lege(this.pix(this.herzOrt()), ['herz'], false);
+    if ((fs.geaendert || fs.schreibt) && this.nimm('schrift', () => this.maleSchrift(Z, t))) this.lege(this.schriftFeld(), ['schrift'], false);
+    if ((this.halt.not > 0 || this.V.tasten.some((k, i) => k && k.halten && this.halt['taste-' + i] > 0)) && this.nimm('befehle', () => this.maleBefehle(Z, S))) this.lege(this.pix(this.L.F.befehle), ['befehle'], false);
   }
 
   // ---- Kopfband: Typ, die zwölf Reiter, Uhr und Datum
@@ -295,7 +344,7 @@ export class TypC extends Typ {
       const xl = Z.px(q.x), xr = Z.px(q.x + q.w - 1), yo = Z.py(q.y + 2), yu = Z.gy(q.y + q.h), y1 = q.y + (flach ? 13 : 16), y2 = q.y + q.h - (flach ? 6 : 8);
       c.beginPath(); c.moveTo(xl, yu); c.lineTo(xl, yo); c.lineTo(xr - 9, yo); c.lineTo(xr, yo + 9); c.lineTo(xr, yu);
       if (zeigt) { c.closePath(); c.fillStyle = druck ? C.satt : C.flaeche; c.fill(); }
-      else { c.strokeStyle = druck ? C.hell : wahl ? C.klar : C.matt; c.lineWidth = Z.dicke(wahl ? 1.6 : 1); c.setLineDash([]); c.stroke(); }
+      else { c.strokeStyle = druck ? C.hell : wahl ? C.klar : C.matt; c.lineWidth = Z.dicke(wahl ? 1.6 : 1); c.lineJoin = 'round'; c.setLineDash([]); c.stroke(); }
       const nb = this.t(q.x + 7, y1, zwei(i + 1), 9.5, zeigt ? C.tinte : wahl ? C.klar : C.matt, { gewicht: 700, fett: zeigt ? 0.4 : 0 });
       this.t(q.x + q.w - 13, y1, V.neben[id] || '', 9.5, zeigt ? C.tinte : C.mittel, { aus: 'r', sperr: 0.3, max: q.w - nb - 30, fett: zeigt ? 0.3 : 0 });
       this.t(q.x + 7, y2, G(name), 12, zeigt ? C.tinte : wahl ? C.weiss : C.klar, { sperr: 1.2, gewicht: 700, max: q.w - 14, fett: zeigt ? 0.5 : 0 });
@@ -357,10 +406,12 @@ export class TypC extends Typ {
     });
   }
 
+  // Die Herzlinie in ihrem Feld (eigenes Stück: Sie läuft mit jedem Bild weiter)
+  maleHerz(c) { const H = this.herzOrt(); this.herz.zeichne(c, H.x + 2, H.y + 2, this.herzFarben(C), 1.5); }
+  // Pilot: Puls und Vitalwerte, links das Feld der Herzlinie
   malePilot(Z, c) {
     const R = this.L.F.pilot, p = W.pilot, H = this.herzOrt(), px = H.x + H.w + 12, sw = (R.w - 20) / 5;
     this.t(R.x + R.w - 8, R.y + 12.5, this.V.sitz, 9.5, C.mittel, { aus: 'r', sperr: 1.4, max: 200 });
-    this.herz.zeichne(c, H.x + 2, H.y + 2, this.herzFarben(C), 1.5);
     Z.linie(px - 7, R.y + 25, px - 7, R.y + 95, C.dunkel, 1);
     this.t(px, R.y + 38, LX('Puls', 'Pulse').toUpperCase(), 9.5, C.mittel, { sperr: 1.6 }); this.t(R.x + R.w - 10, R.y + 38, '/MIN', 9.5, C.matt, { aus: 'r' });
     this.t(px, R.y + 80, p.tot ? '00' : ganz(p.puls), 36, p.tot ? C.rot : zahl(p.puls) ? C.weiss : C.matt, { sperr: 0.5, max: R.x + R.w - 10 - px });
@@ -390,9 +441,10 @@ export class TypC extends Typ {
     });
   }
 
-  // ---- Fenster des Blatts: Titel ist der Reiter, rechts die Blätter, darunter Grafik und Tafeln, unten die Meldezeile
-  maleBlatt(Z, c, t, blink) {
-    const R = this.L.F.blatt, V = this.V, M = this.blattMass(), I = this.bannerInfo, ende = M.n > 1 ? M.x(0) - 8 : R.x + R.w - 56, { GF, Sp } = this.teilung();
+  // ---- Fenster des Blatts: Titel ist der Reiter, rechts die Blätter, darunter Grafik und Tafeln, unten die Meldezeile.
+  // Gemalt in drei Lagen (pruefeBlatt): Kopf, Bild, Rest.
+  maleBlattKopf(Z, c) {
+    const R = this.L.F.blatt, V = this.V, M = this.blattMass(), ende = M.n > 1 ? M.x(0) - 8 : R.x + R.w - 56;
     if (this.listenPlatz !== this.bannerPlatz()) this.legeListen();   // das Blatt ist unter ein Banner gerückt oder zurück (auch ohne Wechsel des Banners, etwa wenn ein Ruhebild endet): Die Stellen der Listen rücken mit
     const tb = this.fenster(Z, c, R, V.name, M.n > 1 ? '' : 'C-04', R.x + R.w - ende);
     this.t(R.x + tb + 10, R.y + 12.5, V.kopf, 10.5, C.klar, { sperr: 1.2, max: ende - (R.x + tb + 10) - 8 });
@@ -401,23 +453,26 @@ export class TypC extends Typ {
       if (an) Z.invers(bx, R.y + 3, bw, 18, text, { flaeche: C.flaeche, tinte: C.tinte, f: 'fein', gewicht: 700, px: 10.5, sperr: 1, aus: 'm', fett: 0.4 });
       else { Z.kasten(bx, R.y + 3, bw, 18, druck ? C.hell : C.matt, 1); this.t(bx + bw / 2, R.y + 15.5, text, 10.5, C.satt, { aus: 'm', max: bw - 8 }); }
     });
-    this.maleBild(Z, c, t);
-    if (Sp) { const F0 = this.FELD; Z.linie(GF.x + GF.w, F0.y + 8, GF.x + GF.w, F0.y + F0.h - 8, C.dunkel, 1); this.maleTafeln(c, Z, Sp, C, t); }   // die Trennlinie gehört zur Spalte: Sie rückt nicht mit unter ein Banner
+  }
+  maleBlattRest(Z, c, t, blink) {
+    const R = this.L.F.blatt, V = this.V, I = this.bannerInfo, { GF, Sp } = this.teilung();
+    if (Sp) { const F0 = this.FELD; Z.kante(GF.x + GF.w, F0.y + 8, GF.x + GF.w, F0.y + F0.h - 8, C.dunkel, 1); this.maleTafeln(c, Z, Sp, C, t); }   // die Trennlinie gehört zur Spalte: Sie rückt nicht mit unter ein Banner
     if (I && !I.klein) { const q = this.bannerOrt(); this.maleBannerIn(Z, c, q.x, q.y, q.w, q.h, C, blink, { f: 'fein', gewicht: 700, px: 12, sperr: 1 }); }
     if (this.todAn) { const q = this.todOrt(); this.maleTodIn(Z, c, q.x, q.y, q.w, q.h, C); }
     // Meldezeile: Verbindung und Ort, rechts eine kurze Rückmeldung. Eine lang stehende Warnung nimmt die ganze Zeile.
     const zy = R.y + R.h - 20, zw = R.w - 16;
-    Z.linie(R.x + 8, zy - 3.5, R.x + R.w - 8, zy - 3.5, C.dunkel, 1);
+    Z.kante(R.x + 8, zy - 3.5, R.x + R.w - 8, zy - 3.5, C.dunkel, 1);
     if (I && I.klein) { this.maleStreifenIn(Z, c, R.x + 8, zy, zw, 16, C, { f: 'fein', gewicht: 700, px: 11, sperr: 0.8 }); return; }
     const gut = W.ok || W.demo, ms = { f: 'fein', gewicht: 700, px: 10.5, sperr: 1.5 }, mb = Math.max(52, Z.breite(V.marke, ms) + 16), m = V.meldung; let rb = 0;
     Z.invers(R.x + 8, zy, mb, 16, V.marke, { ...ms, flaeche: gut ? C.flaeche : C.warn, tinte: gut ? C.tinte : C.warnTinte, aus: 'm', fett: 0.4 });
     if (m) { const s = { f: 'fein', gewicht: 700, px: 10.5, sperr: 0.8 }; rb = Math.min(420, Z.breite(m.t, s) + 18); Z.invers(R.x + 8 + zw - rb, zy, rb, 16, m.t, { ...s, flaeche: m.art === 'rot' ? C.rot : m.art === 'warn' ? C.warn : C.klar, tinte: m.art === 'rot' ? C.rotTinte : m.art === 'warn' ? C.warnTinte : C.tinte, aus: 'm', fett: 0.4 }); }
     Z.text(R.x + 20 + mb, zy + 12, W.ort.length ? W.ort.join('  /  ').toUpperCase() : G('Ort unbekannt'), { f: 'film', px: 9.5, farbe: C.hell, sperr: 1.4, max: zw - mb - rb - 24 });
   }
-  // Die Grafik des Blatts in ihrem Feld
+  // Die Grafik des Blatts in ihrem Feld. Das Feld endet auf ganzen Punkten der Zeichenfläche: So gehört jeder Punkt entweder ihr oder dem Rest des Fensters
   maleBild(Z, c, t) {
-    const GF = this.teilung().GF;
-    Z.beschneide(GF.x, GF.y, GF.w, GF.h, () => this.maleGrafik(c, Z, GF, C, t, { flug: k => this.maleFlug(k), quantum: k => this.maleQuantum(k) }));
+    const GF = this.teilung().GF, r = this.r, P = this.bildFeld();
+    c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.beginPath(); c.rect(P[0], P[1], P[2] - P[0], P[3] - P[1]); c.clip(); c.setTransform(r.sx, 0, 0, r.sy, 0, 0);
+    try { this.maleGrafik(c, Z, GF, C, t, { flug: k => this.maleFlug(k), quantum: k => this.maleQuantum(k) }); } finally { c.restore(); }
   }
 
   // Beschriftung in der Grafik: schwarz hinterlegt, damit sie vor den Linien lesbar bleibt
@@ -426,55 +481,108 @@ export class TypC extends Typ {
     c.fillStyle = '#000'; c.fillRect(x0 - 5, y - px - 2, b + 10, px + 7); Z.text(x, y, s, { ...st, farbe, aus });
   }
 
-  /* ---- Flug. Nahe einem Himmelskörper: ein flaches Gitter unter dem Schiff. Es zieht mit dem Tempo durch, dreht mit dem Kurs und
-     wird mit der Höhe über Grund feiner, die Maschenweite steht dabei. Darüber Sterne, die mit dem Kurs wandern.
-     Im freien Raum: Sterne, die mit dem Tempo am Schiff vorbeiziehen und bei Stillstand stehen.
-     Die Flugrichtungsmarke wandert mit dem Steigwinkel über oder unter die Horizontlinie. Dazu Kursband und Leitern für Tempo und Höhe.
-     Das Gelände kennt das Programm nicht, und die Fluglage (Nicken, Rollen) meldet das Spiel nicht: Das Bild ist ein Schema. */
+  /* ---- Flug: die Fluganzeige, im Aufbau wie die der klassischen Ansicht. In der Mitte der Kompassring mit der Windrose, die
+     mit dem Kurs dreht, darin der Kurs als Zahl, der Flugmodus, das Tempo groß und in km/h und der Balken des Tempos mit der
+     Marke für SCM. Im Ring zwei Bögen: links die G-Last mit der Marke der Spitze, rechts die Reserve des Boosts. Links das Band
+     der Höhe, rechts das der Steigrate (in der Mitte gespreizt: Kleine Werte sind gut abzulesen, bei 50 m/s endet es). Unten vier
+     Felder: G-Last, Radarhöhe, Luftdichte, Boost. Dahinter matt die Sterne, die mit dem Tempo vorbeiziehen.
+     Alles sind Werte, die das Spiel meldet. Die Fluglage (Nicken, Rollen) meldet es nicht, darum gibt es keinen Horizont.
+     Schmuck (der umlaufende Strahl, der gestrichelte Ring) läuft nur, solange das Schiff fährt: Steht es, steht das Bild, und
+     nichts wird neu gemalt. */
   maleFlug(k) {
-    const { c, Z, R } = k, x = R.x, y = R.y, w = R.w, h = R.h, mx = x + w / 2, hy = Math.round(y + h * 0.47), brenn = w * 0.9, kd = RUHIG.matches ? 0 : (this.kursG || 0) * D;   // mit „Bewegung reduzieren“ dreht die Ebene nicht mit dem Kurs: Der steht im Kursband
-    const versatz = klemme(Math.tan(this.steigW) * brenn, -h * 0.3, h * 0.3), fy = hy - versatz; let masche = 0;
-    if (W.nah) {
-      const H = this.augBild === null ? null : Math.exp(this.augBild);
-      this.himmel.zeichne(c, { x, y, w, horizont: hy, brenn, kurs: kd, farben: [C.matt, C.klar] });
-      masche = zeichneEbene(c, { x, y, w, h, horizont: hy, brenn, hoehe: H === null ? 1000 : H, ox: this.ox, oy: this.oy, kurs: kd, farben: H === null ? [C.fein, C.fein, C.dunkel] : [C.dunkel, C.matt, C.mittel], dicke: 1 });
-      if (H === null) masche = 0;
-      Z.linie(x, hy, x + w, hy, C.mittel, 1);
-    } else {
-      this.sterne.zeichne(c, { x, y, w, h, cy: fy, farben: [C.dunkel, C.matt, C.mittel, C.klar, C.hell] });
-      Z.linie(mx - 92, hy, mx - 40, hy, C.matt, 1); Z.linie(mx + 40, hy, mx + 92, hy, C.matt, 1);   // Bezug für die Flugrichtung: die Längsachse
+    const { c, Z, R } = k, x = R.x, y = R.y, w = R.w, h = R.h, still = RUHIG.matches, ky = y + h - 58;
+    const Rr = Math.floor(Math.min(236, w / 2 - FLUG_RAND + 3, (h - 150) / 2)), u = Rr / 236, cx = x + w / 2, cy = Math.round(y + 36 + (ky - y - 48) / 2);
+    const pol = (grad, r) => [cx + r * Math.sin(grad * D), cy - r * Math.cos(grad * D)], wk = grad => (grad - 90) * D;   // Kompassgrad: 0 oben, im Uhrzeigersinn
+    // Hintergrund: Sterne, dunkel hinterlegt, wo Zahlen stehen
+    this.sterne.zeichne(c, { x, y, w, h, cy, farben: [C.fein, C.dunkel, C.matt, C.mittel] });
+    c.fillStyle = 'rgba(0,0,0,0.72)'; c.beginPath(); c.arc(cx, cy, Rr + 13, 0, Math.PI * 2); c.fill();
+    c.fillRect(x + 6, y + 30, FLUG_BAND + 12, ky - y - 36); c.fillRect(x + w - FLUG_BAND - 18, y + 30, FLUG_BAND + 12, ky - y - 36);
+    // Schmuck: gestrichelter Ring außen, umlaufender Strahl, heller Bogen neben der Kursmarke
+    const lauf = still ? 0 : this.zier;
+    Z.kreis(cx, cy, Rr + 8, C.dunkel, 1, lauf * 0.05, lauf * 0.05 + Math.PI * 2, [2, 7]);
+    if (!still) { const a0 = wk(lauf * 360 / 7); c.fillStyle = C.fein; c.beginPath(); c.arc(cx, cy, Rr - 16, a0, a0 + 34 * D); c.arc(cx, cy, Rr * 0.7, a0 + 34 * D, a0, true); c.closePath(); c.fill(); }
+    Z.kreis(cx, cy, Rr + 3, C.satt, 1.5, wk(4), wk(58));
+    Z.kreis(cx, cy, Rr, C.matt, 1);
+    // Windrose: dreht mit dem Kurs. Im freien Raum meldet das Spiel keinen Kurs: Dann stehen nur matte Marken.
+    const kurs = W.kurs, da = zahl(kurs) && this.kursG !== null, dreh = da ? this.kursG : 0;
+    const striche = (wahl, lang, farbe, dicke) => { c.strokeStyle = farbe; c.lineWidth = Z.dicke(dicke); c.setLineDash([]); c.beginPath(); for (let g = 0; g < 360; g += 5) { if (!wahl(g)) continue; const [ax, ay] = pol(g - dreh, Rr - 3), [bx, by] = pol(g - dreh, Rr - 3 - lang); c.moveTo(ax, ay); c.lineTo(bx, by); } c.stroke(); };
+    if (da) {
+      striche(g => g % 10 !== 0, 4, C.mittel, 1); striche(g => g % 10 === 0 && g % 30 !== 0, 8, C.satt, 1); striche(g => g % 30 === 0 && g % 90 !== 0, 13, C.hell, 1); striche(g => g % 90 === 0, 13, C.weiss, 1.5);
+      for (let g = 0; g < 360; g += 30) {
+        const haupt = g % 90 === 0, [lx, ly] = pol(g - dreh, Rr - 29 * Math.max(0.86, u));
+        c.save(); c.translate(lx, ly); c.rotate((g - dreh) * D);
+        this.t(0, haupt ? 5.5 : 4, g === 0 ? 'N' : g === 90 ? LX('O', 'E') : g === 180 ? 'S' : g === 270 ? 'W' : String(g / 10), haupt ? 15 : 11.5, haupt ? C.weiss : C.klar, { aus: 'm', gewicht: 700 });
+        c.restore();
+      }
+    } else striche(g => g % 30 === 0, 9, C.dunkel, 1);
+    c.fillStyle = da ? C.weiss : C.matt; c.beginPath(); c.moveTo(cx, cy - Rr + 3); c.lineTo(cx - 6.5, cy - Rr - 9); c.lineTo(cx + 6.5, cy - Rr - 9); c.closePath(); c.fill();
+    // Bögen im Ring: links die G-Last (bis 10 G) mit der Marke der Spitze, rechts die Reserve des Boosts
+    const ri = Rr * 0.655, bd = Math.max(5, Math.round(7 * u)), bogen = (von, bis, farbe, gegen) => { c.strokeStyle = farbe; c.lineWidth = bd; c.lineCap = 'butt'; c.setLineDash([5, 2]); c.beginPath(); c.arc(cx, cy, ri, wk(von), wk(bis), gegen); c.stroke(); c.setLineDash([]); };
+    const g = W.g, gz = zahl(g), gFarbe = gz && Math.abs(g) >= 7 ? C.rot : gz && Math.abs(g) >= 4 ? C.warn : C.weiss;
+    Z.kreis(cx, cy, ri, C.dunkel, 1, wk(206), wk(334));
+    if (gz && Math.abs(g) > 0.02) bogen(206, 206 + 128 * klemme(Math.abs(g) / 10, 0, 1), gFarbe, false);
+    if (zahl(W.gSpitze) && W.gSpitze > 0) { const [ax, ay] = pol(206 + 128 * klemme(W.gSpitze / 10, 0, 1), ri - bd), [bx, by] = pol(206 + 128 * klemme(W.gSpitze / 10, 0, 1), ri + bd); c.strokeStyle = C.warn; c.lineWidth = 2; c.beginPath(); c.moveTo(ax, ay); c.lineTo(bx, by); c.stroke(); }
+    const bo = W.boost, bz = zahl(bo), bFarbe = !bz ? C.matt : bo < 15 ? C.rot : bo < 35 ? C.warn : W.boostAn ? C.weiss : C.klar;
+    c.strokeStyle = C.dunkel; c.lineWidth = Z.dicke(1); c.beginPath(); c.arc(cx, cy, ri, wk(154), wk(26), true); c.stroke();
+    if (bz && bo > 0.5) bogen(154, 154 - 128 * klemme(bo / 100, 0, 1), bFarbe, true);
+    // Mitte: Kurs, Flugmodus, Tempo
+    const ty0 = cy - Rr * 0.43, spult = W.mm === 'NAVIGATION' && !W.bereit;
+    this.t(cx, ty0, kurs3(kurs) + (zahl(kurs) ? '°' : ''), Math.round(23 * u), zahl(kurs) ? C.weiss : C.matt, { aus: 'm', gewicht: 700, sperr: 0.6 });
+    Z.text(cx, ty0 + 20 * u, (W.modus || '--') + (W.mm === 'NAVIGATION' ? ' · ' + G(W.bereit ? 'Bereit' : 'Spult') : ''), { f: 'film', px: 10.5, farbe: spult ? C.warn : C.klar, aus: 'm', sperr: 2, max: ri * 1.5 });
+    const v = W.tempo, vz = zahl(v), weitV = vz && Math.abs(v) >= 10000, vy = cy + Rr * 0.15;
+    this.t(cx, vy, vz ? NF0.format(weitV ? v / 1000 : v) : '--', Math.round(Rr * 0.4), vz ? C.weiss : C.matt, { aus: 'm', gewicht: 700, max: Rr * 1.1 });
+    Z.text(cx, vy + 21 * u, weitV ? 'KM/S' : 'M/S', { f: 'film', px: 10, farbe: C.satt, aus: 'm', sperr: 2.4 });
+    if (vz && !weitV) this.t(cx, vy + 43 * u, NF0.format(v * 3.6) + ' KM/H', Math.round(15 * Math.max(0.9, u)), C.klar, { aus: 'm', sperr: 0.6 });
+    // Balken des Tempos: im SCM-Modus bis zum Boost-Tempo mit der Marke für SCM, im NAV-Modus bis zum Höchsttempo (Kennwerte des Schiffs ab Werk)
+    const sd = W.sd, nav = W.mm === 'NAVIGATION', top = sd ? (nav ? sd.max : sd.boost || sd.scm * 1.6) : 0;
+    if (zahl(top) && top > 0) {
+      const bw = Rr * 0.62, bx = cx - bw / 2, by = vy + 53 * u, ueber = !nav && vz && zahl(sd.scm) && v > sd.scm * 1.03;
+      Z.flaeche(bx, by, bw, 3, C.dunkel); if (vz && v > 0) Z.flaeche(bx, by, bw * klemme(v / top, 0, 1), 3, ueber ? C.warn : C.klar);
+      if (!nav && zahl(sd.scm) && sd.scm < top) { const tx = bx + bw * sd.scm / top; Z.linie(tx, by - 3, tx, by + 6, C.weiss, 1); }
+      this.t(cx, by + 17, nav ? 'NAV MAX ' + NF0.format(sd.max) : 'SCM ' + NF0.format(sd.scm) + (sd.boost ? ' · BOOST ' + NF0.format(sd.boost) : ''), 9.5, C.mittel, { aus: 'm', sperr: 0.6, max: bw + 44 });
     }
-    // Kursband oben: Der Kurs steht in der Mitte, das Band zieht darunter durch
-    const bw = Math.min(316, w - 230), by = y + 8, grad = 0.5 * bw / 30, kurs = W.kurs;
-    if (zahl(kurs)) Z.beschneide(mx - bw / 2, by - 2, bw, 32, () => {
-      for (let g = Math.floor((kurs - 31) / 5) * 5; g <= kurs + 31; g += 5) { const px = mx + (g - kurs) * grad, gg = ((g % 360) + 360) % 360, zehn = gg % 10 === 0, haupt = gg % 90 === 0; Z.linie(px, by + (zehn ? 0 : 5), px, by + 11, zehn ? C.weiss : C.satt, 1); if (zehn && Math.abs(px - mx) < bw / 2 - 14) this.t(px, by + 25, gg === 0 ? 'N' : gg === 90 ? LX('O', 'E') : gg === 180 ? 'S' : gg === 270 ? 'W' : String(gg).padStart(3, '0'), haupt ? 12 : 10.5, haupt ? C.weiss : C.klar, { aus: 'm', sperr: 0.6, gewicht: 700 }); }
-    });
-    c.fillStyle = '#000'; c.fillRect(mx - 32, by + 33, 64, 22); Z.kasten(mx - 32, by + 33, 64, 22, zahl(kurs) ? C.weiss : C.matt, 1);
-    this.t(mx, by + 49.5, kurs3(kurs) + (zahl(kurs) ? '°' : ''), 15, zahl(kurs) ? C.weiss : C.matt, { aus: 'm', gewicht: 700 });
-    c.fillStyle = zahl(kurs) ? C.weiss : C.matt; c.beginPath(); c.moveTo(mx, by + 13); c.lineTo(mx - 5, by + 20); c.lineTo(mx + 5, by + 20); c.closePath(); c.fill();
-    // Leitern: links das Tempo, rechts die Höhe (über 20 km in Kilometern)
-    const leiter = (lx, seite, wert, spanne, schritt, gross, name, einheit, text, teiler = 1) => {
-      const ly = y + 78, lh = h - 162, ym = ly + lh / 2, da = zahl(wert), kx = seite > 0 ? lx + 6 : lx - 72;
-      c.fillStyle = 'rgba(0,0,0,0.72)'; c.fillRect(seite > 0 ? lx - 4 : lx - 76, y, 80, h);   // dunkles Band über die ganze Höhe: Die Zahlen bleiben vor dem Gitter lesbar
-      Z.linie(lx, ly, lx, ly + lh, da ? C.satt : C.dunkel, 1);
-      if (da) for (let m = Math.ceil((wert - spanne / 2) / schritt) * schritt; m <= wert + spanne / 2; m += schritt) { const py = ym - (m - wert) / spanne * lh, g = Math.round(m / schritt) % gross === 0; Z.linie(lx, py, lx + seite * (g ? 9 : 5), py, g ? C.hell : C.mittel, 1); if (g && Math.abs(py - ym) > 16) this.t(lx + seite * 14, py + 4, NF0.format(m / teiler), 10.5, C.satt, { aus: seite > 0 ? 'l' : 'r', sperr: 0.4 }); }
-      c.fillStyle = '#000'; c.fillRect(kx, ym - 12, 66, 24); Z.kasten(kx, ym - 12, 66, 24, da ? C.weiss : C.matt, 1); this.t(kx + 33, ym + 5.5, text, 15, da ? C.weiss : C.matt, { aus: 'm', sperr: 0.6, gewicht: 700, max: 58 });
-      this.t(lx, ly - 7, name, 9.5, C.mittel, { aus: seite > 0 ? 'l' : 'r', sperr: 1.4, max: 72 }); this.t(lx, ly + lh + 15, einheit, 9.5, C.mittel, { aus: seite > 0 ? 'l' : 'r', sperr: 1.4 });
+    // Bänder: links die Höhe (über 20 km in Kilometern), rechts die Steigrate
+    const L = Math.min(cy - (y + 54), ky - 30 - cy), X0 = x + 12, X1 = x + w - 12 - FLUG_BAND, BB = FLUG_BAND;
+    const zeiger = (bx, text, an, seite) => {   // Feld mit dem Wert in der Mitte des Bands, die Spitze zeigt zum Ring
+      const f = an ? C.weiss : C.matt, sx = seite > 0 ? bx + BB : bx;
+      c.fillStyle = '#000'; c.fillRect(bx, cy - 13, BB, 26); Z.kasten(bx, cy - 13, BB, 26, f, 1);
+      c.fillStyle = f; c.beginPath(); c.moveTo(sx, cy - 6); c.lineTo(sx + seite * 7, cy); c.lineTo(sx, cy + 6); c.closePath(); c.fill();
+      this.t(bx + BB / 2, cy + 5.5, text, 15, f, { aus: 'm', sperr: 0.4, gewicht: 700, max: BB - 10 });
     };
-    const weit = zahl(W.hoehe) && Math.abs(W.hoehe) > 20000;
-    leiter(x + LEITER_X, -1, W.tempo, 160, 10, 5, G('Tempo'), 'M/S', zahl(W.tempo) ? NF0.format(W.tempo) : '--');
-    leiter(x + w - LEITER_X, 1, W.hoehe, weit ? 16000 : 1600, weit ? 1000 : 100, 5, G('Höhe'), weit ? 'KM' : 'M', zahl(W.hoehe) ? NF0.format(weit ? W.hoehe / 1000 : W.hoehe) : '--', weit ? 1000 : 1);
-    // Flugrichtung: Kreis mit Flügeln, wandert mit dem Steigwinkel
-    Z.kreis(mx, fy, 8, C.weiss, 1.5); Z.linie(mx - 24, fy, mx - 8, fy, C.weiss, 1.5); Z.linie(mx + 8, fy, mx + 24, fy, C.weiss, 1.5); Z.linie(mx, fy - 8, mx, fy - 16, C.weiss, 1.5);
-    // Radarhöhe unten in der Mitte
-    const ky = y + h - 46; c.fillStyle = '#000'; c.fillRect(mx - 123, ky - 3, 246, 36); Z.kasten(mx - 120, ky, 240, 30, C.satt, 1);
-    this.t(mx - 111, ky + 19.5, G('Radarhöhe'), 10.5, C.satt, { sperr: 1.6, max: 110 }); this.t(mx + 111, ky + 21.5, zahl(W.radar) ? NF0.format(W.radar) + ' M' : '--', 18, zahl(W.radar) ? C.weiss : C.matt, { aus: 'r', sperr: 0.8, gewicht: 700, max: 110 });
-    // Beschriftungen in den Ecken
-    const grad0 = Math.round(this.steigW / D);
-    this.etikett(Z, c, x + 12, y + 18, G('Modus') + ' ' + (W.modus || '--') + (W.mm === 'NAVIGATION' ? ' · ' + G(W.bereit ? 'Bereit' : 'Spult') : ''), 11, C.klar, 'l', { sperr: 1.4, gewicht: 700, max: 180 });
-    this.etikett(Z, c, x + w - 12, y + 18, W.nah ? (W.koerper || G('Himmelskörper')).toUpperCase() : G('Freier Raum'), 11, C.klar, 'r', { sperr: 1.4, gewicht: 700, max: 180 });
-    this.etikett(Z, c, x + 12, y + h - 10, G('Steigen') + ' ' + (zahl(W.steigen) ? (W.steigen >= 0 ? '+' : '−') + NF0.format(Math.abs(Math.round(W.steigen))) + ' M/S · ' + (grad0 >= 0 ? '+' : '−') + Math.abs(grad0) + '°' : '--'), 10.5, C.klar);
-    this.etikett(Z, c, x + w - 12, y + h - 10, !W.nah ? G('Schema · Sterne zeigen die Fahrt') : masche ? G('Schema · Ebene errechnet') + ' · ' + G('Masche') + ' ' + strecke(masche).toUpperCase() : G('Schema · Höhe über Grund nicht gemeldet'), 9.5, C.mittel, 'r', { max: w / 2 - 136 });
+    const ho = W.hoehe, hz = zahl(ho), hg = hz && this.hoeheG !== null ? this.hoeheG : ho, weit = hz && Math.abs(ho) > 20000, schritt = weit ? 1000 : 100, spanne = weit ? 10000 : 1000;
+    Z.linie(X0 + BB, cy - L, X0 + BB, cy + L, hz ? C.satt : C.dunkel, 1);
+    if (hz) Z.beschneide(X0 - 4, cy - L, BB + 8, 2 * L, () => {
+      for (let m = Math.ceil((hg - spanne) / schritt) * schritt; m <= hg + spanne; m += schritt) {
+        const py = cy - (m - hg) / spanne * L, gross = Math.round(m / schritt) % 5 === 0;
+        Z.linie(X0 + BB - (gross ? 10 : 5), py, X0 + BB, py, gross ? C.hell : C.mittel, 1);
+        if (gross && Math.abs(py - cy) > 20) this.t(X0 + BB - 15, py + 4, NF0.format(m / (weit ? 1000 : 1)), 10.5, C.satt, { aus: 'r', sperr: 0.4 });
+      }
+    });
+    zeiger(X0, hz ? NF0.format(weit ? ho / 1000 : ho) : '--', hz, 1);
+    this.t(X0, cy - L - 8, G('Höhe'), 9.5, C.mittel, { sperr: 1.4, max: BB + 30 }); this.t(X0 + BB, cy + L + 15, weit ? 'KM' : 'M', 9.5, C.mittel, { aus: 'r', sperr: 1.4 });
+    const st = W.steigen, sz = zahl(st), sg = sz && this.steigG !== null ? this.steigG : st, sy = wert => cy - Math.sign(wert) * Math.sqrt(Math.min(Math.abs(wert), 50) / 50) * L;
+    Z.linie(X1, cy - L, X1, cy + L, sz ? C.satt : C.dunkel, 1);
+    for (const m of [5, 10, 20, 50]) for (const vz2 of [1, -1]) {
+      const py = sy(m * vz2), gross = m !== 5 && m !== 20;
+      Z.linie(X1 + 12, py, X1 + (gross ? 21 : 17), py, sz ? (gross ? C.hell : C.mittel) : C.dunkel, 1);
+      if (gross) this.t(X1 + 27, py + (m === 50 ? (vz2 > 0 ? 9 : -2) : 4), String(m), 10.5, sz ? C.satt : C.matt, { sperr: 0.4 });
+    }
+    if (sz && Math.abs(sg) > 0.05) { const py = sy(sg), oben = Math.min(py, cy), hoch = Math.abs(py - cy); Z.flaeche(X1 + 3, oben, 6, hoch, sg < -15 ? C.warn : C.klar); }
+    zeiger(X1, sz ? (st >= 0 ? '+' : '−') + (Math.abs(st) >= 100 ? NF0.format(Math.abs(st)) : NF1.format(Math.abs(st))) : '--', sz, -1);
+    this.t(X1 + BB, cy - L - 8, G('Steigrate'), 9.5, C.mittel, { aus: 'r', sperr: 1.4, max: BB + 30 }); this.t(X1, cy + L + 15, 'M/S', 9.5, C.mittel, { sperr: 1.4 });
+    // Wo das Schiff ist: der Himmelskörper oder der freie Raum
+    this.etikett(Z, c, cx, ky - 13, W.nah ? (W.koerper || G('Himmelskörper')).toUpperCase() : G('Freier Raum'), 10.5, C.klar, 'm', { sperr: 1.4, gewicht: 700, max: w - 2 * (BB + 50) });
+    // Vier Felder unten
+    const kw = (w - 24 - 3 * 8) / 4, dz = zahl(W.dichte), rz = zahl(W.radar);
+    [[G('G-Last'), gz ? NF1.format(g) + ' G' : '--', gz, zahl(W.gSpitze) ? G('Spitze') + ' ' + NF1.format(W.gSpitze) : '', gz && Math.abs(g) >= 4 ? gFarbe : ''],
+      [G('Radarhöhe'), rz ? NF0.format(W.radar) + ' M' : '--', rz, '', ''],
+      [G('Luftdichte'), dz ? (W.dichte < 0.0005 ? G('Vakuum') : NF3.format(W.dichte)) : '--', dz, '', ''],
+      ['BOOST', bz ? Math.round(bo) + ' %' : '--', bz, bz && W.boostAn ? G('Aktiv') : '', bz && bo < 35 ? bFarbe : '']].forEach(([n, wert, an, neben, farbe], i) => {
+      const kx = x + 12 + i * (kw + 8); c.fillStyle = '#000'; c.fillRect(kx - 2, ky - 2, kw + 4, 52); Z.kasten(kx, ky, kw, 48, an ? farbe || C.satt : C.dunkel, 1);
+      const nb = this.t(kx + 8, ky + 16, n, 10, C.satt, { sperr: 1.6, max: kw - 16 });
+      if (neben) this.t(kx + kw - 8, ky + 16, neben, 9.5, C.mittel, { aus: 'r', sperr: 0.4, max: kw - 26 - nb });
+      this.t(kx + 8, ky + 39, wert, 19, an ? farbe || C.weiss : C.matt, { gewicht: 700, max: kw - 16 });
+    });
   }
 
   /* ---- Quantum: Sternstreifen, die aus der Bildmitte auf den Betrachter zulaufen. Sie fahren an, wenn der Antrieb ausrichtet,
@@ -501,12 +609,11 @@ export class TypC extends Typ {
     this.etikett(Z, c, x + w - 12, y + 18, G('Schema · nicht maßstäblich'), 9.5, C.mittel, 'r');
   }
 
-  // ---- Auftrag: die Laufschrift, daneben (hochkant: darunter) Ziele, Restzeit und Auftraggeber, wie das Spiel sie meldet
+  // ---- Auftrag: neben der Laufschrift (hochkant: darunter) Ziele, Restzeit und Auftraggeber, wie das Spiel sie meldet. Die Laufschrift ist ein eigenes Stück (maleSchrift)
   maleAuftrag(Z, t) {
     const R = this.L.F.auftrag, A = W.auftrag, hoch = this.L.hoch;
     if (this.e.zeit < this.aufBis) Z.kasten(R.x, R.y, R.w, R.h, C.hell, 2);
     this.t(R.x + R.w - 8, R.y + 12.5, this.V.auftragKopf, 9.5, C.mittel, { aus: 'r', sperr: 1.2, max: R.w - 130 });
-    this.maleSchrift(Z, t);
     const zeit = A.da && zahl(A.rest), ziele = (x, y, b) => { // Ziele als Kästchen: erledigte gefüllt
       const n = klemme(A.gesamt | 0, 0, 12), schritt = Math.min(30, b / Math.max(1, n));
       for (let i = 0; i < n; i++) { const kx = x + i * schritt; if (i < A.erledigt) Z.flaeche(kx, y, schritt - 4, 12, C.klar); else Z.kasten(kx, y, schritt - 4, 12, C.matt, 1); }

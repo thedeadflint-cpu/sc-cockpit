@@ -58,6 +58,7 @@ export async function start() {
   regie.verbinde();
   if (new URLSearchParams(location.search).has('demo')) regie.demo(true); // wie in den anderen Ansichten: der Zusatz ?demo zeigt Beispieldaten
   if (probe.guete) engine.setzeGuete(probe.guete);
+  if (probe.glatt !== undefined) engine.setzeGlatt(probe.glatt);
   if (!probe.halt) engine.start();
   regie.einschalten();
   window.TYP79.bereit = true;

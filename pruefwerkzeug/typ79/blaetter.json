@@ -1,5 +1,7 @@
 [
   { "name": "flug-lage", "vor": "zeige('flug', 'lage')" },
+  { "name": "flug-lage-raum", "vor": "TYP79.DEMO.D.raum = true" },
+  { "name": "flug-lage-nav", "vor": "TYP79.DEMO.D.raum = false; TYP79.DEMO.D.mm = 'NAVIGATION'" },
   { "name": "kampf-waffen", "vor": "zeige('kampf', 'waffen'); TYP79.DEMO.rakFest = 0" },
   { "name": "turret-turm", "vor": "zeige('turret', 'turm')" },
   { "name": "scan-scan", "vor": "zeige('scan', 'scan')" },

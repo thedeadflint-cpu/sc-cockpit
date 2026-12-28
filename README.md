@@ -1,4 +1,4 @@
-# SC Cockpit 5.11.0
+# SC Cockpit 5.12.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -20,6 +20,20 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.12.0
+
+- **Typ-79-C needs far less performance, and the picture looks as before.** The device computes 30 instead of 60 frames per
+  second (the content never changed more often), the housing is computed once and then only copied, and only what
+  has changed is painted and sent to the graphics card. Measured in the test browser without a graphics card: in
+  Full HD 83 to 87 percent less computing work than 5.10.2, in 4K 82 to 85 percent. With a real graphics card this is
+  unmeasured. See “Performance” under “Typ 79 view”.
+- **Typ-79-C, Flight: a flight instrument like in the classic view.** Instead of the grid, the sheet “Situation”
+  shows a compass ring with a rose, inside it heading, flight mode and the speed in large digits, G load and boost
+  as arcs, the tape of the height above ground on the left, the climb rate on the right, radar altitude and air
+  density at the bottom. It is drawn in the style and the color scheme of the device. See “Typ 79 view”.
+- **Typ-79-C: anti-aliasing as an option, off by default.** It smooths the edges of the housing and now costs
+  hardly any computing time, only graphics memory. Options, Appearance.
 
 ## New in 5.11.0
 
@@ -588,7 +602,7 @@ directly.
 | Tab | Sheets |
 |---|---|
 | Auto | follows the mode in the game |
-| Flight | Situation: grid or stars, heading tape, ladders for speed and altitude, radar altitude; next to it assists and ship data |
+| Flight | Situation: the flight instrument with compass ring, speed, altitude, climb rate, G load and boost; next to it assists and ship data |
 | Combat | Weapons: missile warner, ship weapons with stock values, firepower by range, missiles, countermeasures. On ships with a jamming device or EMP also Interdiction or EMP |
 | Turret | Turret: like Combat, with the turret's commands |
 | Scan | Scan |
@@ -602,15 +616,21 @@ directly.
 
 **What the graphics show and what they do not:**
 
-- **Flight near a celestial body**: a flat grid lies below the ship. It moves with your speed, turns with your
-  heading and gets finer with the height above ground. The mesh size is written at the bottom right, for example
-  “Mesh 1.0 km”. The marker in the middle moves above or below the horizon with your climb angle. The program does
-  not know the terrain: the plane is computed and labelled “Schematic”. If the game reports no height above ground,
-  the grid stays pale and says so.
-- **Flight in open space**: stars fly past the ship with your speed. When the ship stands still, so do the stars.
+- **Flight**: the sheet “Situation” is a flight instrument, laid out like the one of the classic view and drawn in
+  the style and the color scheme of the device. In the middle is the compass ring. Its rose turns with your heading,
+  the marker at the top shows where you are flying. Inside the ring are the heading as a number, the flight mode,
+  the speed large in m/s and small in km/h, and a speed bar with the mark for SCM. Two arcs in the ring: on the left
+  the G load with a marker for the peak (yellow from 4 g, red from 7 g), on the right the boost reserve (yellow
+  below 35, red below 15 percent). The tape of the height above ground runs on the left, the tape of the climb rate
+  on the right. Four fields at the bottom: G load with peak, radar altitude, air density and boost. Below the ring
+  is the celestial body you are near, otherwise “Open space”.
+- **Flight in open space**: the game reports a heading only near a celestial body. In open space the rose stands
+  still and dim, and a dash stands in place of the heading.
+- **Stars behind the flight instrument**: they fly past the ship with your speed. When the ship stands still, so do
+  the stars and the decorative ring that circles the instrument.
 - **What the game reports about motion**: speed (without direction), heading, climb rate, altitude and height above
-  ground. It does not report sideways or backward motion, pitch or roll. If you fly backwards, the grid still moves
-  forwards.
+  ground. It does not report sideways or backward motion, pitch or roll, so the instrument does not show them. The
+  flat grid of 5.10 to 5.11 is gone.
 - **Weapons**: live, the game only reports name, power, readiness and weapon group for each weapon. Size, alpha
   damage, DPS, sustained DPS, range, projectile speed, rate of fire and damage type are stock values from the game
   data 5.0. The dashboard cannot detect modifications. The total and the chart “Firepower by range” apply to the
@@ -681,7 +701,7 @@ far as the game reports it, and “N/A” when the command is not available righ
 | Section | Content |
 |---|---|
 | Profile, Language, View | as in the other views |
-| Appearance | color scheme (turquoise and ten more), graphics quality (Automatic, High, Medium, Economical), resolution (Automatic, Full HD, WQHD, 4K), reduce motion, picture glitch on hits, system lines in the teletype, sounds, full screen |
+| Appearance | color scheme (turquoise and ten more), graphics quality (Automatic, High, Medium, Economical), resolution (Automatic, Full HD, WQHD, 4K), anti-aliasing, reduce motion, picture glitch on hits, system lines in the teletype, sounds, full screen |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | warning without power, warning when quantum travel is aborted, notice about NAV mode, AFK reminder |
 | Connection and demo | state of the connection, on the PC the passphrase by hand, demo data. In the demo you can show death, missile warning and a ship with interdiction |
@@ -705,17 +725,21 @@ Good to know:
   “Automatic” follows the graphics level: High draws up to 4K, Medium up to WQHD, Economical up to Full HD. Up to
   5.9.1 the screen picture had a fixed size of 2304 × 1224 pixels. A lower resolution eases the load on the computer
   and the graphics card, and the picture gets softer in return.
-- **Performance**: only what moves is repainted with every frame (the graphic of the sheet, the heart line, the
-  running text), the rest ten times a second. Measured in the test browser without a graphics card, paint time of
-  the screen picture per second of running time on five sheets: 5.9.1 needed 165 to 370 milliseconds, 5.10 needs 45
-  to 135 in Full HD, 63 to 208 in WQHD and 98 to 379 in 4K. In 4K Flight and calm Combat thus cost as much as
-  before, Combat with a missile alarm about 20 percent more, the quantum jump about 40 percent more, the lists 40
-  percent less. In addition, the amount of data sent to the graphics card per frame grows to two and a half times in
-  4K. If it does not run as smoothly as before on a 4K screen, choose WQHD: that costs about as much as 5.9.1. With
-  a real graphics card this is unmeasured.
+- **Anti-aliasing** (off by default): smooths the edges of the housing around the screen. The screen itself does not
+  need it, its picture is sharp either way. Since 5.12 the smoothing is computed only when the housing changes, so
+  it costs graphics memory but hardly any computing time. Up to 5.11 it was always on in the levels High and Medium
+  and was one of the big costs. Switch it on if the edges of the frame look jagged to you.
+- **Performance**: since 5.12.0 a window is repainted only when its content has changed, and only the changed places
+  go to the graphics card. The 3D chain renders 30 instead of 60 frames per second (the content never changes more
+  often), the housing is rendered in advance, and anti-aliasing is an option. Measured in the test browser without a
+  graphics card, computing work per second of runtime on seven sheets at the level "High": in Full HD 83 to 87
+  percent less than 5.10.2, in 4K 82 to 85 percent. The test browser computes the graphics on the processor, so the
+  figures are good for comparison and say nothing about a graphics card: with a real one this is unmeasured. If it
+  still does not run smoothly on a 4K screen, choose WQHD or Full HD.
 - **Reduce motion**: no flicker, no collapsing picture, the running text stands at once and writes no system lines,
-  the grid, the stars, the star streaks and the search beam stand still, and so does the band of light of the figure
-  under “On foot”. The grid then does not turn with the heading either and follows the altitude only in steps. If your operating system is set to reduce motion, this applies by itself.
+  the stars, the star streaks and the search beam stand still, and so do the band of light of the figure under “On
+  foot” and the decoration of the flight instrument. Compass rose, tapes and numbers keep following the values. If
+  your operating system is set to reduce motion, this applies by itself.
 - **“System lines in the teletype”** (on by default): switches the invented lines of the teletype off and on. Real
   messages always come.
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
@@ -834,10 +858,10 @@ The program itself needed 0.9 % and 16 MB. On the test machine the processor dra
 graphics card draws, so the absolute numbers are different on your PC. If you want it even
 lighter: update rate “Economical”, fewer windows, animation level “Off”.
 
-**Typ-79-C** works differently. Its picture is redrawn all the time, at about 60 frames per second, at 30 in the
-level “Economical”, and the graphics card adds glow, scan lines and bloom. That costs clearly more than the other
-views. It has not been measured with a graphics card: the test machine has none. Only painting the screen picture
-was measured there, see “Performance” under “Typ 79 view”. If the game already runs at the limit on the same PC,
+**Typ-79-C** works differently. Its picture is redrawn all the time, at 30 frames per second (about 60 up to 5.11),
+and the graphics card adds glow, scan lines and bloom. That costs more than the other views, but since 5.12 only a
+fraction of what it did. It has not been measured with a graphics card: the test machine has none. What was
+measured there is under “Performance” in “Typ 79 view”. If the game already runs at the limit on the same PC,
 choose a lower resolution and the level “Economical” in the options, run Typ-79-C on the second computer, or use one
 of the other views. While the window is hidden, the browser draws nothing.
 
@@ -1114,7 +1138,46 @@ of an injured leg (a red leg stood pale pink at the bottom), now the color stays
 band cost 9.8 ms per frame in 4K because it recomputed the whole figure every time. Now it computes only its own
 strip.
 
-Not tested: the figure under “On foot” (5.11) with the real game. I set up injuries and armor by hand instead of
+5.12.0 (Typ-79-C: new flight display, about a sixth of the computing work, anti-aliasing as an option) was tested the
+same way, in the test browser without a graphics card and with the sample data of the demo. Partial picture equals
+full picture (new tool `typ79/teilbild.cjs`): the device paints and uploads as in operation, and after every frame the
+check compares pixel for pixel whether the drawing equals a completely repainted picture and whether the graphics card
+holds the same. 19 scenes with interventions (tap and hold, running text, short message, new mission, change of color
+scheme, reduce motion on and off, figure with injuries), in landscape, in portrait and at double pixel density: 613
+checks, 607 intermediate frames and 1824 texture comparisons each, no finding. Old against new: 24 sheets and scenes
+of 5.10.2 and of the new state side by side, drawing against drawing. Outside the flight display everything stands as
+before, except in places no eye can see: anti-aliased edge pixels of the warning ring differ by at most 7 of 255
+levels and a few single pixels by similarly little, because the browser rasterizes a stroke slightly differently in a
+field with straight bounds. Different on purpose: the flight display, the line with the frame rate, and the stars in
+Quantum now come to a complete rest without a jump instead of trailing off endlessly. The finished picture with tube,
+housing and bloom differs by one of 255 levels on average and is 0.6 percent darker (the bloom starts smaller).
+Switching on and off, compared side by side at nine points of the motion: the same. The direct reading path of the
+screen (new tool `typ79/schirmbild.cjs`): the same frame on both paths, in landscape, portrait and Full HD on four
+sheets each. Not a single value differs, and the control with one changed value triggers on every sheet (200,000 to
+500,000 values). Performance (new tool `typ79/messen.cjs`), computing work per second of runtime at the level “High”
+on seven sheets: in Full HD 10 to 13 seconds instead of 78 to 83 with 5.10.2, in 4K 47 to 56 instead of 306 to 325.
+In Full HD 6 to 32 million pixels a second go to the graphics card instead of 54, in 4K 28 to 128 instead of 214. With
+anti-aliasing a frame costs the same, except when the housing is rendered again. The tables are in
+`quelltext/v2/LIESMICH.md`. Anti-aliasing, resolution and graphics in the options, 48 points, five of them new: off by
+default, the checkbox smooths only the picture of the housing, which is rendered again exactly once, and the choice is
+kept in the profile. The pointer test as for 5.10.0, 212 points each in landscape and portrait. The color schemes, 102
+points. The figure, 123 points. The invented lines, 236 points. English: all 34 pictures of Typ-79-C without
+untranslated, half-translated or shortened text, new among them the flight display in open space and in NAV mode. The
+tests in the program pass. Looked at on the picture: the flight display in landscape and portrait above ground, in
+open space and in NAV mode. The two preview pictures of the chooser were taken again. The check of the chooser (605
+points) and the measurement of the sounds did not run: nothing about them has changed. These defects came out of
+testing the rebuild and were fixed: the tabs before the chosen one first had pointed instead of round corners,
+because up to 5.11 a setting of the canvas carried over from window to window and the rebuild cleans that up. A stroke
+one pixel wide at the bound of a field left a trace in the neighboring field, and a bound through the middle of a
+slanted edge or a text made two pixels differ: these became the rules for fields. The screen read its picture through
+the path for the reduced copies even in operation, which was the largest item without a graphics card. And two labels
+of the flight display (“Open space”, “Radar alt”) had no English version.
+
+Not tested: the rebuild of Typ-79-C (5.12) with a real graphics card. How much more smoothly the picture runs there
+has not been measured, all figures come from the test browser, which computes the graphics on the processor. The new
+flight display has not seen the real game yet: whether the compass rose follows the heading calmly near a celestial
+body, and whether the game really reports no heading in open space (a dash stands there then). Also not tested: the
+figure under “On foot” (5.11) with the real game. I set up injuries and armor by hand instead of
 reading them from a real `Game.log` (how they are read has not changed), and how the hologram looks and runs on a
 real tablet or phone and with a graphics card only your own look will show. Also not tested: Typ 79 with the real
 game, on Windows and with a real graphics card. All that is known so far comes from
