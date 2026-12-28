@@ -97,14 +97,14 @@ func TestTyp79(t *testing.T) {
 		}
 		return nil
 	})
-	if len(module) < 17 {
+	if len(module) < 18 {
 		t.Fatalf("nur %d Module eingebaut: %v", len(module), module)
 	}
 	vorhanden := map[string]bool{}
 	for _, m := range module {
 		vorhanden[m] = true
 	}
-	for _, muss := range []string{"haupt.js", "regie.js", "optionen.js", "ton.js", "kulisse.js", "kern/engine.js", "kern/roehre.js", "kern/shader.js", "kern/zeichner.js", "kern/bauteile.js", "kern/draht.js",
+	for _, muss := range []string{"haupt.js", "regie.js", "optionen.js", "ton.js", "kulisse.js", "farben.js", "kern/engine.js", "kern/roehre.js", "kern/shader.js", "kern/zeichner.js", "kern/bauteile.js", "kern/draht.js",
 		"daten/modell.js", "daten/demo.js", "blatt/blaetter.js", "blatt/grafik.js", "typ/basis.js", "typ/c.js", "lib/three.module.js", "lib/three.core.js"} {
 		if !vorhanden[muss] {
 			t.Errorf("Modul %s fehlt im Programm", muss)

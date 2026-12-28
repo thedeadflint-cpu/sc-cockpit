@@ -19,7 +19,7 @@ HIER = pathlib.Path(__file__).resolve().parent
 I18N = HIER.parent.parent / "quelltext" / "ui" / "i18n"
 # In beiden Sprachen gleich: Namen, Kürzel und Begriffe des Spiels. Zahlen mit Einheit erkennt die Auswertung selbst.
 GLEICH = set("""/min Agree Alarm All Alpha ATC aUEC Auto Blueprints Boost Dampener Decoy Demo Deutsch Discord DPS English ESP Gimbal Gold
-Hand Holster INFO Interdiction kaUEC/h Leitstand mobiGlas Name NAV Noise PILOT Ping Profit QT QUANTUM Radar Radius Salute
+Hand Holster Indigo INFO Interdiction kaUEC/h Leitstand Magenta mobiGlas Name NAV Noise PILOT Ping Profit QT QUANTUM Radar Radius Salute Sand
 SCAN SCM Snare Status TANKS Temp Titanium Torso Trading TURRET Unlocked Update Version Wave Window Medium OFFLINE""".split()) | {
     "Decoy / Noise", "From here", "HUD +", "Last used", "Limit +", "Limit −", "NAV / SCM", "Ping 2 s", "Quantum Enforcement",
     "SC Cockpit · Typ 79", "Typ-79-C", "Time left", "Over 30 km from any armistice zone", "Full HD", "WQHD"}

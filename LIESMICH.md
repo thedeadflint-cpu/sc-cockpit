@@ -1,4 +1,4 @@
-# SC Cockpit 5.10.1
+# SC Cockpit 5.10.2
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -10,7 +10,8 @@ Ansichten, alle auf Deutsch und Englisch:
 - **Klassik**: die Optik aus Version 4 mit freien Fenstern. Sie ist die Vorgabe.
 - **Leitstand**: ein technisches Blatt mit Anlagenschema, dazu dieselben Fenster wie in der klassischen Ansicht.
 - **Typ-79-C** (seit 5.9, in 5.10 neu gezeichnet): ein Flachschirm im Stil alter Bordrechner mit eigener 3D-Grafik,
-  fein und dicht, gedacht für einen großen zweiten Monitor, quer oder hochkant. Siehe „Bedienung: Typ 79“.
+  fein und dicht, gedacht für einen großen zweiten Monitor, quer oder hochkant, in elf Farbschemata. Siehe
+  „Bedienung: Typ 79“.
 
 Alle zeigen dieselben Daten. Klassik und Leitstand können dasselbe; was Typ-79-C noch fehlt, steht in seinem
 Abschnitt. Beim Öffnen fragt das Dashboard, welche Ansicht es sein soll (siehe „Ansicht wählen“). Die MFD-Ansicht
@@ -19,6 +20,17 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.10.2
+
+- **Typ-79-C: elf Farbschemata.** Unter Optionen, Darstellung, „Farbschema“ stehen neben Türkis zehn weitere Farben
+  zur Wahl: Klassik, Grün, Limette, Blau, Indigo, Violett, Magenta, Eis, Weiß und Sand. Türkis bleibt die Farbe ab
+  Werk: Wer nichts umstellt, sieht das Gerät wie bisher. „Klassik“ lehnt sich an die klassische Ansicht an, mit
+  hellem Blau für Schrift und Rahmen, fast weißen Werten und graublauer Beschriftung. Gelb und Rot bleiben in jedem
+  Schema die Farben der Warnungen, darum gibt es kein gelbes, oranges oder rotes Schema. Das Profil merkt sich die
+  Wahl. Siehe „Bedienung: Typ 79“.
+- **Typ-79-C: Systemzeilen halb so oft, ohne die Zeilen zur Bildröhre.** Die erfundenen Zeilen des Fernschreibers
+  kommen nur noch halb so oft, rund vier statt acht je Minute. Die Zeilen mit der Kennung CRT sind gestrichen.
 
 ## Neu in 5.10.1
 
@@ -661,7 +673,7 @@ Zustände (gelandet, zu Fuß, Störung, ohne Spiel) habe ich daraus abgeleitet.
 ## Bedienung: Typ 79 (Version 2)
 
 Typ-79-C ist ein Flachschirm im Stil alter Bordrechner: schmaler Rahmen, türkise Schrift auf Schwarz, feine
-Technikgrafik. Er ist Version 2 der Oberfläche und steht neben Klassik und Leitstand. Gezeichnet ist er für einen
+Technikgrafik. Statt Türkis stehen zehn weitere Farbschemata zur Wahl (Optionen, Darstellung). Er ist Version 2 der Oberfläche und steht neben Klassik und Leitstand. Gezeichnet ist er für einen
 großen Bildschirm, also einen zweiten Monitor ab Full HD, quer oder hochkant. Bedient wird auf dem Schirm. Die zwei
 anderen Geräte der Reihe, Typ-79-A mit grüner Bildröhre und Typ-79-B mit vier Bildröhren, gibt es nicht mehr.
 
@@ -739,9 +751,9 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 - **Einschalten**: Das Bild läuft an, der Rechner meldet Version, Datenstand, Profil und Verbindung.
 - **Neuer Auftrag**: Er läuft als Laufschrift über den Fernschreiber im Fenster „Auftrag“. Ein Tipp auf den
   Fernschreiber schreibt den verfolgten Auftrag noch einmal.
-- **Systemzeilen**: Hat der Fernschreiber nichts zu melden, schreibt er alle paar Sekunden eine matte Zeile über sich
-  selbst, mit einer Kennung davor: SYS, MEM, CRT, BUS, CLK, TTY, DBG oder I/O. Diese Zeilen sind erfunden, auch ihre
-  Zahlen. Sie sagen nichts über dein Schiff, deine Figur oder die Verbindung und stehen nie in Gelb oder Rot. Es
+- **Systemzeilen**: Hat der Fernschreiber nichts zu melden, schreibt er ab und zu eine matte Zeile über sich
+  selbst, im Mittel rund vier je Minute, mit einer Kennung davor: SYS, MEM, BUS, CLK, TTY, DBG oder I/O. Diese
+  Zeilen sind erfunden, auch ihre Zahlen. Sie sagen nichts über dein Schiff, deine Figur oder die Verbindung und stehen nie in Gelb oder Rot. Es
   stehen höchstens drei davon unter den echten Zeilen, die nächste echte Meldung räumt sie weg. Beim Einschalten, im
   Tod, unter einem Banner und mit „Bewegung reduzieren“ kommen keine. Sie machen keinen Ton.
 - **Wer meldet**: Auf dem Schirm spricht das Gerät. Eine Störung meldet „das Bordsystem“, eine Aktion lehnt „das
@@ -776,7 +788,7 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 | Abschnitt | Inhalt |
 |---|---|
 | Profil, Sprache, Ansicht | wie in den anderen Ansichten |
-| Darstellung | Güte der Grafik (Automatisch, Hoch, Mittel, Sparsam), Auflösung (Automatisch, Full HD, WQHD, 4K), Bewegung reduzieren, Bildstörung bei Treffern, Töne, Vollbild |
+| Darstellung | Farbschema (Türkis und zehn weitere), Güte der Grafik (Automatisch, Hoch, Mittel, Sparsam), Auflösung (Automatisch, Full HD, WQHD, 4K), Bewegung reduzieren, Bildstörung bei Treffern, Systemzeilen in der Laufschrift, Töne, Vollbild |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Warnung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis zum NAV-Modus, AFK-Erinnerung |
 | Verbindung und Demo | Zustand der Verbindung, am PC die Passphrase von Hand, Demo-Daten. In der Demo lassen sich Tod, Raketenwarnung und ein Schiff mit Interdiction vorführen |
@@ -784,6 +796,14 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 
 Gut zu wissen:
 
+- **Farbschema** (ab Werk Türkis): Türkis, Klassik, Grün, Limette, Blau, Indigo, Violett, Magenta, Eis, Weiß oder
+  Sand. Das Schema färbt alles, was der Schirm zeichnet, dazu das Restleuchten des Schirms, seinen Schein auf dem
+  Gehäuse und die Leitfarbe von Optionen und Hinweisen. Jedes Schema ist so abgestimmt, dass Schrift und Linien so
+  hell und so gut lesbar sind wie in Türkis. In Blau, Indigo, Violett und Magenta ist die helle Schrift etwas
+  dunkler, sonst wäre sie fast weiß. „Klassik“ ist zweifarbig wie die klassische Ansicht: helles Blau für Schrift
+  und Rahmen, fast weiße Werte, graublaue Beschriftung. Gelb und Rot gehören den Warnungen und sehen in jedem
+  Schema gleich aus, darum gibt es kein gelbes, oranges oder rotes Schema. Das Profil merkt sich die Wahl, sie gilt
+  quer und hochkant.
 - **Güte der Grafik**: „Automatisch“ beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige
   Sekunden lang zu langsam läuft. Die erreichte Stufe merkt sich das Profil. Ruckelt es trotzdem, wähle „Sparsam“.
   Unter den Stufen steht, welche gerade gilt, wie viele Bilder je Sekunde es sind und wie groß das Schirmbild ist.
@@ -1287,7 +1307,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     Banner „Rakete im Anflug“ auf jedem Blatt jedes Reiters: Es steht im Fenster des Blatts, und nichts Berührbares
     liegt darunter. Listenzeilen rücken mit und öffnen an ihrem neuen Platz ihren Eintrag, ein Finger, der beim
     Erscheinen des Banners auf einer Zeile liegt, löst nichts aus. Unter dem Bild beim Tod ist nichts zu treffen.
-  - Auflösung und Grafik in den Optionen, 40 Punkte auf einem Bildschirm mit 2560 × 1440 Punkten und auf einem
+  - Auflösung und Grafik in den Optionen, 38 Punkte auf einem Bildschirm mit 2560 × 1440 Punkten und auf einem
     4K-Bildschirm: „Automatisch“ folgt dem Bildschirm und der Stufe der Grafik, die festen Stufen begrenzen das
     Bild, die Zeile darunter nennt seine Größe, das Profil merkt sich die Wahl.
   - Auswahl beim Start und Wechsel der Ansicht, 605 Punkte: drei Karten in 15 Bildschirmgrößen auf Deutsch und
@@ -1321,13 +1341,37 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     englisch am Bild durchgesehen. Alle 17 neuen Texte haben ihre englische Fassung. Englisch: alle 32 Bilder von
     Typ-79-C ohne unübersetzten, halb übersetzten oder gekürzten Text.
   - Bedienprobe mit echtem Zeiger wie in 5.10.0, quer und hochkant je 212 Punkte. Auflösung und Grafik in den
-    Optionen, 40 Punkte. Die Töne sind ausgemessen wie in 5.9.1.
+    Optionen, 38 Punkte. Die Töne sind ausgemessen wie in 5.9.1.
 
   Nicht gelaufen ist die Probe der Auswahl beim Start (605 Punkte): An ihr hat sich nichts geändert. Die Antworten
   auf eine abgelehnte oder gesperrte Aktion („Das System hat die Aktion abgelehnt“ und drei weitere) kommen in der
   Demo nicht vor: Bei ihnen ist nur geprüft, dass Text und englische Fassung stimmen. Dieser Fehler kam dabei
   heraus und ist behoben: Eine erfundene Zeile („Leitung in Ruhe“) hätte man für eine Angabe zur Verbindung halten
   können, sie ist ersetzt.
+- **5.10.2** (Typ-79-C: elf Farbschemata, Systemzeilen halb so oft und ohne die Zeilen zur Bildröhre): geprüft wie
+  5.10.1 im Test-Browser ohne Grafikkarte und mit den Beispieldaten der Demo.
+  - Die Farbschemata, 100 Punkte: Türkis ist Farbe für Farbe so wie bis 5.10.1. Jedes der zehn neuen Schemata ist in
+    jeder Rolle so hell wie Türkis (Kontrast zu Schwarz, höchstens 4 Prozent Abweichung). Nur die drei hellen
+    Schriftfarben sind in Blau, Indigo, Violett und Magenta dunkler und bleiben über 15, 10 und 8 zu 1. Keine
+    Schrift- oder Linienfarbe liegt nah an Warngelb oder Warnrot (am nächsten kommt Sand dem Gelb), die erfundenen
+    Zeilen bleiben matter als echte, und je zwei Schemata unterscheiden sich. Am laufenden Gerät, quer und hochkant:
+    elf Tasten unter „Darstellung“, ein Tipp stellt Schirm, Restleuchten, Schein und Optionen um und steht im Profil.
+    Der Schirm malt in jedem Schema nur dessen Farben, Schwarz, Weiß, Gelb und Rot (die Prüfung hört mit, welche
+    Farben beim Malen gesetzt werden). In Magenta ist das auf allen 15 Blättern und mit Raketenwarnung geprüft. Eine
+    unbekannte Kennung im Profil fällt auf Türkis zurück, Neuladen und Hochformat behalten das Schema.
+  - Die erfundenen Zeilen, 161 Punkte: Jede der 36 Zeilen ist in beiden Sprachen ausgeschrieben (2434 Fassungen),
+    keine trägt mehr die Kennung CRT, und die breiteste passt hochkant in eine Zeile (451 von 466 Punkten). Zwischen
+    zwei Auftritten liegen 9,5 bis 48 Sekunden, im Mittel 21,5. Am laufenden Gerät gezählt: 77 Zeilen in 20 Minuten,
+    das sind 3,9 je Minute (5.10.1: rund 8). Das übrige Verhalten ist geprüft wie in 5.10.1, quer und hochkant.
+  - Englisch: alle 32 Bilder von Typ-79-C ohne unübersetzten, halb übersetzten oder gekürzten Text, die Auswahl der
+    Farbschemata am Bild durchgesehen. Bedienprobe mit echtem Zeiger wie in 5.10.0, quer und hochkant je 212
+    Punkte. Auflösung und Grafik in den Optionen, 38 Punkte (die Notizen zu 5.10.0 und 5.10.1 nannten 40, das war
+    verzählt und ist berichtigt). Am Bild durchgesehen: alle elf Schemata auf dem Blatt „Flug“, dazu Kampf mit
+    Raketenwarnung, Zu Fuß, die Optionen und das Hochformat.
+
+  Nicht gelaufen sind die Probe der Auswahl beim Start (605 Punkte) und die Messung der Töne: An beiden hat sich
+  nichts geändert. Eine winzige Abweichung in Türkis: Der Leuchtpunkt „Daten“ am Gehäuse ist in Ruhe jetzt in der
+  dunklen Farbe des Schemas gezeichnet (#0e453f statt #0e3a34).
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

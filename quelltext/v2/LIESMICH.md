@@ -5,7 +5,7 @@ Typ-79-C ist die zweite Fassung der Oberfläche. Das Gerät läuft im selben Pro
 (WebGL 2). Gemeinsam haben beide Fassungen nur, was das Programm ausliefert, und den gemeinsamen Teil der Seite:
 Profil, Sprache, Datenstrom, Trading, Inventar, Discord, AFK-Erinnerung, Updates (`ui/gemeinsam.js` und die Module daneben).
 
-Typ-79-C (Adresse `/typ79c`) ist ein Flachschirm im schmalen Metallrahmen mit neun Fenstern in Türkis. Bedient wird auf
+Typ-79-C (Adresse `/typ79c`) ist ein Flachschirm im schmalen Metallrahmen mit neun Fenstern, ab Werk in Türkis (elf Farbschemata). Bedient wird auf
 dem Schirm. Es gibt ihn in zwei Anordnungen: quer und hochkant für einen gedrehten Monitor (9:16). Gezeichnet ist er
 für einen großen Bildschirm ab Full HD, mit kleiner, feiner Schrift.
 
@@ -42,6 +42,7 @@ beiden Ansichten nennt, fragt neu.
 | `blatt/grafik.js` | Grafiken der Blätter: Kampf mit Waffentabelle und Feuerkraft nach Entfernung, Scan, Bergbau und Bergung, Tanks, Körper, Störgerät, Listen |
 | `regie.js` | hält den Stand der Anzeige `V` aktuell und führt die Abläufe: Einschalten, Laufschrift, Warnungen, Tod, Senden |
 | `kulisse.js` | erfundene Systemzeilen für die Laufschrift, deutsch und englisch, siehe „Regeln“ |
+| `farben.js` | die Farbschemata des Schirms: zehn Rollen je Schema, dazu Restleuchten und Schein, siehe „Regeln“ |
 | `typ/basis.js` | Unterbau des Geräts: Grafik des Blatts, Banner, Todesbild, Halten |
 | `typ/c.js` | das Gerät Typ-79-C: beide Anordnungen, die neun Fenster, Lage und Quantum als Bild, Maltakt |
 | `optionen.js` | Optionen als gewöhnlicher HTML-Dialog über dem Bild |
@@ -188,19 +189,35 @@ sieht, wählt in den Optionen WQHD oder Full HD.
 - Die Tastatur sendet nie etwas: Pfeile wechseln Reiter und Blatt, M öffnet die Optionen. Das gilt auch mit der Option
   „Reiter schalten auch das Schiff um“, die sonst beim Tipp auf einen Reiter den passenden Modus sendet.
 - Gelb und Rot sind Warnfarben und stehen für nichts anderes. Geblinkt wird höchstens einmal je Sekunde.
+- Die Farben des Schirms kommen aus einem Farbschema (`farben.js`, ab Werk Türkis; Wahl unter Optionen, Darstellung;
+  im Profil `farbe`). Ein Schema besetzt zehn Rollen von `weiss` bis `tinte`. Das Gerät malt nur mit diesen Rollen
+  (`C` in `typ/c.js`, in den Grafiken `P`), nie mit einer fest eingetragenen Farbe eines Schemas. `setzeFarbe()` tauscht
+  die Rollen am laufenden Gerät, dazu das Restleuchten des Schirms, seinen Schein auf dem Gehäuse und die Leitfarbe der
+  Seite. Für ein neues Schema gilt:
+  - Jede Rolle ist so hell wie in Türkis (gleicher Kontrast zu Schwarz), damit Lesbarkeit und Gewicht der Linien
+    bleiben. Nur `hell`, `klar` und `satt` dürfen dunkler sein, wenn der Farbton sonst fast weiß würde (Blau bis
+    Magenta), aber nicht unter 15, 10 und 8 zu 1.
+  - Deutlicher Abstand zu Warngelb und Warnrot. Ein Schema in Gelb, Bernstein, Orange oder Rot gibt es nicht.
+  - Es unterscheidet sich sichtbar von jedem anderen Schema.
+  - Die Kulisse der Laufschrift (`mittel`) bleibt deutlich matter als eine echte Zeile (`klar`).
+  `pruefwerkzeug/typ79/farben.cjs` prüft jedes Schema gegen diese Regeln und am laufenden Gerät, dass nach dem
+  Umschalten keine Farbe eines anderen Schemas mehr gemalt wird.
 - Kleine Zahlen am Rand sind echte Werte (Paketfolge, Sitzung, Datum). Was nur Zeichnung ist, heißt „Schema“.
 - Erfunden ist auf dem Schirm nur eines, und das mit Absicht (Bastis Wunsch vom 27.12.2026): die Kulisse der
   Laufschrift (`kulisse.js`). Zwischen den echten Meldungen schreibt das Gerät Prüfungen und Debug-Zeilen über sich
   selbst, etwa „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“. Damit sie niemand für eine echte Angabe hält, gilt:
-  - Die Zeilen handeln nur vom erdachten Gerät: Speicher, Röhre, interner Bus, Taktgeber, Schreibwerk, Lochstreifen.
+  - Die Zeilen handeln nur vom erdachten Gerät: Speicher, interner Bus, Taktgeber, Schreibwerk, Lochstreifen.
+    Zeilen zur Bildröhre (Kennung CRT) gab es nur in 5.10.1, Basti hat sie am 27.12.2026 streichen lassen.
     Nie vom Schiff, vom Piloten, vom Auftrag, von der Verbindung oder von etwas, das das Programm wirklich tut.
   - Sie gehen immer gut aus. Störung, Fehler, Warnung, Alarm, Ausfall und Verwandte kommen nicht vor, auch nicht
     verneint.
-  - Jede beginnt mit einer Kennung (SYS, MEM, CRT, BUS, CLK, TTY, DBG, I/O) und passt hochkant in eine Zeile.
+  - Jede beginnt mit einer Kennung (SYS, MEM, BUS, CLK, TTY, DBG, I/O) und passt hochkant in eine Zeile.
   - Sie stehen matt (`C.mittel`), nie in Gelb, Rot oder Weiß, und lösen keinen Ton aus.
   - Sie stehen als Block von höchstens vier Zeilen unter den echten Zeilen (`Fernschreiber.neben`). Jede echte
     Meldung räumt sie weg, der Verlauf der echten Zeilen bleibt unberührt. Danach bleibt die Kulisse mindestens neun
     Sekunden still.
+  - Zwischen zwei Auftritten liegen meist 9 bis 25 Sekunden, ab und zu 26 bis 48, im Mittel gut 21 (`ruhe` in
+    `kulisse.js`). Das sind rund vier Zeilen je Minute, halb so viele wie in 5.10.1 (Bastis Wunsch vom 27.12.2026).
   - Sie schweigt beim Einschalten, im Tod, unter einem Banner, mit „Bewegung reduzieren“ und wenn der Schalter
     „Systemzeilen in der Laufschrift“ aus ist (`kulisse` im Profil, ab Werk an).
   - In den Prüfwerkzeugen (`window.PROBE`) schweigt sie, damit jedes Bild wiederholbar bleibt. `PROBE.kulisse = 7`
@@ -249,13 +266,14 @@ Alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright gegen da
 
 | Werkzeug | Was es tut |
 |---|---|
-| `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse |
+| `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse, Farbschema |
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
 | `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), Todesbild |
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen, Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
-| `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Zeichen, Breite hochkant), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) |
+| `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Zeichen, Breite hochkant), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) und wie oft sie kommen |
+| `farben.cjs` | die Farbschemata: jedes Schema gegen die Regeln (Rollen, Kontrast wie Türkis, Abstand zu Gelb und Rot, Unterschied zu den anderen), dazu am laufenden Gerät quer und hochkant: Auswahl in den Optionen, Umschalten, nur Farben des gewählten Schemas auf dem Schirm, Profil, Rückfall auf Türkis |
 | `ton.cjs` | rechnet jeden Ton stumm aus und misst ihn (Pegel, Dauer, Schwerpunkt der Tonhöhe, Anteil über 2000 Hz); `--wav` schreibt alle Töne als Hörprobe in eine Datei |
 
 Dazu `bridge/typ79_test.go`: Adressen, Auslieferung der Module samt ihrer Importe, Schriften, Vorschaubilder, Profil.

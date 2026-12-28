@@ -19,9 +19,12 @@ import { W, LAMPEN, ANLAGEN, QT_WORT } from '../daten/modell.js';
 import { REITER } from '../blatt/blaetter.js';
 import { schiffsBild, schildRing, stand, ruhebild, umbruch, BEWEGT } from '../blatt/grafik.js';
 import { Typ, kurs3, pzt, ganz, serverText, sitzung, paket, anlagenStand, anlagenEin } from './basis.js';
+import { schema } from '../farben.js';
 
-const C = { weiss: '#e9fffb', hell: '#a8ffee', klar: '#56ecd2', teal: '#2cc4ae', mittel: '#1e9486', matt: '#176e64', dunkel: '#0e453f', fein: '#0a2f2b', flaeche: '#1b8779', tinte: '#021412',
-  warn: '#ffc933', rot: '#ff4332', warnTinte: '#1c1200', rotTinte: '#1c0400', font: 'fein', gewicht: 600, titel: 'film', sk: 1 };
+/* Die Palette des Schirms. Die zehn Rollen von „weiss“ bis „tinte“ kommen aus dem gewählten Farbschema (farben.js, ab Werk Türkis)
+   und wechseln mit ihm, siehe setzeFarbe(). Gelb und Rot sind in jedem Schema dieselben: Sie sind die Farben der Warnungen. */
+let FARBE = schema();
+const C = { ...FARBE.f, warn: '#ffc933', rot: '#ff4332', warnTinte: '#1c1200', rotTinte: '#1c0400', font: 'fein', gewicht: 600, titel: 'film', sk: 1 };
 const ROT_MATT = '#8f2415', D = Math.PI / 180;
 /* Die zwei Anordnungen. B = Bild in logischen Punkten, glas = Lage und Größe des Glases auf der Bühne (quer 1600 × 900, hochkant
    900 × 1600), reiter = Lage der zwölf Reiter (je = so viele in einer Reihe), F = die neun Fenster, schrift = Laufschrift.
@@ -66,13 +69,13 @@ export class TypC extends Typ {
     const wand = new THREE.Mesh(new THREE.PlaneGeometry(4800, 4800), S.dunkel); wand.position.z = -46; this.gruppe.add(wand);
     // Schmaler Metallrahmen, darin die flache Anzeige: kein gewölbtes Glas, kaum Nachleuchten, feines Raster, scharfer Strahl
     this.netz(blendeGeo(L.rahmen[0], L.rahmen[1], { r: 12, tiefe: 16, rahmen: 14, trichter: 6, grund: 6, rInnen: 6, wulst: 2 }), S.lackHell, g.x, g.y, 0);
-    const r = this.r = new Roehre(e, { w: g.w, h: g.h, bild: [B.w, B.h], scharf: 1, folgt: [0.5, 2.2], stich: 0, woelb: 0, ecke: 8, rand: 0.004, abkling: [0.03, 0.04, 0.04], maske: 0.2, grund: 0x0b3530, zeile: 3, rasterTiefe: 0.1,
+    const r = this.r = new Roehre(e, { w: g.w, h: g.h, bild: [B.w, B.h], scharf: 1, folgt: [0.5, 2.2], stich: 0, woelb: 0, ecke: 8, rand: 0.004, abkling: [0.03, 0.04, 0.04], maske: 0.2, grund: FARBE.grund, zeile: 3, rasterTiefe: 0.1,
       hell: 1.95, schwarz: 0.035, brumm: 0, rausch: 0.03, glas: 0.8, strahl: 0.3, zittern: 0 });
     this.Z = new Zeichner(r.ctx);
     r.beiGroesse = () => this.neueGroesse();
     r.decke = (x, y) => this.verdeckt(x, y);
     r.setze(stelle(g.x, g.y, 5)); this.gruppe.add(r.mesh); this.roehren.push(r);
-    r.licht = this.licht(g.x, g.y, 420, 0x5ff2d6, 0); r.lichtStark = 0.8 * 9e4;
+    r.licht = this.licht(g.x, g.y, 420, FARBE.licht, 0); r.lichtStark = 0.8 * 9e4;
     e.film.uSaum.value = 0.0012;   // kaum Farbsaum: Er würde die feine Schrift in den Ecken verschmieren
     // Leiste unter dem Schirm: Typenschild und drei Leuchtpunkte (Netz, Daten, Alarm)
     this.platte(ls.x, ls.y, ls.w, 24, { r: 5, tiefe: 12, fase: 2, stoff: S.lack });
@@ -99,6 +102,16 @@ export class TypC extends Typ {
   }
   // Das Bild des Schirms hat eine neue Größe: Raster des Zeichners und den festen Teil des Bildes neu anlegen
   neueGroesse() { const r = this.r; this.Z.raster(r.sx, r.sy); this.malFest(); this.neuVoll = true; }
+  /* Farbschema wechseln (Optionen, Darstellung; farben.js). Die Palette C gilt für alles, was der Schirm zeichnet: Sie bekommt die
+     zehn Farben des Schemas, dazu wechseln das Restleuchten des Schirms, sein Schein auf dem Gehäuse und die Leitfarbe der Seite
+     (Optionen, Hinweise). Gelb und Rot bleiben. Der feste Teil des Bildes und die Leuchtpunkte werden neu gemalt. */
+  setzeFarbe(id) {
+    const s = schema(id), st = document.documentElement.style;
+    FARBE = s; Object.assign(C, s.f);
+    for (const n of ['--ink', '--holo', '--green']) st.setProperty(n, C.klar);
+    const r = this.r; r.u.uGrund.value.set(s.grund); r.licht.color.set(s.licht);
+    this.ledText = ''; this.malFest(); this.neuVoll = true;
+  }
 
   // ---- Stil der Laufschrift: breite Filmschrift
   stil(z) { return { f: 'film', px: z && z.u ? 11.5 : 11, sperr: 1.8 }; }
@@ -188,7 +201,7 @@ export class TypC extends Typ {
     const farbe = alarm ? (RUHIG.matches || (this.e.zeit % 1) < 0.5 ? '#ff4332' : '#3a1410') : hinweis ? '#ffc933' : '#2a1512', ks = daten + farbe;
     if (ks === this.ledText) return;
     this.ledText = ks; const l = this.led; l.c.fillStyle = '#000'; l.c.fillRect(0, 0, l.w, l.h);
-    l.c.fillStyle = '#35e089'; l.c.fillRect(4, 2, 16, 6); l.c.fillStyle = daten ? '#56ecd2' : '#0e3a34'; l.c.fillRect(30, 2, 16, 6); l.c.fillStyle = farbe; l.c.fillRect(56, 2, 16, 6); l.neu();
+    l.c.fillStyle = '#35e089'; l.c.fillRect(4, 2, 16, 6); l.c.fillStyle = daten ? C.klar : C.dunkel; l.c.fillRect(30, 2, 16, 6); l.c.fillStyle = farbe; l.c.fillRect(56, 2, 16, 6); l.neu();
   }
 
   /* ---- Bewegung des Schiffs, mit jedem Bild. Das Spiel meldet Tempo (ohne Richtung), Kurs, Steigrate und die Höhe über Grund.
@@ -281,14 +294,14 @@ export class TypC extends Typ {
       const q = this.reiterOrt(i), flach = q.h < 38, zeigt = id === V.seite, wahl = id === V.wahl, druck = this.gedrueckt('reiter-' + id);
       const xl = Z.px(q.x), xr = Z.px(q.x + q.w - 1), yo = Z.py(q.y + 2), yu = Z.gy(q.y + q.h), y1 = q.y + (flach ? 13 : 16), y2 = q.y + q.h - (flach ? 6 : 8);
       c.beginPath(); c.moveTo(xl, yu); c.lineTo(xl, yo); c.lineTo(xr - 9, yo); c.lineTo(xr, yo + 9); c.lineTo(xr, yu);
-      if (zeigt) { c.closePath(); c.fillStyle = druck ? C.teal : C.flaeche; c.fill(); }
+      if (zeigt) { c.closePath(); c.fillStyle = druck ? C.satt : C.flaeche; c.fill(); }
       else { c.strokeStyle = druck ? C.hell : wahl ? C.klar : C.matt; c.lineWidth = Z.dicke(wahl ? 1.6 : 1); c.setLineDash([]); c.stroke(); }
       const nb = this.t(q.x + 7, y1, zwei(i + 1), 9.5, zeigt ? C.tinte : wahl ? C.klar : C.matt, { gewicht: 700, fett: zeigt ? 0.4 : 0 });
       this.t(q.x + q.w - 13, y1, V.neben[id] || '', 9.5, zeigt ? C.tinte : C.mittel, { aus: 'r', sperr: 0.3, max: q.w - nb - 30, fett: zeigt ? 0.3 : 0 });
       this.t(q.x + 7, y2, G(name), 12, zeigt ? C.tinte : wahl ? C.weiss : C.klar, { sperr: 1.2, gewicht: 700, max: q.w - 14, fett: zeigt ? 0.5 : 0 });
     });
     this.t(B.w - 14, 29, V.uhr, 21, C.weiss, { aus: 'r', sperr: 1.4 });
-    this.t(B.w - 14, 42, V.datum, 10, C.teal, { aus: 'r' });
+    this.t(B.w - 14, 42, V.datum, 10, C.satt, { aus: 'r' });
   }
 
   // ---- Bauplan des Schiffs: Riss von oben im Schildring, Maße und Kennwerte ab Werk
@@ -307,7 +320,7 @@ export class TypC extends Typ {
     if (!W.ok || W.zuFuss) { // kein Fahrzeug: leerer Ring
       Z.kreis(sx, sy, Rr, C.dunkel, 1, 0, Math.PI * 2, [3, 5]); Z.kreuz(sx, sy, 7, C.matt, 1);
       this.t(sx, sy - 20, G(W.ok ? 'Kein Fahrzeug' : 'Keine Daten'), 12, C.mittel, { aus: 'm', sperr: 2, gewicht: 700, max: 180 });
-      if (W.ok && W.spieler) this.t(sx, sy + 28, W.spieler.toUpperCase(), 10.5, C.teal, { aus: 'm', max: 180 });
+      if (W.ok && W.spieler) this.t(sx, sy + 28, W.spieler.toUpperCase(), 10.5, C.satt, { aus: 'm', max: 180 });
       return;
     }
     this.t(R.x + 10, R.y + 36, (W.schiff || '--').toUpperCase(), 14, C.weiss, { sperr: 1.2, gewicht: 700, max: kw });
@@ -315,7 +328,7 @@ export class TypC extends Typ {
     schildRing(k, sx, sy, Rr, 5);
     if (S.da) for (const [key, a0, a1] of S.bogen) { const v = S[key], m = (a0 + a1) / 2 * D, rt = Rr - 17; this.t(sx + rt * Math.sin(m), sy - rt * Math.cos(m) + 4.5, ganz(v), 12, stand(C, v), { aus: 'm', sperr: 0.4, gewicht: 700 }); }
     else this.t(sx, sy - Rr + 22, G('Schild') + ' ' + G('n/v'), 9.5, C.matt, { aus: 'm' });
-    const { Zg } = schiffsBild(k, sx, sy, 150, 150, Rr - 28, C.weiss, C.teal), eigen = Zg.F.key !== 'allgemein';
+    const { Zg } = schiffsBild(k, sx, sy, 150, 150, Rr - 28, C.weiss, C.satt), eigen = Zg.F.key !== 'allgemein';
     if (!eigen) { this.t(sx, sy + Rr + 18, G('Schema') + ' · ' + G('Umriss allgemein'), 9.5, C.matt, { aus: 'm', max: 280 }); if (zahl(W.lang) && zahl(W.breit)) this.t(sx + Rr + 14, sy - Rr + 4, NF1.format(W.lang) + ' × ' + NF1.format(W.breit) + ' M', 10, C.klar, { max: 90 }); return; }
     // Maßlinien: Länge rechts neben dem Ring, Breite darunter (Maße ab Werk)
     const halb = Zg.F.halb * Zg.s, oben = sy - 500 * Zg.s, unten = sy + 500 * Zg.s, mx = sx + Rr + 20, my = sy + Rr + 14;
@@ -333,7 +346,7 @@ export class TypC extends Typ {
       const x = R.x + 10 + (i % 3) * (tw + 4), y = R.y + 25 + Math.floor(i / 3) * 42, [wort, st, ein] = anlagenStand(k, lampe), farbe = st === 2 ? C.rot : st === 1 ? C.warn : C.klar;
       if (st === 2 ? blink : st === 1) { Z.flaeche(x, y, tw, 38, farbe); this.t(x + 7, y + 13, G(name), 10, '#000', { sperr: 0.6, gewicht: 700, fett: 0.5, max: tw - 14 }); this.t(x + 7, y + 30, wort, 12.5, '#000', { gewicht: 700, fett: 0.7, max: tw - 14 }); return; }
       Z.kasten(x, y, tw, 38, st ? farbe : ein === null ? C.dunkel : C.matt, 1);
-      this.t(x + 7, y + 13, G(name), 10, st ? farbe : ein === null ? C.matt : C.teal, { sperr: 0.6, max: tw - 14 });
+      this.t(x + 7, y + 13, G(name), 10, st ? farbe : ein === null ? C.matt : C.satt, { sperr: 0.6, max: tw - 14 });
       this.t(x + 7, y + 30, wort, 12.5, st ? farbe : ein ? C.hell : C.matt, { gewicht: 700, max: tw - 36 });
       Z.flaeche(x + tw - 22, y + 21, 15, 10, ein ? (st ? farbe : C.klar) : C.fein);
     });
@@ -366,7 +379,7 @@ export class TypC extends Typ {
     [[G('Temperatur'), zahl(u.temp) ? NF1.format(u.temp) + ' °C' : '--', kalt, zahl(u.temp)], [G('Atemluft'), u.luft === null ? '--' : G(u.luft ? 'atembar' : 'nicht atembar'), dicht, u.luft !== null]].forEach(([n, v, warn, da], i) => {
       const x = R.x + 10 + i * (tw + 4), y = R.y + 25;
       if (warn) { Z.flaeche(x, y, tw, 36, C.warn); this.t(x + 7, y + 13, n, 9.5, '#000', { sperr: 1, gewicht: 700, fett: 0.4, max: tw - 14 }); this.t(x + 7, y + 30, v, 13.5, '#000', { gewicht: 700, fett: 0.7, max: tw - 14 }); return; }
-      Z.kasten(x, y, tw, 36, da ? C.matt : C.dunkel, 1); this.t(x + 7, y + 13, n, 9.5, da ? C.teal : C.matt, { sperr: 1, max: tw - 14 }); this.t(x + 7, y + 30, v, 13.5, da ? C.hell : C.matt, { gewicht: 700, max: tw - 14 });
+      Z.kasten(x, y, tw, 36, da ? C.matt : C.dunkel, 1); this.t(x + 7, y + 13, n, 9.5, da ? C.satt : C.matt, { sperr: 1, max: tw - 14 }); this.t(x + 7, y + 30, v, 13.5, da ? C.hell : C.matt, { gewicht: 700, max: tw - 14 });
     });
     const zeilen = [[G('Standort'), W.ort.length ? W.ort.join(' > ').toUpperCase() : '--'], [G('Rechtsraum'), (W.recht || '--').toUpperCase()], ['CRIMESTAT', W.ok ? String(W.crime || 0) : '--', W.crime ? C.rot : ''], [G('Waffenruhezone'), W.ok ? G(W.ruhezone ? 'Ja' : 'Nein') : '--'],
       [G('Druck'), zahl(u.druck) ? NF1.format(u.druck) + ' ATM' : '--'], [G('Schwerkraft'), zahl(u.schwerkraft) ? NF1.format(u.schwerkraft) + ' G' : '--'], [G('Strahlung'), zahl(u.strahlung) ? NF1.format(u.strahlung) : '--', u.strahlung > 0 ? C.warn : '']];
@@ -386,7 +399,7 @@ export class TypC extends Typ {
     if (M.n > 1) V.blaetter.forEach((s, i) => {
       const bx = M.x(i), an = i === V.blattNr, text = (i + 1) + ' ' + s, bw = M.bw - 4, druck = this.gedrueckt('blatt-' + i);
       if (an) Z.invers(bx, R.y + 3, bw, 18, text, { flaeche: C.flaeche, tinte: C.tinte, f: 'fein', gewicht: 700, px: 10.5, sperr: 1, aus: 'm', fett: 0.4 });
-      else { Z.kasten(bx, R.y + 3, bw, 18, druck ? C.hell : C.matt, 1); this.t(bx + bw / 2, R.y + 15.5, text, 10.5, C.teal, { aus: 'm', max: bw - 8 }); }
+      else { Z.kasten(bx, R.y + 3, bw, 18, druck ? C.hell : C.matt, 1); this.t(bx + bw / 2, R.y + 15.5, text, 10.5, C.satt, { aus: 'm', max: bw - 8 }); }
     });
     this.maleBild(Z, c, t);
     if (Sp) { const F0 = this.FELD; Z.linie(GF.x + GF.w, F0.y + 8, GF.x + GF.w, F0.y + F0.h - 8, C.dunkel, 1); this.maleTafeln(c, Z, Sp, C, t); }   // die Trennlinie gehört zur Spalte: Sie rückt nicht mit unter ein Banner
@@ -434,7 +447,7 @@ export class TypC extends Typ {
     // Kursband oben: Der Kurs steht in der Mitte, das Band zieht darunter durch
     const bw = Math.min(316, w - 230), by = y + 8, grad = 0.5 * bw / 30, kurs = W.kurs;
     if (zahl(kurs)) Z.beschneide(mx - bw / 2, by - 2, bw, 32, () => {
-      for (let g = Math.floor((kurs - 31) / 5) * 5; g <= kurs + 31; g += 5) { const px = mx + (g - kurs) * grad, gg = ((g % 360) + 360) % 360, zehn = gg % 10 === 0, haupt = gg % 90 === 0; Z.linie(px, by + (zehn ? 0 : 5), px, by + 11, zehn ? C.weiss : C.teal, 1); if (zehn && Math.abs(px - mx) < bw / 2 - 14) this.t(px, by + 25, gg === 0 ? 'N' : gg === 90 ? LX('O', 'E') : gg === 180 ? 'S' : gg === 270 ? 'W' : String(gg).padStart(3, '0'), haupt ? 12 : 10.5, haupt ? C.weiss : C.klar, { aus: 'm', sperr: 0.6, gewicht: 700 }); }
+      for (let g = Math.floor((kurs - 31) / 5) * 5; g <= kurs + 31; g += 5) { const px = mx + (g - kurs) * grad, gg = ((g % 360) + 360) % 360, zehn = gg % 10 === 0, haupt = gg % 90 === 0; Z.linie(px, by + (zehn ? 0 : 5), px, by + 11, zehn ? C.weiss : C.satt, 1); if (zehn && Math.abs(px - mx) < bw / 2 - 14) this.t(px, by + 25, gg === 0 ? 'N' : gg === 90 ? LX('O', 'E') : gg === 180 ? 'S' : gg === 270 ? 'W' : String(gg).padStart(3, '0'), haupt ? 12 : 10.5, haupt ? C.weiss : C.klar, { aus: 'm', sperr: 0.6, gewicht: 700 }); }
     });
     c.fillStyle = '#000'; c.fillRect(mx - 32, by + 33, 64, 22); Z.kasten(mx - 32, by + 33, 64, 22, zahl(kurs) ? C.weiss : C.matt, 1);
     this.t(mx, by + 49.5, kurs3(kurs) + (zahl(kurs) ? '°' : ''), 15, zahl(kurs) ? C.weiss : C.matt, { aus: 'm', gewicht: 700 });
@@ -443,8 +456,8 @@ export class TypC extends Typ {
     const leiter = (lx, seite, wert, spanne, schritt, gross, name, einheit, text, teiler = 1) => {
       const ly = y + 78, lh = h - 162, ym = ly + lh / 2, da = zahl(wert), kx = seite > 0 ? lx + 6 : lx - 72;
       c.fillStyle = 'rgba(0,0,0,0.72)'; c.fillRect(seite > 0 ? lx - 4 : lx - 76, y, 80, h);   // dunkles Band über die ganze Höhe: Die Zahlen bleiben vor dem Gitter lesbar
-      Z.linie(lx, ly, lx, ly + lh, da ? C.teal : C.dunkel, 1);
-      if (da) for (let m = Math.ceil((wert - spanne / 2) / schritt) * schritt; m <= wert + spanne / 2; m += schritt) { const py = ym - (m - wert) / spanne * lh, g = Math.round(m / schritt) % gross === 0; Z.linie(lx, py, lx + seite * (g ? 9 : 5), py, g ? C.hell : C.mittel, 1); if (g && Math.abs(py - ym) > 16) this.t(lx + seite * 14, py + 4, NF0.format(m / teiler), 10.5, C.teal, { aus: seite > 0 ? 'l' : 'r', sperr: 0.4 }); }
+      Z.linie(lx, ly, lx, ly + lh, da ? C.satt : C.dunkel, 1);
+      if (da) for (let m = Math.ceil((wert - spanne / 2) / schritt) * schritt; m <= wert + spanne / 2; m += schritt) { const py = ym - (m - wert) / spanne * lh, g = Math.round(m / schritt) % gross === 0; Z.linie(lx, py, lx + seite * (g ? 9 : 5), py, g ? C.hell : C.mittel, 1); if (g && Math.abs(py - ym) > 16) this.t(lx + seite * 14, py + 4, NF0.format(m / teiler), 10.5, C.satt, { aus: seite > 0 ? 'l' : 'r', sperr: 0.4 }); }
       c.fillStyle = '#000'; c.fillRect(kx, ym - 12, 66, 24); Z.kasten(kx, ym - 12, 66, 24, da ? C.weiss : C.matt, 1); this.t(kx + 33, ym + 5.5, text, 15, da ? C.weiss : C.matt, { aus: 'm', sperr: 0.6, gewicht: 700, max: 58 });
       this.t(lx, ly - 7, name, 9.5, C.mittel, { aus: seite > 0 ? 'l' : 'r', sperr: 1.4, max: 72 }); this.t(lx, ly + lh + 15, einheit, 9.5, C.mittel, { aus: seite > 0 ? 'l' : 'r', sperr: 1.4 });
     };
@@ -454,8 +467,8 @@ export class TypC extends Typ {
     // Flugrichtung: Kreis mit Flügeln, wandert mit dem Steigwinkel
     Z.kreis(mx, fy, 8, C.weiss, 1.5); Z.linie(mx - 24, fy, mx - 8, fy, C.weiss, 1.5); Z.linie(mx + 8, fy, mx + 24, fy, C.weiss, 1.5); Z.linie(mx, fy - 8, mx, fy - 16, C.weiss, 1.5);
     // Radarhöhe unten in der Mitte
-    const ky = y + h - 46; c.fillStyle = '#000'; c.fillRect(mx - 123, ky - 3, 246, 36); Z.kasten(mx - 120, ky, 240, 30, C.teal, 1);
-    this.t(mx - 111, ky + 19.5, G('Radarhöhe'), 10.5, C.teal, { sperr: 1.6, max: 110 }); this.t(mx + 111, ky + 21.5, zahl(W.radar) ? NF0.format(W.radar) + ' M' : '--', 18, zahl(W.radar) ? C.weiss : C.matt, { aus: 'r', sperr: 0.8, gewicht: 700, max: 110 });
+    const ky = y + h - 46; c.fillStyle = '#000'; c.fillRect(mx - 123, ky - 3, 246, 36); Z.kasten(mx - 120, ky, 240, 30, C.satt, 1);
+    this.t(mx - 111, ky + 19.5, G('Radarhöhe'), 10.5, C.satt, { sperr: 1.6, max: 110 }); this.t(mx + 111, ky + 21.5, zahl(W.radar) ? NF0.format(W.radar) + ' M' : '--', 18, zahl(W.radar) ? C.weiss : C.matt, { aus: 'r', sperr: 0.8, gewicht: 700, max: 110 });
     // Beschriftungen in den Ecken
     const grad0 = Math.round(this.steigW / D);
     this.etikett(Z, c, x + 12, y + 18, G('Modus') + ' ' + (W.modus || '--') + (W.mm === 'NAVIGATION' ? ' · ' + G(W.bereit ? 'Bereit' : 'Spult') : ''), 11, C.klar, 'l', { sperr: 1.4, gewicht: 700, max: 180 });
@@ -469,7 +482,7 @@ export class TypC extends Typ {
   maleQuantum(k) {
     const { c, Z, R } = k, Q = W.sprung, x = R.x, y = R.y, w = R.w, h = R.h, zx = x + w / 2, zy = Math.round(y + h * 0.44), lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel, st = this.sprungSt;
     this.sprung.zeichne(c, { cx: zx, cy: zy, gross: Math.hypot(w / 2, Math.max(zy - y, y + h - zy)) + 8, lauf: this.sprungLauf, staerke: st, farben: st > 0.03 ? [C.dunkel, C.matt, C.mittel, C.klar, C.hell] : [C.dunkel, C.matt, C.mittel], dicke: 1, frei: 20 });
-    for (const [rr, strich] of [[40, null], [76, [3, 5]], [116, [2, 7]]]) Z.kreis(zx, zy, rr, ziel ? C.teal : C.dunkel, 1, 0, Math.PI * 2, strich);
+    for (const [rr, strich] of [[40, null], [76, [3, 5]], [116, [2, 7]]]) Z.kreis(zx, zy, rr, ziel ? C.satt : C.dunkel, 1, 0, Math.PI * 2, strich);
     Z.ecken(zx - 22, zy - 22, 44, 44, 9, ziel ? C.weiss : C.matt, 1.5); Z.kreuz(zx, zy, 5, ziel ? C.weiss : C.matt, 1);
     if (ziel) {
       const lw = Math.min(250, x + w - 14 - (zx + 58));
@@ -481,8 +494,8 @@ export class TypC extends Typ {
     } else this.etikett(Z, c, zx, zy + 142, G('Kein Ziel gewählt'), 11, C.mittel, 'm', { sperr: 1.4 });
     const ky = y + h - 58, kw = (w - 24 - 3 * 8) / 4;
     [[G('Ankunft in'), dauer(Q.eta), zahl(Q.eta)], [G('Antrieb'), G(QT_WORT[Q.zs] || '--'), !!Q.zs], [G('Spule'), pzt(Q.spule), zahl(Q.spule)], [G('Eichung'), pzt(Q.eichung), zahl(Q.eichung)]].forEach(([n, v, da], i) => {
-      const kx = x + 12 + i * (kw + 8); c.fillStyle = '#000'; c.fillRect(kx - 2, ky - 2, kw + 4, 52); Z.kasten(kx, ky, kw, 48, da ? C.teal : C.dunkel, 1);
-      this.t(kx + 8, ky + 16, n, 10, C.teal, { sperr: 1.6, max: kw - 16 }); this.t(kx + 8, ky + 39, v, 19, da ? C.weiss : C.matt, { gewicht: 700, max: kw - 16 });
+      const kx = x + 12 + i * (kw + 8); c.fillStyle = '#000'; c.fillRect(kx - 2, ky - 2, kw + 4, 52); Z.kasten(kx, ky, kw, 48, da ? C.satt : C.dunkel, 1);
+      this.t(kx + 8, ky + 16, n, 10, C.satt, { sperr: 1.6, max: kw - 16 }); this.t(kx + 8, ky + 39, v, 19, da ? C.weiss : C.matt, { gewicht: 700, max: kw - 16 });
     });
     this.etikett(Z, c, x + 12, y + 18, G('Sprungbahn') + ' · ' + (W.modus || '--'), 11, C.klar, 'l', { sperr: 1.4, gewicht: 700 });
     this.etikett(Z, c, x + w - 12, y + 18, G('Schema · nicht maßstäblich'), 9.5, C.mittel, 'r');
@@ -524,7 +537,7 @@ export class TypC extends Typ {
       const st = this.stil(z), farbe = z.neben ? C.mittel : z.k === 'rot' ? C.rot : z.k === 'warn' ? C.warn : z.k === 'hell' ? C.weiss : C.klar;
       const b = z.t ? Z.text(R.x + 16, y, z.t, { ...st, farbe, max: fs.breite + 10 }) : 0;
       if (z.u && z.t) Z.linie(R.x + 16, y + 4, R.x + 16 + b, y + 4, farbe, 1);
-      if (z.zeiger && (RUHIG.matches || t % 1 < 0.6 || fs.schreibt)) Z.flaeche(R.x + 16 + b + (z.t ? 5 : 0), y - 10, 7, 12, z.neben ? C.teal : C.weiss);
+      if (z.zeiger && (RUHIG.matches || t % 1 < 0.6 || fs.schreibt)) Z.flaeche(R.x + 16 + b + (z.t ? 5 : 0), y - 10, 7, 12, z.neben ? C.satt : C.weiss);
       y += ZEILE;
     }
     fs.geaendert = false;
@@ -572,7 +585,7 @@ export class TypC extends Typ {
       if (an) Z.flaeche(x, y, w, h, druck ? C.hell : k.rot ? C.rot : C.flaeche); else Z.kasten(x, y, w, h, druck ? C.hell : !k.frei ? C.dunkel : k.rot ? ROT_MATT : C.matt, 1);
       if (halt > 0) Z.flaeche(x + 1, y + h - 4, (w - 2) * halt, 3, C.rot);
       this.t(x + 7, y + 13, fn, 9.5, an ? '#000' : k.frei ? C.mittel : C.dunkel, { gewicht: 700, ...voll });
-      this.t(x + 33, y + 13, k.n, 10, an ? '#000' : !k.frei ? C.matt : k.rot ? C.rot : C.teal, { gewicht: 700, max: w - 62, ...voll });
+      this.t(x + 33, y + 13, k.n, 10, an ? '#000' : !k.frei ? C.matt : k.rot ? C.rot : C.satt, { gewicht: 700, max: w - 62, ...voll });
       this.t(x + 7, y + 29, k.z, 12.5, an ? '#000' : k.frei ? C.hell : C.matt, { gewicht: 700, max: w - 14, ...voll });
       if (k.frei) Z.flaeche(x + w - 18, y + 6, 11, 8, an ? C.tinte : C.fein); else this.t(x + w - 7, y + 13, G('n/v'), 9.5, C.matt, { aus: 'r', sperr: 0.4 });
     }

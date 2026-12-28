@@ -1,4 +1,4 @@
-# SC Cockpit 5.10.1
+# SC Cockpit 5.10.2
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -10,7 +10,8 @@ shows it on a second monitor, tablet or phone. There are three views, all in Ger
 - **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
   the classic view.
 - **Typ-79-C** (since 5.9, redrawn in 5.10): a flat panel in the style of old shipboard computers with 3D graphics
-  of its own, fine and dense, meant for a large second monitor in landscape or portrait. See “Typ 79 view”.
+  of its own, fine and dense, meant for a large second monitor in landscape or portrait, in eleven color schemes.
+  See “Typ 79 view”.
 
 All show the same data. Classic and Leitstand can do the same; what Typ-79-C lacks is listed in its section.
 When it opens, the dashboard asks which view you want (see “Choosing a view”). The MFD view and Typ-79-B were
@@ -19,6 +20,17 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.10.2
+
+- **Typ-79-C: eleven color schemes.** Under Options, Appearance, “Color scheme” there are ten more colors to choose
+  from besides turquoise: Classic, Green, Lime, Blue, Indigo, Violet, Magenta, Ice, White and Sand. Turquoise stays
+  the stock color: if you change nothing, the device looks as before. “Classic” follows the classic view, with light
+  blue for lettering and frames, almost white values and gray-blue labels. Yellow and red stay the colors of
+  warnings in every scheme, which is why there is no yellow, orange or red scheme. The profile remembers the choice.
+  See “Typ 79 view”.
+- **Typ-79-C: system lines half as often, without the lines about the picture tube.** The invented lines of the
+  teletype now come only half as often, about four instead of eight a minute. The lines with the tag CRT are gone.
 
 ## New in 5.10.1
 
@@ -524,8 +536,8 @@ sheets Flight to Inventory and all other states
 
 ## Typ 79 view (version 2)
 
-Typ-79-C is a flat panel in the style of old shipboard computers: a narrow frame, teal lettering on black, fine
-technical graphics. It is version 2 of the interface and sits next to Classic and Leitstand. It is drawn for a
+Typ-79-C is a flat panel in the style of old shipboard computers: a narrow frame, turquoise lettering on black, fine
+technical graphics. Instead of turquoise you can choose from ten more color schemes (Options, Appearance). It is version 2 of the interface and sits next to Classic and Leitstand. It is drawn for a
 large screen, that is a second monitor from Full HD up, in landscape or portrait. You operate it on the screen. The
 two other devices of the series, Typ-79-A with a green picture tube and Typ-79-B with four picture tubes, are gone.
 
@@ -606,8 +618,9 @@ far as the game reports it, and “N/A” when the command is not available righ
   connection.
 - **New contract**: it comes in as running text on the teletype in the window “Contract”. A tap on the teletype
   writes the tracked contract once more.
-- **System lines**: when the teletype has nothing to report, it writes a dim line about itself every few seconds,
-  with a tag in front: SYS, MEM, CRT, BUS, CLK, TTY, DBG or I/O. These lines are invented, and so are their numbers.
+- **System lines**: when the teletype has nothing to report, it writes a dim line about itself now and then, about
+  four a minute on average, with a tag in front: SYS, MEM, BUS, CLK, TTY, DBG or I/O. These lines are invented, and
+  so are their numbers.
   They say nothing about your ship, your character or the connection and never appear in yellow or red. At most
   three of them stand below the real lines, and the next real message clears them away. None appear during
   power-on, during death, under a banner or with “Reduce motion”. They make no sound.
@@ -643,7 +656,7 @@ far as the game reports it, and “N/A” when the command is not available righ
 | Section | Content |
 |---|---|
 | Profile, Language, View | as in the other views |
-| Appearance | graphics quality (Automatic, High, Medium, Economical), resolution (Automatic, Full HD, WQHD, 4K), reduce motion, picture glitch on hits, sounds, full screen |
+| Appearance | color scheme (turquoise and ten more), graphics quality (Automatic, High, Medium, Economical), resolution (Automatic, Full HD, WQHD, 4K), reduce motion, picture glitch on hits, system lines in the teletype, sounds, full screen |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | warning without power, warning when quantum travel is aborted, notice about NAV mode, AFK reminder |
 | Connection and demo | state of the connection, on the PC the passphrase by hand, demo data. In the demo you can show death, missile warning and a ship with interdiction |
@@ -651,6 +664,14 @@ far as the game reports it, and “N/A” when the command is not available righ
 
 Good to know:
 
+- **Color scheme** (turquoise by default): Turquoise, Classic, Green, Lime, Blue, Indigo, Violet, Magenta, Ice, White
+  or Sand. The scheme colors everything the screen draws, along with the afterglow of the screen, its glow on the
+  housing and the lead color of options and notices. Each scheme is tuned so that lettering and lines are as bright
+  and as readable as in turquoise. In Blue, Indigo, Violet and Magenta the bright lettering is slightly darker,
+  otherwise it would be almost white. “Classic” has two tones like the classic view: light blue for lettering and
+  frames, almost white values, gray-blue labels. Yellow and red belong to the warnings and look the same in every
+  scheme, which is why there is no yellow, orange or red scheme. The profile remembers the choice, and it applies in
+  landscape and portrait.
 - **Graphics quality**: “Automatic” starts with the highest level and steps down when the picture runs too slowly
   for a few seconds. The profile remembers the level reached. If it still stutters, choose “Economical”. Below the
   levels you can read which one applies, how many frames per second you get and how large the screen picture is. If
@@ -974,7 +995,7 @@ sent while locked, a button under which the sheet or the window format changes t
 never sends. With the banner “Missile incoming” on every sheet of every tab: it stays inside the sheet's window and
 nothing tappable lies underneath. List rows move with it and open their own entry at the new place, and a finger
 resting on a row when the banner appears triggers nothing. Nothing can be hit underneath the picture shown on death.
-Resolution and graphics in the options, 40 points on a 2560 × 1440 screen and on a 4K screen: “Automatic” follows the
+Resolution and graphics in the options, 38 points on a 2560 × 1440 screen and on a 4K screen: “Automatic” follows the
 screen and the graphics level, the fixed steps limit the picture, the line below names its size, and the profile
 remembers the choice. The chooser and switching views, 605 points: three cards at 15 screen sizes in German and
 English, keys 1 to 3, “Don’t ask again”, switching from the options of every view, fixed addresses; the old bookmark
@@ -1003,11 +1024,34 @@ under a banner, with “Reduce motion” or with the switch off, and the profile
 the fault in a component in banner and teletype, in landscape and portrait, was looked at on the picture in German
 and English. All 17 new texts have their English version. English: all 32 pictures of Typ-79-C without
 untranslated, half-translated or shortened text. The pointer test as for 5.10.0, 212 points each in landscape and
-portrait. Resolution and graphics in the options, 40 points. The sounds were measured as for 5.9.1. The check of the
+portrait. Resolution and graphics in the options, 38 points. The sounds were measured as for 5.9.1. The check of the
 chooser (605 points) did not run: nothing about it has changed. The replies to a rejected or blocked action (“The
 system rejected the action” and three more) do not occur in the demo: for these, only the text and its English
 version were checked. This bug was found and fixed: one invented line (“Line idle”) could have been taken for a
 statement about the connection, and it was replaced.
+
+5.10.2 (Typ-79-C: eleven color schemes, system lines half as often and without the lines about the picture tube) was
+tested the same way, in the test browser without a graphics card and with the sample data of the demo. The color
+schemes, 100 points: turquoise is color for color as it was up to 5.10.1. Each of the ten new schemes is as bright as
+turquoise in every role (contrast against black, at most 4 percent off). Only the three bright lettering colors are
+darker in Blue, Indigo, Violet and Magenta, and they stay above 15, 10 and 8 to 1. No lettering or line color is
+close to the warning yellow or the warning red (Sand comes closest to the yellow), the invented lines stay dimmer
+than real ones, and any two schemes can be told apart. On the running device, in landscape and portrait: eleven
+buttons under “Appearance”, a tap switches the screen, its afterglow, its glow and the options and is stored in the
+profile. In every scheme the screen paints only with that scheme's colors, black, white, yellow and red (the check
+listens to the colors set while painting). In Magenta this was checked on all 15 sheets and with a missile warning.
+An unknown name in the profile falls back to turquoise, and reloading and portrait keep the scheme. The invented
+lines, 161 points: each of the 36 lines was written out in both languages (2434 versions), none carries the tag CRT
+any more, and the widest one fits on one row in portrait (451 of 466 pixels). Between two appearances there are 9.5
+to 48 seconds, 21.5 on average. Counted on the running device: 77 lines in 20 minutes, that is 3.9 a minute (5.10.1:
+about 8). The remaining behavior was checked as for 5.10.1, in landscape and portrait. English: all 32 pictures of
+Typ-79-C without untranslated, half-translated or shortened text, and the chooser of the color schemes was looked at
+on the picture. The pointer test as for 5.10.0, 212 points each in landscape and portrait. Resolution and graphics
+in the options, 38 points (the notes for 5.10.0 and 5.10.1 said 40, which was a miscount and has been corrected).
+Looked at on the picture: all eleven schemes on the “Flight” sheet, plus Combat with a
+missile warning, On foot, the options and portrait. The check of the chooser (605 points) and the measurement of the
+sounds did not run: nothing about them has changed. One tiny deviation in turquoise: the “Data” light on the housing
+is now drawn in the dark color of the scheme when idle (#0e453f instead of #0e3a34).
 
 Not tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from
 a tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still
