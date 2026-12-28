@@ -47,7 +47,41 @@ var (
 	pGetWindowRect       = user32.NewProc("GetWindowRect")
 	pIsZoomed            = user32.NewProc("IsZoomed")
 	pGetUILanguage       = kernel32.NewProc("GetUserDefaultUILanguage")
+	pGetForeground       = user32.NewProc("GetForegroundWindow")
+	pGetWindowPID        = user32.NewProc("GetWindowThreadProcessId")
 )
+
+var vornMerk struct {
+	sync.Mutex
+	h       uintptr
+	cockpit bool
+}
+
+// vordergrund sagt fürs Messprotokoll, welches Fenster vorn ist: das Spiel ("spiel"), das eigene App-Fenster ("cockpit") oder
+// etwas anderes ("anderes"). Verglichen wird die Prozessnummer mit der des Spiels, beim eigenen Fenster Klasse und Titel.
+// Was sonst vorn ist, wird weder gemerkt noch aufgeschrieben. Läuft das Cockpit als Reiter eines normalen Browsers, zählt
+// es als "anderes": Dann sagt die Meldung der Anzeige selbst, ob sie den Fokus hat.
+func vordergrund() string {
+	h, _, _ := pGetForeground.Call()
+	if h == 0 { // während eines Fensterwechsels oder am Sperrbildschirm ist kurz gar nichts vorn
+		return "anderes"
+	}
+	var pid uint32
+	pGetWindowPID.Call(h, uintptr(unsafe.Pointer(&pid)))
+	if s := spielPIDKurz(); s != 0 && int(pid) == s {
+		return "spiel"
+	}
+	vornMerk.Lock()
+	defer vornMerk.Unlock()
+	if h != vornMerk.h {
+		vornMerk.h = h
+		vornMerk.cockpit = strings.HasPrefix(windowText(pGetClassName, h), "Chrome_WidgetWin") && windowText(pGetWindowText, h) == "SC Cockpit"
+	}
+	if vornMerk.cockpit {
+		return "cockpit"
+	}
+	return "anderes"
+}
 
 // systemLang nennt die Sprache der Windows-Oberfläche: Deutsch oder, für alles andere, Englisch.
 func systemLang() string {

@@ -18,6 +18,10 @@
 - Option „Schaden am Schiffsbild“ (Optionen, Darstellung) in drei Stufen: „Aus“, „Nur Anlagen“ (nur was das Spiel
   meldet: Anlagen und der Rand in der Farbe des Rumpfs) und „Anlagen und Trefferseite“ (ab Werk).
 - Demo: „Treffer von der Seite“ unter Vorführen zeigt den Ablauf in einer halben Minute.
+- Messprotokoll: Jede Zeile sagt jetzt, unter welchen Umständen gemessen wurde. Je Anzeige: wie lange die Seite
+  sichtbar war und den Fokus hatte, wie groß Fenster und Bildschirm sind, welche Güte-Einstellungen gelten und wie
+  viele Bilder sie rechnete. Am PC dazu, ob das Spiel, das Cockpit-Fenster oder etwas anderes vorn war (Windows und
+  Linux mit X11). Welches andere Programm vorn war, steht nicht darin.
 
 ### Geändert
 
@@ -33,6 +37,7 @@
 - Mit dem echten Spiel ist die Zuordnung der Seite nicht geprüft. Sie kann danebenliegen, etwa wenn Geschosse den
   Schild durchschlagen, ohne ihn zu senken, oder wenn das Spiel Schild und Rumpf zeitlich weit auseinander meldet.
   Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
+- Ob das Messprotokoll das Spiel im Vordergrund richtig erkennt, ist unter echtem Windows nicht geprüft.
 
 ## 5.13.0 (28.12.2026), gegenüber 5.12.0
 

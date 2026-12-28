@@ -33,6 +33,10 @@ Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `REA
 - **In den Optionen in drei Stufen schaltbar.** „Aus“, „Nur Anlagen“ (nur was das Spiel meldet) und „Anlagen und
   Trefferseite“ (ab Werk). Optionen, Darstellung.
 - **Demo: „Treffer von der Seite“.** Unter Vorführen zeigt die Demo den Ablauf in einer halben Minute.
+- **Das Messprotokoll sagt, unter welchen Umständen gemessen wurde.** Je Anzeige, wie lange die Seite sichtbar war
+  und den Fokus hatte, wie groß Fenster und Bildschirm sind, welche Güte-Einstellungen gelten und wie viele Bilder
+  sie rechnete. Am PC dazu, ob das Spiel, das Cockpit-Fenster oder etwas anderes vorn war. Siehe „Wenn etwas nicht
+  geht“, Hänger oder Aussetzer.
 
 Was mit dem echten Spiel noch offen ist, steht unter „Stand der Prüfung“.
 
@@ -1283,9 +1287,13 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   `"D:\\Spiele\\StarCitizen"`.
 - **Tasten sind blass**: „Game Telemetry Actions“ im Spiel einschalten.
 - **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Optionen, Programm, am PC), spielen, danach „Messprotokoll
-  speichern“. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Namen,
-  Passphrase, Kontostand, Ort und Server stehen nicht darin. Die Dateien liegen im Ordner `messung` neben dem Programm,
-  höchstens fünf zu je 4 MB. Gesendet wird nichts.
+  speichern“. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Seit
+  5.14.0 steht dabei, unter welchen Umständen gemessen wurde: je Anzeige, wie lange die Seite sichtbar war und den
+  Fokus hatte, die Größe von Fenster und Bildschirm, ihre Güte-Einstellungen (in Typ-79-C etwa Güte, Auflösung,
+  Bildrate, Krisseln) und wie viele Bilder sie rechnete. Am PC hält das Programm fest, ob das Spiel, das eigene
+  Cockpit-Fenster oder etwas anderes vorn war (unter Windows und unter Linux mit X11, sonst fehlt die Angabe).
+  Welches andere Programm vorn war, liest es nicht aus. Namen, Passphrase, Kontostand, Ort und Server stehen nicht
+  darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
   einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
 - **Rüstung bleibt leer**: „Diagnose speichern“ (Optionen, Programm). Die Datei zeigt
@@ -1708,9 +1716,14 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     2760 davon übersprungen und verglichen, keines sähe anders aus; mit „Bewegung reduzieren“ entstehen im Kampf mit
     Schaden 18 von 90 Bildern, das Fenster „Schiff“ malt also nicht dauernd neu.
   - Wie in 5.13.0 und ohne Befund: Bedienprobe mit echtem Zeiger quer und hochkant je 213 Punkte, Auswahl beim Start
-    606 Punkte, Farbschemata 102, Stabilität von Klassik und Leitstand 58 Punkte. Englisch: alle 35 Bilder von
-    Typ-79-C (neu: Treffer von der Seite) ohne unübersetzten, halb übersetzten oder gekürzten Text. Die Tests im
-    Programm laufen durch, das Windows-Programm lässt sich bauen.
+    606 Punkte, Farbschemata 102. Englisch: alle 35 Bilder von Typ-79-C (neu: Treffer von der Seite) ohne
+    unübersetzten, halb übersetzten oder gekürzten Text. Die Tests im Programm laufen durch, das Windows-Programm
+    lässt sich bauen.
+  - Messprotokoll: Stabilität von Klassik und Leitstand jetzt 63 Punkte, alle bestanden. Neu darin: Jede Ansicht
+    meldet Fenstergröße, Sichtbarkeit und Güte-Einstellungen, und eine Seite, die drei Sekunden verdeckt war, meldet
+    drei Sekunden weniger Sichtbarkeit. Typ-79-C und die Stufe „Voll“ der Klassik am laufenden Programm angesehen:
+    Einstellungen und Bildzähler stimmen. Welches Fenster vorn ist, ist unter Linux an einem Test-Bildschirm mit
+    gestellten Fenstern geprüft (Spiel, Cockpit-Fenster, Browser, anderes Programm, keines).
 
   Nicht gelaufen sind Auflösung und Grafik, der direkte Leseweg des Schirms, Figur, erfundene Zeilen, Töne und die
   Leistungsmessung: An ihnen hat sich nichts geändert. Dieser Mangel kam bei der Prüfung heraus und ist behoben: Die
@@ -1742,6 +1755,8 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   endet (wie genau das Spiel Restzeit und Reststrecke am Ende meldet, weiß ich nicht), ob ein Dampener den Flugmodus
   wirklich im Spulen hält (das ist eine Annahme), ob das Spiel die elf Schiffe unter den Klassennamen der Spieldaten
   meldet, und ob die Werte ab Werk im Spiel so gelten,
+- das Messprotokoll (5.14) unter echtem Windows: ob es das Spiel im Vordergrund richtig erkennt. Dieser Teil ist für
+  Windows nur übersetzt, und unter Linux ist das echte Spiel unter Wine nicht probiert,
 - den Schaden am Schiffsbild (5.14) mit dem echten Spiel: ob die geschätzte Seite zu dem passt, was das Hologramm im
   Spiel zeigt. Offen ist, wie das Spiel Schild und Rumpf bei einem Treffer zeitlich meldet, ob Ballistik den Rumpf
   trifft, ohne den Schild zu senken (dann bleibt der Verlust ohne Seite), in welcher Reihenfolge es zwei und vier

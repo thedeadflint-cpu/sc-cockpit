@@ -722,6 +722,7 @@ func main() {
 	app.glog = newGameLog(app)
 	app.mess = newMessung(app.path("messung"))
 	app.mess.clientsN = app.hub.zaehle
+	app.mess.vorn, app.mess.monitore = vordergrund, monitorList
 	if *diag {
 		rep := app.glog.Report(app.lang(nil))
 		os.WriteFile(app.path("gamelog-test.txt"), []byte(rep), 0o644)

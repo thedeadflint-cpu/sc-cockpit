@@ -33,6 +33,9 @@ non-commercial use only. The German guide `LIESMICH.md` is the more detailed one
 - **Three levels in the options.** “Off”, “Systems only” (only what the game reports) and “Systems and hit side”
   (default). Options, Appearance.
 - **Demo: “Hit from the side”.** Under the demo showcases, it plays the sequence in half a minute.
+- **The measurement log says under which conditions it measured.** Per display: how long the page was visible and
+  had the focus, the size of window and screen, its quality settings and how many frames it computed. On the PC also
+  whether the game, the cockpit window or something else was in front. See “Troubleshooting”, stutters or dropouts.
 
 What is still open with the real game is listed under “State of testing”.
 
@@ -1036,6 +1039,14 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 - **Passphrase rejected or missing**: enter the passphrase from the game options under Options,
   “Connection and demo” (on the PC only).
 - **Keys are pale**: enable “Game Telemetry Actions” in the game.
+- **Stutters or dropouts**: switch on “Measurement log” (Options, Program, on the PC), play, then “Save measurement
+  log”. A line is added every five seconds: data packets, gaps, computing time, frame sequence of the displays. Since
+  5.14.0 it also says under which conditions it measured: per display, how long the page was visible and had the
+  focus, the size of window and screen, its quality settings (in Typ-79-C for example quality, resolution, frame rate,
+  flicker) and how many frames it computed. On the PC the program records whether the game, its own cockpit window
+  or something else was in front (under Windows and under Linux with X11, otherwise the entry is missing). It does
+  not read which other program was in front. Names, passphrase, balance, location and server are not in it. The files
+  are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
 - **Settings are gone after a restart**: should no longer happen. Check that a `profile.json`
   appears next to `SC-Cockpit.exe`. If you start the program straight from the ZIP, it runs
   from a temporary folder; it then keeps settings and profiles under `%APPDATA%\SC Cockpit`
@@ -1365,9 +1376,13 @@ landscape and portrait, 1316 checks, 1263 intermediate frames and 3840 texture c
 the picture, 43 cases in landscape and portrait: 8060 frames, 2760 of them skipped and compared, none would look
 different; with “Reduce motion” 18 of 90 frames are computed in combat with damage, so the window “Ship” is not
 repainted all the time. As for 5.13.0 and without a finding: the pointer test in landscape and portrait, 213 points
-each, the chooser 606 points, the color schemes 102, stability of Classic and Leitstand 58 points. English: all 35
+each, the chooser 606 points, the color schemes 102. English: all 35
 pictures of Typ-79-C (new: hit from the side) without untranslated, half-translated or shortened text. The tests in
-the program pass, the Windows program builds. Resolution and graphics, the direct reading path of the screen, the
+the program pass, the Windows program builds. Measurement log: stability of Classic and Leitstand now 63 points, all
+passed. New in it: every view reports window size, visibility and quality settings, and a page that was hidden for
+three seconds reports three seconds less visibility. Typ-79-C and the level “Full” of Classic were looked at on the
+running program: settings and frame counters are right. Which window is in front was tested under Linux on a test
+display with staged windows (game, cockpit window, browser, another program, none). Resolution and graphics, the direct reading path of the screen, the
 figure, the invented lines, the sounds and the performance measurement did not run: nothing about them has changed.
 This defect came out of testing and was fixed: the sides were lost as soon as the page reloaded, for example because
 a second device in the same profile changed an option. Now the browser remembers them for the session.
@@ -1376,6 +1391,8 @@ Not tested: damage on the ship outline (5.14) with the real game: whether the es
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
 without lowering the shield (then the loss stays without a side), in which order it reports two and four shield faces
 (assumed: front, rear, left, right, as the shield ring has always shown them) and how many faces which ship has. Also
+not tested: whether the measurement log recognizes the game in front under real Windows; that part was only compiled
+for Windows, and under Linux the real game under Wine was not tried. Also
 not tested: the new features of 5.13 with a real graphics card and the real game: how much the rest in the picture
 saves there, how “Reduced” looks on a real screen, and whether the defense hint and “Landed. Service?” in Typ-79-C
 come at the right time with real values (the rules are the same as in Classic and Leitstand). Also not tested: the

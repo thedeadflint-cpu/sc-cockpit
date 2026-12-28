@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -162,10 +163,35 @@ func TestKassenbuchKommtMit(t *testing.T) {
 	pruefe(t, "nicht überschrieben", string(b), `{"v":1}`)
 }
 
+// Was eine Ansicht über ihre Einstellungen meldet, kommt nur gesiebt in die Datei.
+func TestMessGüte(t *testing.T) {
+	roh := map[string]any{"guete": "hoch", "bildrate": 30.0, "glatt": false, "bild_b": 1920.0, "krissel": "voll",
+		"Name": "x", "zu_langer_name_fuer_ein_feld": 1.0, "leer zeichen": 1.0, "text": "Basti fliegt nach Hurston", "pfad": "C:\\Users", "liste": []any{1.0}, "kind": map[string]any{"a": 1.0}, "nichts": nil, "": 1.0}
+	g := messGüte(roh)
+	pruefe(t, "durchgelassen", fmt.Sprint(g), "map[bild_b:1920 bildrate:30 glatt:false guete:hoch krissel:voll]")
+	viele := map[string]any{}
+	for i := 0; i < 40; i++ {
+		viele[fmt.Sprintf("k%02d", i)] = float64(i)
+	}
+	pruefe(t, "höchstens 16 Einträge", len(messGüte(viele)), 16)
+	pruefe(t, "nichts gemeldet", len(messGüte(nil)), 0)
+}
+
 func TestMessprotokoll(t *testing.T) {
 	m := newMessung(filepath.Join(t.TempDir(), "messung"))
 	now := time.Date(2026, 12, 22, 20, 0, 0, 0, time.UTC)
 	m.jetzt = func() time.Time { return now }
+	// Vordergrund: erst das Spiel, ab Sekunde 4 ein anderes Programm. Zwei Bildschirme.
+	start := now
+	m.vorn = func() string {
+		if now.Sub(start) < 4*time.Second {
+			return "spiel"
+		}
+		return "anderes"
+	}
+	m.monitore = func() []map[string]any {
+		return []map[string]any{{"i": 1, "w": 2560, "h": 1440, "x": 0, "y": 0, "haupt": true}, {"i": 2, "w": 1080, "h": 1920, "x": 2560, "y": 0, "haupt": false}}
+	}
 	m.paket()
 	pruefe(t, "aus: keine Datei", len(m.dateien()), 0)
 	m.schalte(true)
@@ -188,6 +214,33 @@ func TestMessprotokoll(t *testing.T) {
 	for _, w := range []string{`"art":"start"`, `"art":"takt"`, `"art":"spiel_stumm"`, `"qt":"TRAVELING"`, `"pause_s":7`, `"art":"ende"`} {
 		pruefe(t, w, strings.Contains(s, w), true)
 	}
+	// Was vorn war: erste Zeile ganz das Spiel, danach nichts mehr davon. Die Bildschirme stehen in der Startzeile, ohne ihre Lage.
+	var takte []map[string]any
+	for _, z := range strings.Split(strings.TrimSpace(s), "\n") {
+		var v map[string]any
+		if json.Unmarshal([]byte(z), &v) != nil {
+			t.Fatalf("keine JSON-Zeile: %s", z)
+		}
+		if v["art"] == "takt" {
+			takte = append(takte, v)
+		}
+		if v["art"] == "start" {
+			pruefe(t, "Bildschirme in der Startzeile", fmt.Sprint(v["monitore"]), "[map[b:2560 h:1440 haupt:true] map[b:1080 h:1920 haupt:false]]")
+		}
+	}
+	pruefe(t, "Zeilen im Takt", len(takte) >= 3, true)
+	pruefe(t, "erste Zeile: Spiel vorn", fmt.Sprint(takte[0]["vorn"], " ", takte[0]["spiel_vorn_s"]), "anderes 4")
+	pruefe(t, "zweite Zeile: anderes vorn", fmt.Sprint(takte[1]["vorn"], " ", takte[1]["spiel_vorn_s"]), "anderes 0")
+	pruefe(t, "Summe je Zeile höchstens ihre Dauer", takte[0]["spiel_vorn_s"].(float64) <= takte[0]["sek"].(float64), true)
+	m.vorn = func() string { return "" } // nicht feststellbar: Die Felder fehlen
+	m.schalte(true)
+	for i := 0; i < 12; i++ {
+		now = now.Add(500 * time.Millisecond)
+		m.schritt()
+	}
+	m.schalte(false)
+	b, _ = os.ReadFile(m.dateien()[len(m.dateien())-1])
+	pruefe(t, "ohne Auskunft kein Feld", strings.Contains(string(b), `"art":"takt"`) && !strings.Contains(string(b), "vorn"), true)
 	for _, w := range []string{"4711", "Geheimort", "Cutlass"} {
 		pruefe(t, "nichts Privates: "+w, strings.Contains(s, w), false)
 	}

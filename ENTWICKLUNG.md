@@ -210,6 +210,32 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt, was sie brauchen und welche älteren Skripte noch Schritte für
   die entfernte MFD-Ansicht enthalten, steht in `pruefwerkzeug/LIESMICH.md`.
 
+### Messprotokoll
+
+Das Messprotokoll (`bridge/messung.go`, Baustein `MESS` in `ui/gemeinsam.js`) schreibt Zeilen im Format JSONL in den
+Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
+
+- `start`: Version, System, Kerne, seit 5.14.0 `monitore` (Breite `b`, Höhe `h`, `haupt`), soweit das System sie nennt.
+- `takt`, alle fünf Sekunden vom Programm: Pakete des Spiels, größte Lücke, Rechenzeit, verbundene Anzeigen, Lage des
+  Spiels (`spiel_fps`, `gpu_ms` und weitere aus `game.debug`). Seit 5.14.0 `vorn` (`spiel`, `cockpit`, `anderes`) und
+  `spiel_vorn_s`, die Sekunden dieser Zeile mit dem Spiel im Vordergrund. Beides fehlt, wo es sich nicht feststellen
+  lässt (Wayland ohne X, andere Systeme). `cockpit` heißt nur das eigene App-Fenster; als Reiter eines normalen
+  Browsers zählt das Cockpit als `anderes`, dann sagt `fokus` der Anzeige, ob sie vorn war. Die Funktion `vordergrund`
+  steht je System in `sys_windows.go`, `x11_linux.go` und `sys_other.go`. Sie vergleicht nur und schreibt nie auf,
+  welches andere Programm vorn ist.
+- `anzeige`, alle zehn Sekunden je Browser: `pakete`, `bilder` (gezeichnete Pakete), `haenger`, `max_hang_ms`. Seit
+  5.14.0 `sek` (Länge der Spanne; viel mehr als 10 heißt, der Browser hatte die Seite eingefroren), `sichtbar_s`,
+  `fokus_s`, `fokus`, `breite`, `hoehe`, `dpr`, `schirm_b`, `schirm_h`, `vollbild` und `guete`.
+- `guete` kommt von der Ansicht: Sie setzt `MESS.lage` auf eine Funktion, die wenige kurze Werte zurückgibt. Klassik
+  und Leitstand: `anim`, `hz`, `ruhig`, `puls`, `schleife`, `takte`. Typ-79-C: `guete` (die laufende Stufe),
+  `guete_wahl`, `aufl`, `glatt`, `bildrate`, `ruhig`, `krissel`, `puls`, `bild_b`, `bild_h` (gerechnete Bildpunkte),
+  `takte` (Durchläufe der Bildschleife seit der letzten Meldung) und `bilder_3d` (davon gerechnete Bilder). Zähler
+  setzt die Funktion bei jedem Aufruf zurück. Das Programm siebt (`messGüte`): höchstens 16 Einträge, Namen aus
+  Kleinbuchstaben, Ziffern und Unterstrich, Werte nur Zahl, Ja/Nein oder ein Wort bis 16 Zeichen. Freier Text kommt so
+  nicht in die Datei. Eine neue Ansicht setzt `MESS.ansicht` und `MESS.lage`.
+- Bekannte Schwäche (nicht behoben): Wacht ein eingefrorener, verdeckter Reiter auf, zählt `MESS.tick` die ganze Pause
+  als Hänger. Solche Zeilen erkennt man an `sek` weit über 10 und kleinem `sichtbar_s`.
+
 ## Neue Version veröffentlichen
 
 1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub

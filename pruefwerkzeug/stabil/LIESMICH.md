@@ -31,8 +31,12 @@ prüft die Routen nicht mit.
   Danach ist die Anzeige sofort wieder aktuell und der Hinweis wieder weg.
 - Die Seite selbst hängt 12 Sekunden. Danach wertet sie nur den neuesten Stand aus und holt nichts Altes nach.
   Das Messprotokoll hat den Hänger bemerkt.
+- Das Messprotokoll zählt, wie lange die Seite sichtbar war: Gilt sie drei Sekunden lang als verdeckt, meldet sie
+  drei Sekunden weniger. Der Test-Browser verdeckt keine Seite, darum gibt die Prüfung `document.hidden` vor.
 - In der Datei des Messprotokolls stehen Takt, Schweigen und Anzeigen, aber weder Name, Passphrase, Ort, Server
-  noch Kontostand.
+  noch Kontostand. Jede Zeile einer Anzeige nennt Fenstergröße, Sichtbarkeit, Fokus und die Güte-Einstellungen der
+  Ansicht (seit 5.14.0), eine Ansicht der Version 2 dazu die gerechneten Bilder. Das Fenster im Vordergrund steht nur
+  als „spiel“, „cockpit“ oder „anderes“ darin, oder gar nicht.
 
 **Trading.** Standort, Routen, Schiff und Kassenbuch bleiben im Hauptmenü, nach der Rückkehr ohne gemeldeten Ort, nach
 einem Absturz des Spiels und nach einem Neustart des Programms ohne Spiel. Der Reiter Trading bleibt dabei lesbar und
@@ -47,7 +51,7 @@ klassische Ansicht im Sprung beim 2,5-Fachen, das war dort die größte Last.
 darf 10 Sekunden lang keine Seite mehr neu laden und niemand das Profil schreiben, und alle zeigen laufend Daten.
 Schreibt jede feste Adresse ihre Ansicht beim Laden ins Profil, laden sich die Seiten sonst gegenseitig endlos neu.
 
-Gegenprobe vom 23.12.2026: 5.4.0 besteht alle 58 Punkte, 5.3 fällt in den Teilen Sprung, Trading und Last durch
+Seit 5.14.0 sind es 63 Punkte (fünf zum Messprotokoll kamen dazu). Gegenprobe vom 23.12.2026: 5.4.0 besteht alle 58 Punkte, 5.3 fällt in den Teilen Sprung, Trading und Last durch
 (20, 11 und 1 Fehler).
 
 ## Wie gemessen wird

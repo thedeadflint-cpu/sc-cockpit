@@ -2239,6 +2239,7 @@ function loopCheck(){ // Schleife bei Bedarf starten: nur bei „Voll“
 function animate(ts){
   if (!loopWanted()){ rafOn=false; document.body.classList.remove("starsLive"); stSig=""; kick(); return; }
   if (MOUNTED.has("hero")) requestAnimationFrame(animate); else setTimeout(()=>requestAnimationFrame(animate), 40); // nur die Figur: rund zwanzig Bilder je Sekunde
+  rafN++;
   const takt = ts-lastR; lastR = ts; // Abstand zweier Aufrufe: der Takt des Bildschirms
   if (lastA && !document.hidden){ const l=ts-lastA; if (l>150 && l<5000) zaeh+=l; else if (l<=150) zaeh=Math.max(0,zaeh-l/2); if (zaeh>2500){ zaeh=0; bremseBis=performance.now()+30000; } }
   // Obergrenze: Ein schneller Bildschirm (120, 144, 240 Hz) zeichnet nur jedes zweite bis vierte Bild, gleichmäßig und nie öfter als 60-mal je Sekunde.
@@ -2334,6 +2335,9 @@ let HZ=10;
 function mapGL(m){ const inj={}; for (const k in (m.verletzt||{})){ const v=m.verletzt[k]; inj[k]={sev:v.sev, tier:v.tier, atMs:v.at}; }
   return {ok:!!m.ok, slots:m.slots||{}, waffen:m.waffen||[], sonst:m.sonst||[], injuries:inj, known_player:!!m.spieler, namen:!!m.namen, stand:DATUM(m.stand||""), reason:m.grund||""}; }
 MESS.ansicht=LOOK;
+// Messprotokoll: unter welchen Einstellungen gemessen wurde. schleife: Die Dauerschleife der Stufe „Voll“ läuft gerade. takte: ihre Durchläufe seit der letzten Meldung.
+let messTakt=0, rafN=0;
+MESS.lage=()=>{ const o={anim:["aus","dezent","voll"][AN], hz:HZ, ruhig:CALM, puls:CFG.puls!==0, schleife:rafOn, takte:rafN-messTakt}; messTakt=rafN; return o; };
 function connect(){
   STROM.oeffne("/events?hz="+HZ, {
     s:m=>{ wsOpen=true; conn={state:m.state, detail:m.detail||""}; bridgeVer=m.v||""; if(m.state==="demo") startDemo(); kick(); },

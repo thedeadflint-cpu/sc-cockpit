@@ -1,7 +1,7 @@
 /* Startprogramm der Version 2 (Typ 79). Reihenfolge: Engine starten, Schriften und Datentabellen laden, Gerät bauen, Datenstrom öffnen,
    einschalten. Die Seite (typ79.html) bringt den gemeinsamen Teil mit: Profil, Sprache, Datenstrom, Trading, Inventar, Discord,
    AFK-Erinnerung. Hier wird nur verdrahtet. */
-import { Engine } from './kern/engine.js';
+import { Engine, RUHIG } from './kern/engine.js';
 import { ladeSchriften } from './kern/zeichner.js';
 import { W, ladeDaten } from './daten/modell.js';
 import { DEMO } from './daten/demo.js';
@@ -25,6 +25,15 @@ export async function start() {
   await Promise.all([ladeSchriften(), ladeDaten()]);
   const regie = new Regie(engine, TypC);
   engine.vorBild.push((t, dt) => regie.takt(t, dt));
+  // Messprotokoll: unter welchen Einstellungen gemessen wurde. takte zählt die Durchläufe der Bildschleife seit der letzten Meldung,
+  // bilder_3d die davon gerechneten Bilder (der Rest sah aus wie das vorige, siehe „Ruhe“). bild_b und bild_h: gerechnete Bildpunkte.
+  let mTakt = 0, mBild = 0;
+  MESS.lage = () => {
+    const E = regie.E, o = { guete: engine.guete, guete_wahl: String(E.guete), aufl: String(engine.aufl), glatt: !!engine.glatt, bildrate: engine.fps, ruhig: RUHIG.matches, krissel: regie.krissel(), puls: E.puls !== false,
+      bild_b: engine.bw, bild_h: engine.bh, takte: engine.bildNr - mTakt, bilder_3d: engine.gerechnet - mBild };
+    mTakt = engine.bildNr; mBild = engine.gerechnet;
+    return o;
+  };
 
   // Datenstrom vom Programm. Läuft die Demo, bleiben die Pakete des Spiels liegen.
   regie.verbinde = () => STROM.oeffne('/events?hz=10', {

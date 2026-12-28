@@ -38,6 +38,7 @@ HELL_MIN = 0.75  # dunkler als das gilt als abgedunkelt. Gemessen: 5.3 fiel auf 
 LAST_MAX = 1.5   # Last im Sprung, gemessen an der klassischen Ansicht im Flug. Gemessen: 5.3 lag beim 2,5-Fachen, 5.4 beim 0,95-Fachen
 RUHE_S = 10      # so lange darf sich bei mehreren Geräten im selben Profil nichts mehr tun
 UEX_S = 150      # so lange darf das erste Laden der Handelspreise dauern. Braucht UEX länger, vergleicht der Teil „handel“ die Routen nicht
+VERDECKT_S = 3   # so lange gilt die Seite im Messprotokoll-Teil als verdeckt
 ALT_MAX = 2      # so viele Pakete von vor einem Hänger darf die Seite danach noch auswerten. Gemessen: 5.3 holte über 100 nach, 5.4 keines bis eines
 SAGT_ES = r"stumm|keine daten|sendet gerade nichts|schweigt|antwortet nicht|keine antwort"  # so nennt eine Ansicht ein Spiel, das nichts schickt
 
@@ -328,6 +329,27 @@ async def teil_sprung(p, programm, ansichten, b, bilder):
             b.pruefe(f"{s.name}: nach {BLOCK_S} s Hänger nur der neueste Stand, nichts wird nachgeholt", r["alte"] <= ALT_MAX and r["n"] <= 25 * r["s"] + 5 and 0 <= r["alter"] < 1500,
                      f"{r['n']} Pakete in {r['s']:.1f} s ausgewertet, davon {r['alte']} älter als 2 s, das letzte {r['alter']} ms alt")
 
+        # ---- Messprotokoll: wie lange die Seite sichtbar war. Gleich nach einer Meldung gilt die Seite VERDECKT_S lang als verdeckt
+        # (der Test-Browser verdeckt keine Seite, darum antwortet hier document.hidden nach Vorgabe), die nächste Meldung muss das zeigen.
+        async def neue_meldung(ab, frist):
+            ende = time.time() + frist
+            while time.time() < ende and not all(len(s.meldungen) > ab[s.name] for s in seiten):
+                await asyncio.sleep(0.1)
+        ab = {s.name: len(s.meldungen) for s in seiten}
+        await neue_meldung(ab, 12)
+        ab = {s.name: len(s.meldungen) for s in seiten}
+        verdecke = """v => { if (!('__hid' in window)) Object.defineProperty(document, 'hidden', {configurable: true, get: () => !!window.__hid});
+            window.__hid = v; document.dispatchEvent(new Event('visibilitychange')); }"""
+        await asyncio.gather(*(s.pg.evaluate(verdecke, True) for s in seiten))
+        await asyncio.sleep(VERDECKT_S)
+        await asyncio.gather(*(s.pg.evaluate(verdecke, False) for s in seiten))
+        await neue_meldung(ab, 12)
+        for s in seiten:
+            m = s.meldungen[ab[s.name]] if len(s.meldungen) > ab[s.name] else {}
+            sek, sicht, fokus = m.get("sek", 0), m.get("sichtbar_s", -1), m.get("fokus_s", -1)
+            b.pruefe(f"{s.name}: Messprotokoll zählt, wie lange die Seite sichtbar war", 9.5 <= sek <= 12 and abs(sek - sicht - VERDECKT_S) <= 0.6 and 0 <= fokus <= sicht + 0.01,
+                     f"Meldung über {sek} s, davon {sicht} s sichtbar und {fokus} s im Fokus, verdeckt waren {VERDECKT_S} s")
+
         # ---- Was im Messprotokoll steht
         await asyncio.sleep(1.5)
         for s in seiten:
@@ -336,6 +358,21 @@ async def teil_sprung(p, programm, ansichten, b, bilder):
             b.pruefe(f"{s.name}: keine Skriptfehler", not s.fehler, "; ".join(s.fehler[:3]))
         roh = stand.get("/api/messung", roh=True)
         zeilen = [json.loads(z) for z in roh.splitlines() if z.startswith("{")]
+        # Unter welchen Umständen gemessen wurde: Fenster 1080 mal 1920 wie geöffnet, Güte-Einstellungen der Ansicht, Bildzähler
+        for s in seiten:
+            name = next((str(x.get("ansicht", "")) for x in s.meldungen), "")
+            z = [x for x in zeilen if x["art"] == "anzeige" and x.get("ansicht") == name]
+            g = z[-1].get("guete", {}) if z else {}
+            soll = {"guete", "guete_wahl", "aufl", "glatt", "bildrate", "ruhig", "krissel", "puls", "bild_b", "bild_h", "takte", "bilder_3d"} if "bild_b" in g else {"anim", "hz", "ruhig", "puls", "schleife", "takte"}
+            fenster = bool(z) and all(x.get("breite") == 1080 and x.get("hoehe") == 1920 and x.get("schirm_b", 0) > 0 and x.get("schirm_h", 0) > 0 and x.get("dpr", 0) > 0 for x in z)
+            felder = bool(z) and all(isinstance(x.get(k), t) for x in z for k, t in (("fokus", bool), ("vollbild", bool), ("sek", (int, float)), ("sichtbar_s", (int, float)), ("fokus_s", (int, float))))
+            b.pruefe(f"{s.name}: Messprotokoll nennt Fenstergröße, Sichtbarkeit und Güte-Einstellungen", fenster and felder and set(g) == soll,
+                     f"{len(z)} Zeilen, Fenster {z[-1].get('breite')} x {z[-1].get('hoehe')}, Güte: {json.dumps(g, ensure_ascii=False)}" if z else "keine Zeile dieser Ansicht in der Datei")
+            if "bilder_3d" in g:
+                b.pruefe(f"{s.name}: Messprotokoll zählt die gerechneten Bilder der 3D-Kette", any(0 < x.get("guete", {}).get("bilder_3d", 0) <= x.get("guete", {}).get("takte", 0) for x in z),
+                         ", ".join(f"{x.get('guete', {}).get('bilder_3d')} von {x.get('guete', {}).get('takte')}" for x in z[-3:]))
+        vorn = {x.get("vorn", "") for x in zeilen if x["art"] == "takt"}
+        b.pruefe("Messprotokoll: Fenster im Vordergrund nur als Spiel, Cockpit, anderes oder gar nicht", vorn <= {"", "spiel", "cockpit", "anderes"} and all(x.get("spiel_vorn_s", 0) <= x.get("sek", 0) + 0.6 for x in zeilen if x["art"] == "takt"), ", ".join(sorted(vorn)) or "nicht feststellbar")
         arten = {z["art"] for z in zeilen}
         pause = max([z.get("pause_s", 0) for z in zeilen if z["art"] == "spiel_wieder_da"] or [0])
         b.pruefe("Messprotokoll: Takt, Schweigen des Spiels und Anzeigen stehen in der Datei", {"start", "takt", "spiel_stumm", "spiel_wieder_da", "anzeige"} <= arten, ", ".join(sorted(arten)))
