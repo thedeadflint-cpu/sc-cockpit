@@ -7,7 +7,12 @@
    sondern einmal in ein eigenes Bild (rtHaus) und erst wieder, wenn sich sein Licht oder eine seiner Flächen ändert (hausNeu,
    hausKennung der Röhren). Der Schirm steht darin als Platzhalter ohne Deckung (FS_LOCH). Mit jedem Bild wird das Gehäuse nur
    kopiert, und die Schirme (eigene Szene: schirme) malen sich dort hinein, wo es sie frei lässt. Die Kantenglättung (glatt)
-   gilt dem Bild des Gehäuses: Sie kostet darum nur dann Rechenzeit, wenn es neu entsteht. */
+   gilt dem Bild des Gehäuses: Sie kostet darum nur dann Rechenzeit, wenn es neu entsteht.
+
+   Ruhe: Ein Bild, das Punkt für Punkt dem vorigen gliche, wird nicht gerechnet. Der Bildschirm zeigt dann weiter das letzte.
+   Neu gerechnet wird, wenn eine Röhre es verlangt (leuchte in roehre.js: neu gemalt, Nachleuchten klingt aus, ein Wert des
+   Shaders hat sich geändert, Krisseln oder Störung laufen), wenn das Gehäuse neu entsteht, wenn das Korn des Schlussbilds
+   läuft, wenn sich Größe oder Einstellungen ändern (muss), am Prüfstand (FILM) immer, und sonst einmal je Sekunde. */
 import * as THREE from '../lib/three.module.js';
 import { VS_VOLL, FS_HELL, FS_RUNTER, FS_HOCH, FS_SCHLUSS, FS_KOPIE } from './shader.js';
 
@@ -22,14 +27,15 @@ const QUER = [1600, 900], ABSTAND = (QUER[1] / 2) * LUFT / Math.tan(FOV / 2 * RA
 /* Auflösungen zur Wahl: lange und kurze Seite des Bildes in Bildpunkten. Gerechnet wird in der Auflösung des Bildschirms,
    höchstens in der gewählten. „Automatisch“ nimmt die Grenze der Gütestufe. */
 export const AUFL = { fhd: [1920, 1080], wqhd: [2560, 1440], uhd: [3840, 2160] };
-/* Gütestufen: höchste Auflösung der Automatik, Stufen des Überstrahlens (ab einem Viertel der Bildgröße), Bildrate.
-   Gerechnet werden in jeder Stufe 30 Bilder je Sekunde: Der Schirm malt höchstens so oft neu (typ/c.js), bis 5.10 zeigte
-   darum jedes zweite von 60 Bildern denselben Inhalt noch einmal. */
+/* Gütestufen: höchste Auflösung der Automatik und Stufen des Überstrahlens (ab einem Viertel der Bildgröße). Die Bildrate
+   ist eine eigene Wahl (fps der Engine, Optionen): 30, 20 oder 15 Bilder je Sekunde, ab Werk 30. Mehr als 30 lohnt nicht:
+   Der Schirm malt höchstens so oft neu (typ/c.js). */
 export const GUETE = {
-  hoch: { aufl: 'uhd', stufen: 5, fps: 30 },
-  mittel: { aufl: 'wqhd', stufen: 4, fps: 30 },
-  sparsam: { aufl: 'fhd', stufen: 3, fps: 30 },
+  hoch: { aufl: 'uhd', stufen: 5 },
+  mittel: { aufl: 'wqhd', stufen: 4 },
+  sparsam: { aufl: 'fhd', stufen: 3 },
 };
+const KORN = 0.032;   // Stärke des Korns im Schlussbild bei vollem Krisseln
 
 export class Engine {
   constructor(canvas, rahmen) {
@@ -48,12 +54,15 @@ export class Engine {
     this.quadKamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.guete = 'mittel'; this.aufl = 'auto'; this.glatt = false; this.hausAlt = true; this.hausKs = ''; this.hausBilder = 0; this.kannHoch = false; this.hoch = false; this.beiFormat = null; this.abstand = ABSTAND;
     this.roehren = []; this.vorBild = []; this.ziele = [];
-    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, t: 0, wert: 30, langsam: 0 };
+    // fps: Obergrenze der Bildrate. krissel: Stärke von Rauschen und Korn, 1 = voll (setzeKrissel). muss: Das nächste Bild wird in jedem Fall gerechnet.
+    this.fps = 30; this.krissel = 1; this.muss = true; this.neuZeit = 0; this.kornLief = false; this.filmAlt = [];
+    // Bildrate: wert = Takte je Sekunde, neu = davon wirklich gerechnete Bilder
+    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, k: 0, t: 0, wert: 30, neu: 30, langsam: 0 };
     this.matHell = this.mat(FS_HELL, { tBild: null, uHalb: new THREE.Vector2(), uSchwelle: 0.62, uKnie: 0.5 });
     this.matRunter = this.mat(FS_RUNTER, { tBild: null, uHalb: new THREE.Vector2() });
     this.matHoch = this.mat(FS_HOCH, { tBild: null, tDazu: null, uHalb: new THREE.Vector2(), uStreu: 1, uAnteil: 1 });
     this.matKopie = this.mat(FS_KOPIE, { tBild: null });
-    this.matSchluss = this.mat(FS_SCHLUSS, { tSzene: null, tBluete: null, uBluete: 0.62, uKorn: 0.032, uVignette: 0.42, uSaum: 0.0035, uZeit: 0, uBelichtung: 1, uAufl: new THREE.Vector2(1, 1) });
+    this.matSchluss = this.mat(FS_SCHLUSS, { tSzene: null, tBluete: null, uBluete: 0.62, uKorn: KORN, uVignette: 0.42, uSaum: 0.0035, uZeit: 0, uBelichtung: 1, uAufl: new THREE.Vector2(1, 1) });
     this.film = this.matSchluss.uniforms;
     this.strahl = new THREE.Raycaster(); this.zeiger = new THREE.Vector2();
     this.#zeigerEin();
@@ -64,6 +73,11 @@ export class Engine {
       try { ro.observe(this.rahmen, { box: 'device-pixel-content-box' }); } catch (e) { ro.observe(this.rahmen); }
     }
     addEventListener('resize', () => this.passe());
+    // Nach einer Pause zeigt der Bildschirm nicht sicher noch das letzte Bild: Das nächste wird gerechnet. Nach einem Verlust der
+    // Grafik sind auch die Bilder im Grafikspeicher fort: Gehäuse und Zeichnungen entstehen neu.
+    document.addEventListener('visibilitychange', () => { this.muss = true; });
+    addEventListener('pageshow', () => { this.muss = true; });
+    canvas.addEventListener('webglcontextrestored', () => { this.muss = true; this.hausAlt = true; for (const q of this.roehren) q.neu(); });
   }
 
   mat(fs, uniforms, vs = VS_VOLL) {
@@ -82,6 +96,8 @@ export class Engine {
   setzeGlatt(an) { if (this.glatt === !!an) return; this.glatt = !!an; this.passe(true); }
   // Am Gehäuse hat sich etwas geändert (eine Leuchtfläche, ein Umbau): Sein Bild entsteht mit dem nächsten Bild neu
   hausNeu() { this.hausAlt = true; }
+  // Krisseln: Stärke von Rauschen (jede Röhre liest sie in leuchte) und Korn, 0 bis 1. Das Flimmern der Helligkeit gibt es nur bei 1.
+  setzeKrissel(f) { this.krissel = klemme(+f || 0, 0, 1); this.film.uKorn.value = KORN * this.krissel; this.muss = true; }
 
   /* Größe des Bildes an den Rahmen anpassen. Die Bühne bleibt ganz sichtbar, ein breiteres Fenster zeigt mehr vom Raum.
      Gerechnet wird in den Bildpunkten des Bildschirms, höchstens in der gewählten Auflösung. */
@@ -103,7 +119,7 @@ export class Engine {
     this.massstab = bh / 2 / (ABSTAND * tan);   // Bildpunkte je Bühnen-Einheit
     for (const z of [this.rtSzene, this.rtHaus, ...(this.rtRunter || []), ...(this.rtHoch || [])]) z && z.dispose();
     this.rtSzene = this.ziel(bw, bh);
-    this.rtHaus = this.ziel(bw, bh, { depthBuffer: true, samples: this.glatt ? 4 : 0 }); this.hausAlt = true;
+    this.rtHaus = this.ziel(bw, bh, { depthBuffer: true, samples: this.glatt ? 4 : 0 }); this.hausAlt = true; this.muss = true;
     // Überstrahlen: Die erste Stufe hat ein Viertel der Bildgröße, jede weitere die Hälfte der vorigen. Bis 5.10 begann es bei
     // der halben Größe: Die feinste Stufe von damals fehlt, ihr Gewicht trägt jetzt die erste (1 + 0,8).
     this.rtRunter = []; this.rtHoch = [];
@@ -160,17 +176,30 @@ export class Engine {
   halt() { cancelAnimationFrame(this.raf); this.raf = 0; }
 
   bild(jetzt) {
-    const G = GUETE[this.guete];
-    if (window.FILM) jetzt = window.FILM.t;
-    else if (jetzt - this.letzte < 1 / G.fps - 0.004) return; // Obergrenze der Stufe: Ein Bildschirm mit 60 Hz bekommt jedes zweite Bild, einer mit 144 Hz jedes fünfte
+    const film = !!window.FILM;
+    if (film) jetzt = window.FILM.t;
+    else if (jetzt - this.letzte < 1 / this.fps - 0.004) return; // Obergrenze der Bildrate: Bei 30 bekommt ein Bildschirm mit 60 Hz jedes zweite Bild, einer mit 144 Hz jedes fünfte
     const dt = klemme(jetzt - this.letzte, 0, 0.1); this.letzte = jetzt; this.zeit = jetzt; this.bildNr++;
     for (const f of this.vorBild) f(jetzt, dt);
-    for (const r of this.roehren) r.leuchte(dt, jetzt);
+    // Ruhe (siehe Kopf): Sieht das Bild aus wie das vorige, wird es nicht gerechnet
+    let neu = this.muss || film || jetzt - this.neuZeit >= 1 || jetzt < this.neuZeit; this.muss = false;
+    for (const r of this.roehren) if (r.leuchte(dt, jetzt)) neu = true;
     const R = this.renderer;
     // Gehäuse: nur neu, wenn sich sein Licht (der Schein der Schirme) oder eine seiner Flächen geändert hat
     let ks = ''; for (const r of this.roehren) ks += r.hausKennung() + '|';
-    if (this.hausAlt || ks !== this.hausKs) { this.hausAlt = false; this.hausKs = ks; this.hausBilder++; R.setRenderTarget(this.rtHaus); R.render(this.szene, this.kamera); }
-    // Bild der Szene: das Gehäuse als Kopie, darauf die Schirme, soweit es sie frei lässt
+    if (this.hausAlt || ks !== this.hausKs) { this.hausAlt = false; this.hausKs = ks; this.hausBilder++; R.setRenderTarget(this.rtHaus); R.render(this.szene, this.kamera); neu = true; }
+    // Schlussbild: Das Korn sieht in jedem Bild anders aus, solange es läuft. Sonst zählt, ob sich einer seiner Werte geändert hat.
+    const f = this.film, korn = f.uKorn.value > 0 && !RUHIG.matches, A = this.filmAlt, werte = [f.uBluete.value, f.uKorn.value, f.uVignette.value, f.uSaum.value, f.uBelichtung.value];
+    if (korn || korn !== this.kornLief || werte.some((v, i) => v !== A[i])) neu = true;
+    this.kornLief = korn; this.filmAlt = werte;
+    if (neu) { this.neuZeit = jetzt; this.zeichne(jetzt); }
+    // Bildrate messen: Takte und gerechnete Bilder. Zu langsam ist die Grafik, wenn die Takte nicht mehr nachkommen.
+    const m = this.fpsMess; m.n++; m.t += dt; if (neu) m.k++;
+    if (m.t >= 1) { m.wert = m.n / m.t; m.neu = m.k / m.t; m.langsam = m.wert < this.fps * 0.62 ? m.langsam + 1 : 0; m.n = 0; m.k = 0; m.t = 0; if (m.langsam >= 4 && this.selbstSparen && !film) { m.langsam = 0; this.selbstSparen(); } }
+  }
+  // Das Bild rechnen: das Gehäuse als Kopie, darauf die Schirme, soweit es sie frei lässt, dann Überstrahlen und Schlussbild
+  zeichne(jetzt) {
+    const R = this.renderer;
     this.matKopie.uniforms.tBild.value = this.rtHaus.texture; this.durchlauf(this.matKopie, this.rtSzene);
     for (const r of this.roehren) { r.u.tHaus.value = this.rtHaus.texture; r.u.uBildAufl.value.set(this.bw, this.bh); }
     R.autoClear = false; R.setRenderTarget(this.rtSzene); R.render(this.schirme, this.kamera); R.autoClear = true;
@@ -183,9 +212,6 @@ export class Engine {
     for (let i = n - 2; i >= 0; i--) { u = this.matHoch.uniforms; u.tBild.value = klein.texture; u.tDazu.value = dn[i].texture; u.uStreu.value = i === n - 2 ? gw[n - 1] : 1; u.uAnteil.value = gw[i]; u.uHalb.value.set(0.5 / klein.width, 0.5 / klein.height); this.durchlauf(this.matHoch, up[i]); klein = up[i]; }
     const f = this.film; f.tSzene.value = this.rtSzene.texture; f.tBluete.value = klein.texture; f.uZeit.value = RUHIG.matches ? 0 : jetzt;
     this.durchlauf(this.matSchluss, null);
-    // Bildrate messen
-    const m = this.fpsMess; m.n++; m.t += dt;
-    if (m.t >= 1) { m.wert = m.n / m.t; m.langsam = m.wert < G.fps * 0.62 ? m.langsam + 1 : 0; m.n = 0; m.t = 0; if (m.langsam >= 4 && this.selbstSparen && !window.FILM) { m.langsam = 0; this.selbstSparen(); } }
   }
   einzelbild(t) { window.FILM = { t }; this.bild(t); }
 }

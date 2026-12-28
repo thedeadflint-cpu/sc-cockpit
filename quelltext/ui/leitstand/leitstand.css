@@ -162,6 +162,8 @@
 #ls .kk.na .pf{fill:#3E6B75}
 #ls .lc{padding:0 12px;display:flex;align-items:center;gap:10px;background:#0E2A35;border:1.5px solid #D8F3EC;color:#D8F3EC}
 #ls .lc svg{flex:none}
+#ls .lc .rk{flex:none;position:relative;width:44px;height:44px}
+#ls .lc .rk svg{position:absolute;left:0;top:0;display:block}
 #ls .lc .lamp{flex:none;width:8px;height:8px;box-sizing:border-box;border:1.5px solid currentColor;background:currentColor}
 #ls .lc .ct{font-size:12px;line-height:17px;color:#86BFC1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #ls .lc .ct b{font-family:'B612','Segoe UI',Arial,sans-serif;font-size:13px;letter-spacing:.08em;color:#D8F3EC;text-transform:uppercase}
@@ -238,8 +240,9 @@
 #ls .pg{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
 #ls .pg b{font-size:26px;font-weight:700;line-height:1}
 #ls .pg .dm{font-size:12px}
-#ls .sw{transform-origin:205px 206px}
-#ls .rt{transform-origin:22px 22px}
+#ls .sw{pointer-events:none}
+#ls .sw path{filter:drop-shadow(0 0 4px rgba(98,230,242,.3))} /* derselbe Leuchtschein wie das Diagramm darunter (.gl), hier im Bild des Zeigers */
+#ls .fs{overflow:hidden;pointer-events:none}
 /* Fluginstrumente */
 #ls .nahe .raum,#ls .frei .nah{display:none}
 #ls .fz1{display:flex;flex-direction:column;gap:6px}
@@ -352,7 +355,11 @@
 #ls .lk span{display:block;font-size:12px;color:#86BFC1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #ls .lk:active{background:#1F4753}
 /* Bewegung: Stufe „Aus“ ohne Schein und ohne Bewegung, „Dezent“ blinkt nur bei Störung, „Voll“ lässt Leitungen, Abtaststrahl und Reaktorring laufen */
-@keyframes lsfz{to{stroke-dashoffset:-36}}
+/* Leitungen fließen: das Bild im Ausschnitt wandert um zwei kurze oder eine lange Musterlänge (18 Punkte) weiter, je Richtung eine Bewegung */
+@keyframes lsfl{to{transform:translateX(-18px)}}
+@keyframes lsfr{to{transform:translateX(18px)}}
+@keyframes lsfo{to{transform:translateY(-18px)}}
+@keyframes lsfu{to{transform:translateY(18px)}}
 @keyframes lsbl{50%{opacity:.25}}
 @keyframes lssw{to{transform:rotate(360deg)}}
 /* Wie bei den Fenstern: Ohne Verbindung treten die letzten Werte zurück, schweigt nur das Spiel, bleiben sie fast voll. Kopf, Reiter und Tasten bleiben bedienbar. */
@@ -361,8 +368,13 @@ body.stumm #lsMeld,body.stumm #lsSchema,body.stumm #ls .lf:not(.gast){opacity:.8
 body.lowmotion #lsB{text-shadow:none}
 body.lowmotion #ls .gl{filter:none}
 body:not(.lowmotion) #ls .bl,body:not(.lowmotion) #ls .lme.bl i,body:not(.lowmotion) #ls .lc.alarm .lamp{animation:lsbl 1.2s steps(1) infinite}
-body.an2 #ls .fl.an .fz{animation:lsfz 1.4s linear infinite}
-body.an2 #ls .kk.laeuft .fz{animation:lsfz 2.8s linear infinite}
+/* Alles, was in „Voll“ dauernd läuft, bewegt ein ganzes Bild (transform) und läuft damit auf der Grafikkarte, ohne dass der Browser je Bild rechnet */
+body.an2 #ls .fl.an .fs>svg{animation-duration:.7s;animation-timing-function:linear;animation-iteration-count:infinite}
+body.an2 #ls .kk.laeuft .fs>svg{animation-duration:1.4s;animation-timing-function:linear;animation-iteration-count:infinite}
+body.an2 #ls :is(.fl.an,.kk.laeuft) .fgl{animation-name:lsfl}
+body.an2 #ls :is(.fl.an,.kk.laeuft) .fgr{animation-name:lsfr}
+body.an2 #ls :is(.fl.an,.kk.laeuft) .fgo{animation-name:lsfo}
+body.an2 #ls :is(.fl.an,.kk.laeuft) .fgu{animation-name:lsfu}
 body.an2 #ls .sw{animation:lssw 9s linear infinite}
 body.an2 #ls .lc.paper .rt{animation:lssw 7s linear infinite}
 body.an2 #ls .lv.ok i{animation:lsbl 1.2s steps(1) infinite}
@@ -394,6 +406,7 @@ body.blatt #hdr,body.blatt #modebar,body.blatt #ver{display:none}
 .ph .t{align-self:flex-start;display:flex;align-items:center;height:2.3rem;padding:0 1rem;background:#CDE8E0;color:#0A2029;text-shadow:none;font-size:1.15rem;letter-spacing:.12em}
 .ph .t::before{display:none}
 .ph .ln{border:0;background:none;animation:none;-webkit-mask:none;mask:none}
+.ph .ln::before{display:none}
 .ph .n{font-family:var(--zahl);font-size:1.25rem;text-transform:uppercase}
 .pnl.warn{border-color:#FF6A3C}
 .glow{text-shadow:0 0 .9rem rgba(98,230,242,.35)}
@@ -450,16 +463,23 @@ header::after{width:14rem;background:#CDE8E0;box-shadow:none}
 /* Optionen */
 #opt{background:#0A2029;border-left:1px solid #86BFC1;box-shadow:-2rem 0 6rem rgba(0,0,0,.5);text-shadow:none}
 #optHead{border-bottom:1px solid #3E6B75}
-#optBody{overflow-x:hidden}
-#opt h4{position:relative;width:fit-content;margin:2rem 0 .9rem;padding:.4rem 1rem;border:0;background:#CDE8E0;color:#0A2029;letter-spacing:.14em}
-#opt h4::after{content:"";position:absolute;left:100%;bottom:0;width:100vw;border-bottom:1px solid #3E6B75}
-#opt p{font-family:var(--num)}
+#optNav{border-bottom:1px solid #3E6B75}
+#optNav button{background:#0E2A35;border:1px solid #3E6B75;border-radius:.2rem;letter-spacing:.08em}
+#optNav button:hover{border-color:#86BFC1}
+#optNav button.on{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029}
+/* Die Überschrift ist ein helles Schild, von dem ein Strich bis an den rechten Rand der Leiste läuft. Der Strich ist der Rest der Zeile (kein überlanger Strich, der abgeschnitten wird): So ist der Inhalt nie breiter als die Leiste. Die 1.6rem sind der Innenabstand von #optBody. */
+#opt h4{display:flex;align-items:flex-end;margin:.4rem -1.6rem .9rem 0;padding:0;border:0;letter-spacing:.14em}
+#opt h4 span{flex:none;max-width:calc(100% - 1.6rem);padding:.4rem 1rem;background:#CDE8E0;color:#0A2029}
+#opt h4::after{content:"";flex:1 1 0;border-bottom:1px solid #3E6B75}
+#opt p,#opt label,#opt .orow small{font-family:var(--num)}
+#optSag{background:#0E2A35;border-top:1px solid #86BFC1}
 #opt select,#opt input:is([type=text],[type=number]){background:#0E2A35;border:1px solid #3E6B75;border-radius:.2rem}
-.orow{border-bottom:1px solid #1F4753}
-.orow:hover{background:rgba(31,71,83,.5)}
-.orow u{background:#0E2A35}
-.ochip{background:#0E2A35;border-radius:.2rem}
-.ochip.on{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;box-shadow:none}
+#opt .orow{border-bottom:1px solid #1F4753}
+#opt .orow:hover{background:rgba(31,71,83,.5)}
+#opt .orow.fest:hover{background:none}
+#opt .orow u{background:#0E2A35}
+#opt .ochip{background:#0E2A35;border-radius:.2rem}
+#opt .ochip.on{background:#CDE8E0;border-color:#CDE8E0;color:#0A2029;box-shadow:none}
 #editbar{background:#0E2A35;border:1px solid #86BFC1;border-radius:.3rem;box-shadow:0 .4rem 2rem rgba(0,0,0,.6)}
 
 /* ---------- Fenster als Felder des Blatts ----------

@@ -131,10 +131,10 @@ const HELFER = `window.FP = {
     const stand = () => p.evaluate(() => FP.stand());
     const passt = (s, sch) => s.farbe === sch.id && s.profil === sch.id && s.ink === sch.f.klar && s.holo === sch.f.klar && s.green === sch.f.klar && s.grund === sch.grund && s.licht === sch.licht;
     // Optionen: Abschnitt, Überschrift, elf Tasten
-    await p.evaluate(() => { TYP79.regie.setze({ farbe: 'tuerkis' }); TYP79.regie.menue(); }); await p.waitForSelector('#o_farbe button', { timeout: 5000 });
-    let o = await p.evaluate(() => { const e = document.getElementById('o_farbe'), ab = [...document.querySelectorAll('.ob section')].find(x => x.contains(e));
-      return { ab: ab.querySelector('h3').textContent, kopf: e.previousElementSibling.textContent, hinweis: e.nextElementSibling.textContent, vor: [...ab.querySelectorAll('h4')].map(h => h.textContent),
-        tasten: [...e.children].map(t => ({ id: t.dataset.v, text: t.textContent, an: t.classList.contains('on'), gedrueckt: t.getAttribute('aria-pressed'), probe: t.querySelector('i') ? t.querySelector('i').style.backgroundColor : '', b: Math.round(t.getBoundingClientRect().width), h: Math.round(t.getBoundingClientRect().height) })) }; });
+    await p.evaluate(() => { TYP79.regie.setze({ farbe: 'tuerkis' }); OPT.auf('darstellung'); }); await p.waitForSelector('#opt.show .ochip[data-o="farbe"]', { timeout: 5000 });
+    let o = await p.evaluate(() => { const e = document.querySelector('#optBody .ochip[data-o="farbe"]').parentElement, ab = e.closest('section');
+      return { ab: ab.querySelector('h4').textContent, kopf: e.previousElementSibling.textContent, hinweis: e.nextElementSibling.textContent, vor: [...ab.querySelectorAll('h5')].map(h => h.textContent),
+        tasten: [...e.children].map(t => ({ id: t.dataset.id, text: t.textContent, an: t.classList.contains('on'), gedrueckt: t.getAttribute('aria-pressed'), probe: t.querySelector('i') ? t.querySelector('i').style.backgroundColor : '', b: Math.round(t.getBoundingClientRect().width), h: Math.round(t.getBoundingClientRect().height) })) }; });
     pruefe(o.ab === 'Darstellung' && o.kopf === 'Farbschema' && o.vor[0] === 'Farbschema' && /Gelb und Rot/.test(o.hinweis), 'Optionen, Abschnitt „' + o.ab + '“: Überschrift „' + o.kopf + '“ steht als erste, darunter der Hinweis zu Gelb und Rot');
     pruefe(JSON.stringify(o.tasten.map(t => [t.id, t.text])) === JSON.stringify(schemata.map(s => [s.id, s.name])), 'Elf Tasten in der Reihenfolge der Schemata: ' + o.tasten.map(t => t.text).join(', '));
     const rgbText = h => 'rgb(' + rgb(h).join(', ') + ')';
@@ -144,14 +144,14 @@ const HELFER = `window.FP = {
     // Jedes Schema: ein Klick stellt alles um
     const tuerkisFarben = new Set(Object.values(schemata[0].f)); const gemalt = {};
     for (const sch of schemata) {
-      await p.click('#o_farbe button[data-v="' + sch.id + '"]');
-      const s = await stand(), an = await p.evaluate(() => [...document.querySelectorAll('#o_farbe button.on')].map(t => t.dataset.v).join());
+      await p.click('#optBody .ochip[data-o="farbe"][data-id="' + sch.id + '"]');
+      const s = await stand(), an = await p.evaluate(() => [...document.querySelectorAll('#optBody .ochip[data-o="farbe"].on')].map(t => t.dataset.id).join());
       const farben = gemalt[sch.id] = await p.evaluate(() => FP.male());
       const erlaubt = new Set([...Object.values(sch.f), ...FEST]), fremd = farben.filter(c => /^#/.test(c) && !erlaubt.has(c)), fehlt = ['klar', 'satt', 'mittel', 'matt', 'dunkel', 'hell'].filter(r => !farben.includes(sch.f[r]));
       pruefe(passt(s, sch) && an === sch.id, sch.name.padEnd(8) + ' Ein Klick stellt um: Profil, Leitfarbe der Seite ' + s.ink + ', Restleuchten ' + s.grund + ', Schein ' + s.licht + ', Taste gedrückt');
       pruefe(!fremd.length && !fehlt.length, sch.name.padEnd(8) + ' Der Schirm malt nur mit den Farben des Schemas, Schwarz, Weiß und den Warnfarben (' + farben.filter(c => /^#/.test(c)).length + ' Farben)' + (fremd.length ? ', fremd: ' + fremd.join(' ') : '') + (fehlt.length ? ', nicht gemalt: ' + fehlt.join(' ') : ''));
     }
-    await p.evaluate(() => document.querySelector('dialog[open] form button[type=submit]').click());
+    await p.evaluate(() => OPT.zu());
     // Ein anderes Schema auf jedem Blatt: keine türkise Farbe mehr, Gelb und Rot wie immer
     const probe = von('magenta'); await p.evaluate(() => TYP79.regie.setze({ farbe: 'magenta' }));
     const alle = new Set(), blaetter = [];

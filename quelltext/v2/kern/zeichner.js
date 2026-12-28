@@ -41,6 +41,10 @@ export async function ladeSchriften() {
 
 // Gemessene Textbreiten: Dieselben Beschriftungen kommen mit jedem Bild wieder
 const BREITEN = new Map();
+/* Gemessen wird auf einer eigenen kleinen Fläche, nie auf der, die gerade bemalt wird. Eine Messung stellt die Schrift um. Auf
+   einer Spur stünde das in der Aufzeichnung, aber nur beim ersten Mal, denn danach kennt BREITEN den Text. Dieselbe Zeichnung
+   bekäme so zwei verschiedene Kennungen, und ihr Fenster würde nach jedem neuen Text ein zweites Mal gemalt und hochgeladen. */
+let MASS = null;
 export class Zeichner {
   constructor(ctx) { this.c = ctx; this.sperrOk = 'letterSpacing' in ctx; this.rx = 0; this.ry = 0; }
   /* Raster der Zeichenfläche: sx, sy = Punkte der Zeichenfläche je logischem Punkt. Ist es gesetzt, rasten waagerechte und
@@ -56,7 +60,11 @@ export class Zeichner {
   // Breite eines Textes ohne den Abstand hinter dem letzten Zeichen
   breite(s, { f = 'daten', px = 12, sperr = 0, gewicht = 400 } = {}) {
     s = String(s); const merk = f + '|' + px + '|' + gewicht + '|' + s; let b = BREITEN.get(merk);
-    if (b === undefined) { const c = this.c; this.font(f, px, gewicht); if (this.sperrOk) c.letterSpacing = '0px'; b = c.measureText(s).width; if (BREITEN.size > 6000) BREITEN.clear(); BREITEN.set(merk, b); }
+    if (b === undefined) {
+      const m = MASS || (MASS = document.createElement('canvas').getContext('2d'));   // ihre Sperrung bleibt immer 0
+      m.font = gewicht + ' ' + px + 'px ' + (SCHRIFT[f] || f); b = m.measureText(s).width;
+      if (BREITEN.size > 6000) BREITEN.clear(); BREITEN.set(merk, b);
+    }
     return b + sperr * Math.max(0, s.length - 1);
   }
   // Stil so anpassen, dass der Text in max Einheiten passt: erst die Sperrung zurücknehmen, dann die Schrift verkleinern (bis 62 %)

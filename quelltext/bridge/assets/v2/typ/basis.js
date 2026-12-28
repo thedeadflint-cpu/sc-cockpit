@@ -15,7 +15,8 @@ export const kurs3 = v => zahl(v) ? String(Math.round(v) % 360).padStart(3, '0')
 export const pzt = v => zahl(v) ? Math.round(v) + ' %' : '--';
 export const ganz = v => zahl(v) ? String(Math.round(v)) : '--';
 export const serverText = () => 'SERVER ' + W.server.shard + ' · ' + (zahl(W.server.sfps) ? Math.round(W.server.sfps) : '--') + ' FPS · ' + (zahl(W.server.ping) ? Math.round(W.server.ping) : '--') + ' MS';
-export const sitzung = () => dauer((Date.now() - W.start) / 1000);
+// Dauer der Sitzung in ganzen Sekunden der Uhr: Sie springt mit der Uhr im Kopfband weiter, nicht versetzt dazu
+export const sitzung = () => dauer(Math.floor(Date.now() / 1000) - Math.floor(W.start / 1000));
 export const paket = () => String(W.folge % 1000000).padStart(6, '0');
 // Zustand einer Anlage für die kleinen Anlagenlisten: [Wort, Stufe 0 bis 2, eingeschaltet]
 export const anlagenStand = (k, lampe) => { const st = lampe ? W.leuchten[lampe] || 0 : 0, ein = W.anlagen[k]; return [st === 2 ? G('Störung') : st === 1 ? G('Hinweis') : ein === null ? '--' : G(ein ? 'Ein' : 'Aus'), st, ein]; };
@@ -26,6 +27,7 @@ export class Typ extends Geraet {
   constructor(engine, kennung, titel) {
     super(engine); this.kennung = kennung; this.titel = titel; this.V = leerV();
     this.bannerInfo = null; this.todAn = false; this.rotAn = false; this.todLinie = null; this.todMass = { w: 500, h: 96 }; this.halt = {};
+    this.herzAn = true;   // Puls-Animation (Optionen): Die Herzlinie läuft und wird gezeigt
   }
   rufe(was, k) { if (this.auf) this.auf(was, k); }
   // Ist die berührbare Stelle gerade gedrückt? (Jedes Gerät weiß, auf welcher Röhre seine Stellen liegen.)
@@ -109,9 +111,10 @@ export class Typ extends Geraet {
     this.schritt(dt, t);
     // Rotalarm: Das rote Bild pulsiert einmal je Sekunde. Beim Tod steht das Rot still: Dort bricht schon die Helligkeit bis zu zweimal
     // je Sekunde ein, und beides zusammen wären zu viele Wechsel (siehe flackerTief in kern/roehre.js).
-    const rz = this.rotAn ? ((t % 1) < 0.5 || this.todAn || RUHIG.matches ? 1 : 0.72) : 0; for (const r of this.roehren) r.rot += (rz - r.rot) * Math.min(1, dt * 14);
-    // Bei „Bewegung reduzieren“ wandert die Herzlinie nicht: Sie steht als ein Durchgang da
-    const still = RUHIG.matches, H = this.herz;
+    // Kurz vor dem Ziel rastet das Rot ein: Danach ändert sich am Bild nichts mehr, und die Grafik kann ruhen.
+    const rz = this.rotAn ? ((t % 1) < 0.5 || this.todAn || RUHIG.matches ? 1 : 0.72) : 0; for (const r of this.roehren) { const n = r.rot + (rz - r.rot) * Math.min(1, dt * 14); r.rot = Math.abs(rz - n) < 0.004 ? rz : n; }
+    // Bei „Bewegung reduzieren“ wandert die Herzlinie nicht: Sie steht als ein Durchgang da. Ohne Puls-Animation läuft sie gar nicht.
+    const still = RUHIG.matches, H = this.herzAn ? this.herz : null;
     if (H) { H.bpm = zahl(W.pilot.puls) && W.pilot.puls > 0 ? W.pilot.puls : 72; H.staerke = H.tot ? H.staerke : zahl(W.pilot.puls) ? 1 : 0.02; const stand = H.tot ? 'tot' : Math.round(H.bpm / 5) + '/' + H.staerke; if (!still) H.schritt(dt); else if (this.herzStand !== stand) { this.herzStand = stand; H.vorlauf(H.durchgang * (H.tot ? 2 : 1)); } }
     if (!still) this.herzStand = '';
     if (this.todLinie && !still) this.todLinie.schritt(dt);

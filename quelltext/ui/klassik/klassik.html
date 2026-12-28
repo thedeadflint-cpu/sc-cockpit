@@ -42,9 +42,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
   background:linear-gradient(180deg,transparent,rgb(var(--hr) / .045) 70%,rgb(var(--hr) / .10) 98%,transparent);animation:sweep 11s linear infinite}
 @keyframes sweep{to{transform:translateY(140vh)}}
 #alertGlow{position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 12rem 2rem rgba(255,40,60,.55)}
-body.red #alertGlow{animation:alertPulse .9s ease-in-out infinite}
+body.red #alertGlow{animation:alertPulse 1s steps(1) infinite} /* zwei feste Stufen im Takt des Banners: Der Schein über das ganze Bild wird nur zweimal je Sekunde neu zusammengesetzt statt in jedem Bild */
 body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein steht, statt zu pulsieren */
-@keyframes alertPulse{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes alertPulse{0%,100%{opacity:1}50%{opacity:.45}}
 #stash{display:none}
 
 /* ---------- Layout-Rahmen (vom Skript aufgebaut) ---------- */
@@ -87,8 +87,7 @@ body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein s
 .ph .t{font-family:var(--disp);font-weight:700;font-size:1.2rem;letter-spacing:.22em;text-transform:uppercase;color:var(--holo);white-space:nowrap;
   text-shadow:0 0 .9rem rgb(var(--hr) / .55);padding-left:1rem;position:relative}
 .ph .t::before{content:"";position:absolute;left:0;top:50%;width:.45rem;height:.45rem;margin-top:-.22rem;background:var(--holo);box-shadow:0 0 .6rem var(--holo)}
-.ph .ln{flex:1;height:.7rem;min-width:2rem;border-top:1px solid rgb(var(--hr) / .35);
-  background:repeating-linear-gradient(90deg,rgb(var(--hr) / .35) 0 1px,transparent 1px 1.2rem) top/100% .45rem no-repeat;
+.ph .ln{flex:1;height:.7rem;min-width:2rem;border-top:1px solid rgb(var(--hr) / .35);position:relative;overflow:hidden;
   -webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}
 .ph .n{font-size:1.35rem;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ph .acts{display:flex;gap:.5rem;flex:none}
@@ -111,7 +110,7 @@ body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein s
 .btn.na,[data-act].xa{opacity:.3;cursor:not-allowed;filter:saturate(.3)}
 .btn .hp{position:absolute;left:0;bottom:0;height:3px;width:0;background:currentColor;box-shadow:0 0 .6rem currentColor}
 [data-act]{cursor:pointer}
-[data-act].busy{animation:busy .45s ease-in-out infinite alternate}
+[data-act].busy{animation:busy .5s ease-in-out infinite alternate}
 @keyframes busy{to{filter:brightness(1.8)}}
 [data-act].ok{animation:okFlash .6s ease-out}
 [data-act].err{animation:errFlash .7s ease-out}
@@ -199,8 +198,8 @@ body.lowmotion #sweep,body.an1 #sweep,body.lowmotion #boot,body:not(.an2) #scanS
 /* „Dezent“: keine Dauerschleifen zur Zierde. Anlassbezogenes bleibt: Quantensprung, Raketenwarnung, Warnblinken, Übergänge.
    Balken, die sich mit jedem Datenpaket ändern, springen: ihr Nachgleiten wäre sonst eine Dauer-Animation durch die Hintertür. */
 body.an1 .bar>i,body.an1 #spdBarFill,body.an1 .tank>i,body.an1 .shseg,body.an1 .zone,body.an1 #hullBody,body.an1 #rtShip{transition:none}
-body.an1 #qt.travel #route .line{animation:none}
-body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.live i,body.an1 .ph .ln,body.an1 .ph .t::before,body.an1 #scanSweep,body.an1 .beam,body.an1 .tank.in>i::after,body.an1 .tank.out>i::after{animation:none!important}
+body.an1 #qt.travel #route .line::before{animation:none}
+body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.live i,body.an1 .ph .ln::before,body.an1 .ph .t::before,body.an1 #scanSweep,body.an1 .beam,body.an1 .tank.in>i::after,body.an1 .tank.out>i::after{animation:none!important}
 #flightInst{transition:opacity .5s}
 #flightInst.dimmed{opacity:.14}
 .spin{transform-box:view-box;transform-origin:500px 250px;animation:spin var(--d,90s) linear infinite}
@@ -210,7 +209,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #heroMsg b{display:block;font-family:var(--disp);font-size:4.4rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--value);margin-bottom:.8rem;text-shadow:0 0 2rem rgb(var(--hr) / .5)}
 #missile{position:absolute;left:0;right:0;top:0;display:none;background:repeating-linear-gradient(135deg,var(--red) 0 2rem,#c8202f 2rem 4rem);color:#fff;text-align:center;
   font-family:var(--disp);font-weight:900;font-size:3rem;letter-spacing:.25em;padding:.6rem 0;text-shadow:0 0 1rem #000;z-index:4}
-#missile.show{display:block;animation:blink .5s steps(1) infinite}
+#missile.show{display:block;animation:blink 1s steps(1) infinite}
 #notice{display:none;position:absolute;left:0;right:0;bottom:.6rem;z-index:5;border-left:.5rem solid var(--amber);background:rgba(36,24,4,.92);padding:1.1rem 1.4rem;font-size:1.5rem;line-height:1.35}
 #notice.show{display:block}
 #notice.err{border-color:var(--red);background:rgba(40,6,10,.92)}
@@ -266,7 +265,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .zone.off{fill:none;stroke:#28404f;stroke-dasharray:3 3}
 .zone.minor{fill:rgba(255,177,59,.45);stroke:var(--amber)}
 .zone.major{fill:rgba(255,61,77,.55);stroke:var(--red)}
-.zone.flash{animation:blink .6s steps(1) infinite}
+.zone.flash{animation:blink 1s steps(1) infinite}
 #hullBody{transition:stroke .3s}
 .shseg{fill:none;stroke-width:9;stroke-linecap:butt;transition:stroke .25s,opacity .25s}
 .facepct{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:17px}
@@ -280,9 +279,15 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #comps b{font-weight:600}
 #dmgLog{grid-column:1/-1;font-size:1.25rem;color:var(--label);display:grid;gap:.1rem;align-content:start;overflow:hidden}
 #dmgLog b{font-family:var(--num);font-stretch:70%;color:var(--holo);margin-right:.8rem}
-#hullWarn{display:none;grid-column:1/-1;background:rgba(255,61,77,.16);border-left:.4rem solid var(--red);padding:.3rem .8rem;font-size:1.35rem;color:#ffd0d4}
+#hullWarn{display:none;flex:0 0 100%;box-sizing:border-box;margin-top:.3rem;background:rgba(255,61,77,.16);border-left:.4rem solid var(--red);padding:.3rem .8rem;font-size:1.35rem;color:#ffd0d4} /* steht in der Zeile der Schilde (#defZ), darunter: Als eigene Zeile des Rasters bekam sie den Platz der Liste und stand als hoher roter Kasten da */
 #hullWarn.show{display:block;animation:blinkSoft 1.4s ease-in-out infinite}
-@container (max-width:60rem){ #def .body{grid-template-columns:18rem 1fr;gap:1.2rem} #defInfo .big{font-size:4.2rem} #comps{grid-template-columns:1fr} #dmgLog{display:none} }
+/* Schmal (Flug, Kampf, Interdiction): Schildzeile und Panzerung stehen fest untereinander und die Liste der Anlagen rückt enger,
+   damit alle sieben Zeilen im Fenster bleiben. Vorher brach die Zeile je nach Text um und schob die letzte Anlage aus dem Fenster.
+   Bei schwer beschädigtem Rumpf steht die Warnung einzeilig und mit dem ersten Satz an der Stelle der Panzerung. */
+@container (max-width:60rem){ #def .body{grid-template-columns:18rem 1fr;gap:1.2rem} #defInfo{row-gap:.3rem} #defInfo .big{font-size:4.2rem}
+  #defZ{display:block;line-height:1.15} #armor{line-height:inherit} #shRegen,#hullWarn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #defInfo.krit #armor{display:none} #hullWarn{margin-top:.1rem;padding:.1rem .8rem;line-height:1.15} #hullWarn .lang{display:none}
+  #comps{grid-template-columns:1fr;line-height:1.1;row-gap:0} #dmgLog{display:none} }
 
 /* ---------- Tanks ---------- */
 .bar{position:relative;height:1.3rem;background:rgb(var(--hr) / .08);overflow:hidden}
@@ -305,7 +310,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .cell.off{color:#1d2f3b;border-style:dashed;background:transparent}
 .cell.minor{background:var(--amber);color:#1a0f00;border-color:var(--amber);box-shadow:0 0 2rem rgba(255,177,59,.6)}
 .cell.major{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 0 2rem rgba(255,61,77,.7)}
-.cell.flash{animation:blink .6s steps(1) infinite}
+.cell.flash{animation:blink 1s steps(1) infinite}
 #pwr{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem .8rem;align-content:center}
 .pip{display:flex;align-items:center;gap:.6rem;font-size:1.35rem;color:var(--label);white-space:nowrap;padding:.2rem .3rem}
 .pip i{width:1.2rem;height:1.2rem;border:2px solid var(--dim);display:block;flex:none;transform:rotate(45deg) scale(.8)}
@@ -327,17 +332,23 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 @keyframes shimmer{from{background-position:-40% 0}to{background-position:140% 0}}
 #qtEta,#qtDist{font-size:3.3rem;text-align:right}
 #route{grid-column:1/-1;position:relative;height:3.6rem;margin-top:.5rem}
-#route .line{position:absolute;left:1rem;right:1rem;top:1.1rem;height:2px;background:repeating-linear-gradient(90deg,rgb(var(--hr) / .5) 0 .8rem,transparent .8rem 1.4rem)}
+/* Die gestrichelte Linie liegt als eigenes Bild in der Linie, eine Strichlänge breiter. Im Sprung wandert dieses Bild (transform), das macht die
+   Grafikkarte. Vorher wanderte der Hintergrund (background-position): Das malt der Browser selbst, in jedem Bild neu. */
+#route .line{position:absolute;left:1rem;right:1rem;top:1.1rem;height:2px;overflow:hidden}
+#route .line::before{content:"";position:absolute;top:0;bottom:0;left:-1.4rem;right:0;background:repeating-linear-gradient(90deg,rgb(var(--hr) / .5) 0 .8rem,transparent .8rem 1.4rem)}
 #route .done{position:absolute;left:1rem;top:1.1rem;height:2px;width:0;background:var(--violet);box-shadow:0 0 .8rem var(--violet)}
 #route .node{position:absolute;top:.55rem;width:1.2rem;height:1.2rem;border:2px solid var(--holo);transform:rotate(45deg);background:var(--void)}
 #route .node.a{left:.4rem}
 #route .node.b{right:.4rem;border-color:var(--violet)}
-#route .ship{position:absolute;top:.35rem;left:1rem;width:0;height:0;border-left:1.4rem solid var(--value);border-top:.8rem solid transparent;border-bottom:.8rem solid transparent;
-  margin-left:-.7rem;filter:drop-shadow(0 0 .6rem var(--violet));transition:left .4s linear}
+/* Das Schiff auf der Strecke: Die Schiene (.ship) reicht von Knoten zu Knoten und wird um den Fortschritt in Prozent ihrer Breite verschoben (transform).
+   Vorher wanderte left, und der Browser vermaß im Sprung das Fenster in jedem Bild neu. */
+#route .ship{position:absolute;top:.35rem;left:16px;right:16px;height:0;pointer-events:none;transition:transform .4s linear}
+#route .ship::before{content:"";position:absolute;left:0;top:0;width:0;height:0;border-left:1.4rem solid var(--value);border-top:.8rem solid transparent;border-bottom:.8rem solid transparent;
+  margin-left:-.7rem;filter:drop-shadow(0 0 .6rem var(--violet))}
 #route .la,#route .lb{position:absolute;top:1.9rem;font-size:1.3rem;line-height:1.3;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 #route .la{left:0;color:var(--label)} #route .lb{right:0;color:var(--violet);text-align:right}
-#qt.travel #route .line{animation:dash .6s linear infinite}
-@keyframes dash{to{background-position:1.4rem 0}}
+#qt.travel #route .line::before{animation:dash .6s linear infinite}
+@keyframes dash{to{transform:translateX(1.4rem)}}
 @container (max-width:70rem){ #qt .body{grid-template-columns:1fr auto auto;row-gap:.6rem} .qb{grid-column:1/-1;grid-row:2;grid-template-columns:auto 1fr auto 1fr} #route{grid-row:3} }
 
 /* ---------- Flugsteuerung ---------- */
@@ -392,6 +403,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .heart{width:1.5rem;height:1.5rem;background:var(--red);transform:rotate(45deg);display:inline-block;margin-left:.4rem;box-shadow:0 0 1.2rem var(--red);
   animation:beat var(--beat,.8s) ease-out infinite}
 @keyframes beat{0%{transform:rotate(45deg) scale(1);opacity:1}15%{transform:rotate(45deg) scale(1.35)}40%{transform:rotate(45deg) scale(.9);opacity:.6}100%{transform:rotate(45deg) scale(.9);opacity:.45}}
+body.ohnePuls .heart{animation:none} /* Optionen, „Puls-Animation“ aus: Das Herz steht still */
 #hrSpark{width:100%;height:3.6rem;display:block;margin-top:.2rem}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem 1.2rem;align-content:start}
 .tiles div{min-width:0;padding-left:.9rem;border-left:2px solid rgb(var(--hr) / .22)}
@@ -500,7 +512,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .L-mhoch #hero,.L-mquer #hero{padding-bottom:.8rem}
 .L-mhoch #char #doll,.L-mquer #char #doll{min-height:40rem}
 
-@keyframes blink{50%{opacity:.25}}
+@keyframes blink{50%{opacity:.25}} /* Warnungen blinken in allen Stufen höchstens einmal je Sekunde: Schutz lichtempfindlicher Menschen, nicht schneller stellen */
 @keyframes blinkSoft{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#boot,#sweep{display:none}}
 
@@ -606,11 +618,13 @@ body.shake #canvas{animation:shake .32s linear}
 .L-mhoch #ver,.L-mquer #ver{position:static;padding:.2rem 1.2rem 1rem;font-size:10px}
 
 /* Paneel-Details: wandernde Kopf-Linie, Datenpuls, Störbild bei Warnung */
-.ph .ln{animation:lnMove 14s linear infinite}
-@keyframes lnMove{to{background-position:12rem 0}}
+/* Die Striche der Kopflinie liegen als eigenes Bild in der Linie, zehn Strichabstände breiter. In „Voll“ wandert dieses Bild (transform), das
+   macht die Grafikkarte. Bis 5.12 wanderte der Hintergrund (background-position): Das malte der Browser in jedem Bild neu, für jedes Fenster. */
+.ph .ln::before{content:"";position:absolute;top:0;left:-12rem;right:0;height:.45rem;background:repeating-linear-gradient(90deg,rgb(var(--hr) / .35) 0 1px,transparent 1px 1.2rem);animation:lnMove 14s linear infinite}
+@keyframes lnMove{to{transform:translateX(12rem)}}
 .ph .t::before{animation:tPulse 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.37s)}
 @keyframes tPulse{0%,70%,100%{opacity:1;transform:none}80%{opacity:.25;transform:scale(1.9)}}
-.pnl.warn .body{animation:pnlGlitch .45s steps(3) 2}
+.pnl.warn .body{animation:pnlGlitch .45s steps(3) 1}
 @keyframes pnlGlitch{0%{transform:none;filter:none}33%{transform:translateX(.35rem);filter:hue-rotate(-30deg) brightness(1.5)}66%{transform:translateX(-.3rem)}100%{transform:none;filter:none}}
 
 /* ---------- Layout bearbeiten ---------- */
@@ -631,39 +645,51 @@ body.edit #editbar{display:flex}
 #editbar span{font-size:1.4rem;color:var(--label);white-space:nowrap}
 #editbar .btn{min-height:2.8rem}
 
-/* ---------- Optionen ---------- */
-#opt{position:fixed;right:0;top:0;bottom:0;width:min(100vw,max(320px,44rem));z-index:58;display:none;flex-direction:column;cursor:default;
-  background:linear-gradient(180deg,rgba(4,20,32,.98),rgba(1,6,12,.98));border-left:1px solid var(--holo);box-shadow:-2rem 0 6rem rgba(0,0,0,.7);font-size:max(13px,1.45rem)}
-#opt.show{display:flex;animation:optIn .3s cubic-bezier(.2,.8,.2,1)}
+/* ---------- Optionen ----------
+   Gerüst und Inhalt der Leiste stehen im gemeinsamen Teil (ui/optionen.js), hier ihr Aussehen in der klassischen Ansicht. */
+#opt{width:min(100vw,max(320px,44rem));background:linear-gradient(180deg,rgba(4,20,32,.98),rgba(1,6,12,.98));border-left:1px solid var(--holo);box-shadow:-2rem 0 6rem rgba(0,0,0,.7);font-size:max(13px,1.45rem)}
+#opt.show{animation:optIn .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes optIn{from{transform:translateX(100%)}to{transform:none}}
-#optHead{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.6rem;border-bottom:1px solid rgb(var(--hr) / .3)}
+#optHead{padding:1.2rem 1.6rem;border-bottom:1px solid rgb(var(--hr) / .3)}
 #optHead b{font-family:var(--disp);font-weight:800;font-size:max(15px,1.8rem);letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
-#optBody{overflow-y:auto;padding:.6rem 1.6rem 2.4rem;scrollbar-width:thin;scrollbar-color:rgb(var(--hr) / .4) transparent}
-#opt h4{font-family:var(--disp);font-weight:700;font-size:max(11px,1.1rem);letter-spacing:.2em;text-transform:uppercase;color:var(--holo);margin:1.8rem 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid rgb(var(--hr) / .2)}
+#optNav{gap:.4rem;padding:.8rem 1.6rem;border-bottom:1px solid rgb(var(--hr) / .2)}
+#optNav button{font-family:var(--disp);font-weight:700;font-size:max(9px,.9rem);letter-spacing:.12em;text-transform:uppercase;color:var(--label);background:rgba(0,0,0,.3);border:1px solid rgb(var(--hr) / .25);padding:.3rem .7rem;min-height:max(24px,2.3rem)}
+#optNav button:hover{color:var(--holo);border-color:rgb(var(--hr) / .6)}
+#optNav button.on{color:#04131c;background:var(--holo);border-color:var(--holo)}
+#optBody{padding:0 1.6rem 2.4rem;scrollbar-width:thin;scrollbar-color:rgb(var(--hr) / .4) transparent}
+#opt section{padding-top:1.6rem}
+#opt h4{font-family:var(--disp);font-weight:700;font-size:max(11px,1.1rem);letter-spacing:.2em;text-transform:uppercase;color:var(--holo);margin:0 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid rgb(var(--hr) / .2)}
 #opt h5{font-family:var(--disp);font-weight:700;font-size:max(10px,1rem);letter-spacing:.16em;text-transform:uppercase;color:var(--label);margin:1.2rem 0 .5rem}
 #opt p{color:var(--label);font-size:max(12px,1.3rem);line-height:1.4;margin:.4rem 0 .8rem}
+#opt p.ostat{color:var(--value)}
+#opt p.warn{color:var(--amber)}
+#optSag{padding:.9rem 1.6rem;color:var(--value);background:#04131c;border-top:1px solid var(--holo)}
+#optSag.warn{color:var(--amber);border-top-color:var(--amber)}
 #opt .btn{font-size:max(10px,1rem);min-height:max(32px,3rem)}
-#opt select{font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem;width:100%}
-.orow{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.45rem .2rem;border-bottom:1px solid rgb(var(--hr) / .08);cursor:pointer}
-.orow:hover{background:rgb(var(--hr) / .06)}
-.orow u{text-decoration:none;flex:none;width:max(34px,3.6rem);height:max(18px,1.8rem);border:1px solid var(--dim);position:relative;background:rgba(0,0,0,.3)}
-.orow u::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:40%;background:var(--dim);transition:left .2s,background .2s}
-.orow.on u{border-color:var(--green);background:rgba(59,227,143,.16)}
-.orow.on u::after{left:calc(60% - 2px);background:var(--green)}
-.orow small{color:var(--dim);margin-left:.6rem}
-.ochips{display:flex;flex-wrap:wrap;gap:.5rem}
-.ochip{font:inherit;font-size:max(11px,1.2rem);color:var(--value);background:rgba(0,0,0,.3);border:1px solid var(--dim);padding:.45rem .9rem;cursor:pointer;display:flex;align-items:center;gap:.6rem}
-.ochip i{width:1.2em;height:1.2em;display:block}
-.ochip.on{border-color:var(--holo);box-shadow:0 0 1rem rgb(var(--hr) / .4)}
-.obtns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
-.obtns label{align-self:center;font-size:1.4rem}
-#opt input:is([type=text],[type=number]){font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem;flex:1 1 12rem;min-width:0}
+#opt select{font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem}
+#opt .orow{gap:1rem;padding:.45rem .2rem;border-bottom:1px solid rgb(var(--hr) / .08)}
+#opt .orow:hover{background:rgb(var(--hr) / .06)}
+#opt .orow.fest{opacity:.55}
+#opt .orow.fest:hover{background:none}
+#opt .orow u{width:max(34px,3.6rem);height:max(18px,1.8rem);border:1px solid var(--dim);position:relative;background:rgba(0,0,0,.3)}
+#opt .orow u::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:40%;background:var(--dim);transition:left .2s,background .2s}
+#opt .orow.on u{border-color:var(--green);background:rgba(59,227,143,.16)}
+#opt .orow.on u::after{left:calc(60% - 2px);background:var(--green)}
+#opt .orow small{color:var(--dim);font-size:.88em;line-height:1.3}
+#opt .ochips{gap:.5rem}
+#opt .ochip{font:inherit;font-size:max(11px,1.2rem);color:var(--value);background:rgba(0,0,0,.3);border:1px solid var(--dim);padding:.45rem .9rem;gap:.6rem}
+#opt .ochip i{width:1.2em;height:1.2em}
+#opt .ochip.on{border-color:var(--holo);box-shadow:0 0 1rem rgb(var(--hr) / .4)}
+#opt .obtns{gap:.6rem;margin:.5rem 0}
+#opt label{color:var(--label);font-size:max(12px,1.3rem)}
+#opt .ofeld{margin-top:.8rem}
+#opt input:is([type=text],[type=number]){font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem}
 #opt input[type=text]::placeholder{color:var(--dim)}
-#opt .obtns select{width:auto;flex:1 1 12rem;min-width:0}
+#opt :focus-visible{outline:2px solid var(--value);outline-offset:1px}
 
 /* ---------- Hero-Zusätze ---------- */
 #spdBarFill{transition:width .2s linear}
-#stall{animation:blink .4s steps(1) infinite}
+#stall{animation:blink 1s steps(1) infinite}
 #thrCard{position:absolute;left:50%;top:1rem;transform:translateX(-50%);z-index:5;width:min(60rem,92%);display:none;padding:1rem 1.4rem 1.1rem;
   background:linear-gradient(180deg,rgba(48,6,12,.96),rgba(20,2,6,.96));border:1px solid var(--red);box-shadow:0 0 3rem rgba(255,61,77,.4);
   clip-path:polygon(1.2rem 0,100% 0,100% calc(100% - 1.2rem),calc(100% - 1.2rem) 100%,0 100%,0 1.2rem)}
@@ -672,7 +698,7 @@ body.edit #editbar{display:flex}
 #thrCard.warm{background:linear-gradient(180deg,rgba(46,30,4,.96),rgba(20,13,2,.96));border-color:var(--amber);box-shadow:0 0 3rem rgba(255,182,55,.3)}
 #thrCard.warm h3{color:var(--amber);animation:none!important;opacity:1!important}
 #thrCard.warm ol{color:#ffeccb} #thrCard.warm small{color:#cfae6e}
-#thrCard h3{font-family:var(--disp);font-size:1.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;animation:blink .5s steps(1) infinite}
+#thrCard h3{font-family:var(--disp);font-size:1.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;animation:blink 1s steps(1) infinite}
 #thrCard ol{margin:0 0 0 2rem;font-size:1.6rem;line-height:1.4;color:#ffe3e6}
 #thrCard small{display:block;margin-top:.5rem;font-size:1.2rem;color:#d79aa1}
 #missile.show~#thrCard.show{top:5.6rem}
@@ -704,7 +730,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #thrTop{display:grid;grid-template-columns:9rem 1fr;gap:1.2rem;align-items:center}
 #thrSvg{width:100%;display:block;overflow:visible}
 #thrState{font-family:var(--disp);font-weight:800;font-size:1.9rem;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;color:var(--green)}
-#threat.hot #thrState{color:var(--red);animation:blink .5s steps(1) infinite}
+#threat.hot #thrState{color:var(--red);animation:blink 1s steps(1) infinite}
 #threat.warm #thrState{color:var(--amber)}
 .thrRing{fill:none;stroke:rgb(var(--hr) / .35);stroke-width:1}
 #thrIn{fill:none;stroke:var(--red);stroke-width:2.5;opacity:0}
@@ -791,17 +817,17 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   #mineCtl .btn[data-act="v_toggle_mining_laser_type"],#mineCtl .btn.danger{grid-column:1/-1}
   .L-hoch #mineCtl,.L-quer #mineCtl{grid-template-rows:auto minmax(3.4rem,8rem) auto repeat(3,minmax(3.4rem,8rem))}
 }
-.beam{stroke:var(--amber);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--amber));stroke-dasharray:14 8;animation:beam .35s linear infinite;opacity:.15;transition:opacity .4s}
-.active .beam{opacity:1}
+.beam{stroke:var(--amber);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--amber));stroke-dasharray:14 8;animation:beam .35s linear infinite;animation-play-state:paused;opacity:.15;transition:opacity .4s}
+.active .beam{opacity:1;animation-play-state:running} /* der Strich wandert nur, solange der Strahl an ist: Als Strich im Bild rechnet ihn der Browser in jedem Bild neu */
 @keyframes beam{to{stroke-dashoffset:-22}}
 .tank{flex:1 1 0;min-height:8rem;position:relative;border:1px solid rgb(var(--hr) / .4);background:rgba(0,0,0,.3);overflow:hidden;
   clip-path:polygon(1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%,0 1rem)}
-.tank>i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgb(var(--hr) / .2),rgb(var(--hr) / .55));transition:width .5s}
+.tank>i{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;background:linear-gradient(90deg,rgb(var(--hr) / .2),rgb(var(--hr) / .55));transition:width .5s}
 .tank.q>i{background:linear-gradient(90deg,rgba(185,139,255,.2),rgba(185,139,255,.6))}
-.tank>i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 1.6rem,rgba(255,255,255,.14) 1.6rem 2.2rem);background-size:4.5rem 100%;opacity:0}
+.tank>i::after{content:"";position:absolute;inset:0 0 0 -4.5rem;background:repeating-linear-gradient(100deg,transparent 0 1.6rem,rgba(255,255,255,.14) 1.6rem 2.2rem);background-size:4.5rem 100%;opacity:0} /* eine Kachel breiter als der Füllstand: So kann das Bild wandern (flowIn) */
 .tank.in>i::after{opacity:1;animation:flowIn .6s linear infinite}
 .tank.out>i::after{opacity:1;animation:flowIn .6s linear infinite reverse}
-@keyframes flowIn{to{background-position:4.5rem 0}}
+@keyframes flowIn{to{transform:translateX(4.5rem)}}
 .tank .tl{position:absolute;left:1.4rem;top:.8rem;font-family:var(--disp);font-size:1rem;letter-spacing:.18em;text-transform:uppercase;color:var(--label)}
 .tank .tv{position:absolute;right:1.4rem;bottom:.6rem;text-align:right;line-height:1}
 .tank .tv b{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:5rem}
@@ -913,7 +939,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #qab b{font-family:var(--disp);font-weight:900;font-size:clamp(22px,5.2vw,6rem);letter-spacing:.14em;text-transform:uppercase;color:var(--red);text-shadow:0 0 3rem rgba(255,61,77,.9);line-height:1.1}
 #qab span{font-family:var(--disp);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffd0d4;font-size:clamp(12px,1.9vw,2.1rem)}
 #qab.show{animation:qabIn 3s ease both}
-@keyframes qabIn{0%{opacity:0}5%{opacity:1}12%{opacity:.55}19%{opacity:1}26%{opacity:.55}33%{opacity:1}90%{opacity:1}100%{opacity:0}}
+@keyframes qabIn{0%{opacity:0}5%{opacity:1}17%{opacity:.55}33%{opacity:1}90%{opacity:1}100%{opacity:0}}
 /*LOOKCSS*/
 </style>
 </head>
@@ -925,7 +951,6 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 <div id="canvas"></div>
 <div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="qab" role="alert"><b></b><span></span></div><div id="ver"></div>
 <div id="editbar"><span id="editInfo">Fenster ziehen zum Verschieben, an der Ecke unten rechts die Größe ändern</span><button class="btn sm always" id="editWin" type="button">Fenster wählen</button><button class="btn sm always" id="editAuto" type="button">Automatisch</button><button class="btn sm always on" id="editDone" type="button">Fertig</button></div>
-<aside id="opt"><div id="optHead"><b>Optionen</b><button class="btn sm always" id="optClose" type="button">Schließen</button></div><div id="optBody"></div></aside>
 
 <div id="stash">
   <header id="hdr">
@@ -1049,8 +1074,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
       <div id="defInfo">
         <div><div class="lbl">Schilde gesamt</div><div class="big glow" id="shTot">—</div></div>
         <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div></div>
-        <div id="defZ"><div id="shRegen">&nbsp;</div><div id="armor" title="Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht."></div></div>
-        <div id="hullWarn">Rumpf schwer beschädigt. Lande und repariere über das mobiGlas.</div>
+        <div id="defZ"><div id="shRegen">&nbsp;</div><div id="armor" title="Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht."></div><div id="hullWarn"><span>Rumpf schwer beschädigt.</span><span class="lang"> Lande und repariere über das mobiGlas.</span></div></div>
         <div id="comps"></div>
         <div id="dmgLog"></div>
       </div>
@@ -1421,20 +1445,23 @@ const cel = id => CEL[id] || (CEL[id]=$(id));
 function setTextC(id, t){ const el=cel(id); if (el && el._tc!==t){ el._tc=t; el.textContent=T(t); } }
 function setAttrC(id, k, v){ const el=cel(id), kk="_a"+k; v=String(v); if (el && el[kk]!==v){ el[kk]=v; el.setAttribute(k,v); } }
 /* Gezeichnet wird nur, wenn neue Daten da sind. */
-let kicked=false, wantFull=true;
+let kicked=false, wantFull=true, neuDat=false; // neuDat: seit dem letzten Bild kam ein Datenpaket (für die Zeile mit der Bildrate)
 function kick(frame){ if (!frame) wantFull=true; if (kicked) return; kicked=true; setTimeout(flush,0); }
-function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); }catch(e){ console.error(e); } }
-/* Blinken ohne Animation: Warnungen wechseln zweieinhalbmal pro Sekunde die Helligkeit. */
+function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); if (neuDat){ neuDat=false; BILD.d.tick(performance.now()); } }catch(e){ console.error(e); } }
+/* Blinken ohne Animation (Stufe „Aus“): Warnungen wechseln alle halbe Sekunde die Helligkeit, blinken also einmal je Sekunde. */
 const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,#dollPuls.hat,.ck.bad i";
 let blinkEls=[], blinkPh=-1;
 function blinkTick(){
   if (AN>0){ if (blinkEls.length){ for (const e of blinkEls) e.style.opacity=""; blinkEls=[]; } return; }
-  const ph=(Date.now()/400|0)&1; if (ph===blinkPh) return; blinkPh=ph;
+  const ph=(Date.now()/500|0)&1; if (ph===blinkPh) return; blinkPh=ph;
   const now=[...document.querySelectorAll(BLINKSEL)];
   for (const e of blinkEls) if (!now.includes(e)) e.style.opacity="";
   for (const e of now) e.style.opacity= ph? ".3" : "";
   blinkEls=now;
 }
+/* Trefferblitze (Schildfläche, Rumpf): je Stelle höchstens einer je Sekunde, auch unter Dauerfeuer. */
+const BLITZ={};
+function blitzFrei(k){ const t=performance.now(); if (t-(BLITZ[k]||-1e9)<1000) return false; BLITZ[k]=t; return true; }
 function setHTML(el, h){ if (typeof el==="string") el=$(el); if (el && el._h!==h){ el._h=h; el.innerHTML=trHTML(h); } }
 function setW(el, v){ if (typeof el==="string") el=$(el); const w=(clamp01(v)*100).toFixed(2)+"%"; if (el.style.width!==w) el.style.width=w; }
 function setAttr(el,k,v){ if (typeof el==="string") el=$(el); v=String(v); if(el.getAttribute(k)!==v) el.setAttribute(k,v); }
@@ -1568,7 +1595,7 @@ function buildStatic(){
 let F=null, lastFrameAt=0, conn={state:"starting",detail:""}, wsOpen=false, demo=false;
 const hist = { hr:[], fps:[], h2:[], sh:[] };
 const sess = { start:Date.now(), dist:0, vmax:0, gmax:0, jumps:0, deaths:0, uec0:undefined, lastT:0, lastQt:"", events:[], lastPlace:"", jumpMax:0,
-  prevFaces:[], prevAnn:{}, prevHull:undefined, dmg:[], fuelWarned:{}, landedSince:0, airSince:0, svcDismissed:false, svcShown:false, qtArrWarned:false, ctWarned:false };
+  prevFaces:[], prevAnn:{}, prevHull:undefined, dmg:[], fuelWarned:{}, svcShown:false, qtArrWarned:false, ctWarned:false };
 const anim = { hdg:0, hdgT:0, spd:0, spdT:0, vsi:0, inVeh:false, qt:"", spool:0, warp:0, dHdg:0 };
 let GL = { ok:false };   // Game.log-Daten
 let ACTS = { list:[], names:new Set(), enabled:false, known:false };
@@ -1617,7 +1644,7 @@ function push(a,v){ a.push(v); if(a.length>120) a.shift(); }
 
 /* ---------- Komfort: Landeassistent und Warnungen ---------- */
 function watchComfort(f){
-  const vs=get(f,"vehicle.state"), fs=get(vs,"flight.state"), ins=get(vs,"flight.instruments"), now=performance.now();
+  const vs=get(f,"vehicle.state"), ins=get(vs,"flight.instruments"), now=performance.now();
   // Bauteil-Störungen (steigende Flanke)
   const an=LEUCHTEN.meld(vs);
   if (an) for (const [k,l] of COMP){
@@ -1633,7 +1660,7 @@ function watchComfort(f){
   else if (sess.prevHull===undefined || hp>sess.prevHull) sess.prevHull=hp;          // erster Wert oder repariert
   else if (sess.prevHull-hp>=0.02){                                                // kleine Verluste sammeln sich bis 2 %
     const d=Math.round((sess.prevHull-hp)*100); toast(`Rumpftreffer −${d} %`, `Rumpf jetzt ${pct(hp)} %`, hp<0.5?"bad":"warn"); logDmg(`Rumpf −${d} % (jetzt ${pct(hp)} %)`);
-    if (!LOW) $("hullBody").animate([{fill:"rgba(255,61,77,.75)"},{fill:"rgb(var(--hr) / .04)"}],{duration:800,easing:"ease-out"}); sess.prevHull=hp;
+    if (!LOW && blitzFrei("hull")) $("hullBody").animate([{fill:"rgba(255,61,77,.75)"},{fill:"rgb(var(--hr) / .04)"}],{duration:800,easing:"ease-out"}); sess.prevHull=hp;
   }
   // Treibstoff
   const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel"));
@@ -1646,14 +1673,8 @@ function watchComfort(f){
   const ends=num(get(f,"actor.state.trackedContract.details.endsAtUnixMs")), gnow=num(get(f,"header.gameTimeUnixMs"))||Date.now();
   if (ends && ends-gnow<5*60*1000 && ends>gnow && !sess.ctWarned){ sess.ctWarned=true; toast("Auftrag läuft in 5 Minuten ab", get(f,"actor.state.trackedContract.details.title")||"", "warn"); }
   if (ends && ends-gnow>6*60*1000) sess.ctWarned=false;
-  // Landeassistent
-  const landed = !!(fs && fs.isLanded) && (num(ins&&ins.speed)||0) < 2;
-  if (landed){ if(!sess.landedSince) sess.landedSince=now; sess.airSince=0; }
-  else { if(!sess.airSince) sess.airSince=now; if (now-sess.airSince>3000){ sess.landedSince=0; sess.svcDismissed=false; } }
-  const needs=serviceNeeds(vs, ins);
-  // Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen (Stationen, Raumhäfen, Landezonen) sind die beste Näherung.
-  const svcHere = CFG.svc==="immer" || (CFG.svc!=="aus" && !!get(f,"actor.state.location.armisticeZone"));
-  const showSvc = svcHere && landed && now-sess.landedSince>2000 && !sess.svcDismissed && needs.length>0 && ["PILOT","UNSPECIFIED"].includes(en(get(f,"actor.state.crewRole"),"ACTOR_CREW_ROLE_")); // nicht als Schütze oder Besatzung; fehlt die Rolle, wird gefragt
+  // Landeassistent: Die Regel steht im gemeinsamen Teil der Seite (WARTUNG), hier wird nur gezeigt
+  const wt=WARTUNG.neu(f, shipRec, CFG.svc), landed=wt.gelandet, needs=wt.bedarf, showSvc=wt.zeigen;
   const svc=$("svc");
   if (showSvc){
     setHTML("svcList", needs.map(([l,v,c])=>`<li>${esc(l)}<b class="${c}">${esc(v)}</b></li>`).join(""));
@@ -1667,20 +1688,9 @@ function watchComfort(f){
   if (v){ const ox=get(v,"oxygen"); const o= ox&&num(ox.max)? num(ox.current)/num(ox.max):undefined; fw("ox",o,0.3,"Blutsauerstoff niedrig");
     const he=get(v,"health"); const hh= he&&num(he.max)? num(he.current)/num(he.max):undefined; fw("hp",hh,0.3,"Gesundheit kritisch"); }
 }
-function serviceNeeds(vs, ins){
-  const out=[]; if(!vs) return out;
-  const hp=num(vs.health); if(hp!==undefined && hp<0.995) out.push(["Rumpf", pct(hp)+" %", hp<0.5?"r":"a"]);
-  const h2=num(get(ins,"hydrogenFuel")); if(h2!==undefined && h2<0.9) out.push(["Wasserstoff", pct(h2)+" %", h2<0.2?"r":""]);
-  const qf=num(get(ins,"quantumFuel")); if(qf!==undefined && qf<0.9) out.push(["Quantum", pct(qf)+" %", qf<0.15?"r":""]);
-  const an=LEUCHTEN.meld(vs); if(an){ const bad=COMP.filter(([k])=>/MINOR|MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_"))).map(([,l])=>l); if(bad.length) out.push(["Störungen", bad.join(", "), "a"]); }
-  { // Täuschkörper: unter dem Bestand ab Werk (falls bekannt), sonst unter fünf Stück
-    const cc=cmCounts(get(F,"weapons")), cap=(shipRec&&shipRec.cm)||[0,0], lo=(v,c)=> v!==undefined && v!==null && (c? v<c : v<5);
-    if (lo(cc.d,cap[0]) || lo(cc.n,cap[1])) out.push(["Täuschkörper", `Decoy ${cc.d??"—"}, Noise ${cc.n??"—"}`, (cc.d===0||cc.n===0)?"r":"a"]);
-  }
-  return out;
-}
+function serviceNeeds(vs, ins){ return WARTUNG.bedarf(vs, ins, get(F,"weapons"), shipRec); }
 function logDmg(text){ sess.dmg.unshift({t:Date.now(), text}); sess.dmg.length=Math.min(sess.dmg.length,6); }
-$("svcLater").addEventListener("click",()=>{ sess.svcDismissed=true; $("svc").classList.remove("show"); });
+$("svcLater").addEventListener("click",()=>{ WARTUNG.spaeter(); $("svc").classList.remove("show"); });
 
 /* ---------- Aktionen ---------- */
 let actSeq=0; const pending=new Map(); let controlsLocked = store.get("lock")==="1";
@@ -1746,7 +1756,8 @@ document.addEventListener("click", e=>{
   if (el.classList.contains("xa")){ toast("Nicht verfügbar", !demo && !ACTS.enabled ? (ACTS.reason==="nur_anzeige"? TXT.act.disabled : "Das Spiel bietet diese Aktion gerade nicht an") : TXT.act.unknown_action, "warn"); return; }
   sendAction(resolveAct(el), el, el.dataset.holdms? {hold:Number(el.dataset.holdms)} : {});
 });
-$("lockBtn").addEventListener("click",()=>{ controlsLocked=!controlsLocked; store.set("lock",controlsLocked?"1":"0"); renderLock(); toast(controlsLocked? "Bedienung gesperrt":"Bedienung frei","",""); });
+function setLock(an){ controlsLocked=!!an; store.set("lock",controlsLocked?"1":"0"); renderLock(); OPT.neu(); } // der Knopf oben und der Schalter in den Optionen
+$("lockBtn").addEventListener("click",()=>{ setLock(!controlsLocked); toast(controlsLocked? "Bedienung gesperrt":"Bedienung frei","",""); });
 function renderLock(){ document.body.classList.toggle("locked",controlsLocked); $("lockBtn").classList.toggle("on",controlsLocked); setText("lockBtn", controlsLocked? "Gesperrt":"Sperre"); }
 $("fsBtn").addEventListener("click",()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); wake(); });
 async function wake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch{} }
@@ -1884,7 +1895,7 @@ function renderDefense(vs){
     const col = vv===undefined? "#1b3444" : vv<=0.15?"#ff3d4d":vv<=0.4?"#ffb13b":"var(--holo)";
     for (let i=0;i<8;i++){ const el=$(`sg_${f}_${i}`); setAttr(el,"stroke", i<lit? col : "rgb(var(--hr) / .10)"); }
     const prev=sess.prevFaces[f];
-    if (vv!==undefined && prev!==undefined && prev-vv>0.03 && !LOW){ for(let i=0;i<8;i++) $(`sg_${f}_${i}`).animate([{stroke:"#ffffff",strokeWidth:14},{stroke:"#ff3d4d",strokeWidth:12},{}],{duration:650,easing:"ease-out"}); }
+    if (vv!==undefined && prev!==undefined && prev-vv>0.03 && !LOW && blitzFrei(f)){ for(let i=0;i<8;i++) $(`sg_${f}_${i}`).animate([{stroke:"#ffffff",strokeWidth:14},{stroke:"#ff3d4d",strokeWidth:12},{}],{duration:650,easing:"ease-out"}); }
     sess.prevFaces[f]=vv;
     const trend = trendOf(f, vv);
     setText("fp"+f, vv===undefined? "" : `${pct(vv)} %${trend}`); setAttr("fp"+f,"fill", vv===undefined?"#7fa6bd": vv<=0.15?"#ff3d4d":vv<=0.4?"#ffb13b":"#eaf8ff");
@@ -1900,7 +1911,7 @@ function renderDefense(vs){
   setText("armor", vs&&shipRec&&shipRec.armor? `Panzerung ab Werk ${NF0.format(shipRec.armor)} HP` : "");
   setAttr("hullBody","stroke", hp===undefined? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
   setAttr("hullCracks","opacity", hp===undefined? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
-  $("hullWarn").classList.toggle("show", hp!==undefined && hp<0.4);
+  { const krit = hp!==undefined && hp<0.4; $("hullWarn").classList.toggle("show", krit); $("defInfo").classList.toggle("krit", krit); }
   const an=LEUCHTEN.meld(vs), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
   for (const [k] of COMP){
     const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
@@ -1955,7 +1966,7 @@ function renderQt(vs, a){
   const hier=(get(a,"state.location.hierarchy")||[]).map(x=>x.displayName||x.id).filter(Boolean), here=hier[hier.length-1]||"";
   if (s!=="TRAVELING" && s!=="ALIGNING" && here) sess.lastPlace=here;
   let prog=0; if (s==="TRAVELING" && rem!==undefined){ sess.jumpMax=Math.max(sess.jumpMax, rem); prog= sess.jumpMax? 1-rem/sess.jumpMax : 0; }
-  const pp=(clamp01(prog)*100).toFixed(1), rs=$("rtShip"); if (rs._p!==pp){ rs._p=pp; rs.style.left=`calc(16px + (100% - 32px) * ${pp/100})`; $("rtDone").style.width=`calc((100% - 32px) * ${pp/100})`; }
+  const pp=(clamp01(prog)*100).toFixed(1), rs=$("rtShip"); if (rs._p!==pp){ rs._p=pp; rs.style.transform=`translateX(${pp}%)`; $("rtDone").style.width=`calc((100% - 32px) * ${pp/100})`; }
   const rd=(s==="TRAVELING"||s==="ALIGNING")? "":"none"; if (rs._d!==rd){ rs._d=rd; rs.style.display=rd; }
   setText("rtFrom", (s==="TRAVELING"||s==="ALIGNING")? (sess.lastPlace||"Start") : (here||"—"));
   setText("rtTo", dest? (dest.displayName||dest.id) : s==="TRAVELING"? "Ziel" : "kein Ziel"); $("rtTo").style.color = dest||s==="TRAVELING"? "": "var(--dim)";
@@ -2184,8 +2195,9 @@ function holoNeu(){ HOLO.sig=""; const cv=$("dollHolo"); if (cv) cv._g=-1; if (A
 function holoWacht(){ if (window.ResizeObserver) new ResizeObserver(holoNeu).observe($("doll")); }
 
 /* ---------- Animation (60 Hz): Kompass, Tempo, Sternenfeld, Figur ---------- */
-const stars=[]; let stCv, stCx, sW=0, sH=0, sDpr=1, lastA=0;
-const fpsParam = Number(params.get("fps")); const FPSCAP = fpsParam>0 ? Math.max(10, Math.min(144, fpsParam)) : 0;
+const stars=[]; let stCv, stCx, sW=0, sH=0, sDpr=1, lastA=0, lastR=0;
+// Obergrenze der Dauerschleife: ab Werk 60 Bilder je Sekunde. ?fps= setzt eine eigene (10 bis 144).
+const fpsParam = Number(params.get("fps")); const FPSCAP = fpsParam>0 ? Math.max(10, Math.min(144, fpsParam)) : 60;
 function initStars(){ stCv=$("stars"); stCx=stCv.getContext("2d"); for(let i=0;i<340;i++) stars.push(newStar(true)); }
 function newStar(any){ return {x:(Math.random()*2-1)*1.6, y:(Math.random()*2-1)*1.0, z: any? Math.random()*0.95+0.05 : 1, tw:Math.random()*6.28}; }
 let rafOn=false;
@@ -2202,20 +2214,24 @@ function heroDraw(){
   if (sp<10000){ s=NF0.format(sp); u="m/s"; } else { s=NF1.format(sp/1000); u="km/s"; if(sp>=1e7) s=NF0.format(sp/1000); }
   setTextC("spdTxt", s); setTextC("spdUnit", u); setAttrC("spdTxt","font-size", s.length>5?100: s.length>3?118:140);
 }
-/* Dauerschleife: läuft nur mit „Animationen: Voll“ */
+/* Dauerschleife: läuft nur mit „Animationen: Voll“, und nur, solange ein Fenster sie braucht: die Fluginstrumente (Zeiger und Sterne, jedes
+   Bild bis zur Obergrenze) oder die Figur (ihr Lichtband, zwanzig Bilder je Sekunde). Auf allen anderen Blättern steht sie: Sie hätte nichts
+   zu zeichnen, hielte aber den Browser bei 60 Bildern je Sekunde, und jede laufende CSS-Animation würde ebenso oft neu berechnet. */
 /* „Dezent“ zeigt im Quantensprung ein Standbild. Bis 5.3 liefen die Sterne dort mit, ausgerechnet dann, wenn das Spiel Prozessor und Grafikkarte am stärksten braucht. */
 let bremseBis=0, zaeh=0; // „Voll“ pausiert, wenn die Bilder nicht mehr nachkommen
-function loopWanted(){ return AN===2 && performance.now()>bremseBis; }
+function loopWanted(){ return AN===2 && performance.now()>bremseBis && (MOUNTED.has("hero") || MOUNTED.has("char")); }
 function loopCheck(){ // Schleife bei Bedarf starten: nur bei „Voll“
-  if (loopWanted() && !rafOn){ rafOn=true; lastA=0; document.body.classList.add("starsLive"); requestAnimationFrame(animate); }
+  if (loopWanted() && !rafOn){ rafOn=true; lastA=lastR=0; document.body.classList.add("starsLive"); requestAnimationFrame(animate); }
 }
 function animate(ts){
   if (!loopWanted()){ rafOn=false; document.body.classList.remove("starsLive"); stSig=""; kick(); return; }
-  requestAnimationFrame(animate);
-  const cap = FPSCAP;
+  if (MOUNTED.has("hero")) requestAnimationFrame(animate); else setTimeout(()=>requestAnimationFrame(animate), 40); // nur die Figur: rund zwanzig Bilder je Sekunde
+  const takt = ts-lastR; lastR = ts; // Abstand zweier Aufrufe: der Takt des Bildschirms
   if (lastA && !document.hidden){ const l=ts-lastA; if (l>150 && l<5000) zaeh+=l; else if (l<=150) zaeh=Math.max(0,zaeh-l/2); if (zaeh>2500){ zaeh=0; bremseBis=performance.now()+30000; } }
-  if (document.hidden || (cap && lastA && ts-lastA < 1000/cap - 1)) return;
-  const dt=Math.min(0.1,(ts-(lastA||ts))/1000); lastA=ts;
+  // Obergrenze: Ein schneller Bildschirm (120, 144, 240 Hz) zeichnet nur jedes zweite bis vierte Bild, gleichmäßig und nie öfter als 60-mal je Sekunde.
+  // Bis 80 Hz bleibt jedes Bild, denn bei 75 Hz bliebe sonst nur jedes zweite. Eine eigene Grenze aus ?fps= gilt immer.
+  if (document.hidden || (lastA && (fpsParam>0 || takt<12.5) && ts-lastA < 1000/FPSCAP - 1)) return;
+  const dt=Math.min(0.1,(ts-(lastA||ts))/1000); lastA=ts; BILD.s.tick(ts);
   animV4();
   if (MOUNTED.has("hero")){
     const dH=((anim.hdgT-anim.hdg+540)%360)-180; anim.hdg=(anim.hdg+dH*Math.min(1,dt*9)+360)%360;
@@ -2223,7 +2239,7 @@ function animate(ts){
     heroDraw();
     drawStars(dt);
   }
-  if (MOUNTED.has("char") && ts-HOLO.zeit>=48){ HOLO.zeit=ts; holoMale(ts); } // die Figur: zwanzig Bilder je Sekunde
+  if (MOUNTED.has("char") && ts-HOLO.zeit>=40){ HOLO.zeit=ts; holoMale(ts); } // die Figur: rund zwanzig Bilder je Sekunde
 }
 /* Ohne Dauerschleife springen Zeiger direkt auf den neuen Wert, die Sterne stehen still. */
 function snapAnim(){
@@ -2252,7 +2268,9 @@ function bakeStars(){ // Standbild samt weichem Rand, die Leinwand selbst bleibt
 }
 function drawStars(dt, still){
   if (document.hidden) return;
-  const r={width:stBox.w, height:stBox.h}, dpr=Math.min(window.devicePixelRatio||1,2);
+  // Die laufenden Sterne zeichnen in einfacher Punktdichte: Auf einem Bildschirm mit doppelter Dichte wäre es sonst die vierfache Fläche je Bild.
+  // Das Standbild (ohne Dauerschleife) bleibt fein, es entsteht nur einmal.
+  const r={width:stBox.w, height:stBox.h}, dpr= still ? Math.min(window.devicePixelRatio||1,2) : 1;
   if (!r.width || !r.height) return;
   if (r.width!==sW||r.height!==sH||dpr!==sDpr){ sW=r.width; sH=r.height; sDpr=dpr; stCv.width=Math.round(sW*dpr); stCv.height=Math.round(sH*dpr); }
   const c=stCx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,sW,sH);
@@ -2285,11 +2303,9 @@ const STATE_HELP = { game_offline:"Starte Star Citizen und stelle in den Optione
   auth_failed:"Das Spiel hat die Passphrase nicht angenommen. Trage die aktuelle unter Optionen, Verbindung und Demo ein.", no_passphrase_yet:"Das Spiel hat noch keine Passphrase erzeugt. Öffne im Spiel die Optionen (Comms, FOIP, VR & Head Tracking).",
   schema_mismatch:"Die Daten passen nicht zur Spielversion. Ersetze die Dateien im Ordner proto durch die der aktuellen SDK.", stalled:"Die Verbindung steht, aber das Spiel sendet gerade nichts.", starting:"Verbinde mit dem Programm." };
 function connState(){ let st=conn.state; if(!demo && !wsOpen) st="bridge_down"; if(st==="connected" && performance.now()-lastFrameAt>3000) st="stalled"; return st; }
-function connLine(){ const st=connState(); return Tf("Verbindung zum Spiel: {0}", T((STATES[st]||[st])[0])); }
 function renderConn(){
   const st=connState();
   const [txt,col]=STATES[st]||[st,"var(--label)"]; setText("pillTxt", txt); $("pill").style.color=col;
-  { const oc=$("optConn"), l= oc? connLine() : ""; if (oc && oc.textContent!==l) oc.textContent=l; }
   let head="", body="", cls="";
   if (demo && performance.now()-demoSince<12000){ head="Demomodus"; body= location.protocol==="file:"? "Diese Datei zeigt Beispieldaten. Für echte Daten starte SC Cockpit." : "Beispieldaten, keine Verbindung zum Spiel. Knöpfe wirken nur auf die Demo."; cls="info"; }
   else if (demo){}
@@ -2313,14 +2329,14 @@ function connect(){
     e:m=>{ onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); },
     u:m=>UPD.onMeldung(m, $("optBtn")),
     d:m=>DC.meldung(m),
-    f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
+    f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); neuDat=true; if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
     weg:()=>{ wsOpen=false; kick(); } });
 }
 // Schweigt das Spiel (vor allem in langen Quantensprüngen), läuft wenigstens der Countdown weiter.
 setInterval(()=>{ if (!demo && F && conn.state==="connected" && RESTZEIT.stumm()>2.5 && RESTZEIT.weiter(F)) kick(); },1000);
 
 /* ---------- Demodaten (gleiches Format wie die Bridge, Knöpfe wirken auf die Demo) ---------- */
-let demoTimer=null, demoSince=0;
+let demoTimer=null, demoSince=0, demoT0=0, demoSprung=false; // demoT0: Beginn der Demo-Uhr. demoSprung: Die Uhr wurde gestellt (Vorführen aus den Optionen), das ist kein neuer Durchlauf.
 const D = { op: (params.get("op")||"").toUpperCase() || null, gear:false, lights:true, coupled:true, esp:true, gsafe:true, cruise:false, limiter:true, prox:true, stab:true, core:true, wind:false, cmd:false, grav:true,
   pp:true, eng:true, wpn:true, shd:true, mm:null, schiff:(params.get("schiff")||"").toLowerCase(), ab:params.has("abbruch"), sperre:params.has("navsperre"), doors:"CLOSED", lock:"LOCKED", gimb:false, stag:false, lag:true, single:false, fade:true, prec:false, mag:false, hud:true, lamp:false };
 function demoAction(n){
@@ -2346,9 +2362,11 @@ function startDemo(){
       unter:{n:"Odyssey II Undersuit Black/Blue",c:"x"},ruck:{n:"Aril Backpack",c:"x"}},
     waffen:[{n:"Arclight Pistol",c:"x",ort:"Holster"},{n:"P4-AR Rifle",c:"x",ort:"Rücken 2"},{n:"Karna Rifle",c:"x",ort:"Rücken 3"},{n:"Pyro RYT Multi-Tool",c:"x",ort:"Werkzeug 1"}],
     sonst:[{n:"MedPen (Hemozal)",anz:2},{n:"OxyPen",anz:1},{n:"MK-4 Frag Grenade",anz:2}], injuries:{} };
-  const off=Number(params.get("demo"))||0, t0=performance.now()-off*1000; let seq=0, fuel=0.82, uec=1284550, lastCyc=-1;
+  if (!demoT0) demoT0=performance.now()-(Number(params.get("demo"))||0)*1000; // eine andere Bildrate startet den Takt neu, die Uhr läuft weiter
+  let seq=0, fuel=0.82, uec=1284550, lastCyc=-1;
   demoTimer=setInterval(()=>{
-    const t=(performance.now()-t0)/1000, cyc=t%180; seq++;
+    const t=(performance.now()-demoT0)/1000, cyc=t%180; seq++;
+    if (demoSprung){ demoSprung=false; lastCyc=cyc; }
     const foot = cyc>150;                                  // aussteigen und herumlaufen
     const landed = cyc>=128 && cyc<=150;                   // Landung mit Wartungsbedarf
     const qtPhase = cyc>70&&cyc<118 ? (cyc<78?"ALIGNING": cyc<(D.ab?96:108)?"TRAVELING":"COOLDOWN") : "IDLE"; // ?abbruch: Der Sprung endet zwölf Sekunden zu früh
@@ -2407,7 +2425,7 @@ function startDemo(){
     if (lastCyc>=0 && lastCyc<150 && cyc>=150) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT"}],wall:Date.now()});
     if (lastCyc>cyc) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"}],wall:Date.now()});
     lastCyc=cyc;
-    if (!document.hidden){ onFrame(f); kick(1); }
+    if (!document.hidden){ onFrame(f); neuDat=true; kick(1); }
   }, Math.round(1000/HZ));
   onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_SPAWN"}],wall:Date.now()-640000,replay:true});
   onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"}],wall:Date.now()-512000,replay:true});
@@ -2417,7 +2435,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.12.0";
+const VERSION = "5.13.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
 const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}}, jget("cfg",{}));
@@ -2612,7 +2630,7 @@ function applyLayout(viewChanged){
   if (view==="inv"){ INV.zeigen(); renderInv(); }
   if (viewChanged && !LOW){ document.body.classList.remove("viewswap"); void document.body.offsetWidth; document.body.classList.add("viewswap"); setTimeout(()=>document.body.classList.remove("viewswap"),1400); modeFx(view); }
   if (viewChanged) tone(520,.08,"sine",.04), tone(780,.1,"sine",.04,.08);
-  $("shipName")._n=null; $("crumb")._k=null; sW=0; renderModebar(); if ($("opt").classList.contains("show")){ optView=view; renderOpt(); }
+  $("shipName")._n=null; $("crumb")._k=null; sW=0; renderModebar(); if (OPT.offen){ optView=view; OPT.neu(); }
 }
 let rsT; addEventListener("resize",()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ builtKey=""; applyLayout(false); bakeBg(); kick(); },150); });
 
@@ -2802,103 +2820,103 @@ function tone(f,d=.12,type="square",v=.05,when=0){
     o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }catch{}
 }
 
-/* ---------- Optionen ---------- */
+/* ---------- Optionen ----------
+   Das Menü steht im gemeinsamen Teil (ui/optionen.js) und ist in allen Ansichten dasselbe. Hier steht nur, wie Klassik und Leitstand
+   ihre Schalter lesen und setzen, und was nur sie haben: Fenster, Anordnung, automatischer Wechsel, Farbe, Stufe der Animationen. */
 let optView=null;
-let PINFO=null;
-const progPost=(url,body)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
-function openOpt(){ optView=view; $("opt").classList.add("show"); renderOpt();
-  if (location.protocol!=="file:") fetch("/api/info").then(r=>r.json()).then(j=>{ PINFO=j; if (j.update) UPD.setze(j.update); if ($("opt").classList.contains("show")) renderOpt(); }).catch(()=>{}); }
-function closeOpt(){ $("opt").classList.remove("show"); }
-function renderOpt(){
-  const v= TPL_H[optView||view].length? (optView||view) : "flight", cockpit=!!GRID[layoutName];
-  const row=(o,id,label,on,hint="")=>`<div class="orow${on?" on":""}" data-o="${o}" data-id="${id}"><span>${label}${hint?`<small>${hint}</small>`:""}</span><u></u></div>`;
-  const pn=[1,2,3].map(i=>PROF.name(i));
-  $("optBody").innerHTML = trHTML(
-    `<h4>Profil</h4><p>Ein Profil merkt sich die Ansicht, Fenster, Anordnung, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
-     <div class="ochips">${pn.map((l,i)=>`<button type="button" class="ochip${PROF.n===i+1?" on":""}" data-o="prof" data-id="${i+1}">${esc(l)}</button>`).join("")}</div>
-     <div class="obtns"><input id="optPName" type="text" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(SCC.namen[PROF.n-1]||"")}" placeholder="${esc(pn[PROF.n-1])}"><button class="btn always" type="button" data-o="pren">Umbenennen</button></div>
-     <div class="obtns"><select id="optPCopy">${[1,2,3].filter(i=>i!==PROF.n).map(i=>`<option value="${i}">Kopieren nach: ${esc(pn[i-1])}</option>`).join("")}</select><button class="btn always" type="button" data-o="pcopy">Kopieren</button><button class="btn always" type="button" data-o="preset">Dieses Profil zurücksetzen</button></div>
-     <h4>Sprache</h4><select data-o="lang"><option value="auto"${SCC.sprache==="auto"?" selected":""}>Automatisch (Sprache des Browsers)</option><option value="de"${SCC.sprache==="de"?" selected":""}>Deutsch</option><option value="en"${SCC.sprache==="en"?" selected":""}>English</option></select>
-     <h4>Ansicht</h4><p>Alle Ansichten zeigen dieselben Daten: klassisch und Leitstand, dazu der Flachschirm Typ-79-C mit eigener Grafik. Die Wahl gehört zum Profil.</p>
-     <div class="ochips">${[["klassik","Klassisch"],["leitstand","Leitstand"],["typ79c","Typ-79-C"]].map(([id,l])=>`<button type="button" class="ochip${LOOK===id?" on":""}" data-o="look" data-id="${id}">${l}</button>`).join("")}</div>
-     ${row("wahl","wahl","Beim Start nach der Ansicht fragen",PROF.d.wahl!==0," zeigt alle Ansichten zur Auswahl")}
-     <h4>Fenster</h4>${LS&&LS.passt()? `<p>Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.</p>` : `<p>Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei.</p>
-     <select data-o="optview">${VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>`<option value="${id}"${id===v?" selected":""}>Ansicht: ${l}${id===view?" (aktuell)":""}</option>`).join("")}</select>
-     ${viewIds(v).map(([id,,art])=>row("vis",id,PN[id],visWahl(v,id), art==="g"? " nur auf Schiffen mit Quantum-Störgerät oder EMP" : "")).join("")}`}
-     <h4>Anordnung</h4>${LS? `<p>${LS.passt()? "Die Blätter sind fest: Jeder Wert hat seinen Platz, nichts lässt sich verschieben oder ausblenden. Bewegliche Fenster hat die klassische Ansicht." : "Auf diesem schmalen Gerät stehen die Fenster untereinander. Auf breiteren Bildschirmen zeigt der Leitstand feste Blätter."}</p>${LS.passt()? "" : `<div class="obtns"><button class="btn always" type="button" data-o="reset">Alles zurücksetzen</button></div>`}` : `<p>${cockpit? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."}</p>
-     <div class="obtns"><button class="btn always" type="button" data-o="edit">Fenster verschieben</button><button class="btn always" type="button" data-o="autoarr">Automatisch anordnen</button><button class="btn always" type="button" data-o="reset">Alles zurücksetzen</button></div>`}
-     <h4>Automatischer Wechsel</h4><p>Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. ${LS? "Der Strich unter einem Reiter zeigt, in welchem Modus das Schiff gerade ist." : "Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist."}</p>
-     ${VIEWS.filter(x=>x[0]!=="flight"&&x[0]!=="trade"&&x[0]!=="inv"&&x[0]!=="inter").map(([id,l])=>id==="sheet"? row("auto",id,"Im Flug die Übersicht zeigen",CFG.auto.sheet!==0," das Blatt „Leitstand“ statt des Blatts „Flug“") : row("auto",id,l,CFG.auto[id]!==0)).join("")}
-     ${row("cfg","tabAct","Tabs schalten auch das Schiff um",!!CFG.tabAct)}
-     <h4>Darstellung</h4>${LS? `<p>Der Leitstand hat eine feste Farbpalette: Bernstein steht für Vorsicht, Glutrot für Störung.</p>${row("cfg","blattGanz","Blatt immer ganz zeigen",!!CFG.blattGanz," auch wenn die Schrift dann klein wird, sonst rollt das Blatt auf kleinen Bildschirmen")}` : `<h5>Farbe</h5><div class="ochips">${Object.entries(THEMES).map(([id,[l,hex]])=>`<button type="button" class="ochip${CFG.theme===id?" on":""}" data-o="theme" data-id="${id}"><i style="background:${hex||"conic-gradient(#e9d6a0,#3fe0c5,#6aa8ff,#ff86dc,#e9d6a0)"}"></i>${l}</button>`).join("")}</div>`}
-     <h5>Animationen</h5><div class="ochips">${[["Aus","nichts bewegt sich von selbst"],["Dezent","Warnungen, Übergänge"],["Voll","alles wie in Version 4"]].map(([l],i)=>`<button type="button" class="ochip${AN===i?" on":""}" data-o="anim" data-id="${i}">${l}</button>`).join("")}</div>
-     <p>${CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit. Kommt der PC nicht nach, pausieren die Sterne."][AN]}</p>
-     <h5>Bildrate</h5><div class="ochips">${[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]].map(([h,l])=>`<button type="button" class="ochip${HZ===h?" on":""}" data-o="hz" data-id="${h}">${l}</button>`).join("")}</div>
-     ${row("cfg","sound","Töne",!!CFG.sound," Warnton bei Raketen, Treffern, Moduswechsel und abgebrochenem Quantensprung")}
-     ${row("cfg","shake","Ruckeln bei Treffern",!!CFG.shake && !CALM," das Bild ruckt kurz bei Rumpfschaden")}
-     <h4>Hinweise</h4>${row("cfg","thrCard","Abwehrhinweis über den Instrumenten",!!CFG.thrCard)}${row("cfg","pwWarn","Warnung bei Bergbau und Bergung ohne Energie",CFG.pwWarn!==0," zeigt nur an, schaltet nichts")}
-     ${row("cfg","qtAb","Warnung bei abgebrochenem Quantensprung",CFG.qtAb!==0," großer roter Hinweis für drei Sekunden, mögliche Interdiction")}${row("cfg","navH","Hinweis, wenn der NAV-Modus nicht bereit wird",CFG.navH!==0," mögliche Quantum-Sperre")}
-     <h5>Nachfrage „Gelandet. Wartung?“</h5><div class="ochips">${[["zone","Nur in Waffenruhezonen"],["immer","Überall nach der Landung"],["aus","Aus"]].map(([id,l])=>`<button type="button" class="ochip${CFG.svc===id?" on":""}" data-o="svc" data-id="${id}">${l}</button>`).join("")}</div>
-     <p>Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>
-     <h5>AFK-Erinnerung</h5><p>Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
-     ${row("afk","an","AFK-Erinnerung",AFK.c.an)}${row("afk","ton","Ton zur AFK-Erinnerung",AFK.c.ton)}
-     <div class="obtns"><label for="optAfk">Erinnern nach Minuten</label><input id="optAfk" data-o="afkmin" type="number" min="1" max="60" step="1" inputmode="numeric" value="${AFK.c.min}"></div>
-     <h4>Verbindung und Demo</h4><p id="optConn">${esc(connLine())}</p>
-     ${PINFO&&PINFO.lokal? `<div class="obtns"><input id="optPass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Passphrase aus dem Spiel (nur falls abgelehnt)"><button class="btn always" type="button" data-o="pass">Speichern</button></div>` : ""}
-     <p>${demo? "Gerade laufen Beispieldaten: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn." : "Beispieldaten ohne Spiel: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg."}</p><div class="obtns"><button class="btn always" type="button" data-o="demo">${demo? "Demo beenden":"Demo starten"}</button></div>
-     ${PINFO&&PINFO.lokal? `<h4>Programm</h4>${row("prog","netz","Netzmodus",!!PINFO.netz," für Tablet und Handy im Heimnetz")}${row("prog","vollbild","Im Vollbild öffnen",!!PINFO.vollbild)}${row("oeffnen","oeffnen","Dashboard beim Programmstart öffnen",PINFO.oeffnen!=="nein")}${row("prog","aktionen","Tasten dürfen Spielaktionen auslösen",!!PINFO.aktionen)}
-       <select data-o="monitor"><option value="auto">Monitor: automatisch (hochkant bevorzugt)</option>${(PINFO.monitore||[]).map(m=>`<option value="${m.i}"${String(PINFO.monitor)===String(m.i)?" selected":""}>Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt?", Hauptmonitor":""}</option>`).join("")}</select>
-       <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>
-       ${row("prog","messen","Messprotokoll",!!PINFO.messen," für die Suche nach Hängern")}<p>Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.</p>
-       <div class="obtns"><a class="btn always" href="/api/messung" download>Messprotokoll speichern</a></div>` : ""}
-     ${PINFO&&PINFO.lokal? `<h4>Discord</h4><p>Sprachkanal, Mikrofon und Bildschirm teilen im Cockpit bedienen.</p><div class="obtns"><button class="btn always" type="button" data-o="discord">Discord einrichten</button></div>` : ""}
-     ${UPD.st&&UPD.st.aktiv? `<h4>Updates</h4><p id="optUpd">${esc(UPD.text(UPD.st))}</p>
-       <div class="obtns">${UPD.st.neu? `<button class="btn always" type="button" data-o="updinst"${UPD.st.phase?" disabled":""}>Jetzt aktualisieren</button>`:""}<button class="btn always" type="button" data-o="updsuch"${UPD.st.phase?" disabled":""}>Nach Updates suchen</button>${UPD.st.seite? `<a class="btn always" href="${esc(UPD.st.seite)}" target="_blank" rel="noopener">Was ist neu?</a>`:""}</div>
-       ${row("updauto","auto","Beim Start und täglich nach Updates suchen",!!UPD.st.auto," Gefragt wird bei GitHub, Daten über dich werden nicht gesendet")}` : ""}
-     ${PINFO&&PINFO.temp? `<h4>Hinweis</h4><p>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.</p>` : ""}
-     <h4>Info</h4><p>${Tf(LS? "SC Cockpit {0}, Leitstand." : "SC Cockpit {0}, klassische Ansicht.", VERSION)} ${DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", esc(DSTAND)) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")} ${T("Inoffizielles Community-Tool, nicht von CIG oder RSI.")}</p>`);
+function openOpt(){ OPT.auf(); }
+function closeOpt(){ OPT.zu(); }
+/* Ein Schalter aus CFG. abWerkAn: gilt als an, solange nichts anderes gespeichert ist. */
+const cfgSchalter=(id,abWerkAn,h)=>({h, ist:()=> abWerkAn? CFG[id]!==0 : !!CFG[id], setze:an=>{ CFG[id]=an?1:0; saveCfg(); }});
+function setzeHz(n){ HZ=CFG.hz=n; saveCfg(); if (demo){ clearInterval(demoTimer); demoTimer=null; startDemo(); } else connect(); }
+function setzePuls(){ document.body.classList.toggle("ohnePuls", CFG.puls===0); }
+function allesZurueck(){ VIS={}; CUS={}; store.set("vis","{}"); store.set("cus","{}"); layoutRev++; applyLayout(false); toast("Alle Ansichten zurückgesetzt","","good"); }
+/* Wie oft gezeichnet wird, für die Zeile „Gerade: …“: Bilder mit neuen Daten (flush nach einem Datenpaket) und Bilder der
+   Dauerschleife (animate). Das eine Bild je Sekunde für Uhr und Laufzeiten zählt nicht mit: Sonst stünde bei gewählten zehn
+   Bildern je Sekunde elf da. Gemessen wird der Abstand von Bild zu Bild über rund eine Sekunde. Bilder je Abfrage zu zählen
+   wäre ungenau: Mal fielen zehn, mal elf in dasselbe Fenster. Gezeigt wird das Mittel der letzten zwei Sekunden, damit ein
+   einzelnes verspätetes Bild die Zahl nicht kippt. Das erste Bild nach dem Laden oder nach einer Pause kommt oft verspätet,
+   darum beginnt jede Messreihe mit dem zweiten. Ohne Bild seit anderthalb Sekunden gilt 0, vor dem ersten Messwert -1. */
+function bildZaehler(){ let ab=0, zu=0, n=0, hz=-1, vor=-1, erst=false;
+  return { tick(t){ if (!ab || t-zu>1500){ ab=zu=t; n=0; hz=vor=-1; erst=true; return; } if (erst){ erst=false; ab=zu=t; return; }
+      n++; zu=t; if (zu-ab>=950){ const neu=n*1000/(zu-ab); hz= vor<0? neu : (neu+vor)/2; vor=neu; ab=zu; n=0; } },
+    hz(now){ return !ab? (now<2500? -1 : 0) : now-zu>1500? 0 : hz<0? -1 : Math.round(hz); } }; }
+const BILD={d:bildZaehler(), s:bildZaehler()};
+function bildText(){
+  const now=performance.now(), hz=BILD.d.hz(now), ahz=BILD.s.hz(now);
+  if (hz<0) return "\u00a0"; // die erste Sekunde nach dem Laden: noch kein Messwert, die Zeile behält ihre Höhe
+  if (AN===2 && now<=bremseBis) return Tf("Gerade: {0} Bilder je Sekunde mit neuen Daten. Die Animationen pausieren, weil der PC nicht nachkam.", hz);
+  // Die Schleife läuft nur in „Voll“ und nur auf Blättern mit Fluginstrumenten oder Figur. Was sonst läuft, bewegt der Browser selbst.
+  return rafOn&&ahz>0? Tf("Gerade: {0} Bilder je Sekunde mit neuen Daten, Zeiger, Sterne und Figur mit {1} Bildern je Sekunde", hz, ahz) : hz? Tf("Gerade: {0} Bilder je Sekunde", hz) : T("Gerade: keine neuen Daten");
+}
+/* Zeilen, die nur Klassik und Leitstand haben (Abschnitte wie in ui/optionen.js) */
+function optEigen(a){
+  const txt=t=>({a:"text",t});
+  if (a==="fenster"){
+    if (LS&&LS.passt()) return [txt("Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.")];
+    const v= TPL_H[optView||view].length? (optView||view) : "flight";
+    return [txt("Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei."),
+      {a:"liste",o:"optview",eid:"optView",t:"Fenster dieser Ansicht",still:true,von:VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>[id,"Ansicht: "+l+(id===view?" (aktuell)":"")]),ist:()=>v,setze:x=>{ optView=x; }},
+      ...viewIds(v).map(([id,,art])=>({a:"schalter",o:"vis",id,t:PN[id],h: art==="g"? "nur auf Schiffen mit Quantum-Störgerät oder EMP":"",ist:()=>visWahl(v,id),setze:an=>setVis(v,id,an)}))];
+  }
+  if (a==="anordnung"){
+    if (LS) return [txt(LS.passt()? "Die Blätter sind fest: Jeder Wert hat seinen Platz, nichts lässt sich verschieben oder ausblenden. Bewegliche Fenster hat die klassische Ansicht." : "Auf diesem schmalen Gerät stehen die Fenster untereinander. Auf breiteren Bildschirmen zeigt der Leitstand feste Blätter."),
+      LS.passt()? null : {a:"knoepfe",von:[{o:"reset",t:"Alles zurücksetzen",tu:allesZurueck}]}];
+    const v= TPL_H[optView||view].length? (optView||view) : "flight";
+    return [txt(GRID[layoutName]? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."),
+      {a:"knoepfe",von:[{o:"edit",t:"Fenster verschieben",tu:()=>{ setEdit(true); return false; }},
+        {o:"autoarr",t:"Automatisch anordnen",tu:()=>{ delete CUS[layoutName+"/"+v]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }},
+        {o:"reset",t:"Alles zurücksetzen",tu:allesZurueck}]}];
+  }
+  if (a==="auto") return [txt(LS? "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der Strich unter einem Reiter zeigt, in welchem Modus das Schiff gerade ist." : "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist."),
+    ...VIEWS.filter(x=>!["flight","trade","inv","inter"].includes(x[0])).map(([id,l])=>({a:"schalter",o:"auto",id,t: id==="sheet"? "Im Flug die Übersicht zeigen" : l,h: id==="sheet"? "das Blatt „Leitstand“ statt des Blatts „Flug“":"",
+      ist:()=>CFG.auto[id]!==0,setze:an=>{ CFG.auto[id]=an?1:0; saveCfg(); }}))];
+  if (a==="darstellung") return LS? [txt("Der Leitstand hat eine feste Farbpalette: Bernstein steht für Vorsicht, Glutrot für Störung.")]
+    : [{a:"titel",t:"Farbe"},{a:"wahl",o:"theme",t:"Farbe",von:Object.entries(THEMES).map(([id,[l,hex]])=>[id,l,hex||"conic-gradient(#e9d6a0,#3fe0c5,#6aa8ff,#ff86dc,#e9d6a0)"]),ist:()=>CFG.theme,setze:id=>{ CFG.theme=id; saveCfg(); THEME_HEX=""; applyTheme(); }}];
+  if (a==="darstellung2") return LS? [{a:"schalter",o:"cfg",id:"blattGanz",t:"Blatt immer ganz zeigen",h:"auch wenn die Schrift dann klein wird, sonst rollt das Blatt auf kleinen Bildschirmen",ist:()=>!!CFG.blattGanz,setze:an=>{ CFG.blattGanz=an?1:0; saveCfg(); if (blattAn) LS.passe(); }}] : [];
+  if (a==="animationen") return [{a:"wahl",o:"anim",t:"Animationen",von:[[0,"Aus"],[1,"Dezent"],[2,"Voll"]],ist:()=>AN,setze:n=>{ CFG.anim=Number(n); saveCfg(); setAnim(CFG.anim); }},
+    txt(CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit. Kommt der PC nicht nach, pausieren die Sterne."][AN])];
+  if (a==="verbindung") return [txt(demo? "Gerade laufen Beispieldaten: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn." : "Die Demo zeigt drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn.")];
+  return [];
+}
+/* Stellt alles auf die sparsamste Fassung. Antwort: was sich geändert hat, und der Weg zurück. */
+function optSparsam(){
+  const alt={anim:CFG.anim,hz:HZ}, was=[];
+  if (AN!==0){ CFG.anim=0; saveCfg(); setAnim(0); was.push("Animationen aus"); }
+  if (HZ!==5){ setzeHz(5); was.push("Bildrate 5 pro Sekunde"); }
+  return {was, zurueck:()=>{ CFG.anim=alt.anim; saveCfg(); setAnim(Math.max(0,Math.min(2,CFG.anim|0))); if (HZ!==alt.hz) setzeHz(alt.hz); }};
+}
+/* Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Schiff mit Interdiction */
+function demoZeige(was){
+  if (!demo) return;
+  if (was==="tod"){ onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_DEAD"}],wall:Date.now()}); kick(); return; }
+  D.schiff= was==="inter"&&SDB.rsi_mantis? "rsi_mantis" : (params.get("schiff")||"").toLowerCase();
+  demoT0=performance.now()-(was==="rakete"? 38:9)*1000; demoSprung=true; // die Raketenwarnung der Demo beginnt in ihrer vierzigsten Sekunde
+  // Das Störgerät hat im Leitstand einen eigenen Reiter. In der Klassik ist es ein Fenster unter „Kampf“: Einen Reiter „inter“ gibt es dort nicht.
+  pickView(was==="inter"&&SDB.rsi_mantis&&VIEWS.some(v=>v[0]==="inter")? "inter":"combat");
 }
 function initOpt(){
   DC.start($("optBtn"));
-  let updBild=""; // beim Laden nur den Text erneuern, sonst sprängen Eingaben und Rollstand der Optionen
-  UPD.zeig=st=>{ if (!$("opt").classList.contains("show")) return; const b=[st.phase&&1,st.neu,st.auto,st.aktiv].join(); if (b!==updBild||!$("optUpd")){ updBild=b; renderOpt(); } else setText("optUpd",UPD.text(st)); };
   UPD.hinweis=(t,schlecht)=>toast("SC Cockpit",t,schlecht?"warn":"good");
-  $("optBtn").addEventListener("click", ()=> $("opt").classList.contains("show")? closeOpt() : openOpt());
-  $("optClose").addEventListener("click", closeOpt);
-  $("opt").addEventListener("change", e=>{ if (e.target.dataset.o==="optview"){ optView=e.target.value; renderOpt(); }
-    else if (e.target.dataset.o==="afkmin"){ AFK.setze({min:e.target.value}); e.target.value=AFK.c.min; }
-    else if (e.target.dataset.o==="lang"){ PROF.flush(); PROF.setLang(e.target.value); }
-    else if (e.target.dataset.o==="monitor") progPost("/api/einstellungen",{monitor:e.target.value}).then(j=>{ PINFO=j; }).catch(()=>{}); });
-  $("opt").addEventListener("click", e=>{ const el=e.target.closest("[data-o]"); if(!el||el.tagName==="SELECT"||el.tagName==="INPUT") return; const o=el.dataset.o, id=el.dataset.id, v=optView||view;
-    if (o==="afk") AFK.setze({[id]:!AFK.c[id]});
-    else if (o==="vis") setVis(v,id,!visWahl(v,id));
-    else if (o==="anim"){ CFG.anim=Number(id); saveCfg(); setAnim(CFG.anim); }
-    else if (o==="hz"){ HZ=CFG.hz=Number(id); saveCfg(); if (demo){ clearInterval(demoTimer); demoTimer=null; startDemo(); } else connect(); }
-    else if (o==="look"){ if (SCC.ohne||id===LOOK) return; PROF.d.look=id; PROF.save(); PROF.go(); return; }
-    else if (o==="wahl"){ PROF.d.wahl= PROF.d.wahl!==0? 0:1; PROF.save(); }
-    else if (o==="prof"){ PROF.select(Number(id)); return; }
-    else if (o==="pren"){ PROF.rename(PROF.n, $("optPName").value).then(()=>{ toast("Profil umbenannt","","good"); renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="pcopy"){ const z=Number($("optPCopy").value); PROF.flush().then(()=>PROF.copy(PROF.n, z)).then(()=>toast("Profil kopiert", "nach "+PROF.name(z), "good")).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="preset"){ if (!el._ask){ el._ask=1; el.textContent=T("Wirklich zurücksetzen?"); setTimeout(()=>{ el._ask=0; el.textContent=T("Dieses Profil zurücksetzen"); },3500); return; } clearTimeout(PROF.timer); PROF.timer=0; PROF.reset(PROF.n); return; }
-    else if (o==="svc"){ CFG.svc=id; saveCfg(); }
-    else if (o==="demo"){ if (location.protocol!=="file:") location.href= demo? "/"+LOOK : "/"+LOOK+"?demo"; return; }
-    else if (o==="oeffnen"){ progPost("/api/einstellungen",{oeffnen: PINFO.oeffnen==="nein"? "app":"nein"}).then(j=>{ PINFO=j; renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="prog"){ progPost("/api/einstellungen",{[id]:!PINFO[id]}).then(j=>{ PINFO=j; renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="discord"){ closeOpt(); DC.oeffnen(); return; }
-    else if (o==="updinst"||o==="updsuch"){ UPD.hole({tu:o==="updinst"?"installieren":"suchen"}); return; }
-    else if (o==="updauto"){ UPD.hole({auto:!(UPD.st&&UPD.st.auto)}); return; }
-    else if (o==="pass"){ progPost("/api/passphrase",{p:$("optPass").value}).then(j=>toast(j.ok? "Passphrase gespeichert":"Nicht gespeichert", j.ok? "Verbinde neu":(j.grund||""), j.ok?"good":"warn")).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="auto"){ CFG.auto[id]= CFG.auto[id]===0? 1:0; saveCfg(); }
-    else if (o==="theme"){ CFG.theme=id; saveCfg(); THEME_HEX=""; applyTheme(); }
-    else if (o==="cfg"){ CFG[id]= (id==="pwWarn"||id==="qtAb"||id==="navH"? CFG[id]!==0 : CFG[id])? 0:1; /* diese drei sind ab Werk an */ saveCfg(); if (id==="sound"&&CFG.sound) tone(660,.1,"sine",.05); if (id==="blattGanz"&&blattAn) LS.passe(); }
-    else if (o==="edit"){ setEdit(true); return; }
-    else if (o==="autoarr"){ delete CUS[layoutName+"/"+v]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }
-    else if (o==="reset"){ VIS={}; CUS={}; store.set("vis","{}"); store.set("cus","{}"); layoutRev++; applyLayout(false); toast("Alle Ansichten zurückgesetzt","","good"); }
-    renderOpt(); });
+  setzePuls();
+  OPT.start({
+    look:LOOK, sage:(t,schlecht)=>toast(t,"",schlecht?"warn":"good"), zustand:connState, eigen:optEigen, sparsam:optSparsam,
+    offen:an=>{ if (an) optView=view; },
+    demo:{ist:()=>demo, fest:()=>location.protocol==="file:"||!localHost, setze:an=>{ OPT.merke(); location.href= an? "/"+LOOK+"?demo" : "/"+LOOK; return false; }, zeige:demoZeige},
+    bildrate:{von:[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]], ist:()=>HZ, setze:n=>setzeHz(Number(n)), gerade:bildText, h:"So oft holt die Ansicht neue Daten und zeichnet sie."},
+    ton:{h:"Warnton bei Raketen, Treffern, Moduswechsel und abgebrochenem Quantensprung", ist:()=>!!CFG.sound, setze:an=>{ CFG.sound=an?1:0; saveCfg(); if (an) tone(660,.1,"sine",.05); }},
+    puls:{h:"das Herz neben dem Puls schlägt im Takt, nur in der Stufe „Voll“", ist:()=>CFG.puls!==0, setze:an=>{ CFG.puls=an?1:0; saveCfg(); setzePuls(); }},
+    treffer:{h:CALM? "aus, weil dein System reduzierte Bewegung verlangt":"", ist:()=>!!CFG.shake&&!CALM, setze:an=>{ CFG.shake=an?1:0; saveCfg(); }, fest:CALM},
+    tab:cfgSchalter("tabAct"), sperre:{ist:()=>controlsLocked, setze:setLock},
+    abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true),
+    wartung:{ist:()=>CFG.svc, setze:v=>{ CFG.svc=v; saveCfg(); }},
+    vollbild:()=>$("fsBtn").click(),
+    ueber:()=>Tf(LS? "SC Cockpit {0}, Leitstand." : "SC Cockpit {0}, klassische Ansicht.", VERSION)+" "+(DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", DSTAND) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")),
+    schriften: LS? "Schriften: B612, B612 Mono (SIL Open Font License)." : "Schriften: Orbitron, Saira (SIL Open Font License)."});
+  $("optBtn").addEventListener("click", ()=>OPT.um());
   $("editDone").addEventListener("click", ()=>setEdit(false));
   $("editWin").addEventListener("click", openOpt);
   $("editAuto").addEventListener("click", ()=>{ delete CUS[layoutName+"/"+view]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); });
-  PROF.hooks.push(()=>{ if ($("opt").classList.contains("show")) renderOpt(); }); // ein anderes Gerät hat ein Profil umbenannt
 }
 
 /* ---------- Verlauf für Flugschreiber und Tankfluss ---------- */
@@ -2979,20 +2997,9 @@ function defV4(){
   if (!Z&&sd&&sd.l&&sd.w){ const r=(sd.l/sd.w)/1.03; if (r>1) sx=Math.max(.5,1/r); else sy=Math.max(.5,r); }
   setAttr("shipZones","transform",`translate(160 162) scale(${sx.toFixed(2)} ${sy.toFixed(2)})`);
 }
-function cmCounts(w){ let d,n; for (const c of (w&&w.countermeasures)||[]){ const t=en(c.type,"COUNTERMEASURE_TYPE_"), a=num(c.amount)||0; if(t==="DECOY") d=(d||0)+a; else if(t==="NOISE") n=(n||0)+a; } return {d,n}; }
-function threatAdvice(level, cm){
-  const A=[], hasD=cm.d>0, hasN=cm.n>0, known=cm.d!==undefined||cm.n!==undefined;
-  if (level===0){
-    if (!known) return ["Gegenmaßnahmen meldet das Spiel nur an einem Platz mit Waffensteuerung."];
-    A.push(hasN&&hasD? "Bei einer Warnung: erst Noise, dann Decoys in kurzen Stößen." : hasD? "Bei einer Warnung: Decoys in kurzen Stößen und ausweichen." : hasN? "Bei einer Warnung: Noise setzen und ausweichen." : "Keine Gegenmaßnahmen an Bord. Bei einer Warnung bleibt nur Ausweichen.");
-    if (cm.d!==undefined && cm.d<8) A.push("Decoys gehen zur Neige. Nach der Landung aufmunitionieren.");
-    return A; }
-  if (!hasD && !hasN) A.push(known? "Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen." : "Gegenmaßnahmen auswerfen, falls vorhanden.");
-  if (hasN) A.push("Noise setzen. Es stört die Zielerfassung jeder Lenkart.");
-  if (hasD) A.push("Decoys in kurzen Stößen auswerfen.");
-  A.push("Quer zur Rakete drehen und boosten, nicht geradeaus fliehen.");
-  return A;
-}
+// Bestand an Gegenmaßnahmen und Abwehrhinweis: die Regeln stehen im gemeinsamen Teil der Seite (ABWEHR)
+function cmCounts(w){ return ABWEHR.bestand(w); }
+function threatAdvice(level, cm){ return ABWEHR.rat(level, cm); }
 function renderThreat(c){
   const p=$("threat"), cm=cmCounts(c.w), cap=(shipRec&&shipRec.cm)||[0,0];
   p.classList.toggle("hot", TH.level===2); p.classList.toggle("warm", TH.level===1);
@@ -3239,7 +3246,7 @@ function initV4(){
   buildModebar(); initOpt(); loadData(); applyTheme();
   let h=""; for (let d=0; d<360; d+=10){ const [x0,y0]=polar(200,200,190,d), [x1,y1]=polar(200,200,d%30?182:174,d); h+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--holo)" stroke-opacity=".6" stroke-width="${d%30?1:2}"/>`; }
   $("scanTicks").innerHTML=h;
-  document.addEventListener("keydown", e=>{ if (e.key==="Escape"){ if (editMode) setEdit(false); else closeOpt(); } });
+  document.addEventListener("keydown", e=>{ if (e.key==="Escape" && editMode && !e.defaultPrevented) setEdit(false); }); // die offenen Optionen schließt Esc zuerst (ui/optionen.js)
 }
 
 /* ---------- Start ---------- */

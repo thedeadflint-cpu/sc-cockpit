@@ -46,7 +46,7 @@ beiden Ansichten nennt, fragt neu.
 | `farben.js` | die Farbschemata des Schirms: zehn Rollen je Schema, dazu Restleuchten und Schein, siehe „Regeln“ |
 | `typ/basis.js` | Unterbau des Geräts: Grafik des Blatts, Banner, Todesbild, Halten |
 | `typ/c.js` | das Gerät Typ-79-C: beide Anordnungen, die neun Fenster, Fluganzeige und Quantum als Bild, Malen in Stücken |
-| `optionen.js` | Optionen als gewöhnlicher HTML-Dialog über dem Bild |
+| `optionen.js` | meldet Typ-79-C am gemeinsamen Optionsmenü an (`OPT` in `ui/optionen.js`): was nur diese Ansicht hat, und wie ihre Werte gelesen und gesetzt werden |
 | `ton.js` | Töne, ab Werk aus, siehe „Töne“ |
 
 three.js liegt unverändert in `bridge/assets/v2/lib` (MIT, siehe `LIESMICH.md` dort und `lizenzen/three.js-MIT.txt`), die
@@ -121,10 +121,13 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
   empfiehlt (`#klein` in `typ79.css`): quer unter 1000 Punkten Breite oder 520 Höhe, hochkant unter 560 Breite oder
   1000 Höhe. Das Bild bleibt bedienbar.
 - „Bewegung reduzieren“ (Schalter in den Optionen oder die Einstellung des Betriebssystems, `RUHIG`): kein Flackern,
-  kein Zusammenfallen der Röhre, die Laufschrift steht sofort, Sterne, Sternstreifen, Suchstrahl und Herzlinie stehen
-  still, die Fluganzeige zeigt ihre Zier (umlaufender Ring und Suchkeil) nicht. Windrose, Bänder und Zahlen folgen
-  weiter den Werten. Die Kamera steht immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit
-  5.9.1 entfernt.
+  kein Zusammenfallen der Röhre, kein Nachleuchten, das Krisseln steht still (die Zeit des Shaders bleibt 0), die
+  Laufschrift steht sofort, Sterne, Sternstreifen, Suchstrahl und Herzlinie stehen still, die Fluganzeige zeigt ihre
+  Zier (umlaufender Ring und Suchkeil) nicht. Windrose, Bänder und Zahlen folgen weiter den Werten. Die Kamera steht
+  immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit 5.9.1 entfernt.
+- Krisseln (`krissel` im Profil: `voll`, `halb`, `aus`; `KRISSEL` in `regie.js`, `setzeKrissel` in `engine.js`): die
+  Stärke von Rauschen (`uRausch`) und Korn (`uKorn`), 1, 0,4 oder 0. Nur `voll` flimmert auch in der Helligkeit
+  (`uFlimm`).
 - Blinken und Flackern: Alles, was blinkt, blinkt höchstens einmal je Sekunde (`blink`, Schreibzeiger). Das Flackern
   beim Tod (`flackerTief` in `roehre.js`) bricht höchstens zweimal je Sekunde ein. Die Grenze schützt lichtempfindliche
   Menschen (üblicher Richtwert: höchstens drei Wechsel je Sekunde auf großen Flächen, bei Rot besonders streng) und
@@ -224,6 +227,57 @@ Wie viel der Umbau auf einer echten Grafikkarte bringt, ist nicht gemessen. Dort
 Bilder, das Gehäuse, das nicht mehr mit jedem Bild entsteht, und die entfallene Kantenglättung. Wer trotzdem Ruckeln
 sieht, wählt in den Optionen WQHD oder Full HD.
 
+### Ruhe (seit 5.13.0)
+
+Ein Bild, das dem vorigen Punkt für Punkt gliche, wird nicht gerechnet. Der Browser zeigt dann das letzte weiter.
+
+- `bild` in `engine.js` rechnet nur, wenn etwas es verlangt (`muss`, etwa nach einer neuen Größe oder einem neuen Wert
+  der Optionen), am Prüfstand (`FILM`), wenn seit dem letzten gerechneten Bild eine Sekunde vergangen ist (`neuZeit`),
+  wenn das Gehäuse neu entsteht, wenn sich ein Wert des Schlussbilds geändert hat oder das Korn läuft, oder wenn eine
+  Röhre in `leuchte` meldet, dass ihr Schirm anders aussehen kann. Die Aufgaben vor dem Bild (`vorBild`: Regie, Malen)
+  laufen in jedem Takt.
+- `leuchte` in `kern/roehre.js` meldet das, solange etwas hochgeladen wurde, das Nachleuchten noch ausklingt
+  (`klingt`, `klingtLang`, danach ein Durchlauf zur Sicherheit: `nachlauf`), sich ein Wert des Shaders geändert hat
+  (`#werteGleich`) oder das Bild von der Zeit abhängt: Krisseln, Flimmern, Störung, Brummstreifen, Zeilenzittern. Mit
+  `RUHIG` steht die Zeit des Shaders, und es gibt kein Nachleuchten.
+- Die Folge: Ab Werk entsteht weiter fast jedes Bild (Krisseln, Herzlinie, Nachleuchten acht Bilder nach jeder
+  Änderung, Schreibzeiger). Mit „Bewegung reduzieren“ entsteht ein Bild je Datenpaket, zehn je Sekunde, ohne Daten
+  rund zwei.
+- Bildrate (`bildrate` im Profil: 30, 20 oder 15, `fps` in `engine.js`): die Obergrenze des Takts. `fpsMess` zählt
+  Takte (`wert`) und davon gerechnete Bilder (`neu`), beides steht in der Zeile unter der Wahl. Ob die Grafik zu
+  langsam ist (Stufe „Automatisch“), entscheiden die Takte.
+- Puls-Animation (`puls` im Profil, `setzeHerz` in `typ/c.js`): Ohne sie malt das Feld der Herzlinie nur die
+  Grundlinie und „Herzlinie aus“ und leuchtet nicht länger nach als der Rest.
+- Das Fenster „Konto und Netz“ hat ein eigenes Feld für seine vier Zeilen mit Server, Client, Paketzähler, Sitzung und
+  Bildrate (`taktOrt`, `maleTakt`), das einmal je Sekunde neu entsteht, mit der Uhr der Sitzung. Vorher entstand das
+  ganze Fenster zehnmal je Sekunde neu.
+- Ein Datenpaket wirkt im nächsten Bild auf alle Fenster zugleich (`paketNeu` in `regie.js`, `datenNeu` in
+  `typ/c.js`). Vorher verteilten sich die Fenster auf mehrere Bilder, und jedes davon musste gerechnet werden.
+- Textbreiten misst `kern/zeichner.js` auf einer eigenen Fläche (`MASS`). Die Messung auf der aufzeichnenden Fläche
+  verstellte deren Schrift: Die Kennung eines Fensters änderte sich nach neuem Text ein zweites Mal, und es entstand
+  doppelt.
+- Hochkant gehört die Trennlinie über den Feldern des Fensters „Auftrag“ zum Stück der Laufschrift (`maleSchrift`,
+  `schriftFeld`): Der Unterstrich der letzten Zeile liegt dort auf derselben Punktzeile. Bis 5.12.0 fehlte er, wenn
+  die Laufschrift allein neu entstand, oder er blieb als Rest stehen.
+
+Geprüft wird die Ruhe mit `pruefwerkzeug/typ79/ruhe.cjs`: Jedes übersprungene Bild wird dort trotzdem gerechnet und
+muss dem gezeigten in jedem Farbwert gleichen. Gemessen mit `messen.cjs` wie oben (Full HD, Stufe „hoch“, Sekunden
+Rechenarbeit je Sekunde Laufzeit), beide Fassungen nacheinander am selben Tag. Der Testrechner lief dabei langsamer
+als bei den Tabellen oben, vergleichbar sind nur die Zahlen dieser Tabelle untereinander:
+
+| Blatt | 5.12.0 | 5.13.0 | 5.12.0, Bewegung reduziert | 5.13.0, Bewegung reduziert | weniger |
+|---|---|---|---|---|---|
+| Flug über Grund | 15,0 | 14,9 | 15,6 | 5,0 | 68 % |
+| Flug im freien Raum | 15,8 | 17,8 | 13,3 | 4,7 | 64 % |
+| Kampf, ruhig | 14,2 | 16,0 | 15,1 | 4,8 | 69 % |
+| Kampf, Raketenalarm | 18,1 | 19,0 | 16,1 | 4,8 | 70 % |
+| Quantum im Sprung | 16,6 | 13,3 | 14,4 | 4,7 | 67 % |
+| Zu Fuß | 14,1 | 15,0 | 16,6 | 3,3 | 80 % |
+| Trading | 14,5 | 15,9 | 15,2 | 5,1 | 67 % |
+
+Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zweier Läufe von rund zehn Prozent. Mit
+„Bewegung reduzieren“ sind es im Mittel 70 Prozent weniger. Mit einer echten Grafikkarte ist auch das ungemessen.
+
 ## Inhalt, Stand der Anzeige, Werte
 
 - `W` (`daten/modell.js`) sind die Werte des Spiels. Was das Spiel nicht meldet, ist `null` und erscheint als Strich.
@@ -269,6 +323,10 @@ sieht, wählt in den Optionen WQHD oder Full HD.
 - `V` ist der Stand der Anzeige, den die Regie zehnmal je Sekunde aus `W`, dem Blatt und den Einstellungen bildet. Das
   Gerät malt nur `V`. Rückmeldungen laufen über `rufe(was, k)` zur Regie (`vomGeraet`).
 - Einstellungen der Version 2 stehen im Profil unter `t79` (`VORGABE` in `regie.js`).
+- Die Optionen zeigt seit 5.13.0 das gemeinsame Menü `OPT` (`ui/optionen.js`), eine Leiste am rechten Rand wie in
+  Klassik und Leitstand. `optionen.js` meldet Typ-79-C dort an (`OPT.start`) und liefert, was nur diese Ansicht hat:
+  Farbschema, Güte, Auflösung, Kantenglättung, Systemzeilen, „Bewegung reduzieren“, Krisseln, die Wahl der Bildrate
+  mit ihrer Zeile, und was „Sparsam einstellen“ setzt (`sparsam`).
 - Trading und Inventar kommen aus den gemeinsamen Modulen (`HD`, `INV`): Die Blätter zeigen deren Listen, ein Tipp auf
   eine Zeile öffnet denselben Dialog wie in den anderen Ansichten.
 
@@ -288,8 +346,9 @@ sieht, wählt in den Optionen WQHD oder Full HD.
 - Das Todesbild liegt über dem Blatt (`todOrt`). Was verdeckt ist, ist nicht zu berühren: Unter dem Todesbild und
   unter einem Banner trifft ein Tipp nichts (`verdeckt` in `typ/c.js`, `decke` in `kern/roehre.js`).
 - Mit der Sperre senden Tasten, Listenzeilen und Notausstieg nichts. Reiter, Blätter und Optionen bleiben frei.
-- Die Tastatur sendet nie etwas: Pfeile wechseln Reiter und Blatt, M öffnet die Optionen. Das gilt auch mit der Option
-  „Reiter schalten auch das Schiff um“, die sonst beim Tipp auf einen Reiter den passenden Modus sendet.
+- Die Tastatur sendet nie etwas: Pfeile wechseln Reiter und Blatt, M öffnet und schließt die Optionen. Das gilt auch
+  mit der Option „Reiter schalten auch das Schiff um“, die sonst beim Tipp auf einen Reiter den passenden Modus
+  sendet.
 - Gelb und Rot sind Warnfarben und stehen für nichts anderes. Geblinkt wird höchstens einmal je Sekunde.
 - Die Farben des Schirms kommen aus einem Farbschema (`farben.js`, ab Werk Türkis; Wahl unter Optionen, Darstellung;
   im Profil `farbe`). Ein Schema besetzt zehn Rollen von `weiss` bis `tinte`. Das Gerät malt nur mit diesen Rollen
@@ -392,7 +451,8 @@ Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright geg
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe. Dazu die Kantenglättung: ab Werk aus, das Häkchen glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil |
 | `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 19 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
 | `schirmbild.cjs` | der direkte Leseweg des Schirms (`matFein`) gegen den Weg über die verkleinerten Kopien: dasselbe Bild auf den Wert genau, quer, hochkant und in Full HD, mit Gegenprobe |
-| `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit auf sieben Blättern, getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0) |
+| `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit auf sieben Blättern, getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0). `--setze='{"ruhig":true}'` stellt Optionen für den Lauf |
+| `ruhe.cjs` | Ruhe: lässt das Gerät im Takt laufen wie im Betrieb, rechnet jedes übersprungene Bild trotzdem und vergleicht es Farbwert für Farbwert mit dem gezeigten. 41 Fälle (Krisseln in drei Stufen, jedes Blatt ohne Krisseln und Puls-Animation und mit „Bewegung reduzieren“, Alarm, Tod, Aus- und Einschalten, Eingriffe), je mit Kontrolle. Zählt die gerechneten Bilder. Teil 2: die gewählte Bildrate an Bildschirmen mit 60 und 144 Hz. Einmal quer, einmal hochkant |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen, Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
 | `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Bauteile nur als Buchhaltung unter LOG, Zeichen, Breite hochkant), die Auswahl (ein Eintrag je Auftritt, keine frühe Wiederholung, zu Fuß nichts über Schiffstechnik), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) und wie oft sie kommen |

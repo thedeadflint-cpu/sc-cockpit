@@ -51,7 +51,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     let jetzt = 0;
     const weiter = async sek => { await p.evaluate(async ({ von, bis }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + 0.1; t < bis - 1e-9; t += 0.1) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von: jetzt, bis: jetzt + sek }); jetzt += sek; };
     const fuehre = async js => { await p.addScriptTag({ content: 'window.__vor = 0; (async () => {' + js + '\n})().then(() => { window.__vor = 1; }, e => { window.__vor = String(e && e.stack || e); });' }); await p.waitForFunction(() => window.__vor, null, { timeout: 20000 }); const r = await p.evaluate(() => window.__vor); if (r !== 1) fehler.push('Skript: ' + r); };
-    const lies = () => p.evaluate(() => { const r = window.TYP79.regie, T = r.V.T && r.V.T.ifcs; return { seite: r.E.seite, sicht: r.V.seite, blatt: r.V.blattNr, blaetter: r.V.blaetter.length, sperre: !!r.E.sperre, hoch: !!window.TYP79.engine.hoch, n: window.GESENDET.length, letzte: window.GESENDET[window.GESENDET.length - 1] || null, offen: !!document.querySelector('dialog[open]'),
+    const lies = () => p.evaluate(() => { const r = window.TYP79.regie, T = r.V.T && r.V.T.ifcs; return { seite: r.E.seite, sicht: r.V.seite, blatt: r.V.blattNr, blaetter: r.V.blaetter.length, sperre: !!r.E.sperre, hoch: !!window.TYP79.engine.hoch, n: window.GESENDET.length, letzte: window.GESENDET[window.GESENDET.length - 1] || null, offen: !!document.querySelector('#opt.show, dialog[open]'),
       tasten: r.V.tasten.map((t, i) => t ? { n: t.n, halten: t.halten || 0, frei: t.frei !== false, f: !!(r.V.def.tasten[i] && r.V.def.tasten[i].f) } : null), felder: T && T.L && T.L.zeilen ? T.L.zeilen.map(x => (x && x.a) || '') : [] }; });
     let ort = {};
     const suche = async () => { ort = await p.evaluate(() => window.suche(6)); };
@@ -152,9 +152,9 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     await p.keyboard.press('ArrowUp'); await weiter(0.3); s = await lies(); pruefe(s.blatt === b1, 'Pfeil hoch blättert nicht zurück (Blatt ' + (s.blatt + 1) + ')');
     await fuehre("zeige('flug', 'lage')"); await weiter(0.8);
     await p.keyboard.press('m'); await weiter(0.3); s = await lies(); pruefe(s.offen, 'Die Taste M öffnet die Optionen nicht');
-    // Mit offenen Optionen bleibt die Tastatur beim Dialog: Pfeile wechseln den Reiter nicht
+    // Mit offenen Optionen bleibt die Tastatur bei der Leiste: Pfeile wechseln den Reiter nicht. Ein zweites M schließt sie wieder.
     await p.keyboard.press('ArrowRight'); await weiter(0.3); s = await lies(); pruefe(s.seite === 'flug', 'Hinter den offenen Optionen wechselt der Reiter');
-    await p.keyboard.press('Escape'); await weiter(0.3);
+    await p.keyboard.press('m'); await weiter(0.3); s = await lies(); pruefe(!s.offen, 'Ein zweites M schließt die Optionen nicht');
     // Keine Taste der Tastatur löst eine Aktion des Spiels aus
     for (const t of ['Enter', ' ', '1', '2', 'f', 'e', 'F1', 'F8']) await p.keyboard.press(t);
     await weiter(0.5); s = await lies(); pruefe(s.n === vor && !s.offen, 'Eine Taste der Tastatur hat etwas gesendet oder geöffnet');

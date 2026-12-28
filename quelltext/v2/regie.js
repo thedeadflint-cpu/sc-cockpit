@@ -21,7 +21,11 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis' };
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis',
+  krissel: 'voll', puls: true, bildrate: 30, abwehr: true, wartung: 'zone' };
+// Krisseln des Bildschirms in drei Stufen: Stärke von Rauschen und Korn. Nur „voll“ flimmert auch in der Helligkeit (kern/roehre.js, leuchte).
+const KRISSEL = { voll: 1, halb: 0.4, aus: 0 };
+const BILDRATEN = [30, 20, 15];
 const DATUM_F = new Intl.DateTimeFormat(typeof LOC === 'string' ? LOC : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const gross = s => sauber(s).toUpperCase();
 const punkt = s => /[.!?…]$/.test(s) ? s : s + '.';
@@ -34,15 +38,16 @@ export class Regie {
     if (!REITER.some(r => r[0] === this.E.seite)) this.E.seite = 'auto';
     this.akte = new Set(); this.sitzung = { flug: 0, spruenge: 0, vmax: 0, tode: 0 };
     this.autoSeite = 'flug'; this.autoWill = ''; this.autoZahl = 0; this.blattWahl = {}; this.zu = {};
-    this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0;
+    this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0; this.paketNeu = false;
     this.letzt = -1; this.defSig = ''; this.listSig = ''; this.listAlt = 0; this.tafelSig = ''; this.tafelAlt = 0; this.bannerSig = ''; this.paketZeit = 0;
-    this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, leuchten: {}, auftrag: '', status: '' };
+    this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, leuchten: {}, auftrag: '', status: '', wartung: false };
     this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0; this.demoLebt = 0;
     this.verbinde = null; this.menue = null; // setzt das Startprogramm
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
     const R = this.akt = new Typ(engine); this.V = R.V; R.auf = (was, k) => this.vomGeraet(was, k);
     this.E.farbe = schema(this.E.farbe).id; if (R.setzeFarbe) R.setzeFarbe(this.E.farbe);   // ein unbekanntes Schema im Profil fällt auf die Vorgabe zurück
+    this.setzeBild();
     if (R.fs) R.fs.wort = (ab, dauer) => TON.wort(ab, dauer);
     // Kulisse: In den Prüfwerkzeugen (window.PROBE) schweigt sie, damit jedes Bild wiederholbar bleibt. PROBE.kulisse = Saat schaltet sie dort mit festem Zufall ein.
     const probe = window.PROBE, saat = probe && probe.kulisse;
@@ -55,7 +60,12 @@ export class Regie {
   takt(t, dt) {
     if (this.wecker.length) { const f = this.wecker.filter(w => w.t <= t); if (f.length) { this.wecker = this.wecker.filter(w => w.t > t); for (const w of f) w.r(); } }
     if (this.demoLebt && t >= this.demoLebt) { this.demoLebt = 0; DEMO.lebe(); }
-    if (t - this.letzt >= 0.1 || t < this.letzt || window.FILM) { this.letzt = t; this.stand(); }
+    /* Stand der Anzeige: gleich im ersten Bild nach einem Datenpaket, sonst zehnmal je Sekunde. Nach einem Paket prüft das Gerät im
+       selben Bild alle Fenster. So ändert ein Paket alles, was es ändert, in einem einzigen Bild, und die Bilder bis zum nächsten
+       Paket können ruhen (kern/engine.js, „Ruhe“). Vorher kam die Grafik des Blatts im Bild nach dem Paket und der Rest der
+       Fenster bis zu zwei Zehntelsekunden später. */
+    const paket = this.paketNeu; this.paketNeu = false;
+    if (paket || t - this.letzt >= 0.1 || t < this.letzt || window.FILM) { this.letzt = t; this.stand(); if (paket) this.akt.datenNeu = true; }
     this.kulisse(t);
     this.akt.bild(t, dt);
   }
@@ -91,9 +101,16 @@ export class Regie {
     // Automatik: Läuft das Bild einige Sekunden lang zu langsam, stellt sich die Grafik eine Stufe sparsamer und merkt sich das
     e.selbstSparen = auto ? () => { const n = e.guete === 'hoch' ? 'mittel' : e.guete === 'mittel' ? 'sparsam' : ''; if (!n) return; e.setzeGuete(n); E.gueteMerk = n; this.merke(); this.kurz(U('Grafik sparsamer gestellt')); } : null;
   }
+  // Was das Profil zu Krisseln, Bildrate und Nachfrage sagt. Unbekanntes fällt auf die Vorgabe zurück.
+  krissel() { return typeof KRISSEL[this.E.krissel] === 'number' ? this.E.krissel : 'voll'; }
+  bildrate() { return BILDRATEN.includes(+this.E.bildrate) ? +this.E.bildrate : 30; }
+  wartung() { const w = this.E.wartung; return w === 'immer' || w === 'aus' ? w : 'zone'; }
+  // Bildrate und Krisseln gehen an die Engine, die Puls-Animation (Herzlinie) an das Gerät
+  setzeBild() { const e = this.e; e.fps = this.bildrate(); e.setzeKrissel(KRISSEL[this.krissel()]); if (this.akt.setzeHerz) this.akt.setzeHerz(this.E.puls !== false); }
   setze(o) { // aus den Optionen
     const E = this.E; Object.assign(E, o);
     if ('guete' in o || 'aufl' in o || 'glatt' in o) { if (o.guete === 'auto') E.gueteMerk = ''; this.setzeGuete(); }
+    if ('krissel' in o || 'bildrate' in o || 'puls' in o) this.setzeBild();
     if ('ruhig' in o) RUHIG.aus = !!E.ruhig;
     if ('ton' in o) { TON.schalte(!!E.ton); E.ton = TON.an; if (TON.an) TON.probe(); }
     if ('sperre' in o) document.body.classList.toggle('locked', !!E.sperre);
@@ -130,7 +147,7 @@ export class Regie {
     if (W.demo || W.status === 'bridge_offline') return;
     W.status = 'bridge_offline'; this.ohneDaten(); if (this.bereit && !this.totLauf) this.statusZeilen();
   }
-  ohneDaten() { if (W.ok) leere(); this.tot = false; W.pilot.tot = false; QWARN.leer(); this.paketZeit = 0; }
+  ohneDaten() { if (W.ok) leere(); this.tot = false; W.pilot.tot = false; QWARN.leer(); WARTUNG.leer(); this.merk.wartung = false; this.paketZeit = 0; }
   statusZeilen() {
     const st = W.demo ? 'demo' : W.status, x = STATUS_TEXT[st] || [st, W.detail], gut = st === 'connected' || st === 'demo';
     if (!gut) TON.hinweis();
@@ -145,6 +162,7 @@ export class Regie {
   }
   // Ein Datenpaket des Spiels (oder der Demo)
   paket(f) {
+    this.paketNeu = true;   // das nächste Bild bildet den Stand der Anzeige neu (takt)
     const sp = en(f.game && f.game.state);
     if (!W.demo && (sp === 'FRONT_END' || sp === 'LOADING')) { this.ohneDaten(); W.spiel = sp; return; } // Hauptmenü, Ladebildschirm
     leite(f);
@@ -167,6 +185,7 @@ export class Regie {
     W.pilot.tot = this.tot || this.totLauf;
     // Abgebrochener Quantensprung und NAV-Hinweis (die Regel steht im gemeinsamen Teil der Seite)
     const w = QWARN.neu(f, W.sd, { ab: E.qab !== false, nav: E.navh !== false }), still = !this.bereit || this.totLauf;
+    const wt = WARTUNG.neu(f, W.sd, this.wartung());   // Nachfrage nach der Landung (die Regel steht im gemeinsamen Teil der Seite)
     if (fz && W.klasse !== M.klasse) { M.klasse = W.klasse; M.leuchten = {}; M.gelandet = null; M.rumpf = null; M.misl = W.leuchten.misl; for (const [k] of BAUTEILE) M.leuchten[k] = W.leuchten[k]; }
     if (!still) {
       if (w.ab) {
@@ -177,11 +196,13 @@ export class Regie {
       if (fz) {
         if (M.fz && M.gelandet !== null && W.gelandet !== M.gelandet) this.melde(U(W.gelandet ? 'Gelandet' : 'Abgehoben') + '.');
         if (sprung) this.melde((Q.ziel ? UF('Quantensprung nach {0}', Q.ziel) : U('Quantensprung')) + '.', 'hell');
-        // Rakete
+        // Rakete. Mit dem Abwehrhinweis (Optionen) folgt, was zu tun ist: höchstens alle 20 Sekunden, auch wenn die Warnung öfter wechselt.
         const ms = W.leuchten.misl;
         if (ms !== M.misl) {
-          if (ms === 2) { TON.alarm(); this.stoere(0.9, 0.4); this.melde({ t: U('Raketenwarnung'), u: true, k: 'rot' }); }
-          else if (ms === 1) { TON.hinweis(); this.melde(U('Rakete erfasst uns') + '.', 'warn'); }
+          const rat = ms && E.abwehr !== false && jetzt > (this.ruhe.abwehr || 0) ? ABWEHR.rat(ms, this.abwehrBestand()).map(t => ({ t: U(t), k: ms === 2 ? 'rot' : 'warn', halt: 160 })) : [];
+          if (rat.length) this.ruhe.abwehr = jetzt + 20000;
+          if (ms === 2) { TON.alarm(); this.stoere(0.9, 0.4); this.melde([{ t: U('Raketenwarnung'), u: true, k: 'rot', halt: rat.length ? 200 : 0 }, ...rat]); }
+          else if (ms === 1) { TON.hinweis(); this.melde([{ t: U('Rakete erfasst uns') + '.', k: 'warn', halt: rat.length ? 200 : 0 }, ...rat]); }
           else if (M.misl) this.melde(U('Keine Bedrohung') + '.');
         }
         // Störung oder Hinweis an einem Bauteil: höchstens alle 20 Sekunden je Bauteil
@@ -209,6 +230,18 @@ export class Regie {
         const neu = !M.auftrag || M.auftrag.split('\n')[0] !== a.id, war = !!M.auftrag; M.auftrag = as;
         if (a.da) { if (neu) TON.auftrag(); else TON.hinweis(); if (this.akt.aufmerken) this.akt.aufmerken(); this.melde(this.auftragZeilen(neu ? 'neu' : 'stand')); }
         else if (war) this.melde(U('Kein Auftrag mehr verfolgt.'));
+      }
+    }
+    /* Gelandet. Wartung? Das Gerät zeigt nur an, was fehlt: als Banner und in der Laufschrift, einmal je Landung und höchstens
+       einmal je Minute. Gewartet wird im Spiel. */
+    if (!wt.zeigen) M.wartung = false;
+    else if (!M.wartung && !still) {
+      M.wartung = true;
+      if (jetzt > (this.ruhe.wartung || 0)) {
+        this.ruhe.wartung = jetzt + 60000;
+        const titel = U('Gelandet. Wartung?');
+        TON.hinweis(); this.banner(titel, wt.bedarf.map(b => U(b[0])).join(', ') + '.', 'warn', 8000);
+        this.melde([{ t: titel, u: true, k: 'warn', halt: 200 }, ...wt.bedarf.map(b => ({ t: U(b[0]) + ' ' + U(b[1]), k: b[2] === 'r' ? 'rot' : 'warn', halt: 120 })), { t: U('Fahrzeugwartung im mobiGlas, solange du im Pilotensitz bleibst.'), halt: 200 }]);
       }
     }
     if (!W.energie && this.zeitBanner && this.zeitBanner.energie) this.zeitBanner = null;
@@ -317,14 +350,19 @@ export class Regie {
     if (!this.totLauf) R.rot(W.ok && !W.zuFuss && W.leuchten.misl === 2);
     R.wert();
   }
-  // Welcher Banner gerade gilt: abgebrochener Sprung vor Rakete vor Störung und Energie.
+  // Bestand an Gegenmaßnahmen, wie das Spiel ihn meldet (undefined: nicht gemeldet)
+  abwehrBestand() { return { d: zahl(W.taeusch) ? W.taeusch : undefined, n: zahl(W.stoer) ? W.stoer : undefined }; }
+  // Welcher Banner gerade gilt: abgebrochener Sprung vor Rakete vor Störung, Energie und Wartung.
   // „Rakete erfasst uns“ kann minutenlang stehen und ist darum nur eine schmale Zeile (klein), die keine Grafik verdeckt.
   bannerStand(jetzt) {
     if (this.totLauf || !this.bildAn) return null;
     if (this.sprungBanner && jetzt < this.sprungBanner.bis) return this.sprungBanner;
     if (W.ok && !W.zuFuss && W.leuchten.misl) {
-      const maj = W.leuchten.misl === 2, hat = [zahl(W.taeusch) ? 'Decoy ' + W.taeusch : '', zahl(W.stoer) ? 'Noise ' + W.stoer : ''].filter(Boolean).join(', ');
-      return { titel: U(maj ? 'Rakete im Anflug' : 'Rakete erfasst uns'), text: U(maj ? 'Täuschkörper auswerfen und Kurs hart ändern.' : 'Täuschkörper bereithalten.') + (hat ? ' ' + U('An Bord:') + ' ' + hat + '.' : ''), art: maj ? 'rot' : 'warn', klein: !maj };
+      // Mit dem Abwehrhinweis (Optionen) steht im Banner, was zu tun ist, je nach Bestand (ABWEHR im gemeinsamen Teil der Seite). Ohne ihn nur der Bestand.
+      const maj = W.leuchten.misl === 2, cm = this.abwehrBestand(), hat = [zahl(W.taeusch) ? 'Decoy ' + W.taeusch : '', zahl(W.stoer) ? 'Noise ' + W.stoer : ''].filter(Boolean).join(', ');
+      const rat = this.E.abwehr !== false ? U(ABWEHR.kurz(maj ? 2 : 1, cm)) : '', leer = !(cm.d > 0) && !(cm.n > 0);
+      const bord = hat && !(rat && leer) ? U('An Bord:') + ' ' + hat + '.' : '';   // „keine Gegenmaßnahmen mehr“ sagt schon, was an Bord ist
+      return { titel: U(maj ? 'Rakete im Anflug' : 'Rakete erfasst uns'), text: [rat, bord].filter(Boolean).join(' '), art: maj ? 'rot' : 'warn', klein: !maj };
     }
     if (this.zeitBanner && jetzt < this.zeitBanner.bis) return this.zeitBanner;
     return null;
