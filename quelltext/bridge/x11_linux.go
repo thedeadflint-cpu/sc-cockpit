@@ -200,3 +200,31 @@ func nachVorn(w xproto.Window) {
 func schliesse(w xproto.Window) {
 	mitX(func(c *xgb.Conn, root xproto.Window) error { return sende(c, root, w, "_NET_CLOSE_WINDOW", 0, 2) })
 }
+
+// vordergrund sagt fürs Messprotokoll, welches Fenster vorn ist: das Spiel ("spiel"), das eigene App-Fenster ("cockpit") oder
+// etwas anderes ("anderes"). Leer, wenn der Fenstermanager es nicht meldet oder kein X läuft. Das Spiel erkennt man an der
+// Prozessnummer oder, wenn es in einem eigenen Namensraum läuft und die Nummern nicht passen, an der Fensterklasse, die Wine
+// nach der exe benennt. Was sonst vorn ist, wird weder gemerkt noch aufgeschrieben.
+func vordergrund() string {
+	art := ""
+	spiel := spielPIDKurz()
+	mitX(func(c *xgb.Conn, root xproto.Window) error {
+		l := prop32(c, root, "_NET_ACTIVE_WINDOW")
+		if len(l) == 0 {
+			return nil
+		}
+		art = "anderes"
+		if l[0] == 0 { // kein Fenster hat den Fokus, oder eines, das X nicht kennt (Wayland)
+			return nil
+		}
+		w := xproto.Window(l[0])
+		klasse := strings.ToLower(string(prop(c, w, "WM_CLASS")))
+		if p := prop32(c, w, "_NET_WM_PID"); (spiel != 0 && len(p) > 0 && int(p[0]) == spiel) || strings.Contains(klasse, "starcitizen.exe") {
+			art = "spiel"
+		} else if strings.Contains(klasse, fensterKlasse) && string(prop(c, w, "_NET_WM_NAME")) == "SC Cockpit" {
+			art = "cockpit"
+		}
+		return nil
+	})
+	return art
+}

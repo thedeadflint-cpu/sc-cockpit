@@ -306,7 +306,7 @@ export class TypC extends Typ {
     const einzeln = (id, R, f) => { if (this.nimm(id, f) || alles) this.lege(this.pix(R), [id], alles); };
     const paar = (id, R, f, id2, R2, f2) => { const a = this.nimm(id, f), b = this.nimm(id2, f2); if (a || alles) this.lege(this.pix(R), [id, id2], alles); else if (b) this.lege(R2 ? this.pix(R2) : this.schriftFeld(), [id2], false); };
     einzeln('kopf', this.kopfOrt(), () => this.maleKopf(Z, S));
-    einzeln('schiff', F.schiff, () => this.maleSchiff(Z, S));
+    einzeln('schiff', F.schiff, () => this.maleSchiff(Z, S, blink));
     einzeln('anlagen', F.anlagen, () => this.maleAnlagen(Z, blink));
     paar('pilot', F.pilot, () => this.malePilot(Z, S), 'herz', this.herzOrt(), () => this.maleHerz(S));
     einzeln('umwelt', F.umwelt, () => this.maleUmwelt(Z));
@@ -368,7 +368,7 @@ export class TypC extends Typ {
   }
 
   // ---- Bauplan des Schiffs: Riss von oben im Schildring, Maße und Kennwerte ab Werk
-  maleSchiff(Z, c) {
+  maleSchiff(Z, c, blink) {
     const R = this.L.F.schiff, breit = R.w > 450, Rr = 100, sx = R.x + (breit ? 152 : 176), sy = R.y + (breit ? 170 : 164), k = { c, Z, P: C, W }, S = W.schild, sd = W.sd;
     const kenn = [[G('Masse'), zahl(W.masse) ? NF1.format(W.masse) + ' T' : ''], [G('Fracht'), zahl(W.scu) ? NF0.format(W.scu) + ' SCU' : ''], [G('Rumpf') + ' HP', zahl(W.rumpfHP) ? NF0.format(W.rumpfHP) : ''], [G('Schild') + ' HP', zahl(W.schildHP) ? NF0.format(W.schildHP) : ''],
       [G('Besatzung'), sd && sd.crew != null ? String(sd.crew) : ''], ['SCM', zahl(W.scm) ? NF0.format(W.scm) + ' M/S' : ''], ['BOOST', zahl(W.boostMax) ? NF0.format(W.boostMax) + ' M/S' : ''], [G('Quantum'), sd && sd.qrange ? NF0.format(sd.qrange) + ' GM' : '']];
@@ -391,7 +391,10 @@ export class TypC extends Typ {
     schildRing(k, sx, sy, Rr, 5);
     if (S.da) for (const [key, a0, a1] of S.bogen) { const v = S[key], m = (a0 + a1) / 2 * D, rt = Rr - 17; this.t(sx + rt * Math.sin(m), sy - rt * Math.cos(m) + 4.5, ganz(v), 12, stand(C, v), { aus: 'm', sperr: 0.4, gewicht: 700 }); }
     else this.t(sx, sy - Rr + 22, G('Schild') + ' ' + G('n/v'), 9.5, C.matt, { aus: 'm' });
-    const { Zg } = schiffsBild(k, sx, sy, 150, 150, Rr - 28, C.weiss, C.satt), eigen = Zg.F.key !== 'allgemein';
+    // Schaden am Schiffsbild (Optionen, drei Stufen): Rand in der Farbe des Rumpfs, Anlagen nach ihren Warnleuchten, geschätzte Trefferseite schraffiert
+    const sb = this.V.schaden, rand = sb && zahl(W.rumpf) && W.rumpf < 60 ? stand(C, W.rumpf) : C.weiss;
+    const { Zg } = schiffsBild(k, sx, sy, 150, 150, Rr - 28, rand, C.satt, sb, blink), eigen = Zg.F.key !== 'allgemein';
+    if (sb && sb.da) { this.t(R.x + 10, sy + Rr - 2, G('Trefferseite'), 9.5, C.mittel, { sperr: 0.6, max: 72 }); this.t(R.x + 10, sy + Rr + 10, G('geschätzt'), 9.5, C.mittel, { sperr: 0.6, max: 72 }); } // in der Ecke links unter dem Schildring
     if (!eigen) { this.t(sx, sy + Rr + 18, G('Schema') + ' · ' + G('Umriss allgemein'), 9.5, C.matt, { aus: 'm', max: 280 }); if (zahl(W.lang) && zahl(W.breit)) this.t(sx + Rr + 14, sy - Rr + 4, NF1.format(W.lang) + ' × ' + NF1.format(W.breit) + ' M', 10, C.klar, { max: 90 }); return; }
     // Maßlinien: Länge rechts neben dem Ring, Breite darunter (Maße ab Werk)
     const halb = Zg.F.halb * Zg.s, oben = sy - 500 * Zg.s, unten = sy + 500 * Zg.s, mx = sx + Rr + 20, my = sy + Rr + 14;

@@ -187,7 +187,7 @@ LS = (() => {
 
   function rissBau() {
     return `<svg id="lsRissS" class="la gl" role="img" width="566" height="392" viewBox="0 0 566 392" style="left:0;top:0"></svg>` + reiter("Riss", "Draufsicht")
-      + A(140, 28, 100, 14, "rw", "", ' id="lsBreite"') + A(14, 366, 180, 14, "mo dm u", "Umriss schematisch", ' id="lsRissU"') + A(0, 370, 60, 14, "dm", "", ' id="lsStab"')
+      + A(140, 28, 100, 14, "rw", "", ' id="lsBreite"') + A(14, 366, 180, 14, "mo dm u", "Umriss schematisch", ' id="lsRissU"') + A(198, 348, 182, 14, "mo dm u lau", "", ' id="lsRissT"') + A(0, 370, 60, 14, "dm", "", ' id="lsStab"')
       + A(384, 36, 170, null, "rr", `<span class="lb">Rumpf</span><span class="mo g40" id="lsRumpf">—</span><div class="kvs mo">${kv("Ab Werk", "HullHp")}${kv("Panzerung", "Armor")}</div>`)
       + A(384, 152, 170, null, "", `<table class="lmt mo"><thead><tr><th scope="col" style="width:16%">Nr</th><th scope="col">Meldung</th></tr></thead><tbody id="lsMl"></tbody></table>`)
       + A(384, 278, 170, null, "rb mo", `<span class="lb">Bestand</span>${kv("Decoy", "Decoy")}${kv("Noise", "Noise")}<span class="lb" style="margin-top:6px">Raketen ab Werk</span><span id="lsMsl">—</span>`);
@@ -221,7 +221,8 @@ LS = (() => {
       + fl(cx - 70, cy - 174, 140, 0, "q") + fl(cx - 70, cy + 148, 140, 1, "q") + fl(cx - 205, cy - 17, 62, 2, "s") + fl(cx + 143, cy - 17, 62, 3, "s")
       + marke(cx + 52, cy + 144, "g1") + marke(cx + 52, cy - 178, "g0") + marke(cx - 186, cy - 42, "g2") + marke(cx + 162, cy - 42, "g3")
       + A(290, 30, 110, null, "pg", `<span class="lb">Gesamt</span><b class="mo" id="lsLaG">—</b><span class="mo dm" id="lsLaHp"></span>`)
-      + A(14, 350, 100, null, "mo dm u lau", "", ' id="lsLaU"'); // zweizeilig, damit die Unterschrift neben der Fläche „Heck“ Platz hat
+      + A(14, 350, 100, null, "mo dm u lau", "", ' id="lsLaU"') // zweizeilig, damit die Unterschrift neben der Fläche „Heck“ Platz hat
+      + A(296, 350, 100, null, "mo dm u lau", "", ' id="lsLaT"'); // geschätzte Trefferseite (SCHADEN), nur solange eine Seite schraffiert ist
   }
 
   function flugBau() {
@@ -327,9 +328,27 @@ LS = (() => {
     return `<g transform="translate(${cx} ${cy.toFixed(1)}) scale(${s.toFixed(4)})" stroke-linejoin="round"><g>${halb(U.R)}</g><g transform="scale(-1 1)">${halb(U.L)}</g>`
       + `<path d="${U.mitte}" stroke="${LINE}" stroke-width="${sw(1.2)}"/><circle cx="0" cy="${U.bug}" r="${U.pr}" fill="${LINE}"/></g>`;
   }
+  /* Schaden am Schiffsbild (SCHADEN in gemeinsam.js): die sieben Anlagen in der Farbe ihrer Warnleuchte und, in der Stufe „voll“,
+     die geschätzte Trefferseite als Schraffur. Alles liegt über dem Fahrzeug und ist an seinem Rumpf beschnitten. Die Bereiche
+     der Anlagen sind dieselben wie in der klassischen Ansicht (RISS.zonen): schematisch, nicht die Lage der Bauteile.
+     Der allgemeine Umriss wird dafür auf das Maß der Tabelle gebracht (Länge 1000, Mitte null). nr unterscheidet die Felder. */
+  function schadenG(U, vs, cx, cy, s, sb, nr) {
+    if (!sb || !vs) return "";
+    let F, f = 1, my = 0;
+    if (U.eigen) F = RISS.form(vs.className);
+    else { f = 1000 / (U.y1 - U.y0); my = (U.y0 + U.y1) / 2; const q = RISS.ecken(U.R.rumpf).map(a => [a[0] * f, (a[1] - my) * f]); let fx = 1, fy = 0; for (const a of q) if (a[0] > fx) { fx = a[0]; fy = a[1]; } F = {pr: [q], pl: [q], halb: fx, fy}; }
+    const Z = {F, s: s / f, X: u => cx + u * s / f, Y: u => cy + (u / f + my) * s}, zo = RISS.zonen(Z), se = RISS.seiten(Z, sb.n), id = "lsSc" + nr;
+    const muster = (st, farbe, dick) => `<pattern id="${id}m${st}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="${farbe}" fill-opacity=".16"/><rect width="7" height="${dick}" fill="${farbe}" fill-opacity=".85"/></pattern>`;
+    let h = `<defs><clipPath id="${id}"><path d="${RISS.pfad(U.R.rumpf, s, s, cx, cy)}"/><path d="${RISS.pfad(U.L.rumpf, -s, s, cx, cy)}"/></clipPath>${muster(1, AMBER, 2.4)}${muster(2, GLUT, 3)}</defs><g clip-path="url(#${id})">`;
+    for (const q of sb.seiten) if (q.st) h += `<path d="${se[q.k]}" fill="url(#${id}m${q.st})"/>`;
+    for (const k of SCHADEN.ANLAGEN) { const a = sb.an[k], farbe = a.st === 2 ? GLUT : AMBER;
+      h += a.st ? `<path${a.blink ? ' class="bl"' : ""} d="${zo[k]}" fill="${farbe}" fill-opacity="${a.st === 2 ? ".5" : ".38"}" stroke="${farbe}" stroke-width="1.4"/>`
+        : `<path d="${zo[k]}" stroke="${a.aus ? STILL : MID}" stroke-width="1"${a.aus ? ' stroke-dasharray="3 3"' : ' stroke-opacity=".7"'}/>`; }
+    return h + "</g>";
+  }
   let rissBild = null;
   function rissZeichne(vs, sd) {
-    const U = umriss(vs, sd); if (U.bild === rissBild) return; rissBild = U.bild;
+    const U = umriss(vs, sd), sb = SCHADEN.bild(CFG.schaden), bild = U.bild + "|" + (sb ? sb.kenn : ""); if (bild === rissBild) return; rissBild = bild;
     const cx = 190, cy = 208, lang = U.y1 - U.y0, l = U.l, w = U.w, s = Math.min(266 / lang, 290 / (2 * U.halb)), f1 = n => n.toFixed(1);
     const X = u => cx + u * s, Y = u => cy + u * s, nase = Y(U.y0), heck = Y(U.y1), wl = X(-U.hl), wr = X(U.hr), pxm = l ? lang * s / l : 0;
     let h = `<path d="M${cx} 58V384" stroke="${MID}" stroke-dasharray="14 4 2 4"/>`, stab = "", stabX = 0, spant = "";
@@ -340,25 +359,25 @@ LS = (() => {
       h += `<path d="M262 376V384H${f1(stabX)}V376" stroke="${LINE}" stroke-width="1.2"/><text transform="translate(369 ${Math.round((nase + heck) / 2)}) rotate(-90)" text-anchor="middle" font-size="12" letter-spacing=".6" fill="${LINE}">${esc(NF1.format(l))} m</text>`;
     }
     for (let q = 1; q < 8; q++) spant += `M${cx - 5} ${f1(nase + (heck - nase) * q / 8)}H${cx + 5}`;
-    h += schiffG(U, cx, cy, s) + `<path d="${spant}" stroke="${MID}"/>`;
+    h += schiffG(U, cx, cy, s) + schadenG(U, vs, cx, cy, s, sb, 1) + `<path d="${spant}" stroke="${MID}"/>`;
     const svg = el("RissS"); svg.setAttribute("fill", "none"); svg.innerHTML = h; svg.setAttribute("class", "la gl" + (vs ? "" : " blass"));
     svg.setAttribute("aria-label", pxm && w ? Tf("Draufsicht, Länge {0} m, Breite {1} m", NF1.format(l), NF1.format(w)) : T("Draufsicht"));
     nm("Breite", pxm && w ? NF1.format(w) + " m" : ""); nm("Stab", stab); if (stab) el("Stab").style.left = Math.round(stabX + 8) + "px";
-    tx("RissU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch");
+    tx("RissU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch"); tx("RissT", sb && sb.da ? "Trefferseite geschätzt" : "");
   }
   /* Lage: das Fahrzeug mittig, so groß, dass es mit allem, was zu seiner Zeichnung gehört (beim allgemeinen Umriss auch Linien,
      Arme und Triebwerksstrahl), ganz im Ring der Schildflächen liegt. Der Rand des Rumpfs trägt die Farbe seines Zustands.
      Jede Schildfläche ist ein Bogen im Ring: Er ist so lang, wie die Fläche geladen ist, und schrumpft zur Mitte der Fläche. */
   let lageBild = null, lageRing = null;
   function lageZeichne(vs, sd, fl, hp) {
-    const cx = 205, cy = 206, R = 136, U = umriss(vs, sd), rand = hp === undefined || hp >= .5 ? "" : hp < .25 ? GLUT : AMBER, bild = U.bild + "|" + rand;
+    const cx = 205, cy = 206, R = 136, U = umriss(vs, sd), sb = SCHADEN.bild(CFG.schaden), rand = !sb || hp === undefined || hp >= .5 ? "" : hp < .25 ? GLUT : AMBER, bild = U.bild + "|" + rand + "|" + (sb ? sb.kenn : "");
     if (bild !== lageBild) { lageBild = bild;
       const pkt = RISS.ecken(U.mitte); for (const h of [U.R, U.L]) for (const d of [h.rumpf, h.linien, h.arme, h.flamme]) pkt.push(...RISS.ecken(d));
       let oben = U.y0, unten = U.y1, weit = 1; for (const q of pkt) { oben = Math.min(oben, q[1]); unten = Math.max(unten, q[1]); }
       const mid = (oben + unten) / 2; for (const q of pkt) weit = Math.max(weit, Math.hypot(q[0], q[1] - mid));
       const s = Math.min(240 / (unten - oben), 124 / weit);
-      el("LaS").innerHTML = `<path d="M${cx} ${cy - 126}V${cy + 126}" stroke="${MID}" stroke-dasharray="14 4 2 4"/>` + schiffG(U, cx, cy - mid * s, s, rand);
-      tx("LaU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch"); }
+      el("LaS").innerHTML = `<path d="M${cx} ${cy - 126}V${cy + 126}" stroke="${MID}" stroke-dasharray="14 4 2 4"/>` + schiffG(U, cx, cy - mid * s, s, rand) + schadenG(U, vs, cx, cy - mid * s, s, sb, 2);
+      tx("LaU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch"); tx("LaT", sb && sb.da ? "Trefferseite geschätzt" : ""); }
     const n = fl.length, ring = fl.map(v => Math.round(clamp01(v) * 200)).join(","); if (ring === lageRing) return; lageRing = ring;
     const halb = n === 4 ? 43 : n === 2 ? 88 : 180, mitte = [0, 180, 270, 90], pt = (a, r) => `${(cx + r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.cos(a * Math.PI / 180)).toFixed(1)}`;
     const bogen = (a1, a2) => a2 - a1 >= 359.9 ? `M${pt(0, R)}A${R} ${R} 0 1 1 ${pt(180, R)}A${R} ${R} 0 1 1 ${pt(0, R)}` : `M${pt(a1, R)}A${R} ${R} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${pt(a2, R)}`;

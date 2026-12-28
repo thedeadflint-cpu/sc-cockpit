@@ -22,7 +22,7 @@ const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorbe
 // Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
 const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis',
-  krissel: 'voll', puls: true, bildrate: 30, abwehr: true, wartung: 'zone' };
+  krissel: 'voll', puls: true, bildrate: 30, abwehr: true, wartung: 'zone', schaden: 'voll' };
 // Krisseln des Bildschirms in drei Stufen: Stärke von Rauschen und Korn. Nur „voll“ flimmert auch in der Helligkeit (kern/roehre.js, leuchte).
 const KRISSEL = { voll: 1, halb: 0.4, aus: 0 };
 const BILDRATEN = [30, 20, 15];
@@ -267,12 +267,13 @@ export class Regie {
     } else { W.glog = null; this.ohneDaten(); W.status = 'starting'; if (this.verbinde) this.verbinde(); }
     this.stand();
   }
-  // Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Schiff mit Interdiction
+  // Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Treffer, Schiff mit Interdiction
   demoZeige(was) {
     if (!W.demo) return;
     if (was === 'tod') { DEMO.sterbe(); this.demoLebt = this.e.zeit + 9; return; } // nach neun Sekunden meldet die Demo wieder Leben
     this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : 'waffen';
     DEMO.szene = ''; DEMO.stelle(this.demoFest || 'kampf'); if (was === 'rakete') DEMO.t0 = Date.now() - 9000; // die Warnung beginnt gleich
+    DEMO.treffer = was === 'treffer' ? Date.now() : 0;
     this.merke(); this.paket(DEMO.paket()); this.stand();
   }
 
@@ -287,6 +288,7 @@ export class Regie {
     const bl = blaetterVon(seite); let nr = bl.findIndex(b => b.id === this.blattWahl[seite]); if (nr < 0) nr = 0;
     const def = bl[nr], zk = seite + '/' + def.id, zu = this.zu[zk] || (this.zu[zk] = { ab: 0, art: '' }), sig = zk + '|' + bl.length; C.S = zu;
     V.seite = seite; V.wahl = E.seite; V.blattNr = nr; V.def = def; V.zu = zu;
+    V.schaden = W.ok && !W.zuFuss ? SCHADEN.bild(E.schaden) : null;   // Schaden am Schiffsbild: Stufe aus den Optionen, Regel im gemeinsamen Teil der Seite
     V.blaetter = bl.map(b => G(blattName(b))); V.name = G(reiterName(seite)); V.kopf = gross(def.kopf ? def.kopf() : '');
     // Messwerte und Balken: Namen, Werte und Einheiten übersetzt und groß
     V.werte = (def.werte ? def.werte(C, typ) : []).map(([n, w, e, art]) => { const roh = art === 'roh'; return [G(n), roh ? gross(w) : G(sauber(w == null ? '--' : w)), e ? G(e) : '', roh ? '' : art || '']; });

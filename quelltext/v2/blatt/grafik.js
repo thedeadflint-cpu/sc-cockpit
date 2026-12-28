@@ -73,9 +73,33 @@ export function ruhe(k, info) {
 /* ---------------------------------------------------------------- Schiff, Schildring */
 // Fertige Zeichnung des Schiffs (Kontur und Linien als Pfade), für Maße und Bereiche wiederverwendbar
 const PFADE = new WeakMap();
-export function schiffsBild(k, cx, cy, laenge, breit, kreis, farbe, innen) {
+/* schaden: was SCHADEN.bild() meldet (gemeinsam.js). Dann liegen unter den Linien des Schiffs, am Rumpf beschnitten, die sieben
+   Anlagen in der Farbe ihrer Warnleuchte (Bereiche wie in der klassischen Ansicht: schematisch) und die geschätzte Trefferseite
+   als Schraffur. Die Pfade entstehen je Zeichnung einmal: Die Spur erkennt denselben Pfad wieder und malt nur bei Änderung neu. */
+function schadenLage(k, Zg, B, sb, blink) {
+  const { c, P } = k, als = o => { const aus = {}; for (const key in o) aus[key] = new Path2D(o[key]); return aus; };
+  if (!B.zonen) { B.zonen = als(RISS.zonen(Zg)); B.seiten = {}; }
+  c.save(); c.clip(B.kontur); c.setLineDash([]); c.lineJoin = 'miter';
+  if (sb.seiten.some(q => q.st)) {
+    const S = B.seiten[sb.n] || (B.seiten[sb.n] = als(RISS.seiten(Zg, sb.n)));
+    if (!B.schraff) { const mx = Zg.X(0), my = Zg.Y(0), r = Math.ceil(560 * Zg.s) + 8, p = B.schraff = new Path2D(); for (let i = -2 * r; i <= 2 * r; i += 6) { p.moveTo(mx + i - r, my + r); p.lineTo(mx + i + r, my - r); } }
+    for (const q of sb.seiten) if (q.st) {
+      const f = q.st === 2 ? P.rot : P.warn;
+      c.save(); c.clip(S[q.k]); c.globalAlpha = 0.16; c.fillStyle = f; c.fill(S[q.k]); c.globalAlpha = 0.85; c.strokeStyle = f; c.lineWidth = q.st === 2 ? 2.2 : 1.6; c.stroke(B.schraff); c.restore();
+    }
+  }
+  for (const key of SCHADEN.ANLAGEN) {
+    const a = sb.an[key], z = B.zonen[key], f = a.st === 2 ? P.rot : P.warn;
+    if (a.st && (blink || !a.blink)) { c.globalAlpha = a.st === 2 ? 0.5 : 0.4; c.fillStyle = f; c.fill(z); c.globalAlpha = 1; }
+    if (!a.st && a.aus) c.setLineDash([3, 3]);
+    c.strokeStyle = a.st ? f : a.aus ? P.dunkel : P.matt; c.lineWidth = a.st ? 1.3 : 1; c.stroke(z); c.setLineDash([]);
+  }
+  c.restore();
+}
+export function schiffsBild(k, cx, cy, laenge, breit, kreis, farbe, innen, schaden, blink) {
   const { c, P, W } = k, Zg = RISS.zeichnung(schiffsForm(W.klasse), Math.round(cx), Math.round(cy), Math.round(laenge), Math.round(breit || laenge), Math.round(kreis || 0));
   let B = PFADE.get(Zg); if (!B) { B = { kontur: new Path2D(Zg.kontur), linien: new Path2D(Zg.linien) }; PFADE.set(Zg, B); }
+  if (schaden) schadenLage(k, Zg, B, schaden, blink);
   c.lineJoin = 'round'; c.setLineDash([]);
   c.strokeStyle = innen || P.mittel; c.lineWidth = 1.1 * P.sk; c.stroke(B.linien);
   c.strokeStyle = farbe || P.hell; c.lineWidth = 1.4 * P.sk; c.stroke(B.kontur);

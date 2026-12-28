@@ -57,7 +57,7 @@ export class Engine {
     // fps: Obergrenze der Bildrate. krissel: Stärke von Rauschen und Korn, 1 = voll (setzeKrissel). muss: Das nächste Bild wird in jedem Fall gerechnet.
     this.fps = 30; this.krissel = 1; this.muss = true; this.neuZeit = 0; this.kornLief = false; this.filmAlt = [];
     // Bildrate: wert = Takte je Sekunde, neu = davon wirklich gerechnete Bilder
-    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, k: 0, t: 0, wert: 30, neu: 30, langsam: 0 };
+    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.gerechnet = 0; this.fpsMess = { n: 0, k: 0, t: 0, wert: 30, neu: 30, langsam: 0 };
     this.matHell = this.mat(FS_HELL, { tBild: null, uHalb: new THREE.Vector2(), uSchwelle: 0.62, uKnie: 0.5 });
     this.matRunter = this.mat(FS_RUNTER, { tBild: null, uHalb: new THREE.Vector2() });
     this.matHoch = this.mat(FS_HOCH, { tBild: null, tDazu: null, uHalb: new THREE.Vector2(), uStreu: 1, uAnteil: 1 });
@@ -192,7 +192,7 @@ export class Engine {
     const f = this.film, korn = f.uKorn.value > 0 && !RUHIG.matches, A = this.filmAlt, werte = [f.uBluete.value, f.uKorn.value, f.uVignette.value, f.uSaum.value, f.uBelichtung.value];
     if (korn || korn !== this.kornLief || werte.some((v, i) => v !== A[i])) neu = true;
     this.kornLief = korn; this.filmAlt = werte;
-    if (neu) { this.neuZeit = jetzt; this.zeichne(jetzt); }
+    if (neu) { this.neuZeit = jetzt; this.gerechnet++; this.zeichne(jetzt); }
     // Bildrate messen: Takte und gerechnete Bilder. Zu langsam ist die Grafik, wenn die Takte nicht mehr nachkommen.
     const m = this.fpsMess; m.n++; m.t += dt; if (neu) m.k++;
     if (m.t >= 1) { m.wert = m.n / m.t; m.neu = m.k / m.t; m.langsam = m.wert < this.fps * 0.62 ? m.langsam + 1 : 0; m.n = 0; m.k = 0; m.t = 0; if (m.langsam >= 4 && this.selbstSparen && !film) { m.langsam = 0; this.selbstSparen(); } }

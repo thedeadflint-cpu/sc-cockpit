@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"sort"
 	"strings"
@@ -43,6 +44,13 @@ type messung struct {
 	lage     map[string]any
 	clientsN func() (int, uint64)
 	jetzt    func() time.Time
+
+	// Welches Fenster am PC vorn ist (vordergrund): "spiel", "cockpit", "anderes" oder leer, wenn es sich nicht feststellen lässt.
+	vorn      func() string
+	monitore  func() []map[string]any
+	vornArt   string
+	vornZeit  time.Time
+	vornSpiel time.Duration // so lange war das Spiel seit der letzten Zeile vorn
 }
 
 func newMessung(dir string) *messung {
@@ -64,8 +72,19 @@ func (m *messung) schalte(an bool) {
 	now := m.jetzt()
 	if an {
 		m.seit, m.letztes, m.stumm, m.pakete, m.luecke, m.rechnen, m.langsam = now, time.Time{}, false, 0, 0, 0, 0
+		m.vornArt, m.vornZeit, m.vornSpiel = "", now, 0
 		m.an.Store(true)
-		m.zeile("start", map[string]any{"v": version, "os": runtime.GOOS, "kerne": runtime.NumCPU()})
+		v := map[string]any{"v": version, "os": runtime.GOOS, "kerne": runtime.NumCPU()}
+		if m.monitore != nil { // Größe der Bildschirme: daran lässt sich die Fenstergröße der Anzeigen messen
+			var l []map[string]any
+			for _, x := range m.monitore() {
+				l = append(l, map[string]any{"b": x["w"], "h": x["h"], "haupt": x["haupt"]})
+			}
+			if l != nil {
+				v["monitore"] = l
+			}
+		}
+		m.zeile("start", v)
 		return
 	}
 	m.zeile("ende", nil)
@@ -124,6 +143,22 @@ func (m *messung) ereignis(art string, v map[string]any) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.zeile(art, v)
+}
+
+// spielNr merkt sich die Prozessnummer des Spiels für einige Sekunden: Die Suche geht alle laufenden Programme durch.
+var spielNr struct {
+	sync.Mutex
+	pid  int
+	zeit time.Time
+}
+
+func spielPIDKurz() int {
+	spielNr.Lock()
+	defer spielNr.Unlock()
+	if spielNr.zeit.IsZero() || time.Since(spielNr.zeit) > 5*time.Second {
+		spielNr.pid, spielNr.zeit = spielPID(), time.Now()
+	}
+	return spielNr.pid
 }
 
 func ms(d time.Duration) float64 { return float64(d.Microseconds()/100) / 10 }
@@ -209,9 +244,17 @@ func (m *messung) takt(quit chan struct{}) {
 
 func (m *messung) schritt() {
 	n, ersetzt := m.clientsN() // vor der eigenen Sperre: der Verteiler hat eine eigene
+	vorn := ""
+	if m.vorn != nil {
+		vorn = m.vorn()
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	now := m.jetzt()
+	if m.vornArt == "spiel" { // die Spanne seit dem letzten Schritt zählt zu dem, was bis dahin vorn war
+		m.vornSpiel += now.Sub(m.vornZeit)
+	}
+	m.vornArt, m.vornZeit = vorn, now
 	if !m.letztes.IsZero() && !m.stumm && now.Sub(m.letztes) >= messLuecke {
 		m.stumm = true
 		m.zeile("spiel_stumm", m.lage)
@@ -225,8 +268,11 @@ func (m *messung) schritt() {
 	v["sek"] = now.Sub(m.seit).Round(100 * time.Millisecond).Seconds()
 	v["luecke_ms"], v["rechnen_ms"], v["langsam_ms"] = ms(m.luecke), ms(m.rechnen), ms(m.langsam)
 	v["anzeigen"], v["ueberholt"], v["speicher_mb"], v["routinen"] = n, ersetzt, mem.Alloc>>20, runtime.NumGoroutine()
+	if vorn != "" {
+		v["vorn"], v["spiel_vorn_s"] = vorn, m.vornSpiel.Round(100*time.Millisecond).Seconds()
+	}
 	m.zeile("takt", v)
-	m.seit, m.pakete, m.luecke, m.rechnen, m.langsam = now, 0, 0, 0, 0
+	m.seit, m.pakete, m.luecke, m.rechnen, m.langsam, m.vornSpiel = now, 0, 0, 0, 0, 0
 }
 
 // Was eine Anzeige über sich meldet. Feste Felder, damit nichts anderes in die Datei gelangt.
@@ -242,6 +288,51 @@ type messAnzeige struct {
 	Speicher int     `json:"speicher_mb"`
 	Knoten   int     `json:"knoten"`
 	Fehler   string  `json:"fehler"`
+	// seit 5.14.0: unter welchen Umständen gemessen wurde
+	Sek      float64        `json:"sek"`
+	Fokus    bool           `json:"fokus"`
+	Sichtbar float64        `json:"sichtbar_s"`
+	FokusS   float64        `json:"fokus_s"`
+	Breite   float64        `json:"breite"`
+	Höhe     float64        `json:"hoehe"`
+	Dpr      float64        `json:"dpr"`
+	SchirmB  float64        `json:"schirm_b"`
+	SchirmH  float64        `json:"schirm_h"`
+	Vollbild bool           `json:"vollbild"`
+	Güte     map[string]any `json:"guete"`
+}
+
+var (
+	rxGüteName = regexp.MustCompile(`^[a-z0-9_]{1,16}$`)
+	rxGüteWert = regexp.MustCompile(`^[A-Za-z0-9_.-]{0,16}$`)
+)
+
+// messGüte lässt von dem, was eine Ansicht über ihre Einstellungen meldet, nur Harmloses durch: höchstens 16 Einträge mit
+// kurzem Namen, als Wert eine Zahl, Ja oder Nein oder ein kurzes Wort. So gelangt auf diesem Weg kein freier Text in die Datei.
+func messGüte(g map[string]any) map[string]any {
+	namen := make([]string, 0, len(g))
+	for k := range g {
+		namen = append(namen, k)
+	}
+	sort.Strings(namen)
+	out := map[string]any{}
+	for _, k := range namen {
+		if len(out) >= 16 {
+			break
+		}
+		if !rxGüteName.MatchString(k) {
+			continue
+		}
+		switch x := g[k].(type) {
+		case bool, float64:
+			out[k] = x
+		case string:
+			if rxGüteWert.MatchString(x) {
+				out[k] = x
+			}
+		}
+	}
+	return out
 }
 
 // messen beantwortet /api/messung: GET am PC liefert alles bisher Gesammelte, POST nimmt Messwerte einer Anzeige an.
@@ -269,7 +360,11 @@ func (w *webServer) messen(rw http.ResponseWriter, r *http.Request, who caller) 
 		return
 	}
 	v := map[string]any{"ansicht": kurzText(q.Ansicht, 12), "pc": who.local, "pakete": q.Pakete, "bilder": q.Bilder, "haenger": q.Hänger, "max_hang_ms": q.MaxHang, "max_bild_ms": q.MaxBild,
-		"verdeckt": q.Verdeckt, "neu_verbunden": q.Neu, "speicher_mb": q.Speicher, "knoten": q.Knoten}
+		"verdeckt": q.Verdeckt, "neu_verbunden": q.Neu, "speicher_mb": q.Speicher, "knoten": q.Knoten,
+		"sek": q.Sek, "fokus": q.Fokus, "sichtbar_s": q.Sichtbar, "fokus_s": q.FokusS, "breite": q.Breite, "hoehe": q.Höhe, "dpr": q.Dpr, "schirm_b": q.SchirmB, "schirm_h": q.SchirmH, "vollbild": q.Vollbild}
+	if g := messGüte(q.Güte); len(g) > 0 {
+		v["guete"] = g
+	}
 	if q.Fehler != "" {
 		v["fehler"] = kurzText(q.Fehler, 300)
 	}

@@ -332,6 +332,13 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
 
 ## Regeln
 
+- Schaden am Schiffsbild (seit 5.14.0, Regel `SCHADEN` in `ui/gemeinsam.js`, siehe `ENTWICKLUNG.md`): `modell.js` ruft
+  `SCHADEN.neu` je Paket, die Regie legt `SCHADEN.bild(E.schaden)` als `V.schaden` in den Stand der Anzeige, und
+  `schiffsBild` in `blatt/grafik.js` zeichnet es (`schadenLage`): Anlagen gefüllt, Seiten schraffiert, beides an der
+  Kontur beschnitten. Die Pfade der Bereiche, der Keile und der Schraffur liegen je Zeichnung im Zwischenspeicher
+  (`PFADE`), denn die Spur zählt ein `Path2D` nach seiner Identität: Ein neu gebauter Pfad ließe das Fenster „Schiff“
+  mit jedem Paket neu malen. Eine blinkende Anlage malt das Fenster zweimal je Sekunde neu, sonst nur bei einer
+  Änderung (`teilbild.cjs` und `ruhe.cjs` haben dafür die Szene `kampf-treffer`).
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel. Gesendet wird nur in `Regie.sende`, und nur aus einem Tipp
   des Spielers: eine Aktion je Tipp. Notausstieg, Schleudersitz und „Fracht abwerfen“ lösen erst aus, wenn die Taste
   gehalten wurde (`halten` am Blatt, die Dauer misst das Gerät auf der Uhr der Engine).
@@ -475,7 +482,8 @@ das Bild in Software, ein Durchlauf aller 30 Bilder in voller Größe dauert dan
 `engine.bild(t)` rechnet zweimal zur selben Zeit nur einmal (Obergrenze der Bildrate). Die Seite hat ein eigenes
 globales `MESS` (das Messprotokoll): Ein Prüfskript nimmt einen anderen Namen. Die Demo wechselt
 den Raketenalarm von selbst: Für eine Messung oder ein Bild stellt `TYP79.DEMO.rakFest` ihn fest (0, 1, 2, `null` gibt
-ihn wieder frei).
+ihn wieder frei). Ebenso hält `TYP79.DEMO.trefferFest` (Sekunden seit Beginn) den Ablauf „Treffer von der Seite“ an
+einer Stelle fest.
 
 ## Was Version 2 nicht hat
 

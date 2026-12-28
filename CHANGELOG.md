@@ -1,5 +1,44 @@
 # SC Cockpit: Änderungen
 
+## 5.14.0 (28.12.2026), gegenüber 5.13.0
+
+### Neu
+
+- Schaden am Schiffsbild, in allen drei Ansichten: Die Draufsicht deines Schiffs zeigt, welche Anlagen gestört sind
+  und auf welcher Seite der Rumpf Schaden nahm. Die sieben Anlagen (Radar, Schildgenerator, Kraftwerk, Kühlung,
+  Waffen, Quantum-Antrieb, Triebwerke) färben sich nach ihrer Warnleuchte im Spiel: orange bei einem Hinweis, rot bei
+  einer Störung, und sie blinken, wenn die Leuchte blinkt. Die Seite ist schraffiert, orange ab einem Zehntel, rot ab
+  der Hälfte ihres Anteils am Rumpf. Zu sehen in der Klassik in „Schilde und Schäden“, im Leitstand im Riss und im
+  Feld „Schild, Draufsicht“, in Typ-79-C im Fenster „Schiff“.
+- Die Trefferseite ist geschätzt, und so steht es dann auch am Bild („Trefferseite geschätzt“): Das Spiel meldet nur
+  einen Wert für den ganzen Rumpf, keine Bauteile und keine Richtung. Sinkt der Rumpf, zählt SC Cockpit den Verlust
+  zu der Schildfläche, die dabei fällt oder leer ist. Ohne solchen Hinweis (Zusammenstoß, Schild unverändert, alle
+  Flächen leer) und bei Schiffen mit nur einer Schildfläche bleibt der Verlust ohne Seite. Schiffe mit zwei Flächen
+  zeigen vorn und hinten. Eine Reparatur lässt alle Seiten im selben Verhältnis schrumpfen.
+- Option „Schaden am Schiffsbild“ (Optionen, Darstellung) in drei Stufen: „Aus“, „Nur Anlagen“ (nur was das Spiel
+  meldet: Anlagen und der Rand in der Farbe des Rumpfs) und „Anlagen und Trefferseite“ (ab Werk).
+- Demo: „Treffer von der Seite“ unter Vorführen zeigt den Ablauf in einer halben Minute.
+- Messprotokoll: Jede Zeile sagt jetzt, unter welchen Umständen gemessen wurde. Je Anzeige: wie lange die Seite
+  sichtbar war und den Fokus hatte, wie groß Fenster und Bildschirm sind, welche Güte-Einstellungen gelten und wie
+  viele Bilder sie rechnete. Am PC dazu, ob das Spiel, das Cockpit-Fenster oder etwas anderes vorn war (Windows und
+  Linux mit X11). Welches andere Programm vorn war, steht nicht darin.
+
+### Geändert
+
+- Leitstand und Typ-79-C zeigen die Bereiche der Anlagen jetzt wie die Klassik im Schiffsbild. In Typ-79-C färbt sich
+  dazu der Umriss, wenn der Rumpf unter 60 und unter 35 Prozent fällt.
+- Klassik: Die Farben im Schiffsbild von „Schilde und Schäden“ (Bereiche, Rand, Risse) folgen der neuen Option. Mit
+  „Aus“ bleibt das Bild neutral, die Liste der Anlagen daneben nennt den Zustand weiter.
+- Die Seiten gelten je Gerät und überstehen das Neuladen der Seite, den Wechsel der Ansicht und das Aus- und
+  Einsteigen. Ein Schaden, der dazwischen entstand, zählt ohne Seite.
+
+### Offen
+
+- Mit dem echten Spiel ist die Zuordnung der Seite nicht geprüft. Sie kann danebenliegen, etwa wenn Geschosse den
+  Schild durchschlagen, ohne ihn zu senken, oder wenn das Spiel Schild und Rumpf zeitlich weit auseinander meldet.
+  Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
+- Ob das Messprotokoll das Spiel im Vordergrund richtig erkennt, ist unter echtem Windows nicht geprüft.
+
 ## 5.13.0 (28.12.2026), gegenüber 5.12.0
 
 ### Neu

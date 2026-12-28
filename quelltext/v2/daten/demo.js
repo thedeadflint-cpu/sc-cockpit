@@ -22,7 +22,7 @@ const IFCS = { v_ifcs_vector_decoupling_toggle: 'ifcsCoupled', v_ifcs_toggle_esp
 const WS = { v_weapon_gimbals_state_toggle: 'gimbalsLocked', v_weapon_staggered_fire_toggle: 'staggeredFire', v_weapon_pip_toggle_lead_lag: 'useLagPips', v_weapon_pip_combination_type_toggle: 'useSinglePips', v_weapon_pip_fade_toggle: 'useFadingPips', v_weapon_pip_prec_line_toggle: 'precisionLines', v_weapon_ui_scale_toggle: 'magnifiedUi' };
 
 export const DEMO = {
-  D: {}, t0: 0, szene: '',
+  D: {}, t0: 0, szene: '', treffer: 0,
   // Szene zu einem Reiter: Die Demo stellt Schiff, Modus und Lage passend ein
   stelle(reiter) {
     const id = SZENEN[reiter] ? reiter : 'flug'; if (id === this.szene && this.t0) return;
@@ -86,13 +86,19 @@ export const DEMO = {
     if (!D.raum) ins.altitude = D.gelandet ? 1237 : hoehe;
     const set = { ifcsProximityAssistLanding: av(1) }; for (const k in D.ifcs) set[k] = av(D.ifcs[k]);
     const N = 'ANNUNCIATOR_STATE_NOMINAL', schild = D.strom && D.schild;
+    /* Vorführen „Treffer“: Die linke Schildfläche fällt und geht aus, der Rumpf verliert in drei Schritten, dann fällt die vordere
+       Fläche und der Rumpf verliert noch einmal. Nach 40 Sekunden ist das Schiff wieder heil. tr: Sekunden seit Beginn, -1 ohne.
+       trefferFest (Sekunden) hält den Ablauf für Prüfbilder an einer Stelle fest. */
+    const tr = this.trefferFest != null ? this.trefferFest : this.treffer && jetzt - this.treffer < 40000 ? (jetzt - this.treffer) / 1000 : -1;
+    const flaechen = tr < 0 ? [0.98, 0.9 - 0.1 * Math.abs(s(t / 6)), 0.95, 0.93] : [tr > 7 ? 0.38 : 0.98, 0.9, tr < 1 ? 0.95 : Math.max(0, 0.6 - (tr - 1) * 0.3), 0.93];
+    const rumpf = tr < 2 ? 0.97 : tr < 3.5 ? 0.9 : tr < 5 ? 0.84 : tr < 8 ? 0.78 : 0.72;
     f.vehicle = { state: { name: D.name, className: D.klasse, manufacturer: '', type: 'VEHICLE_TYPE_SPACESHIP', lightsEnabled: D.licht,
       doors: { openState: 'DOOR_OPEN_STATE_' + D.tuer, lockState: 'DOOR_LOCK_STATE_' + D.schloss },
-      annunciators: { pwr: D.strom ? N : 'ANNUNCIATOR_STATE_OFF', wpn: D.waffen ? N : 'ANNUNCIATOR_STATE_OFF', thr: D.trieb ? 'ANNUNCIATOR_STATE_MINOR_ON' : 'ANNUNCIATOR_STATE_OFF', shld: schild ? N : 'ANNUNCIATOR_STATE_OFF', cool: N, qdrv: N, radr: N, prox: N, hit: N,
+      annunciators: { pwr: D.strom ? N : 'ANNUNCIATOR_STATE_OFF', wpn: !D.waffen ? 'ANNUNCIATOR_STATE_OFF' : tr > 5 ? 'ANNUNCIATOR_STATE_MAJOR_ON' : N, thr: D.trieb ? 'ANNUNCIATOR_STATE_MINOR_ON' : 'ANNUNCIATOR_STATE_OFF', shld: schild ? N : 'ANNUNCIATOR_STATE_OFF', cool: N, qdrv: N, radr: N, prox: N, hit: tr >= 2 && tr < 9 ? 'ANNUNCIATOR_STATE_MAJOR_FLASHING' : N,
         misl: rak === 2 ? 'ANNUNCIATOR_STATE_MAJOR_FLASHING' : rak === 1 ? 'ANNUNCIATOR_STATE_MINOR_ON' : N },
       flight: { state: { isLanded: D.gelandet, gear: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_' + D.fahrwerk, vtol: 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED' }, settings: set, instruments: ins },
       power: { powerplants: D.strom, engines: D.strom && D.trieb, weapons: D.strom && D.waffen, coolers: D.strom, lifeSupport: D.strom, gravityGenerators: D.strom, sensors: D.strom, shieldGenerators: schild, shieldEmitters: schild },
-      shields: { level: schild ? 0.94 : 0, faces: schild ? [0.98, 0.9 - 0.1 * Math.abs(s(t / 6)), 0.95, 0.93] : [0, 0, 0, 0] }, health: 0.97,
+      shields: { level: schild ? flaechen.reduce((a, b) => a + b, 0) / 4 : 0, faces: schild ? flaechen : [0, 0, 0, 0] }, health: rumpf,
       masterMode: { mode: 'VEHICLE_MASTER_MODE_' + D.mm, spooled: true },
       quantumTravel: sprung ? { state: 'QUANTUM_TRAVEL_STATE_TRAVELING', spoolRatio: 1, calibrationRatio: 1, destination: { id: 'PortTressler', displayName: 'Port Tressler' }, etaSeconds: 412 - ph, remainingDistanceM: 4.39e10 * (1 - ph / 412) }
         : { state: 'QUANTUM_TRAVEL_STATE_' + D.qt, spoolRatio: D.mm === 'NAVIGATION' ? 1 : 0, calibrationRatio: 0 } } };

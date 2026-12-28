@@ -34,6 +34,9 @@ func driveRoots() []string {
 
 func monitorList() []map[string]any { return nil }
 
+// vordergrund: Welches Fenster vorn ist, lässt sich hier nicht feststellen.
+func vordergrund() string { return "" }
+
 func openURL(target string) { exec.Command("xdg-open", target).Start() }
 
 func openDashboard(a *App) { openURL(a.localURL()) }

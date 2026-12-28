@@ -30,7 +30,7 @@ const AB_WERK = { krissel: 'voll', puls: true, ruhig: false, bildrate: 30, farbe
 const BLAETTER = [
   ['flug-boden', `P.zeige('flug', 'lage'); P.D.D.raum = false;`], ['flug-raum', `P.zeige('flug', 'lage'); P.D.D.raum = true;`],
   ['quantum-sprung', `P.zeige('quantum', 'bahn'); P.D.D.qt = 'TRAVELING';`], ['kampf', `P.zeige('kampf', 'waffen');`],
-  ['kampf-alarm', `P.zeige('kampf', 'waffen');`, `P.D.rakFest = 2;`, 0, 0.5], ['turret', `P.zeige('turret', 'turm');`], ['scan', `P.zeige('scan', 'scan');`],
+  ['kampf-alarm', `P.zeige('kampf', 'waffen');`, `P.D.rakFest = 2;`, 0, 0.5], ['kampf-treffer', `P.zeige('kampf', 'waffen'); P.D.trefferFest = 12; SCHADEN.d = { v: 0.06, h: 0, l: 0.19, r: 0, o: 0.03 }; SCHADEN.hp = 0.72;`], ['turret', `P.zeige('turret', 'turm');`], ['scan', `P.zeige('scan', 'scan');`],
   ['bergbau', `P.zeige('bergbau', 'bergbau');`], ['bergung', `P.zeige('bergung', 'strahl');`], ['tanken', `P.zeige('tanken', 'tanks');`],
   ['fuss', `P.zeige('fuss', 'koerper');`], ['fuss-verletzt', `P.zeige('fuss', 'koerper'); TYP79.W.glog.verletzt = { 'Left leg': { sev: 'Severe', tier: 3 }, Torso: { sev: 'Moderate', tier: 2 } };`],
   ['trading', `P.zeige('trading', 'routen');`], ['inventar', `P.zeige('inventar', 'plaene');`],
@@ -119,7 +119,7 @@ const FAELLE = [
     if (namen && !namen.some(x => x === name || (x.endsWith('*') && name.startsWith(x.slice(0, -1))))) continue;
     const n = lang || N;
     const e = await p.evaluate(([ein, szene, vor, daten, eingriffe, n, name]) => {
-      const { R, D, g } = P; P.uhrFest = false; D.rakFest = 0; D.lebe(); TYP79.W.glog.verletzt = {}; R.kul.an = false; g().fs.raeumeNeben();
+      const { R, D, g } = P; P.uhrFest = false; D.rakFest = 0; D.trefferFest = null; D.lebe(); TYP79.W.glog.verletzt = {}; R.kul.an = false; g().fs.raeumeNeben();
       /* Die Röhre steht an, ohne Bewegung: Ihr Einschalten vom Start der Seite liefe sonst erst mit den ersten gerechneten Bildern
          ab (0,72 s) und fiele in den ersten Fall. Das Aus- und Einschalten selbst prüfen die Fälle „aus-ein“. */
       R.setze(ein); (0, eval)(szene); g().r.ein(true);
