@@ -1,4 +1,4 @@
-# SC Cockpit 5.12.0
+# SC Cockpit 5.13.0
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -20,6 +20,32 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.13.0
+
+- **One options menu for all three views.** Classic, Leitstand and Typ-79-C show the same panel at the right edge,
+  with the same sections in the same order and a jump bar at the top. Typ-79-C used to have a window in the middle
+  that covered the sheet. What only some views had, all have now, such as “Lock controls”, “Toggle full screen” and
+  showing death, a missile warning or a ship with interdiction in the demo. See “Options”.
+- **Typ-79-C: screen noise in three levels.** “On” as before, “Reduced” with 40 percent of the noise and grain and
+  without flicker, “Off” with none of it. Options, Animations.
+- **Pulse animation can be switched off, in all three views.** In Typ-79-C that is the heart line in the window
+  “Pilot”, in Classic and Leitstand the beating heart. The heart rate stays as a number. Options, Animations.
+- **“Set to economical” in all three views.** One button sets appearance and animations to the most economical
+  setting, lists what it changed and offers “Undo”. Options, Appearance.
+- **Typ-79-C: frame rate to choose, and identical frames are not computed again.** You can choose 30, 20 or 15 frames
+  per second. In addition the device computes a frame only when it would look different from the last one: with
+  “Reduce motion” that is 10 instead of 30 a second, and 70 percent less computing work in the test browser. See “Good
+  to know” under “Typ 79 view”.
+- **Typ-79-C: defense hint by stock and the prompt “Landed. Service?”.** Both as in the other views, here as a banner
+  and on the teletype, switchable under Options, Notices.
+- **Classic and Leitstand: “Full” costs less, warnings blink more calmly.** Stars and needles are drawn at most 60
+  times a second, the sheets of the Leitstand need 26 to 83 percent less computing time at “Full”, and warnings blink
+  at most once a second. Below the update rate the options show how many frames are really drawn right now. See
+  “Performance”.
+- **Fixes.** Classic, Combat: the window “Shields and damage” overflowed its frame on a hit. Leitstand, On foot,
+  Trading and Inventory: the empty row of ship keys is hidden without a vehicle. Typ-79-C in portrait: below the last
+  line of the teletype a stroke could be missing or a remnant could stay.
 
 ## New in 5.12.0
 
@@ -297,10 +323,11 @@ The names “Leitstand” and “Typ 79” stay as they are in English.
 
 There are three profiles, named “Monitor”, “Tablet” and “Profile 3” by default. You can rename
 them. A profile remembers the view and whether to ask for it at startup, the arrangement, the
-windows (classic, Leitstand), colors, animations, shake, update rate, sounds,
+windows (classic, Leitstand), colors, animations, pulse animation, picture glitch on hits, update rate, sounds,
 the landing prompt setting and the pinned view. Classic and Leitstand keep their switches separately. The sheets
 of the Leitstand are fixed; it has a window arrangement of its own only on narrow devices, where it stacks the windows.
-Typ-79-C keeps the tab, graphics quality, resolution, sounds, lock and its notices in the profile.
+Typ-79-C keeps the tab, color scheme, graphics quality, resolution, frame rate, screen noise, pulse animation, sounds,
+lock and its notices in the profile.
 
 - **Choose** a profile under Options, Profile in any view.
 - **Saving** is automatic. Every change is in the profile at once.
@@ -349,9 +376,15 @@ with a red glow around the whole screen, the defense hint and the
 stock of Decoy and Noise. In the Leitstand the warning is an alert in the alert list and the hint is a card at the
 bottom right of the sheet. A mere lock gives an amber notice without the glow.
 
-**Landing prompt.** Two seconds after touchdown the dashboard asks whether service is due and
-names the reason: hull below 99.5 %, hydrogen or quantum fuel below 90 %, countermeasures
-below stock, or a fault light.
+The hint follows the countermeasures on board: it names Noise and Decoys only while some are left, otherwise it tells
+you to evade. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
+Bar and hint blink once a second. Switch it off under Options, Notices, “Defense hint on missile warning”; the banner
+of Typ-79-C then names only the stock.
+
+**Landing prompt.** Two seconds after touchdown the dashboard asks whether service is due and names the reason: hull
+below 99.5 %, hydrogen or quantum fuel below 90 %, countermeasures below stock, or a fault light. Classic and
+Leitstand show a card. Since 5.13 Typ-79-C shows the same prompt as a yellow banner for eight seconds and writes the
+reasons on the teletype, once per landing, at most once a minute and without keys.
 
 | Setting | Effect |
 |---|---|
@@ -365,8 +398,10 @@ are in an armistice zone, and there they almost always exist. This is an approxi
 “Open mobiGlas” opens the mobiGlas, where you book the service. “Later” closes the prompt
 until the next landing. The prompt appears in the pilot seat only.
 
-**Shake on hits.** When the hull loses 2 % or more at once, the picture jolts briefly. This
-is a switch of its own, on by default in the classic view and the Leitstand.
+**Picture glitch on hits.** When the hull loses 2 % or more at once, the picture jolts briefly; in Typ-79-C the
+picture of the tube glitches briefly. This is a switch of its own, on by default, under Options, Animations. Since
+5.13 it has the same name in all views (it was “Shake on hits” in Classic and Leitstand). If your system asks for
+reduced motion, the switch is fixed to off and says why.
 
 The dashboard never triggers anything by itself, not on a missile warning and not after
 landing. Every action needs a key press from you. Self-destruct is blocked; eject, emergency
@@ -492,17 +527,52 @@ the ship in the ring of its shield faces) and on the Flight sheet (“Doors and 
   see `lizenzen\UMRISSE.txt` (in German).
 
 
+## Options
+
+Since 5.13 all three views have the same menu: a panel at the right edge, with the display still visible next to it.
+In the classic view the button “Options” opens it, in the Leitstand the button with the three bars, in Typ-79-C the
+field “Menu” in the window “Account and network” or the key M. Esc closes it, in Typ-79-C a second M does too. At the
+top is a jump bar with all sections: a tap jumps there. Every change applies at once.
+
+| Section | Content |
+|---|---|
+| Profile | choose, rename, copy, “Reset this profile” |
+| Language | Automatic, Deutsch or English |
+| View | Classic, Leitstand or Typ-79-C, plus “Ask for the view at startup” |
+| Windows, Arrangement, Automatic switching | Classic and Leitstand only, see there |
+| Appearance | color (Classic) or color scheme, graphics quality, resolution and anti-aliasing (Typ-79-C), then update rate or frame rate, “Set to economical”, sounds and “Toggle full screen” |
+| Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
+| Controls | “Tabs also switch the ship”, “Lock controls” |
+| Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning and a ship with interdiction |
+| Program, Discord, Updates | on the PC only: network mode, full screen, opening the dashboard when the program starts, actions, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), plus “Set up Discord” and the updates |
+| Info | version, state of the game data, fonts and licenses |
+
+Good to know:
+
+- **Update rate** in Classic and Leitstand is how often the view fetches and draws new data (5, 10 or 20 times a
+  second). **Frame rate** in Typ-79-C is how often the graphics compute a frame (15, 20 or 30 times). The line “Now:
+  …” below it shows what is really happening at the moment.
+- **“Set to economical”** sets everything to the most economical setting and lists what it changed. Classic and
+  Leitstand: animations off, update rate 5. Typ-79-C: quality “Economical”, resolution at most Full HD, anti-aliasing
+  off, frame rate 15, “Reduce motion” on, screen noise off, pulse animation off. “Undo” restores the previous state as
+  long as the page stays open.
+- **“Pulse animation”** (on by default): in Classic and Leitstand the heart next to the heart rate beats, and only at
+  the level “Full”. In Typ-79-C the heart line runs in the window “Pilot”; switched off, it says “Heart line off”. The
+  heart rate as a number stays in any case.
+- **“Lock controls”**: keys send nothing to the game, the tabs stay free. The “Lock” buttons in the header of the page
+  and on the screen of Typ-79-C are still there.
+- **“Show demo data”** reloads the page in Classic and Leitstand, not in Typ-79-C. If the program itself runs in demo
+  mode, the switch is fixed to on.
+
+
 ## Classic view
 
-As in version 4: the view bar with “Auto” at the top, the windows of the view below. Under
-“Options” you find profile, language, view, windows per view, arrangement (“Move windows” starts
-edit mode), automatic switching, appearance (color, animations Off, Subtle or Full, update rate,
-sounds, shake on hits), notices (defense hint, warning without power, warning when quantum travel is aborted,
-notice when NAV mode does not become ready, landing prompt, AFK reminder),
-connection and demo. On the PC also the program settings: network mode, full screen, opening the
-dashboard when the program starts, actions, monitor, connect tablet, diagnostics, measurement log
-(off by default, stays on this PC, no names, balance or location), Discord and updates. Info shows the version and
-the state of the game data. The Leitstand has the same options in the same order.
+As in version 4: the view bar with “Auto” at the top, the windows of the view below. The options are the same in all
+views, see “Options”. Only Classic and Leitstand have the sections Windows (show and hide per view), Arrangement
+(“Move windows” starts edit mode; in the Leitstand the sheets are fixed, and the two sections only explain why) and
+Automatic switching (which views “Auto” may choose by itself). Whether a tap on a tab also switches the ship is under
+“Controls” since 5.13.
 
 **The figure under “On foot”** has been a hologram since 5.11: a person in a combat suit seen from the front, in the
 chosen color, on a round glowing base. It is a flat picture and does not rotate. The labels point to head, torso, arms
@@ -649,10 +719,10 @@ far as the game reports it, and “N/A” when the command is not available righ
   cargo” after one second. Let go earlier and nothing happens.
 - **Lock**: with “Lock” on, commands, tiles and lists send nothing until you release it. Tabs, sheets and options
   stay free. This helps against accidental taps on a touch screen.
-- **Menu** opens the options, **Sound** switches the sounds. Both are next to the lock in the window “Account and
-  network”.
-- **Keyboard**: left and right arrow change the tab, up and down the sheet, M opens the options. No key of the
-  keyboard sends a command to the game.
+- **Menu** opens and closes the options, **Sound** switches the sounds. Both are next to the lock in the window
+  “Account and network”.
+- **Keyboard**: left and right arrow change the tab, up and down the sheet, M opens and closes the options, Esc closes
+  them. No key of the keyboard sends a command to the game.
 
 **What happens by itself:**
 
@@ -685,6 +755,11 @@ far as the game reports it, and “N/A” when the command is not available righ
   you can tap: lists and tables move down below it, and on Flight, Quantum, Scan, Mining, Salvage and Refuel it sits
   inside the graphic. The picture shown on death lies over the sheet, and whatever it covers cannot be tapped for
   that time.
+- **Defense hint and service** (since 5.13): below “Missile incoming” and “Missile locked on us” the banner says what
+  to do, depending on the stock of Decoy and Noise, and what is left on board. The teletype writes the single steps,
+  at most every 20 seconds. After landing a yellow banner shows “Landed. Service?” for eight seconds with what is
+  missing, and the teletype names the values: once per landing and at most once a minute. You book the service in the
+  mobiGlas. Both are set under Options, Notices.
 - **Temperature and breathable air**: in the window “Environment” the two fields turn yellow when it is colder than
   −20 or warmer than 40 °C at your character's position, or when the air is not breathable. The same reading is
   shown small in the header of the classic view and in the title block of the Leitstand. The game does not report a
@@ -696,16 +771,11 @@ far as the game reports it, and “N/A” when the command is not available righ
 - **Without the game** the device shows the state of the connection, dashes instead of values and “N/A” on the
   commands. Trading and Inventory work all the same.
 
-**Options** (field “Menu” or M):
-
-| Section | Content |
-|---|---|
-| Profile, Language, View | as in the other views |
-| Appearance | color scheme (turquoise and ten more), graphics quality (Automatic, High, Medium, Economical), resolution (Automatic, Full HD, WQHD, 4K), anti-aliasing, reduce motion, picture glitch on hits, system lines in the teletype, sounds, full screen |
-| Controls | “Tabs also switch the ship”, “Lock controls” |
-| Notices | warning without power, warning when quantum travel is aborted, notice about NAV mode, AFK reminder |
-| Connection and demo | state of the connection, on the PC the passphrase by hand, demo data. In the demo you can show death, missile warning and a ship with interdiction |
-| Program with Discord and Updates (on the PC only), Info | as in the other views |
+**Options** (field “Menu” or M): the same panel with the same sections as in the other views, see “Options”. Only
+Typ-79-C has, under “Appearance”, the color scheme (turquoise and ten more), the graphics quality (Automatic, High,
+Medium, Economical), the resolution (Automatic, Full HD, WQHD, 4K), anti-aliasing and the system lines in the
+teletype, and under “Animations” the switches “Reduce motion” and “Screen noise”. Windows, Arrangement and Automatic
+switching do not exist here.
 
 Good to know:
 
@@ -718,9 +788,9 @@ Good to know:
   scheme, which is why there is no yellow, orange or red scheme. The profile remembers the choice, and it applies in
   landscape and portrait.
 - **Graphics quality**: “Automatic” starts with the highest level and steps down when the picture runs too slowly
-  for a few seconds. The profile remembers the level reached. If it still stutters, choose “Economical”. Below the
-  levels you can read which one applies, how many frames per second you get and how large the screen picture is. If
-  two screens share a profile, “Automatic” uses the lower level for both.
+  for a few seconds. The profile remembers the level reached. If it still stutters, choose “Economical”. Which
+  level applies is shown below the frame rate since 5.13. If two screens share a profile, “Automatic” uses the lower
+  level for both.
 - **Resolution**: the screen picture is drawn as finely as the screen can show it, at most in the chosen resolution.
   “Automatic” follows the graphics level: High draws up to 4K, Medium up to WQHD, Economical up to Full HD. Up to
   5.9.1 the screen picture had a fixed size of 2304 × 1224 pixels. A lower resolution eases the load on the computer
@@ -736,10 +806,24 @@ Good to know:
   percent less than 5.10.2, in 4K 82 to 85 percent. The test browser computes the graphics on the processor, so the
   figures are good for comparison and say nothing about a graphics card: with a real one this is unmeasured. If it
   still does not run smoothly on a 4K screen, choose WQHD or Full HD.
-- **Reduce motion**: no flicker, no collapsing picture, the running text stands at once and writes no system lines,
-  the stars, the star streaks and the search beam stand still, and so do the band of light of the figure under “On
-  foot” and the decoration of the flight instrument. Compass rose, tapes and numbers keep following the values. If
-  your operating system is set to reduce motion, this applies by itself.
+- **Rest in the picture** (since 5.13.0): the graphics compute a frame only when it would look different from the last
+  one, but at least one a second. In between the screen keeps showing the last frame. With the default settings this
+  changes little, because screen noise, heart line, afterglow and the blinking cursor of the teletype change almost
+  every frame. With “Reduce motion”, however, only one frame per data packet is computed, 10 instead of 30 a second,
+  and about 2 without new data. Measured as above in Full HD: 3.3 to 5.1 instead of 13.3 to 16.6 seconds of computing
+  work per second of runtime, 70 percent less than 5.12.0 on average. With the default settings a frame costs as much
+  as in 5.12.0.
+- **Frame rate** (30 by default): 30, 20 or 15 frames per second. Fewer frames ease the load on the computer and the
+  graphics card; motion such as the heart line and the running text is less smooth in return. New data arrive ten
+  times a second regardless. Below it you can read which graphics level applies, how many frames per second you get,
+  how many of them were newly computed and how large the screen picture is.
+- **Screen noise** (“On” by default): “On” shows noise, grain and a slight flicker in brightness, like a picture tube.
+  “Reduced” shows noise and grain at 40 percent strength and does not flicker. “Off” shows none of it. Switching it
+  off alone saves hardly any computing time; that is what “Reduce motion” is for.
+- **Reduce motion**: no flicker, no collapsing picture, no afterglow, the screen noise stands still, the running text
+  stands at once and writes no system lines, the stars, the star streaks and the search beam stand still, and so do
+  the band of light of the figure under “On foot” and the decoration of the flight instrument. Compass rose, tapes and
+  numbers keep following the values. If your operating system is set to reduce motion, this applies by itself.
 - **“System lines in the teletype”** (on by default): switches the invented lines of the teletype off and on. Real
   messages always come.
 - **“Tabs also switch the ship”** (off by default): a tap on Flight, Combat, Scan, Mining, Salvage, Refuel or
@@ -753,9 +837,9 @@ Good to know:
 - **Fonts and graphics**: Michroma, Share Tech Mono, Oxanium, Saira Stencil One and the digit font SCSegment, plus
   the graphics library three.js. Everything ships with the program, nothing is loaded from the network.
 
-What Typ-79-C cannot do: the card “Landed. Service?”, an arrangement of your own and operation with a screen
-reader. Doors and locks each have one toggle; the single commands open, close, lock and unlock are in Classic and
-Leitstand.
+What Typ-79-C cannot do: an arrangement of your own and operation with a screen reader. The prompt “Landed. Service?”
+comes without keys here. Doors and locks each have one toggle; the single commands open, close, lock and unlock are in
+Classic and Leitstand.
 
 
 ## Trading
@@ -858,12 +942,22 @@ The program itself needed 0.9 % and 16 MB. On the test machine the processor dra
 graphics card draws, so the absolute numbers are different on your PC. If you want it even
 lighter: update rate “Economical”, fewer windows, animation level “Off”.
 
-**Typ-79-C** works differently. Its picture is redrawn all the time, at 30 frames per second (about 60 up to 5.11),
-and the graphics card adds glow, scan lines and bloom. That costs more than the other views, but since 5.12 only a
-fraction of what it did. It has not been measured with a graphics card: the test machine has none. What was
-measured there is under “Performance” in “Typ 79 view”. If the game already runs at the limit on the same PC,
-choose a lower resolution and the level “Economical” in the options, run Typ-79-C on the second computer, or use one
-of the other views. While the window is hidden, the browser draws nothing.
+**Since 5.13** the level “Full” costs less and looks as before. Classic: stars and needles are drawn at most 60 times
+a second instead of with every frame of the monitor; a monitor with more than 80 hertz draws only every second, third
+or fourth frame (48 a second at 144 hertz), and the loop only runs on sheets with flight instruments or the figure.
+Leitstand: the decorative animations no longer trigger a new layout. Measured in the test browser, main thread time
+per second at “Full”, 5.12.0 against 5.13.0: Flight 97 against 48 ms, Combat 84 against 14, On foot 61 against 42,
+Quantum 149 against 35, Salvage 119 against 37, Refuel 136 against 101. Warnings blink at most once a second at every
+level: the missile bar and the defense hint used to blink twice a second, the stall warning two and a half times. “Set
+to economical” in the options sets animations and update rate to the most economical setting with one tap.
+
+**Typ-79-C** works differently. Its picture is redrawn all the time, at no more than 30 frames per second (about 60 up
+to 5.11; since 5.13 also 20 or 15 if you choose, and only when something has changed), and the graphics card adds
+glow, scan lines and bloom. That costs more than the other views, but since 5.12 only a fraction of what it did. It
+has not been measured with a graphics card: the test machine has none. What was measured there is under “Performance”
+and “Rest in the picture” in “Typ 79 view”. If the game already runs at the limit on the same PC, tap “Set to
+economical” in the options, run Typ-79-C on the second computer, or use one of the other views. While the window is
+hidden, the browser draws nothing.
 
 
 ## Tablet and phone
@@ -905,8 +999,9 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   the 3D graphics: use Classic or Leitstand.
 - **Typ-79-C is too small to read**: the view is drawn for a large screen. On a phone or a small tablet use Classic
   or Leitstand.
-- **Typ-79-C stutters**: Options, Appearance: first set the resolution to WQHD or Full HD, then the graphics quality
-  to “Economical”. If that does not help, use one of the other views; they need far less computing power.
+- **Typ-79-C stutters**: Options, Appearance, “Set to economical”. The button sets quality, resolution, frame rate,
+  motion, screen noise and pulse animation to the most economical setting and lists what it changed. If that does not
+  help, use one of the other views; they need far less computing power.
 - **The MFD view, Typ-79-A or Typ-79-B is gone**: MFD and Typ-79-B were removed in 5.9.1, Typ-79-A in 5.10. The
   chooser shows the three views that exist. Your settings of the other views are unchanged.
 - **The view chooser appears at every start**: tick “Don’t ask again” there and choose the view.
@@ -1173,22 +1268,58 @@ slanted edge or a text made two pixels differ: these became the rules for fields
 the path for the reduced copies even in operation, which was the largest item without a graphics card. And two labels
 of the flight display (“Open space”, “Radar alt”) had no English version.
 
-Not tested: the rebuild of Typ-79-C (5.12) with a real graphics card. How much more smoothly the picture runs there
-has not been measured, all figures come from the test browser, which computes the graphics on the processor. The new
-flight display has not seen the real game yet: whether the compass rose follows the heading calmly near a celestial
-body, and whether the game really reports no heading in open space (a dash stands there then). Also not tested: the
-figure under “On foot” (5.11) with the real game. I set up injuries and armor by hand instead of
-reading them from a real `Game.log` (how they are read has not changed), and how the hologram looks and runs on a
-real tablet or phone and with a graphics card only your own look will show. Also not tested: Typ 79 with the real
-game, on Windows and with a real graphics card. All that is known so far comes from
-a tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still
-open: how smoothly the picture runs and how much performance it takes from the game. The commands take the same
-route as in the other views, but from Typ 79 I have only triggered them against the demo. The new sounds have only
-been measured, not heard. The new version of Typ-79-C (5.10) has not run with the real game or a real graphics card
-yet: how smoothly the picture runs in 4K (only the painting time without a graphics card is measured), whether the
-game delivers usable values for heading and climb rate in open space (without them the stars only pass straight
-ahead), whether the temperature rises when there is a fire on board, and whether the game reports the cabin's values
-while you are seated.
+5.13.0 (one options menu for all three views, screen noise in three levels, pulse animation, “Set to economical”,
+Typ-79-C does not compute identical frames again) was tested the same way, in the test browser without a graphics card
+and with the sample data of the demo. The menu in all three views: every switch and every choice, profile, language,
+change of view, demo and showing, “Set to economical” with “Undo”, also from the tablet and in ten window sizes in
+German and in English, no finding. Rest in the picture (new tool `typ79/ruhe.cjs`): the device runs in time as in
+operation, and the check computes every skipped frame anyway and compares it value for value with the one shown. 41
+cases (screen noise in three levels, then every sheet without noise and pulse animation and with “Reduce motion”,
+among them missile alarm, death, an injury, switching off and on and interventions in mid-run), in landscape and
+portrait: 7700 frames, 2614 of them skipped and compared, none would have looked different. The control with a small
+real difference triggers in every case. With “Reduce motion” 31 of 90 frames are computed on sheets with data and 5 to
+6 without data. The chosen frame rate holds on screens with 60 and 144 hertz. Partial picture equals full picture
+(`typ79/teilbild.cjs`) with the new pieces: landscape, portrait and both at double pixel density, 2504 checks, 2398
+intermediate frames and 7296 texture comparisons in total. One finding in portrait, fixed (see below), none after
+that. The direct reading path of the screen (`typ79/schirmbild.cjs`): 12 comparisons, no value differs. Measured on
+the picture of Typ-79-C: screen noise in three levels, heart line on and off, the field with packets and frame rate in
+the window “Account and network” once a second, the defense hint in every case of stock, “Landed. Service?” in every
+setting. Performance of Typ-79-C (`typ79/messen.cjs`, Full HD, level “High”, seven sheets, computing work per second
+of runtime, 5.12.0 and 5.13.0 measured one after the other): with “Reduce motion” 3.3 to 5.1 instead of 13.3 to 16.6
+seconds, 70 percent less on average. With the default settings 13.3 to 19.0 against 14.1 to 18.1 seconds, 3 percent
+more on average and thus less than the variation between two runs. The test machine ran slower than during the
+measurement for 5.12.0: only the figures of one session compare. Classic: pulse animation, blinking (no warning more
+often than once a second), service card and defense advice in 54 cases as in 5.12.0, the line with the update rate,
+the limit at “Full” at nine monitor rates from 60 to 360 hertz (60 stays 60, 144 becomes 48, 240 becomes 60), the
+window “Shields and damage” in 1536 cases without overflow. Leitstand: 49 checks (pulse, blinking, key row without a
+vehicle, pictures of the decorative animations without a visible difference); the computing times are under
+“Performance”. As for 5.12.0 and without a finding: resolution and graphics 48 points, the pointer test 213 points
+each in landscape and portrait (new: a second M closes the options), the chooser 606 points, color schemes 102, figure
+123, invented lines 236, stability 58 points. English: all 34 pictures of Typ-79-C without untranslated,
+half-translated or shortened text. The tests in the program pass. The measurement of the sounds did not run: nothing
+about them has changed. These defects came out of testing and were fixed: in portrait the underline of the last
+teletype line lay exactly on the bound of its field, so it was missing or stayed as a remnant (since 5.12.0).
+Measuring a text width changed the font of the canvas, so every window was painted twice after new text. And the
+windows followed a data packet spread over several frames instead of in the same frame.
+
+Not tested: the new features of 5.13 with a real graphics card and the real game: how much the rest in the picture
+saves there, how “Reduced” looks on a real screen, and whether the defense hint and “Landed. Service?” in Typ-79-C
+come at the right time with real values (the rules are the same as in Classic and Leitstand). Also not tested: the
+rebuild of Typ-79-C (5.12) with a real graphics card. How much more smoothly the picture runs there has not been
+measured, all figures come from the test browser, which computes the graphics on the processor. The new flight display
+has not seen the real game yet: whether the compass rose follows the heading calmly near a celestial body, and whether
+the game really reports no heading in open space (a dash stands there then). Also not tested: the figure under “On
+foot” (5.11) with the real game. I set up injuries and armor by hand instead of reading them from a real `Game.log`
+(how they are read has not changed), and how the hologram looks and runs on a real tablet or phone and with a graphics
+card only your own look will show. Also not tested: Typ 79 with the real game, on Windows and with a real graphics
+card. All that is known so far comes from a tester's pictures of 27 December 2026: Typ-79-C runs with the real game,
+and display and tabs are right. Still open: how smoothly the picture runs and how much performance it takes from the
+game. The commands take the same route as in the other views, but from Typ 79 I have only triggered them against the
+demo. The new sounds have only been measured, not heard. The new version of Typ-79-C (5.10) has not run with the real
+game or a real graphics card yet: how smoothly the picture runs in 4K (only the painting time without a graphics card
+is measured), whether the game delivers usable values for heading and climb rate in open space (without them the stars
+only pass straight ahead), whether the temperature rises when there is a fire on board, and whether the game reports
+the cabin's values while you are seated.
 
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines

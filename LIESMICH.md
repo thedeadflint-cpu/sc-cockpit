@@ -1,4 +1,4 @@
-# SC Cockpit 5.12.0
+# SC Cockpit 5.13.0
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -20,6 +20,32 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.13.0
+
+- **Ein Optionsmenü für alle drei Ansichten.** Klassik, Leitstand und Typ-79-C zeigen dieselbe Leiste am rechten Rand,
+  mit denselben Abschnitten in derselben Reihenfolge und einer Sprungleiste oben. Typ-79-C hatte bisher ein Fenster in
+  der Mitte, das das Blatt verdeckte. Was bisher nicht jede Ansicht hatte, haben jetzt alle, etwa „Bedienung sperren“,
+  „Vollbild umschalten“ und das Vorführen in der Demo. Siehe „Optionen“.
+- **Typ-79-C: Krisseln des Bildschirms in drei Stufen.** „An“ wie bisher, „Reduziert“ mit 40 Prozent des Rauschens und
+  des Korns und ohne Flimmern, „Aus“ ganz ohne. Optionen, Animationen.
+- **Puls-Animation zum Abschalten, in allen drei Ansichten.** In Typ-79-C ist das die Herzlinie im Fenster „Pilot“, in
+  Klassik und Leitstand das schlagende Herz. Der Puls steht weiter als Zahl da. Optionen, Animationen.
+- **„Sparsam einstellen“ in allen drei Ansichten.** Ein Knopf stellt Darstellung und Animationen auf die sparsamste
+  Fassung, nennt, was sich geändert hat, und bietet „Rückgängig“ an. Optionen, Darstellung.
+- **Typ-79-C: Bildrate zur Wahl, und gleiche Bilder werden nicht neu gerechnet.** Zur Wahl stehen 30, 20 oder 15
+  Bilder je Sekunde. Dazu rechnet das Gerät ein Bild nur noch, wenn es anders aussähe als das letzte: Mit „Bewegung
+  reduzieren“ sind das 10 statt 30 je Sekunde und im Test-Browser 70 Prozent weniger Rechenarbeit. Siehe „Gut zu
+  wissen“ unter „Bedienung: Typ 79“.
+- **Typ-79-C: Abwehrhinweis nach Bestand und die Nachfrage „Gelandet. Wartung?“.** Beides wie in den anderen
+  Ansichten, hier als Banner und in der Laufschrift, schaltbar unter Optionen, Hinweise.
+- **Klassik und Leitstand: „Voll“ kostet weniger, Warnungen blinken ruhiger.** Sterne und Zeiger entstehen höchstens
+  60-mal je Sekunde, die Blätter des Leitstands brauchen in „Voll“ 26 bis 83 Prozent weniger Rechenzeit, und Warnungen
+  blinken höchstens einmal je Sekunde. Unter der Bildrate steht, wie viele Bilder gerade wirklich entstehen. Siehe
+  „Animationen und Leistung“.
+- **Fehler behoben.** Klassik, Kampf: Das Fenster „Schilde und Schäden“ lief bei einem Treffer über seinen Rand.
+  Leitstand, Zu Fuß, Trading und Inventar: Die leere Tastenreihe des Schiffs ist ohne Fahrzeug ausgeblendet. Typ-79-C
+  hochkant: Unter der letzten Zeile der Laufschrift konnte ein Strich fehlen oder ein Rest stehen bleiben.
 
 ## Neu in 5.12.0
 
@@ -285,12 +311,13 @@ umbenennen. Ein Profil merkt sich:
 | Ansicht | eine der drei Ansichten, und ob beim Start gefragt wird |
 | Anordnung | eigene Fensteranordnung je Ansicht |
 | Inhalt | ein- und ausgeblendete Fenster |
-| Aussehen | Farbschema (nur Klassik), Animationsstufe, Ruckeln |
+| Aussehen | Farbe (nur Klassik), Animationsstufe, Puls-Animation, Bildstörung bei Treffern |
 | Verhalten | Bildrate, Warnton, Töne, Nachfrage nach der Landung, festgehaltene Ansicht, automatischer Wechsel, Sperre |
 
 Klassik und Leitstand merken sich ihre Schalter getrennt. Die Blätter des Leitstands sind fest; eine eigene
 Fensteranordnung hat er nur auf schmalen Geräten, wo er die Fenster untereinander zeigt. Typ-79-C merkt sich im Profil
-den Reiter, die Güte der Grafik, die Auflösung, Töne, Sperre und seine Hinweise.
+den Reiter, das Farbschema, die Güte der Grafik, die Auflösung, die Bildrate, das Krisseln, die Puls-Animation,
+Töne, Sperre und seine Hinweise.
 
 So gehst du damit um:
 
@@ -455,10 +482,16 @@ Wo es steht:
 eine Meldung in der Meldeliste), dazu ein roter Schein um den ganzen Bildschirm, mit dem Hinweis zur Abwehr und dem
 Bestand an Decoy und Noise. Im Leitstand liegt der Hinweis als Karte unten rechts über dem Blatt. Hat eine Rakete
 nur aufgeschaltet, bleibt es bei einem gelben Hinweis ohne Schein. Mit eingeschaltetem Warnton piept es dazu.
-Welche Lenkart die Rakete hat, meldet das Spiel nicht, deshalb bleibt der Rat allgemein.
+Welche Lenkart die Rakete hat, meldet das Spiel nicht, deshalb bleibt der Rat allgemein. Er richtet sich nach den
+Täuschkörpern an Bord: Noise und Decoys nennt er nur, solange welche da sind, sonst bleibt das Ausweichen. Typ-79-C
+zeigt den Rat im Banner und schreibt die Schritte in die Laufschrift, höchstens alle 20 Sekunden. Balken und Hinweis
+blinken einmal je Sekunde. Abschalten: Optionen, Hinweise, „Abwehrhinweis bei Raketenwarnung“. In Typ-79-C nennt das
+Banner dann nur noch den Bestand.
 
-**Nachfrage nach der Landung.** Zwei Sekunden nach dem Aufsetzen fragen Klassik und Leitstand
-mit einer Karte, ob Wartung ansteht, und nennen den Grund:
+**Nachfrage nach der Landung.** Zwei Sekunden nach dem Aufsetzen fragen Klassik und Leitstand mit einer Karte, ob
+Wartung ansteht, und nennen den Grund. Typ-79-C zeigt dieselbe Nachfrage seit 5.13 als gelbes Banner für acht Sekunden
+und schreibt die Gründe in die Laufschrift, einmal je Landung, höchstens einmal je Minute und ohne Tasten. Die Anlässe
+sind überall dieselben:
 
 | Anlass | Schwelle |
 |---|---|
@@ -485,15 +518,17 @@ Triebwerke aus, bietet die Karte zusätzlich „Flugbereit“ an. Gefragt
 wird im Pilotensitz, nicht als Schütze oder Mitflieger. Reparieren selbst bietet das Spiel
 nicht als Aktion an.
 
-**Ruckeln bei Treffern.** Verliert der Rumpf auf einen Schlag 2 % oder mehr, ruckt das Bild
-kurz. Das ist jetzt ein eigener Schalter, unabhängig von den Animationen:
+**Bildstörung bei Treffern.** Verliert der Rumpf auf einen Schlag 2 % oder mehr, ruckt das Bild kurz, in Typ-79-C
+stört kurz das Bild der Röhre. Der Schalter ist unabhängig von den Animationen und heißt seit 5.13 in allen Ansichten
+gleich (in Klassik und Leitstand hieß er „Ruckeln bei Treffern“):
 
 | Ansicht | Schalter | Vorgabe |
 |---|---|---|
-| Klassik | Optionen, Darstellung, „Ruckeln bei Treffern“ | ein. Aus, wenn in 5.1 die Animationen aus waren |
-| Leitstand | Optionen, Darstellung, „Ruckeln bei Treffern“ | ein |
+| Klassik | Optionen, Animationen, „Bildstörung bei Treffern“ | ein. Aus, wenn in 5.1 die Animationen aus waren |
+| Leitstand | Optionen, Animationen, „Bildstörung bei Treffern“ | ein |
+| Typ-79-C | Optionen, Animationen, „Bildstörung bei Treffern“ | ein |
 
-Verlangt dein System reduzierte Bewegung, ruckelt nichts.
+Verlangt dein System reduzierte Bewegung, ruckelt nichts. Der Schalter steht dann fest auf aus und sagt, warum.
 
 Das Dashboard löst nie von selbst etwas aus, auch nicht bei einer Raketenwarnung oder nach der
 Landung. Jede Aktion braucht einen Tastendruck von dir.
@@ -588,6 +623,45 @@ deshalb seit 5.7 eigene, vereinfachte Umrisse mit: die Kontur von oben, Bug oben
   Cloud Imperium, siehe `lizenzen\UMRISSE.txt`.
 
 
+## Optionen
+
+Seit 5.13 haben alle drei Ansichten dasselbe Menü: eine Leiste am rechten Rand, die Anzeige bleibt daneben sichtbar.
+In der klassischen Ansicht öffnet sie der Knopf „Optionen“, im Leitstand der Knopf mit den drei Strichen, in Typ-79-C
+das Feld „Menü“ im Fenster „Konto und Netz“ oder die Taste M. Esc schließt sie, in Typ-79-C auch ein zweites M. Oben
+steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änderung gilt sofort.
+
+| Abschnitt | Inhalt |
+|---|---|
+| Profil | wählen, umbenennen, kopieren, „Dieses Profil zurücksetzen“ |
+| Sprache | Automatisch, Deutsch oder English |
+| Ansicht | Klassik, Leitstand oder Typ-79-C, dazu „Beim Start nach der Ansicht fragen“ |
+| Fenster, Anordnung, Automatischer Wechsel | nur Klassik und Leitstand, siehe dort |
+| Darstellung | Farbe (Klassik) oder Farbschema, Güte der Grafik, Auflösung und Kantenglättung (Typ-79-C), dann Bildrate, „Sparsam einstellen“, Töne und „Vollbild umschalten“ |
+| Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
+| Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
+| Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
+| Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung und einem Schiff mit Interdiction |
+| Programm, Discord, Updates | nur am PC: Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor, Tablet verbinden, Diagnose, Messprotokoll, dazu „Discord einrichten“ und die Updates |
+| Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
+
+Gut zu wissen:
+
+- **Bildrate** heißt in Klassik und Leitstand, wie oft die Ansicht neue Daten holt und zeichnet (5, 10 oder 20-mal je
+  Sekunde), in Typ-79-C, wie oft die Grafik ein Bild rechnet (15, 20 oder 30-mal). Darunter steht in der Zeile
+  „Gerade: …“, was im Augenblick wirklich entsteht.
+- **„Sparsam einstellen“** stellt alles auf die sparsamste Fassung und nennt, was sich geändert hat. Klassik und
+  Leitstand: Animationen aus, Bildrate 5. Typ-79-C: Güte „Sparsam“, Auflösung höchstens Full HD, Kantenglättung aus,
+  Bildrate 15, „Bewegung reduzieren“ an, Krisseln aus, Puls-Animation aus. „Rückgängig“ stellt den Stand davor wieder
+  her, solange die Seite offen ist.
+- **„Puls-Animation“** (ab Werk an): In Klassik und Leitstand schlägt das Herz neben dem Puls, und zwar nur in der
+  Stufe „Voll“. In Typ-79-C läuft die Herzlinie im Fenster „Pilot“. Ausgeschaltet steht dort „Herzlinie aus“. Der Puls
+  als Zahl bleibt in jedem Fall.
+- **„Bedienung sperren“**: Tasten senden nichts an das Spiel, die Reiter bleiben frei. Die Knöpfe „Sperre“ im Kopf der
+  Seite und auf dem Schirm von Typ-79-C gibt es weiter.
+- **„Demo-Daten zeigen“** lädt in Klassik und Leitstand die Seite neu, in Typ-79-C nicht. Läuft das Programm selbst im
+  Demo-Modus, steht der Schalter fest auf an.
+
+
 ## Bedienung: klassische Ansicht
 
 Aufbau und Bedienung sind wie in Version 4: oben die Ansichtsleiste mit „Auto“, darunter die
@@ -602,24 +676,16 @@ aus der `Game.log`. Mit der Animationsstufe „Voll“ wandert ein Lichtband dur
 Leitstand zeigt dieselbe Figur in seinen Farben, Typ-79-C im gewählten Farbschema. Woher die Zeichnung stammt, steht
 unter „Lizenzen“.
 
-Unter „Optionen“:
+Die Optionen sind in allen Ansichten dieselben, siehe „Optionen“. Nur die klassische Ansicht und der Leitstand haben:
 
-- **Profil**, **Sprache** und **Ansicht**: siehe oben.
 - **Fenster**: je Ansicht ein- und ausblenden. Ausgeblendete Fenster geben ihren Platz frei.
-- **Anordnung**: „Fenster verschieben“ startet den Bearbeiten-Modus. Dort ziehst du ein
-  Fenster an eine andere Stelle und änderst an der Ecke unten rechts seine Größe.
-  „Automatisch anordnen“ und „Alles zurücksetzen“ stellen die Vorgabe wieder her.
-- **Automatischer Wechsel**: welche Ansichten „Auto“ von selbst wählen darf, und ob ein Tipp auf einen Reiter auch das
-  Schiff umschaltet.
-- **Darstellung**: Farbe, Animationen (Aus, Dezent, Voll, siehe unten), Bildrate (5, 10 oder 20 Datenpakete pro
-  Sekunde), Töne, Ruckeln bei Treffern.
-- **Hinweise**: Abwehrhinweis über den Instrumenten, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei
-  abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in
-  Waffenruhezonen, überall oder aus), AFK-Erinnerung.
-- **Verbindung und Demo**: Zustand der Verbindung, am PC die Passphrase von Hand, „Demo starten“.
-- Am PC zusätzlich **Programm** (Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor,
-  Tablet verbinden, Diagnose, Messprotokoll), **Discord** und **Updates**.
-- **Info**: Version und Stand der Spieldaten.
+- **Anordnung**: „Fenster verschieben“ startet den Bearbeiten-Modus. Dort ziehst du ein Fenster an eine andere Stelle
+  und änderst an der Ecke unten rechts seine Größe. „Automatisch anordnen“ und „Alles zurücksetzen“ stellen die
+  Vorgabe wieder her. Im Leitstand sind die Blätter fest: Dort erklären diese beiden Abschnitte nur, warum.
+- **Automatischer Wechsel**: welche Ansichten „Auto“ von selbst wählen darf. Ob ein Tipp auf einen Reiter auch das
+  Schiff umschaltet, steht seit 5.13 unter „Bedienung“.
+- **Darstellung**: die Farbe (nur Klassik) und „Blatt immer ganz zeigen“ (nur Leitstand). Unter **Animationen** die
+  Stufe Aus, Dezent oder Voll, siehe „Animationen und Leistung“.
 
 Vollbild verlassen: F11. Fenster schließen: Alt+F4. Ein neu gewählter Monitor gilt ab dem
 nächsten Öffnen: Fenster schließen, dann links auf das Symbol im Infobereich klicken. Läuft das
@@ -784,9 +850,10 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
   nach einer Sekunde. Lässt du früher los, passiert nichts.
 - **Sperre**: Mit „Sperre“ senden Befehle, Kacheln und Listen nichts mehr, bis du sie wieder löst. Reiter, Blätter und
   Optionen bleiben frei. Das hilft gegen versehentliche Tipps auf einem Berührbildschirm.
-- **Menü** öffnet die Optionen, **Ton** schaltet die Töne. Beide stehen mit der Sperre im Fenster „Konto und Netz“.
-- **Tastatur**: Pfeil links und rechts wechseln den Reiter, hoch und runter das Blatt, M öffnet die Optionen. Befehle
-  ans Spiel liegen auf keiner Taste der Tastatur.
+- **Menü** öffnet und schließt die Optionen, **Ton** schaltet die Töne. Beide stehen mit der Sperre im Fenster „Konto
+  und Netz“.
+- **Tastatur**: Pfeil links und rechts wechseln den Reiter, hoch und runter das Blatt, M öffnet und schließt die
+  Optionen, Esc schließt sie. Befehle ans Spiel liegen auf keiner Taste der Tastatur.
 
 **Was von selbst passiert:**
 
@@ -818,6 +885,11 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
   verdeckt nichts, was sich antippen lässt: Listen und Tabellen rücken darunter zusammen, in Flug, Quantum, Scan,
   Bergbau, Bergung und Tanken liegt es in der Grafik. Das Bild beim Tod liegt über dem Blatt, was es verdeckt, lässt
   sich so lange nicht antippen.
+- **Abwehrhinweis und Wartung** (seit 5.13): Unter „Rakete im Anflug“ und „Rakete erfasst uns“ steht, was zu tun ist,
+  je nach Bestand an Decoy und Noise, und was noch an Bord ist. Die einzelnen Schritte schreibt die Laufschrift,
+  höchstens alle 20 Sekunden. Nach der Landung zeigt ein gelbes Banner acht Sekunden lang „Gelandet. Wartung?“ mit
+  dem, was fehlt, und die Laufschrift nennt die Werte: einmal je Landung und höchstens einmal je Minute. Gewartet wird
+  im mobiGlas. Beides stellst du unter Optionen, Hinweise ein.
 - **Temperatur und Atemluft**: Im Fenster „Umgebung“ werden die beiden Felder gelb, wenn es am Platz deiner Figur
   kälter als −20 oder wärmer als 40 °C ist oder die Luft nicht atembar ist. Dieselbe Angabe steht klein im Kopf der
   klassischen Ansicht und im Schriftfeld des Leitstands. Ein Feuer an Bord meldet das Spiel nicht: Die Angabe kann
@@ -829,16 +901,11 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 - **Ohne Spiel** zeigt das Gerät den Zustand der Verbindung, Striche statt Werten und „N/V“ auf den Befehlen. Trading
   und Inventar funktionieren trotzdem.
 
-**Optionen** (Feld „Menü“ oder M):
-
-| Abschnitt | Inhalt |
-|---|---|
-| Profil, Sprache, Ansicht | wie in den anderen Ansichten |
-| Darstellung | Farbschema (Türkis und zehn weitere), Güte der Grafik (Automatisch, Hoch, Mittel, Sparsam), Auflösung (Automatisch, Full HD, WQHD, 4K), Kantenglättung, Bewegung reduzieren, Bildstörung bei Treffern, Systemzeilen in der Laufschrift, Töne, Vollbild |
-| Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
-| Hinweise | Warnung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis zum NAV-Modus, AFK-Erinnerung |
-| Verbindung und Demo | Zustand der Verbindung, am PC die Passphrase von Hand, Demo-Daten. In der Demo lassen sich Tod, Raketenwarnung und ein Schiff mit Interdiction vorführen |
-| Programm mit Discord und Updates (nur am PC), Info | wie in den anderen Ansichten |
+**Optionen** (Feld „Menü“ oder M): dieselbe Leiste mit denselben Abschnitten wie in den anderen Ansichten, siehe
+„Optionen“. Nur Typ-79-C hat unter „Darstellung“ das Farbschema (Türkis und zehn weitere), die Güte der Grafik
+(Automatisch, Hoch, Mittel, Sparsam), die Auflösung (Automatisch, Full HD, WQHD, 4K), die Kantenglättung und die
+Systemzeilen in der Laufschrift, unter „Animationen“ die Schalter „Bewegung reduzieren“ und „Krisseln des
+Bildschirms“. Fenster, Anordnung und Automatischer Wechsel gibt es hier nicht.
 
 Gut zu wissen:
 
@@ -852,7 +919,7 @@ Gut zu wissen:
   quer und hochkant.
 - **Güte der Grafik**: „Automatisch“ beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige
   Sekunden lang zu langsam läuft. Die erreichte Stufe merkt sich das Profil. Ruckelt es trotzdem, wähle „Sparsam“.
-  Unter den Stufen steht, welche gerade gilt, wie viele Bilder je Sekunde es sind und wie groß das Schirmbild ist.
+  Welche Stufe gerade gilt, steht seit 5.13 unter der Bildrate.
   Teilen sich zwei Bildschirme ein Profil, gilt bei „Automatisch“ für beide die sparsamere Stufe.
 - **Auflösung**: Das Schirmbild wird so fein gezeichnet, wie der Bildschirm es zeigen kann, höchstens in der gewählten
   Auflösung. „Automatisch“ richtet sich nach der Stufe der Grafik: Hoch zeichnet bis 4K, Mittel bis WQHD, Sparsam bis
@@ -869,10 +936,23 @@ Gut zu wissen:
   weniger als 5.10.2, in 4K 82 bis 85 Prozent. Der Test-Browser rechnet die Grafik auf dem Prozessor, darum taugen
   die Zahlen zum Vergleich und nicht als Aussage über eine Grafikkarte: Mit einer echten ist es ungemessen. Läuft es
   auf einem 4K-Bildschirm trotzdem nicht flüssig, wähle WQHD oder Full HD.
-- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, die Laufschrift steht sofort und schreibt
-  keine Systemzeilen, Sterne, Sternstreifen und Suchstrahl stehen still, ebenso das Lichtband der Figur unter „Zu
-  Fuß“ und die Zier der Fluganzeige. Windrose, Bänder und Zahlen folgen weiter den Werten. Ist das im Betriebssystem
-  so eingestellt, gilt es von selbst.
+- **Ruhe im Bild** (seit 5.13.0): Die Grafik rechnet ein Bild nur noch, wenn es anders aussähe als das letzte,
+  mindestens aber eines je Sekunde. Dazwischen zeigt der Bildschirm das letzte Bild weiter. Ab Werk ändert das wenig,
+  weil Krisseln, Herzlinie, Nachleuchten und der blinkende Schreibzeiger fast jedes Bild verändern. Mit „Bewegung
+  reduzieren“ entsteht dagegen nur noch ein Bild je Datenpaket, also 10 statt 30 je Sekunde, und ohne neue Daten rund
+  2. Gemessen wie oben in Full HD: 3,3 bis 5,1 statt 13,3 bis 16,6 Sekunden Rechenarbeit je Sekunde Laufzeit, im
+  Mittel 70 Prozent weniger als 5.12.0. Ab Werk kostet ein Bild so viel wie in 5.12.0.
+- **Bildrate** (ab Werk 30): 30, 20 oder 15 Bilder je Sekunde. Weniger Bilder entlasten Rechner und Grafikkarte,
+  Bewegungen wie die Herzlinie und die Laufschrift laufen dafür weniger flüssig. Neue Daten kommen unabhängig davon
+  zehnmal je Sekunde. Darunter steht, welche Stufe der Grafik gerade gilt, wie viele Bilder je Sekunde es sind, wie
+  viele davon neu gerechnet wurden und wie groß das Schirmbild ist.
+- **Krisseln des Bildschirms** (ab Werk „An“): „An“ zeigt Rauschen, Korn und ein leichtes Flimmern der Helligkeit wie
+  bei einer Bildröhre. „Reduziert“ zeigt Rauschen und Korn mit 40 Prozent der Stärke und flimmert nicht. „Aus“ zeigt
+  nichts davon. Rechenzeit spart das Abschalten allein kaum, dafür ist „Bewegung reduzieren“ da.
+- **Bewegung reduzieren**: kein Flackern, kein Zusammenfallen des Bildes, kein Nachleuchten, das Krisseln steht still,
+  die Laufschrift steht sofort und schreibt keine Systemzeilen, Sterne, Sternstreifen und Suchstrahl stehen still,
+  ebenso das Lichtband der Figur unter „Zu Fuß“ und die Zier der Fluganzeige. Windrose, Bänder und Zahlen folgen
+  weiter den Werten. Ist das im Betriebssystem so eingestellt, gilt es von selbst.
 - **„Systemzeilen in der Laufschrift“** (ab Werk an): schaltet die erfundenen Zeilen des Fernschreibers aus und ein.
   Echte Meldungen kommen immer.
 - **„Reiter schalten auch das Schiff um“** (ab Werk aus): Ein Tipp auf Flug, Kampf, Scan, Bergbau, Bergung, Tanken
@@ -886,9 +966,9 @@ Gut zu wissen:
 - **Schriften und Grafik**: Michroma, Share Tech Mono, Oxanium, Saira Stencil One und die Ziffernschrift SCSegment,
   dazu die Grafikbibliothek three.js. Alles liegt dem Programm bei, es wird nichts aus dem Netz geladen.
 
-Was Typ-79-C nicht kann: die Karte „Gelandet. Wartung?“, eine eigene Anordnung der Fenster und die Bedienung mit
-einem Screenreader. Für Türen und Schlösser gibt es je einen Umschalter; die Einzelbefehle öffnen, schließen,
-verriegeln und entriegeln stehen in Klassik und Leitstand.
+Was Typ-79-C nicht kann: eine eigene Anordnung der Fenster und die Bedienung mit einem Screenreader. Die Nachfrage
+„Gelandet. Wartung?“ kommt hier ohne Tasten. Für Türen und Schlösser gibt es je einen Umschalter; die Einzelbefehle
+öffnen, schließen, verriegeln und entriegeln stehen in Klassik und Leitstand.
 
 
 ## Trading
@@ -1017,8 +1097,22 @@ Stufen der klassischen Ansicht und des Leitstands:
 | Dezent (Vorgabe) | nur aus Anlass: Raketenwarnung, Warnblinken, Meldungen, Übergänge beim Umschalten |
 | Voll | alles wie in Version 4: Sterne, Suchstrahlen, Schimmer, nachgleitende Zeiger und Balken, dauernd. Kommen die Bilder nicht nach, stehen die Sterne für 30 Sekunden |
 
-Das Ruckeln bei Treffern hat seinen eigenen Schalter. Die Figur unter „Zu Fuß“ steht in „Aus“ und „Dezent“ still, in
-„Voll“ wandert ein Lichtband durch sie. Ein schwer verletztes Körperteil blinkt in jeder Stufe.
+Die Bildstörung bei Treffern hat ihren eigenen Schalter. Die Figur unter „Zu Fuß“ steht in „Aus“ und „Dezent“ still,
+in „Voll“ wandert ein Lichtband durch sie. Ein schwer verletztes Körperteil blinkt in jeder Stufe.
+
+**Seit 5.13** kostet „Voll“ weniger, und das Bild sieht aus wie bisher:
+
+- Klassik: Sterne und Zeiger entstehen höchstens 60-mal je Sekunde statt mit jedem Bild des Monitors. Ein Monitor mit
+  mehr als 80 Hertz zeichnet nur jedes zweite, dritte oder vierte Bild, bei 144 Hertz sind das 48 je Sekunde. Die
+  Schleife läuft nur noch auf Blättern mit Fluginstrumenten oder Figur. Kopflinien, Quantum-Route und Tankfluss bewegt
+  die Grafikkarte.
+- Leitstand: Die Zier-Animationen lösen kein neues Layout mehr aus. Gemessen im Test-Browser, Rechenzeit des
+  Hauptthreads je Sekunde, 5.12.0 gegen 5.13.0: Flug 97 gegen 48 ms, Kampf 84 gegen 14, Zu Fuß 61 gegen 42, Quantum
+  149 gegen 35, Bergung 119 gegen 37, Tanken 136 gegen 101.
+- Warnungen blinken in allen Stufen höchstens einmal je Sekunde. Raketenbalken und Abwehrhinweis blinkten zweimal je
+  Sekunde, die Überziehwarnung zweieinhalbmal. Der rote Schein beim Raketenalarm wechselt zwischen zwei festen Stufen.
+- Unter der Bildrate steht in den Optionen, wie viele Bilder je Sekunde gerade wirklich entstehen. „Sparsam
+  einstellen“ stellt Animationen und Bildrate mit einem Tipp auf die sparsamste Fassung.
 
 **Seit 5.4** steht das Sternbild der Stufe „Dezent“ auch im Quantensprung. Im nachgebauten Sprung fiel die Rechenzeit des
 Hauptthreads dadurch von 120 auf 53 ms je Sekunde. Die Tabellen unten sind älter und enthalten das noch nicht.
@@ -1094,12 +1188,13 @@ Was die Zahlen sagen und was nicht:
 
 Wenn es noch sparsamer sein soll: Bildrate „Sparsam“ wählen und Fenster ausblenden.
 
-**Typ-79-C** arbeitet anders. Sein Bild entsteht laufend neu, mit 30 Bildern je Sekunde (bis 5.11 mit rund 60), und
-die Grafikkarte rechnet Leuchten, Raster und Überstrahlen dazu. Das kostet mehr als die anderen Ansichten, seit 5.12
-aber nur noch einen Bruchteil von vorher. Mit einer Grafikkarte ist es nicht gemessen: Im Testrechner gibt es keine.
-Was dort gemessen ist, steht bei „Leistung“ unter „Bedienung: Typ 79“. Läuft das Spiel auf demselben PC schon an der Grenze,
-wähle in den Optionen eine kleinere Auflösung und die Stufe „Sparsam“, lass Typ-79-C auf dem zweiten Rechner laufen,
-oder nimm eine der anderen Ansichten. Ist das Fenster verdeckt, zeichnet der Browser nichts.
+**Typ-79-C** arbeitet anders. Sein Bild entsteht laufend neu, mit höchstens 30 Bildern je Sekunde (bis 5.11 mit rund
+60, seit 5.13 wahlweise 20 oder 15 und nur, wenn sich etwas geändert hat), und die Grafikkarte rechnet Leuchten,
+Raster und Überstrahlen dazu. Das kostet mehr als die anderen Ansichten, seit 5.12 aber nur noch einen Bruchteil von
+vorher. Mit einer Grafikkarte ist es nicht gemessen: Im Testrechner gibt es keine. Was dort gemessen ist, steht bei
+„Leistung“ und „Ruhe im Bild“ unter „Bedienung: Typ 79“. Läuft das Spiel auf demselben PC schon an der Grenze, tippe
+in den Optionen auf „Sparsam einstellen“, lass Typ-79-C auf dem zweiten Rechner laufen, oder nimm eine der anderen
+Ansichten. Ist das Fenster verdeckt, zeichnet der Browser nichts.
 
 
 ## Tablet und Handy
@@ -1166,8 +1261,9 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   Grafikkarte die 3D-Grafik nicht darstellen: Nimm Klassik oder Leitstand.
 - **Typ-79-C ist zu klein zum Lesen**: Die Ansicht ist für einen großen Bildschirm gezeichnet. Auf Handy und kleinem
   Tablet nimm Klassik oder Leitstand.
-- **Typ-79-C ruckelt**: Optionen, Darstellung: erst die Auflösung auf WQHD oder Full HD, dann die Güte der Grafik auf
-  „Sparsam“. Hilft das nicht, nimm eine der anderen Ansichten, sie brauchen viel weniger Rechenleistung.
+- **Typ-79-C ruckelt**: Optionen, Darstellung, „Sparsam einstellen“. Der Knopf stellt Güte, Auflösung, Bildrate,
+  Bewegung, Krisseln und Puls-Animation auf die sparsamste Fassung und nennt, was er geändert hat. Hilft das nicht,
+  nimm eine der anderen Ansichten, sie brauchen viel weniger Rechenleistung.
 - **Die Ansicht MFD, Typ-79-A oder Typ-79-B ist weg**: MFD und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit
   5.10. Die Auswahl beim Start zeigt die drei Ansichten, die es gibt. Deine Einstellungen der anderen Ansichten sind
   unverändert.
@@ -1184,10 +1280,10 @@ Neben dem Programm entstehen `sc-cockpit.json` (Einstellungen des Programms), `p
 Nach einem Spiel-Patch: die Ordner `sc/game/telemetry/v1` aus der neuen SDK nach
 `proto\sc\game\telemetry\v1\` neben das Programm legen, sie haben dann Vorrang.
 
-Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“. In Typ-79-C heißt der Schalter „Demo-Daten zeigen“,
-in der klassischen Ansicht und im Leitstand „Demo starten“. Dort spielt die Demo in
-drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg durch. In Typ-79-C zeigt die Demo
-zu jedem Reiter passende Werte; Tod, Raketenwarnung und ein Schiff mit Interdiction führst du über die Optionen vor.
+Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „Demo-Daten zeigen“. In der klassischen Ansicht
+und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
+durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
+führst du in allen Ansichten über die Optionen vor.
 
 
 ## Stand der Prüfung
@@ -1506,8 +1602,52 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Weg für die verkleinerten Kopien, das war ohne Grafikkarte der größte Posten. Und zwei Beschriftungen der
   Fluganzeige („Freier Raum“, „Radarhöhe“) hatten keine englische Fassung.
 
+- **5.13.0** (ein Optionsmenü für alle drei Ansichten, Krisseln in drei Stufen, Puls-Animation, „Sparsam einstellen“,
+  Typ-79-C rechnet gleiche Bilder nicht neu): geprüft im Test-Browser ohne Grafikkarte und mit den Beispieldaten der
+  Demo.
+  - Das Menü in allen drei Ansichten: jeder Schalter und jede Wahl, Profil, Sprache, Wechsel der Ansicht, Demo und
+    Vorführen, „Sparsam einstellen“ samt „Rückgängig“, dazu vom Tablet aus und in zehn Fenstergrößen auf Deutsch und
+    auf Englisch. Ohne Befund.
+  - Ruhe im Bild (neues Werkzeug `typ79/ruhe.cjs`): Das Gerät läuft im Takt wie im Betrieb, und die Prüfung rechnet
+    jedes übersprungene Bild trotzdem und vergleicht es Farbwert für Farbwert mit dem gezeigten. 41 Fälle (Krisseln in
+    drei Stufen, dann jedes Blatt ohne Krisseln und Puls-Animation und mit „Bewegung reduzieren“, darunter
+    Raketenalarm, Tod, Verletzung, Aus- und Einschalten und Eingriffe mitten im Lauf), quer und hochkant: 7700 Bilder,
+    2614 davon übersprungen und verglichen, keines sähe anders aus. Die Kontrolle mit einem kleinen echten Unterschied
+    schlägt in jedem Fall an. Mit „Bewegung reduzieren“ entstehen auf Blättern mit Daten 31 von 90 Bildern, ohne Daten
+    5 bis 6. Die gewählte Bildrate stimmt an Bildschirmen mit 60 und 144 Hertz.
+  - Teilbild gleich Vollbild (`typ79/teilbild.cjs`) mit den neuen Stücken: quer, hochkant und beides in doppelter
+    Punktdichte, zusammen 2504 Prüfungen, 2398 Zwischenbilder und 7296 Vergleiche der Textur. Ein Befund hochkant,
+    behoben (siehe unten), danach keiner. Der direkte Leseweg des Schirms (`typ79/schirmbild.cjs`): 12 Vergleiche,
+    kein Wert weicht ab.
+  - Typ-79-C im Bild nachgemessen: Krisseln in drei Stufen, Herzlinie an und aus, das Feld mit Paketen und Bildrate im
+    Fenster „Konto und Netz“ einmal je Sekunde, der Abwehrhinweis in allen Fällen des Bestands, „Gelandet. Wartung?“
+    in allen Einstellungen.
+  - Leistung von Typ-79-C (`typ79/messen.cjs`, Full HD, Stufe „Hoch“, sieben Blätter, Rechenarbeit je Sekunde
+    Laufzeit, 5.12.0 und 5.13.0 nacheinander gemessen): mit „Bewegung reduzieren“ 3,3 bis 5,1 statt 13,3 bis 16,6
+    Sekunden, im Mittel 70 Prozent weniger. Ab Werk 13,3 bis 19,0 gegen 14,1 bis 18,1 Sekunden, im Mittel 3 Prozent
+    mehr und damit weniger als die Schwankung zwischen zwei Läufen. Der Testrechner lief dabei langsamer als bei der
+    Messung für 5.12.0: Vergleichbar sind nur die Zahlen eines Durchgangs.
+  - Klassik: Puls-Animation, Blinken (keine Warnung öfter als einmal je Sekunde), Wartungskarte und Abwehrrat in 54
+    Fällen wie in 5.12.0, die Zeile mit der Bildrate, die Grenze in „Voll“ an neun Bildschirmraten von 60 bis 360
+    Hertz (60 bleibt 60, 144 wird 48, 240 wird 60), das Fenster „Schilde und Schäden“ in 1536 Fällen ohne Überlauf.
+  - Leitstand: 49 Prüfungen (Puls, Blinken, Tastenreihe ohne Fahrzeug, Bilder der Zier-Animationen ohne sichtbaren
+    Unterschied). Die Rechenzeiten stehen unter „Animationen und Leistung“.
+  - Wie in 5.12.0 und ohne Befund: Auflösung und Grafik 48 Punkte, Bedienprobe mit echtem Zeiger quer und hochkant je
+    213 Punkte (neu: Ein zweites M schließt die Optionen), Auswahl beim Start 606 Punkte, Farbschemata 102, Figur 123,
+    erfundene Zeilen 236, Stabilität 58 Punkte. Englisch: alle 34 Bilder von Typ-79-C ohne unübersetzten, halb
+    übersetzten oder gekürzten Text. Die Tests im Programm laufen durch.
+
+  Nicht gelaufen ist die Messung der Töne: An ihnen hat sich nichts geändert. Diese Fehler kamen bei der Prüfung
+  heraus und sind behoben: Hochkant lag der Unterstrich der letzten Zeile der Laufschrift genau auf der Grenze ihres
+  Felds, er fehlte oder blieb als Rest stehen (seit 5.12.0). Das Messen einer Textbreite verstellte die Schrift der
+  Zeichenfläche, darum entstand jedes Fenster nach neuem Text zweimal. Und die Fenster folgten einem Datenpaket über
+  mehrere Bilder verteilt statt im selben Bild.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die Neuerungen von 5.13 mit einer echten Grafikkarte und dem echten Spiel: wie viel die Ruhe im Bild dort spart, wie
+  „Reduziert“ auf einem echten Bildschirm wirkt, und ob Abwehrhinweis und „Gelandet. Wartung?“ in Typ-79-C mit echten
+  Werten zur rechten Zeit kommen (die Regeln sind dieselben wie in Klassik und Leitstand),
 - den Umbau von Typ-79-C (5.12) mit einer echten Grafikkarte: Wie viel flüssiger das Bild dort läuft, ist nicht
   gemessen, alle Zahlen stammen aus dem Test-Browser, der die Grafik auf dem Prozessor rechnet. Die neue Fluganzeige
   hat das echte Spiel noch nicht gesehen: ob die Windrose nahe einem Himmelskörper ruhig dem Kurs folgt und ob das

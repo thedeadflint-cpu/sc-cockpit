@@ -5,11 +5,11 @@
 ### Neu
 
 - Ein Optionsmenü für alle drei Ansichten: Klassik, Leitstand und Typ-79-C zeigen dieselbe Leiste am rechten Rand,
-  mit denselben Abschnitten in derselben Reihenfolge und einer Sprungleiste oben. Typ-79-C hatte bisher ein Fenster
-  in der Mitte, das das Blatt verdeckte. Was bisher nicht jede Ansicht hatte, haben jetzt alle: die Schalter
-  „Bedienung sperren“ und „Demo-Daten zeigen“, das Vorführen in der Demo (Tod, Raketenwarnung, Schiff mit
-  Interdiction), den Knopf „Vollbild umschalten“, die Erklärung zur Passphrase und eigene Abschnitte für
-  Animationen, Bedienung, Discord und Updates. In Typ-79-C öffnen und schließen die Taste „Menü“ und M die Leiste.
+  mit denselben Abschnitten in derselben Reihenfolge und einer Sprungleiste oben. Was bisher nicht jede Ansicht
+  hatte, haben jetzt alle: die Schalter „Bedienung sperren“ und „Demo-Daten zeigen“, das Vorführen in der Demo
+  (Tod, Raketenwarnung, Schiff mit Interdiction), den Knopf „Vollbild umschalten“, die Erklärung zur Passphrase und
+  eigene Abschnitte für Animationen, Bedienung, Discord und Updates. In Typ-79-C öffnen und schließen die Taste
+  „Menü“ und M die Leiste.
 - Typ-79-C, „Krisseln des Bildschirms“ in drei Stufen (Optionen, Animationen): „An“ wie bisher, „Reduziert“ mit 40
   Prozent des Rauschens und des Korns und ohne Flimmern, „Aus“ ganz ohne.
 - „Puls-Animation“ zum Abschalten (Optionen, Animationen), ab Werk an: in Typ-79-C die Herzlinie im Fenster Pilot,
@@ -24,17 +24,19 @@
 ### Geändert
 
 - Typ-79-C rechnet ein Bild nur noch, wenn es anders aussähe als das letzte. Mit „Bewegung reduzieren“ entstehen so
-  10 statt 30 Bilder je Sekunde, ohne neue Daten rund 2. Ohne diese Option bleibt es bei laufenden Daten bei 30,
-  weil das Nachleuchten jedes Bild verändert. Paketzähler und Bildrate im Konto-Fenster stehen dafür in einem
-  eigenen kleinen Feld, das einmal je Sekunde wechselt.
+  10 statt 30 Bilder je Sekunde (im Test-Browser 70 Prozent weniger Rechenarbeit), ohne neue Daten rund 2. Ab Werk
+  bleibt es bei 30, weil Krisseln, Herzlinie und Nachleuchten jedes Bild verändern. Paketzähler und Bildrate im
+  Konto-Fenster stehen dafür in einem eigenen kleinen Feld, das einmal je Sekunde wechselt.
 - Klassik, Animationen „Voll“: Sterne und Zeiger entstehen höchstens 60-mal je Sekunde statt mit jedem Bild des
   Monitors, und nur noch auf Blättern mit Fluginstrumenten oder Figur.
-- Leitstand, Animationen „Voll“: Sechs gemessene Blätter brauchen im Test-Browser 26 bis 83 Prozent weniger
-  Rechenzeit (Flug 48 statt 97 Millisekunden je Sekunde, Kampf 14 statt 84), bei gleichem Bild.
-- Klassik und Leitstand: Warnungen blinken höchstens einmal je Sekunde, wie schon in Typ-79-C. Raketenbanner und
-  Abwehrhinweis blinkten zweimal je Sekunde, die Überziehwarnung zweieinhalbmal.
+- Leitstand, Animationen „Voll“: im Test-Browser 26 bis 83 Prozent weniger Rechenzeit auf sechs gemessenen
+  Blättern, bei gleichem Bild.
+- Klassik und Leitstand: Warnungen blinken höchstens einmal je Sekunde, wie schon in Typ-79-C (bisher bis zu
+  zweieinhalbmal).
 - Klassik, Kampf: Das Fenster „Schilde und Schäden“ lief bei einem Treffer über seinen Rand. Behoben.
 - Leitstand, Zu Fuß, Trading und Inventar: Ohne Fahrzeug ist die leere Tastenreihe des Schiffs ausgeblendet.
+- Typ-79-C hochkant: Unter der letzten Zeile der Laufschrift konnte ein Strich fehlen oder ein Rest stehen bleiben
+  (seit 5.12.0). Behoben.
 
 ### Offen
 

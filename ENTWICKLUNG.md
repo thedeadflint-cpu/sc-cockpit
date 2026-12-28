@@ -172,10 +172,15 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 - Zum Ansehen ohne Spiel kennt die Demo von Klassik und Leitstand `?schiff=<Klassenname>` (etwa `rsi_mantis`),
   `?abbruch` (der Sprung endet vorzeitig) und `?navsperre` (NAV wird nicht bereit). Der Leitstand öffnet den Reiter mit
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
-- Die Optionen von Klassik und Leitstand haben dieselben Abschnitte in derselben Reihenfolge: Profil, Sprache, Ansicht,
-  Fenster, Anordnung, Automatischer Wechsel, Darstellung, Hinweise, Verbindung und Demo, Programm, Discord, Updates,
-  Info. Typ 79 hält dieselbe Reihenfolge, lässt Fenster, Anordnung und Automatischer Wechsel aus und hat dafür
-  „Bedienung“ (`v2/optionen.js`). Ein neuer Schalter kommt in beiden Fassungen in denselben Abschnitt.
+- Die Optionen sind seit 5.13.0 ein gemeinsames Menü für alle drei Ansichten: der Baustein `OPT` in `ui/optionen.js`
+  (Leiste am rechten Rand, Sprungleiste, Abschnitte in fester Reihenfolge: Profil, Sprache, Ansicht, Fenster,
+  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Verbindung und Demo, Programm,
+  Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
+  ihre Werte gelesen und gesetzt werden: Klassik und Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in
+  `v2/optionen.js` (dort fehlen Fenster, Anordnung und Automatischer Wechsel). Ein Schalter, den alle haben sollen,
+  kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,
+  sagt jede Ansicht selbst (`sparsam`). Die Regeln für den Abwehrhinweis und für „Gelandet. Wartung?“ stehen einmal in
+  `ui/gemeinsam.js` (`ABWEHR`, `WARTUNG`) und gelten für alle drei.
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
   Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden von
   Typ-79-C (quer und hochkant) `pruefwerkzeug/typ79/vorschau.py`.
