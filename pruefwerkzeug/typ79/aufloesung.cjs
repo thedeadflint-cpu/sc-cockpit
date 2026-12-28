@@ -1,10 +1,11 @@
-// Optionen der Version 2 (Typ-79-C): die Auswahl „Auflösung“ und „Grafik“, im Test-Browser (Node mit Playwright).
+// Optionen der Version 2 (Typ-79-C): die Auswahl „Auflösung“ und „Grafik“ und der Haken „Kantenglättung“, im Test-Browser (Node mit Playwright).
 //
 //   node aufloesung.cjs [--adresse=http://127.0.0.1:8942] [--profil=3] [--bilder=<ordner>]
 //
 // Geprüft wird auf einem Bildschirm mit 2560 × 1440 Punkten und auf einem 4K-Bildschirm (1920 × 1080 mit Skalierung 200 %):
 // „Automatisch“ folgt dem Bildschirm und der Stufe der Grafik (hoch bis 4K, mittel bis WQHD, sparsam bis Full HD), die festen
 // Stufen begrenzen das Bild, der markierte Knopf und das Profil folgen der Wahl, und die Zeile darunter nennt die Größe.
+// Die Kantenglättung ist ab Werk aus, der Haken schaltet sie nur für das vorab gerechnete Bild des Gehäuses, das dafür einmal neu entsteht.
 // --bilder legt je Bildschirm ein Bild der Optionen ab. Überschreibt die Darstellung im gewählten Profil und stellt sie am Ende
 // auf „Automatisch“ zurück. Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
 const { chromium } = require('playwright');
@@ -44,6 +45,16 @@ const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.matc
     // Feste Auflösung gilt unabhängig von der Stufe
     await p.click('#o_aufl button[data-v="uhd"]'); await p.click('#o_guete button[data-v="sparsam"]'); await p.evaluate(() => TYP79.engine.einzelbild(TYP79.engine.zeit + 0.1)); s = await lies();
     pruefe(s.bw === Math.min(voll[0], 3840) && s.guete === 'sparsam', 'Sparsam mit fester Auflösung 4K: Bild ' + s.bw + ' × ' + s.bh);
+    // Kantenglättung: ab Werk aus. Der Haken glättet nur das vorab gerechnete Bild des Gehäuses, das Profil merkt ihn.
+    const glatt = async () => { await p.evaluate(() => TYP79.engine.einzelbild(TYP79.engine.zeit + 0.1)); return p.evaluate(() => { const e = TYP79.engine; return { an: e.glatt, haus: e.rtHaus.samples, szene: e.rtSzene.samples, haken: document.getElementById('o_glatt').checked, prof: PROF.d.t79.glatt, bilder: e.hausBilder, gl: e.renderer.getContext().getError() }; }); };
+    let q0 = await glatt();
+    pruefe(q0.an === false && q0.haus === 0 && q0.szene === 0 && !q0.haken && !q0.prof, 'Kantenglättung ab Werk aus (Engine ' + q0.an + ', Gehäusebild ' + q0.haus + ' Proben, Haken ' + q0.haken + ')');
+    await p.click('#o_glatt'); let q1 = await glatt();
+    pruefe(q1.an === true && q1.haus === 4 && q1.szene === 0 && q1.haken && q1.prof === true && q1.gl === 0, 'Haken an: Das Bild des Gehäuses hat ' + q1.haus + ' Proben je Punkt, das Bild der Szene ' + q1.szene + ', im Profil ' + q1.prof);
+    pruefe(q1.bilder === q0.bilder + 1, 'Das Gehäuse ist dafür genau einmal neu gerechnet worden (' + (q1.bilder - q0.bilder) + ' mal)');
+    const q2 = await glatt(); pruefe(q2.bilder === q1.bilder, 'Mit dem nächsten Bild entsteht es nicht noch einmal');
+    await p.click('#o_glatt'); const q3 = await glatt();
+    pruefe(q3.an === false && q3.haus === 0 && !q3.haken && q3.prof === false && q3.gl === 0, 'Haken aus: wieder ohne Glättung, im Profil ' + q3.prof);
     await p.click('#o_aufl button[data-v="auto"]'); await p.click('#o_guete button[data-v="auto"]');
     if (arg.bilder) await p.screenshot({ path: String(arg.bilder).replace(/\/$/, '') + '/optionen-' + w * dpr + 'x' + h * dpr + '.png' });
     await p.waitForTimeout(1500);   // das Profil speichert verzögert: erst danach schließen, sonst bleibt ein Zwischenstand stehen

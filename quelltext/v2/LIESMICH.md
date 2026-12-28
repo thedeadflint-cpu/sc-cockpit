@@ -31,11 +31,12 @@ beiden Ansichten nennt, fragt neu.
 |---|---|
 | `typ79.html`, `typ79.css` | die Seite. `build.py` setzt den gemeinsamen Teil ein, wie bei den anderen Ansichten |
 | `haupt.js` | Startprogramm: Gerät bestimmen, Engine starten, Schriften und Tabellen laden, verdrahten, Tastatur |
-| `kern/engine.js` | Szene, Kamera, Nachbearbeitung (Überstrahlen, Farbsäume, Randabschattung, Korn), Gütestufen, Zeiger |
-| `kern/roehre.js`, `kern/shader.js` | Bildröhre: Zeichnung (Canvas) wird zur Textur, der Shader macht daraus Leuchtstoff hinter Glas |
+| `kern/engine.js` | Szene, Kamera, das vorab gerechnete Bild des Gehäuses, Nachbearbeitung (Überstrahlen, Farbsäume, Randabschattung, Korn), Gütestufen, Zeiger |
+| `kern/roehre.js`, `kern/shader.js` | Bildröhre: Zeichnung (Canvas) wird zur Textur, geladen werden nur die geänderten Stellen, der Shader macht daraus Leuchtstoff hinter Glas |
+| `kern/spur.js` | die Spur: eine Zeichenfläche, die mitschreibt statt zu malen. Daran erkennt das Gerät, welches Fenster sich geändert hat, siehe „Leistung“ |
 | `kern/zeichner.js` | Zeichenhilfen für die Schirme: Text mit Sperrung, Kästen, Laufschrift (Fernschreiber), Herzlinie, Übersetzung (`U`, `G`) |
 | `kern/bauteile.js` | Gehäuse als 3D-Körper: Blende um den Schirm, Platten, bedruckte Schilder, Leuchtflächen |
-| `kern/draht.js` | Vektorgrafik für den Schirm: Schiff als Riss, ebenes Gitter in Fluchtperspektive, Sternhimmel, Sternflug, Sternstreifen des Quantensprungs |
+| `kern/draht.js` | Vektorgrafik für den Schirm: Schiff als Riss, Sternflug hinter der Fluganzeige, Sternstreifen des Quantensprungs |
 | `daten/modell.js` | macht aus einem Datenpaket des Spiels die Werte `W`, die das Gerät liest, dazu die Tabellen der Schiffe und Waffen ab Werk |
 | `daten/demo.js` | Demo: Datenpakete in der Form des Spiels, ohne Spiel |
 | `blatt/blaetter.js` | Inhalt jedes Reiters: Blätter, Messwerte, Balken, Schnellbefehle, Listen, Tafeln neben der Grafik |
@@ -44,7 +45,7 @@ beiden Ansichten nennt, fragt neu.
 | `kulisse.js` | erfundene Systemzeilen für die Laufschrift, deutsch und englisch, siehe „Regeln“ |
 | `farben.js` | die Farbschemata des Schirms: zehn Rollen je Schema, dazu Restleuchten und Schein, siehe „Regeln“ |
 | `typ/basis.js` | Unterbau des Geräts: Grafik des Blatts, Banner, Todesbild, Halten |
-| `typ/c.js` | das Gerät Typ-79-C: beide Anordnungen, die neun Fenster, Lage und Quantum als Bild, Maltakt |
+| `typ/c.js` | das Gerät Typ-79-C: beide Anordnungen, die neun Fenster, Fluganzeige und Quantum als Bild, Malen in Stücken |
 | `optionen.js` | Optionen als gewöhnlicher HTML-Dialog über dem Bild |
 | `ton.js` | Töne, ab Werk aus, siehe „Töne“ |
 
@@ -86,10 +87,33 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
   Zeichnung fest 2304 × 1224 Punkte groß und wurde auf den Bildschirm umgerechnet.
 - Auflösung (`AUFL` in `engine.js`): Gerechnet wird in den Bildpunkten des Bildschirms, höchstens in der gewählten
   Grenze Full HD, WQHD oder 4K. „Automatisch“ nimmt die Grenze der Gütestufe. Die Wahl steht im Profil (`aufl`).
-- Gütestufen (`GUETE` in `engine.js`): hoch (bis 4K), mittel (bis WQHD), sparsam (bis Full HD, ohne Kantenglättung,
-  30 Bilder je Sekunde). Sie unterscheiden sich außerdem in den Stufen des Überstrahlens. „Automatisch“ beginnt mit
-  „hoch“ und stellt sich eine Stufe sparsamer, wenn die Bildrate vier Sekunden lang unter 62 Prozent des Solls bleibt.
-  Die erreichte Stufe steht im Profil (`gueteMerk`).
+- Gütestufen (`GUETE` in `engine.js`): hoch (bis 4K), mittel (bis WQHD), sparsam (bis Full HD). Sie unterscheiden sich
+  außerdem in den Stufen des Überstrahlens. Jede rechnet 30 Bilder je Sekunde: Der Inhalt wechselt nie öfter (siehe
+  „Leistung“), bis 5.11.0 rechneten „hoch“ und „mittel“ 60. „Automatisch“ beginnt mit „hoch“ und stellt sich eine
+  Stufe sparsamer, wenn die Bildrate vier Sekunden lang unter 62 Prozent des Solls bleibt. Die erreichte Stufe steht
+  im Profil (`gueteMerk`).
+- Ein Bild entsteht in dieser Folge (`bild` in `engine.js`): Die Röhre lädt, was sich an der Zeichnung geändert hat,
+  und rechnet das Nachleuchten. Das Gehäuse liegt fertig gerechnet bereit (`rtHaus`) und wird nur kopiert. Darauf
+  kommt der Schirm, dann das Überstrahlen aus einem Viertel der Auflösung, dann das Schlussbild.
+- Das Gehäuse wird nur neu gerechnet, wenn sich an ihm etwas ändert (`hausNeu`, `hausKennung`): beim Start, bei einer
+  neuen Fenstergröße, wenn der Schein des Schirms auf dem Gehäuse heller oder dunkler wird oder die Farbe wechselt
+  (Einschalten, Alarm, Farbschema) und wenn eine Leuchte am Gehäuse umschaltet. Wo der Schirm sitzt, schreibt ein
+  Platzhalter in der Form des Glases Schwarz ohne Deckung (`FS_LOCH`). Die Deckung im Bild des Gehäuses sagt dem
+  Schirm, wie viel eines Bildpunkts ihm gehört (`tHaus` in `FS_SCHIRM`). Wer am Gehäuse etwas ändert, das die Engine
+  nicht selbst sieht (Farbe eines Materials, Sichtbarkeit eines Körpers), ruft `engine.hausNeu()`.
+- Kantenglättung (Optionen, Darstellung, ab Werk aus, im Profil `glatt`): glättet die Kanten des Gehäuses vierfach.
+  Sie wirkt nur noch auf das vorab gerechnete Bild des Gehäuses und kostet deshalb keine Rechenzeit je Bild, nur
+  Grafikspeicher. Der Schirm braucht sie nicht: Er liegt Punkt auf Punkt, und sein Rand ist im Shader weich gerechnet.
+  Bis 5.11.0 war die Kantenglättung in „hoch“ und „mittel“ fest an und galt für das ganze Bild.
+- Die Zeichnung liegt ungestürzt in der Textur (`flipY` aus, der Shader des Nachleuchtens liest sie gestürzt). Nur so
+  ist ein Ausschnitt beim Hochladen eindeutig: Soll der Browser stürzen, wählen manche den Ausschnitt vor dem Stürzen
+  und manche danach.
+- Verkleinerte Kopien des Bilds (Mipmaps) rechnet die Röhre nur, solange das Bild kleiner erscheint, als es gezeichnet
+  ist: beim Ein- und Ausschalten und in einem Fenster, das für die kleinste Zeichnung zu klein ist (`mipImmer`). Für
+  den Betrieb gibt es eine zweite Fassung des Schirm-Shaders (`matFein`, Schalter `FEIN`), die das Bild geradewegs in
+  voller Größe liest. Das Ergebnis ist auf den Punkt dasselbe, weil der andere Weg bei einem Bild, das Punkt auf
+  Punkt liegt, auch nur die volle Größe liest. Er sucht sie aber für jeden Punkt neu, und das kostete ohne
+  Grafikkarte mehr als der ganze Rest des Bilds.
 - Das Gehäuse besteht aus 3D-Körpern. Berührbare Stellen meldet das Gerät als Flächen der Röhre an (`flaeche` in
   `kern/roehre.js`), die Röhre selbst ist ein Ziel der Engine (`engine.ziele`). Die Engine trifft sie mit einem Strahl
   vom Zeiger. Tasten und Meldeleuchten am Gehäuse gab es nur an Typ-79-A und Typ-79-B, ihre Bausteine sind entfernt.
@@ -97,10 +121,10 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
   empfiehlt (`#klein` in `typ79.css`): quer unter 1000 Punkten Breite oder 520 Höhe, hochkant unter 560 Breite oder
   1000 Höhe. Das Bild bleibt bedienbar.
 - „Bewegung reduzieren“ (Schalter in den Optionen oder die Einstellung des Betriebssystems, `RUHIG`): kein Flackern,
-  kein Zusammenfallen der Röhre, die Laufschrift steht sofort, Gitter, Sterne, Sternstreifen, Suchstrahl und Herzlinie
-  stehen still. Das Gitter zieht dann nicht durch, dreht nicht mit dem Kurs und folgt der Höhe nur in Stufen (erst
-  nach mehr als 15 % Änderung, `augBild`): Kurs, Tempo und Steigen zeigen die Bänder und Zahlen. Die Kamera steht immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit 5.9.1
-  entfernt.
+  kein Zusammenfallen der Röhre, die Laufschrift steht sofort, Sterne, Sternstreifen, Suchstrahl und Herzlinie stehen
+  still, die Fluganzeige zeigt ihre Zier (umlaufender Ring und Suchkeil) nicht. Windrose, Bänder und Zahlen folgen
+  weiter den Werten. Die Kamera steht immer fest: Das frühere Mitschwenken mit der Maus ist auf Bastis Wunsch seit
+  5.9.1 entfernt.
 - Blinken und Flackern: Alles, was blinkt, blinkt höchstens einmal je Sekunde (`blink`, Schreibzeiger). Das Flackern
   beim Tod (`flackerTief` in `roehre.js`) bricht höchstens zweimal je Sekunde ein. Die Grenze schützt lichtempfindliche
   Menschen (üblicher Richtwert: höchstens drei Wechsel je Sekunde auf großen Flächen, bei Rot besonders streng) und
@@ -108,37 +132,96 @@ Es gibt keinen Bündler. Der Browser lädt die Module einzeln (ES-Module), three
 
 ## Leistung
 
-Basti am 27.12.2026: „Wichtig wäre mir noch, das alles auch wie bisher sehr performant läuft“. Das Bild hat auf einem
-4K-Monitor rund 2,5-mal so viele Punkte wie die feste Zeichnung von 5.9.1. Damit es trotzdem nicht mehr kostet:
+Basti am 27.12.2026: „Wichtig wäre mir noch, das alles auch wie bisher sehr performant läuft“. Am 28.12.2026 nannte er
+Typ-79-C das leistungshungrigste Gerät und ließ messen, was die Leistung schluckt. Ergebnis: nicht eine einzelne
+Animation, sondern die 3D-Kette, die 60-mal je Sekunde in voller Auflösung lief, obwohl der Inhalt höchstens 31-mal
+wechselt, und das Hochladen des ganzen Schirmbilds bei jeder kleinen Änderung. Aus neun Vorschlägen wählte er acht.
+Seit 5.12.0 gilt deshalb:
 
-- Ganz neu gemalt wird zehnmal je Sekunde, so oft kommen die Daten (`male` in `typ/c.js`). In den Bildern dazwischen
-  malt das Gerät nur, was sich bewegt (`maleSchnell`, höchstens 31-mal je Sekunde, in „sparsam“ 21-mal): die Grafik des
-  Blatts, die Herzlinie, die Laufschrift, eine gehaltene Taste. Welcher Teil eines Blatts sich bewegt, sagt `BEWEGT` in
-  `blatt/grafik.js`. Listen stehen zwischen zwei Datenpaketen still.
-- Was sich nie ändert (Fensterrahmen, Titel, Raster), liegt deckend in einer eigenen Zeichnung (`malFest`) und wird
-  nur kopiert. `teil` holt daraus den Grund für einen Ausschnitt, bevor der neu gemalt wird.
+- Die Kette rechnet 30 Bilder je Sekunde, das Gehäuse liegt vorab gerechnet bereit, verkleinerte Kopien des Bilds
+  entstehen nur beim Ein- und Ausschalten, das Überstrahlen beginnt bei einem Viertel der Auflösung, die
+  Kantenglättung ist eine Option. Das steht unter „Wie ein Bild entsteht“.
+- Das Gerät malt in Stücken (`male` in `typ/c.js`): Kopf, Schiff, Anlagen, Pilot, Herzlinie, Umgebung, Blatt, Auftrag,
+  Laufschrift, Messwerte, Schnellbefehle, Konto. Zehnmal je Sekunde, so oft kommen die Daten, malt jedes Stück zuerst
+  in die Spur (`kern/spur.js`): eine Zeichenfläche, die nichts malt, sondern jeden Befehl mitschreibt und daraus eine
+  Kennung bildet. Ist die Kennung dieselbe wie beim letzten Mal, steht das Stück schon richtig auf dem Schirm, und es
+  wird weder gemalt noch geladen. Sonst spielt `lege` die mitgeschriebenen Befehle in das Feld des Stücks. Niemand
+  muss also angeben, wovon ein Fenster abhängt: Es gilt, was gezeichnet würde.
+- In den Bildern dazwischen prüft das Gerät nur, was sich von selbst bewegt (`maleSchnell`, höchstens 31-mal je
+  Sekunde, in „sparsam“ 21-mal): die Grafik des Blatts, die Herzlinie, die Laufschrift, eine gehaltene Taste. Welcher
+  Teil einer Grafik sich bewegt, sagt `BEWEGT` in `blatt/grafik.js`. Auch hier entscheidet die Kennung: Eine Grafik,
+  die gerade stillsteht, wird nicht neu gemalt.
+- Das Blatt hat drei Lagen in einem Feld: Kopf, Grafik, Rest (Tafeln, Meldezeile). Ändert sich nur die Grafik, entsteht
+  nur ihr Feld neu, ändert sich nur der Rest, nur die Spalte der Tafeln und der Streifen unten (`pruefeBlatt`).
+- Zur Grafikkarte geht nur, was neu gemalt wurde (`neuTeil` und `#lade` in `kern/roehre.js`): je Stück ein Ausschnitt.
+  Ist mehr als die Hälfte des Schirms neu, geht das ganze Bild.
+- Damit eine Kennung stehen bleibt, kommen geglättete Werte an (Tempo, Kurs, Höhe, Steigrate, Stärke der
+  Sternstreifen): Nahe am Ziel springen sie auf den Wert (`folge` in `bewege`), statt sich ihm endlos zu nähern.
+- Was sich nie ändert (Fensterrahmen, Titel, Raster), liegt deckend in einer eigenen Zeichnung (`malFest`). `lege` holt
+  daraus den Grund für ein Feld, bevor es neu entsteht.
+- Ein Bild von einer anderen Zeichenfläche (`drawImage` mit einem Canvas) kann sich ändern, ohne dass die Spur es
+  merkt. Ein Stück, das so etwas malt, gilt als flüchtig und entsteht jedes Mal neu, es sei denn, der Aufrufer meldet
+  den Stand der Fläche (`standVon` in `kern/spur.js`, so die Figur unter „Zu Fuß“).
+
+Regeln für alles, was in einem eigenen Feld neu entsteht. Sie stammen aus Befunden der Prüfung „Teilbild gleich
+Vollbild“:
+
+- Ein Feld hat ganze Punkte der Zeichenfläche als Grenzen (`pix`), und der Beschnitt wird ohne Maßstab gesetzt.
+- Felder überlappen nicht, und kein Stück malt in das Feld eines anderen. Die Grafik hält deshalb einen Punkt Abstand
+  zum Rahmen und zur Trennlinie (`bildFeld`), die Laufschrift zum Rahmen, der bei einem neuen Auftrag aufleuchtet
+  (`schriftFeld`).
+- Eine Linie an der Grenze eines Felds ist ein gefülltes Rechteck (`Z.kante`): Ein gezogener Strich von einem Punkt
+  Breite hinterlässt in der Nachbarspalte eine Spur.
+- Eine Feldgrenze teilt weder eine schräge Kante noch einen Text. Der Browser rastert die beiden Hälften anders als
+  das Ganze.
+- Jedes Stück beginnt im Grundzustand der Zeichenfläche. Was von einem früheren Stück stehen blieb (etwa runde
+  Linienecken vom letzten Text mit Strich), gilt nicht mehr: Wer es braucht, setzt es selbst.
+
+Weiter gilt:
+
 - Viele Linien einzeln ziehen, nicht als einen Pfad: Ein Pfad aus hunderten sich kreuzender Linien füllt der Browser
-  sehr langsam. Das Gitter, die Sterne und die Sternstreifen ziehen deshalb jede Linie für sich, in einer deckend
-  vorgemischten Farbe statt durchscheinend (`dunkler` in `kern/draht.js`). Gemessen in 4K ohne Grafikkarte kostete das
-  Gitter als ein Pfad rund 12 Millisekunden je Bild, einzeln gezogen rund 5. Linien bis zu einem Bildpunkt Breite sind
-  am billigsten.
-- `window.FILM` (Prüfskripte) erzwingt mit jedem Bild ein ganzes Neumalen. Den sparsamen Weg prüft man deshalb nur mit
-  laufender Uhr.
+  sehr langsam. Die Sterne und die Sternstreifen ziehen deshalb jede Linie für sich. Linien bis zu einem Bildpunkt
+  Breite sind am billigsten.
+- `window.FILM` (Prüfskripte) erzwingt mit jedem Bild ein ganzes Neumalen. `FILM.teilweise` lässt das Gerät trotz
+  gestellter Uhr malen wie im Betrieb, so prüft `teilbild.cjs`.
 
-Gemessen ist das nur ohne Grafikkarte: die Malzeit der Zeichnung in Millisekunden je Sekunde Laufzeit, bei 60 Bildern
-je Sekunde, gegen 5.9.1 (dessen Bild 2,82 Millionen Punkte hatte).
+Gemessen ist das nur ohne Grafikkarte, mit `pruefwerkzeug/typ79/messen.cjs` gegen 5.10.2 (der letzte Stand vor dem
+Umbau, 5.11.0 änderte an der Kette nichts): Rechenarbeit in Sekunden je Sekunde Laufzeit in der Stufe „hoch“, jede
+Fassung in ihrem Takt (5.10.2 mit 60 Bildern, 5.12.0 mit 30). Der Test-Browser rechnet die Grafik in Software auf
+einem Prozessorkern, darum sind die Zahlen so groß: Sie taugen zum Vergleich, nicht als Aussage über eine Grafikkarte.
 
-| Blatt | 5.9.1 | Full HD | WQHD | 4K |
-|---|---|---|---|---|
-| Flug | 370 | 135 | 208 | 379 |
-| Kampf, ruhig | 186 | 80 | 130 | 194 |
-| Kampf, Raketenalarm | 213 | 122 | 158 | 254 |
-| Quantum im Sprung | 217 | 103 | 171 | 300 |
-| Trading | 165 | 45 | 63 | 98 |
-| Zu Fuß | 176 | 48 | 69 | 111 |
+| Blatt | Full HD, 5.10.2 | Full HD, 5.12.0 | weniger | 4K, 5.10.2 | 4K, 5.12.0 | weniger |
+|---|---|---|---|---|---|---|
+| Flug über Grund | 81,4 | 10,7 | 87 % | 324,0 | 51,5 | 84 % |
+| Flug im freien Raum | 82,7 | 11,0 | 87 % | 307,3 | 46,5 | 85 % |
+| Kampf, ruhig | 78,8 | 11,8 | 85 % | 324,7 | 49,7 | 85 % |
+| Kampf, Raketenalarm | 82,2 | 12,5 | 85 % | 310,4 | 56,3 | 82 % |
+| Quantum im Sprung | 79,2 | 11,0 | 86 % | 306,3 | 48,3 | 84 % |
+| Zu Fuß | 77,6 | 13,1 | 83 % | 318,1 | 46,7 | 85 % |
+| Trading | 77,7 | 10,1 | 87 % | 312,7 | 52,9 | 83 % |
 
-Dazu kommt das Hochladen der Zeichnung zur Grafikkarte, das mit der Zahl der Punkte wächst und sich ohne Grafikkarte
-nicht sinnvoll messen lässt. Wie flüssig 4K auf einer echten Grafikkarte läuft, ist nicht geprüft. Wer dort Ruckeln
+Davon das Malen der Zeichnung und das Hochladen, in Millisekunden je Sekunde Laufzeit (Malen + Hochladen), und wie
+viele Millionen Bildpunkte dabei je Sekunde zur Grafik gehen:
+
+| Blatt | Full HD, 5.10.2 | Full HD, 5.12.0 | Punkte vorher | nachher | 4K, 5.10.2 | 4K, 5.12.0 | Punkte vorher | nachher |
+|---|---|---|---|---|---|---|---|---|
+| Flug über Grund | 292 + 289 | 217 + 75 | 54 | 30 | 589 + 1223 | 416 + 370 | 214 | 120 |
+| Flug im freien Raum | 147 + 279 | 190 + 72 | 54 | 30 | 349 + 1290 | 370 + 339 | 214 | 120 |
+| Kampf, ruhig | 144 + 293 | 172 + 52 | 54 | 23 | 337 + 1390 | 349 + 310 | 214 | 91 |
+| Kampf, Raketenalarm | 181 + 269 | 195 + 73 | 54 | 32 | 390 + 1251 | 368 + 363 | 214 | 128 |
+| Quantum im Sprung | 229 + 287 | 235 + 65 | 54 | 26 | 499 + 1269 | 457 + 299 | 214 | 103 |
+| Zu Fuß | 102 + 270 | 137 + 21 | 54 | 9 | 215 + 1253 | 172 + 99 | 214 | 38 |
+| Trading | 95 + 274 | 92 + 8 | 54 | 6 | 198 + 1356 | 166 + 75 | 214 | 28 |
+
+Das Malen selbst ist nicht billiger geworden: Mitschreiben und Abspielen kostet etwa so viel, wie das gesparte Malen
+einbringt, und die Demo ändert zehnmal je Sekunde fast jeden Wert. Gewonnen ist das Hochladen. Ein einzelnes Bild
+der Kette kostet im Test-Browser noch knapp ein Drittel (Full HD rund 0,4 statt 1,3 Sekunden, 4K rund 1,7 statt 5,3),
+vor allem, weil der Schirm sein Bild geradewegs liest: Dieser eine Schritt war dort teurer als alles andere zusammen.
+Mit Kantenglättung kostet ein Bild dasselbe, solange das Gehäuse steht. Nur wenn es neu entsteht, etwa im Takt des
+roten Alarms, kommt die Glättung dazu (Kampf mit Raketenalarm in Full HD: 17,2 statt 12,5).
+
+Wie viel der Umbau auf einer echten Grafikkarte bringt, ist nicht gemessen. Dort zählen vor allem die halbe Zahl der
+Bilder, das Gehäuse, das nicht mehr mit jedem Bild entsteht, und die entfallene Kantenglättung. Wer trotzdem Ruckeln
 sieht, wählt in den Optionen WQHD oder Full HD.
 
 ## Inhalt, Stand der Anzeige, Werte
@@ -152,10 +235,19 @@ sieht, wählt in den Optionen WQHD oder Full HD.
   Schnellbefehle, bei Listen die Zeilen, dazu Tafeln (`tafeln`): Listen und Kacheln neben der Grafik. Der Kopf der
   Datei erklärt die Felder. „Lage“ (Flug) und „Bahn“ (Quantum) zeichnet `typ/c.js` selbst, alle anderen Grafiken
   stehen in `blatt/grafik.js`.
-- Die Lage folgt dem, was das Spiel meldet: Tempo (ohne Richtung), Steigen und Sinken, Kurs, Höhe über Grund. Über
-  Grund zieht ein flaches Gitter unter dem Schiff durch, dessen Abstand zur Augenhöhe die Höhe über Grund zeigt. Ohne
-  Grund fliegen Sterne vorbei, bei Stillstand stehen sie. Seitwärts, rückwärts, Nicken und Rollen meldet das Spiel
-  nicht, sie erscheinen deshalb nicht (Bastis Wahl am 27.12.2026: „Tempo, Steigen und Drehen“).
+- Das Blatt „Lage“ ist seit 5.12.0 eine Fluganzeige im Aufbau der klassischen Ansicht (`maleFlug`, Bastis Auftrag vom
+  28.12.2026: das Gitter durch die Optik der Klassik ersetzen, angepasst an Typ-79-C). In der
+  Mitte der Kompassring mit der Windrose, die mit dem Kurs dreht, darin Kurs, Flugmodus, das Tempo groß und in km/h
+  und der Balken des Tempos mit der Marke für SCM. Im Ring zwei Bögen: links die G-Last mit der Marke der Spitze
+  (gelb ab 4 g, rot ab 7 g), rechts die Reserve des Boosts (gelb unter 35, rot unter 15 Prozent). Links das Band der
+  Höhe über Grund, rechts das Band der Steigrate, unten vier Felder: G-Last, Radarhöhe, Luftdichte, Boost. Hinter
+  allem fliegen matt die Sterne, so schnell wie das Schiff. Gezeichnet ist sie in den Rollen des Farbschemas und in
+  den Schriften des Geräts, nicht in den Farben der Klassik.
+- Die Fluganzeige zeigt nur, was das Spiel meldet: Tempo (ohne Richtung), Kurs, Höhe über Grund, Steigen und Sinken,
+  G-Last, Luftdichte, Boost. Einen Kurs meldet das Spiel nur in der Nähe eines Himmelskörpers: Im freien Raum steht
+  die Windrose still und matt, und statt der Zahl steht ein Strich. Seitwärts, rückwärts, Nicken und Rollen meldet
+  das Spiel nicht, sie erscheinen deshalb nicht (Bastis Wahl am 27.12.2026: „Tempo, Steigen und Drehen“). Das flache
+  Gitter und der Sternhimmel von 5.10.0 bis 5.11.0 sind entfernt, das Gitter war die teuerste Zeichnung des Geräts.
 - Temperatur und Atemluft am Platz der Figur (`external_temperature`, `breathable_atmosphere`) stehen im Fenster
   „Umgebung“ auf jedem Schirm. Gelb unter −20 und über 40 °C und bei nicht atembarer Luft, wie in Klassik und
   Leitstand, kein Rot. Ob der Wert bei einem Brand an Bord steigt, ist ungeprüft.
@@ -191,7 +283,7 @@ sieht, wählt in den Optionen WQHD oder Full HD.
   Figur in Zu Fuß ganz (`TEXTBLATT`, das Feld der Grafik beginnt dann tiefer), Kampf und Turret mit ihren Tabellen
   rechts vom Raketenwarner (`k.oben`). Die berührbaren Stellen der Listen rücken mit (`legeListen`), ein Finger, der
   dabei auf einer Zeile liegt, löst nichts aus. Über einer gezeichneten Grafik (Flug, Quantum, Scan, Bergbau, Bergung,
-  Tanken) liegt das Banner mittig in der Grafik, im Flug zwischen den Leitern für Tempo und Höhe. Ein neues Blatt
+  Tanken) liegt das Banner mittig in der Grafik, im Flug zwischen den Bändern für Höhe und Steigrate. Ein neues Blatt
   mit Text oder berührbaren Stellen in der Grafik gehört in `TEXTBLATT`.
 - Das Todesbild liegt über dem Blatt (`todOrt`). Was verdeckt ist, ist nicht zu berühren: Unter dem Todesbild und
   unter einem Banner trifft ein Tipp nichts (`verdeckt` in `typ/c.js`, `decke` in `kern/roehre.js`).
@@ -297,7 +389,10 @@ Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright geg
 | `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse, Farbschema |
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
 | `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), Todesbild |
-| `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe |
+| `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe. Dazu die Kantenglättung: ab Werk aus, das Häkchen glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil |
+| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 19 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
+| `schirmbild.cjs` | der direkte Leseweg des Schirms (`matFein`) gegen den Weg über die verkleinerten Kopien: dasselbe Bild auf den Wert genau, quer, hochkant und in Full HD, mit Gegenprobe |
+| `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit auf sieben Blättern, getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0) |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen, Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
 | `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Bauteile nur als Buchhaltung unter LOG, Zeichen, Breite hochkant), die Auswahl (ein Eintrag je Auftritt, keine frühe Wiederholung, zu Fuß nichts über Schiffstechnik), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) und wie oft sie kommen |
@@ -309,12 +404,16 @@ Dazu `bridge/typ79_test.go`: Adressen, Auslieferung der Module samt ihrer Import
 
 Für Prüfskripte gibt die Seite `window.TYP79` heraus (`engine`, `regie`, `W`, `DEMO`, `bereit`). `window.FILM` hält die
 Uhr an: `engine.einzelbild(t)` zeichnet genau ein Bild zur Zeit `t`. `window.PROBE = { halt, guete }` startet ohne
-eigene Bildschleife und mit fester Gütestufe, `window.SCHNELL` überspringt die Wartezeiten des Einschaltens. Unter
-`PROBE` schweigt die Kulisse der Laufschrift, `PROBE.kulisse = Saat` schaltet sie mit festem Zufall ein.
+eigene Bildschleife und mit fester Gütestufe, `PROBE.glatt` schaltet dabei die Kantenglättung ein, `window.SCHNELL`
+überspringt die Wartezeiten des Einschaltens. Unter `PROBE` schweigt die Kulisse der Laufschrift,
+`PROBE.kulisse = Saat` schaltet sie mit festem Zufall ein. Mit `FILM` malt das Gerät jedes Bild ganz neu, mit
+`FILM.teilweise` trotz gestellter Uhr in Stücken wie im Betrieb.
 
 Stolpersteine: Zwei Läufe im selben Profil stören einander, weil sich Seiten eines Profils gegenseitig neu laden. Die
 Seite verbietet `eval`, Prüfskripte fügen deshalb Skripte ein (`addScriptTag`). Ohne Grafikkarte rechnet der Test-Browser
-das Bild in Software, ein Durchlauf aller 30 Bilder in voller Größe dauert dann rund zehn Minuten. Die Demo wechselt
+das Bild in Software, ein Durchlauf aller 30 Bilder in voller Größe dauert dann rund zehn Minuten.
+`engine.bild(t)` rechnet zweimal zur selben Zeit nur einmal (Obergrenze der Bildrate). Die Seite hat ein eigenes
+globales `MESS` (das Messprotokoll): Ein Prüfskript nimmt einen anderen Namen. Die Demo wechselt
 den Raketenalarm von selbst: Für eine Messung oder ein Bild stellt `TYP79.DEMO.rakFest` ihn fest (0, 1, 2, `null` gibt
 ihn wieder frei).
 

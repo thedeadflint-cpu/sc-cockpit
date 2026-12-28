@@ -1,9 +1,15 @@
 /* Die Engine: eine 3D-Szene (three.js) mit festem Blick auf das Gerät, dahinter die Nachbearbeitung wie durch eine Kamera
    (Überstrahlen, Farbsäume, Randabschattung, Korn). Die Bühne misst 1600 × 900 Einheiten und liegt bei z = 0,
    x nach rechts, y nach oben, der Nullpunkt in der Mitte. Bauteile ragen dem Betrachter entgegen (z > 0).
-   Ein Gerät, das auch hochkant gebaut ist (kannHoch), bekommt in einem hohen Fenster die Bühne 900 × 1600. */
+   Ein Gerät, das auch hochkant gebaut ist (kannHoch), bekommt in einem hohen Fenster die Bühne 900 × 1600.
+
+   Gehäuse: Die Kamera steht fest, und am Gehäuse ändert sich selten etwas. Darum wird es nicht mit jedem Bild gerechnet,
+   sondern einmal in ein eigenes Bild (rtHaus) und erst wieder, wenn sich sein Licht oder eine seiner Flächen ändert (hausNeu,
+   hausKennung der Röhren). Der Schirm steht darin als Platzhalter ohne Deckung (FS_LOCH). Mit jedem Bild wird das Gehäuse nur
+   kopiert, und die Schirme (eigene Szene: schirme) malen sich dort hinein, wo es sie frei lässt. Die Kantenglättung (glatt)
+   gilt dem Bild des Gehäuses: Sie kostet darum nur dann Rechenzeit, wenn es neu entsteht. */
 import * as THREE from '../lib/three.module.js';
-import { VS_VOLL, FS_HELL, FS_RUNTER, FS_HOCH, FS_SCHLUSS } from './shader.js';
+import { VS_VOLL, FS_HELL, FS_RUNTER, FS_HOCH, FS_SCHLUSS, FS_KOPIE } from './shader.js';
 
 export const BUEHNE = { w: 1600, h: 900 };
 // Ruhig: Das Gerät verlangt weniger Bewegung, oder sie ist in den Optionen abgestellt (aus). Dann steht alles ohne Animation.
@@ -16,11 +22,13 @@ const QUER = [1600, 900], ABSTAND = (QUER[1] / 2) * LUFT / Math.tan(FOV / 2 * RA
 /* Auflösungen zur Wahl: lange und kurze Seite des Bildes in Bildpunkten. Gerechnet wird in der Auflösung des Bildschirms,
    höchstens in der gewählten. „Automatisch“ nimmt die Grenze der Gütestufe. */
 export const AUFL = { fhd: [1920, 1080], wqhd: [2560, 1440], uhd: [3840, 2160] };
-// Gütestufen: höchste Auflösung der Automatik, Kantenglättung, Stufen des Überstrahlens, Bildrate
+/* Gütestufen: höchste Auflösung der Automatik, Stufen des Überstrahlens (ab einem Viertel der Bildgröße), Bildrate.
+   Gerechnet werden in jeder Stufe 30 Bilder je Sekunde: Der Schirm malt höchstens so oft neu (typ/c.js), bis 5.10 zeigte
+   darum jedes zweite von 60 Bildern denselben Inhalt noch einmal. */
 export const GUETE = {
-  hoch: { aufl: 'uhd', msaa: 4, stufen: 6, fps: 60 },
-  mittel: { aufl: 'wqhd', msaa: 4, stufen: 5, fps: 60 },
-  sparsam: { aufl: 'fhd', msaa: 0, stufen: 4, fps: 30 },
+  hoch: { aufl: 'uhd', stufen: 5, fps: 30 },
+  mittel: { aufl: 'wqhd', stufen: 4, fps: 30 },
+  sparsam: { aufl: 'fhd', stufen: 3, fps: 30 },
 };
 
 export class Engine {
@@ -32,17 +40,19 @@ export class Engine {
     this.halb = !!(r.extensions.get('EXT_color_buffer_float') || r.extensions.get('EXT_color_buffer_half_float'));
     this.typ = this.halb ? THREE.HalfFloatType : THREE.UnsignedByteType;
     this.szene = new THREE.Scene();
+    this.schirme = new THREE.Scene();   // die Schirme der Röhren: Sie werden mit jedem Bild gerechnet, das Gehäuse nicht
     this.kamera = new THREE.PerspectiveCamera(FOV, 16 / 9, 200, 9000);
     this.kamera.position.set(0, 0, ABSTAND);
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), null); this.quad.frustumCulled = false;
     this.quadSzene = new THREE.Scene(); this.quadSzene.add(this.quad);
     this.quadKamera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-    this.guete = 'mittel'; this.aufl = 'auto'; this.kannHoch = false; this.hoch = false; this.beiFormat = null; this.abstand = ABSTAND;
+    this.guete = 'mittel'; this.aufl = 'auto'; this.glatt = false; this.hausAlt = true; this.hausKs = ''; this.hausBilder = 0; this.kannHoch = false; this.hoch = false; this.beiFormat = null; this.abstand = ABSTAND;
     this.roehren = []; this.vorBild = []; this.ziele = [];
-    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, t: 0, wert: 60, langsam: 0 };
+    this.zeit = 0; this.letzte = 0; this.bildNr = 0; this.fpsMess = { n: 0, t: 0, wert: 30, langsam: 0 };
     this.matHell = this.mat(FS_HELL, { tBild: null, uHalb: new THREE.Vector2(), uSchwelle: 0.62, uKnie: 0.5 });
     this.matRunter = this.mat(FS_RUNTER, { tBild: null, uHalb: new THREE.Vector2() });
     this.matHoch = this.mat(FS_HOCH, { tBild: null, tDazu: null, uHalb: new THREE.Vector2(), uStreu: 1, uAnteil: 1 });
+    this.matKopie = this.mat(FS_KOPIE, { tBild: null });
     this.matSchluss = this.mat(FS_SCHLUSS, { tSzene: null, tBluete: null, uBluete: 0.62, uKorn: 0.032, uVignette: 0.42, uSaum: 0.0035, uZeit: 0, uBelichtung: 1, uAufl: new THREE.Vector2(1, 1) });
     this.film = this.matSchluss.uniforms;
     this.strahl = new THREE.Raycaster(); this.zeiger = new THREE.Vector2();
@@ -68,6 +78,10 @@ export class Engine {
   setzeGuete(name) { if (!GUETE[name]) return; this.guete = name; this.passe(true); }
   // Auflösung: 'auto' (die des Bildschirms, höchstens die der Gütestufe) oder eine feste Obergrenze aus AUFL
   setzeAufloesung(name) { this.aufl = AUFL[name] ? name : 'auto'; this.passe(true); }
+  // Kantenglättung des Gehäuses (vierfach). Ab Werk aus.
+  setzeGlatt(an) { if (this.glatt === !!an) return; this.glatt = !!an; this.passe(true); }
+  // Am Gehäuse hat sich etwas geändert (eine Leuchtfläche, ein Umbau): Sein Bild entsteht mit dem nächsten Bild neu
+  hausNeu() { this.hausAlt = true; }
 
   /* Größe des Bildes an den Rahmen anpassen. Die Bühne bleibt ganz sichtbar, ein breiteres Fenster zeigt mehr vom Raum.
      Gerechnet wird in den Bildpunkten des Bildschirms, höchstens in der gewählten Auflösung. */
@@ -87,12 +101,15 @@ export class Engine {
     k.aspect = asp; k.fov = 2 * Math.atan(tan) / RAD;
     k.updateProjectionMatrix();
     this.massstab = bh / 2 / (ABSTAND * tan);   // Bildpunkte je Bühnen-Einheit
-    for (const z of [this.rtSzene, ...(this.rtRunter || []), ...(this.rtHoch || [])]) z && z.dispose();
-    this.rtSzene = this.ziel(bw, bh, { depthBuffer: true, samples: G.msaa });
+    for (const z of [this.rtSzene, this.rtHaus, ...(this.rtRunter || []), ...(this.rtHoch || [])]) z && z.dispose();
+    this.rtSzene = this.ziel(bw, bh);
+    this.rtHaus = this.ziel(bw, bh, { depthBuffer: true, samples: this.glatt ? 4 : 0 }); this.hausAlt = true;
+    // Überstrahlen: Die erste Stufe hat ein Viertel der Bildgröße, jede weitere die Hälfte der vorigen. Bis 5.10 begann es bei
+    // der halben Größe: Die feinste Stufe von damals fehlt, ihr Gewicht trägt jetzt die erste (1 + 0,8).
     this.rtRunter = []; this.rtHoch = [];
-    let sw = bw, sh = bh;
+    let sw = bw >> 1, sh = bh >> 1;
     for (let i = 0; i < G.stufen; i++) { sw = Math.max(2, sw >> 1); sh = Math.max(2, sh >> 1); this.rtRunter.push(this.ziel(sw, sh)); if (i < G.stufen - 1) this.rtHoch.push(this.ziel(sw, sh)); }
-    const roh = [1, 0.8, 0.62, 0.48, 0.38, 0.3].slice(0, G.stufen), sum = roh.reduce((a, b) => a + b, 0); this.gewichte = roh.map(v => v / sum);
+    const roh = [1.8, 0.62, 0.48, 0.38, 0.3].slice(0, G.stufen), sum = roh.reduce((a, b) => a + b, 0); this.gewichte = roh.map(v => v / sum);
     this.film.uAufl.value.set(bw, bh);
     if (wechsel && this.beiFormat) this.beiFormat(hoch);   // das Gerät baut sich für das andere Format neu
     for (const r of this.roehren) r.passe();
@@ -111,7 +128,7 @@ export class Engine {
     const pm = new THREE.PMREMGenerator(this.renderer);
     const rt = pm.fromScene(raum, 0.035);
     if (this.raumZiel) this.raumZiel.dispose(); this.raumZiel = rt;
-    this.szene.environment = rt.texture; this.szene.environmentIntensity = 1;
+    this.szene.environment = rt.texture; this.szene.environmentIntensity = 1; this.hausAlt = true;
     pm.dispose(); kiste.geometry.dispose();
   }
 
@@ -145,15 +162,21 @@ export class Engine {
   bild(jetzt) {
     const G = GUETE[this.guete];
     if (window.FILM) jetzt = window.FILM.t;
-    else if (jetzt - this.letzte < 1 / G.fps - 0.004) return; // Obergrenze der Stufe: Ein Bildschirm mit 120 oder 144 Hz bekommt nur jedes zweite Bild (60 oder 72 je Sekunde)
+    else if (jetzt - this.letzte < 1 / G.fps - 0.004) return; // Obergrenze der Stufe: Ein Bildschirm mit 60 Hz bekommt jedes zweite Bild, einer mit 144 Hz jedes fünfte
     const dt = klemme(jetzt - this.letzte, 0, 0.1); this.letzte = jetzt; this.zeit = jetzt; this.bildNr++;
     for (const f of this.vorBild) f(jetzt, dt);
     for (const r of this.roehren) r.leuchte(dt, jetzt);
     const R = this.renderer;
-    R.setRenderTarget(this.rtSzene); R.render(this.szene, this.kamera);
+    // Gehäuse: nur neu, wenn sich sein Licht (der Schein der Schirme) oder eine seiner Flächen geändert hat
+    let ks = ''; for (const r of this.roehren) ks += r.hausKennung() + '|';
+    if (this.hausAlt || ks !== this.hausKs) { this.hausAlt = false; this.hausKs = ks; this.hausBilder++; R.setRenderTarget(this.rtHaus); R.render(this.szene, this.kamera); }
+    // Bild der Szene: das Gehäuse als Kopie, darauf die Schirme, soweit es sie frei lässt
+    this.matKopie.uniforms.tBild.value = this.rtHaus.texture; this.durchlauf(this.matKopie, this.rtSzene);
+    for (const r of this.roehren) { r.u.tHaus.value = this.rtHaus.texture; r.u.uBildAufl.value.set(this.bw, this.bh); }
+    R.autoClear = false; R.setRenderTarget(this.rtSzene); R.render(this.schirme, this.kamera); R.autoClear = true;
     // Überstrahlen
     const dn = this.rtRunter, up = this.rtHoch, n = dn.length;
-    let u = this.matHell.uniforms; u.tBild.value = this.rtSzene.texture; u.uHalb.value.set(0.5 / dn[0].width, 0.5 / dn[0].height);
+    let u = this.matHell.uniforms; u.tBild.value = this.rtSzene.texture; u.uHalb.value.set(1 / this.bw, 1 / this.bh);
     this.durchlauf(this.matHell, dn[0]);
     for (let i = 1; i < n; i++) { u = this.matRunter.uniforms; u.tBild.value = dn[i - 1].texture; u.uHalb.value.set(0.5 / dn[i].width, 0.5 / dn[i].height); this.durchlauf(this.matRunter, dn[i]); }
     let klein = dn[n - 1]; const gw = this.gewichte;

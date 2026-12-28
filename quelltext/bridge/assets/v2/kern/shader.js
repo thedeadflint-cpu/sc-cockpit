@@ -11,7 +11,7 @@ uniform sampler2D tNeu; uniform sampler2D tAlt;
 uniform vec3 uAbkling; uniform vec3 uAbklingLang; uniform vec4 uLang;
 varying vec2 vUv;
 void main(){
-  vec3 n = texture2D(tNeu, vUv).rgb;
+  vec3 n = texture2D(tNeu, vec2(vUv.x, 1.0 - vUv.y)).rgb;   // die Zeichnung liegt mit der ersten Zeile oben in der Textur (siehe Röhre, Hochladen)
   vec3 a = texture2D(tAlt, vUv).rgb;
   float lang = step(uLang.x, vUv.x) * step(vUv.x, uLang.z) * step(uLang.y, vUv.y) * step(vUv.y, uLang.w);
   vec3 k = mix(uAbkling, uAbklingLang, lang);
@@ -52,6 +52,8 @@ uniform vec3 uGrund;       // Farbe des Restleuchtens
 uniform float uWoelb;      // 1 = gewölbte Röhre, 0 = Flachschirm
 uniform float uStrahl;     // Unschärfe des Strahls in Bildpunkten des Bildes (waagerecht)
 uniform float uZittern;    // Zeilenzittern in Ruhe, als Anteil der Bildbreite
+uniform sampler2D tHaus;   // das fertige Bild des Gehäuses: Deckung 1, wo Gehäuse vor dem Schirm liegt
+uniform vec2 uBildAufl;    // Größe des ganzen Bildes in Bildpunkten
 varying vec2 vUv; varying vec3 vN; varying vec3 vP;
 
 float h11(float n){ return fract(sin(n * 127.1) * 43758.5453); }
@@ -69,12 +71,17 @@ void main(){
   vec2 pw = (vUv - 0.5) * uGroesse;
   float sd = rr(pw, uGroesse * 0.5, uEcke);
   if (sd > 0.0) discard;
+  // Wo das Gehäuse den Schirm verdeckt, zeigt er nichts: An einer geglätteten Kante teilen sich beide den Bildpunkt
+  float frei = 1.0 - texture2D(tHaus, gl_FragCoord.xy / uBildAufl).a;
+  if (frei <= 0.0) discard;
   vec2 p = vUv * 2.0 - 1.0;
   vec2 q = p / (1.0 - uRand);
   q *= 1.0 + 0.016 * uWoelb * dot(q, q);
   vec2 qe = q / max(uEin, vec2(0.0005));
   vec2 uv0 = qe * 0.5 + 0.5;
+#ifndef FEIN
   vec2 gx = dFdx(uv0) * 0.72, gy = dFdy(uv0) * 0.72;
+#endif
   vec2 uv = uv0;
   float t = uZeit;
   // Störung: Bänder springen waagerecht, einzelne Zeilen zittern
@@ -89,7 +96,12 @@ void main(){
   float innen = smoothstep(0.0, e.x, uv.x) * smoothstep(1.0, 1.0 - e.x, uv.x) * smoothstep(0.0, e.y, uv.y) * smoothstep(1.0, 1.0 - e.y, uv.y);
   // Der Strahl ist waagerecht etwas unscharf
   vec2 dx = vec2(uStrahl / uAufl.x, 0.0);
+#ifdef FEIN
+  // Das Bild liegt Punkt auf Punkt: gleich die volle Größe lesen. Der Weg darunter käme zum selben Ergebnis, sucht aber erst die Stufe.
+  vec3 c = textureLod(tBild, uv, 0.0).rgb * 0.56 + textureLod(tBild, uv + dx, 0.0).rgb * 0.22 + textureLod(tBild, uv - dx, 0.0).rgb * 0.22;
+#else
   vec3 c = textureGrad(tBild, uv, gx, gy).rgb * 0.56 + textureGrad(tBild, uv + dx, gx, gy).rgb * 0.22 + textureGrad(tBild, uv - dx, gx, gy).rgb * 0.22;
+#endif
   c = pow(max(c, 0.0), vec3(2.2));
   // Zusammengefallenes Bild: nur noch ein heller Strich oder Punkt
   float koll = smoothstep(0.55, 0.04, min(uEin.x, uEin.y));
@@ -130,10 +142,28 @@ void main(){
   vec3 R = reflect(-V, N);
   float fres = 0.04 + 0.96 * pow(1.0 - max(dot(N, V), 0.0), 5.0);
   vec3 sp = raum(R) * fres * uGlas * (0.8 + 0.4 * h21(floor(pw * 0.7)));
-  gl_FragColor = vec4(c + sp, 1.0);
+  gl_FragColor = vec4((c + sp) * frei, 1.0);
 }`;
 
-/* Überstrahlen (Bloom): helle Stellen ausfiltern, in Stufen verkleinern und wieder vergrößern. */
+/* Platzhalter des Schirms im Bild des Gehäuses: Er hat die Form des Glases und schreibt Schwarz ohne Deckung. So weiß das
+   Schlussbild für jeden Bildpunkt, wie viel davon dem Schirm gehört (siehe „Gehäuse“ in engine.js). */
+export const FS_LOCH = /* glsl */`
+uniform vec2 uGroesse; uniform float uEcke;
+varying vec2 vUv;
+float rr(vec2 p, vec2 b, float r){ vec2 d = abs(p) - b + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
+void main(){
+  if (rr((vUv - 0.5) * uGroesse, uGroesse * 0.5, uEcke) > 0.0) discard;
+  gl_FragColor = vec4(0.0);
+}`;
+
+// Ein Bild unverändert übernehmen
+export const FS_KOPIE = /* glsl */`
+uniform sampler2D tBild;
+varying vec2 vUv;
+void main(){ gl_FragColor = vec4(texture2D(tBild, vUv).rgb, 1.0); }`;
+
+/* Überstrahlen (Bloom): helle Stellen ausfiltern, in Stufen verkleinern und wieder vergrößern. Die erste Stufe hat ein Viertel
+   der Bildgröße: uHalb ist dort ein Punkt des großen Bildes, die fünf Abgriffe decken so das ganze Feld von 4 × 4 Punkten. */
 export const FS_HELL = /* glsl */`
 uniform sampler2D tBild; uniform vec2 uHalb; uniform float uSchwelle; uniform float uKnie;
 varying vec2 vUv;

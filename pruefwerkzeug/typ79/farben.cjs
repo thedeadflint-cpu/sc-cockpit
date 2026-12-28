@@ -183,7 +183,7 @@ const HELFER = `window.FP = {
     // abgeleitete Töne (abgedunkelt für die Ferne) stammen aus dem Schema: jeder rgb()-Ton ist eine dunklere Fassung einer Schemafarbe
     const abgel = [...alle].filter(c => /^rgb\(/.test(c)).map(c => c.match(/\d+/g).map(Number)), basisFarben = Object.values(probe.f).map(rgb);
     const ausSchema = t => basisFarben.some(q => { const a = Math.max(...q) ? Math.max(...t) / Math.max(...q) : 0; return a <= 1.001 && q.every((v, i) => Math.abs(v * a - t[i]) <= 1.5); });
-    pruefe(abgel.every(ausSchema), 'Magenta: Die ' + abgel.length + ' abgedunkelten Töne (Gitter, Sterne) sind dunklere Fassungen der Schemafarben' + (abgel.every(ausSchema) ? '' : ', fremd: ' + abgel.filter(t => !ausSchema(t)).map(t => 'rgb(' + t.join(',') + ')').slice(0, 6).join(' ')));
+    pruefe(abgel.every(ausSchema), 'Magenta: Die ' + abgel.length + ' abgedunkelten Töne sind dunklere Fassungen der Schemafarben' + (abgel.every(ausSchema) ? '' : ', fremd: ' + abgel.filter(t => !ausSchema(t)).map(t => 'rgb(' + t.join(',') + ')').slice(0, 6).join(' ')));
     // Unbekannte Kennung fällt auf Türkis zurück, dann wieder Magenta
     let s = await p.evaluate(() => { TYP79.regie.setze({ farbe: 'gibtesnicht' }); return FP.stand(); });
     pruefe(passt(s, schemata[0]), 'Eine unbekannte Kennung stellt auf Türkis: ' + s.farbe);

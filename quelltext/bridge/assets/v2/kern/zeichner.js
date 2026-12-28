@@ -94,6 +94,15 @@ export class Zeichner {
     }
     c.strokeStyle = farbe; c.lineWidth = dicke; c.setLineDash(strich || []); c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); if (strich) c.setLineDash([]);
   }
+  /* Feine gerade Linie als Fläche, waagerecht oder senkrecht, so dick und an derselben Stelle wie linie() sie zieht. Eine Fläche
+     deckt ihre Punkte ganz und färbt keinen daneben, eine gezogene Linie kann am Nachbarpunkt einen Hauch hinterlassen. Für Linien
+     an der Grenze zu einem Feld, das für sich neu gemalt wird (siehe „Malen“ in typ/c.js). */
+  kante(x1, y1, x2, y2, farbe, dicke = 1) {
+    if (!this.rx || (x1 !== x2 && y1 !== y2)) { this.linie(x1, y1, x2, y2, farbe, dicke); return; }
+    const c = this.c, sx = this.rx, sy = this.ry; c.fillStyle = farbe;
+    if (y1 === y2) { const n = this.#dick(dicke, sy), o = Math.round(this.#mitte(y1, n, sy) * sy - n / 2), a = Math.round(x1 * sx), b = Math.round(x2 * sx); c.fillRect(a / sx, o / sy, (b - a) / sx, n / sy); }
+    else { const n = this.#dick(dicke, sx), l = Math.round(this.#mitte(x1, n, sx) * sx - n / 2), a = Math.round(y1 * sy), b = Math.round(y2 * sy); c.fillRect(l / sx, a / sy, n / sx, (b - a) / sy); }
+  }
   zug(pts, farbe, dicke = 1, zu = false) { const c = this.c; if (!pts.length) return; c.strokeStyle = farbe; c.lineWidth = dicke; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); if (zu) c.closePath(); c.stroke(); }
   kasten(x, y, w, h, farbe, dicke = 1) {
     const c = this.c; c.strokeStyle = farbe; c.setLineDash([]);
