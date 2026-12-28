@@ -4,13 +4,17 @@
 // Grafik, der Rest ist die 3D-Kette. Dazu: wie oft gemalt und geladen wurde, wie viele Punkte, wie oft das Gehäuse neu entstand.
 //
 //   node messen.cjs [--adresse=http://127.0.0.1:8942] [--fps=30] [--b=1920 --h=1080] [--szenen=a,b] [--glatt] [--name=neu] [--profil=3]
+//                   [--setze='{"ruhig":true}']
 //
 // --fps: der Takt der Fassung (seit 5.12.0 immer 30, bis 5.11.0 in den Stufen hoch und mittel 60). --glatt: mit Kantenglättung.
+// --setze: Einstellungen aus den Optionen für diesen Lauf, als JSON (ruhig, und seit 5.13.0 krissel 'voll' | 'halb' | 'aus', puls,
+// bildrate). Seit 5.13.0 rechnet das Gerät ein Bild nicht neu, das dem vorigen gliche: Mit „Bewegung reduzieren“ zeigt sich das hier
+// an der Kette. Am Ende stehen die Einstellungen wieder wie vorher.
 // Ohne Grafikkarte rechnet der Test-Browser die Grafik in Software: Die Zahlen taugen zum Vergleich zweier Fassungen, nicht als
 // Aussage über eine echte Grafikkarte. Zwei Läufe schwanken um rund zehn Prozent.
 const { chromium } = require('playwright');
 const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
-const basis = String(arg.adresse || 'http://127.0.0.1:8942').replace(/\/$/, ''), fps = +(arg.fps || 30), wer = String(arg.name || 'Stand');
+const basis = String(arg.adresse || 'http://127.0.0.1:8942').replace(/\/$/, ''), fps = +(arg.fps || 30), wer = String(arg.name || 'Stand'), setze = arg.setze ? JSON.parse(String(arg.setze)) : null;
 const SEITE = `window.LM = (() => {
   const E = TYP79.engine, R = TYP79.regie, D = TYP79.DEMO, g = () => R.akt, gl = E.renderer.getContext(), px = new Uint8Array(4), FPS = __FPS__;
   clearInterval(R.demoUhr); R.demoUhr = 0; E.selbstSparen = null;
@@ -46,8 +50,8 @@ const SZENEN = {
   await p.addInitScript(g => { window.PROBE = { halt: true, guete: 'hoch', glatt: g }; window.SCHNELL = true; }, arg.glatt ? true : undefined);
   await p.goto(basis + '/typ79c'); await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 120000 });
   await p.evaluate(SEITE.replace('__FPS__', String(+fps)));
-  await p.evaluate(() => { LM.R.setze({ ruhig: false, farbe: 'tuerkis' }); LM.flink(180); window.SCHNELL = false; LM.flink(60); LM.g().r.ein(true); for (let i = 0; i < 6; i++) LM.bild(); });
-  console.log(wer, JSON.stringify(await p.evaluate(() => LM.info())));
+  await p.evaluate(s => { LM.R.setze({ ruhig: false, farbe: 'tuerkis' }); if (s) { LM.vorher = Object.fromEntries(Object.keys(s).map(k => [k, LM.R.E[k]])); LM.R.setze(s); } LM.flink(180); window.SCHNELL = false; LM.flink(60); LM.g().r.ein(true); for (let i = 0; i < 6; i++) LM.bild(); }, setze);
+  console.log(wer, JSON.stringify(await p.evaluate(() => LM.info())) + (setze ? ' mit ' + JSON.stringify(setze) : ''));
   const n = Math.round(+fps * 0.3), namen = arg.szenen ? String(arg.szenen).split(',') : Object.keys(SZENEN);
   for (const name of namen) {
     await p.evaluate(new Function(`LM.D.rakFest = 0; LM.D.lebe(); LM.R.kul.an = false; ${SZENEN[name]}`));
@@ -55,5 +59,5 @@ const SZENEN = {
     const e = await p.evaluate(n => LM.messe(n), n);
     console.log(`${wer} ${name.padEnd(15)} gesamt ${e.gesamt.toFixed(0).padStart(7)} ms/s · malen ${e.malen.toFixed(0).padStart(5)} · laden ${e.laden.toFixed(0).padStart(5)} · kette ${e.kette.toFixed(0).padStart(7)} · je Bild ${e.jeBild.toFixed(0).padStart(5)} ms · gemalt ${e.gemalt.toFixed(0).padStart(3)}/s · Uploads ${e.uploads.toFixed(0).padStart(4)}/s · ${e.mpx.toFixed(1).padStart(6)} Mio. Punkte/s${e.haus === null ? '' : ' · Gehäuse neu ' + e.haus.toFixed(0) + '/s'} · Mipmaps ${e.mips.toFixed(0)}/s · ${e.zuege.toFixed(1)} Zeichenaufrufe je Bild${e.anim ? ' · ANIMATION LÄUFT' : ''}`);
   }
-  await p.evaluate(() => { LM.R.setze({ ruhig: false, farbe: 'tuerkis' }); }); await p.waitForTimeout(2600); await b.close();
+  await p.evaluate(() => { LM.R.setze({ ...(LM.vorher || {}), ruhig: false, farbe: 'tuerkis' }); }); await p.waitForTimeout(2600); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -74,7 +74,7 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
     }
   }
   if (arg.texte) {
-    await p.addScriptTag({ content: `window.__texte = JSON.stringify({ sprache: LANG, t: [...(window.TLOG || new Map())].map(([s, e]) => [s, e, Object.prototype.hasOwnProperty.call(EN, s) ? 1 : 0]), z: [...(window.ZLOG || new Map())].map(([s, q]) => [s, q.n, q.eng, q.kurz ? 1 : 0]), dom: [...document.querySelectorAll('dialog, #hinweis')].map(d => d.innerText) });` });
+    await p.addScriptTag({ content: `window.__texte = JSON.stringify({ sprache: LANG, t: [...(window.TLOG || new Map())].map(([s, e]) => [s, e, Object.prototype.hasOwnProperty.call(EN, s) ? 1 : 0]), z: [...(window.ZLOG || new Map())].map(([s, q]) => [s, q.n, q.eng, q.kurz ? 1 : 0]), dom: [...document.querySelectorAll('dialog, #hinweis, #opt')].map(d => d.innerText) });` });
     fs.writeFileSync(arg.texte, await p.evaluate(() => window.__texte));
   }
   console.log('Bilder:', bilder, '· Dauer', ((Date.now() - t0) / 1000).toFixed(1) + ' s', fehler.length ? '\nMELDUNGEN:\n' + [...new Set(fehler)].slice(0, 20).join('\n') : '· keine Meldungen');

@@ -53,7 +53,7 @@ const STUFE = { hoch: 'Hoch', mittel: 'Mittel', sparsam: 'Sparsam' };
 export class TypC extends Typ {
   constructor(engine) {
     super(engine, 'c', 'Typ-79-C');
-    this.letztBild = -1; this.letztVoll = -1; this.neuVoll = true; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
+    this.letztBild = -1; this.letztVoll = -1; this.neuVoll = true; this.datenNeu = false; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
     // Bewegung des Schiffs für die Grafik: geglättete Werte für Tempo, Kurs, Höhe und Steigrate, dazu der Lauf des Schmucks der Fluganzeige
     this.vG = 0; this.kursG = null; this.hoeheG = null; this.steigG = null; this.zier = 0; this.sprungSt = 0; this.sprungLauf = 0;
     this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(260, 7);
@@ -232,7 +232,9 @@ export class TypC extends Typ {
     this.vG = folge(this.vG, fliegt && !W.pilot.tot && zahl(W.tempo) ? W.tempo : 0, 0.02);
     let dreh = 0; const kz = fliegt && zahl(W.kursRoh) ? W.kursRoh : null;
     if (kz === null || this.kursG === null) this.kursG = kz;
-    else { const d = ((kz - this.kursG + 540) % 360) - 180; if (Math.abs(d) > 30 || Math.abs(d) < 0.02) this.kursG = kz; else { this.kursG = (this.kursG + d * a + 360) % 360; dreh = d * a * D; } }   // ein Sprung im Kurs ist keine Drehung
+    // Ein Sprung im Kurs ist keine Drehung. Ohne Gleiten (a = 1) steht der Kurs sofort genau auf dem Ziel: Gerechnet käme er bis auf
+    // die letzte Stelle hin und rastete erst im nächsten Bild ein, und die Grafik entstünde für nichts ein zweites Mal.
+    else { const d = ((kz - this.kursG + 540) % 360) - 180; if (a >= 1 || Math.abs(d) > 30 || Math.abs(d) < 0.02) this.kursG = kz; else { this.kursG = (this.kursG + d * a + 360) % 360; dreh = d * a * D; } }
     const hz = fliegt && zahl(W.hoehe) ? W.hoehe : null, sz = fliegt && zahl(W.steigen) ? W.steigen : null;
     this.hoeheG = hz === null || this.hoeheG === null || Math.abs(hz - this.hoeheG) > 3000 ? hz : folge(this.hoeheG, hz, 0.05);
     this.steigG = sz === null || this.steigG === null ? sz : folge(this.steigG, sz, 0.01);
@@ -254,13 +256,14 @@ export class TypC extends Typ {
     // Gehaltene Stellen: Schnellbefehle mit Haltezeit und der Notausstieg
     this.V.tasten.forEach((k, i) => { if (k && k.halten) this.halte(dt, this.tastenFl[i], 'taste-' + i, k.halten, () => this.rufe('taste', i)); });
     this.halte(dt, this.notFl, 'not', 1500, () => this.rufe('not'));
-    /* Alle Fenster prüfen: zehnmal je Sekunde, nach einem Wechsel und sobald eine Stelle berührt wurde. Dazwischen nur das Bewegte,
-       in der sparsamen Stufe seltener. Alles ohne Prüfung neu malen: nach einem Wechsel (neuVoll) und am Prüfstand, der die Uhr
-       stellt (FILM). FILM.teilweise lässt den Prüfstand die Uhr stellen und das Gerät malen wie im Betrieb. */
-    const r = this.r, alles = this.neuVoll || (!!window.FILM && !window.FILM.teilweise), pruef = alles || r.beruehrt || t - this.letztVoll >= 0.098 || t < this.letztVoll;
+    /* Alle Fenster prüfen: im ersten Bild nach einem Datenpaket (datenNeu, die Regie meldet es), sonst zehnmal je Sekunde, nach
+       einem Wechsel und sobald eine Stelle berührt wurde. Dazwischen nur das Bewegte, in der sparsamen Stufe seltener. Alles
+       ohne Prüfung neu malen: nach einem Wechsel (neuVoll) und am Prüfstand, der die Uhr stellt (FILM). FILM.teilweise lässt den
+       Prüfstand die Uhr stellen und das Gerät malen wie im Betrieb. */
+    const r = this.r, alles = this.neuVoll || (!!window.FILM && !window.FILM.teilweise), pruef = alles || r.beruehrt || this.datenNeu || t - this.letztVoll >= 0.098 || t < this.letztVoll;
     if (!pruef && t - this.letztBild < (this.e.guete === 'sparsam' ? 1 / 21 : 1 / 40) && t >= this.letztBild) return;
     this.letztBild = t;
-    if (pruef) { this.letztVoll = t; this.neuVoll = false; r.beruehrt = false; this.male(t, alles); } else this.maleSchnell(t);
+    if (pruef) { this.letztVoll = t; this.neuVoll = false; r.beruehrt = false; this.datenNeu = false; this.male(t, alles); } else this.maleSchnell(t);
   }
 
   /* ---- Malen. Der Schirm besteht aus Stücken: dem Kopfband und den neun Fenstern, drei davon in Lagen (Pilot und Herzlinie,
@@ -276,9 +279,10 @@ export class TypC extends Typ {
   }
   /* Die Felder, die im Fenster für sich neu entstehen, in ganzen Punkten der Zeichenfläche. Sie halten Abstand zu allem, was der
      Rest des Fensters malt: die Grafik des Blatts zum Rahmen links und zur Trennlinie vor den Tafeln, die Laufschrift zum
-     Rahmen, der bei einem neuen Auftrag hell aufleuchtet. */
+     Rahmen, der bei einem neuen Auftrag hell aufleuchtet. Hochkant reicht das Feld der Laufschrift bis unter ihre Trennlinie
+     (maleSchrift) und endet vor den drei Feldern darunter. */
   bildFeld() { const { GF, Sp } = this.teilung(); return this.pix({ x: GF.x + 1, y: GF.y, w: GF.w - (Sp ? 2 : 1), h: GF.h }, true); }
-  schriftFeld() { const S = this.schriftOrt(); return this.pix({ x: S.x + 2, y: S.y, w: S.w - 4, h: S.h - 2 }, true); }
+  schriftFeld() { const S = this.schriftOrt(); return this.pix({ x: S.x + 2, y: S.y, w: S.w - 4, h: S.h + (this.L.hoch ? 5 : -2) }, true); }
   kopfOrt() { const q = this.L.reiter; return { x: 0, y: 0, w: this.L.B.w, h: q.y + Math.ceil(12 / q.je) * (q.h + 4) - 4 }; }
   nimm(id, f) {
     const S = this.spur, r = this.r, m = this.stueck[id] || (this.stueck[id] = { ops: [], a: 0, b: 0, da: false });
@@ -634,7 +638,7 @@ export class TypC extends Typ {
       for (let i = 0; i < n; i++) { const kx = x + i * schritt; if (i < A.erledigt) Z.flaeche(kx, y, schritt - 4, 12, C.klar); else Z.kasten(kx, y, schritt - 4, 12, C.matt, 1); }
     };
     if (hoch) { // drei Felder unter der Laufschrift
-      const y = R.y + R.h - 62, sw = (R.w - 20) / 3; Z.linie(R.x + 10, y - 4, R.x + R.w - 10, y - 4, C.dunkel, 1);
+      const y = R.y + R.h - 62, sw = (R.w - 20) / 3;   // die Linie über den Feldern malt die Laufschrift (maleSchrift)
       [1, 2].forEach(i => Z.linie(R.x + 10 + i * sw - 6, y + 2, R.x + 10 + i * sw - 6, y + 50, C.dunkel, 1));
       this.t(R.x + 10, y + 12, G('Ziele'), 9.5, C.mittel, { sperr: 1.6 }); this.t(R.x + 10 + sw - 14, y + 12, A.da ? UF('{0} von {1}', A.erledigt, A.gesamt).toUpperCase() : '--', 10.5, A.da ? C.hell : C.matt, { aus: 'r', gewicht: 700, max: 80 });
       if (A.da) ziele(R.x + 10, y + 24, sw - 14); else this.t(R.x + 10, y + 36, G(W.ok ? 'Kein Auftrag' : 'Keine Daten'), 11, C.matt, { gewicht: 700, max: sw - 14 });
@@ -652,9 +656,14 @@ export class TypC extends Typ {
     this.t(sx, R.y + 186, G('Auftrag'), 9.5, C.mittel, { sperr: 1.6, max: b });
     if (A.da && A.titel) umbruch(Z, A.titel.toUpperCase(), b, s, 4).forEach((z, i) => Z.text(sx, R.y + 202 + i * 14, z, { ...s, farbe: C.klar, max: b })); else this.t(sx, R.y + 202, '--', 11, C.matt);
   }
-  // Die Zeilen der Laufschrift mit dem Schreibzeiger. Nebenzeilen (die erfundene Kulisse, kulisse.js) stehen matt und nie in einer Warnfarbe.
+  /* Die Zeilen der Laufschrift mit dem Schreibzeiger. Nebenzeilen (die erfundene Kulisse, kulisse.js) stehen matt und nie in einer
+     Warnfarbe. Hochkant gehört die Trennlinie zu den drei Feldern darunter mit zu diesem Stück: Der Unterstrich der fünfzehnten
+     Zeile liegt zwei Einheiten über ihr, und dazwischen lässt sich kein Feld schneiden, das in jedem Maßstab die eine Linie ganz
+     enthält und die andere gar nicht. Als die Linie noch zum Fenster gehörte, endete das Feld der Laufschrift genau auf dem
+     Unterstrich: Entstand die Laufschrift allein neu, fehlte er, und malte das Fenster ihn mit, blieb davon ein Rest stehen. */
   maleSchrift(Z, t) {
     const R = this.L.F.auftrag, fs = this.fs; let y = R.y + 42;
+    if (this.L.hoch) Z.linie(R.x + 10, R.y + R.h - 66, R.x + R.w - 10, R.y + R.h - 66, C.dunkel, 1);
     for (const z of fs.sicht()) {
       const st = this.stil(z), farbe = z.neben ? C.mittel : z.k === 'rot' ? C.rot : z.k === 'warn' ? C.warn : z.k === 'hell' ? C.weiss : C.klar;
       const b = z.t ? Z.text(R.x + 16, y, z.t, { ...st, farbe, max: fs.breite + 10 }) : 0;

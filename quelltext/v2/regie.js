@@ -38,7 +38,7 @@ export class Regie {
     if (!REITER.some(r => r[0] === this.E.seite)) this.E.seite = 'auto';
     this.akte = new Set(); this.sitzung = { flug: 0, spruenge: 0, vmax: 0, tode: 0 };
     this.autoSeite = 'flug'; this.autoWill = ''; this.autoZahl = 0; this.blattWahl = {}; this.zu = {};
-    this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0;
+    this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0; this.paketNeu = false;
     this.letzt = -1; this.defSig = ''; this.listSig = ''; this.listAlt = 0; this.tafelSig = ''; this.tafelAlt = 0; this.bannerSig = ''; this.paketZeit = 0;
     this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, leuchten: {}, auftrag: '', status: '', wartung: false };
     this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0; this.demoLebt = 0;
@@ -60,7 +60,12 @@ export class Regie {
   takt(t, dt) {
     if (this.wecker.length) { const f = this.wecker.filter(w => w.t <= t); if (f.length) { this.wecker = this.wecker.filter(w => w.t > t); for (const w of f) w.r(); } }
     if (this.demoLebt && t >= this.demoLebt) { this.demoLebt = 0; DEMO.lebe(); }
-    if (t - this.letzt >= 0.1 || t < this.letzt || window.FILM) { this.letzt = t; this.stand(); }
+    /* Stand der Anzeige: gleich im ersten Bild nach einem Datenpaket, sonst zehnmal je Sekunde. Nach einem Paket prüft das Gerät im
+       selben Bild alle Fenster. So ändert ein Paket alles, was es ändert, in einem einzigen Bild, und die Bilder bis zum nächsten
+       Paket können ruhen (kern/engine.js, „Ruhe“). Vorher kam die Grafik des Blatts im Bild nach dem Paket und der Rest der
+       Fenster bis zu zwei Zehntelsekunden später. */
+    const paket = this.paketNeu; this.paketNeu = false;
+    if (paket || t - this.letzt >= 0.1 || t < this.letzt || window.FILM) { this.letzt = t; this.stand(); if (paket) this.akt.datenNeu = true; }
     this.kulisse(t);
     this.akt.bild(t, dt);
   }
@@ -157,6 +162,7 @@ export class Regie {
   }
   // Ein Datenpaket des Spiels (oder der Demo)
   paket(f) {
+    this.paketNeu = true;   // das nächste Bild bildet den Stand der Anzeige neu (takt)
     const sp = en(f.game && f.game.state);
     if (!W.demo && (sp === 'FRONT_END' || sp === 'LOADING')) { this.ohneDaten(); W.spiel = sp; return; } // Hauptmenü, Ladebildschirm
     leite(f);

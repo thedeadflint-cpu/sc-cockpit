@@ -109,9 +109,11 @@ const GROESSEN = [[1600, 900, 3], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440,
   let d = await profilDaten(p); pruefe(da === 'typ79c' && d && d.wahl === 0, '„Nicht mehr fragen“ mit Typ-79-C: Seite „' + da + '“, Profil ' + JSON.stringify(d && { look: d.look, wahl: d.wahl }));
   await p.goto(basis + '/'); pruefe(await welche(p) === 'typ79c', 'Mit „Nicht mehr fragen“ startet Typ-79-C nicht direkt');
   await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 60000 });
-  await p.keyboard.press('m'); await p.waitForSelector('dialog[open] #o_wahl');
-  pruefe(await p.isChecked('#o_wahl') === false, 'Die Optionen von Typ 79 zeigen die Frage beim Start als eingeschaltet');
-  await Promise.all([p.waitForResponse(r => r.url().endsWith('/api/profil') && r.request().method() === 'POST', { timeout: 10000 }), p.check('#o_wahl')]);
+  const FRAGE = '#optBody .orow[data-o="wahl"]';   // Schalter „Beim Start nach der Ansicht fragen“ in der Leiste der Optionen
+  await p.keyboard.press('m'); await p.waitForSelector('#opt.show ' + FRAGE);
+  pruefe(await p.evaluate(q => document.querySelector(q).classList.contains('on'), FRAGE) === false, 'Die Optionen von Typ 79 zeigen die Frage beim Start als eingeschaltet');
+  await Promise.all([p.waitForResponse(r => r.url().endsWith('/api/profil') && r.request().method() === 'POST', { timeout: 10000 }), p.click(FRAGE)]);
+  pruefe(await p.evaluate(q => document.querySelector(q).classList.contains('on'), FRAGE) === true, 'Der Schalter für die Frage beim Start steht nach dem Tipp nicht auf an');
   await p.goto(basis + '/'); pruefe(await welche(p) === 'start', 'Nach dem Einschalten der Frage in den Optionen fragt der Start nicht');
 
   // ---------------------------------------------------------------- 4 Wechsel aus den Optionen jeder Ansicht
@@ -124,9 +126,9 @@ const GROESSEN = [[1600, 900, 3], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440,
   };
   const v2 = async (von, ziel) => {
     await p.waitForFunction(() => window.TYP79 && window.TYP79.bereit === true, null, { timeout: 60000 });
-    await p.keyboard.press('m'); await p.waitForSelector('dialog[open] #o_llist [data-l]');
-    const c = await chips(p, '#o_llist [data-l]'); pruefe(c.map(x => x[0]).join() === ANSICHTEN.join() && c.filter(x => x[1]).map(x => x[0]).join() === von, 'Optionen von ' + von + ': Ansichten ' + JSON.stringify(c));
-    const da = await nachWechsel(p, () => p.click('#o_llist [data-l="' + ziel + '"]')); pruefe(da === ziel, 'Von ' + von + ' zu ' + ziel + ' führt zu „' + da + '“');
+    await p.keyboard.press('m'); await p.waitForSelector('#opt.show .ochip[data-o="look"]');
+    const c = await chips(p, '#optBody .ochip[data-o="look"]'); pruefe(c.map(x => x[0]).join() === ANSICHTEN.join() && c.filter(x => x[1]).map(x => x[0]).join() === von, 'Optionen von ' + von + ': Ansichten ' + JSON.stringify(c));
+    const da = await nachWechsel(p, () => p.click('#optBody .ochip[data-o="look"][data-id="' + ziel + '"]')); pruefe(da === ziel, 'Von ' + von + ' zu ' + ziel + ' führt zu „' + da + '“');
   };
   da = await nachWechsel(p, () => p.keyboard.press('1')); pruefe(da === 'klassik', 'Taste 1 führt zu „' + da + '“');
   await v1('klassik', '#optBtn', '.ochip[data-o="look"]', '.ochip[data-o="look"][data-id="typ79c"]', 'typ79c');
