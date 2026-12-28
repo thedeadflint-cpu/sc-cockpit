@@ -11,6 +11,7 @@
 // dazwischen zu rendern (Regie, Gerät und Röhren arbeiten, als wären sie gezeichnet worden). TYP79.regie, TYP79.engine und TYP79.W sind die Seite selbst.
 // Weitere Schalter: --b=1600 --h=900 --dpr=1 --sprache=de|en --profil=1 (Cookie scp) --guete=hoch|mittel|sparsam --ruhig (Bewegung reduzieren)
 // --schnell überspringt bis --t die Wartezeiten und die Laufschrift des Einschaltens (das Gerät ist dann sofort bereit)
+// --farbe=magenta zeigt ein anderes Farbschema (Kennungen in quelltext/v2/farben.js), ohne es im Profil zu speichern
 // --kulisse=7 schaltet die erfundenen Systemzeilen der Laufschrift ein, mit fester Saat für den Zufall. Ohne den Schalter schweigen
 // sie in allen Prüfwerkzeugen, damit jedes Bild wiederholbar bleibt.
 // --texte=datei.json schreibt mit, was die Seite übersetzen ließ (t: Text, Ergebnis, 1 = eigener Eintrag im Wörterbuch) und was sie auf
@@ -47,6 +48,7 @@ if (!ziel) { console.error('Aufruf: node bild.cjs <ziel.jpg> [--adresse=…] [--
   await p.addScriptTag({ content: `window.warte = ms => new Promise(r => setTimeout(r, ms));
     window.zeige = (seite, blatt) => { const r = TYP79.regie; if (r.E.seite !== seite) r.reiter(seite); if (blatt) { r.blattWahl[r.V.seite] = blatt; r.stand(); } };
     window.spule = async sek => { const E = TYP79.engine; for (let i = 0; i < Math.round(sek * 10); i++) { const t = Math.round((E.zeit + 0.1) * 10) / 10; window.FILM = { t }; E.letzte = t; E.zeit = t; E.bildNr++; for (const f of E.vorBild) f(t, 0.1); for (const r of E.roehren) r.leuchte(0.1, t); await null; } };` });
+  if (arg.farbe) await p.evaluate(f => window.TYP79.regie.akt.setzeFarbe(f), String(arg.farbe));
   const schritt = +(arg.schritt || 0.1), t0 = Date.now();
   const lauf = (von, bis) => p.evaluate(async ({ von, bis, schritt }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + schritt; t < bis - 1e-9; t += schritt) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von, bis, schritt });
   // Die Seite verbietet eval (Content-Security-Policy), ein eingefügtes Skript ist erlaubt

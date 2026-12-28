@@ -1,5 +1,27 @@
 # SC Cockpit: Änderungen
 
+## 5.10.2 (28.12.2026), gegenüber 5.10.1
+
+### Neu
+
+- Typ-79-C, Farbschemata: Unter Optionen, Darstellung, „Farbschema“ stehen neben Türkis zehn weitere Farben zur
+  Wahl: Klassik, Grün, Limette, Blau, Indigo, Violett, Magenta, Eis, Weiß und Sand. Türkis bleibt die Farbe ab Werk:
+  Wer nichts umstellt, sieht das Gerät wie bisher. „Klassik“ lehnt sich an die klassische Ansicht an, mit hellem
+  Blau für Schrift und Rahmen, fast weißen Werten und graublauer Beschriftung. Das Schema färbt den ganzen Schirm,
+  sein Restleuchten, den Schein auf dem Gehäuse und die Optionen. Jedes ist so hell und so gut lesbar abgestimmt wie
+  Türkis. Gelb und Rot bleiben in jedem Schema die Farben der Warnungen, darum gibt es kein gelbes, oranges oder
+  rotes Schema. Das Profil merkt sich die Wahl.
+
+### Geändert
+
+- Typ-79-C, Systemzeilen in der Laufschrift: Die erfundenen Zeilen kommen nur noch halb so oft, rund vier statt acht
+  je Minute. Die Zeilen zur Bildröhre (Kennung CRT) sind gestrichen. Es bleiben 36 verschiedene Zeilen mit den
+  Kennungen SYS, MEM, BUS, CLK, TTY, DBG und I/O.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel.
+
 ## 5.10.1 (27.12.2026), gegenüber 5.10
 
 ### Neu

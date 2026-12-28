@@ -3,13 +3,16 @@
    atmosphärisch ist“).
 
    Das ist die einzige Stelle der Anzeige, an der etwas Erfundenes steht. Damit es nie mit echten Angaben verwechselt wird:
-   - Die Zeilen handeln nur vom erdachten Gerät selbst: Speicher, Röhre, interner Bus, Taktgeber, Schreibwerk, Lochstreifen.
+   - Die Zeilen handeln nur vom erdachten Gerät selbst: Speicher, interner Bus, Taktgeber, Schreibwerk, Lochstreifen.
      Nie vom Schiff, vom Piloten, vom Auftrag, von der Verbindung oder von etwas, das das Spiel meldet oder das Programm
      wirklich tut (senden, speichern, mitschreiben, Befehle).
    - Sie gehen immer gut aus. Die Wörter Störung, Fehler, Warnung, Alarm und Ausfall kommen nicht vor, auch nicht verneint.
-   - Jede Zeile beginnt mit einer Kennung (SYS, MEM, CRT, BUS, CLK, TTY, DBG, I/O) und passt auch hochkant in eine Zeile.
+   - Jede Zeile beginnt mit einer Kennung (SYS, MEM, BUS, CLK, TTY, DBG, I/O) und passt auch hochkant in eine Zeile.
    - Das Gerät zeichnet sie matt und stumm, und jede echte Meldung räumt sie weg (kern/zeichner.js, regie.js).
    pruefwerkzeug/typ79/kulisse.cjs prüft das für jede Zeile in beiden Sprachen.
+
+   Seit 5.10.2 schreibt die Kulisse nur noch halb so oft, und die Zeilen zur Bildröhre (Kennung CRT) sind gestrichen
+   (Wunsch vom 27.12.2026).
 
    Deutsch und Englisch stehen hier nebeneinander und nicht im Wörterbuch: Die Zeilen gibt es nur hier, und Muster mit
    Platzhaltern gälten im Wörterbuch für alle Ansichten. Das Modul braucht nichts aus der Seite, so kann die Prüfung es
@@ -40,15 +43,6 @@ export const KULISSE = [
   { z: [['MEM · Festspeicher Signatur {0} · stimmt', 'MEM · ROM signature {0} · match']], w: [H(4)] },
   { z: [['MEM · Bereich {0} geprüft', 'MEM · Range {0} verified']], w: [W('0000-3FFF', '4000-7FFF', '8000-BFFF', 'C000-FFFF')] },
   { z: [['MEM · Stapel {0} von 256 belegt', 'MEM · Stack {0} of 256 in use']], w: [Z(12, 96)] },
-  // Bildröhre
-  { z: [['CRT · Kathodenstrom stabil · {0} mA', 'CRT · Cathode current stable · {0} mA']], w: [Z(298, 302)] },
-  { z: [['CRT · Ablenkung H/V abgeglichen', 'CRT · Deflection H/V aligned']], w: [] },
-  { z: [['CRT · Anodenspannung {0} kV · im Soll', 'CRT · Anode voltage {0} kV · nominal']], w: [D(11.8, 12.2, 1)] },
-  { z: [['CRT · Strahlfokus nachgeführt', 'CRT · Beam focus trimmed']], w: [] },
-  { z: [['CRT · Nachleuchten gemessen · {0} ms', 'CRT · Persistence measured · {0} ms']], w: [Z(38, 52)] },
-  { z: [['CRT · Raster geprüft · ohne Befund', 'CRT · Raster checked · no findings']], w: [] },
-  { z: [['CRT · Zeilenzähler zurückgesetzt', 'CRT · Line counter reset']], w: [] },
-  { z: [['CRT · Helligkeit nachgeführt · Stufe {0}', 'CRT · Brightness trimmed · step {0}']], w: [Z(5, 11)] },
   // interner Bus
   { z: [['BUS · A/B synchron · Versatz {0} ms', 'BUS · A/B in sync · skew {0} ms']], w: [D(0.1, 0.9, 1)] },
   { z: [['BUS · Baugruppe {0} quittiert · {1} ms', 'BUS · Module {0} acknowledged · {1} ms']], w: [Z(1, 12), Z(2, 9)] },
@@ -106,8 +100,9 @@ export function auftritt(zufall = Math.random, englisch = false, zuletzt = []) {
   }
   return aus;
 }
-// Sekunden Ruhe nach einem Auftritt: meist vier bis elf, ab und zu deutlich länger
-export const ruhe = (zufall = Math.random) => zufall() < 0.22 ? 12 + zufall() * 10 : 4 + zufall() * 7;
+// Sekunden Ruhe nach einem Auftritt: meist 9 bis 25, ab und zu deutlich länger. Im Mittel sind das gut 21 Sekunden. Mit der Zeit,
+// die ein Auftritt zum Schreiben braucht, kommt so halb so oft eine Zeile wie in 5.10.1 (dort vier bis elf Sekunden, ab und zu zwölf bis 22).
+export const ruhe = (zufall = Math.random) => zufall() < 0.22 ? 26 + zufall() * 22 : 9 + zufall() * 16;
 // Sekunden Ruhe nach einer echten Meldung oder einem Banner, bevor die Kulisse wieder schreibt (dazu kommen bis zu fünf zufällige)
 export const RUHE_NACH_MELDUNG = 9;
 // Wiederholbarer Zufall für Prüfungen und Bilder (mulberry32): dieselbe Saat gibt dieselben Zeilen

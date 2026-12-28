@@ -52,6 +52,7 @@ body{color:var(--wh);font:16px/1.45 'Share Tech Mono',ui-monospace,Consolas,mono
 #opt input[type=text],#opt input[type=number],#opt select{font:inherit;color:var(--wh);background:#000;border:1px solid var(--dim);border-radius:0;padding:.5rem .6rem;min-height:2.6rem;-webkit-user-select:text;user-select:text}
 #opt button,#opt a.ok2,#hinweis button{font:inherit;color:var(--ink);background:#000;border:1px solid var(--ink);border-radius:0;padding:.5rem .9rem;min-height:2.6rem;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 #opt button.on{background:var(--ink);color:#031008}
+#o_farbe button i{flex:none;width:.85rem;height:.85rem;margin-right:.55rem;border:1px solid #000}
 #opt button:disabled{opacity:.4;cursor:default}
 #opt :focus-visible,#hinweis :focus-visible,#updk:focus-visible{outline:2px solid #fff;outline-offset:2px}
 #opt a{color:var(--ink)}

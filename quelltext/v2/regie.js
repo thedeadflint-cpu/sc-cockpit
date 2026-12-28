@@ -11,6 +11,7 @@ import { REITER, MODUS_AKT, blaetterVon, blattName, sitzText } from './blatt/bla
 import { ruhebild, listenZeile } from './blatt/grafik.js';
 import { TON } from './ton.js';
 import { auftritt, ruhe, zufallAus, RUHE_NACH_MELDUNG } from './kulisse.js';
+import { schema } from './farben.js';
 
 // Antworten des Programms auf eine Aktion. Wie in den anderen Ansichten, nur spricht hier das Gerät: Wo dort „das Spiel“ ablehnt
 // oder sperrt, ist es hier das System. Der Verweis auf die Spieloption bleibt, dort muss man im Spiel selbst etwas einstellen.
@@ -20,7 +21,7 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true };
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis' };
 const DATUM_F = new Intl.DateTimeFormat(typeof LOC === 'string' ? LOC : 'de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 const gross = s => sauber(s).toUpperCase();
 const punkt = s => /[.!?…]$/.test(s) ? s : s + '.';
@@ -41,6 +42,7 @@ export class Regie {
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
     const R = this.akt = new Typ(engine); this.V = R.V; R.auf = (was, k) => this.vomGeraet(was, k);
+    this.E.farbe = schema(this.E.farbe).id; if (R.setzeFarbe) R.setzeFarbe(this.E.farbe);   // ein unbekanntes Schema im Profil fällt auf die Vorgabe zurück
     if (R.fs) R.fs.wort = (ab, dauer) => TON.wort(ab, dauer);
     // Kulisse: In den Prüfwerkzeugen (window.PROBE) schweigt sie, damit jedes Bild wiederholbar bleibt. PROBE.kulisse = Saat schaltet sie dort mit festem Zufall ein.
     const probe = window.PROBE, saat = probe && probe.kulisse;
@@ -92,6 +94,7 @@ export class Regie {
     if ('ruhig' in o) RUHIG.aus = !!E.ruhig;
     if ('ton' in o) { TON.schalte(!!E.ton); E.ton = TON.an; if (TON.an) TON.probe(); }
     if ('sperre' in o) document.body.classList.toggle('locked', !!E.sperre);
+    if ('farbe' in o) { E.farbe = schema(E.farbe).id; if (this.akt.setzeFarbe) this.akt.setzeFarbe(E.farbe); }
     this.merke(); this.stand();
   }
 

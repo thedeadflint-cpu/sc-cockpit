@@ -5,6 +5,7 @@
 import { RUHIG, AUFL, GUETE } from './kern/engine.js';
 import { W, DATEN } from './daten/modell.js';
 import { TON } from './ton.js';
+import { SCHEMATA } from './farben.js';
 
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
@@ -35,6 +36,9 @@ const HTML = `<form method="dialog">
     ${haken('wahl', 'Beim Start nach der Ansicht fragen', 'zeigt alle Ansichten zur Auswahl')}
   </section>
   <section><h3>Darstellung</h3>
+    <h4>Farbschema</h4>
+    <div class="or" id="o_farbe"></div>
+    <p class="oh">Türkis ist die Farbe ab Werk. Gelb und Rot bleiben in jedem Schema die Farben der Warnungen.</p>
     <h4>Güte der Grafik</h4>
     <div class="or" id="o_guete"><button type="button" data-v="auto">Automatisch</button><button type="button" data-v="hoch">Hoch</button><button type="button" data-v="mittel">${LX('Mittel', 'Medium')}</button><button type="button" data-v="sparsam">Sparsam</button></div>
     <p class="oh">Automatisch beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige Sekunden lang zu langsam läuft.</p>
@@ -148,6 +152,8 @@ export class Optionen {
     $('llist').onclick = e => { const b = e.target.closest('[data-l]'); if (!b || b.dataset.l === this.look) return; PROF.d.look = b.dataset.l; PROF.save(); PROF.go(); };
     ein('wahl', an => { PROF.d.wahl = an ? 1 : 0; PROF.save(); });
     // Darstellung
+    $('farbe').innerHTML = SCHEMATA.map(s => `<button type="button" data-v="${s.id}"><i style="background:${s.f.klar}"></i>${esc(T(s.name))}</button>`).join('');
+    $('farbe').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ farbe: b.dataset.v }); this.fuelle(); };
     $('guete').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ guete: b.dataset.v }); this.fuelle(); this.rate(); };
     $('aufl').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; r.setze({ aufl: b.dataset.v }); this.fuelle(); this.rate(); };
     ein('ruhig', an => r.setze({ ruhig: an })); ein('ruck', an => r.setze({ ruck: an })); ein('kulisse', an => r.setze({ kulisse: an })); ein('ton', an => { r.setze({ ton: an }); $('ton').checked = TON.an; });
@@ -181,7 +187,7 @@ export class Optionen {
     const $ = id => this.$(id), E = this.r.E;
     this.fuelleProfile();
     $('lang').value = SCC.sprache || 'auto'; $('wahl').checked = PROF.d.wahl !== 0;
-    for (const [id, wert] of [['guete', E.guete || 'auto'], ['aufl', AUFL[E.aufl] ? E.aufl : 'auto']]) for (const b of $(id).children) { const an = b.dataset.v === wert; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); }
+    for (const [id, wert] of [['farbe', E.farbe], ['guete', E.guete || 'auto'], ['aufl', AUFL[E.aufl] ? E.aufl : 'auto']]) for (const b of $(id).children) { const an = b.dataset.v === wert; b.classList.toggle('on', an); b.setAttribute('aria-pressed', an); }
     $('ruhig').checked = !!E.ruhig; $('ruhig').disabled = RUHIG.geraet; if (RUHIG.geraet) $('ruhig').checked = true; // das Gerät selbst verlangt weniger Bewegung
     $('ruck').checked = E.ruck !== false; $('kulisse').checked = E.kulisse !== false; $('ton').checked = TON.an; $('tab').checked = !!E.tabAkt; $('sperre').checked = !!E.sperre;
     $('pw').checked = E.pw !== false; $('qab').checked = E.qab !== false; $('navh').checked = E.navh !== false;
