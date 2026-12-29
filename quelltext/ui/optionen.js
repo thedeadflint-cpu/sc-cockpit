@@ -245,6 +245,7 @@ const OPT = (() => {
           {a: 'knoepfe', von: [st.neu ? {o: 'updinst', t: 'Jetzt aktualisieren', aus: !!st.phase, tu: () => { UPD.hole({tu: 'installieren'}); return false; }} : null,
             {o: 'updsuch', t: 'Nach Updates suchen', aus: !!st.phase, tu: () => { UPD.hole({tu: 'suchen'}); return false; }}, st.seite ? {t: 'Was ist neu?', href: st.seite, neu: true} : null]},
           {a: 'schalter', o: 'updauto', id: 'auto', t: 'Beim Start und täglich nach Updates suchen', h: 'Gefragt wird bei GitHub, Daten über dich werden nicht gesendet', ist: () => !!(UPD.st && UPD.st.auto), setze: an => { UPD.hole({auto: an}); return false; }},
+          text('Vor dem Einbau prüft das Programm den Herkunftsnachweis des Pakets.'),
           text('Einstellungen, Profile und Kassenbuch bleiben bei einem Update erhalten.')];
       }
       case 'info':

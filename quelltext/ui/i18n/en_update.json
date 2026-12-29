@@ -8,6 +8,8 @@
 "Einstellungen, Profile und Kassenbuch bleiben bei einem Update erhalten.": "Settings, profiles and the ledger are kept through an update.",
 "Suche nach Updates …": "Checking for updates…",
 "Update wird geladen: {0} %": "Downloading update: {0}%",
+"Herkunft des Pakets wird geprüft …": "Checking where the package comes from…",
+"Vor dem Einbau prüft das Programm den Herkunftsnachweis des Pakets.": "Before installing, the program checks the package’s provenance attestation.",
 "SC Cockpit startet neu …": "SC Cockpit is restarting…",
 "Version {0} ist da, installiert ist {1}.": "Version {0} is available, {1} is installed.",
 "Version {0} ist aktuell.": "Version {0} is up to date.",
@@ -26,5 +28,8 @@
 "Das Programm ließ sich nicht austauschen.": "The program could not be replaced.",
 "GitHub nennt keine Prüfsumme zu dieser Version. Lade sie von Hand.": "GitHub gives no checksum for this version. Download it by hand.",
 "Das Laden ist abgebrochen. Versuche es noch einmal.": "The download was interrupted. Try again.",
+"Der Herkunftsnachweis der neuen Version ließ sich nicht laden. Versuche es später noch einmal.": "The provenance attestation of the new version could not be loaded. Try again later.",
+"Zu diesem Paket gibt es keinen Herkunftsnachweis. Es wurde nicht eingebaut. Mehr dazu in der Anleitung unter „Updates“.": "There is no provenance attestation for this package. It was not installed. See “Updates” in the guide.",
+"Der Herkunftsnachweis des Pakets ließ sich nicht bestätigen. Es wurde nicht eingebaut. Mehr dazu in der Anleitung unter „Updates“.": "The provenance attestation of the package could not be confirmed. It was not installed. See “Updates” in the guide.",
 "Die neue Version ist nicht gestartet. Es läuft wieder die bisherige.": "The new version did not start. The previous one is running again."
 }

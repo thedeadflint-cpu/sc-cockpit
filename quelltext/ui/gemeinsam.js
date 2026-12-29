@@ -162,6 +162,7 @@ const UPD = {
   text(st) {
     if (st.phase === 'suchen') return T('Suche nach Updates …');
     if (st.phase === 'laden') return Tf('Update wird geladen: {0} %', st.prozent || 0);
+    if (st.phase === 'pruefen') return T('Herkunft des Pakets wird geprüft …');
     if (st.phase === 'neustart') return T('SC Cockpit startet neu …');
     const f = st.fehler ? T(st.fehler) + ' ' : '';
     if (st.neu) return f + Tf('Version {0} ist da, installiert ist {1}.', st.neu, SCC.v);

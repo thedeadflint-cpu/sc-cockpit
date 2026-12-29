@@ -75,8 +75,9 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   LIVE und PTU den zuletzt gespielten Kanal zu wählen.
 - **Updates.** Das Programm fragt nur GitHub nach der neuesten Version dieses Repositorys und lädt das Paket über
   HTTPS. Es installiert erst auf deinen Klick und nur, wenn Größe und SHA-256-Prüfsumme zu dem passen, was GitHub für
-  die Version nennt. Seit 5.14.2 sind veröffentlichte Versionen auf GitHub unveränderlich (Immutable Releases): Ihre
-  Dateien und ihre Marke lassen sich nachträglich nicht austauschen.
+  die Version nennt, und seit 5.16.0 nur mit gültigem Herkunftsnachweis (unten). Seit 5.14.2 sind veröffentlichte
+  Versionen auf GitHub unveränderlich (Immutable Releases): Ihre Dateien und ihre Marke lassen sich nachträglich
+  nicht austauschen.
 - **Pakete entstehen auf GitHub, erst nach einer Freigabe (seit 5.15.1).** Den Bau übernimmt der Ablauf „Version veröffentlichen“
   (GitHub Actions) aus dem öffentlichen Quelltext. Nach dem Start hält er an, bis der Betreuer ihn auf GitHub mit
   seinem angemeldeten Konto freigibt (Umgebung `freigabe` mit „Required reviewers“). Ist diese Freigabe im
@@ -97,6 +98,27 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
 
   Stimmt alles, meldet `gh` „Verification succeeded!“. Alle Bescheinigungen des Repositorys:
   https://github.com/thedeadflint-cpu/sc-cockpit/attestations
+- **Die Update-Funktion prüft den Herkunftsnachweis selbst (seit 5.16.0).** Nach dem Laden und vor dem Auspacken
+  holt das Programm bei GitHub die Bescheinigung zur Prüfsumme des geladenen Pakets und prüft sie ohne weitere
+  Anfragen. Eingebaut wird nur, wenn alles davon gilt:
+  - Die Bescheinigung nennt genau dieses Paket: seine SHA-256-Prüfsumme und den Dateinamen der angebotenen Version.
+    Ein echtes Paket einer älteren Version lässt sich so nicht als neue ausgeben.
+  - Das Zertifikat der Signatur stammt von der öffentlichen Ausgabestelle von Sigstore (Fulcio), galt zum Zeitpunkt
+    der Signatur und steht im Zertifikatsprotokoll.
+  - Die Signatur steht im Transparenzprotokoll von Sigstore (Rekor): Das Protokoll hat den Eintrag signiert, und der
+    Eintrag ist mit einem signierten Stand des Protokolls belegt. Die Zeit der Signatur kommt aus diesem Eintrag,
+    nicht von der Uhr deines PCs.
+  - Im Zertifikat steht, wer signiert hat, und das muss in jedem Punkt passen: ein Lauf von GitHub Actions, der Ablauf
+    `.github/workflows/version.yml` dieses Repositorys (nach Name und nach der festen Nummer des Repositorys), der
+    Stand `refs/heads/main`, ein Rechner von GitHub und die Umgebung `freigabe`. Das ist strenger als der Aufruf von
+    `gh` oben: Ein Paket aus einem anderen Ablauf, von einem anderen Zweig oder aus einem Lauf, der nicht an der
+    Freigabe hing, baut das Programm nicht ein.
+  - Die Bescheinigung ist eine Herkunftsangabe nach SLSA (Build Provenance), nichts anderes.
+
+  Die Schlüssel von Sigstore bringt das Programm als feste Kopie mit (`lizenzen/SIGSTORE.txt`). Gefragt wird nur
+  GitHub, und zwar ohne Anmeldung und nur mit der Prüfsumme des Pakets. Scheitert die Prüfung oder lässt sich die
+  Bescheinigung nicht laden, baut das Programm nichts ein, die bisherige Version läuft weiter, und der Grund steht
+  in `sc-cockpit.log`. Was dann zu tun ist: `LIESMICH.md`, „Updates“.
 - **Kein eigener Server.** SC Cockpit hat keinen eigenen Server und keine Nutzungsstatistik. Wohin das Programm sich
   verbindet, steht in `LIESMICH.md` unter „Datenschutz und Kontakt“. Eine neue Installation fragt GitHub erst nach
   Updates, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort lässt sich die Suche abschalten.
@@ -120,15 +142,38 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   Der Herkunftsnachweis (oben) ändert an der Warnung nichts: Er ist keine Code-Signatur, Windows kennt ihn nicht.
 - **Der Herkunftsnachweis sagt, woher ein Paket stammt, nicht, ob es fehlerfrei ist.** Er belegt den Bau auf GitHub
   aus einem bestimmten Commit dieses Repositorys. Ob der Quelltext an diesem Commit sicher ist, sagt er nicht.
-  Versionen bis 5.15.0 haben keinen. Die Update-Funktion prüft weiterhin Größe und Prüfsumme, nicht die
-  Bescheinigung.
+  Versionen bis 5.15.0 haben keinen. Programme bis 5.15.1 prüfen ihn beim Update nicht: Das erste Update, bei dem
+  das Programm ihn prüft, ist das von 5.16.0 auf die Version danach. Was du zum ersten Mal oder von Hand lädst,
+  prüft kein Programm für dich, das geht nur mit `gh` (oben).
 - **Die Freigabe schützt den Ablauf, nicht das Konto und nicht das Repository.** Wer das GitHub-Konto des Betreuers
   übernimmt, kann auch freigeben. Und wer in das Repository schreiben darf, kann Abläufe ändern oder eigene anlegen
   und die Freigabe so umgehen. Jede solche Änderung stünde öffentlich im Verlauf, und die Bescheinigung nennt
   Commit, Zweig und Ablauf, aus denen ein Paket stammt: Die strenge Form der Prüfung (oben) lehnt ein Paket ab, das
-  ein anderer Ablauf oder ein anderer Zweig gebaut hat.
-- **Die Update-Funktion vertraut GitHub.** Die Prüfsumme schützt vor beschädigten oder unterwegs veränderten Dateien,
-  nicht vor einem übernommenen GitHub-Konto.
+  ein anderer Ablauf oder ein anderer Zweig gebaut hat. Die Update-Funktion verlangt seit 5.16.0 außerdem die
+  Umgebung `freigabe`: Ein Paket aus einem Lauf, der nicht an der Freigabe hing, baut sie nicht ein. Ändert jemand
+  den Ablauf auf `main` selbst und der Betreuer gibt den Lauf frei, hilft auch das nicht.
+- **Die Update-Funktion vertraut GitHub und Sigstore.** Prüfsumme und Herkunftsnachweis schützen vor beschädigten,
+  unterwegs veränderten oder von Hand ausgetauschten Paketen, nicht vor einem übernommenen Konto des Betreuers und
+  nicht davor, dass GitHub Actions oder Sigstore selbst falsche Bescheinigungen ausstellen.
+- **Die Prüfung des Herkunftsnachweises ist eigener Quelltext.** Die offizielle Bibliothek von Sigstore brächte rund
+  65 fremde Module in das Programm. Die eigene Prüfung braucht nur die Standardbibliothek von Go und kann genau das
+  eine Format, das GitHub heute ausstellt. Sie ist nicht unabhängig begutachtet. Dagegen steht die Gegenprobe: Die
+  Tests legen ihr und der offiziellen Bibliothek dieselben echten und gefälschten Bescheinigungen vor, bei jedem Push.
+  Stand 5.16.0 nimmt das Programm in keinem dieser Fälle etwas an, das die Bibliothek ablehnt, und ist in 27 von 112
+  Fällen strenger (`quelltext/bridge/herkunft_test.go`, `pruefwerkzeug/herkunft-orakel`).
+- **Die Schlüssel von Sigstore sind eine feste Kopie.** Das Programm lädt sie nicht nach. Nimmt Sigstore einen
+  Schlüssel außer Dienst, vertrauen ihm eingebaute Programme weiter, bis eine neue Version die neue Kopie bringt.
+  Und kommt ein Schlüssel dazu, mit dem ein älteres Programm nichts anfangen kann, lehnt es neue Versionen ab und
+  braucht einmal den Weg von Hand. Bei jedem Push vergleicht ein Ablauf die Kopie mit dem Stand von Sigstore und
+  meldet eine Änderung.
+- **Nur das heutige Verfahren.** Das Programm kennt das Transparenzprotokoll in der Form, in der GitHub es Ende 2026
+  nutzt (Rekor v1). Eine Bescheinigung, die nur im Nachfolger (Rekor v2) steht oder ihre Zeit nur mit einem
+  Zeitstempeldienst belegt, lehnt es ab. Stellt GitHub um, braucht das Programm vorher eine Erweiterung, sonst gilt
+  dasselbe wie bei einem neuen Schlüssel. Vor jedem Veröffentlichen prüfen deshalb das neue Programm und das der
+  bisher neuesten Version die neuen Pakete. Lehnt eines ab, erscheint keine Version.
+- **Was die Prüfung nicht leistet.** Sie belegt, dass der Eintrag im Transparenzprotokoll steht. Ob das Protokoll
+  allen denselben Stand zeigt, überwacht sie nicht. Und sie schützt nicht davor, dass dir jemand eine neue Version
+  vorenthält: Wer die Antworten von GitHub unterdrückt, verhindert das Update, mehr nicht.
 - **Der Schutz der Zugangsdaten hat Grenzen.** Er hilft, wenn `sc-cockpit.json` oder `discord-token.json` den PC
   verlassen: über eine Sicherung, einen Cloud-Ordner, einen weitergegebenen Programmordner oder eine hochgeladene
   Datei. Er hilft nicht gegen Programme, die unter deinem eigenen Konto laufen: Ihnen öffnet Windows die Werte
@@ -219,8 +264,8 @@ not patched.
   channel between LIVE and PTU.
 - **Updates.** The program asks only GitHub for the latest version of this repository and downloads the package over
   HTTPS. It installs only when you click, and only if size and SHA-256 checksum match what GitHub states for the
-  version. Since 5.14.2, published versions are immutable on GitHub (immutable releases): their files and their tag
-  cannot be replaced afterwards.
+  version, and since 5.16.0 only with a valid provenance attestation (below). Since 5.14.2, published versions are
+  immutable on GitHub (immutable releases): their files and their tag cannot be replaced afterwards.
 - **Packages are built on GitHub, and only after an approval (since 5.15.1).** The workflow “Version veröffentlichen” (GitHub
   Actions) builds them from the public source code. After it is started it stops and waits until the maintainer
   approves it on GitHub with their signed-in account (environment `freigabe` with “Required reviewers”). If this
@@ -241,6 +286,26 @@ not patched.
 
   If everything matches, `gh` reports “Verification succeeded!”. All attestations of the repository:
   https://github.com/thedeadflint-cpu/sc-cockpit/attestations
+- **The update function checks the provenance attestation itself (since 5.16.0).** After downloading and before
+  unpacking, the program fetches from GitHub the attestation for the checksum of the downloaded package and checks it
+  without any further requests. It installs only if all of the following hold:
+  - The attestation names exactly this package: its SHA-256 checksum and the file name of the version on offer. A
+    genuine package of an older version cannot be passed off as a new one this way.
+  - The signing certificate was issued by Sigstore's public certificate authority (Fulcio), was valid at the time of
+    signing and is recorded in the certificate transparency log.
+  - The signature is recorded in Sigstore's transparency log (Rekor): the log has signed the entry, and the entry is
+    proven against a signed state of the log. The time of signing comes from this entry, not from your PC's clock.
+  - The certificate states who signed, and every point must match: a GitHub Actions run, the workflow
+    `.github/workflows/version.yml` of this repository (by name and by the repository's fixed number), the ref
+    `refs/heads/main`, a GitHub-hosted runner and the environment `freigabe`. This is stricter than the `gh` command
+    above: the program does not install a package from another workflow, from another branch or from a run that
+    was not tied to the approval.
+  - The attestation is a SLSA provenance statement (build provenance) and nothing else.
+
+  The Sigstore keys come with the program as a fixed copy (`lizenzen/SIGSTORE.txt`). Only GitHub is asked, without
+  signing in and with nothing but the package's checksum. If the check fails or the attestation cannot be loaded,
+  the program installs nothing, the previous version keeps running, and the reason is in `sc-cockpit.log`. What to do
+  then: `README.md`, “Updates”.
 - **No server of its own.** SC Cockpit has no server of its own and no usage statistics. Where the program connects to
   is listed in `README.md` under “Privacy and contact”. A new installation only asks GitHub for updates once the setup
   is finished (since 5.15.0): the check can be switched off there.
@@ -264,14 +329,37 @@ not patched.
   The provenance (above) does not change the warning: it is not a code signature, and Windows does not know it.
 - **Provenance says where a package comes from, not whether it is free of faults.** It proves the build on GitHub
   from a specific commit of this repository. It does not say whether the source code at that commit is secure.
-  Versions up to 5.15.0 have none. The update function still checks size and checksum, not the attestation.
+  Versions up to 5.15.0 have none. Programs up to 5.15.1 do not check it when updating: the first update for which
+  the program checks it is the one from 5.16.0 to the version after it. What you download for the first time or by
+  hand is not checked by any program for you; that only works with `gh` (above).
 - **The approval protects the workflow, not the account and not the repository.** Whoever takes over the
   maintainer's GitHub account can approve as well. And whoever may write to the repository can change workflows or
   add their own and so get around the approval. Any such change would be public in the history, and the attestation
   names the commit, the branch and the workflow a package comes from: the strict form of the check (above) rejects
-  a package built by another workflow or from another branch.
-- **The update function trusts GitHub.** The checksum protects against damaged files and files changed in transit,
-  not against a GitHub account that has been taken over.
+  a package built by another workflow or from another branch. Since 5.16.0 the update function additionally demands
+  the environment `freigabe`: it does not install a package from a run that was not tied to the approval. If someone
+  changes the workflow on `main` itself and the maintainer approves the run, that does not help either.
+- **The update function trusts GitHub and Sigstore.** Checksum and provenance protect against packages that are
+  damaged, changed in transit or replaced by hand, not against a maintainer account that has been taken over, and
+  not against GitHub Actions or Sigstore themselves issuing false attestations.
+- **The provenance check is the project's own source code.** Sigstore's official library would bring about 65
+  third-party modules into the program. The project's own check needs only Go's standard library and handles exactly
+  the one format GitHub issues today. It has not been independently audited. To counter that there is a cross-check:
+  the tests present the same genuine and forged attestations to it and to the official library, on every push. As of
+  5.16.0 the program accepts nothing in any of these cases that the library rejects, and it is stricter in 27 of 112
+  cases (`quelltext/bridge/herkunft_test.go`, `pruefwerkzeug/herkunft-orakel`).
+- **The Sigstore keys are a fixed copy.** The program does not fetch new ones. If Sigstore retires a key, installed
+  programs keep trusting it until a new version brings the new copy. And if a key is added that an older program
+  cannot handle, that program rejects new versions and needs the manual way once. On every push a workflow compares
+  the copy with Sigstore's current state and reports a change.
+- **Only today's procedure.** The program knows the transparency log in the form GitHub uses at the end of 2026
+  (Rekor v1). It rejects an attestation that is recorded only in the successor (Rekor v2) or that proves its time
+  only through a timestamp authority. If GitHub switches, the program needs an extension beforehand, otherwise the
+  same applies as with a new key. That is why, before every release, the new program and the one of the latest
+  version so far check the new packages. If either rejects them, no version is published.
+- **What the check does not do.** It proves that the entry is in the transparency log. It does not monitor whether
+  the log shows the same state to everyone. And it does not protect against someone withholding a new version from
+  you: whoever suppresses GitHub's answers prevents the update, nothing more.
 - **The protection of the credentials has limits.** It helps when `sc-cockpit.json` or `discord-token.json` leave the
   PC: through a backup, a cloud folder, a program folder passed on or an uploaded file. It does not help against
   programs running under your own account: Windows opens the values for them just the same, and on Linux the key can
