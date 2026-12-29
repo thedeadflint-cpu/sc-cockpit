@@ -10,14 +10,23 @@ const HD = (() => {
   const STATUS = {geplant: 'Geplant', offen: 'Offen', teilweise: 'Teilweise verkauft', abgeschlossen: 'Abgeschlossen', verloren: 'Verloren'};
   const SORT = [['gewinn', 'Gewinn'], ['stunde', 'kaUEC/h'], ['rendite', 'Rendite'], ['invest', 'Kleinste Investition'], ['weg', 'Kürzester Weg']];
   const AB = [['hier', 'Ab hier'], ['system', 'Ab diesem System'], ['alle', 'Ab überall']];
-  const GRENZE = {raum: 'Frachtraum', geld: 'Guthaben', lager: 'Lagerbestand', bedarf: 'Nachfrage'};
+  const GRENZE = {raum: 'Frachtraum', geld: 'Guthaben', lager: 'Lagerbestand', bedarf: 'Nachfrage', kiste: 'Kistengröße'};
+  const ALTER = [['0', 'Egal'], ['12', '12 Stunden'], ['24', '24 Stunden'], ['48', '2 Tage'], ['72', '3 Tage'], ['168', '7 Tage']]; // Höchstalter der Preise in Stunden
+  const KISTE = [['0', 'Egal'], ['8', '8 SCU'], ['16', '16 SCU'], ['24', '24 SCU'], ['32', '32 SCU']];
   const ZEIT = [['tag', 'Tage'], ['woche', 'Wochen'], ['monat', 'Monate']];
   // Filter gehören zum Profil des Geräts, das Kassenbuch gehört dem Programm
-  const VORGABE = {ab: 'hier', schiff: '', schiffBei: '', scu: 0, budget: 0, ohneGeld: false, systeme: [], lager: false, bedarf: false, illegal: false, sort: 'gewinn', lade: 10, zeit: 'tag'};
+  // rueck: Rückfracht einrechnen. lern: gemessene Dauer der eigenen Routen nutzen. auto: nur Orte mit automatischem Be- und Entladen.
+  // frei: keine Orte auf Planeten und Monden. ohne: ausgeschlossene Orte, je „Name|System“. alter: Preise höchstens so viele Stunden alt.
+  // kiste: nur Kisten ab dieser Größe in SCU. Die Listen systeme und ohne werden nie verändert, nur ersetzt (VORGABE teilt sie).
+  const VORGABE = {ab: 'hier', schiff: '', schiffBei: '', scu: 0, budget: 0, ohneGeld: false, reserve: 0, systeme: [], lager: false, bedarf: false, illegal: false, sort: 'gewinn', lade: 10,
+    rueck: true, lern: true, auto: false, frei: false, ohne: [], alter: 0, kiste: 0, zeit: 'tag'};
   const f = PROF.d.handel = Object.assign({}, VORGABE, PROF.d.handel && typeof PROF.d.handel === 'object' ? PROF.d.handel : {});
   delete f.minuten; // bis 5.3: Minuten je einfacher Fahrt, abgelöst durch lade
   if (!Array.isArray(f.systeme)) f.systeme = [];
+  f.ohne = Array.isArray(f.ohne) ? f.ohne.filter(x => typeof x === 'string' && x).slice(0, 100) : [];
   const H = {f, z: null, r: null, v: 0, fehler: '', demo: false, hooks: [], KATS, KAT, STATUS, SORT, AB, GRENZE, ZEIT};
+  // Wie viele Filter gerade Routen ausblenden oder die Menge begrenzen: steht an der Taste „Filter“
+  H.aktiv = () => [f.systeme.length, f.auto, f.frei, f.ohne.length, +f.alter > 0, +f.kiste > 0, +f.reserve > 0, +f.budget > 0, +f.scu > 0].filter(Boolean).length;
 
   // Was sich nicht zuordnen lässt, steht als „Sonstige Ausgaben“ oder „Sonstige Einnahmen“ da, bis jemand eine Kategorie wählt
   H.unklar = x => x.kat === 'sonst' && !!x.vermutet;
@@ -57,7 +66,8 @@ const HD = (() => {
     laedt = true; zuletzt = Date.now();
     return fetch('/api/handel').then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(z => {
       H.z = z;
-      return post('/api/handel/routen', {ab: f.ab, schiff: H.schiff(), scu: +f.scu || 0, budget: Math.round(+f.budget || 0), ohneGeld: !!f.ohneGeld, systeme: f.systeme, lager: !!f.lager, bedarf: !!f.bedarf, illegal: !!f.illegal, sort: f.sort, lade: +f.lade || 10});
+      return post('/api/handel/routen', {ab: f.ab, schiff: H.schiff(), scu: +f.scu || 0, budget: Math.round(+f.budget || 0), ohneGeld: !!f.ohneGeld, reserve: Math.round(+f.reserve || 0), systeme: f.systeme, lager: !!f.lager, bedarf: !!f.bedarf, illegal: !!f.illegal, sort: f.sort, lade: +f.lade || 10,
+        rueck: !!f.rueck, lern: !!f.lern, auto: !!f.auto, frei: !!f.frei, ohne: f.ohne, alter: +f.alter || 0, kiste: Math.round(+f.kiste || 0)});
     }).then(r => { if (!H.demo) { H.r = r; H.fehler = ''; } }).catch(() => { H.fehler = 'Das Programm SC Cockpit antwortet nicht'; })
       .then(() => { laedt = false; melden(); if (nochmal) { nochmal = false; laden(); } });
   }
@@ -80,6 +90,7 @@ const HD = (() => {
     if (!(r.raum > 0)) return H.schiff() ? 'Dieses Schiff hat keinen Frachtraum. Menge im Filter eintragen.' : 'Noch kein Schiff bekannt. Menge im Filter eintragen.';
     if (f.ab !== 'alle' && !(r.ort && r.ort.length)) return 'Standort unbekannt. Wähle „Ab überall“.';
     if (f.ab === 'hier' && !r.amOrt) return 'Hier gibt es kein Handelsterminal. Wähle „Ab diesem System“.';
+    if (r.mitGeld && +f.reserve > 0 && !(r.budget > 0)) return 'Der Kontostand liegt nicht über der Mindestreserve (Filter).';
     return 'Keine lohnende Route mit diesen Filtern.';
   };
   H.standText = () => { const r = H.r; if (!r || !r.an) return ''; return (r.stand ? 'UEX ' + H.alter(r.stand) : 'UEX') + (r.laedt ? ', ' + T('lädt') : r.fehler ? ', ' + T(r.fehler) : ''); };
@@ -141,10 +152,13 @@ const HD = (() => {
 #hdlg button{font:inherit;color:#e4ece7;background:#1d2724;border:1px solid #46544e;border-radius:4px;padding:8px 14px;cursor:pointer;min-height:40px}
 #hdlg button.hp{background:var(--ink,var(--holo));border-color:var(--ink,var(--holo));color:#04140b;font-weight:600}#hdlg button.hw{border-color:#ffb637;color:#ffb637}#hdlg button.on{border-color:var(--ink,var(--holo));color:var(--ink,var(--holo))}
 #hdlg :focus-visible{outline:2px solid #fff;outline-offset:2px}
-#hdlg p{margin:9px 0;color:#c4cfc9;font-size:15px}#hdlg .h2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}#hdlg .hl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0}#hdlg .hl span{color:#aebbb4}#hdlg .hl b{font-weight:600;text-align:right;overflow-wrap:anywhere}
+#hdlg p{margin:9px 0;color:#c4cfc9;font-size:15px}#hdlg .h2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;align-items:end}#hdlg .ho{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#hdlg .ho:empty{display:none}#hdlg .ho button{min-height:34px;padding:4px 10px;font-size:14px}#hdlg td small{display:block;color:#aebbb4}#hdlg .hl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:8px 0}#hdlg .hl span{color:#aebbb4}#hdlg .hl b{font-weight:600;text-align:right;overflow-wrap:anywhere}
 #hdlg table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}#hdlg th{color:#aebbb4;font-weight:500}#hdlg th,#hdlg td{text-align:right;padding:5px 6px;border-bottom:1px solid #26302c}#hdlg th:first-child,#hdlg td:first-child{text-align:left}
 #hdlg .he{color:#ff8a7a;font-weight:600}#hdlg .he:empty{display:none}#hdlg h3{font-size:15px;font-weight:600;margin:16px 0 4px;color:#e4ece7}
-@media(max-width:480px){#hdlg .h2{grid-template-columns:1fr}}`;
+#hdlg .hs td:first-child{overflow-wrap:anywhere}
+@media(max-width:480px){#hdlg .h2{grid-template-columns:1fr}}
+@media(max-width:600px){#hdlg .hs,#hdlg .hs tbody,#hdlg .hs tr{display:block}#hdlg .hs tr:first-child{display:none}#hdlg .hs tr{padding:7px 0;border-bottom:1px solid #26302c}
+#hdlg .hs td{display:inline-block;border:0;padding:0 14px 0 0;text-align:left}#hdlg .hs td:first-child{display:block;padding:0 0 2px;font-weight:600}#hdlg .hs td[data-l]::before{content:attr(data-l) " ";color:#aebbb4}}`;
       document.head.appendChild(st);
       dlg = document.createElement('dialog'); dlg.id = 'hdlg'; dlg.setAttribute('aria-labelledby', 'hdt');
       for (const ev of ['dblclick', 'contextmenu']) dlg.addEventListener(ev, e => e.stopPropagation()); // Doppelklick schaltet sonst das Vollbild um
@@ -167,45 +181,87 @@ const HD = (() => {
   const taste = (l, a, c) => `<button type="button" data-t="${a}" class="${c || ''}">${esc(T(l))}</button>`;
   const zeilen = l => `<div class="hl">${l.filter(Boolean).map(x => `<span>${esc(T(x[0]))}</span><b>${esc(x[1])}</b>`).join('')}</div>`;
   const zeige = e => { q('.he').textContent = e && e.message || String(e); };
-  const tun = auftrag => { for (const b of dlg.querySelectorAll('.hf button')) b.disabled = true; H.auftrag(auftrag).then(() => dlg.close()).catch(e => { zeige(e); for (const b of dlg.querySelectorAll('.hf button')) b.disabled = false; }); };
+  // führt einen Auftrag aus, oder mehrere nacheinander (Plan für Hinfracht und Rückfracht)
+  const tun = (...auftraege) => { for (const b of dlg.querySelectorAll('.hf button')) b.disabled = true; auftraege.reduce((p, a) => p.then(() => H.auftrag(a)), Promise.resolve()).then(() => dlg.close()).catch(e => { zeige(e); for (const b of dlg.querySelectorAll('.hf button')) b.disabled = false; }); };
   const tasten = o => { for (const k in o) { const b = q(`[data-t="${k}"]`); if (b) b.onclick = o[k]; } };
   const ganz = n => { const v = H.zahl(wert(n)); return isFinite(v) ? Math.round(v) : NaN; };
   const zahlen = (...v) => { if (v.every(x => isFinite(x) && x >= 0)) return true; zeige(T('Bitte nur Zahlen eintragen.')); return false; };
   const hierName = () => { const o = H.z && H.z.ort || []; return o[o.length - 1] || ''; };
   const eingabe = v => typeof v === 'number' ? N2.format(v) : '';
 
+  const ortName = k => { const i = k.lastIndexOf('|'); return i < 0 ? k : H.mitSys(k.slice(0, i), k.slice(i + 1)); };
   H.filter = () => {
-    const l = H.z && H.z.schiffe || [], sy = H.r && H.r.systeme || [], z = H.z || {};
+    const l = H.z && H.z.schiffe || [], sy = H.r && H.r.systeme || [], z = H.z || {}, orte = H.r && H.r.orte || [];
+    let ohne = f.ohne.slice();
+    const sperren = () => ohne.map((k, i) => `<button type="button" class="on" data-ow="${i}" title="${esc(T('Wieder zulassen'))}">${esc(ortName(k))} ✕</button>`).join('');
+    const auswahl = () => `<option value="">${esc(T('Ort wählen …'))}</option>` + orte.filter(o => ohne.indexOf(o.n + '|' + o.s) < 0).map(o => `<option value="${esc(o.n + '|' + o.s)}">${esc(H.mitSys(o.n, o.s))}</option>`).join('');
     auf('Filter für das Handelspotenzial', [
       (l.length ? wahl('Schiff (bisher geflogen, zuletzt genutztes zuerst)', 'schiff', l.map(s => [s.cls, s.name + ' (' + s.scu + ' SCU)']), H.schiff()) : `<p>${esc(T('Noch kein Schiff bekannt. Sobald du eins fliegst, steht es hier zur Wahl.'))}</p>`)
       + `<div class="h2"><div>${feld('Menge in SCU (leer: ganzer Frachtraum)', 'scu', f.scu ? eingabe(+f.scu) : '', num)}</div><div>${feld('Budget in aUEC (leer: Kontostand)', 'budget', f.budget ? eingabe(+f.budget) : '', num)}</div></div>`
+      + `<div class="h2"><div>${feld('Mindestreserve in aUEC (bleibt auf dem Konto)', 'reserve', f.reserve ? eingabe(+f.reserve) : '', num)}</div><div>${feld('Minuten zum Be- und Entladen je Ladung (für kaUEC/h)', 'lade', eingabe(+f.lade || 10), num)}</div></div>`
       + haken('Budget nicht beachten', 'ohneGeld', f.ohneGeld)
       + `<div class="h2"><div>${wahl('Einkaufen', 'ab', AB, f.ab)}</div><div>${wahl('Sortieren nach', 'sort', SORT, f.sort)}</div></div>`
+      + `<h3>${esc(T('Rundreise'))}</h3>` + haken('Rückfracht einrechnen: am Ziel einkaufen, am Startort verkaufen', 'rueck', f.rueck) + haken('Gemessene Dauer meiner eigenen Routen nutzen', 'lern', f.lern)
       + (sy.length ? `<h3>${esc(T('Verkaufen in diesen Systemen'))}</h3>` + sy.map((s, i) => haken(s, 'sy' + i, !f.systeme.length || f.systeme.indexOf(s) >= 0)).join('') : '')
+      + `<h3>${esc(T('Orte'))}</h3>` + haken('Nur Orte mit automatischem Be- und Entladen', 'auto', f.auto) + haken('Keine Orte auf Planeten und Monden', 'frei', f.frei)
+      + (orte.length ? `<label for="hd_ohne">${esc(T('Ort ausschließen'))}</label><select id="hd_ohne">${auswahl()}</select>` : ohne.length ? `<label>${esc(T('Ausgeschlossene Orte'))}</label>` : '') + `<div class="ho" id="hd_ohneL">${sperren()}</div>`
       + `<h3>${esc(T('Verfügbarkeit'))}</h3>` + haken('Lagerbestand beim Einkauf ignorieren', 'lager', f.lager) + haken('Nachfrage am Zielort ignorieren', 'bedarf', f.bedarf) + haken('Auch verbotene Ware zeigen', 'illegal', f.illegal)
-      + feld('Minuten zum Be- und Entladen je Rundreise (für kaUEC/h)', 'lade', eingabe(+f.lade || 10), num)
+      + `<div class="h2"><div>${wahl('Preise höchstens so alt', 'alter', ALTER, String(+f.alter || 0))}</div><div>${wahl('Nur Kisten ab', 'kiste', KISTE, String(+f.kiste || 0))}</div></div>`
       + `<h3>${esc(T('Preise'))}</h3>` + (SCC.lokal ? haken('Preise von uexcorp.space laden', 'uex', z.uexAn !== false) : '')
       + `<p>${esc(T('Die Preise melden Spieler an UEX, sie können veraltet sein. Geladen wird höchstens einmal je Stunde und nur, wenn du die Handelsseiten benutzt. Daten über dich werden nicht gesendet.'))}</p>`,
-      taste('Übernehmen', 'ok', 'hp') + taste('Vorgaben', 'std')], () => tasten({
-      ok() {
-        const scu = H.zahl(wert('scu')), budget = H.zahl(wert('budget')), min = H.zahl(wert('lade'));
-        if (!zahlen(scu, budget, min)) return;
-        const an = sy.filter((s, i) => wert('sy' + i)), o = {scu, budget, lade: Math.min(240, Math.max(1, min || 10)), ab: wert('ab'), sort: wert('sort'), ohneGeld: wert('ohneGeld'), lager: wert('lager'), bedarf: wert('bedarf'), illegal: wert('illegal'), systeme: an.length === sy.length ? [] : an};
-        if (sy.length && !an.length) { zeige(T('Wähle mindestens ein System.')); return; }
-        if (l.length) { o.schiff = wert('schiff'); o.schiffBei = l[0].cls; }
-        const uex = wert('uex'), wechsel = SCC.lokal && uex !== (z.uexAn !== false);
-        dlg.close(); H.setze(o); if (wechsel) H.auftrag({op: 'uex', an: uex}).catch(() => {});
-      },
-      std() { dlg.close(); H.setze(Object.assign({}, VORGABE, {zeit: f.zeit})); }
-    }));
+      taste('Übernehmen', 'ok', 'hp') + taste('Vorgaben', 'std')], () => {
+      const neu = () => { q('#hd_ohneL').innerHTML = sperren(); const w = q('#hd_ohne'); if (w) w.innerHTML = auswahl(); };
+      const w = q('#hd_ohne'); if (w) w.onchange = () => { if (w.value && ohne.length < 100) ohne = ohne.concat([w.value]); neu(); };
+      q('#hd_ohneL').onclick = e => { const b = e.target.closest('[data-ow]'); if (!b) return; ohne = ohne.filter((k, i) => i !== +b.dataset.ow); neu(); };
+      tasten({
+        ok() {
+          const scu = H.zahl(wert('scu')), budget = H.zahl(wert('budget')), reserve = H.zahl(wert('reserve')), min = H.zahl(wert('lade'));
+          if (!zahlen(scu, budget, reserve, min)) return;
+          const an = sy.filter((s, i) => wert('sy' + i)), o = {scu, budget, reserve, lade: Math.min(240, Math.max(1, min || 10)), ab: wert('ab'), sort: wert('sort'), ohneGeld: wert('ohneGeld'), lager: wert('lager'), bedarf: wert('bedarf'), illegal: wert('illegal'), systeme: an.length === sy.length ? [] : an,
+            rueck: wert('rueck'), lern: wert('lern'), auto: wert('auto'), frei: wert('frei'), ohne, alter: +wert('alter') || 0, kiste: +wert('kiste') || 0};
+          if (sy.length && !an.length) { zeige(T('Wähle mindestens ein System.')); return; }
+          if (l.length) { o.schiff = wert('schiff'); o.schiffBei = l[0].cls; }
+          const uex = wert('uex'), wechsel = SCC.lokal && uex !== (z.uexAn !== false);
+          dlg.close(); H.setze(o); if (wechsel) H.auftrag({op: 'uex', an: uex}).catch(() => {});
+        },
+        std() { dlg.close(); H.setze(Object.assign({}, VORGABE, {zeit: f.zeit})); }
+      });
+    });
   };
   H.route = r => {
+    const x = r.rueck, ja = v => T(v ? 'Ja' : 'Nein'), kisten = y => y.kiste ? Tf('bis {0} SCU', y.kiste) : T('unbekannt');
+    const zeit = (m, n) => n ? H.dauer(m * 60) + ' (' + Tf('gemessen, {0} Durchgänge', n) + ')' : '≈ ' + H.dauer(m * 60);
+    const eng = y => y.kiste && y.kisteVon > y.kiste && y.scu > y.kiste; // der Verkaufsort nimmt nur kleinere Kisten, als der Einkaufsort anbietet, und die Menge ließe größere zu
+    const plan = y => ({op: 'plan', ware: y.ware, scu: y.scu, preis: y.invest, erloes: y.erloes, schiff: H.schiffName()});
+    const aus = (name, sys) => { dlg.close(); const k = name + '|' + sys; H.setze({ohne: f.ohne.filter(o => o !== k).concat([k]).slice(-100)}); };
     auf(r.ware, [zeilen([['Einkauf', H.mitSys(r.von, r.vonSys)], ['Terminal', r.vonTerm], ['Verkauf', H.mitSys(r.nach, r.nachSys)], ['Terminal', r.nachTerm], ['Einkaufspreis je SCU', H.n0(r.kauf)], ['Verkaufspreis je SCU', H.n0(r.verkauf)],
       ['Menge', H.scu(r.scu)], ['Begrenzt durch', T(GRENZE[r.grenze] || '')], ['Investition', H.n0(r.invest) + ' aUEC'], ['Erwarteter Erlös', H.n0(r.erloes) + ' aUEC'], ['Erwarteter Gewinn', H.plus(r.gewinn) + ' aUEC'], ['Rendite', H.proz(r.rendite)],
-      r.gm != null && ['Entfernung', H.n1(r.gm) + ' Gm'], r.eta > 0 && ['ETA laut UEX, einfache Strecke', '≈ ' + H.dauer(r.eta * 60)], r.flug != null && ['Flugzeit hin und zurück', '≈ ' + H.dauer(r.flug * 60)], r.minuten != null && ['Dauer mit Be- und Entladen', '≈ ' + H.dauer(r.minuten * 60)], r.stunde != null && ['Geschätzt je Stunde', H.kah(r.stunde)],
+      ['Kisten laut UEX', kisten(r)], ['Automatisch beladen / entladen', ja(r.vonAuto) + ' / ' + ja(r.nachAuto)],
       ['Lagerbestand beim Einkauf', r.lager > 0 ? H.scu(r.lager) : T(r.leer ? 'leer' : 'unbekannt')], ['Nachfrage am Ziel', r.bedarf > 0 ? H.scu(r.bedarf) : T(r.voll ? 'keine' : 'unbekannt')], ['Preise gemeldet', H.alter(r.t)]])
-      + (r.illegal ? `<p class="he">${esc(T('Diese Ware ist in manchen Gebieten verboten.'))}</p>` : '') + (r.flug != null ? `<p>${esc(T(r.schnitt ? 'Flugzeit: Schiff unbekannt, deshalb mit dem Durchschnittstempo von UEX gerechnet. Start, Landung und Sprungpunkte kommen dazu.' : 'Flugzeit: gerechnet mit Tempo und Beschleunigung des Quantumantriebs, den dein Schiff ab Werk hat. Die ETA von UEX gilt für alle Schiffe gleich. Start, Landung und Sprungpunkte kommen dazu.'))}</p>` : '') + `<p>${esc(T('Als Plan übernommen, füllt sich der Eintrag beim Einkauf im Spiel von selbst.'))}</p>`, taste('Als Plan übernehmen', 'ok', 'hp')],
-    () => tasten({ok: () => tun({op: 'plan', ware: r.ware, scu: r.scu, ort: r.von, nach: r.nach, preis: r.invest, erloes: r.erloes, schiff: H.schiffName()})}));
+      + (x ? `<h3>${esc(T('Rückfracht'))}: ${esc(x.ware)}</h3>` + zeilen([['Einkauf', H.mitSys(r.nach, r.nachSys)], ['Terminal', x.vonTerm], ['Verkauf', H.mitSys(r.von, r.vonSys)], ['Terminal', x.nachTerm], ['Einkaufspreis je SCU', H.n0(x.kauf)], ['Verkaufspreis je SCU', H.n0(x.verkauf)],
+        ['Menge', H.scu(x.scu)], ['Begrenzt durch', T(GRENZE[x.grenze] || '')], ['Investition', H.n0(x.invest) + ' aUEC'], ['Erwarteter Erlös', H.n0(x.erloes) + ' aUEC'], ['Erwarteter Gewinn', H.plus(x.gewinn) + ' aUEC'], ['Kisten laut UEX', kisten(x)],
+        ['Lagerbestand beim Einkauf', x.lager > 0 ? H.scu(x.lager) : T(x.leer ? 'leer' : 'unbekannt')], ['Nachfrage am Ziel', x.bedarf > 0 ? H.scu(x.bedarf) : T(x.voll ? 'keine' : 'unbekannt')], ['Preise gemeldet', H.alter(x.t)]]) : '')
+      + `<h3>${esc(T('Rundreise'))}</h3>` + zeilen([x && ['Gewinn hin und zurück', H.plus(r.summe) + ' aUEC'], r.gm != null && ['Entfernung', H.n1(r.gm) + ' Gm'], r.eta > 0 && ['ETA laut UEX, einfache Strecke', '≈ ' + H.dauer(r.eta * 60)], r.flug != null && ['Flugzeit hin und zurück', '≈ ' + H.dauer(r.flug * 60)],
+        r.hin != null && ['Hin, beladen', zeit(r.hin, r.hinN)], r.zurueck != null && [x ? 'Zurück, beladen' : 'Zurück, leer', zeit(r.zurueck, r.zurueckN)], r.minuten != null && ['Dauer der Rundreise', (r.hinN && r.zurueckN ? '' : '≈ ') + H.dauer(r.minuten * 60)], r.stunde != null && ['Geschätzt je Stunde', H.kah(r.stunde)]])
+      + (r.illegal || x && x.illegal ? `<p class="he">${esc(T(r.illegal ? 'Diese Ware ist in manchen Gebieten verboten.' : 'Die Rückfracht ist in manchen Gebieten verboten.'))}</p>` : '')
+      + (eng(r) ? `<p class="he">${esc(Tf('Das Ziel nimmt laut UEX nur Kisten bis {0} SCU. Wähle beim Einkauf keine größeren.', r.kiste))}</p>` : '') + (x && eng(x) ? `<p class="he">${esc(Tf('Rückfracht: Der Startort nimmt laut UEX nur Kisten bis {0} SCU. Wähle beim Einkauf keine größeren.', x.kiste))}</p>` : '')
+      + (r.hinN || r.zurueckN ? `<p>${esc(T('Gemessen: der Median deiner letzten Durchgänge auf dieser Strecke mit diesem Schiff, vom Einkauf bis zum Verkauf. Darin stecken Laden, Start, Flug, Landung und Wartezeiten.'))}${r.hinN && !x ? ' ' + esc(T('Der leere Rückweg ist daraus geschätzt: die gemessene Dauer ohne die Ladezeit aus dem Filter.')) : ''}</p>` : '')
+      + (r.flug != null ? `<p>${esc(T(r.schnitt ? 'Flugzeit: Schiff unbekannt, deshalb mit dem Durchschnittstempo von UEX gerechnet. Start, Landung und Sprungpunkte kommen dazu.' : 'Flugzeit: gerechnet mit Tempo und Beschleunigung des Quantumantriebs, den dein Schiff ab Werk hat. Die ETA von UEX gilt für alle Schiffe gleich. Start, Landung und Sprungpunkte kommen dazu.'))}</p>` : '')
+      + `<p>${esc(T('Als Plan übernommen, füllt sich der Eintrag beim Einkauf im Spiel von selbst.'))}</p>` + (x ? haken('Rückfracht auch als Plan übernehmen', 'rueckPlan', true) : ''),
+      taste('Als Plan übernehmen', 'ok', 'hp') + taste('Einkaufsort ausschließen', 'ausVon') + taste('Verkaufsort ausschließen', 'ausNach')],
+    () => tasten({ok: () => tun(...[Object.assign(plan(r), {ort: r.von, nach: r.nach})].concat(x && wert('rueckPlan') ? [Object.assign(plan(x), {ort: r.nach, nach: r.von})] : [])), ausVon: () => aus(r.von, r.vonSys), ausNach: () => aus(r.nach, r.nachSys)}));
+  };
+  // Eigene Routen: was die abgeschlossenen Durchgänge aus der Game.log an Dauer und Verdienst ergeben haben
+  H.strecken = () => {
+    const z = H.z; if (!z) return; const L = z.strecken || [], KOPF = [T('Route'), T('Durchgänge'), T('Typische Dauer'), T('Typischer Gewinn'), 'kaUEC/h'];
+    auf('Eigene Routen', [`<p>${esc(T('Gemessen wird vom Einkauf bis zum letzten Verkauf. Darin stecken Beladen, Start, Flug, Sprungpunkte, Landung, Wartezeiten, Pausen und der Verkauf. Typisch ist der Median der letzten 20 Durchgänge: Eine einzelne Unterbrechung verfälscht ihn kaum.'))}</p>`
+      // Auf schmalen Geräten stehen die Werte unter der Route statt in Spalten; dort nennt data-l, was die Zahl bedeutet
+      + (L.length ? `<table class="hs"><tr>${KOPF.map(k => `<th>${esc(k)}</th>`).join('')}</tr>${L.map(x => `<tr><td>${esc(x.von + ' → ' + x.nach)}${x.schiff ? `<small>${esc(x.schiff)}</small>` : ''}</td>${
+        [H.n0(x.n), H.dauer(x.dauer), H.plus(x.gewinn), H.ka(x.stunde)].map((w, i) => `<td data-l="${esc(KOPF[i + 1])}">${esc(w)}</td>`).join('')}</tr>`).join('')}</table>`
+        : `<p><b>${esc(T('Noch kein Durchgang gemessen.'))}</b></p>`)
+      + (z.logAn === false ? `<p class="he">${esc(T('„Game.log des Spiels auswerten“ ist ausgeschaltet (Optionen). Solange misst SC Cockpit keine neuen Durchgänge.'))}</p>` : '')
+      + `<p>${esc(Tf('Ab {0} Durchgängen mit demselben Schiff rechnet das Handelspotenzial auf dieser Strecke mit deiner gemessenen Dauer statt mit der Schätzung. Abschalten lässt sich das im Filter.', z.streckenAb || 3))}</p>`
+      + `<p>${esc(T('Es zählt, was SC Cockpit selbst aus der Game.log erkannt hat und was an einem einzigen anderen Ort ganz verkauft wurde. Von Hand Eingetragenes, Durchgänge mit verlorener Fracht und solche über drei Stunden zählen nicht. Zwei Waren auf derselben Fahrt sind ein Durchgang.'))}</p>`, '']);
   };
   H.kauf = v => {
     const p = v && v.plan;
@@ -252,11 +308,22 @@ const HD = (() => {
 
   // ---- Beispieldaten für die Demo (erfundene Preise)
   function demoR() {
-    const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, weg, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest; return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, eta: gm * 1e6 / 115797 / 60, flug: 2 * weg, minuten: 2 * weg + 10, stunde: Math.round(gewinn / (2 * weg + 10) * 60), lager: 180, bedarf: 420, grenze, t: Date.now() - 5400000}; };
-    const l = [r('Gold', 'Port Tressler', 'Lorville', 'Stanton', 5800, 6630, 46, 38, 4, 'raum'), r('Titanium', 'Port Tressler', 'Area18', 'Stanton', 4100, 4720, 46, 41, 4.3, 'raum'), r('Medical Supplies', 'Port Tressler', 'Levski', 'Nyx', 1700, 2260, 46, 95, 10, 'raum'),
-      r('Quartz', 'Port Tressler', 'Orison', 'Stanton', 360, 520, 46, 52, 5.5, 'raum'), r('Agricultural Supplies', 'Port Tressler', 'New Babbage', 'Stanton', 95, 142, 32, 0, 0, 'lager')];
-    const k = {gewinn: 'gewinn', stunde: 'stunde', rendite: 'rendite'}[f.sort]; if (k) l.sort((a, b) => b[k] - a[k]); else l.sort((a, b) => f.sort === 'weg' ? a.gm - b.gm : a.invest - b.invest);
-    return {an: true, stand: Date.now() - 1500000, laedt: false, fehler: '', ort: ['Stanton', 'microTech', 'Port Tressler'], amOrt: 1, genau: true, raum: 46, budget: 1284550, mitGeld: true, routen: l, treffer: l.length, systeme: ['Nyx', 'Pyro', 'Stanton'],
+    // weg: einfacher Quantumflug in Minuten. Beladen hin kommt die Ladezeit dazu, leer zurück zählt nur der Flug.
+    const r = (ware, von, nach, sys, kauf, verkauf, scu, gm, weg, grenze) => { const invest = kauf * scu, erloes = verkauf * scu, gewinn = erloes - invest, lade = +f.lade || 10;
+      return {ware, von, vonSys: 'Stanton', vonTerm: 'Admin - ' + von, nach, nachSys: sys, nachTerm: 'Admin - ' + nach, kauf, verkauf, scu, invest, erloes, gewinn, summe: gewinn, rendite: Math.round(gewinn / invest * 1000) / 10, gm, eta: gm * 1e6 / 115797 / 60, flug: 2 * weg,
+        hin: weg + lade, hinN: 0, zurueck: weg, zurueckN: 0, lager: 180, bedarf: 420, grenze, kiste: 32, kisteVon: 32, vonAuto: true, nachAuto: true, t: Date.now() - 5400000}; };
+    const zurueck = (x, ware, kauf, verkauf, scu) => { if (!f.rueck) return x; const invest = kauf * scu, erloes = verkauf * scu, lade = +f.lade || 10;
+      x.rueck = {ware, vonTerm: x.nachTerm, nachTerm: x.vonTerm, kauf, verkauf, scu, invest, erloes, gewinn: erloes - invest, lager: 300, bedarf: 250, grenze: 'raum', kiste: 32, kisteVon: 32, t: Date.now() - 3600000};
+      x.summe = x.gewinn + x.rueck.gewinn; x.zurueck = (x.hinN ? x.hin - lade : x.zurueck) + lade; return x; };
+    const gemessen = (x, min, n) => { if (!f.lern) return x; const lade = +f.lade || 10; x.hin = min; x.hinN = n; x.zurueck = Math.max(x.zurueck, min - lade); return x; };
+    // Die Rückfracht der Beispiele lohnt die Ladezeit, wie es das Programm verlangt.
+    let l = [zurueck(r('Gold', 'Port Tressler', 'Lorville', 'Stanton', 5800, 6630, 46, 38, 4, 'raum'), 'Titanium', 4100, 4720, 46), gemessen(r('Titanium', 'Port Tressler', 'Area18', 'Stanton', 4100, 4720, 46, 41, 4.3, 'raum'), 14, 12),
+      zurueck(r('Medical Supplies', 'Port Tressler', 'Levski', 'Nyx', 1700, 2260, 46, 95, 10, 'raum'), 'Quartz', 300, 520, 46), r('Quartz', 'Port Tressler', 'Orison', 'Stanton', 360, 520, 46, 52, 5.5, 'raum'), r('Agricultural Supplies', 'Port Tressler', 'New Babbage', 'Stanton', 95, 142, 32, 0, 0, 'lager')];
+    l = l.filter(x => f.ohne.indexOf(x.nach + '|' + x.nachSys) < 0 && f.ohne.indexOf(x.von + '|' + x.vonSys) < 0 && (!f.systeme.length || f.systeme.indexOf(x.nachSys) >= 0));
+    for (const x of l) { x.minuten = x.hin + x.zurueck; x.stunde = Math.round(x.summe / x.minuten * 60); }
+    const k = {gewinn: 'summe', stunde: 'stunde', rendite: 'rendite'}[f.sort]; if (k) l.sort((a, b) => b[k] - a[k]); else l.sort((a, b) => f.sort === 'weg' ? a.gm - b.gm : a.invest - b.invest);
+    return {an: true, stand: Date.now() - 1500000, laedt: false, fehler: '', ort: ['Stanton', 'microTech', 'Port Tressler'], amOrt: 1, genau: true, raum: 46, budget: Math.max(0, 1284550 - (+f.reserve || 0)), mitGeld: true, routen: l, treffer: l.length, systeme: ['Nyx', 'Pyro', 'Stanton'],
+      orte: [['Levski', 'Nyx'], ['Area18', 'Stanton'], ['Lorville', 'Stanton'], ['New Babbage', 'Stanton'], ['Orison', 'Stanton'], ['Port Tressler', 'Stanton']].map(o => ({n: o[0], s: o[1]})),
       fracht: [{id: 3, ware: 'Gold', scu: 20, ziele: [{ware: 'Gold', nach: 'Lorville', nachSys: 'Stanton', nachTerm: 'TDD', verkauf: 6630, scu: 20, erloes: 132600, invest: 116000, gewinn: 16600, bedarf: 420, t: Date.now() - 5400000}]}]};
   }
   function demoZ() {
@@ -272,6 +339,8 @@ const HD = (() => {
       buchungen: [{id: 9, t: t - .1 * h, betrag: 131000, kat: 'handel', zweck: 'Verkauf 20 SCU Gold', quelle: 'log'}, {id: 8, t: t - .4 * h, betrag: -3250, kat: 'sonst', quelle: 'konto', vermutet: true}, {id: 7, t: t - .7 * h, betrag: -232000, kat: 'handel', zweck: 'Einkauf 40 SCU Gold', quelle: 'log'},
         {id: 6, t: t - 3 * h, betrag: 48500, kat: 'mission', zweck: 'Fracht nach Port Tressler', quelle: 'konto', vermutet: true}, {id: 5, t: t - 4.25 * h, betrag: 217120, kat: 'handel', zweck: 'Verkauf 46 SCU Titanium', quelle: 'log'}],
       summe: {ein: 396620, aus: 235250, geb: 116000, netto: 277370, handel: 32720, fertig: 2, zeit: 6720, stunde: 17529, kat: {handel: 116120, mission: 48500, sonst: -3250}, unklar: 1, buchungen: 5},
+      streckenAb: 3, logAn: true, strecken: [{von: 'Port Tressler', nach: 'Area18', schiff: 'Drake Cutlass Black', n: 12, dauer: 840, gewinn: 28520, stunde: 122229, t: t - 5 * h}, {von: 'Area18', nach: 'Port Tressler', schiff: 'Drake Cutlass Black', n: 9, dauer: 780, gewinn: 21300, stunde: 98308, t: t - 4.25 * h},
+        {von: 'Lorville', nach: 'Port Tressler', schiff: 'MISC Freelancer MAX', n: 2, dauer: 1380, gewinn: 61400, stunde: 160174, t: t - 90 * h}],
       statistik: {tag: reihe(14, ta, 21000), woche: reihe(12, wo, 47000), monat: reihe(12, mon, 60000)}};
   }
   return H;

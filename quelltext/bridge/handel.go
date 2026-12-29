@@ -886,6 +886,116 @@ func (b *buch) perioden(art string, n int, now time.Time) []periode {
 	return out
 }
 
+// ---------------------------------------------------------------- Eigene Routen: gemessene Dauer
+
+// fahrt ist ein abgeschlossener Durchgang: an einem Ort gekauft, an einem anderen alles verkauft.
+type fahrt struct {
+	von, nach, schiff string
+	t0, t1            int64 // erster Einkauf, letzter Verkauf
+	gewinn            int64
+}
+
+const (
+	fahrtMin     = 60 * 1000       // kürzer dauert kein Weg von einem Ort zum anderen
+	fahrtMax     = 3 * 3600 * 1000 // länger: unterbrochen oder am nächsten Tag verkauft, zählt nicht
+	fahrtFenster = 20              // so viele der letzten Durchgänge bestimmen die typische Dauer
+	fahrtAb      = 3               // ab so vielen Durchgängen rechnet das Handelspotenzial mit der gemessenen Dauer
+)
+
+// fahrten liest aus dem Kassenbuch die Durchgänge, deren Dauer sich messen lässt, die ältesten zuerst. Gemessen wird vom
+// Einkauf bis zum letzten Verkauf: Beladen, Start, Flug, Sprungpunkte, Landung, Entladen, Warten und Pausen stecken alle
+// darin, eine reine Ladezeit lässt sich daraus nicht ablesen. Es zählt nur, was die Game.log gemeldet hat (von Hand
+// Eingetragenes trägt die Zeit der Eingabe), was an einem einzigen anderen Ort ganz verkauft wurde und wobei nichts
+// verloren ging. Mehrere Einkäufe derselben Fahrt (zwei Waren, oder eine Ware in zwei Käufen) sind ein Durchgang.
+func (b *buch) fahrten() []fahrt {
+	var l []fahrt
+	for _, v := range b.Vorgaenge {
+		if v.istPlan() || v.Ohne || v.Hand || len(v.Verkaeufe) == 0 || len(v.Verluste) > 0 || v.rest() > 0 {
+			continue
+		}
+		von, nach := norm(v.Ort), norm(v.Verkaeufe[0].Ort)
+		ok := von != "" && nach != "" && von != nach
+		for _, p := range v.Verkaeufe {
+			ok = ok && !p.Hand && norm(p.Ort) == nach
+		}
+		if ok {
+			l = append(l, fahrt{v.Ort, v.Verkaeufe[0].Ort, v.Schiff, v.T, v.ende(), v.gewinn()})
+		}
+	}
+	sort.SliceStable(l, func(i, j int) bool { return l[i].t0 < l[j].t0 })
+	var out []fahrt
+	letzte := map[string]int{}
+	for _, f := range l {
+		k := norm(f.von) + "|" + norm(f.nach) + "|" + norm(f.schiff)
+		if i, da := letzte[k]; da && f.t0 <= out[i].t1 { // gekauft, bevor die erste Ladung verkauft war: dieselbe Fahrt
+			out[i].t1, out[i].gewinn = max(out[i].t1, f.t1), out[i].gewinn+f.gewinn
+			continue
+		}
+		letzte[k] = len(out)
+		out = append(out, f)
+	}
+	n := 0
+	for _, f := range out {
+		if d := f.t1 - f.t0; d >= fahrtMin && d <= fahrtMax {
+			out[n] = f
+			n++
+		}
+	}
+	return out[:n]
+}
+
+// strecke fasst die Durchgänge einer Route mit einem Schiff zusammen.
+type strecke struct {
+	Von    string `json:"von"`
+	Nach   string `json:"nach"`
+	Schiff string `json:"schiff"`
+	N      int    `json:"n"`      // Durchgänge insgesamt
+	Dauer  int64  `json:"dauer"`  // typische Dauer in Sekunden
+	Gewinn int64  `json:"gewinn"` // typischer Gewinn je Durchgang
+	Stunde int64  `json:"stunde"` // typischer Gewinn je Stunde typischer Dauer
+	T      int64  `json:"t"`      // letzter Durchgang
+}
+
+// strecken rechnet die Tabelle „Eigene Routen“. Typisch heißt Median der letzten Durchgänge: Eine einzelne Unterbrechung
+// verschiebt ihn kaum, anders als den Durchschnitt.
+func strecken(l []fahrt) []strecke {
+	type gruppe struct {
+		strecke
+		d, g []float64
+	}
+	var gr []*gruppe
+	nr := map[string]*gruppe{}
+	for _, f := range l {
+		k := norm(f.von) + "|" + norm(f.nach) + "|" + norm(f.schiff)
+		x := nr[k]
+		if x == nil {
+			x = &gruppe{}
+			nr[k] = x
+			gr = append(gr, x)
+		}
+		x.Von, x.Nach, x.Schiff, x.T = f.von, f.nach, f.schiff, f.t1 // Schreibweise des jüngsten Durchgangs
+		x.N++
+		x.d, x.g = append(x.d, float64(f.t1-f.t0)/1000), append(x.g, float64(f.gewinn))
+	}
+	out := make([]strecke, 0, len(gr))
+	for _, x := range gr {
+		ab := max(0, len(x.d)-fahrtFenster)
+		d, g := median(x.d[ab:]), median(x.g[ab:])
+		x.Dauer, x.Gewinn, x.Stunde = int64(math.Round(d)), int64(math.Round(g)), int64(math.Round(g/d*3600))
+		out = append(out, x.strecke)
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].N != out[j].N {
+			return out[i].N > out[j].N
+		}
+		return out[i].T > out[j].T
+	})
+	if len(out) > 200 {
+		out = out[:200]
+	}
+	return out
+}
+
 func (h *handel) zustand(now time.Time) map[string]any { // mit Sperre
 	b := h.buch()
 	t := now.UnixMilli()
@@ -962,7 +1072,8 @@ func (h *handel) zustand(now time.Time) map[string]any { // mit Sperre
 	ort, ortAlt := h.standort(b, now)
 	out := map[string]any{"rev": h.rev, "ortAlt": ortAlt, "kanal": h.kanal, "kanaele": kan, "start": b.Start, "vorgaenge": vs, "buchungen": bu, "schiffe": schiffe, "ort": ort, "summe": sum,
 		"statistik": map[string]any{"tag": b.perioden("tag", 14, now), "woche": b.perioden("woche", 12, now), "monat": b.perioden("monat", 12, now)},
-		"uexAn":     !h.d.UEXAus}
+		"strecken":  strecken(b.fahrten()), "streckenAb": fahrtAb, "logAn": h.logAn(), // ohne Mitlesen der Game.log kommt kein Durchgang dazu
+		"uexAn": !h.d.UEXAus}
 	if b.Start > 0 {
 		out["stand"], out["standT"] = b.Stand, b.StandT
 	}
@@ -1181,7 +1292,7 @@ func (w *webServer) handel(rw http.ResponseWriter, r *http.Request, who caller) 
 	}
 	if r.URL.Path == "/api/handel/routen" {
 		var f routenFilter
-		if !postOK(r) || json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&f) != nil {
+		if !postOK(r) || json.NewDecoder(io.LimitReader(r.Body, 32768)).Decode(&f) != nil { // die Liste ausgeschlossener Orte braucht Platz
 			deny(rw, 400, tx(w.app.lang(r), "ungültige Anfrage"))
 			return
 		}

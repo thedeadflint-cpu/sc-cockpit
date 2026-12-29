@@ -5,6 +5,82 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.18.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+
+### Deutsch
+
+Trading rechnet jetzt die ganze Rundreise mit Rückfracht, lernt aus deinen eigenen Fahrten, wie lange eine Route
+dauert, und hat sechs neue Filter.
+
+#### Neu
+
+- Rückfracht: Zu jeder Route sucht SC Cockpit am Ziel die Ware, die am Einkaufsort am meisten einbringt. Die Liste
+  zeigt den Gewinn hin und zurück und nennt die Rückfracht mit ihrem Anteil; kaUEC/h gilt für die ganze Rundreise.
+  Rückfracht zählt nur mit, wenn die Rundreise damit je Stunde mehr bringt. „Als Plan übernehmen“ legt auf Wunsch
+  beide Pläne an. Abschalten: Taste „Rückfracht“ über der Liste.
+- Eigene Routen: SC Cockpit misst bei jedem Handel aus der `Game.log` die Zeit vom Einkauf bis zum Verkauf. Die
+  Tabelle „Eigene Routen“ (bei den Trading-Logs) zeigt je Route und Schiff die Durchgänge, die typische Dauer, den
+  typischen Gewinn und kaUEC/h. Typisch ist der Median der letzten 20 Durchgänge, damit eine einzelne Unterbrechung
+  wenig verfälscht. Dazu muss „Game.log des Spiels auswerten“ in den Optionen an sein (ab Werk aus).
+- Gemessene statt geschätzter Dauer: Ab drei Durchgängen mit demselben Schiff rechnet das Handelspotenzial auf dieser
+  Strecke mit deiner gemessenen Dauer. Hinter kaUEC/h steht dann die Zahl der Durchgänge, etwa „(12×)“.
+- Sechs Filter: nur Orte mit automatischem Be- und Entladen, keine Orte auf Planeten und Monden, einzelne Orte
+  ausschließen (auch im Fenster der Route), Mindestreserve, Höchstalter der Preise, nur Kisten ab 8, 16, 24 oder 32
+  SCU. Die Taste „Filter“ zeigt, wie viele gerade wirken.
+- Kistengrößen: Die Menge einer Route lässt sich immer aus Kisten zusammensetzen, die beide Orte laut UEX handeln.
+  Nimmt das Ziel nur kleinere Kisten als der Einkaufsort, warnt das Fenster der Route.
+
+#### Geändert
+
+- kaUEC/h: Die Minuten zum Be- und Entladen (ab Werk 10) zählen je Ladung, bisher einmal je Rundreise. Ohne Rückfracht
+  bleibt die Zahl gleich.
+- Gemessene Strecken zeigen meist weniger kaUEC/h als nie geflogene: In der Messung stecken Start, Landung und
+  Wartezeiten, die die Schätzung nicht kennt.
+- Nach dem Update lädt SC Cockpit die Preise einmal neu (wegen der Kistengrößen).
+
+#### Auch in dieser Version
+
+Mit dabei, weil nicht einzeln erschienen: 5.17.0 (reduzierte Kampfansicht mit einstellbaren Warnschwellen,
+Testfunktion, ab Werk aus), 5.16.0 (das Update prüft den Herkunftsnachweis), 5.15.2 (Korrekturen an Waffensumme und
+Raketenwarnung). Siehe `CHANGELOG.md`.
+
+### English
+
+Trading now calculates the whole round trip with return cargo, learns from your own runs how long a route takes, and
+has six new filters.
+
+#### New
+
+- Return cargo: for every route, SC Cockpit looks at the destination for the goods that earn most back at the purchase
+  place. The list shows the profit there and back and names the return cargo with its share; kaUEC/h applies to the
+  whole round trip. Return cargo only counts if it raises the round trip's profit per hour. “Save as plan” can save
+  both plans. Switch off: the “Return cargo” button above the list.
+- My routes: for every trade, SC Cockpit measures the time from purchase to sale from the `Game.log`. The table “My
+  routes” (next to the trade log) shows runs, typical time, typical profit and kaUEC/h per route and ship. Typical
+  means the median of the latest 20 runs, so a single interruption distorts little. This needs “Evaluate the game's
+  Game.log” switched on in the options (off by default).
+- Measured instead of estimated duration: from three runs with the same ship, the trade routes use your measured
+  duration on that leg. The number of runs then follows kaUEC/h, for example “(12×)”.
+- Six filters: only places with automatic loading and unloading, no places on planets and moons, exclude single places
+  (also in a route's window), a minimum reserve, a maximum age of prices, only containers of at least 8, 16, 24 or 32
+  SCU. The “Filters” button shows how many are active.
+- Container sizes: a route's quantity can always be made up of containers that both places trade according to UEX. If
+  the destination only takes smaller containers than the purchase place, the route's window warns.
+
+#### Changed
+
+- kaUEC/h: the minutes for loading and unloading (10 by default) count per cargo run, previously once per round trip.
+  Without return cargo the figure stays the same.
+- Measured legs usually show less kaUEC/h than legs never flown: the measurement includes takeoff, landing and
+  waiting, which the estimate does not know.
+- After the update SC Cockpit reloads the prices once (for the container sizes).
+
+#### Also in this version
+
+Included because they were never released on their own: 5.17.0 (reduced combat view with adjustable warning
+thresholds, test feature, off by default), 5.16.0 (the update checks the provenance attestation), 5.15.2 (fixes to the
+weapon total and the missile warning). See `CHANGELOG.md`.
+
 ## 5.17.0 (29.12.2026), gegenüber 5.16.0 / compared with 5.16.0
 
 ### Deutsch
