@@ -378,3 +378,57 @@ func TestDiscordAnmeldung(t *testing.T) {
 		}
 	})
 }
+
+// Bildschirm teilen ist ab Werk aus. Die frühere Vorgabe „an“ gilt nur weiter, wenn Discord eingerichtet ist.
+func TestDiscordTeilenAbWerkAus(t *testing.T) {
+	lade := func(inhalt string) Config {
+		a := &App{dir: t.TempDir()}
+		if inhalt != "" {
+			if err := os.WriteFile(a.path("sc-cockpit.json"), []byte(inhalt), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		a.loadConfig()
+		return a.cfg
+	}
+	mit := `{"discord":true,"discord_id":"123456789012345678","discord_geheim":"` + testGeheim + `","discord_teilen":`
+	if c := lade(""); c.Discord || c.DiscordTeilen {
+		t.Errorf("ohne Einstellungen: Discord %v, Teilen %v, beides soll aus sein", c.Discord, c.DiscordTeilen)
+	}
+	if c := lade(`{"discord_teilen":true}`); c.DiscordTeilen {
+		t.Error("frühere Vorgabe ohne eingerichtetes Discord: Teilen soll aus sein")
+	}
+	if c := lade(mit + `true}`); !c.DiscordTeilen {
+		t.Error("eingerichtetes Discord mit Teilen: die Wahl soll bleiben")
+	}
+	if c := lade(mit + `false}`); c.DiscordTeilen {
+		t.Error("abgewähltes Teilen soll aus bleiben")
+	}
+}
+
+// Einschalten geht nur mit bestätigter Warnung. Wer das Teilen schon gewählt hat, wird nicht noch einmal gefragt.
+func TestDiscordTeilenBrauchtBestaetigung(t *testing.T) {
+	_, a := startDiscord(t)
+	a.mu.Lock()
+	a.cfg.DiscordTeilen = false
+	a.mu.Unlock()
+	ohne := `{"tu":"speichern","id":"123456789012345678","geheim":"` + testGeheim + `","teilen":true}`
+	mit := strings.Replace(ohne, `"teilen":true`, `"teilen":true,"bestaetigt":true`, 1)
+	if _, m := dcPost(t, a, true, ohne); m["ok"] != false || a.conf().DiscordTeilen || a.conf().DiscordID != "" {
+		t.Errorf("Teilen ohne Bestätigung angenommen: %v", m)
+	}
+	if _, m := dcPost(t, a, true, mit); m["ok"] != true || m["teilen"] != true || !a.conf().DiscordTeilen {
+		t.Errorf("Teilen mit Bestätigung abgelehnt: %v", m)
+	}
+	if _, m := dcPost(t, a, true, ohne); m["ok"] != true || !a.conf().DiscordTeilen {
+		t.Errorf("schon gewähltes Teilen braucht keine zweite Bestätigung: %v", m)
+	}
+	if _, m := dcPost(t, a, true, strings.Replace(ohne, `"teilen":true`, `"teilen":false`, 1)); m["ok"] != true || a.conf().DiscordTeilen {
+		t.Errorf("Abwählen geht ohne Bestätigung: %v", m)
+	}
+	dcPost(t, a, true, mit)
+	dcPost(t, a, true, `{"tu":"vergessen"}`)
+	if c := a.conf(); c.DiscordTeilen || c.DiscordID != "" {
+		t.Error("„Zugang löschen“ soll auch das Teilen ausschalten")
+	}
+}

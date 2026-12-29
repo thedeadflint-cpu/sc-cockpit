@@ -869,7 +869,7 @@ davon ins Internet.
 
 Im Cockpit siehst du, wer im Sprachkanal ist und gerade spricht, schaltest Mikro und Ton, verlässt den Kanal und
 teilst den Bildschirm. Das geht auch vom Tablet aus. Nötig ist die Discord-App auf dem Spielrechner, im Browser
-reicht Discord nicht.
+reicht Discord nicht. Ab Werk ist das Discord-Feld aus.
 
 **Einrichten, einmalig und nur am PC.** Unter Optionen „Discord einrichten“, dann „Einrichten“:
 
@@ -881,8 +881,18 @@ reicht Discord nicht.
 Discord lässt das ohne eigene Freigabe nur für den Besitzer der Anwendung und eingetragene Tester zu. Darum legt
 jeder seine eigene an.
 
-**Bildschirm teilen.** „Spiel teilen“ nimmt das Fenster von Star Citizen, „Auswahl am PC“ überlässt Discord die Wahl.
-Discord beschreibt diesen Befehl nicht offiziell, er kann nach einem Discord-Update ausfallen. Alles andere läuft dann weiter.
+**Deine Anwendung, deine Verantwortung.** Discords Dokumentation sieht diese Schnittstelle für freigegebene Partner
+vor. Wer eine Anwendung anlegt, stimmt selbst den
+[Bedingungen von Discord für Entwickler](https://support-dev.discord.com/hc/articles/8562894815383) zu und ist Discord
+gegenüber für sie verantwortlich. Sieht Discord in einer Anwendung einen Verstoß, kann es sie einschränken oder
+sperren. SC Cockpit steuert nur deinen eigenen Discord, und nur auf einen Tipp im Cockpit.
+
+**Bildschirm teilen.** Ab Werk aus (seit 5.14.4). Wer es will, setzt beim Einrichten den Haken „Bildschirm teilen
+anbieten“ und bestätigt die Warnung, die dann erscheint. Discord beschreibt diesen Befehl nicht öffentlich, und seine
+Bedingungen sehen nur die Nutzung vor, die dokumentiert ist: Du schaltest das Teilen auf eigene Verantwortung ein.
+„Spiel teilen“ nimmt das Fenster von Star Citizen, „Auswahl am PC“ überlässt Discord die Wahl. Nach einem
+Discord-Update kann das Teilen ausfallen, alles andere läuft dann weiter. Wieder aus geht es, wenn du den Haken
+herausnimmst und speicherst, oder mit „Zugang löschen“.
 
 **Mikro.** Endet SC Cockpit, setzt Discord Einstellungen zurück, die ein anderes Programm geändert hat. Ein hier
 ausgeschaltetes Mikro kann dann wieder an sein.
@@ -1113,6 +1123,11 @@ führst du in allen Ansichten über die Optionen vor.
 - **Auswahl beim Start in neuer Reihenfolge.** Die Karten stehen jetzt so: Typ-79-C, Leitstand, Klassik. Die Tasten 1
   bis 3 zählen wie die Karten, 1 öffnet also Typ-79-C und 3 die klassische Ansicht. In den Optionen stehen die drei
   Ansichten unter „Ansicht“ in derselben Reihenfolge.
+- **Bildschirm teilen über Discord nur noch auf Wunsch.** Ab Werk ist es aus. Wer beim Einrichten den Haken
+  „Bildschirm teilen anbieten“ setzt, bekommt eine Warnung und muss sie bestätigen: Discord beschreibt den Befehl nicht
+  öffentlich, du schaltest ihn auf eigene Verantwortung ein. Hast du Discord schon eingerichtet, bleibt deine
+  Einstellung, wie sie ist. Der Abschnitt „Discord“ sagt jetzt auch, dass jeder mit seiner Discord-Anwendung selbst
+  Discords Bedingungen zustimmt.
 - **Sonst bleibt alles.** Die Vorgabe ab Werk ist weiter die klassische Ansicht. Hast du schon eine Ansicht gewählt
   oder „Nicht mehr fragen“ angekreuzt, merkst du nichts.
 
@@ -1862,8 +1877,8 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   noch nicht gelaufen. In Discord selbst ist die Meldung nicht erprobt: Zwei Karten in einer Meldung sendet erst die
   Veröffentlichung dieser Version.
 
-- **5.14.4** (Auswahl beim Start in der Reihenfolge Typ-79-C, Leitstand, Klassik): geprüft im Test-Browser mit der
-  Demo.
+- **5.14.4** (Auswahl beim Start in der Reihenfolge Typ-79-C, Leitstand, Klassik; Bildschirm teilen über Discord nur
+  auf Wunsch): geprüft im Test-Browser mit der Demo.
   - Auswahl beim Start und Wechsel der Ansicht, 696 Punkte (bisher 606), alle bestanden: drei Karten in 15
     Bildschirmgrößen auf Deutsch und Englisch. Neu darin, je Größe und Sprache: Die Karten heißen und stehen in der
     neuen Reihenfolge, nebeneinander von links nach rechts und auf dem Handy von oben nach unten, und bei einem
@@ -1875,9 +1890,16 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Die Tests im Programm laufen durch (der Test der Auswahl kennt die neue Reihenfolge), das Windows-Programm lässt
     sich bauen, die Probe der Discord-Meldung besteht. Die Vorschaubilder von Typ-79-C sind neu aufgenommen (sie
     zeigen die Versionsnummer).
+  - Bildschirm teilen über Discord, 72 Punkte, alle bestanden: das Formular „Discord einrichten“ in Klassik, Leitstand
+    und Typ-79-C und auf Handygröße, auf Deutsch und Englisch. Bei einem frischen Profil ist der Haken nicht gesetzt.
+    Wer ihn setzt, sieht die Warnung, und „Speichern und verbinden“ ruht, bis er bestätigt oder ablehnt; nichts ragt
+    über den Rand. Ohne Bestätigung lehnt auch das Programm das Einschalten ab und nennt den Grund in der Sprache der
+    Seite. Ein schon eingeschaltetes Teilen fragt nicht noch einmal, „Zugang löschen“ schaltet es aus. Dazu zwei neue
+    Tests im Programm: Vorgabe und frühere Einstellungen, Bestätigung.
+  - Die Warnung angesehen: Klassik auf Deutsch, Handygröße auf Englisch.
 
-  Nicht gelaufen sind die Prüfungen der Ansichten selbst: An ihnen hat sich nichts geändert. Nicht geprüft unter
-  echtem Windows.
+  Nicht gelaufen sind die Prüfungen der Ansichten selbst: An ihnen hat sich bis auf das Formular „Discord einrichten“
+  nichts geändert. Nicht geprüft unter echtem Windows und nicht mit dem echten Discord.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

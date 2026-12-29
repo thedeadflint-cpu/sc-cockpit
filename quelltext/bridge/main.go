@@ -83,11 +83,14 @@ type App struct {
 func (a *App) path(name string) string { return filepath.Join(a.dir, name) }
 
 func (a *App) loadConfig() {
-	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true, DiscordTeilen: true}
+	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true}
 	if b, err := os.ReadFile(a.path("sc-cockpit.json")); err == nil {
 		if err := json.Unmarshal(b, &a.cfg); err != nil {
 			log.Printf("Einstellungen unlesbar, nutze Standardwerte: %v", err)
 		}
+	}
+	if a.cfg.DiscordID == "" {
+		a.cfg.DiscordTeilen = false // bis 5.14.3 stand die Vorgabe auf an: Ohne eingerichtetes Discord hat das niemand gewählt
 	}
 	if a.cfg.Port < 1024 || a.cfg.Port > 65535 {
 		a.cfg.Port = 8942

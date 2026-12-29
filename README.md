@@ -721,9 +721,19 @@ application in the [Discord Developer Portal](https://discord.com/developers/app
 the request in Discord. If Discord refuses, add yourself under “App Testers”. Without approval by Discord this only
 works for the owner of the application and its testers, so everyone creates their own.
 
-Screen sharing uses a command that Discord does not officially document, so a Discord update may break it. When SC
-Cockpit closes, Discord resets settings changed by other programs: a mic you muted here may be live again. Nothing
-from the game is sent to Discord. Client secret and sign-in are stored unencrypted in `sc-cockpit.json` and
+**Your application, your responsibility.** According to Discord's documentation, this interface is intended for
+approved partners. By creating an application you accept
+[Discord's developer terms](https://support-dev.discord.com/hc/articles/8562894815383) yourself and are responsible
+for it towards Discord. If Discord sees a violation in an application, it can restrict or disable it. SC Cockpit only
+controls your own Discord, and only on a tap in the cockpit.
+
+**Screen sharing** is off by default (since 5.14.4). If you want it, tick “Offer screen sharing” during setup and
+confirm the warning that appears. Discord does not document this command publicly, and its terms only provide for use
+as documented: you switch screen sharing on at your own risk. A Discord update may break it. To switch it off again,
+untick the box and save, or use “Delete access”.
+
+When SC Cockpit closes, Discord resets settings changed by other programs: a mic you muted here may be live again.
+Nothing from the game is sent to Discord. Client secret and sign-in are stored unencrypted in `sc-cockpit.json` and
 `discord-token.json` next to the program, so do not share these files.
 
 ## Performance
@@ -850,6 +860,10 @@ and `browser-profil` (a browser profile used only for the dashboard).
 - **The chooser at startup in a new order.** The cards now come like this: Typ-79-C, Leitstand, Classic. Keys 1 to 3
   count like the cards, so 1 opens Typ-79-C and 3 the classic view. In the options, the three views under “View” are
   in the same order.
+- **Screen sharing through Discord only on request.** It is off by default. If you tick “Offer screen sharing” during
+  setup, you get a warning and have to confirm it: Discord does not document the command publicly, and you switch it
+  on at your own risk. If you have already set up Discord, your setting stays as it is. The “Discord” section now
+  also says that everyone accepts Discord's terms themselves with their own Discord application.
 - **Everything else stays.** The default out of the box is still the classic view. If you have already chosen a view
   or ticked “Don’t ask again”, you will not notice anything.
 
@@ -1508,7 +1522,8 @@ run: nothing changed in them. The check box “Offer screen sharing” was check
 not yet run with the real game and a real Game.log. The message has not been tried in Discord itself: two cards in
 one message are first sent when this version is published.
 
-5.14.4 (chooser at startup in the order Typ-79-C, Leitstand, Classic), tested in the test browser with the demo. The
+5.14.4 (chooser at startup in the order Typ-79-C, Leitstand, Classic; screen sharing through Discord only on request),
+tested in the test browser with the demo. The
 chooser and switching views, 696 points (606 before), all passed: three cards at 15 screen sizes in German and
 English. New in it, per size and language: the cards are named and placed in the new order, side by side from left to
 right and on a phone from top to bottom, and with an empty profile the “Default” label and the focus are on the
@@ -1517,8 +1532,14 @@ the same order, and switching works in both directions. As before: “Don’t as
 the notice without WebGL 2, a rotated monitor, small screens. The chooser was looked at in landscape and portrait in German and at
 phone size in English. The tests in the program pass (the test of the chooser knows the new order), the
 Windows program builds, the test of the Discord message passes. The preview pictures of Typ-79-C were taken again
-(they show the version number). The checks of the views themselves did not run: nothing about them has changed. Not
-tested under real Windows.
+(they show the version number). Screen sharing through Discord, 72 points, all passed: the “Set up Discord” form in
+Classic, Leitstand and Typ-79-C and at phone size, in German and English. With a fresh profile the box is not ticked.
+Ticking it shows the warning, and “Save and connect” rests until you confirm or decline; nothing runs over the edge.
+Without the confirmation the program itself refuses to switch it on and gives the reason in the language of the page.
+Screen sharing that is already on does not ask again, and “Delete access” switches it off. Two new tests in the
+program cover the default with earlier settings and the confirmation. The warning was looked at in Classic in German
+and at phone size in English. The checks of the views themselves did not run: apart from the “Set up Discord” form,
+nothing about them has changed. Not tested under real Windows and not with the real Discord.
 
 Not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
