@@ -11,6 +11,7 @@ source code, file names, switches and the workflows under Actions are German and
 | `quelltext/werkzeug` | tools: generate game data, find missing translations |
 | `pruefwerkzeug` | rebuilt game and test scripts, see `pruefwerkzeug/README.md` |
 | `lizenzen`, guides, `CHANGELOG.md` | belong in the finished package (`paket.sh`) |
+| `bilder`, `SECURITY.md` | for GitHub only: pictures at the start of the guides, security notes and how to report. Not in the package |
 
 ## Making changes
 
@@ -39,6 +40,8 @@ auf deutsch und englisch”). Whoever changes one version changes the other in t
 | Guides of the tools | `LIESMICH.md` in the folder | `README.md` next to it, shorter |
 | Change list | `CHANGELOG.md`, per version the part `### Deutsch` | the same section, part `### English` |
 | The project's own notices in `lizenzen` | at the top of the file | below, after the line “English” |
+| Security notes | `SECURITY.md`, part “Deutsch” | the same file, part “English” |
+| Pictures at the start of the guides | `bilder/*-de.webp` | `bilder/*-en.webp` |
 | Interface | text in the source code | dictionary `quelltext/ui/i18n` |
 | Texts of the program outside the pages | text in the source code | table `txEN` in `bridge/profile.go` |
 | Notice under every version | `HINWEIS` in `werkzeug/version.py` and `.github/discord/melden.py` | in the same sentence |
@@ -226,6 +229,12 @@ messages, the program's log, the names of files, fields and switches, and the wo
 - The preview pictures of the selection (`bridge/assets/ui/v`) show the demo of each view. When the look of a view or
   the version number changes, `pruefwerkzeug/home/claude/testing/vorschau.py` regenerates them, the two of Typ-79-C
   (landscape and portrait) `pruefwerkzeug/typ79/vorschau.py`.
+- The pictures at the start of `LIESMICH.md` and `README.md` are in the folder `bilder`, one per view in German and
+  one in English. `pruefwerkzeug/anleitungsbilder.cjs` generates all six from the demo; it aborts if the name of the
+  demo pilot would be visible in a picture. Regenerate them when the look of a view changes visibly. The version
+  number in the pictures may lag behind: every new set adds about one megabyte to the history. The folder does not
+  belong in the package, the pictures are seen on GitHub. The start of both guides stays short: what it is,
+  pictures, download, the three views, the notices, then the quick start right away.
 - The fixed addresses `/klassik`, `/leitstand` and `/typ79c` store their view in the profile via `PROF.merkeAnsicht`,
   and only when the page was opened, not when it reloads. If a page wrote into the profile on every load, two devices
   of the same profile with different views would reload each other endlessly (`pruefwerkzeug/stabil/stabil.py`, part
@@ -301,7 +310,9 @@ into the folder `messung`. Times are local time of the PC without a zone.
    python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
    ```
 
-   In `LIESMICH.md` and `README.md`, a section “Neu in …” and “New in …” is added at the top.
+   In `LIESMICH.md` and `README.md`, a section “Neu in …” and “New in …” is added: directly above the newest one so
+   far. These sections are no longer at the start but after „Wenn etwas nicht geht“ and “Troubleshooting”, before
+   „Stand der Prüfung“ and “State of testing”. The start holds the introduction and the quick start.
 2. `python3 quelltext/werkzeug/version.py 5.5.0` sets the number in all places, since 5.14.3 also in the heading of
    `LIESMICH.md` and `README.md`. If the number gets longer or shorter in the process (5.9.1 to 5.10.0), the script
    regenerates the Windows resource and needs the tool `rsrc` for that, see the header of the script. Check in, bring
