@@ -94,7 +94,30 @@ function listeIfcs() {
       schalter('HUD +', W.mm === 'NAVIGATION' ? S.advancedHudEnabledNav : S.advancedHudEnabledScm, 'v_flight_advanced_hud_toggle'), schalter('Nachtsicht', S.flightLightAmplification, 'v_light_amplification_toggle'),
       { z: [U('G-Spitze'), U('zurücksetzen')], a: 'v_ifcs_reset_gmeter_max' }] };
 }
-function listeSchiff() {
+/* Vorflugcheck (Regel im gemeinsamen Teil der Seite: VORFLUG): Am Boden steht er als erste Seite an der Stelle der Schiffsdaten,
+   die Daten folgen als nächste Seite. Jede Zeile trägt vorn ein Zeichen, damit die Stufe nicht allein in der Farbe steht:
+   + in Ordnung, ! gelb, X rot, ? ohne Wertung. Eine Zeile merkt den jetzigen Zustand als Soll; ein vorhandenes, anderes Soll
+   ersetzt erst der zweite Tipp. Nach dem Abheben stehen wieder nur die Daten da. */
+const VF = { frage: 0 }, VF_MARKE = ['?', '+', '!', 'X'], VF_ART = ['matt', '', 'warn', 'rot'];
+const vorflugDa = () => typeof VORFLUG === 'object' && !!W.f && W.gelandet && VORFLUG.an();
+function zeilenVorflug(r) {
+  const frage = VF.frage > performance.now() && !r.gleich, z = r.zeilen.map(x => ({ z: [U(x.n), U(x.w)], art: VF_ART[x.s + 1], marke: VF_MARKE[x.s + 1] }));
+  if (r.kann && r.gleich) z.push({ z: [U('Soll'), U('gemerkt')], marke: '+' });
+  else if (r.kann) z.push({ z: [U(frage ? 'Soll ersetzen?' : 'Soll merken'), U(frage ? 'noch einmal tippen' : 'antippen')], an: frage, art: frage ? 'warn' : '',
+    klick: () => { const s = VORFLUG.pruefe(W.f, sd()); if (!s.kann || s.gleich) return; if (s.soll === 'eigen' && VF.frage < performance.now()) VF.frage = performance.now() + 3500; else { VF.frage = 0; VORFLUG.merke(W.f); } } });
+  return z;
+}
+const sollText = r => r.soll === 'eigen' ? (r.sollTag ? UF('Soll vom {0}', typeof DATUM === 'function' ? DATUM(r.sollTag) : r.sollTag) : U('Soll gemerkt')) : U(r.soll === 'werk' ? 'Soll ab Werk' : 'kein Soll gemerkt');
+function listeSchiff(R, zu) {
+  const daten = listeDaten(); if (!vorflugDa()) return daten;
+  // Erste Seite der Check, aufgefüllt auf volle Seiten, dann die Schiffsdaten. Wie viele Zeilen eine Seite fasst, steht nach dem ersten Malen fest.
+  const r = VORFLUG.pruefe(W.f, sd()); if (!r.zeilen.length) return daten;   // alle Zeilen abgewählt, oder das Spiel meldet zu keiner etwas
+  const z = zeilenVorflug(r), n = zu && zu.n > 0 ? zu.n : 0, voll = n ? Math.ceil(z.length / n) * n : 0, vorn = !n || (zu.ab | 0) < voll / n;
+  while (z.length < voll) z.push({ z: ['', ''] });
+  return { kopf: vorn ? U('Vorflugcheck') : daten.kopf, neben: vorn ? (r.offen ? UF('{0} offen', r.offen) : U('alles klar')) : daten.neben, fuss: vorn ? sollText(r) : daten.fuss, fussArt: vorn ? '' : daten.fussArt || '',
+    zeilen: n && daten.zeilen.length ? z.concat(daten.zeilen) : z, leer: daten.leer };
+}
+function listeDaten() {
   const S = sd();
   if (!S) return { kopf: W.schiff, zeilen: [], leer: UF('Für „{0}“ liegen keine Daten vor.', W.klasse || W.schiff), fuss: '' };
   const z = [['Rolle', S.role], ['Besatzung', S.crew], ['Länge × Breite', NF1.format(S.l) + ' × ' + NF1.format(S.w) + ' m'], ['Masse', gr(S.mass) + ' kg'], ['Fracht', S.cargo + ' SCU'], ['Tempo SCM / Boost / Max', S.scm + ' / ' + S.boost + ' / ' + S.max + ' m/s'],

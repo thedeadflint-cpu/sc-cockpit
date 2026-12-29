@@ -15,7 +15,8 @@ Der Inhalt: zwölf Reiter (Auto, Flug, Kampf, Turret, Scan, Bergbau, Bergung, Ta
 Inventar). Die meisten zeigen alles auf einem Schirm, „Zu Fuß“ hat zwei Blätter, Trading drei, Inventar zwei, und ein
 Schiff mit Störgerät oder EMP bekommt in Kampf ein zweites. Zusammen sind das 15 Blätter und das eine nach Bedarf. Mit
 der Testfunktion „Reduzierte Kampfansicht“ (seit 5.17.0, seit 5.19.0 ab Werk an) steht in Kampf und Turret das Blatt
-„Übersicht“ davor. Das Fenster der Schnellbefehle hat immer sechzehn Plätze.
+„Übersicht“ davor. Seit 5.20.0 steht am Boden der Vorflugcheck (ab Werk an) als erste Seite vor den Schiffsdaten. Das
+Fenster der Schnellbefehle hat immer sechzehn Plätze.
 
 Was es nicht mehr gibt:
 
@@ -363,6 +364,22 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   `gefecht-alarm`, `gefecht-turret` und `gefecht-turret-sprung`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`,
   `bedienung.cjs` einen eigenen Abschnitt. Ein Werkzeug, das das gewohnte Blatt meint, schaltet ausdrücklich aus
   (`GEFECHT.schalte(false)`) und löscht am Ende den Eintrag `gefecht` aus dem Profil: Das ist der Zustand ab Werk.
+- Vorflugcheck (seit 5.20.0, ab Werk an, Regel `VORFLUG` in `ui/gemeinsam.js`, siehe `ENTWICKLUNG.md`): Steht das
+  Schiff am Boden, stellt `listeSchiff` in `blatt/blaetter.js` den Check als erste Seite vor die Schiffsdaten. Das
+  gilt auf den Blättern, die diese Tafel tragen (`TAFELN_SCHIFF`): „Lage“ im Reiter Flug, „Bergbau“ und „Strahl“.
+  `zeilenVorflug` baut die Zeilen aus `VORFLUG.pruefe`. Jede beginnt mit einem Zeichen (`marke`): „+“ in Ordnung, „!“
+  gelb, „X“ rot, „?“ ohne Wertung, denn unter einer Raketenwarnung ist der ganze Schirm rot. Die Seite wird mit leeren
+  Zeilen aufgefüllt, damit die Schiffsdaten auf einer neuen Seite beginnen; wie viele Zeilen eine Seite fasst, steht
+  erst nach dem ersten Malen fest (`zu.n`). Kopf, Nebenzeile und Fuß gehören zur gezeigten Seite: vorn „Vorflugcheck“,
+  die Zahl der offenen Zeilen und wogegen verglichen wird (`sollText`), dahinter wie bisher. Die Zeile „Soll merken“
+  trägt `klick` und ist die einzige berührbare Zeile der Tafel. Ein Tipp merkt das Soll; ist schon eines da, fragt der
+  erste Tipp nach („Soll ersetzen?“, dreieinhalb Sekunden lang). Sie sendet nichts ans Spiel und ist mit „Bedienung
+  sperren“ gesperrt. Entspricht der Zustand dem Soll, steht dort „Soll gemerkt“ ohne Tipp. `regie.js` ruft
+  `VORFLUG.neu` mit jedem Paket und zeigt den Hinweis beim Abheben als Banner für sieben Sekunden und im
+  Fernschreiber, mit dem Hinweiston nur, wenn Töne an sind. Die Optionen setzen Schalter, Zeilen und Grenzen selbst
+  (`vorflug.neu` in `optionen.js`). `teilbild.cjs` hat dafür die Szene `flug-gelandet`, `ruhe.cjs` die Fälle
+  `still-flug-gelandet` und `ruhig-flug-gelandet`, `bedienung.cjs` einen eigenen Abschnitt. Die Demo steht nie am
+  Boden: Ein Prüfwerkzeug setzt dafür `TYP79.DEMO.D.gelandet = true` und `D.raum = false`.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel. Gesendet wird nur in `Regie.sende`, und nur aus einem Tipp
   des Spielers: eine Aktion je Tipp. Notausstieg, Schleudersitz und „Fracht abwerfen“ lösen erst aus, wenn die Taste
   gehalten wurde (`halten` am Blatt, die Dauer misst das Gerät auf der Uhr der Engine).
@@ -479,12 +496,12 @@ Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright geg
 |---|---|
 | `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse, Farbschema |
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
-| `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), Todesbild |
+| `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), die Zeile „Soll merken“ des Vorflugchecks, Todesbild |
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe. Dazu die Kantenglättung: ab Werk aus, das Häkchen glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil |
-| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 24 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren, eine Warnschwelle der reduzierten Kampfansicht, ein Sprung im reduzierten Turret). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
+| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 25 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren, eine Warnschwelle der reduzierten Kampfansicht, ein Sprung im reduzierten Turret, „Soll merken“ und eine Grenze des Vorflugchecks). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
 | `schirmbild.cjs` | der direkte Leseweg des Schirms (`matFein`) gegen den Weg über die verkleinerten Kopien: dasselbe Bild auf den Wert genau, quer, hochkant und in Full HD, mit Gegenprobe |
 | `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit in neun Szenen (seit 5.17.0 auch das Blatt „Übersicht“ der reduzierten Kampfansicht), getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0). `--setze='{"ruhig":true}'` stellt Optionen für den Lauf, `--dauer=2` die gemessene Laufzeit in Sekunden (für Szenen mit Alarm) |
-| `ruhe.cjs` | Ruhe: lässt das Gerät im Takt laufen wie im Betrieb, rechnet jedes übersprungene Bild trotzdem und vergleicht es Farbwert für Farbwert mit dem gezeigten. 41 Fälle (Krisseln in drei Stufen, jedes Blatt ohne Krisseln und Puls-Animation und mit „Bewegung reduzieren“, Alarm, Tod, Aus- und Einschalten, Eingriffe), je mit Kontrolle. Zählt die gerechneten Bilder. Teil 2: die gewählte Bildrate an Bildschirmen mit 60 und 144 Hz. Einmal quer, einmal hochkant |
+| `ruhe.cjs` | Ruhe: lässt das Gerät im Takt laufen wie im Betrieb, rechnet jedes übersprungene Bild trotzdem und vergleicht es Farbwert für Farbwert mit dem gezeigten. 49 Fälle (Krisseln in drei Stufen, jedes Blatt ohne Krisseln und Puls-Animation und mit „Bewegung reduzieren“, Alarm, Schaden am Schiffsbild, reduzierte Kampfansicht, Vorflugcheck am Boden, Tod, Aus- und Einschalten, Eingriffe), je mit Kontrolle. Zählt die gerechneten Bilder. Teil 2: die gewählte Bildrate an Bildschirmen mit 60 und 144 Hz. Einmal quer, einmal hochkant |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen und ihre Reihenfolge (seit 5.14.4: Typ-79-C, Leitstand, Klassisch), Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
 | `kulisse.cjs` | die erfundenen Systemzeilen: jede Zeile deutsch und englisch gegen die Regeln (Kennung, verbotene und verwechselbare Wörter, Bauteile nur als Buchhaltung unter LOG, Zeichen, Breite hochkant), die Auswahl (ein Eintrag je Auftritt, keine frühe Wiederholung, zu Fuß nichts über Schiffstechnik), dazu das Verhalten quer und hochkant (matt, stumm, Block unter den echten Zeilen, echte Meldung, Tipp, Banner, Tod, Bewegung reduzieren, Schalter, anderes Format) und wie oft sie kommen |

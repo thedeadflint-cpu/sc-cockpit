@@ -1,4 +1,4 @@
-# SC Cockpit 5.19.0
+# SC Cockpit 5.20.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -231,6 +231,72 @@ are in an armistice zone, and there they almost always exist. This is an approxi
 
 “Open mobiGlas” opens the mobiGlas, where you book the service. “Later” closes the prompt
 until the next landing. The prompt appears in the pilot seat only.
+
+**Pre-flight check.** Since 5.20, on the ground all three views show line by line whether the ship is ready for
+takeoff, each line with a traffic light. The pre-flight check only displays: it sends nothing to the game and triggers
+nothing. It is on by default. Switch, limits and references belong to the profile and so apply in all three views.
+
+| Line | What it shows | Yellow | Red |
+|---|---|---|---|
+| Shields | level in percent | at 95 % or less | at 50 % or less, and when the shield generators are off |
+| Hull | level in percent | at 99 % or less | at 75 % or less |
+| Hydrogen | fill level in percent | at 90 % or less | at 25 % or less |
+| Quantum | fill level in percent | at 90 % or less | at 20 % or less |
+| Weapons | reported weapons against your reference, for example “6 / 6” | more weapons than in the reference | a weapon from the reference is missing |
+| Decoys and Noise | supply against the reference, for example “14 / 48” | below the reference | at a quarter of the reference or less |
+| Doors | “open” or “closed” | open | never |
+| Systems | “on”, or what is off: power plant, thrusters, cooling | one of them is off | never |
+| Warning lights | faults and notices on power, cooling, thrusters, weapons, shield generators, quantum drive and radar | never | a fault |
+
+- **Reference:** the game does not know what should be on board in weapons, decoys and noise. You save it yourself:
+  when the ship stands the way you want to take off, tap “Save reference”. It records the weapons by kind and number
+  and the number of decoys and noise. The reference applies per ship and seat, because a turret seat reports other
+  weapons than the pilot seat. When the state matches the reference, it reads “Reference saved”. An existing reference
+  is only replaced by a second tap within three and a half seconds (“Replace reference?”). A profile keeps 20
+  references; after that the oldest one goes.
+- **Without your own reference**, the stock supply from the ship data applies to decoys and noise (“Stock
+  reference”). The same holds if you tap “Save reference” with empty launchers. The weapons stay unrated (“6, no
+  ref.”). If SC Cockpit knows no stock supply for a ship, decoys and noise stay unrated as well.
+- **Unrated** means: the line is shown but does not count as open. That is the case for everything the game does not
+  report or that has no reference, and for a notice from the warning lights (“Notice: Weapons”). The game switches
+  notices on without a recognizable reason too, see “Weapon messages”. A fault is red. If there are more than fit into
+  the line, the rest is shown as a number: “Fault: Cooling, Thrusters, +2”. In Classic and Leitstand the mouse pointer
+  on the line names them all.
+- **Not by color alone:** in Classic and Leitstand green is a filled diamond, yellow an empty diamond, red a cross and
+  “unrated” a dash. In Typ-79-C the line starts with “+”, “!”, “X” or “?”.
+- **Classic:** on the ground the “Checklist” window shows the pre-flight check instead of the fixed list “Before
+  takeoff”: at the top “Pre-flight check: 2 open” or “Pre-flight check: all clear”, below it the lines, in the window
+  header the button “Save reference”. Next to it is what it compares against: “Reference from 2026-12-29”, “Stock
+  reference” or “no reference saved”. In a narrow window this note gives way to the button. The window is hidden in
+  the default arrangement. That is why the flight instruments have the new field “Pre-flight check” next to “Ground”,
+  with “all clear” or the number of open lines and their names, the red ones first. A tap on the field shows and hides
+  the checklist. The “Turret” tab does not have the window.
+- **Leitstand:** the “Checklist” field on the “Flight” sheet shows the pre-flight check. On the “Leitstand” sheet it
+  takes the place of the “Quantum” field while the ship is on the ground. The sheet switches one second after
+  touchdown and back one second after takeoff. Next to the button “Save reference” there is no room for the note
+  about the reference there.
+- **Typ-79-C:** on the ground the pre-flight check is the first page of the panel with the ship data (sheets
+  “Situation”, “Mining” and “Beam”); the ship data follows as the next page. At the top it reads “Pre-flight check”
+  and “2 open” or “all clear”, at the bottom the note about the reference. The line “Save reference, tap” saves the
+  reference. With “Lock controls” this line is locked too.
+- **Notice on takeoff:** if you take off in the pilot seat while a line is red, a notice names once which one. Classic
+  and Leitstand show the notice “Pre-flight check not clear”, Typ-79-C a yellow banner for seven seconds and the lines
+  on the teletype, plus the notice tone if sounds are on. What counts is the last state on the ground. The notice only
+  comes if the ship stood for five seconds before, at most once a minute, and not if the game was silent for more
+  than ten seconds in between. Yellow lines do not trigger it.
+- **Settings** (Options, “Pre-flight check”): switch the pre-flight check off altogether, switch off the notice on
+  takeoff, deselect single lines, set the limits “yellow at” and “red at” per value, and forget single references
+  again. “At” means: at this value or below; the whole number on the screen is compared. For decoys and noise the
+  value is the share of the reference in percent, rounded down: with the default 99, anything below the reference is
+  yellow. Red is never above yellow. “Reset limits” restores the defaults. The limits apply to the pre-flight check
+  only. Switched off, or with no line selected, the checklist shows “Before takeoff” again, the field in the flight
+  instruments is gone, the Leitstand keeps “Quantum”, and Typ-79-C shows the ship data right away.
+- **What the pre-flight check does not know:** the game reports neither missile stock nor ammunition. It reports
+  weapons, decoys and noise only at a seat with weapon control. At another seat these lines read “not reported”, and
+  “Save reference” is missing. It reports the doors as one state for the whole vehicle. Notices and faults of the
+  thrusters only count in SCM mode, see “Thruster messages”. The pre-flight check has not yet been tested with the
+  real game: whether the game reports all weapons on the ground and whether the default limits fit will only show in
+  flight.
 
 **Picture glitch on hits.** When the hull loses 2 % or more at once, the picture jolts briefly; in Typ-79-C the
 picture of the tube glitches briefly. This is a switch of its own, on by default, under Options, Animations. Since
@@ -469,6 +535,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Pre-flight check | “Pre-flight check on the ground” (on by default), “Notice on takeoff with a red line”, a switch per line, per value the limits “yellow at” and “red at” with “Reset limits”, plus the list “Saved references” with “Forget this reference”. See “Pre-flight check” |
 | Test features | new and not yet proven in the real game: “Reduced combat view” (on by default since 5.19; switched off, Combat and Turret show the familiar view) and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
@@ -538,8 +605,8 @@ largest field there instead.
 
 | Sheet | Fields |
 |---|---|
-| Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, tanks and destination |
-| Flight | instruments, flight control, doors and hatches, pilot, checklist |
+| Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, Quantum with drive and destination. On the ground the checklist with the pre-flight check takes the place of “Quantum” |
+| Flight | instruments, flight control, doors and hatches, pilot, checklist (on the ground the pre-flight check) |
 | Combat and Turret (default since 5.19: reduced combat view) | shield with a large top view of the ship in the ring of its shield faces, combat values (in Turret with arrival, destination and distance left instead of decoys and noise), missile defense, boost, state |
 | Combat, familiar view (reduced combat view off) | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
 | Interdiction or EMP (only on these ships) | device with stock values, range as a top view, manual timer, “Before triggering”, state |
@@ -611,7 +678,7 @@ directly.
 | Tab | Sheets |
 |---|---|
 | Auto | follows the mode in the game |
-| Flight | Situation: the flight instrument with compass ring, speed, altitude, climb rate, G load and boost; next to it assists and ship data |
+| Flight | Situation: the flight instrument with compass ring, speed, altitude, climb rate, G load and boost; next to it assists and ship data, on the ground with the pre-flight check as the first page |
 | Combat | Weapons: missile warner, ship weapons with stock values, firepower by range, missiles, countermeasures. On ships with a jamming device or EMP also Interdiction or EMP |
 | Turret | Turret: like Combat, with the turret's commands |
 | Scan | Scan |
@@ -1051,6 +1118,28 @@ and `browser-profil` (a browser profile used only for the dashboard). Since 5.15
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
 
+
+## New in 5.20.0
+
+New: the pre-flight check. On the ground, all three views show line by line, each with a traffic light, whether the
+ship is ready for takeoff. “Pre-flight check” above has the details.
+
+- **Ten lines with a traffic light:** shields, hull, hydrogen, quantum, weapons, decoys, noise, doors, systems and
+  warning lights, each green, yellow or red. The pre-flight check only displays and triggers nothing. It is on by
+  default and can be switched off in the options under “Pre-flight check”.
+- **Your own reference per ship and seat:** “Save reference” records which weapons and how many decoys and noise
+  should be on board. After that it reads, for example, “Weapons 6 / 6”, “Decoys 14 / 48”, “Noise 0 / 5”. Without
+  your own reference, the stock supply applies to decoys and noise, and the weapons stay unrated.
+- **Where it is:** in Classic in the “Checklist” window and in short in the new “Pre-flight check” field in the flight
+  instruments, in Leitstand in the “Checklist” field of the sheets “Leitstand” and “Flight”, in Typ-79-C as the first
+  page of the ship data.
+- **Adjustable:** every line can be deselected, and you set the limits for yellow and red per value yourself.
+- **Notice on takeoff:** if you take off with a red line, a notice names once what was red. Can be switched off.
+- **Changed:** on the ground the checklist of Classic and Leitstand shows the pre-flight check instead of the fixed
+  list “Before takeoff”. On the “Leitstand” sheet the “Checklist” field takes the place of the “Quantum” field while
+  on the ground. With the pre-flight check switched off, both are as before.
+- **What it does not know:** the game reports neither missile stock nor ammunition. It reports weapons, decoys and
+  noise only at a seat with weapon control. The pre-flight check has not yet been tested with the real game.
 
 ## New in 5.19.0
 
@@ -2127,7 +2216,42 @@ startup, resolution and graphics, the figure, the invented lines, the sounds and
 and Turret, or only through the sheet that happens to be shown. The older scripts with fixed paths have been adapted
 to the new default in text only (`up52.sh` switches the reduced version off in the profiles) and did not run.
 
-Not tested: trading from 5.18 with the real game: whether the measured duration from a real `Game.log` is right (I
+5.20.0 (pre-flight check on the ground in all three views, your own reference per ship and seat), tested in the test
+browser without a graphics card, with the demo's sample data and against the rebuilt game. The rule without a browser
+(new tool `vorflug/vorflug.cjs`, 313 points, with a clock set by hand): on by default, reading stores nothing, every
+limit exactly at the value, just above and below, unusable input and profiles, the reference per ship and seat, each
+of the ten lines, deselected lines and the notice on takeoff (pilot seat only, red lines only, only after five seconds
+on the ground, at most once a minute). Of 29 faults built in on purpose one went unnoticed at first (one noise less
+than in the reference still counted as “Reference saved”); the test was extended for it and now detects all of them.
+The path from the game to the picture (new tool `vorflug/ansichten.py`, 172 points each in German and English):
+Classic, Leitstand and Typ-79-C at the same time against the rebuilt game, each in its own profile. An F7A Mk II with
+a reference of 6 weapons, 48 decoys and 5 noise shows “14 / 48” in yellow and “0 / 5” in red everywhere when it has 14
+decoys and no noise. In addition “Save reference” with a real click, the question before replacing and its expiry, own
+limits from the input fields, deselecting single lines, a missing weapon, an open door, thrusters off, faults, takeoff
+with a red line (exactly one notice) and landing, a reference of its own at the gunner seat, a seat without weapon
+control, switching off and on, reloading. In every step no name and no value is cut off, and no page reports an error.
+Eight faults built in on purpose were all detected, and the test fails on the state before the fixes below. Typ-79-C
+with the new scenes on the ground: partial frame equals full frame in landscape, portrait and fine, 2367 checks, 2274
+intermediate frames and 6912 texture comparisons without a finding. Rest in the picture, 49 cases in landscape and
+portrait, two of them new: 9140 frames, 3139 of them skipped and compared, none would look different. The pointer test
+in landscape and portrait, 252 points each, six of them new: the line “Save reference” can be hit, with the lock a tap
+stores nothing, without it exactly one reference, and nothing goes to the game. Found and fixed on the way: in Classic
+the default window cut off long values in “Systems”, and the note about the reference was missing next to the button.
+Red and green were both a filled diamond, so only the color told them apart; red is now a cross. In English “no
+reference” was too long for the narrow lines (“no ref.”), and from three faults at once the line “Warning lights” did
+not fit. The rest is now shown as a number; all 254 possible lists were measured in the three views and both
+languages. The picture checks of Typ-79-C ran before this last change: there it only changes texts. Looked at in all
+three views, in German and English, Classic also on a screen turned to portrait. On the state merged with 5.19.0,
+everything without a finding: the program tests, the Windows build, both view tests (pre-flight check 172 points per
+language, reduced combat view 156), stability (65 points), the pointer test in landscape and six of the 25
+partial-frame scenes in landscape. Not repeated on that state: the other scenes, portrait, fine resolution and the
+rest in the picture.
+
+Not tested: the pre-flight check (5.20) with the real game: whether it reports all weapons on the ground and does so
+in every situation, what it really leaves out at a seat without weapon control, whether “landed” arrives reliably in
+hangars and on landing pads, and whether the default limits fit (shields 95 and 50 percent, hull 99 and 75, hydrogen
+90 and 25, quantum 90 and 20, decoys and noise 99 and 25 percent of the reference). Also not tested: trading from 5.18
+with the real game: whether the measured duration from a real `Game.log` is right (I
 staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
 that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says about
 automatic loading and container sizes matches what the terminals in the game really offer. How well the estimated

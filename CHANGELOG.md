@@ -5,6 +5,61 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.20.0 (30.12.2026), gegenüber 5.19.0 / compared with 5.19.0
+
+### Deutsch
+
+Neu ist der Vorflugcheck: Am Boden zeigen alle drei Ansichten Zeile für Zeile mit Ampel, ob das Schiff startklar ist.
+
+#### Neu
+
+- Vorflugcheck am Boden: Schilde, Rumpf, Wasserstoff, Quantum, Waffen, Decoys, Noise, Türen, Anlagen und
+  Warnleuchten, jede Zeile grün, gelb oder rot. Er zeigt nur an und löst nichts aus. Ab Werk an, abschaltbar in den
+  Optionen unter „Vorflugcheck“.
+- Eigenes Soll je Schiff und Sitz: „Soll merken“ hält fest, welche Waffen und wie viele Decoys und Noise an Bord sein
+  sollen. Danach steht dort etwa „Waffen 6 / 6“, „Decoys 14 / 48“, „Noise 0 / 5“. Ohne eigenes Soll gilt für Decoys
+  und Noise der Bestand ab Werk, die Waffen bleiben ohne Wertung.
+- Wo er steht: in der Klassik im Fenster „Checkliste“ und kurz im neuen Feld „Vorflugcheck“ bei den
+  Fluginstrumenten, im Leitstand im Feld „Checkliste“ der Blätter „Leitstand“ und „Flug“, in Typ-79-C als erste Seite
+  bei den Schiffsdaten.
+- Einstellbar: Jede Zeile lässt sich abwählen, und die Grenzen für Gelb und Rot stellst du je Wert selbst ein.
+- Hinweis beim Abheben: Hebst du mit einer roten Zeile ab, nennt eine Meldung einmal, was rot war. Abschaltbar.
+- Was er nicht weiß: Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise meldet es nur an
+  einem Platz mit Waffensteuerung. Mit dem echten Spiel ist der Vorflugcheck noch nicht geprüft.
+
+#### Geändert
+
+- Klassik und Leitstand: Die Checkliste zeigt am Boden den Vorflugcheck statt der festen Liste „Vor dem Start“. Mit
+  ausgeschaltetem Vorflugcheck steht die alte Liste wieder da.
+- Leitstand: Im Blatt „Leitstand“ steht am Boden das Feld „Checkliste“ an der Stelle des Felds „Quantum“.
+
+### English
+
+New: the pre-flight check. On the ground, all three views show line by line, each with a traffic light, whether the
+ship is ready for takeoff.
+
+#### New
+
+- Pre-flight check on the ground: shields, hull, hydrogen, quantum, weapons, decoys, noise, doors, systems and warning
+  lights, every line green, yellow or red. It only displays and triggers nothing. On by default; switch it off in the
+  options under “Pre-flight check”.
+- Your own reference per ship and seat: “Save reference” records which weapons and how many decoys and noise should
+  be on board. After that it reads, for example, “Weapons 6 / 6”, “Decoys 14 / 48”, “Noise 0 / 5”. Without your own
+  reference, the stock supply applies to decoys and noise, and the weapons stay unrated.
+- Where it is: in Classic in the “Checklist” window and in short in the new “Pre-flight check” field next to the
+  flight instruments, in Leitstand in the “Checklist” field of the sheets “Leitstand” and “Flight”, in Typ-79-C as the
+  first page of the ship data.
+- Adjustable: every line can be deselected, and you set the limits for yellow and red per value yourself.
+- Notice on takeoff: if you take off with a red line, a notice names once what was red. Can be switched off.
+- What it does not know: the game reports neither missile stock nor ammunition. It reports weapons, decoys and noise
+  only at a seat with weapon control. The pre-flight check has not yet been tested with the real game.
+
+#### Changed
+
+- Classic and Leitstand: on the ground the checklist shows the pre-flight check instead of the fixed list “Before
+  takeoff”. With the pre-flight check switched off, the old list is back.
+- Leitstand: on the ground, the sheet “Leitstand” shows the “Checklist” field in place of the “Quantum” field.
+
 ## 5.19.0 (30.12.2026), gegenüber 5.18.0 / compared with 5.18.0
 
 Im Versionstext auch / Also in the release text: 5.17.0, 5.16.0, 5.15.2

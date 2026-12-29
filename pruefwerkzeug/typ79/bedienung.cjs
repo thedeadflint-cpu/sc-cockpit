@@ -301,7 +301,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     const gefecht = () => p.evaluate(() => { const r = window.TYP79.regie; return { an: GEFECHT.an(), blatt: (r.V.def && r.V.def.id) || '', g: (r.V.def && r.V.def.g) || '', tasten: r.V.tasten.map(t => t ? t.n : '').join('|') }; });
     const schalter = async () => { await p.evaluate(() => OPT.auf('test')); await p.waitForTimeout(300); await p.click('#optBody .orow[data-id="gefecht"]'); await p.waitForTimeout(300); await p.evaluate(() => OPT.zu()); await weiter(0.8); };
     const stellen = () => p.evaluate(() => window.TYP79.regie.akt.r.flaechen.map(f => f.id + ':' + Math.round(f.x) + ',' + Math.round(f.y)).sort().join(' '));
-    const felder = () => p.evaluate(() => { OPT.auf('test'); const z = document.querySelector('#optBody .orow[data-id="gefecht"]'), n = document.querySelectorAll('#optBody input[id^="optZ_"]').length; OPT.zu(); return z ? n : -1; });
+    const felder = () => p.evaluate(() => { OPT.auf('test'); const z = document.querySelector('#optBody .orow[data-id="gefecht"]'), n = document.querySelectorAll('#optBody section[data-s="test"] input[id^="optZ_"]').length; OPT.zu(); return z ? n : -1; });   // nur dieser Abschnitt: Der Vorflugcheck hat eigene Zahlenfelder
     await fuehre("TYP79.DEMO.rakFest = 0; zeige('kampf', 'waffen'); await warte(300)"); await weiter(1.0); await suche();
     let gz = await gefecht(); s = await lies(); const tabelle = gz.tasten;
     pruefe(!gz.an && gz.blatt === 'waffen' && s.blaetter === 1 && !ort['blatt-0'], 'Ausgangslage: Kampf hat ohne die Testfunktion nicht genau ein Blatt (' + JSON.stringify(gz) + ', ' + s.blaetter + ')');
@@ -329,6 +329,24 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     await schalter(); await suche(); gz = await gefecht(); s = await lies();
     pruefe(!gz.an && gz.blatt === 'waffen' && s.blaetter === 1 && !ort['blatt-0'], 'Nach dem Ausschalten hat Kampf nicht wieder genau ein Blatt: ' + JSON.stringify(gz) + ', ' + s.blaetter);
     pruefe(s.n === vor, 'Schalter, Blattmarken und Banner der Übersicht haben etwas gesendet (' + (s.n - vor) + ')');
+    // Vorflugcheck am Boden (seit 5.20.0): Die Tafel mit den Schiffsdaten zeigt ihn als erste Seite. Die Zeile „Soll merken“ ist mit dem
+    // echten Zeiger zu treffen. Ein Tipp merkt das Soll und sendet nichts, mit Sperre geschieht nichts. Die Demo steht sonst nie am Boden.
+    const vfLies = () => p.evaluate(() => { const t = window.TYP79.regie.V.T.schiff, z = t && t.L && t.L.zeilen ? t.L.zeilen : [], j = z.findIndex(x => x && x.klick), zu = t ? t.zu : {};
+      return { kopf: t && t.L ? String(t.L.kopf || '') : '', j, id: j < 0 ? '' : 'feld-schiff:z' + (zu.je ? Math.floor(j / zu.je) * zu.reihen + j % zu.je : j), seite: zu.ab | 0, soll: VORFLUG.liste().length, n: window.GESENDET.length }; });
+    const vfLeer = () => p.evaluate(() => { VORFLUG.zurueck(); for (const e of VORFLUG.liste()) VORFLUG.vergiss(e.key); });
+    await vfLeer();
+    await fuehre("zeige('flug', 'lage'); TYP79.DEMO.D.raum = false; TYP79.DEMO.D.gelandet = true; await warte(700)"); await weiter(1.2); await suche();
+    let vf = await vfLies(); vor = vf.n;
+    pruefe(vf.j >= 0 && vf.seite === 0 && vf.soll === 0, 'Vorflugcheck am Boden: Die Tafel mit den Schiffsdaten zeigt keine Zeile „Soll merken“ auf ihrer ersten Seite (' + JSON.stringify(vf) + ')');
+    pruefe(!!vf.id && !!ort[vf.id], 'Vorflugcheck: Die Zeile „Soll merken“ ist nicht zu treffen (' + vf.id + ')');
+    if (vf.id && ort[vf.id]) {
+      await tippe(N.sperre); await tippe(vf.id); pruefe((await vfLies()).soll === 0, 'Vorflugcheck: Mit Sperre merkt ein Tipp auf „Soll merken“ das Soll');
+      await tippe(N.sperre); await tippe(vf.id); vf = await vfLies();
+      pruefe(vf.soll === 1, 'Vorflugcheck: Ein Tipp auf „Soll merken“ merkt kein Soll (' + vf.soll + ')');
+      pruefe(vf.n === vor, 'Vorflugcheck: „Soll merken“ hat etwas ans Spiel gesendet (' + (vf.n - vor) + ')');
+      pruefe(vf.j < 0, 'Vorflugcheck: Nach dem Merken ist die Zeile noch antippbar, obwohl der Zustand dem Soll entspricht');
+    }
+    await vfLeer(); await fuehre("TYP79.DEMO.D.gelandet = false; await warte(400)"); await weiter(0.8);
     // Todesbild über der Liste: Was es verdeckt, ist nicht zu treffen
     await fuehre("TYP79.DEMO.rakFest = null; zeige('inventar', 'plaene'); await warte(600)"); await weiter(1.5);
     await fuehre("TYP79.regie.demoZeige('tod'); await warte(400)"); await weiter(1.0);

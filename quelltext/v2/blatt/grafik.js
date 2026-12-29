@@ -122,7 +122,8 @@ function kranz(k, cx, cy, r, kurs) {
 }
 
 /* ---------------------------------------------------------------- Listen und Tafeln
-   Zeilen: {z: [links, rechts], u, ur (zweite Zeile links und rechts), art, an (leuchtet), klick oder a (antippbar)}.
+   Zeilen: {z: [links, rechts], u, ur (zweite Zeile links und rechts), art, an (leuchtet), klick oder a (antippbar),
+   marke (ein Zeichen vor der Zeile, etwa „!“: So steht ein Zustand nicht allein in der Farbe)}.
    Die berührbaren Stellen liegen fest (listenFelder), die Liste malt ihre Zeilen genau dorthin.
    Eine Tafel ist eine Liste neben der Grafik (def.tafeln eines Blatts): Sie nennt mit reihen, wie viele Reihen sie zeigt,
    oder teilt sich mit den übrigen den Rest der Spalte. */
@@ -179,10 +180,11 @@ function liste(k) {
       else Z.text(x + w / 2, y + h / 2 + 4 * sk, gross(zl[0] || ''), st(P, flach ? 11 : 12, { farbe: tinte, aus: 'm', sperr: flach ? 0.6 : 1, max: w - 8 * sk, fett }));
       return;
     }
-    const { x, y, w } = zeilenOrt(M, i), h = M.zh - 1, by = y + (zwei ? Math.round(15.5 * sk) : Math.round(M.zh / 2 + 4 * sk)), ein = tipp ? 15 * sk : 3 * sk;
+    const { x, y, w } = zeilenOrt(M, i), h = M.zh - 1, by = y + (zwei ? Math.round(15.5 * sk) : Math.round(M.zh / 2 + 4 * sk)), ein = tipp || z.marke !== undefined ? 15 * sk : 3 * sk;
     if (druck) Z.flaeche(x, y, w, h, P.fein);
     if (zwei && i % M.reihen) Z.linie(x, y - 0.5, x + w, y - 0.5, P.dunkel, 1);
     if (tipp) Z.text(x + 3 * sk, by, '>', st(P, 12, { farbe: druck ? P.weiss : P.mittel }));
+    else if (z.marke) Z.text(x + 3 * sk, by, z.marke, st(P, 12, { farbe: z.art ? farbe : P.mittel }));
     let rb = 0; const rechts = zl.length > 1 ? gross(zl[1]) : '';
     if (rechts) {
       if (z.an !== undefined) { const bw = Math.min(w * 0.42, Z.breite(rechts, st(P, 12, { sperr: 0.8 })) + 16 * sk), bh = Math.min(Math.round(18 * sk), h - 2); rb = bw; if (z.an) Z.invers(x + w - bw, y + 1, bw, bh, rechts, st(P, 12, { flaeche: P.flaeche, tinte: P.tinte, aus: 'm', sperr: 0.8 })); else { Z.kasten(x + w - bw, y + 1, bw, bh, P.matt, 1); Z.text(x + w - bw / 2, by, rechts, st(P, 12, { farbe: P.mittel, aus: 'm', sperr: 0.8, max: bw - 6 })); } }

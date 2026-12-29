@@ -29,6 +29,8 @@ const AB_WERK = { krissel: 'voll', puls: true, ruhig: false, bildrate: 30, farbe
 // Ein Alarm blinkt einmal je Sekunde, der Tod hat seinen eigenen Ablauf: Dort sind es mehr)
 const BLAETTER = [
   ['flug-boden', `P.zeige('flug', 'lage'); P.D.D.raum = false;`], ['flug-raum', `P.zeige('flug', 'lage'); P.D.D.raum = true;`],
+  // Vorflugcheck (seit 5.20.0): Das Schiff steht, bei den Schiffsdaten steht der Check. Jeder Fall hebt vorher wieder ab.
+  ['flug-gelandet', `P.zeige('flug', 'lage'); P.D.D.raum = false; P.D.D.gelandet = true;`],
   ['quantum-sprung', `P.zeige('quantum', 'bahn'); P.D.D.qt = 'TRAVELING';`], ['kampf', `P.zeige('kampf', 'waffen');`],
   ['kampf-alarm', `P.zeige('kampf', 'waffen');`, `P.D.rakFest = 2;`, 0, 0.5], ['kampf-treffer', `P.zeige('kampf', 'waffen'); P.D.trefferFest = 12; SCHADEN.d = { v: 0.06, h: 0, l: 0.19, r: 0, o: 0.03 }; SCHADEN.hp = 0.72;`], ['turret', `P.zeige('turret', 'turm');`], ['scan', `P.zeige('scan', 'scan');`],
   // Reduzierte Kampfansicht (Testfunktion, seit 5.17.0): Der Schalter geht hier an, jeder Fall stellt ihn vorher zurück
@@ -122,7 +124,7 @@ const FAELLE = [
     if (namen && !namen.some(x => x === name || (x.endsWith('*') && name.startsWith(x.slice(0, -1))))) continue;
     const n = lang || N;
     const e = await p.evaluate(([ein, szene, vor, daten, eingriffe, n, name]) => {
-      const { R, D, g } = P; P.uhrFest = false; D.rakFest = 0; D.trefferFest = null; D.lebe(); TYP79.W.glog.verletzt = {}; R.kul.an = false; g().fs.raeumeNeben();
+      const { R, D, g } = P; P.uhrFest = false; D.rakFest = 0; D.trefferFest = null; D.D.gelandet = false; D.lebe(); TYP79.W.glog.verletzt = {}; R.kul.an = false; g().fs.raeumeNeben();
       if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); R.stand(); }   // reduzierte Kampfansicht: nur in ihren eigenen Fällen an
       /* Die Röhre steht an, ohne Bewegung: Ihr Einschalten vom Start der Seite liefe sonst erst mit den ersten gerechneten Bildern
          ab (0,72 s) und fiele in den ersten Fall. Das Aus- und Einschalten selbst prüfen die Fälle „aus-ein“. */
