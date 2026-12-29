@@ -116,6 +116,8 @@ function listeAntrieb() {
 export const INJ = { Head: 'Kopf', Torso: 'Torso', 'Left arm': 'linker Arm', 'Right arm': 'rechter Arm', 'Left leg': 'linkes Bein', 'Right leg': 'rechtes Bein' };
 const SEV = { Minor: 'leicht', Moderate: 'mittel', Severe: 'schwer' };
 const verletzt = () => { const inj = W.glog && W.glog.verletzt || {}; return Object.keys(inj).filter(k => INJ[k]).map(k => U(INJ[k] + ' ' + (SEV[inj[k].sev] || '') + ' (Stufe ' + inj[k].tier + ')')); };
+// Warum es keine Ausrüstung gibt: Das Lesen der Game.log ist ausgeschaltet (Optionen, Programm; ab Werk so), oder die Datei fehlt
+export const ohneLog = () => U(W.glog && W.glog.aus ? 'Game.log ausgeschaltet, Ausrüstung nicht lesbar.' : 'Game.log nicht gefunden, Ausrüstung nicht lesbar.');
 // Was die Figur außer der Rüstung trägt (die Rüstungsteile stehen an der Figur selbst)
 function listeGepaeck() {
   const G = W.glog || {}, ok = !!G.ok, z = [];
@@ -123,7 +125,7 @@ function listeGepaeck() {
   if (ok && !(G.waffen || []).length) z.push(zeile(U('Waffen und Werkzeug'), U('nichts erkannt'), 'matt'));
   for (const c of G.sonst || []) z.push(zeile(U('Verbrauch'), c.anz + '× ' + c.n));
   const il = verletzt();
-  return { kopf: U('Waffen, Werkzeug, Verbrauch'), neben: ok ? U('Quelle: Game.log') : '', zeilen: ok ? z : [], leer: U('Game.log nicht gefunden, Ausrüstung nicht lesbar.'), fuss: !ok ? '' : il.length ? U('Verletzt:') + ' ' + il.join(', ') : '', fussArt: il.length ? 'warn' : '' };
+  return { kopf: U('Waffen, Werkzeug, Verbrauch'), neben: ok ? U('Quelle: Game.log') : '', zeilen: ok ? z : [], leer: ohneLog(), fuss: !ok ? '' : il.length ? U('Verletzt:') + ' ' + il.join(', ') : '', fussArt: il.length ? 'warn' : '' };
 }
 const EMO = [['wave', 'Winken'], ['salute', 'Salut'], ['agree', 'Ja'], ['disagree', 'Nein'], ['greet', 'Grüßen'], ['come', 'Komm her'], ['wait', 'Warten'], ['point', 'Zeigen'], ['attention', 'Achtung'], ['atease', 'Rühren'], ['cheer', 'Jubeln'], ['clap', 'Klatschen'],
   ['laugh', 'Lachen'], ['dance', 'Tanzen'], ['bow', 'Verbeugen'], ['sit', 'Sitzen'], ['sleep', 'Schlafen'], ['flex', 'Posieren'], ['whistle', 'Pfeifen'], ['gasp', 'Schreck'], ['cry', 'Weinen'], ['angry', 'Wütend'], ['bored', 'Langweile'], ['blah', 'Blabla'],

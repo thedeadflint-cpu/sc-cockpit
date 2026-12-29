@@ -46,10 +46,33 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   Heimnetz erreichbar. Angenommen werden nur Anfragen von privaten Netzadressen und nur mit dem Schlüssel aus dem
   QR-Code. Anfragen, die an einen Rechnernamen statt an eine IP-Adresse gerichtet sind, lehnt das Programm ab (Schutz
   vor DNS-Rebinding), ebenso ändernde Anfragen, die von einer fremden Webseite ausgehen.
+- **Einschalten nur mit bestätigter Warnung (seit 5.15.0).** Vor dem Einschalten zeigt das Programm, dass der Netzmodus
+  unverschlüsselt überträgt, und schaltet erst nach „Verstanden, einschalten“ ein: in den Optionen, auf der Seite
+  „Tablet verbinden“ und in der Einrichtung beim ersten Start. Das Programm selbst lehnt das Einschalten ohne diese
+  Bestätigung ab, nicht nur die Oberfläche. Das Menü am Symbol schaltet nur aus.
 - **Was ein verbundenes Gerät darf.** Es sieht die Anzeige und bedient das Dashboard: Es kann die Tasten drücken und
   damit Aktionen im Spiel auslösen, und es kann Einträge in Kassenbuch und Inventar ändern. Nur am PC gehen:
-  Passphrase, Netzmodus und die übrigen Einstellungen des Programms, Discord einrichten, Updates, Diagnose und Beenden.
-  Die Aktionen lassen sich am PC unter Optionen ganz abschalten.
+  Passphrase, Netzmodus und die übrigen Einstellungen des Programms, darunter der Schalter für die `Game.log` und die
+  Einrichtung, außerdem Discord einrichten, Updates, Diagnose und Beenden. Die Aktionen lassen sich am PC unter
+  Optionen ganz abschalten.
+- **Zugangsdaten liegen verschlüsselt in den Einstellungen (seit 5.15.0).** Das betrifft den Netzschlüssel, eine von
+  Hand eingetragene Telemetrie-Passphrase, das Client Secret der eigenen Discord-Anwendung (alle in `sc-cockpit.json`)
+  und die Anmeldung bei Discord (`discord-token.json`).
+  - Windows: die Datenschutz-Schnittstelle des Systems (DPAPI, `CryptProtectData`), gebunden an dein Windows-Konto.
+    Das Programm kennt selbst keinen Schlüssel und legt keinen ab.
+  - Linux: AES-256-GCM. Den Schlüssel leitet das Programm bei jedem Gebrauch aus der Kennung des Geräts
+    (`/etc/machine-id`) und der Nummer deines Benutzerkontos ab (HKDF-SHA256). Die Dateien sind nur für dein Konto
+    lesbar (Dateirecht 0600).
+  - Beim Update von 5.14.4 oder älter stellt das Programm die vorhandenen Werte von selbst um, etwa 40 Sekunden nach
+    dem Start. So lange bleiben sie im Klartext stehen, damit die bisherige Version weiterlaufen kann, falls die neue
+    nicht startet.
+  - Ein Wert, der sich nicht öffnen lässt (anderes Konto, anderes Gerät), gilt als nicht vorhanden. Er bleibt in der
+    Datei stehen, bis ein neuer ihn ersetzt, benutzt wird er nicht: Bei eingeschaltetem Netzmodus erzeugt das
+    Programm einen neuen Netzschlüssel, die Passphrase liest es aus dem Spielprofil, und Discord wird neu eingerichtet.
+- **`Game.log` nur auf Wunsch (seit 5.15.0).** Das Protokoll des Spiels liest das Programm nur, wenn der Schalter
+  „Game.log des Spiels auswerten“ an ist. Bei einer neuen Installation ist er aus. Ausgeschaltet öffnet das Programm
+  die Datei nicht, auch nicht für die Diagnose. Es sieht dann nur nach, wann sie zuletzt geändert wurde, um zwischen
+  LIVE und PTU den zuletzt gespielten Kanal zu wählen.
 - **Updates.** Das Programm fragt nur GitHub nach der neuesten Version dieses Repositorys und lädt das Paket über
   HTTPS. Es installiert erst auf deinen Klick und nur, wenn Größe und SHA-256-Prüfsumme zu dem passen, was GitHub für
   die Version nennt. Seit 5.14.2 sind veröffentlichte Versionen auf GitHub unveränderlich (Immutable Releases): Ihre
@@ -57,7 +80,8 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
 - **Pakete entstehen auf GitHub.** Den Bau übernimmt der Ablauf „Version veröffentlichen“ (GitHub Actions) aus dem
   öffentlichen Quelltext. Der vollständige Quelltext liegt jedem Paket im Ordner `quelltext` bei.
 - **Kein eigener Server.** SC Cockpit hat keinen eigenen Server und keine Nutzungsstatistik. Wohin das Programm sich
-  verbindet, steht in `LIESMICH.md` unter „Datenschutz und Kontakt“.
+  verbindet, steht in `LIESMICH.md` unter „Datenschutz und Kontakt“. Eine neue Installation fragt GitHub erst nach
+  Updates, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort lässt sich die Suche abschalten.
 
 ### Bekannte Grenzen
 
@@ -76,9 +100,21 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   - Linux: `sha256sum SC-Cockpit-<Version>-Linux.tar.gz`
 - **Die Update-Funktion vertraut GitHub.** Die Prüfsumme schützt vor beschädigten oder unterwegs veränderten Dateien,
   nicht vor einem übernommenen GitHub-Konto.
-- **Dateien neben dem Programm.** `sc-cockpit.json` (Passphrase der Telemetrie, Netzschlüssel, Zugang zu Discord) und
-  `discord-token.json` liegen unverschlüsselt bei den Einstellungen: neben dem Programm oder unter
-  `%APPDATA%\SC Cockpit`. Gib sie nicht weiter und stelle sie nirgends ein.
+- **Der Schutz der Zugangsdaten hat Grenzen.** Er hilft, wenn `sc-cockpit.json` oder `discord-token.json` den PC
+  verlassen: über eine Sicherung, einen Cloud-Ordner, einen weitergegebenen Programmordner oder eine hochgeladene
+  Datei. Er hilft nicht gegen Programme, die unter deinem eigenen Konto laufen: Ihnen öffnet Windows die Werte
+  ebenso, und unter Linux lässt sich der Schlüssel aus der Kennung des Geräts und der Kontonummer nachrechnen. Vor
+  anderen Konten desselben PCs schützt unter Linux allein das Dateirecht, vor einem Administrator nichts. Solange das
+  Programm läuft, stehen die Werte unverschlüsselt in seinem Arbeitsspeicher, und der Netzschlüssel geht im Netzmodus
+  im Klartext über das Heimnetz. Den Schlüsselbund des Desktops nutzt das Programm unter Linux nicht: Er fehlt auf
+  manchen Systemen und fragt bei automatischer Anmeldung beim Start nach einem Kennwort. Findet das Programm unter
+  Linux keine Kennung des Geräts, bleiben die Werte wie früher im Klartext, und die Optionen sagen es. Gib die
+  Dateien deshalb weiterhin nicht weiter und stelle sie nirgends ein.
+- **Ältere Versionen lesen die verschlüsselten Werte nicht.** Wer von Hand auf 5.14.4 oder älter zurückgeht, trägt
+  Zugangsdaten neu ein, siehe `LIESMICH.md` unter „Updates“.
+- **Die `Game.log` ist keine ausdrücklich freigegebene Schnittstelle.** RSI nennt für Werkzeuge die Telemetrie. Ob
+  RSI das Mitlesen der `Game.log` duldet, ist nicht geklärt. Darum ist es ab Werk aus, und wer es einschaltet,
+  entscheidet das selbst.
 - **Nur zum Teil mit dem echten Spiel geprüft.** Was wie geprüft ist, steht in `LIESMICH.md` unter „Stand der
   Prüfung“.
 
@@ -126,10 +162,32 @@ not patched.
   reached in your home network. The program accepts only requests from private network addresses, and only with the
   key from the QR code. It rejects requests addressed to a host name instead of an IP address (protection against DNS
   rebinding), and likewise changing requests that come from another website.
+- **Switching on only with a confirmed warning (since 5.15.0).** Before network mode is switched on, the program shows
+  that it is not encrypted, and only switches it on after “Understood, switch on”: in the options, on the “Connect
+  tablet” page and in the setup on the first start. The program itself refuses to switch it on without this
+  confirmation, not just the user interface. The tray menu only switches it off.
 - **What a connected device may do.** It sees the display and operates the dashboard: it can press the keys and so
   trigger actions in the game, and it can change entries in the ledger and the inventory. On the PC only: passphrase,
-  network mode and the other program settings, setting up Discord, updates, diagnostics and quitting. Actions can be
-  switched off completely on the PC under Options.
+  network mode and the other program settings, including the switch for the `Game.log` and the setup, as well as
+  setting up Discord, updates, diagnostics and quitting. Actions can be switched off completely on the PC under
+  Options.
+- **Credentials are stored encrypted in the settings (since 5.15.0).** This covers the network key, a telemetry
+  passphrase entered by hand, the client secret of your own Discord application (all in `sc-cockpit.json`) and the
+  sign-in for Discord (`discord-token.json`).
+  - Windows: the system's data protection interface (DPAPI, `CryptProtectData`), bound to your Windows account. The
+    program itself knows no key and stores none.
+  - Linux: AES-256-GCM. The program derives the key on every use from the device's ID (`/etc/machine-id`) and the
+    number of your user account (HKDF-SHA256). The files are readable for your account only (file mode 0600).
+  - When updating from 5.14.4 or older, the program converts the existing values by itself, about 40 seconds after
+    startup. Until then they stay in plain text, so that the previous version can carry on if the new one does not
+    start.
+  - A value that cannot be opened (another account, another device) counts as absent. It stays in the file until a
+    new one replaces it, but it is not used: with network mode on, the program creates a new network key, it reads
+    the passphrase from the game profile, and Discord is set up again.
+- **`Game.log` only if you want it (since 5.15.0).** The program reads the game's log only while the switch “Evaluate
+  the game's Game.log” is on. On a new installation it is off. Switched off, the program does not open the file, not
+  even for the diagnostics. It then only looks at when the file was last changed, to choose the most recently played
+  channel between LIVE and PTU.
 - **Updates.** The program asks only GitHub for the latest version of this repository and downloads the package over
   HTTPS. It installs only when you click, and only if size and SHA-256 checksum match what GitHub states for the
   version. Since 5.14.2, published versions are immutable on GitHub (immutable releases): their files and their tag
@@ -137,7 +195,8 @@ not patched.
 - **Packages are built on GitHub.** The workflow “Version veröffentlichen” (GitHub Actions) builds them from the
   public source code. Every package contains the complete source code in the `quelltext` folder.
 - **No server of its own.** SC Cockpit has no server of its own and no usage statistics. Where the program connects to
-  is listed in `README.md` under “Privacy and contact”.
+  is listed in `README.md` under “Privacy and contact”. A new installation only asks GitHub for updates once the setup
+  is finished (since 5.15.0): the check can be switched off there.
 
 ### Known limits
 
@@ -156,8 +215,19 @@ not patched.
   - Linux: `sha256sum SC-Cockpit-<version>-Linux.tar.gz`
 - **The update function trusts GitHub.** The checksum protects against damaged files and files changed in transit,
   not against a GitHub account that has been taken over.
-- **Files next to the program.** `sc-cockpit.json` (telemetry passphrase, network key, access to Discord) and
-  `discord-token.json` are stored unencrypted with the settings: next to the program or under
-  `%APPDATA%\SC Cockpit`. Do not pass them on and do not post them anywhere.
+- **The protection of the credentials has limits.** It helps when `sc-cockpit.json` or `discord-token.json` leave the
+  PC: through a backup, a cloud folder, a program folder passed on or an uploaded file. It does not help against
+  programs running under your own account: Windows opens the values for them just the same, and on Linux the key can
+  be recomputed from the device's ID and the account number. Against other accounts on the same PC, only the file
+  mode protects on Linux, and nothing protects against an administrator. While the program runs, the values are
+  unencrypted in its memory, and in network mode the network key travels over the home network in plain text. On
+  Linux the program does not use the desktop keyring: it is missing on some systems and asks for a password at
+  startup when you log in automatically. If the program finds no device ID on Linux, the values stay in plain text as
+  before, and the options say so. So still do not pass these files on and do not post them anywhere.
+- **Older versions cannot read the encrypted values.** If you go back to 5.14.4 or older by hand, you enter
+  credentials again, see `README.md` under “Updates”.
+- **The `Game.log` is not an expressly designated interface.** For tools, RSI names the telemetry. Whether RSI
+  tolerates reading the `Game.log` is not settled. That is why it is off by default, and whoever switches it on
+  decides that for themselves.
 - **Only partly tested with the real game.** What has been tested how is listed in `README.md` under “State of
   testing”.

@@ -94,6 +94,17 @@ func (h *handel) logDatei(path string) {
 	}
 }
 
+// logAus: Das Lesen der Game.log wurde ausgeschaltet. Was noch auf eine Bestätigung aus der Datei wartete, verfällt:
+// Ein Fehlschlag käme nicht mehr an. Den Betrag verbucht dann der Kontostand, wie immer ohne Game.log.
+func (h *handel) logAus() {
+	if h == nil {
+		return
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.antraege, h.logPfad, h.logDa = nil, "", false
+}
+
 // logZeile wertet eine Zeile aus. Die Vorprüfung hält die Kosten klein: fast alle Zeilen fallen sofort heraus.
 func (h *handel) logZeile(line string) {
 	if h == nil {

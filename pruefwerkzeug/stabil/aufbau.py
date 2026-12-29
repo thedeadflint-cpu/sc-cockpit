@@ -58,7 +58,9 @@ class Stand:
             subprocess.run(["go", "build", "-o", str(self.binaer), "."], cwd=WURZEL / "quelltext" / "bridge", check=True)
         (self.app / "sc-cockpit.json").write_text(json.dumps({
             "port": self.port, "spiel_port": self.spiel_port, "sc_ordner": str(self.ordner / "sc" / "StarCitizen"),
-            "oeffnen": "nein", "sprache": sprache, "update_suche": False}), encoding="utf-8")
+            "oeffnen": "nein", "sprache": sprache, "update_suche": False,
+            # seit 5.15.0: Die Einrichtung gilt als abgeschlossen, und die Game.log wird wie bisher mitgelesen (ab Werk ist sie aus)
+            "eingerichtet": 1, "gamelog": True}), encoding="utf-8")
 
     def __enter__(self):
         return self

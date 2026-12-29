@@ -9,7 +9,7 @@ xrandr --setmonitor A 1920/500x1080/280+0+0 $OUT; xrandr --setmonitor B 1080/280
 mkdir -p "$W/home/Games/star-citizen/drive_c/Program Files/Roberts Space Industries"; cp -r $P/tmp/fakesc4/StarCitizen "$W/home/Games/star-citizen/drive_c/Program Files/Roberts Space Industries/"
 PYTHONPATH=/tmp/pyg python3 /tmp/ltest/mock.py $P/home/claude/sc-cockpit/proto pilot-vanguard-missile $P/home/claude/untrusted/repos/Sokren_sc-telemetry-deck/schema/actions.json 1 >$W/mock.log 2>&1 & MK=$!
 mkfifo $W/in; /tmp/lx/watcher <$W/in >$W/watch.log 2>&1 & WA=$!; exec 9>$W/in; sleep 1
-cp /tmp/lx/sc-cockpit "$W/SC Cockpit/"; echo '{"port":8961,"browser_optionen":["--no-sandbox"]}' > "$W/SC Cockpit/sc-cockpit.json"
+cp /tmp/lx/sc-cockpit "$W/SC Cockpit/"; echo '{"port":8961,"browser_optionen":["--no-sandbox"],"eingerichtet":1,"gamelog":true}' > "$W/SC Cockpit/sc-cockpit.json"
 export HOME=$W/home TMPDIR=$W/tmp; mkdir -p $TMPDIR
 B="$W/SC Cockpit/sc-cockpit"; lage(){ local i=$(xdotool search --class sc-cockpit 2>/dev/null | while read x; do [ "$(xdotool getwindowname $x)" = "SC Cockpit" ] && echo $x; done | head -1); [ -z "$i" ] && { echo "kein Fenster"; return; }; echo "$(xdotool getwindowgeometry --shell $i | tr '\n' ' ') $(xprop -id $i _NET_WM_STATE | cut -d= -f2)"; }
 anz(){ xprop -root _NET_CLIENT_LIST | tr ',' '\n' | grep -c 0x; }
@@ -20,9 +20,11 @@ post(){ curl -s --noproxy '*' -H 'Content-Type: application/json' -d "$2" 127.0.
 echo "1 Start zwei Monitore, erwartet Vollbild auf B: $(lage)"
 import -window root $W/bild1.png 2>/dev/null || xwd -root -silent > $W/bild1.xwd
 "$B" 2>>$W/err1; sleep 1; echo "2 zweiter Start: Rueckgabe $?, Fenster: $(anz)"
-echo menu >&9; echo tap >&9; echo "klick Netzmodus (Tablet, Handy)" >&9; sleep 1.5; echo menu >&9; sleep .5
+# Seit 5.15.0 schaltet der Eintrag „Netzmodus“ im Menü nur noch aus und öffnet sonst „Tablet verbinden“ mit der Warnung.
+# Eingeschaltet wird hier deshalb über die Schnittstelle, mit Bestätigung. Der Schlüssel steht nicht mehr lesbar in der Datei.
+echo menu >&9; echo tap >&9; post /api/einstellungen '{"netz":true,"bestaetigt":true}' >/dev/null; sleep 1.5; echo menu >&9; sleep .5
 echo "3 Netzmodus: $(curl -s --noproxy '*' 127.0.0.1:8961/api/info | grep -o '"netz":[a-z]*\|"monitore":\[[^]]*\]' | tr '\n' ' ') "
-KEY=$(python3 -c "import json;print(json.load(open('$W/SC Cockpit/sc-cockpit.json'))['schluessel'])")
+KEY=$(curl -s --noproxy '*' 127.0.0.1:8961/api/info | grep -o '?k=[0-9a-f]*' | head -1 | cut -c4-)
 post /api/einstellungen '{"vollbild":false}' >/dev/null
 { xdotool windowactivate --sync $(fen) key alt+F4; sleep 1; echo "zu: $(lage)"; }; sleep 1; echo tap >&9; warte; echo "4 Fenster statt Vollbild auf B: $(lage)"
 xdotool windowsize $(fen) 800 900 windowmove $(fen) 300 80; sleep 9; L1=$(lage); echo "5 verschoben: $L1  gemerkt: $(tr -d '\n ' < "$W/SC Cockpit/sc-cockpit.json" | grep -o '"fenster":[^]]*]')"

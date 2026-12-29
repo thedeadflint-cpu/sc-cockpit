@@ -64,5 +64,6 @@
  "Discord hat die Verbindung nicht angenommen": "Discord did not accept the connection",
  "unlesbare Antwort von Discord": "unreadable reply from Discord",
  "Discord meldet {0#}: {1}": "Discord reports {0}: {1}",
- "Zurück": "Back"
+ "Zurück": "Back",
+ "Das gespeicherte Client Secret ist an ein anderes Benutzerkonto oder Gerät gebunden und hier nicht lesbar. Trage es neu ein.": "The stored client secret is bound to another user account or device and cannot be read here. Enter it again."
 }

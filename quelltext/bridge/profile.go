@@ -291,6 +291,12 @@ var txEN = map[string]string{
 	"Die Adresse enthält einen Schlüssel. Gib sie nur an eigene Geräte. Telemetrie und Tasten bleiben im Heimnetz.": "The address contains a key. Only give it to your own devices. Telemetry and buttons stay on the home network.",
 	"Neuen Schlüssel erzeugen": "Create a new key",
 	"Netzmodus ausschalten":    "Switch network mode off",
+	// Warnung beim Einschalten des Netzmodus; in der Oberfläche steht derselbe Wortlaut (ui/i18n/en_einrichtung.json)
+	netzWarnung:               "Network mode is not encrypted. On the home network, the display, your button presses and the key travel in plain text. Anyone who can listen in on the same network can capture the key and then operate the cockpit themselves. Only switch it on in a network you trust, not on a guest or public Wi-Fi, and never forward the port to the internet.",
+	"Bitte erst lesen":        "Please read first",
+	"Verstanden, einschalten": "Understood, switch on",
+	"Nicht einschalten":       "Do not switch on",
+	"Das hat nicht geklappt. Läuft SC Cockpit noch?": "That did not work. Is SC Cockpit still running?",
 	// Fehlerfenster beim Start
 	"Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v": "Port %d is already in use. Change “port” in sc-cockpit.json.\n%v",
 	"Die .proto-Dateien sind nicht lesbar: ":                    "The .proto files cannot be read: ",
@@ -298,6 +304,7 @@ var txEN = map[string]string{
 	"Update auf %s installieren": "Install update to %s",
 	"Das Update ist fehlgeschlagen. Benenne die Datei mit der Endung .alt im Programmordner um: ohne .alt ist sie das bisherige Programm.": "The update failed. Rename the file ending in .alt in the program folder: without .alt it is the previous program.",
 	// Diagnosebericht
+	gamelogAusText: "Reading the Game.log is switched off. To switch it on: Options, Program, “Evaluate the game's Game.log”.\n",
 	"Status: %s, ausgewertete Datenpakete: %d, Kanäle: %s\n\n":                                         "Status: %s, data packets processed: %d, channels: %s\n\n",
 	"Game.log nicht gefunden. Trage den Star-Citizen-Ordner in sc-cockpit.json unter „sc_ordner“ ein.": "Game.log not found. Enter the Star Citizen folder in sc-cockpit.json under “sc_ordner”.",
 	"Game.log nicht lesbar: ": "Game.log cannot be read: ",

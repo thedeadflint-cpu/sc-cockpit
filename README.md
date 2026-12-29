@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.4
+# SC Cockpit 5.15.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -64,7 +64,16 @@ repository: https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
 The program appears as an icon in the notification area (next to the clock) and opens the
 dashboard in a window of its own. With several monitors it takes the one in portrait, otherwise
 the secondary one, and goes full screen there. You do not have to type a passphrase: the
-program reads it from the game profile. First you choose the view: Typ-79-C, Leitstand or Classic.
+program reads it from the game profile.
+
+On the first start the dashboard shows the **setup** first (since 5.15.0): seven short steps through the five switches
+that touch the rules of the game, your security or your data. These are the keys for game actions, the game's
+`Game.log`, network mode, the prices from UEX and checking for updates. Each step says what the switch does and what
+you should know about it. “Done” finishes it. After that you choose the view: Typ-79-C, Leitstand or Classic.
+
+SC Cockpit reads equipment, injuries, purchases and sales and new blueprints from the game's `Game.log`. That is off
+by default (since 5.15.0), because RSI has not expressly designated this file for tools. You switch it on in the setup
+or later under Options, “Program”, “Evaluate the game's Game.log”.
 
 On the very first start Windows will probably warn you (“Windows protected your PC”), because
 the program is not signed. “More info” and “Run anyway” continue. The complete source code is
@@ -83,7 +92,16 @@ Nothing is installed until you click, and only on the PC. Settings, profiles and
 does not start, the previous one comes back by itself; it also stays next to the program as `SC-Cockpit.exe.alt`.
 
 The program asks `api.github.com` for the latest version at startup and once a day. It sends no data about you; like any
-website, GitHub sees your IP address. Switch it off under Updates. Coming from 5.3 or older, replace the program by hand.
+website, GitHub sees your IP address. Switch it off under Updates. A new installation only asks once the setup is
+finished (since 5.15.0): that switch is offered there. Coming from 5.3 or older, replace the program by hand.
+
+**Going back from 5.15.0 to 5.14.4 or older.** To go back by hand, quit the program, delete `SC-Cockpit.exe` and
+rename `SC-Cockpit.exe.alt` to `SC-Cockpit.exe` (Linux: `sc-cockpit.alt` to `sc-cockpit`). Since 5.15.0 credentials
+are stored encrypted in the settings, and older versions cannot read them. The old version reads the passphrase from
+the game profile again. In network mode, tablets only get back in once you create a new key on the “Connect tablet”
+page and connect them again. You set up Discord again. When the old version saves its settings, it discards the
+encrypted values. None of this happens when the previous version comes back by itself because the new one does not
+start: for the first 40 seconds the new version leaves the credentials the way the old one needs them.
 
 All versions: https://github.com/thedeadflint-cpu/sc-cockpit/releases
 
@@ -360,7 +378,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
-| Program, Discord, Updates | on the PC only: network mode, full screen, opening the dashboard when the program starts, actions, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), plus “Set up Discord” and the updates |
+| Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
 | Info | version, state of the game data, fonts and licenses |
 
 Good to know:
@@ -379,6 +397,16 @@ Good to know:
   and on the screen of Typ-79-C are still there.
 - **“Show demo data”** reloads the page in Classic and Leitstand, not in Typ-79-C. If the program itself runs in demo
   mode, the switch is fixed to on.
+- **“Network mode”** (with a warning since 5.15.0): a tap on the switch first shows the warning that network mode is
+  not encrypted. Only “Understood, switch on” switches it on. Switching it off needs no confirmation. See “Tablet and
+  phone”.
+- **“Evaluate the game's Game.log”** (since 5.15.0, off by default): switched on, SC Cockpit reads along in the game's
+  log, for equipment and injuries under “On foot”, purchases and sales in the ledger, new blueprints and destroyed
+  ships. Switched off, it opens neither the `Game.log` nor the game's older logs, not even for “Save diagnostics”. The
+  switch takes effect at once, without a restart. If you come from an older version, your setting stays: reading was
+  on there.
+- **“Open setup”** shows the setup from the first start again, with your current settings. “Close” takes you back to
+  the view.
 
 
 ## Classic view
@@ -392,7 +420,9 @@ Automatic switching (which views “Auto” may choose by itself). Whether a tap
 **The figure under “On foot”** has been a hologram since 5.11: a person in a combat suit seen from the front, in the
 chosen color, on a round glowing base. It is a flat picture and does not rotate. The labels point to head, torso, arms
 and legs. An injured body part turns yellow (minor), orange (moderate) or red (severe), and a severely injured one
-blinks as well. A body part without armor is drawn dimmer. SC Cockpit reads injuries and armor from the `Game.log`.
+blinks as well. A body part without armor is drawn dimmer. SC Cockpit reads injuries and armor from the `Game.log` if “Evaluate the
+game's Game.log” is switched on (Options, “Program”; off by default since 5.15.0). Otherwise the field says that
+reading is switched off.
 With the animation level “Full” a band of light travels through the figure, otherwise it stands still. The Leitstand
 shows the same figure in its colors, Typ-79-C in the chosen color scheme. Where the drawing comes from is described
 under “Licenses”.
@@ -673,6 +703,11 @@ out profit, return and kaUEC/h, and the ledger records it. Trades without a plan
 - **Finances**: the game only reports the balance. SC Cockpit matches each change to a trade or a
   finished contract; uncertain matches carry a “?”, missions do not. Anything else, such as a repair, is listed as “Other expenses ?”; tap it to choose a category. LIVE
   and test versions of the game have separate ledgers.
+- **Without the `Game.log`**: which goods you buy and sell where and at what price is only written in the game's
+  `Game.log`. While “Evaluate the game's Game.log” is switched off (the default since 5.15.0, see “Options”),
+  SC Cockpit does not detect purchases and sales by itself: the ledger then only records what changes in your
+  balance, always in the ledger of the LIVE version, and you enter trades in the trade log by hand. Routes and prices
+  from UEX are still there.
 
 Prices come from [UEX](https://uexcorp.space) (`api.uexcorp.uk`), are reported by players and may be out
 of date. They load only while you use the trading pages, at most once an hour, and no data about you is
@@ -688,7 +723,8 @@ It shows two lists: your blueprints and your ships.
 
 - **Blueprints**: the game offers no way to query which blueprints you own. It only writes a message to the
   `Game.log` at the moment you receive one. SC Cockpit reads these messages and searches the old logs in the
-  `logbackups` folder once. Search the list, filter it by group (armor, clothing, personal weapons, ship weapons,
+  `logbackups` folder once, both only while “Evaluate the game's Game.log” is switched on (off by default since
+  5.15.0, see “Options”). Otherwise you add blueprints by hand. Search the list, filter it by group (armor, clothing, personal weapons, ship weapons,
   accessories, other) and sort it by name, date or group. Blueprints everyone has from the start, blueprints from
   sessions on another PC and those whose log has already been deleted are not detected: add them with “Add”.
   “Info” explains where the list comes from; on the PC it also offers “Read again” and “Clear list” (meant for
@@ -696,7 +732,7 @@ It shows two lists: your blueprints and your ships.
   and in the language of the language file you have installed.
 - **Ships**: the game's own ship list cannot be read. SC Cockpit therefore keeps its own: every ship you pilot
   yourself is listed with the place where you last sat in it and whether it was landed. The `Game.log` adds
-  whether it has been destroyed since. Ships in which you are only a passenger or gunner do not count, nor do
+  whether it has been destroyed since, if SC Cockpit may evaluate it. Ships in which you are only a passenger or gunner do not count, nor do
   Arena Commander flights. The game does not report retrieving, storing, insuring or selling a ship, so the
   location may be out of date, and a replaced ship stays marked as destroyed until you pilot it again or tick it
   off. Tap a ship to change its location or note; “It is here” fills in your current location. Add ships you
@@ -733,8 +769,10 @@ as documented: you switch screen sharing on at your own risk. A Discord update m
 untick the box and save, or use “Delete access”.
 
 When SC Cockpit closes, Discord resets settings changed by other programs: a mic you muted here may be live again.
-Nothing from the game is sent to Discord. Client secret and sign-in are stored unencrypted in `sc-cockpit.json` and
-`discord-token.json` next to the program, so do not share these files.
+Nothing from the game is sent to Discord. Client secret and sign-in are stored in `sc-cockpit.json` and
+`discord-token.json` next to the program, since 5.15.0 encrypted and bound to your user account (see “Privacy and
+contact”). Still, do not share these files. On another PC or in another account they cannot be read: there you enter
+the client secret again and confirm the request in Discord once more.
 
 ## Performance
 
@@ -787,7 +825,8 @@ hidden, the browser draws nothing.
 
 ## Tablet and phone
 
-1. Right-click the tray icon, “Connect tablet”. Switch network mode on.
+1. Right-click the tray icon, “Connect tablet”. Choose “Switch network mode on” there, read the warning and confirm
+   it with “Understood, switch on”.
 2. Windows asks once whether SC Cockpit may be reachable on the private network: allow it.
 3. Scan the QR code with the tablet.
 
@@ -795,9 +834,15 @@ The address contains a key. Without it nobody gets in, and requests from outside
 network are rejected. The passphrase and the program settings can only be changed on the PC.
 From the tablet you can change profiles and language, that is, only what concerns the display.
 
-Network mode speaks plain, unencrypted HTTP inside your home network. Use it only in a network you trust, not in a
-guest or public Wi-Fi, and never forward the port to the internet. “Create a new key” on the “Connect tablet” page
-locks out every device connected so far. Details: `SECURITY.md` in the repository.
+Network mode speaks plain, unencrypted HTTP inside your home network: the display, your button presses and the key travel
+in plain text. Use it only in a network you trust, not in a guest or public Wi-Fi, and never forward the port to the
+internet. “Create a new key” on the “Connect tablet” page locks out every device connected so far. Details:
+`SECURITY.md` in the repository.
+
+Since 5.15.0 SC Cockpit says so itself before switching on: the warning appears in the options of every view, on the
+“Connect tablet” page and in the setup, and without “Understood, switch on” network mode stays off. The entry “Network
+mode” in the tray menu now only switches it off. While network mode is off, it opens “Connect tablet” with the
+warning. If network mode was already on before the update, it stays on without a question.
 
 
 ## What the game does not report
@@ -810,7 +855,7 @@ whether a landing pad offers services, the shape of the ship (only its class nam
 the ship”), state and triggering of Quantum Snare, Quantum Dampener and EMP, point defense (PDC), and whether
 someone pulls you out of a jump or blocks your drive (see “Aborted quantum travel” and “Interdiction and EMP”).
 Armor and weapons on foot are read from the
-`Game.log`. The game does not report which blueprints and ships you own at all; see “Inventory” for what
+`Game.log` if you switch that on (see “Options”). The game does not report which blueprints and ships you own at all; see “Inventory” for what
 SC Cockpit shows instead. Ship, weapon and item values come from data version 5.0 LIVE (build 13468618) and are stock values.
 
 
@@ -832,6 +877,18 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Names, passphrase, balance,
   location and server are not in it. The files
   are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
+- **Equipment, injuries, purchases or new blueprints are missing**: is “Evaluate the game's Game.log” switched on
+  (Options, “Program”, on the PC)? Since 5.15.0 the switch is off by default. The views say so under “On foot”.
+- **The setup appears at every start**: it only counts as finished once you press “Done” in the last step. Until then
+  the start address on the PC shows it again.
+- **Network mode cannot be switched on in the tray menu**: that is intended since 5.15.0. The entry opens “Connect
+  tablet”, where you confirm the warning.
+- **After a move the tablet no longer gets in, or Discord wants to be set up again**: the credentials are bound to
+  your user account and this device (since 5.15.0). If you copy the folder to another PC, change the account or
+  reinstall the system, SC Cockpit cannot read them there. It then creates a new network key and says so in the
+  options under “Program”: connect tablets again through “Connect tablet”. It reads the passphrase from the game
+  profile again, and you set up Discord again. If two user accounts use the same folder, this happens at every
+  change: give each account a folder of its own.
 - **Settings are gone after a restart**: should no longer happen. Check that a `profile.json`
   appears next to `SC-Cockpit.exe`. If you start the program straight from the ZIP, it runs
   from a temporary folder; it then keeps settings and profiles under `%APPDATA%\SC Cockpit`
@@ -852,8 +909,42 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 
 Next to the program you will find `sc-cockpit.json` (program settings), `profile.json` (the
 three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships), `sc-cockpit.log` (log)
-and `browser-profil` (a browser profile used only for the dashboard).
+and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
+Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
+hand, it applies, and the program stores it encrypted shortly after startup.
 
+
+## New in 5.15.0
+
+- **Setup on the first start.** On the PC, SC Cockpit takes you once through the five switches that touch the rules of
+  the game, your security or your data: keys for game actions, `Game.log`, network mode, prices from UEX and checking
+  for updates. Each one says what it does, what you should know about it and where to read more, for example in RSI's
+  terms for tools. Every change applies at once, “Done” finishes the setup, and then the view chooser follows as
+  before. To open it again: Options, “Program”, “Open setup”. Tablets and phones do not see it.
+- **If you already use an older version,** you see the setup once after the update, with your current settings. Only
+  what you change yourself is changed.
+- **`Game.log`: a visible switch, off by default.** “Evaluate the game's Game.log” is now in the options under
+  “Program” and in the setup. On a new installation it is off: RSI has not expressly designated the file as an
+  interface for tools, so you decide for yourself. Switched off, SC Cockpit opens neither the `Game.log` nor the
+  game's older logs. Equipment and injuries under “On foot” then stay empty, you add blueprints by hand, the ledger
+  only knows your balance, and destroyed ships are not detected. The switch takes effect at once. After an update,
+  reading stays on until you switch it off.
+- **Network mode only with a confirmed warning.** Before it is switched on, the warning says that network mode is not
+  encrypted and who can listen in. Only “Understood, switch on” switches it on: in the options of all three views, on
+  the “Connect tablet” page and in the setup. The tray menu now only switches it off and otherwise opens “Connect
+  tablet”. If network mode is already on, it stays on. The transmission itself does not change; it is still
+  unencrypted.
+- **Credentials are stored encrypted in the settings.** This covers the network key, a passphrase entered by hand, the
+  client secret and the sign-in for Discord. On Windows they are protected by the system's data protection interface
+  (DPAPI), bound to your Windows account. On Linux, SC Cockpit encrypts them with a key made from the device's ID and
+  your user account, and the files are readable for your account only. After the update the program converts the
+  existing values by itself, about 40 seconds after startup. You do not have to enter anything again. The options show
+  under “Program” how the credentials are stored.
+- **What the protection does not do:** it helps when the files fall into other hands, for example through a backup, a
+  cloud or a file passed on. It does not protect against programs running under your own account. And on another PC or
+  in another account the values cannot be read: see “Troubleshooting”. If you go back to 5.14.4 or older by hand, read
+  under “Updates” what has to be entered again.
+- **New installations only ask GitHub for updates after the setup.** Existing ones check as before.
 
 ## New in 5.14.4
 
@@ -1541,7 +1632,46 @@ program cover the default with earlier settings and the confirmation. The warnin
 and at phone size in English. The checks of the views themselves did not run: apart from the “Set up Discord” form,
 nothing about them has changed. Not tested under real Windows and not with the real Discord.
 
-Not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
+5.15.0 (credentials encrypted, network mode only with a confirmed warning, the switch for the `Game.log` off by
+default, setup on the first start), tested in the test browser against the running program, with the tests in the
+program and as a Windows program under Wine. The new test tool `pruefwerkzeug/einrichtung/einrichtung.cjs`, 480
+points, all passed, starts the program itself in empty folders. New installation: the start address shows the setup
+with seven steps, in German and English, at six window sizes without sideways scrolling. The switches are at their
+defaults (`Game.log` and network mode off), and each takes effect in the program at once. Network mode only comes on
+through “Understood, switch on”; “Do not switch on” leaves it off. While it is off nobody gets in from the home
+network, afterwards only with the key. “Done” leads to the view chooser. Options in Classic, Leitstand and Typ-79-C,
+each in German and English: the exact wording of the warning with both buttons, switching off without a question, the
+switch “Evaluate the game's Game.log” (takes effect at once, and the view says under “On foot” that reading is off),
+the line about the credentials, “Open setup” and the way back. The “Connect tablet” page: warning in two steps, also
+at the address the tray menu opens. Update from 5.14.4 with invented credentials: the setup appears once with the
+existing values and changes nothing. Tablets get in with the existing key and see no setup. During the first 40
+seconds the credentials stay in plain text, and an update that is taken back in that time leaves version 5.14.4
+everything (played through with the 5.14.4 program). After that they are encrypted in the file, which only your own
+account may read, and after a restart the program still knows them. Version 5.14.4 also starts with the new file but
+then no longer knows the credentials. The folder on another PC, simulated with values that cannot be opened here: the
+program starts, creates a new network key, says so in the options and keeps the unreadable values until new ones
+replace them. 28 new tests in the program cover the storage, the transition, the grace period, a foreign account, a
+system without protection, a second folder and file modes; the confirmation and the same wording of the warning in
+all places; the default and the switch of the `Game.log` including the diagnostics; the setup first, after an update,
+its references, and the update check only afterwards. All tests of the program pass; an older inventory test expected
+reading to be on by default and was adapted. Counter-check: the tests and the test tool found all 17 defects built in
+on purpose, for example switching on without confirmation, `Game.log` on by default, plain text next to the encrypted
+value, an ignored grace period, discarded unreadable values, the setup shown to tablets. As a Windows program under
+Wine, 28 tests passed, among them storage and transition with the data protection interface (DPAPI). Wine only
+imitates it: this does not show that Windows really binds the values to your account. Long sessions (`stabil.py`,
+Classic and Leitstand) with the new defaults: 65 of 65 passed, run before the last text changes to the setup. The
+Windows program builds, and the test of the Discord message passes; the message shortens the long text of this
+version and links to GitHub. Looked at: steps of the setup in German and English, also at phone width, the warning in
+the options of Typ-79-C, the “Program” section in the Leitstand, the “Connect tablet” page, the hints after a move.
+The other checks of the views (Typ-79-C, chooser at startup, figure, damage) did not run: in the views themselves
+only the note under “On foot” changed, and the options have new lines under “Program”. Three older test scripts with
+fixed paths were adapted in text only.
+
+Not tested: the new features of 5.15 under real Windows: whether the data protection interface (DPAPI) protects and
+opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
+connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
+game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle
+of a session brings equipment and trading at once (it does with the rebuilt game). Also not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
 without lowering the shield (then the loss stays without a side), in which order it reports two and four shield faces
 (assumed: front, rear, left, right, as the shield ring has always shown them) and how many faces which ship has. Also
@@ -1596,13 +1726,23 @@ Leitstand is generated from the classic view when building: `ui/leitstand` only 
 SC Cockpit has no server of its own, no ads and no usage statistics. The author receives no data from you.
 
 - **Game data** (telemetry, `Game.log`) stays on your PC. In network mode it is also shown on the devices you connect in
-  your home network.
+  your home network, and it travels there unencrypted (see “Tablet and phone”).
+- **What SC Cockpit reads on your PC:** the telemetry the game itself offers. To find it, it looks for the game folder,
+  on Windows also in the RSI Launcher's log, and reads the telemetry passphrase from your game profile
+  (`attributes.xml`). It reads the `Game.log` and the game's older logs only while “Evaluate the game's Game.log” is
+  switched on (off by default since 5.15.0). Independently of that, it looks at when the `Game.log` was last changed,
+  to choose the most recently played channel between LIVE and PTU. It does not open the file for that.
 - **Other players:** from the `Game.log`, SC Cockpit only evaluates what concerns you. It skips lines about other
   players' equipment without keeping anything (since 5.14.3).
 - **Files:** settings, profiles, ledger, inventory, last location and logs are next to the program, or under `%APPDATA%\SC Cockpit`
   if it runs straight from the ZIP. They stay until you delete them. The log can contain addresses of devices in your home network.
+- **Credentials:** network key, a passphrase entered by hand, client secret and sign-in for Discord have been stored
+  encrypted in `sc-cockpit.json` and `discord-token.json` since 5.15.0: on Windows bound to your Windows account
+  through the system's data protection interface (DPAPI), on Linux bound to the device's ID and your user account.
+  This protects when the files fall into other hands, not against programs running under your own account. If a
+  system offers no protection, they are stored in plain text as before, and the options say so under “Program”.
 - **Internet:** GitHub is asked for updates and UEX for prices. Both see your IP address, as any website does, and both
-  can be switched off. No game data is sent.
+  can be switched off, already in the setup on the first start. No game data is sent.
 - **Discord** is contacted only if you set it up. Names from the voice channel are shown, not stored.
 
 Questions, problems and privacy: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Everything there is public, so do

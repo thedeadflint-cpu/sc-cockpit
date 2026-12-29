@@ -133,6 +133,18 @@ const PROF = {
   onVersion(v) { if (v && SCC.v && v !== SCC.v) { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => this.reload()); } },
   onKonf(m) { if (m && m.sprache && SCC.sprache && m.sprache !== SCC.sprache) location.reload(); }
 };
+// Warnung beim Einschalten des Netzmodus. Derselbe Text steht in den Optionen, in der Einrichtung beim ersten Start und auf der
+// Seite „Tablet verbinden“ (dort im Programm: netzWarnung in web.go). Einschalten geht überall nur mit Bestätigung, und das
+// Programm lehnt es ohne sie ab.
+const NETZWARNUNG = 'Der Netzmodus überträgt unverschlüsselt. Im Heimnetz gehen die Anzeige, deine Tastendrücke und der Schlüssel im Klartext über das Netz. Wer im selben Netz mitlesen kann, kann den Schlüssel abfangen und das Cockpit dann selbst bedienen. Schalte ihn nur in einem Netz ein, dem du vertraust, nicht in einem Gäste- oder öffentlichen WLAN, und leite den Port nie ins Internet weiter.';
+// Wie das Programm die Zugangsdaten ablegt (schutz.go, Feld „schutz“ in /api/info), in einem Satz. Für Optionen und Einrichtung.
+function SCHUTZTEXT(s) {
+  if (!s) return '';
+  if (s.stand === 'offen') return T('Passphrase, Netzschlüssel und Discord-Zugang liegen im Klartext in den Einstellungen: Auf diesem System gibt es dafür keinen Schutz.');
+  if (s.stand === 'frist') return T('Passphrase, Netzschlüssel und Discord-Zugang aus der bisherigen Version werden kurz nach dem Start verschlüsselt abgelegt.');
+  return T(s.art === 'dpapi' ? 'Passphrase, Netzschlüssel und Discord-Zugang liegen verschlüsselt in den Einstellungen, gebunden an dein Windows-Konto.'
+    : 'Passphrase, Netzschlüssel und Discord-Zugang liegen verschlüsselt in den Einstellungen, gebunden an dieses Gerät und dein Benutzerkonto.');
+}
 // Updates des Programms: Zustand holen, anstoßen, in Worte fassen. Bedient wird das nur am PC.
 const UPD = {
   st: null, timer: 0, neu: '', fehler: '',

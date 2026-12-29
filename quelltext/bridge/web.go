@@ -64,9 +64,10 @@ func (w *webServer) rebind() {
 	w.mu.Lock()
 	old := w.srv
 	w.mu.Unlock()
-	if old != nil {
-		old.Close()
+	if old == nil {
+		return // nie geöffnet (Prüfläufe): Dann gibt es auch nichts neu zu öffnen
 	}
+	old.Close()
 	for i := 0; i < 30; i++ {
 		if err := w.listen(); err == nil {
 			return
@@ -265,7 +266,7 @@ const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 's
 
 // seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Typ-79-C ist das Gerät der Version 2.
 func (w *webServer) seite(rw http.ResponseWriter, r *http.Request, who caller, name string) {
-	datei := map[string]string{"leitstand": "leitstand.html", "start": "start.html", "typ79c": "typ79.html"}[name]
+	datei := map[string]string{"leitstand": "leitstand.html", "start": "start.html", "typ79c": "typ79.html", "einrichtung": "einrichtung.html"}[name]
 	if datei == "" {
 		datei = "klassik.html"
 	}
@@ -283,15 +284,23 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		// Die Startadresse zeigt die Ansicht, die im Profil des Geräts steht. Solange das Profil es nicht abstellt,
 		// kommt davor die Auswahl mit allen Ansichten. Mit ?ansicht (so wechseln die Seiten untereinander)
 		// und ?demo entfällt die Frage.
+		// Am PC kommt vor allem anderen einmal die Einrichtung (einrichtungFaellig), bis sie abgeschlossen ist.
 		q := r.URL.Query()
 		look, fragt := w.app.prof.ansicht(w.app.prof.active(r, who.local))
 		_, direkt := q["ansicht"]
 		_, demo := q["demo"]
-		if fragt && !direkt && !demo {
+		switch {
+		case who.local && !direkt && !demo && w.app.einrichtungFaellig():
+			w.seite(rw, r, who, "einrichtung")
+		case fragt && !direkt && !demo:
 			w.seite(rw, r, who, "start")
-		} else {
+		default:
 			w.seite(rw, r, who, look)
 		}
+	case p == "/einrichtung" && who.local: // aus den Optionen jederzeit wieder aufrufbar
+		w.seite(rw, r, who, "einrichtung")
+	case p == "/lizenz-cig.txt": // die Bedingungen von CIG für Telemetrie-Werkzeuge, auf die Einrichtung und Optionen verweisen
+		w.asset(rw, r, "", "assets/proto/LICENSE-CIG.txt", "text/plain; charset=utf-8", "no-cache")
 	case p == "/klassik" || p == "/leitstand" || p == "/start" || p == "/typ79c":
 		w.seite(rw, r, who, p[1:])
 	case p == "/mfd" || p == "/typ79b" || p == "/typ79a":
@@ -350,6 +359,10 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 		hub.mu.Unlock()
 		lg := w.app.lang(r)
 		fmt.Fprintf(rw, tx(lg, "Status: %s, ausgewertete Datenpakete: %d, Kanäle: %s\n\n"), state, frames, strings.Join(channelNames(w.app.conf().SCOrdner), ", "))
+		if !w.app.conf().GameLog { // aus heißt aus: Auch die Diagnose öffnet die Datei dann nicht
+			io.WriteString(rw, tx(lg, gamelogAusText))
+			return
+		}
 		io.WriteString(rw, newGameLog(w.app).Report(lg))
 	case p == "/verbinden" && who.local:
 		w.connectPage(rw, r)
@@ -478,6 +491,10 @@ func (w *webServer) info(rw http.ResponseWriter, who caller) {
 		out["oeffnen"] = c.Oeffnen
 		out["vollbild"] = c.Vollbild
 		out["messen"] = c.Messen
+		out["gamelog"] = c.GameLog
+		out["einrichtung"] = w.app.einrichtungArt() // neu | bestand | fertig
+		out["uex"] = w.app.handel.uexAn()
+		out["schutz"] = w.app.schutzInfo()
 		out["anzeigen"] = w.app.hub.clientCount()
 		out["update"] = w.app.upd.stand()
 		if c.Netz {
@@ -512,6 +529,7 @@ func (w *webServer) passphrase(rw http.ResponseWriter, r *http.Request, who call
 	}
 	w.app.mu.Lock()
 	w.app.cfg.Passphrase = p
+	w.app.schutzVergiss(gsPassphrase) // auch ein gespeicherter Wert, der hier nicht lesbar war, ist damit ersetzt oder gelöscht
 	w.app.mu.Unlock()
 	w.app.saveConfig()
 	select {
@@ -535,6 +553,9 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 		Vollbild   *bool   `json:"vollbild"`
 		NeuerKey   bool    `json:"neuerSchluessel"`
 		ZeigeJetzt bool    `json:"oeffneJetzt"`
+		GameLog    *bool   `json:"gamelog"`
+		Fertig     *bool   `json:"eingerichtet"` // die Einrichtung ist abgeschlossen (false: beim nächsten Start wieder zeigen)
+		Best       bool    `json:"bestaetigt"`   // die Warnung zum Netzmodus ist bestätigt
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&req); err != nil {
 		deny(rw, 400, "ungültige Anfrage")
@@ -542,6 +563,16 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	}
 	a := w.app
 	a.mu.Lock()
+	// Der Netzmodus überträgt unverschlüsselt. Einschalten geht nur mit bestätigter Warnung, gleich von wo
+	// (Optionen, Einrichtung, Seite „Tablet verbinden“). Ist er schon an, braucht es keine zweite Bestätigung.
+	if req.Netz != nil && *req.Netz && !a.cfg.Netz && !req.Best {
+		a.mu.Unlock()
+		rw.Header().Set("Content-Type", "application/json; charset=utf-8")
+		rw.Header().Set("Cache-Control", "no-store")
+		rw.WriteHeader(http.StatusConflict)
+		json.NewEncoder(rw).Encode(map[string]any{"ok": false, "grund": netzOhneJa})
+		return
+	}
 	rebind := false
 	if req.Netz != nil && *req.Netz != a.cfg.Netz {
 		a.cfg.Netz, rebind = *req.Netz, true
@@ -570,8 +601,20 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	if req.Vollbild != nil {
 		a.cfg.Vollbild = *req.Vollbild
 	}
+	if req.GameLog != nil {
+		a.cfg.GameLog = *req.GameLog
+	}
+	if req.Fertig != nil {
+		a.cfg.Eingerichtet = 0
+		if *req.Fertig {
+			a.cfg.Eingerichtet = einrichtungStand
+		}
+	}
 	a.mu.Unlock()
 	a.saveConfig()
+	if req.GameLog != nil {
+		a.gamelogWecken() // das Mitlesen beginnt oder endet sofort
+	}
 	if req.Messen != nil {
 		a.messSchalten(*req.Messen)
 	}
@@ -589,6 +632,29 @@ func (w *webServer) settings(rw http.ResponseWriter, r *http.Request, who caller
 	}
 }
 
+// netzWarnung steht überall, wo sich der Netzmodus einschalten lässt: hier auf der Seite „Tablet verbinden“, in den Optionen
+// und in der Einrichtung (dort als NETZWARNUNG in ui/gemeinsam.js, derselbe Wortlaut; TestNetzWarnungGleich hält beide zusammen).
+const netzWarnung = "Der Netzmodus überträgt unverschlüsselt. Im Heimnetz gehen die Anzeige, deine Tastendrücke und der Schlüssel im Klartext über das Netz. Wer im selben Netz mitlesen kann, kann den Schlüssel abfangen und das Cockpit dann selbst bedienen. Schalte ihn nur in einem Netz ein, dem du vertraust, nicht in einem Gäste- oder öffentlichen WLAN, und leite den Port nie ins Internet weiter."
+
+// netzOhneJa ist die Antwort an alle, die den Netzmodus ohne bestätigte Warnung einschalten wollen.
+const netzOhneJa = "Der Netzmodus braucht deine Bestätigung der Warnung."
+
+// netzAus schaltet den Netzmodus aus und meldet, ob er an war. Für das Menü am Symbol: Dort lässt er sich nur ausschalten,
+// eingeschaltet wird er allein über /api/einstellungen mit bestätigter Warnung.
+func (a *App) netzAus() bool {
+	a.mu.Lock()
+	war := a.cfg.Netz
+	a.cfg.Netz = false
+	a.mu.Unlock()
+	if war {
+		a.saveConfig()
+		if a.srv != nil {
+			a.srv.rebind()
+		}
+	}
+	return war
+}
+
 func (w *webServer) connectPage(rw http.ResponseWriter, r *http.Request) {
 	c := w.app.conf()
 	lg := w.app.lang(r)
@@ -598,13 +664,23 @@ func (w *webServer) connectPage(rw http.ResponseWriter, r *http.Request) {
 <style>body{margin:0;background:#0b0d0c;color:#cfd8d2;font:17px/1.5 system-ui,sans-serif}main{max-width:44rem;margin:0 auto;padding:2rem 1.25rem}
 h1{font-size:1.6rem;font-weight:600;margin:0 0 .5rem}h2{font-size:1.1rem;margin:2rem 0 .5rem}code{font:15px ui-monospace,Consolas,monospace;color:#7ee2a8;word-break:break-all}
 img{display:block;width:17.5rem;height:17.5rem;background:#fff;margin:1rem 0;image-rendering:pixelated}button{font:inherit;padding:.6rem 1.1rem;background:#16201b;color:#7ee2a8;border:1px solid #3c5a4a;border-radius:4px;cursor:pointer}
-button:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}p{margin:.5rem 0}.leise{color:#8b958f}</style><main><h1>` + t("Tablet oder Handy verbinden") + `</h1>`)
+button:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}button:disabled{opacity:.5;cursor:default}p{margin:.5rem 0}.leise{color:#8b958f}
+.warn{margin:1rem 0;padding:.75rem 1rem;border:1px solid #c9973a;border-left-width:.35rem;border-radius:4px;background:#1c170c;color:#f0d9a6}.warn b{color:#ffcf6b}[hidden]{display:none}</style><main><h1>` + t("Tablet oder Handy verbinden") + `</h1>`)
 	firewall := t("Beim ersten Mal fragt die Windows-Firewall, ob SC Cockpit im privaten Netz erreichbar sein darf. Erlaube das für private Netze.")
 	if runtime.GOOS == "linux" {
 		firewall = html.EscapeString(fmt.Sprintf(tx(lg, linuxFirewall), c.Port))
 	}
 	if !c.Netz {
-		b.WriteString(`<p>` + t("Der Netzmodus ist aus. Das Dashboard ist nur auf diesem PC erreichbar.") + `</p><p><button id="an">` + t("Netzmodus einschalten") + `</button></p>
+		// Einschalten in zwei Schritten: Der Knopf zeigt die Warnung, erst „Verstanden, einschalten“ schaltet ein. Wer über das
+		// Menü am Symbol kommt (?frage=1), hat den ersten Schritt dort schon getan und sieht die Warnung gleich.
+		frage := r.URL.Query().Get("frage") == "1"
+		zu, gesperrt := ` hidden`, ``
+		if frage {
+			zu, gesperrt = ``, ` disabled`
+		}
+		b.WriteString(`<p>` + t("Der Netzmodus ist aus. Das Dashboard ist nur auf diesem PC erreichbar.") + `</p><p><button id="an"` + gesperrt + `>` + t("Netzmodus einschalten") + `</button></p>
+<div id="warn" class="warn" role="alert"` + zu + `><p><b>` + t("Bitte erst lesen") + `</b></p><p>` + t(netzWarnung) + `</p>
+<p><button id="ja">` + t("Verstanden, einschalten") + `</button> <button id="nein">` + t("Nicht einschalten") + `</button></p></div>
 <p class="leise">` + firewall + `</p>`)
 	} else {
 		urls := w.app.lanURLs()
@@ -628,8 +704,17 @@ button:focus-visible{outline:2px solid #7ee2a8;outline-offset:2px}p{margin:.5rem
 	if beendeSelbst != nil {
 		b.WriteString(`<h2>` + t("Programm") + `</h2><p><button id="ende">` + t("SC Cockpit beenden") + `</button></p>`)
 	}
-	b.WriteString(`<script>function s(o){fetch("/api/einstellungen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(){setTimeout(function(){location.reload()},900)})}
-var e;(e=document.getElementById("an"))&&(e.onclick=function(){s({netz:true})});(e=document.getElementById("aus"))&&(e.onclick=function(){s({netz:false})});(e=document.getElementById("neu"))&&(e.onclick=function(){s({neuerSchluessel:true})});(e=document.getElementById("ende"))&&(e.onclick=function(){e.disabled=true;fetch("/api/beenden",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})});</script></main></html>`)
+	// Nach dem Speichern lädt die Seite ohne ?frage neu. Lehnt das Programm ab oder ist es nicht erreichbar, steht das da.
+	b.WriteString(`<p id="fehl" class="warn" role="alert" hidden>` + t("Das hat nicht geklappt. Läuft SC Cockpit noch?") + `</p>
+<script>function g(i){return document.getElementById(i)}
+function s(o){fetch("/api/einstellungen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(function(r){if(!r.ok)throw 0;setTimeout(function(){location.replace(location.pathname)},900)}).catch(function(){g("fehl").hidden=false})}
+var e,w=g("warn");
+(e=g("an"))&&(e.onclick=function(){w.hidden=false;e.disabled=true;g("ja").focus()});
+g("ja")&&(g("ja").onclick=function(){g("ja").disabled=true;s({netz:true,bestaetigt:true})});
+g("nein")&&(g("nein").onclick=function(){w.hidden=true;g("an").disabled=false;g("an").focus()});
+g("aus")&&(g("aus").onclick=function(){s({netz:false})});
+g("neu")&&(g("neu").onclick=function(){s({neuerSchluessel:true})});
+g("ende")&&(g("ende").onclick=function(){g("ende").disabled=true;fetch("/api/beenden",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"})});</script></main></html>`)
 	rw.Header().Set("Content-Type", "text/html; charset=utf-8")
 	rw.Header().Set("Cache-Control", "no-store")
 	rw.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; frame-ancestors 'none'")

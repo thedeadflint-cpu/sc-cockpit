@@ -26,6 +26,7 @@ import json,os
 p='/tmp/sc5run/sc-cockpit.json'
 c=json.load(open(p)) if os.path.exists(p) else {"port":8942,"sc_ordner":"/tmp/fakesc4/StarCitizen","oeffnen":"nein"}
 c["sprache"]=os.environ.get("SPRACHE","de"); c["netzmodus"]=False
+c["eingerichtet"]=1; c.setdefault("gamelog", True)  # seit 5.15.0: ohne das kaeme unter / die Einrichtung, und die Game.log bliebe ungelesen
 json.dump(c,open(p,'w'),indent=1)
 PY
 setsid nohup /tmp/sc5bin/sc-cockpit -ordner /tmp/sc5run -kein-fenster > /tmp/sc5run/out.txt 2>&1 < /dev/null &
