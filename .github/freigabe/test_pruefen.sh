@@ -2,8 +2,8 @@
 # Probe für pruefen.sh ohne Netz: bash .github/freigabe/test_pruefen.sh
 # Ein nachgebautes gh liefert je Fall eine Antwort, wie GitHub sie für eine Umgebung gibt (Form der Antwort: GitHub-Doku,
 # „Get an environment“ und „Get the review history for a workflow run“). Danach sieht die Probe in den Abläufen nach:
-# Jeder Ablauf, der Inhalte schreiben darf und Versionen herausgibt oder zurückholt, hängt an der Umgebung und ruft die
-# Prüfung als Erstes auf. Braucht jq.
+# Schreibrechte stehen nur an Jobs, die an der Umgebung hängen, nur auf main laufen und die Prüfung als Erstes aufrufen.
+# Braucht jq.
 set -euo pipefail
 hier="$(cd "$(dirname "$0")" && pwd)"
 skript="$hier/pruefen.sh"
@@ -143,9 +143,9 @@ set +e; aus=$(env -u GITHUB_REPOSITORY bash "$skript" 2>&1); ende=$?; set -e
 pruefe "ohne GITHUB_REPOSITORY: Ende ungleich 0" "$([ "$ende" -ne 0 ] && echo ja)" ja
 enthaelt "ohne GITHUB_REPOSITORY: sagt es" "$aus" "GITHUB_REPOSITORY fehlt"
 
-# 14. Die Abläufe: Wer Versionen herausgibt oder zurückholt, hängt an der Umgebung und prüft sie als Erstes.
-ablaeufe="$hier/../workflows"
-for datei in version.yml versionen-verbergen.yml; do
+# 14. Die Abläufe: Wer Versionen herausgibt, zurückholt oder Marken umsetzt, hängt an der Umgebung und prüft sie als Erstes.
+ablaeufe="${ABLAEUFE:-$hier/../workflows}"
+for datei in version.yml versionen-verbergen.yml marke-umsetzen.yml; do
   text=$(cat "$ablaeufe/$datei")
   enthaelt "$datei: hängt an der Umgebung freigabe" "$text" "name: freigabe"
   enthaelt "$datei: ruft die Prüfung auf" "$text" "run: bash .github/freigabe/pruefen.sh"
@@ -162,6 +162,30 @@ for datei in "$ablaeufe"/*.yml; do
     enthaelt "$(basename "$datei"): ändert Releases, hängt also an der Umgebung" "$(cat "$datei")" "name: freigabe"
   fi
 done
+# Schreibrechte: In keinem Ablauf stehen sie über allen Jobs, und jeder Job, der eines hat, liegt hinter der Freigabe.
+# Die Abläufe werden dafür Job für Job gelesen (zwei Leerzeichen Einzug unter „jobs:“, wie in allen Dateien hier).
+for datei in "$ablaeufe"/*.yml; do
+  b=$(basename "$datei")
+  oben=$(awk '/^permissions:/ { an = 1; print; next } an && /^[^ #]/ { an = 0 } an { print }' "$datei")
+  ohne "$b: kein Schreibrecht über allen Jobs" "$oben" "write"
+  pruefe "$b: nennt seine Rechte über den Jobs" "$([ -n "$oben" ] && echo ja)" ja
+  rm -rf "$ordner/jobs"; mkdir "$ordner/jobs"
+  awk -v o="$ordner/jobs" '/^jobs:/ { in_jobs = 1; next } in_jobs && /^[^ #]/ { in_jobs = 0 }
+       in_jobs && /^  [A-Za-z0-9_-]+:[ \t]*$/ { name = $1; sub(/:$/, "", name) } in_jobs && name != "" { print > (o "/" name) }' "$datei"
+  pruefe "$b: Jobs gefunden" "$([ -n "$(ls "$ordner/jobs")" ] && echo ja)" ja
+  for job in "$ordner/jobs"/*; do
+    j="$b, Job $(basename "$job")"
+    if sed 's/#.*//' "$job" | grep -q -E ':\s*write\b|write-all'; then
+      enthaelt "$j: hat Schreibrechte, hängt also an der Umgebung" "$(cat "$job")" "      name: freigabe"
+      enthaelt "$j: hat Schreibrechte, läuft also nur auf main" "$(cat "$job")" "    if: github.ref == 'refs/heads/main'"
+      enthaelt "$j: hat Schreibrechte, prüft also als Erstes die Freigabe" "$(grep -m1 -E '^\s+(- )?run:' "$job")" "bash .github/freigabe/pruefen.sh"
+    elif grep -q -E '^    uses:' "$job"; then
+      # Ein Job, der einen anderen Ablauf aufruft, gibt ihm nur die Rechte, die er selbst nennt.
+      enthaelt "$j: ruft einen Ablauf auf, nennt also seine Rechte" "$(cat "$job")" "    permissions:"
+    fi
+  done
+done
+
 # „Version veröffentlichen“ bescheinigt die Pakete und prüft die Bescheinigung, bevor es veröffentlicht.
 v="$ablaeufe/version.yml"
 zeile() { grep -n -m1 -E "$1" "$v" | cut -d: -f1 || true; }

@@ -453,8 +453,10 @@ auf GitHub freigibt, und bescheinigt die Herkunft beider Pakete.
 dort eingetragener Prüfer ihn mit seinem Konto auf der Seite des Laufs freigibt. Über die Schnittstelle lässt sich
 ein Lauf weiter starten (`workflow_dispatch`), er wartet dann genauso. Auch „Alte
 Versionen verbergen“ hängt an der Umgebung, selbst mit „Nur nachsehen“: Sonst ließen sich verborgene Versionen ohne
-Freigabe zurückholen. „Marke umsetzen“ hängt nicht daran. Es gibt keine Version heraus, und die Regel für Marken im
-Repository lässt das Umsetzen seit dem 29.12.2026 ohnehin nicht mehr zu.
+Freigabe zurückholen. „Marke umsetzen“ hängt ebenfalls daran, obwohl die Regel für Marken im Repository das Umsetzen
+seit dem 29.12.2026 ohnehin nicht mehr zulässt. So gilt: Schreibrechte hat nur ein Job, der hinter der Freigabe liegt.
+In jedem Ablauf stehen die Rechte am Job, über den Jobs steht `permissions: {}` oder nur Lesen. „Prüfen“ und
+„Discord-Meldung“ dürfen auf GitHub nur lesen.
 
 Die Umgebung richtet der Besitzer des Repositorys einmal ein, unter Settings, Environments
 (`https://github.com/thedeadflint-cpu/sc-cockpit/settings/environments`):
@@ -469,12 +471,13 @@ Die Umgebung richtet der Besitzer des Repositorys einmal ein, unter Settings, En
 5. „Save protection rules“.
 
 Beruft sich ein Ablauf auf eine Umgebung, die es nicht gibt, legt GitHub sie von selbst an, ohne jeden Schutz, und der
-Lauf liefe ohne Freigabe durch. Darum ist der erste Schritt beider Abläufe `.github/freigabe/pruefen.sh`: Es fragt die
+Lauf liefe ohne Freigabe durch. Darum ist der erste Schritt aller drei Abläufe `.github/freigabe/pruefen.sh`: Es fragt die
 Umgebung ab und bricht ab, wenn unter „Required reviewers“ niemand steht oder die Abfrage scheitert. Im Protokoll
 nennt es die Prüfer und, wer den Lauf freigegeben hat. Das Skript wird ohne Netz an einem nachgebauten `gh` erprobt:
-`bash .github/freigabe/test_pruefen.sh`. Die Probe sieht auch in den Abläufen nach: Wer Releases anlegt oder ändert,
-hängt an der Umgebung und ruft die Prüfung als ersten Befehl auf, und `version.yml` bescheinigt und prüft, bevor es
-veröffentlicht. Sie läuft bei jedem Push mit (`pruefen.yml`).
+`bash .github/freigabe/test_pruefen.sh`. Die Probe sieht auch in den Abläufen nach: Jeder Job mit einem Schreibrecht
+hängt an der Umgebung, läuft nur auf `main` und ruft die Prüfung als ersten Befehl auf, über den Jobs steht kein
+Schreibrecht, und `version.yml` bescheinigt und prüft, bevor es veröffentlicht. Sie läuft bei jedem Push mit
+(`pruefen.yml`). Ein neuer Ablauf mit Schreibrecht ohne Freigabe macht sie rot.
 
 Die Grenze: Wer in das Repository schreiben darf, kann einen Ablauf ändern oder einen eigenen anlegen, der nicht an
 der Umgebung hängt. Das Token eines Ablaufs darf Releases anlegen, sobald der Ablauf es verlangt, auch auf einem
@@ -511,7 +514,8 @@ wird `main` danach durch einen inhaltsgleichen Commit ersetzt, zeigt die Marke e
 weiter auf den ersetzten Commit. So war es bei `v5.9.0`.
 
 Dafür gibt es unter Actions „Marke umsetzen“ (`.github/workflows/marke-umsetzen.yml`, Skript
-`.github/marke/umsetzen.sh`), von Hand auf `main` zu starten. Ohne Angabe sieht es alle Versionsmarken durch; mit „Nur
+`.github/marke/umsetzen.sh`), von Hand auf `main` zu starten. Der Lauf wartet auf die Freigabe („Review deployments“,
+„Approve and deploy“). Ohne Angabe sieht es alle Versionsmarken durch; mit „Nur
 nachsehen“ ändert es nichts und sagt, was geschähe. Eine Marke, deren Commit auf `main` liegt, bleibt. Sonst sucht es auf
 `main` den Commit mit genau demselben Inhalt, bei mehreren den mit denselben Eltern, und setzt die Marke dorthin. Findet
 es keinen oder bleibt es mehrdeutig, ändert es nichts und endet mit einem Fehler. Das Release und seine Pakete bleiben,

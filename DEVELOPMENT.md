@@ -458,8 +458,10 @@ GitHub, and it attests the provenance of both packages.
 a reviewer entered there approves it with their account on the page of the run. A run can still be started through
 the API (`workflow_dispatch`); it then waits just the same. “Alte Versionen verbergen” is bound to the environment as
 well, even with “Nur nachsehen” (look only): otherwise hidden versions could be brought back without approval.
-“Marke umsetzen” is not bound to it. It publishes no version, and since 29.12.2026 the rule for tags in the repository
-no longer allows moving a tag anyway.
+“Marke umsetzen” is bound to it too, although since 29.12.2026 the rule for tags in the repository no longer allows
+moving a tag anyway. So the rule is: only a job behind the approval has write permissions. In every workflow the
+permissions are set on the job; above the jobs there is `permissions: {}` or read only. “Prüfen” and
+“Discord-Meldung” may only read on GitHub.
 
 The owner of the repository sets the environment up once, under Settings, Environments
 (`https://github.com/thedeadflint-cpu/sc-cockpit/settings/environments`):
@@ -473,12 +475,13 @@ The owner of the repository sets the environment up once, under Settings, Enviro
 5. “Save protection rules”.
 
 If a workflow refers to an environment that does not exist, GitHub creates it by itself, without any protection, and
-the run would go through without approval. That is why the first step of both workflows is
+the run would go through without approval. That is why the first step of all three workflows is
 `.github/freigabe/pruefen.sh`: it queries the environment and aborts if nobody is listed under “Required reviewers” or
 the query fails. In the log it names the reviewers and who approved the run. The script is tested without network
-against a rebuilt `gh`: `bash .github/freigabe/test_pruefen.sh`. The test also looks into the workflows: whatever
-creates or changes releases is bound to the environment and calls the check as its first command, and `version.yml`
-attests and verifies before it publishes. It runs on every push (`pruefen.yml`).
+against a rebuilt `gh`: `bash .github/freigabe/test_pruefen.sh`. The test also looks into the workflows: every job
+with a write permission is bound to the environment, runs on `main` only and calls the check as its first command,
+there is no write permission above the jobs, and `version.yml` attests and verifies before it publishes. It runs on
+every push (`pruefen.yml`). A new workflow with a write permission and no approval turns it red.
 
 The limit: whoever may write to the repository can change a workflow or add one of their own that is not bound to the
 environment. The token of a workflow may create releases as soon as the workflow asks for it, on another branch too.
@@ -515,7 +518,8 @@ is then replaced by a commit with identical content, the tag of a version publis
 the replaced commit. That is what happened with `v5.9.0`.
 
 For this there is “Marke umsetzen” under Actions (`.github/workflows/marke-umsetzen.yml`, script
-`.github/marke/umsetzen.sh`), to be started by hand on `main`. Without input it goes through all version tags; with
+`.github/marke/umsetzen.sh`), to be started by hand on `main`. The run waits for the approval (“Review deployments”,
+“Approve and deploy”). Without input it goes through all version tags; with
 “Nur nachsehen” (look only) it changes nothing and says what would happen. A tag whose commit is on `main` stays.
 Otherwise it looks on `main` for the commit with exactly the same content, among several for the one with the same
 parents, and moves the tag there. If it finds none or it remains ambiguous, it changes nothing and ends with an error.

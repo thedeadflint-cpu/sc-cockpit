@@ -23,9 +23,8 @@ on:
         required: false
         type: boolean
         default: false
-permissions:
-  contents: write   # Releases auf Entwurf stellen oder wieder veröffentlichen
-  actions: read     # Umgebung und Freigabe des Laufs nachlesen
+# Rechte stehen am Job. Ohne Angabe hat ein Job keine.
+permissions: {}
 concurrency: version
 jobs:
   versionen:
@@ -33,6 +32,9 @@ jobs:
     if: github.ref == 'refs/heads/main'
     environment:
       name: freigabe
+    permissions:
+      contents: write   # Releases auf Entwurf stellen oder wieder veröffentlichen
+      actions: read     # Umgebung und Freigabe des Laufs nachlesen
     steps:
       - uses: actions/checkout@v7
       - name: Freigabe ist eingerichtet
