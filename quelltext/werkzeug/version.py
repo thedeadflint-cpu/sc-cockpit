@@ -13,8 +13,9 @@ MANIFEST = ("bridge/app.manifest", r'(<assemblyIdentity version=")(\d+\.\d+\.\d+
 STELLEN = [("bridge/main.go", r'(const version = ")(\d+\.\d+\.\d+)(")'), ("ui/klassik/klassik.html", r'(const VERSION = ")(\d+\.\d+\.\d+)(")'), MANIFEST]
 SYSO = Q / "bridge/rsrc_windows_amd64.syso"  # enthält das Manifest noch einmal, dazu das Symbol
 
-# Verlangt die Telemetrie-Lizenz (Abschnitt 3) bei jeder Veröffentlichung. Gleicher Wortlaut in .github/discord/melden.py.
-HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games."
+# Der erste Satz je Sprache: verlangt die Telemetrie-Lizenz (Abschnitt 3) bei jeder Veröffentlichung. Der zweite: ohne Gewähr,
+# siehe „Haftung und Gewähr“ in LIESMICH.md. Gleicher Wortlaut in .github/discord/melden.py.
+HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge, provided as is, use at your own risk."
 
 
 def lies():
