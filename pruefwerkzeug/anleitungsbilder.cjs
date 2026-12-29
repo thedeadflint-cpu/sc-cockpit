@@ -14,6 +14,8 @@
 //
 // Neu erzeugen, wenn sich das Aussehen einer Ansicht sichtbar ändert. Die Versionsnummer in den Bildern darf
 // zurückliegen: Jede neue Fassung der sechs Bilder legt rund ein Megabyte in den Verlauf.
+// Danach „python3 .github/discord/bild.py --link“ laufen lassen: Es setzt aus den englischen Bildern das Bild der
+// Link-Vorschau des Repositorys neu zusammen (bilder/link-vorschau.png, wird auf GitHub von Hand hochgeladen).
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');

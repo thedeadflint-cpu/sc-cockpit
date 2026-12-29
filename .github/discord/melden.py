@@ -2,15 +2,21 @@
 """Meldet ein GitHub-Release in einem Discord-Kanal. Aufgerufen von .github/workflows/discord.yml.
 
 Umgebung: DISCORD_WEBHOOK (geheim), DISCORD_BOT_TOKEN (geheim, nur zum Anpinnen), GITHUB_REPOSITORY, TAG (leer = neuestes Release), GH_TOKEN.
+Das Vorschaubild der Meldung erzeugt bild.py aus dem ausgecheckten Repository, dafür braucht es ein Chrome oder Chromium.
 """
 import json
 import os
+import pathlib
 import re
+import secrets
+import tempfile
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import bild
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 RX_WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+(?:\?thread_id=\d+)?")
@@ -20,6 +26,11 @@ PAAR_MAX = 4800  # deutscher und englischer Text zusammen: Ihre zwei Karten zäh
 # Steht am Ende jedes Release-Textes (quelltext/werkzeug/version.py), in Discord als Fußzeile, damit Kürzen ihn nicht abschneidet.
 HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge, provided as is, use at your own risk."
 NEBENDATEI = (".sha256", ".sha512", ".sig", ".asc", ".minisig", ".json", ".txt")
+# Vorschaubild der Meldung: der Schriftzug „SC COCKPIT“ mit der Versionsnummer und den drei Ansichten (bild.py). Ein
+# einzelnes Bild zeigt Discord in einer Karte ganz, höchstens 400 × 300 Punkte groß; mehrere (bis zu vier) setzt es
+# nebeneinander und beschneidet sie nach eigenem Maß.
+BILD_MAX = 8 << 20  # Discord nimmt mehr an, das Bild hat rund 1,7 MB
+BILDART = {".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".gif": "image/gif"}
 
 
 class Fehler(Exception):
@@ -44,6 +55,9 @@ def text(md):
     """Release-Text für Discord: Umbrüche mitten im Satz zusammenziehen, Unbekanntes weglassen."""
     md = re.sub(r"<!--.*?-->", "", (md or "").replace("\r\n", "\n"), flags=re.S)
     md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)
+    # Die Bildzeilen, die version.py --notizen für die Versionsseite einsetzt: Discord zeigt kein HTML.
+    bild = r"""<img\b(?:[^>"']|"[^"]*"|'[^']*')*>"""
+    md = re.sub(rf"<p>\s*(?:{bild}\s*)+</p>|{bild}", "", md)
     aus, code = [], False
     for z in md.split("\n"):
         z = z.rstrip()
@@ -97,8 +111,27 @@ def groesse(b):
     return f"{b / 1048576:.1f} MB".replace(".", ",") if b >= 104858 else f"{max(1, round(b / 1024))} KB"
 
 
-def meldung(r):
-    """Die Meldung zu einem Release. Hat der Text einen deutschen und einen englischen Teil, bekommt jeder seine Karte."""
+def bilder(r):
+    """Das Vorschaubild zu einem Release als Liste (Dateiname, Beschreibung, Inhalt): für diese Meldung erzeugt, mit der
+    Versionsnummer aus der Marke. Geht das nicht, etwa weil kein Chrome da ist, geht die Meldung ohne Bild raus."""
+    version = re.sub(r"[^0-9A-Za-z.+-]", "", re.sub(r"^v(?=\d)", "", r.get("tag_name") or ""))[:24]
+    with tempfile.TemporaryDirectory() as tmp:
+        ziel = pathlib.Path(tmp) / "vorschau.png"
+        fehler = bild.erzeuge(ziel, version)
+        if not fehler:
+            b = ziel.read_bytes()
+            if len(b) <= BILD_MAX:
+                return [(f"sc-cockpit-{version or 'vorschau'}.png".replace("+", "-"),
+                         f"SC Cockpit {version}: die drei Ansichten Typ-79-C, Leitstand und Klassik / the three views Typ-79-C, Leitstand and Classic", b)]
+            fehler = f"das Bild ist größer als {BILD_MAX >> 20} MB"
+    print(f"::warning::Kein Vorschaubild, die Meldung geht ohne Bild raus: {fehler}.")
+    return []
+
+
+def meldung(r, bilder=()):
+    """Die Meldung zu einem Release. Hat der Text einen deutschen und einen englischen Teil, bekommt jeder seine Karte.
+    Mit Vorschaubildern steht darüber eine Bildkarte: Sie trägt Titel und Adresse, die Textkarten heißen dann
+    „Was neu ist“ und „What's new“. Die Bilder selbst schickt sende als Anhänge mit."""
     name, url = (r.get("name") or r["tag_name"]).strip(), r["html_url"]
     if "cockpit" not in name.lower():
         name = "SC Cockpit " + name
@@ -113,44 +146,70 @@ def meldung(r):
         laden += z
     roh = ohne_hinweis(r.get("body"))
     paar = sprachen(roh)
+    # Die Bildkarte. Bei mehreren Bildern bekommt jedes eine Karte mit derselben Adresse: Solche Karten fasst Discord
+    # zu einer zusammen und zeigt ihre Bilder (bis zu vier) nebeneinander.
+    kopf = [{"url": url, "color": farbe, "image": {"url": "attachment://" + b[0]}} for b in bilder[:4]]
+    if kopf:
+        kopf[0]["title"] = (name + (" (Testversion · test version)" if test else " ist da · is out"))[:256]
 
     def karten(platz):
         if not paar:
-            return [{"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
-                     "description": kuerze(text(roh), min(TEXT_MAX, platz), url) or "Neue Version auf GitHub. / New version on GitHub."}]
+            k = {"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
+                 "description": kuerze(text(roh), min(TEXT_MAX, platz), url) or "Neue Version auf GitHub. / New version on GitHub."}
+            return [dict(k, title="Was neu ist / What's new")] if kopf else [k]
         de, en = text(paar[0]), text(paar[1])
         # Passen beide nicht ganz, behält jeder mindestens die Hälfte. Was der kürzere nicht braucht, bekommt der längere.
         # Nur die erste Karte trägt die Adresse im Titel: Karten mit derselben Adresse fasst Discord zu einer zusammen
         # (so entstehen dort Karten mit mehreren Bildern), und der Text der zweiten kann dabei verloren gehen.
-        return [{"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
-                 "description": kuerze(de, min(TEXT_MAX, max(platz // 2, platz - len(en))), url) or "Neue Version auf GitHub."},
-                {"title": (name + (" (test version)" if test else " is out"))[:256], "color": farbe,
-                 "description": kuerze(en, min(TEXT_MAX, max(platz // 2, platz - len(de))), url, "… all changes on GitHub") or "New version on GitHub."}]
+        k = [{"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
+              "description": kuerze(de, min(TEXT_MAX, max(platz // 2, platz - len(en))), url) or "Neue Version auf GitHub."},
+             {"title": (name + (" (test version)" if test else " is out"))[:256], "color": farbe,
+              "description": kuerze(en, min(TEXT_MAX, max(platz // 2, platz - len(de))), url, "… all changes on GitHub") or "New version on GitHub."}]
+        return [dict(k[0], title="Was neu ist"), dict(k[1], title="What's new")] if kopf else k
 
     platz = PAAR_MAX if paar else TEXT_MAX
     while True:
         k = karten(platz)
+        if kopf:  # mit Bildkarte trägt nur sie die Adresse, sonst zöge Discord die Textkarte in die Bildkarte hinein
+            k[0].pop("url")
         # Fußzeile, Zeit, Downloads und der Weg zur Versionsseite stehen einmal, unter der letzten Karte.
         k[-1]["footer"] = {"text": HINWEIS}
         if r.get("published_at"):
             k[-1]["timestamp"] = r["published_at"]
         felder = [{"name": "Herunterladen / Download", "value": laden.strip()}] if laden else []
-        if paar and len(url) <= 900:  # die englische Karte hat keinen Titel mit Adresse, darum hier der Weg zur Versionsseite
+        if (paar or kopf) and len(url) <= 900:  # die letzte Karte hat keinen Titel mit Adresse, darum hier der Weg zur Versionsseite
             felder.append({"name": "GitHub", "value": f"[Versionsseite / Release page]({url})"})
         if felder:
             k[-1]["fields"] = felder
-        if zeichen(k) <= 5900 or platz <= 400:  # sehr lange Titel oder Adressen: lieber den Text kürzen, als dass Discord ablehnt
+        if zeichen(kopf + k) <= 5900 or platz <= 400:  # sehr lange Titel oder Adressen: lieber den Text kürzen, als dass Discord ablehnt
             break
         platz -= 200
     # Ein @everyone im Release-Text soll niemanden anpingen.
-    return {"embeds": k, "allowed_mentions": {"parse": []}}
+    m = {"embeds": kopf + k, "allowed_mentions": {"parse": []}}
+    if kopf:  # die Beschreibung liest ein Bildschirmleser vor
+        m["attachments"] = [{"id": i, "filename": b[0], "description": b[1]} for i, b in enumerate(bilder[:4])]
+    return m
 
 
-def anfrage(url, inhalt=None, methode="POST", token=None, versuche=4):
+def mehrteilig(inhalt, dateien):
+    """Meldung und Bilder als multipart/form-data, wie Discord Anhänge erwartet: payload_json und files[n]."""
+    grenze = "sc-cockpit-" + secrets.token_hex(16)
+    teile = [f'--{grenze}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n'.encode()
+             + json.dumps(inhalt).encode() + b"\r\n"]
+    for i, (name, _, b) in enumerate(dateien):
+        art = BILDART.get(pathlib.PurePath(name).suffix.lower(), "application/octet-stream")
+        teile.append(f'--{grenze}\r\nContent-Disposition: form-data; name="files[{i}]"; filename="{name}"\r\nContent-Type: {art}\r\n\r\n'.encode()
+                     + b + b"\r\n")
+    return b"".join(teile) + f"--{grenze}--\r\n".encode(), "multipart/form-data; boundary=" + grenze
+
+
+def anfrage(url, inhalt=None, methode="POST", token=None, versuche=4, dateien=()):
     """Eine Anfrage an Discord. Adresse und Token dürfen in keiner Ausgabe stehen: wer sie kennt, kann in den Kanal schreiben."""
     kopf = {"User-Agent": "DiscordBot (https://github.com/thedeadflint-cpu/sc-cockpit, 1.0)"}
     daten = None
-    if inhalt is not None:
+    if dateien:
+        daten, kopf["Content-Type"] = mehrteilig(inhalt, dateien)
+    elif inhalt is not None:
         daten, kopf["Content-Type"] = json.dumps(inhalt).encode(), "application/json"
     if token:
         kopf["Authorization"] = "Bot " + token
@@ -176,10 +235,10 @@ def anfrage(url, inhalt=None, methode="POST", token=None, versuche=4):
             raise Fehler("Unlesbare Antwort von Discord.") from None
 
 
-def sende(webhook, inhalt):
-    """Schickt die Meldung und gibt die Nachricht zurück, wie Discord sie angelegt hat."""
+def sende(webhook, inhalt, dateien=()):
+    """Schickt die Meldung, mit Bildern als Anhängen, und gibt die Nachricht zurück, wie Discord sie angelegt hat."""
     try:
-        return anfrage(webhook + ("&" if "?" in webhook else "?") + "wait=true", inhalt)
+        return anfrage(webhook + ("&" if "?" in webhook else "?") + "wait=true", inhalt, dateien=dateien)
     except Fehler as f:
         if f.code in (401, 404):
             raise Fehler("Discord kennt den Webhook nicht mehr. Neuen anlegen und DISCORD_WEBHOOK ersetzen.", f.code) from None
@@ -292,8 +351,17 @@ def main():
     if r.get("draft"):
         print("::notice::Das Release ist noch ein Entwurf, es wird nichts gemeldet.")
         return
-    nachricht = sende(webhook, meldung(r))
-    print(f"{r['tag_name']} in Discord gemeldet.")
+    b = bilder(r)
+    try:
+        nachricht = sende(webhook, meldung(r, b), b)
+    except Fehler as f:
+        # Lehnt Discord die Meldung mit Bildern ab (400 fehlerhaft, 413 zu groß), ist nichts im Kanal angekommen:
+        # Die Meldung geht dann ohne Bilder raus, die Version soll nicht an einem Bild hängen.
+        if not b or f.code not in (400, 413):
+            raise
+        print(f"::warning::Discord nimmt die Meldung mit Bild nicht an, sie geht ohne Bild raus. {f}")
+        b, nachricht = [], sende(webhook, meldung(r))
+    print(f"{r['tag_name']} in Discord gemeldet" + (", mit Vorschaubild." if b else ", ohne Vorschaubild."))
     if not token or r.get("prerelease"):  # eine Testversion verdrängt nicht die angepinnte fertige
         print("Nicht angepinnt: " + ("Testversion." if token else "kein DISCORD_BOT_TOKEN hinterlegt."))
         return

@@ -11,7 +11,7 @@ source code, file names, switches and the workflows under Actions are German and
 | `quelltext/werkzeug` | tools: generate game data, find missing translations |
 | `pruefwerkzeug` | rebuilt game and test scripts, see `pruefwerkzeug/README.md` |
 | `lizenzen`, guides, `CHANGELOG.md` | belong in the finished package (`paket.sh`) |
-| `bilder`, `SECURITY.md` | for GitHub only: pictures at the start of the guides, security notes and how to report. Not in the package |
+| `bilder`, `SECURITY.md` | for GitHub only: pictures at the start of the guides and in the text of every version, picture for the link preview, security notes and how to report. Not in the package |
 
 ## Making changes
 
@@ -235,6 +235,17 @@ messages, the program's log, the names of files, fields and switches, and the wo
   number in the pictures may lag behind: every new set adds about one megabyte to the history. The folder does not
   belong in the package, the pictures are seen on GitHub. The start of both guides stays short: what it is,
   pictures, download, the three views, the notices, then the quick start right away.
+- The same six pictures appear in two more places, always in the order of the selection at start (Typ-79-C,
+  Leitstand, Classic). In the text of every version on GitHub, `version.py --notizen` puts them side by side in small
+  size under `### Deutsch` and under `### English`; the addresses point to the tag of the version. From the three
+  English ones, `.github/discord/bild.py` composes a picture with the lettering “SC COCKPIT”, using a headless Chrome
+  and no network (English, because a picture can only have one language). It serves twice. For the message in
+  Discord, `melden.py` generates it anew for every version, with the version number after the lettering; that file
+  is not checked in, and `pruefen.yml` tries on every push whether generating works. Without the version number it is
+  `bilder/link-vorschau.png`, the link preview of the repository: `python3 .github/discord/bild.py --link` writes the
+  file, GitHub accepts it by hand only (Settings, General, “Social preview”, Edit, “Upload an image”). Discord, Reddit
+  and others show it when someone shares the address of the repository; Discord remembers a preview for about half
+  an hour. When the pictures of the views change, run `--link` again and upload again.
 - The fixed addresses `/klassik`, `/leitstand` and `/typ79c` store their view in the profile via `PROF.merkeAnsicht`,
   and only when the page was opened, not when it reloads. If a page wrote into the profile on every load, two devices
   of the same profile with different views would reload each other endlessly (`pruefwerkzeug/stabil/stabil.py`, part
@@ -304,7 +315,12 @@ into the folder `messung`. Times are local time of the PC without a zone.
    in `.github/discord/melden.py`); otherwise they are shortened: each part keeps at least half and refers to GitHub.
    Only the first card carries the address of the version in its title, the second gives it in a field of its own:
    Discord combines cards with the same address into one, and the text of the second can get lost in the process.
-   This is how long the two texts get:
+   With a preview picture (the lettering with the version number and the three views, `bild.py`), a picture card
+   sits above both: it carries title and address, and the text cards are then titled „Was neu ist“ and “What's new”.
+   The picture is sent as an attachment, Discord stores it itself. If it cannot be generated or Discord rejects the
+   message with the picture, it goes out without a picture as it did up to 5.14.3. In the text of the version on
+   GitHub, each language shows the three views; `melden.py` takes these lines out again for Discord. This is how long
+   the two texts get:
 
    ```
    python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
