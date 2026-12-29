@@ -33,6 +33,11 @@ LS = (() => {
     foot: {l: [["f:char", 0, 0, 988, 724]], z: [[240, ["f:act", 0, 988]], [120, ["f:env", 0, 988]], [150, ["f:perf", 0, 566], ["f:srv", 578, 410]], [120, ["f:log", 0, 988]], FUSS("konto")]},
     trade: {l: [["f:trp", 0, 0, 988, 724]], z: [[306, ["f:trl", 0, 988]], [348, ["f:trf", 0, 988]], FUSS("konto")]},
     inv: {l: [["f:bpl", 0, 0, 988, 724]], z: [["*", ["f:flt", 0, 988]], FUSS("konto")]}};
+  /* Reduzierte Kampfansicht (Testfunktion, GEFECHT in gemeinsam.js): Eingeschaltet zeigen Kampf und Turret dieses Blatt statt ihres
+     gewohnten. Links bleiben Meldetafel und Anlagenschema. Rechts steht das Fahrzeug groß in seinen Schildflächen, daneben sechs große
+     Werte, darunter flach die Raketenabwehr und der Boost. Gelb und Rot folgen in diesen Feldern den Warnschwellen aus den Optionen. */
+  const GEF = {z: [[500, ["rklage", 0, 566], ["rkwerte", 578, 410]], [154, ["f:threat", 0, 566], ["rkboost", 578, 410]], FUSS("zust")]};
+  const blattVon = v => (v === "combat" || v === "turret") && GEFECHT.an() ? GEF : SEITEN[v];
   const REM = 10;
   /* Karten über dem Blatt: die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis der klassischen Ansicht. Auf den Blättern liegen sie
      unten rechts über Auftrag und Schriftfeld (zusammen 646 Pixel breit), wo sie am wenigsten verdecken. */
@@ -225,6 +230,22 @@ LS = (() => {
       + A(296, 350, 100, null, "mo dm u lau", "", ' id="lsLaT"'); // geschätzte Trefferseite (SCHADEN), nur solange eine Seite schraffiert ist
   }
 
+  /* Reduzierte Kampfansicht (Testfunktion): dieselbe Zeichnung wie „Lage“, nur groß. Die Werte der Flächen stehen groß am Ring. */
+  const LAGE = {k: "La", cx: 205, cy: 206, R: 136, hoch: 240, weit: 124, achse: 126, dick: 10, nr: 2}, RKLAGE = {k: "Rk", cx: 283, cy: 258, R: 186, hoch: 330, weit: 170, achse: 174, dick: 14, nr: 3, gef: true};
+  function rklageBau() {
+    const {cx, cy, R} = RKLAGE, fl = (x, y, w, i, kls) => A(x, y, w, null, "rkf mo " + kls, `<span class="u" id="lsRkn${i}"></span><b id="lsRkv${i}"></b>`, ` id="lsRkf${i}"`);
+    return `<svg id="lsRkBild" class="la gl" role="img" width="566" height="500" viewBox="0 0 566 500" fill="none" style="left:0;top:0"><g id="lsRkR"></g><g id="lsRkS"></g></svg>` + reiter("Schild", "Draufsicht")
+      + fl(cx - 110, cy - R - 46, 220, 0, "q") + fl(cx - 110, cy + R + 12, 220, 1, "q") + fl(2, cy - 28, cx - R - 12, 2, "s") + fl(cx + R + 10, cy - 28, 566 - cx - R - 12, 3, "s")
+      + A(14, 468, 190, null, "mo dm u lau", "", ' id="lsRkU"') + A(362, 468, 190, null, "mo dm u lau re", "", ' id="lsRkT"'); // geschätzte Trefferseite (SCHADEN), nur solange eine Seite schraffiert ist
+  }
+  // Sechs große Werte. Störung: Rahmen und Zahl in Glut, dazu blinkt das kleine Feld in der Ecke. Die Zahl selbst steht immer.
+  function rkwerteBau() {
+    const kachel = (n, i) => `<div class="rkk n" id="lsRkk${i}"><span class="lb">${n}</span><b class="mo" id="lsRkw${i}">—</b><span class="rks" id="lsRks${i}"></span><i></i></div>`;
+    return reiter("Kampfwerte", "Testfunktion") + A(14, 38, 382, 448, "rkg", ["Rumpf", "Schild gesamt", "Waffen bereit", "Flugmodus", "Decoys", "Noise"].map(kachel).join(""));
+  }
+  // Boost: Balken mit den Marken der beiden Warnschwellen
+  const rkboostBau = () => reiter("Boost") + A(14, 36, 382, null, "rkb", `<div class="rkz"><div class="kvs mo">${kv("Zustand", "RkBs")}${kv("Abgabe", "RkBo")}</div><b class="mo" id="lsRkBv">—</b></div>${bar("RkBb")}<div class="rkm"><i id="lsRkB1"></i><i id="lsRkB2"></i></div>`, ' id="lsRkB"');
+
   function flugBau() {
     const band = id => `<svg id="ls${id}" class="la mo" aria-hidden="true" width="64" height="216" viewBox="0 0 64 216" style="left:10px;top:34px"></svg>`;
     const gross = (einheit, id, zeilen) => A(84, 40, 130, null, "fz1 mo", `<span class="dm" id="ls${id}u">${einheit}</span><span class="g52" id="ls${id}">—</span><div class="kvs">${zeilen}</div>`);
@@ -300,7 +321,8 @@ LS = (() => {
   // Die Felder: [Kennung im Blatt, Klassen, Bau, Passermarken (fehlt: an den vier Ecken des Felds)]
   const BAU = {riss: ["Riss", "lsp", rissBau], polar: ["Polar", "lsp", polarBau], lage: ["Lage", "lsp", lageBau], inst: ["Flug", "frei", flugBau, [[0, 0, 226, 262], [238, 0, 226, 262], [476, 0, 226, 262], [714, 0, 274, 262]]],
     quant: ["Quant", "lsp", quantBau], auf: ["Auf", "lauf leer", aufBau, []], schrift: ["Schrift", "lsf mo", schriftBau], zust: ["Zust", "lsp", zustBau], konto: ["Konto", "lsp", kontoBau],
-    geraet: ["Ger", "lsp", geraetBau], ringe: ["Ring", "lsp", ringeBau], uhr: ["Uhr", "lsp", uhrBau], check: ["Chk", "lsp", checkBau]};
+    geraet: ["Ger", "lsp", geraetBau], ringe: ["Ring", "lsp", ringeBau], uhr: ["Uhr", "lsp", uhrBau], check: ["Chk", "lsp", checkBau],
+    rklage: ["RkLage", "lsp", rklageBau], rkwerte: ["RkWerte", "lsp", rkwerteBau], rkboost: ["RkBoost", "lsp", rkboostBau]};
   const OHNE = {log: "Sitzung"}; // Fenster ohne eigene Titelzeile: Hier setzt das Blatt den Reiter
   function feld(name) {
     if (FELDER[name]) return FELDER[name];
@@ -368,25 +390,53 @@ LS = (() => {
   /* Lage: das Fahrzeug mittig, so groß, dass es mit allem, was zu seiner Zeichnung gehört (beim allgemeinen Umriss auch Linien,
      Arme und Triebwerksstrahl), ganz im Ring der Schildflächen liegt. Der Rand des Rumpfs trägt die Farbe seines Zustands.
      Jede Schildfläche ist ein Bogen im Ring: Er ist so lang, wie die Fläche geladen ist, und schrumpft zur Mitte der Fläche. */
-  let lageBild = null, lageRing = null;
-  function lageZeichne(vs, sd, fl, hp) {
-    const cx = 205, cy = 206, R = 136, U = umriss(vs, sd), sb = SCHADEN.bild(CFG.schaden), rand = !sb || hp === undefined || hp >= .5 ? "" : hp < .25 ? GLUT : AMBER, bild = U.bild + "|" + rand + "|" + (sb ? sb.kenn : "");
-    if (bild !== lageBild) { lageBild = bild;
+  // G: Maße und Kennung des Felds (LAGE auf dem Blatt Kampf, RKLAGE groß in der reduzierten Kampfansicht). Dort färben die
+  // Warnschwellen aus den Optionen (GEFECHT) Rumpfrand und Flächen, und nur eine Fläche in Rot blinkt. Sonst gelten die festen Grenzen.
+  function lageZeichne(G, vs, sd, fl, hp) {
+    const {cx, cy, R} = G, U = umriss(vs, sd), sb = SCHADEN.bild(CFG.schaden), rs = !sb || hp === undefined ? 0 : G.gef ? GEFECHT.stufe("rumpf", hp * 100) : hp < .25 ? 2 : hp < .5 ? 1 : 0;
+    const rand = rs === 2 ? GLUT : rs ? AMBER : "", bild = U.bild + "|" + rand + "|" + (sb ? sb.kenn : "");
+    if (bild !== G.bild) { G.bild = bild;
       const pkt = RISS.ecken(U.mitte); for (const h of [U.R, U.L]) for (const d of [h.rumpf, h.linien, h.arme, h.flamme]) pkt.push(...RISS.ecken(d));
       let oben = U.y0, unten = U.y1, weit = 1; for (const q of pkt) { oben = Math.min(oben, q[1]); unten = Math.max(unten, q[1]); }
       const mid = (oben + unten) / 2; for (const q of pkt) weit = Math.max(weit, Math.hypot(q[0], q[1] - mid));
-      const s = Math.min(240 / (unten - oben), 124 / weit);
-      el("LaS").innerHTML = `<path d="M${cx} ${cy - 126}V${cy + 126}" stroke="${MID}" stroke-dasharray="14 4 2 4"/>` + schiffG(U, cx, cy - mid * s, s, rand) + schadenG(U, vs, cx, cy - mid * s, s, sb, 2);
-      tx("LaU", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch"); tx("LaT", sb && sb.da ? "Trefferseite geschätzt" : ""); }
-    const n = fl.length, ring = fl.map(v => Math.round(clamp01(v) * 200)).join(","); if (ring === lageRing) return; lageRing = ring;
-    const halb = n === 4 ? 43 : n === 2 ? 88 : 180, mitte = [0, 180, 270, 90], pt = (a, r) => `${(cx + r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.cos(a * Math.PI / 180)).toFixed(1)}`;
+      const s = Math.min(G.hoch / (unten - oben), G.weit / weit);
+      el(G.k + "S").innerHTML = `<path d="M${cx} ${cy - G.achse}V${cy + G.achse}" stroke="${MID}" stroke-dasharray="14 4 2 4"/>` + schiffG(U, cx, cy - mid * s, s, rand) + schadenG(U, vs, cx, cy - mid * s, s, sb, G.nr);
+      tx(G.k + "U", U.eigen ? "Umriss vereinfacht" : "Umriss schematisch"); tx(G.k + "T", sb && sb.da ? "Trefferseite geschätzt" : ""); }
+    const n = fl.length, st = fl.map(roh => { const v = clamp01(roh); return G.gef ? GEFECHT.stufe("schild", v * 100) : v < .25 ? 2 : v < .6 ? 1 : 0; });
+    const ring = fl.map((v, i) => Math.round(clamp01(v) * 200) + (G.gef ? ":" + st[i] : "")).join(","); if (ring === G.ring) return; G.ring = ring;
+    const halb = n === 4 ? 43 : n === 2 ? 88 : 180, mitte = [0, 180, 270, 90], pt = (a, r) => `${(cx + r * Math.sin(a * Math.PI / 180)).toFixed(1)} ${(cy - r * Math.cos(a * Math.PI / 180)).toFixed(1)}`, d = G.dick;
     const bogen = (a1, a2) => a2 - a1 >= 359.9 ? `M${pt(0, R)}A${R} ${R} 0 1 1 ${pt(180, R)}A${R} ${R} 0 1 1 ${pt(0, R)}` : `M${pt(a1, R)}A${R} ${R} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${pt(a2, R)}`;
     let h = n ? "" : `<circle cx="${cx}" cy="${cy}" r="${R}" stroke="${STILL}" stroke-width="1.2" stroke-dasharray="6 5"/>`;
-    fl.slice(0, 4).forEach((roh, i) => { const v = clamp01(roh), warn = v < .25 ? 2 : v < .6 ? 1 : 0, f = warn === 2 ? GLUT : warn ? AMBER : LINE, m = mitte[i];
-      h += `<path d="${bogen(m - halb, m + halb)}" stroke="${RASTER}" stroke-width="10"/>`;
-      if (halb < 180) h += `<path d="M${pt(m - halb, R - 8)}L${pt(m - halb, R + 8)}M${pt(m + halb, R - 8)}L${pt(m + halb, R + 8)}" stroke="${MID}"/>`;
-      if (v > .004) h += `<path${warn ? ' class="bl"' : ""} d="${bogen(m - halb * v, m + halb * v)}" stroke="${f}" stroke-width="${warn ? 10 : 6}"/>`; });
-    el("LaR").innerHTML = h;
+    fl.slice(0, 4).forEach((roh, i) => { const v = clamp01(roh), warn = st[i], f = warn === 2 ? GLUT : warn ? AMBER : LINE, m = mitte[i];
+      h += `<path d="${bogen(m - halb, m + halb)}" stroke="${RASTER}" stroke-width="${d}"/>`;
+      if (halb < 180) h += `<path d="M${pt(m - halb, R - d * .8)}L${pt(m - halb, R + d * .8)}M${pt(m + halb, R - d * .8)}L${pt(m + halb, R + d * .8)}" stroke="${MID}"/>`;
+      if (v > .004) h += `<path${(G.gef ? warn === 2 : warn) ? ' class="bl"' : ""} d="${bogen(m - halb * v, m + halb * v)}" stroke="${f}" stroke-width="${warn ? d : d * .6}"/>`; });
+    el(G.k + "R").innerHTML = h;
+  }
+  /* Reduzierte Kampfansicht (Testfunktion): Schiff, sechs Werte und Boost, mit jedem Datenpaket. Ob Waffen bereit sind, färbt keine
+     Schwelle: Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am echten Spiel nicht beobachtet. */
+  function rkZeige(c) {
+    const vs = c.vs, sd = vs ? shipRec : null, ins = vs ? c.ins : null, sh = get(vs, "shields"), lvl = num(get(sh, "level")), faces = sh ? (sh.faces || []).map(Number) : [], nf = faces.length, hp = num(get(vs, "health"));
+    const art = st => st === 2 ? " x" : st === 1 ? " w" : "", zahl = (t, einheit) => esc(t) + (einheit ? `<small>${einheit}</small>` : "");
+    lageZeichne(RKLAGE, vs, sd, faces, hp); kl("RkBild", "la gl" + (vs ? "" : " blass"));
+    for (let i = 0; i < 4; i++) { const hat = i < nf; zeig("Rkf" + i, hat || (i === 0 && !!vs)); if (!hat) { if (i === 0) { tx("Rkn0", vs ? "Kein Schild" : ""); ht("Rkv0", ""); kl("Rkv0", ""); } continue; }
+      const v = clamp01(faces[i]) * 100; tx("Rkn" + i, nf === 1 ? "Rundum" : FNAME[0][i]); ht("Rkv" + i, zahl(NF0.format(v), "%")); kl("Rkv" + i, art(GEFECHT.stufe("schild", v)).trim()); }
+    // t: Wert als Text, einheit: klein dahinter, st: Stufe nach den Warnschwellen, sub: Zeile darunter (fertig übersetzt), subKl: deren Farbe
+    const kachel = (i, t, einheit, st, sub, subKl) => { ht("Rkw" + i, zahl(t, t === "—" ? "" : einheit)); kl("Rkk" + i, "rkk" + (t === "—" ? " n" : art(st)) + (t.length > 7 ? " ll" : t.length > 5 ? " l" : "")); roh("Rks" + i, sub || ""); kl("Rks" + i, "rks" + (subKl || "")); };
+    const gang = hp === undefined ? null : GEFECHT.rumpfGang(); // Veränderung über die letzten zehn Sekunden
+    kachel(0, hp === undefined ? "—" : NF0.format(clamp01(hp) * 100), "%", hp === undefined ? 0 : GEFECHT.stufe("rumpf", clamp01(hp) * 100), gang === null ? "" : gang <= -1 ? T("−" + Math.abs(gang) + " % in 10 s") : gang >= 1 ? T("+" + gang + " % in 10 s") : T("Stabil"), gang !== null && gang <= -1 ? " w" : "");
+    let schwach = -1; if (nf > 1) faces.slice(0, 4).forEach((v, i) => { if (schwach < 0 || v < faces[schwach]) schwach = i; });
+    kachel(1, sh ? NF0.format(clamp01(lvl) * 100) : "—", "%", sh ? GEFECHT.stufe("schild", clamp01(lvl) * 100) : 0, !vs ? "" : !sh ? T("Kein Schild") : schwach >= 0 && faces[schwach] < .995 ? T("Schwächste Seite") + ": " + T(FNAME[0][schwach]) : "");
+    const liste = vs && c.w ? (c.w.weapons || []) : [], ohne = liste.filter(x => !x.isPowered).length;
+    kachel(2, liste.length ? liste.filter(x => x.readyToFire).length + " / " + liste.length : "—", "", 0, !liste.length ? "" : ohne ? ohne + " " + T("ohne Strom") : opMode(c) === "MISSILE" ? T("Raketenmodus aktiv") : "");
+    const mm = get(vs, "masterMode"), modus = mm ? en(mm.mode, "VEHICLE_MASTER_MODE_") : "", nav = modus === "NAVIGATION"; // gelb nur, solange der NAV-Modus noch spult
+    kachel(3, mm ? T(TXT.mm[modus] || "—") : "—", "", nav && !mm.spooled ? 1 : 0, nav ? T(mm.spooled ? "Bereit" : "Spult") : "");
+    const cm = vs ? cmCounts(c.w) : {};
+    kachel(4, cm.d === undefined ? "—" : String(cm.d), "", GEFECHT.stufe("decoy", cm.d), ""); kachel(5, cm.n === undefined ? "—" : String(cm.n), "", GEFECHT.stufe("noise", cm.n), "");
+    const bo = get(ins, "boost"), res = bo ? clamp01(num(bo.reserves)) : undefined, bs = res === undefined ? 0 : GEFECHT.stufe("boost", res * 100);
+    ht("RkBv", res === undefined ? "—" : zahl(NF0.format(res * 100), "%")); kl("RkB", "la rkb" + art(bs)); balken("RkBb", res, art(bs).trim());
+    tx("RkBs", !bo ? "—" : bo.critical ? "Kritisch" : bo.engaged ? "Aktiv" : "Bereit"); kl("RkBs", bo && bo.critical ? "u x" : "u"); nm("RkBo", bo ? proz(num(bo.output)) : "—");
+    GEFECHT.schwelle("boost").forEach((g, i) => { sty("RkB" + (i + 1), "left", g + "%"); zeig("RkB" + (i + 1), g > 0 && g < 100); });
   }
   let polBild = "";
   function polarZeichne(fl) {
@@ -672,7 +722,7 @@ LS = (() => {
     }
     /* Lage: Fahrzeug und Schildflächen auf dem Blatt Kampf */
     if (da.has("lage")) {
-    lageZeichne(vs, sd, faces, hp); nm("LaG", sh ? proz(lvl) : "—"); nm("LaHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("LageS", "la gl" + (vs ? "" : " blass"));
+    lageZeichne(LAGE, vs, sd, faces, hp); nm("LaG", sh ? proz(lvl) : "—"); nm("LaHp", sd && sd.shield ? NF0.format(sd.shield) + " HP" : ""); kl("LageS", "la gl" + (vs ? "" : " blass"));
     for (let i = 0; i < 4; i++) { const da = i < nf; zeig("Lf" + i, da || (i === 0 && !!vs)); if (!da) { if (i === 0) { tx("Ln0", vs ? "Kein Schild" : ""); nm("Lv0", ""); } continue; }
       tx("Ln" + i, nf === 1 ? "Rundum" : FNAME[0][i]); nm("Lv" + i, proz(faces[i])); kl("Lv" + i, faces[i] < .25 ? "x" : faces[i] < .6 ? "w" : ""); }
     }
@@ -793,7 +843,7 @@ LS = (() => {
   }
   // Wo die Felder eines Blatts liegen: [[Feld, x, y, Breite, Höhe]…]
   function felderVon(v, l) {
-    const S = SEITEN[v], quer = l === "quer", bx = quer ? 1058 : 46, by = quer ? 46 : 942, bh = quer ? 884 : 854, n = S.z.length, aus = [];
+    const S = blattVon(v), quer = l === "quer", bx = quer ? 1058 : 46, by = quer ? 46 : 942, bh = quer ? 884 : 854, n = S.z.length, aus = [];
     for (const [k, x, y, w, h] of S.l || []) aus.push([k, 46 + x, 206 + y, w, h]);
     const fest = S.z.reduce((sum, z) => sum + (z[0] === "*" ? 0 : z[0]), 0), frei = S.z.some(z => z[0] === "*");
     const luft = n < 2 ? 0 : frei ? (quer ? Math.min(27, 12 + 30 / (n - 1)) : 12) : (bh - fest) / (n - 1); let y = by;
@@ -803,18 +853,18 @@ LS = (() => {
   }
   // Das Blatt des Reiters aufbauen: Felder an ihren Platz, die übrigen weg, Passermarken an jede Ecke
   function ordne() {
-    const neu = new Set(), kreuze = []; haupt = !SEITEN[seite].l;
+    const neu = new Set(), kreuze = []; haupt = !blattVon(seite).l;
     for (const [k, x, y, w, h] of felderVon(seite, lage)) { const f = feld(k), s = f.e.style; neu.add(k); f.w = w; f.h = h;
       s.left = x + "px"; s.top = y + "px"; s.width = w + "px"; s.height = h + "px";
       for (const [mx, my, mw, mh] of f.marken || [[0, 0, w, h]]) kreuze.push([x + mx, y + my, mw, mh]); }
     for (const k in FELDER) FELDER[k].e.hidden = !neu.has(k);
     da = neu; el("Meld").hidden = el("Schema").hidden = !haupt; if (haupt) kreuze.unshift([46, 274, 988, 656]);
-    blatt.className = lage; blatt.dataset.s = seite; el("Rahmen").innerHTML = rahmen(lage, kreuze);
+    blatt.className = lage; blatt.dataset.s = seite; blatt.toggleAttribute("data-g", blattVon(seite) === GEF); el("Rahmen").innerHTML = rahmen(lage, kreuze); // data-g: reduzierte Kampfansicht
     for (const [k, , , nur] of TASTEN) el("K_" + k).hidden = nur !== undefined && (nur === 1) !== (seite === "flight");
     const quer = lage === "quer", ks = el("Karten").style; ks.left = (quer ? 1058 : 46) + 342 + "px"; ks.top = (quer ? 930 : 1796) + "px"; ks.width = KARTE_B + "px";
   }
   // Welche Fenster der klassischen Ansicht ein Blatt zeigt
-  const fenster = v => !SEITEN[v] ? [] : [...(SEITEN[v].l || []), ...SEITEN[v].z.flatMap(z => z.slice(1))].map(f => f[0]).filter(k => k.startsWith("f:")).map(k => k.slice(2));
+  const fenster = v => { const S = SEITEN[v] && blattVon(v); return !S ? [] : [...(S.l || []), ...S.z.flatMap(z => z.slice(1))].map(f => f[0]).filter(k => k.startsWith("f:")).map(k => k.slice(2)); };
   // Jeder Reiter ist ein Blatt. Nur auf sehr schmalen Geräten bleiben Flug bis Inventar bei den Fenstern untereinander.
   const istBlatt = v => v === "sheet" || (!!SEITEN[v] && passt());
   // Die Reiter rücken zusammen, bis alle in die Zeile passen (längere Wörter im Englischen, Discord-Knopf daneben)
@@ -828,7 +878,7 @@ LS = (() => {
   function zurueck() { const vor = $("notice"); for (const id of KARTEN) if ($(id).parentNode !== vor.parentNode) vor.parentNode.insertBefore($(id), vor); }
   function zeige(c) {
     if (!root.isConnected) return;
-    c = c || leer; if (da.has("inst")) schnell(c);
+    c = c || leer; if (da.has("inst")) schnell(c); if (da.has("rklage")) rkZeige(c);
     if (frisch || ++zaehler % 3 === 0) { frisch = false; langsam(c); }
     if (da.has("uhr")) uhrZeige(c);
   }

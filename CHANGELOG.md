@@ -5,6 +5,80 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.17.0 (29.12.2026), gegenüber 5.16.0 / compared with 5.16.0
+
+### Deutsch
+
+Kampf und Turret gibt es jetzt auch in einer reduzierten Fassung mit wenigen großen Werten und einstellbaren
+Warnschwellen, in allen drei Ansichten. Sie ist eine Testfunktion: ab Werk aus und am echten Spiel noch nicht erprobt.
+
+#### Neu
+
+- Reduzierte Kampfansicht (Optionen, „Testfunktionen“): Das Schiff steht mit seinem Schildring groß in der Mitte, an
+  jeder Schildfläche ihr Stand als große Zahl. Daneben stehen Rumpf, Schild gesamt, „Waffen bereit“, Flugmodus, Decoys,
+  Noise und Boost, dazu die Warnleuchten, die das Spiel gerade meldet. Der Raketenwarner steht klein daneben. Der
+  Schalter gilt für das Profil und damit in allen drei Ansichten.
+- Typ-79-C: zusätzliches erstes Blatt „Übersicht“ in Kampf und Turret, das gewohnte Blatt bleibt als zweites. Der
+  Banner einer Raketenwarnung liegt über der Kopfzeile des Blatts und verdeckt keinen der großen Werte.
+- Leitstand: Das Anlagenschema bleibt links, rechts stehen „Schild“ mit großer Draufsicht, „Kampfwerte“,
+  „Raketenabwehr“ und „Boost“.
+- Klassik: eigene Anordnung für Kampf und Turret mit „Schilde und Schäden“ groß, „Raketenabwehr“ und dem neuen Fenster
+  „Kampfwerte“. Die gewohnte Anordnung bleibt unberührt.
+- Warnschwellen: Für Schild je Seite (ab Werk 40 und 15 %), Rumpf (80 und 40 %), Decoys (12 und 5), Noise (2 und 0)
+  und Boost (35 und 15 %) stellst du ein, ab welchem Wert die Anzeige gelb und ab welchem sie rot wird. Die Grenzen
+  färben nur die reduzierte Kampfansicht.
+- Der Rumpf zeigt dort seine Veränderung über die letzten zehn Sekunden, zum Beispiel „−16 % in 10 s“.
+
+#### Unverändert
+
+- Ausgeschaltet sieht alles aus wie zuvor. Es gibt keine neuen Töne, und die Töne bleiben ab Werk aus. Keine Ansicht
+  sendet von sich aus etwas an das Spiel.
+- Ein auffälliger Wert hängt nie allein an der Farbe: Sein Feld bekommt ein kleines Quadrat in der Ecke, das bei Rot
+  etwa einmal je Sekunde blinkt. Die Zahl steht still.
+
+#### Offen
+
+- Am echten Spiel ist die Funktion nicht erprobt: weder die Anordnung noch die Grenzen ab Werk noch ihr Einfluss auf
+  die Bildrate. Sie kann sich ändern oder wieder entfallen.
+- „Waffen bereit“ färbt keine Schwelle. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist noch
+  nicht beobachtet.
+
+### English
+
+Combat and Turret now also come in a reduced version with a few large values and adjustable warning thresholds, in
+all three views. It is a test feature: off by default and not yet tried in the real game.
+
+#### New
+
+- Reduced combat view (Options, “Test features”): the ship stands large in the center inside its shield ring, with
+  each shield face's level as a large number. Next to it are hull, total shield, “Weapons ready”, flight mode, decoys,
+  noise and boost, plus the warning lights the game currently reports. The missile warner sits small beside it. The
+  switch belongs to the profile and therefore applies in all three views.
+- Typ-79-C: an additional first sheet “Overview” in Combat and Turret; the familiar sheet stays as the second. The
+  banner of a missile warning lies over the sheet's header line and covers none of the large values.
+- Leitstand: the system schematic stays on the left; on the right are “Shield” with a large top view, “Combat
+  values”, “Missile defense” and “Boost”.
+- Classic: an arrangement of its own for Combat and Turret with a large “Shields and damage”, “Missile defense” and
+  the new window “Combat values”. The familiar arrangement stays untouched.
+- Warning thresholds: for shield per side (default 40 and 15 %), hull (80 and 40 %), decoys (12 and 5), noise (2 and
+  0) and boost (35 and 15 %) you set at which value the display turns yellow and at which it turns red. The limits
+  only color the reduced combat view.
+- The hull shows its change over the last ten seconds there, for example “−16% in 10 s”.
+
+#### Unchanged
+
+- Switched off, everything looks as before. There are no new sounds, and sounds stay off by default. No view sends
+  anything to the game by itself.
+- A conspicuous value never depends on color alone: its field gets a small square in the corner, which blinks about
+  once a second when red. The number stands still.
+
+#### Open
+
+- The feature has not been tried in the real game: neither the arrangement nor the default limits nor its effect on
+  the frame rate. It may change or be removed again.
+- No threshold colors “Weapons ready”. How the game reports “ready” with heat or an empty capacitor has not been
+  observed yet.
+
 ## 5.15.1 (29.12.2026), gegenüber 5.15.0 / compared with 5.15.0
 
 ### Deutsch

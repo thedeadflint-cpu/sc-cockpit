@@ -13,8 +13,9 @@ für einen großen Bildschirm ab Full HD, mit kleiner, feiner Schrift.
 
 Der Inhalt: zwölf Reiter (Auto, Flug, Kampf, Turret, Scan, Bergbau, Bergung, Tanken, Quantum, Zu Fuß, Trading,
 Inventar). Die meisten zeigen alles auf einem Schirm, „Zu Fuß“ hat zwei Blätter, Trading drei, Inventar zwei, und ein
-Schiff mit Störgerät oder EMP bekommt in Kampf ein zweites. Zusammen sind das 15 Blätter und das eine nach Bedarf. Das
-Fenster der Schnellbefehle hat immer sechzehn Plätze.
+Schiff mit Störgerät oder EMP bekommt in Kampf ein zweites. Zusammen sind das 15 Blätter und das eine nach Bedarf. Mit
+der Testfunktion „Reduzierte Kampfansicht“ (seit 5.17.0, ab Werk aus) steht in Kampf und Turret das Blatt „Übersicht“
+davor. Das Fenster der Schnellbefehle hat immer sechzehn Plätze.
 
 Was es nicht mehr gibt:
 
@@ -341,6 +342,19 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   (`PFADE`), denn die Spur zählt ein `Path2D` nach seiner Identität: Ein neu gebauter Pfad ließe das Fenster „Schiff“
   mit jedem Paket neu malen. Eine blinkende Anlage malt das Fenster zweimal je Sekunde neu, sonst nur bei einer
   Änderung (`teilbild.cjs` und `ruhe.cjs` haben dafür die Szene `kampf-treffer`).
+- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion, Regel `GEFECHT` in `ui/gemeinsam.js`, siehe
+  `ENTWICKLUNG.md`): `modell.js` ruft `GEFECHT.neu` je Paket. Ist der Schalter an, steht in Kampf und Turret das Blatt
+  `gefecht` („Übersicht“, in Turret `gefechtTurm`; `BLATT_GEFECHT` in `blatt/blaetter.js`, sichtbar über `da`) vor dem
+  gewohnten. `GRAFIK.gefecht` zeichnet es: oben eine Kopfzeile mit der Bewaffnung ab Werk, links das Schiff im breiten
+  Schildring mit dem Stand jeder Fläche, rechts sechs Felder mit großen Zahlen, darunter der Boost mit den Marken
+  seiner zwei Grenzen und die Warnleuchten, die das Spiel gerade meldet. Auf dem Blatt bewegt sich nichts: Es
+  entsteht nur neu, wenn sich ein Wert ändert, und zweimal je Sekunde, solange ein rotes Feld blinkt. Solange es
+  gezeigt wird, steht der Raketenwarner klein im Fenster „Schiff“ (`tausch()` in `typ/c.js`), das Schiff also nur
+  einmal auf dem Schirm. Gelb und Rot kommen aus `GEFECHT.stufe`, und jedes auffällige Feld und jede auffällige
+  Schildseite trägt eine Marke: Unter einer Raketenwarnung ist der ganze Schirm rot, die Farbe allein sagte dort
+  nichts. Die Optionen setzen Schalter und Schwellen (`gefecht.neu` in `optionen.js`); nach dem Schalten gilt in
+  beiden Reitern wieder das erste Blatt. `teilbild.cjs` hat dafür die Szenen `gefecht-ruhig`, `gefecht-alarm` und
+  `gefecht-turret`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`, `bedienung.cjs` einen eigenen Abschnitt.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel. Gesendet wird nur in `Regie.sende`, und nur aus einem Tipp
   des Spielers: eine Aktion je Tipp. Notausstieg, Schleudersitz und „Fracht abwerfen“ lösen erst aus, wenn die Taste
   gehalten wurde (`halten` am Blatt, die Dauer misst das Gerät auf der Uhr der Engine).
@@ -348,7 +362,8 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
 - Das große Warnbanner verdeckt nichts, was sich antippen lässt, und schneidet keine Zeile an (`bannerOrt` und
   `bannerPlatz` in `typ/c.js`). Blätter aus Text rücken darunter zusammen: Listen, das Blatt der Störgeräte und die
   Figur in Zu Fuß ganz (`TEXTBLATT`, das Feld der Grafik beginnt dann tiefer), Kampf und Turret mit ihren Tabellen
-  rechts vom Raketenwarner (`k.oben`). Die berührbaren Stellen der Listen rücken mit (`legeListen`), ein Finger, der
+  rechts vom Raketenwarner (`k.oben`). Über der reduzierten Kampfansicht liegt es auf der Kopfzeile des Blatts
+  (`GEFECHT_KOPF` in `blatt/grafik.js`): Dort rückt nichts, und kein großer Wert wird verdeckt. Die berührbaren Stellen der Listen rücken mit (`legeListen`), ein Finger, der
   dabei auf einer Zeile liegt, löst nichts aus. Über einer gezeichneten Grafik (Flug, Quantum, Scan, Bergbau, Bergung,
   Tanken) liegt das Banner mittig in der Grafik, im Flug zwischen den Bändern für Höhe und Steigrate. Ein neues Blatt
   mit Text oder berührbaren Stellen in der Grafik gehört in `TEXTBLATT`.
@@ -458,9 +473,9 @@ Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright geg
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
 | `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), Todesbild |
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe. Dazu die Kantenglättung: ab Werk aus, das Häkchen glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil |
-| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 19 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
+| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 23 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren, eine Warnschwelle der reduzierten Kampfansicht). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
 | `schirmbild.cjs` | der direkte Leseweg des Schirms (`matFein`) gegen den Weg über die verkleinerten Kopien: dasselbe Bild auf den Wert genau, quer, hochkant und in Full HD, mit Gegenprobe |
-| `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit auf sieben Blättern, getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0). `--setze='{"ruhig":true}'` stellt Optionen für den Lauf |
+| `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit in neun Szenen (seit 5.17.0 auch das Blatt „Übersicht“ der reduzierten Kampfansicht), getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0). `--setze='{"ruhig":true}'` stellt Optionen für den Lauf, `--dauer=2` die gemessene Laufzeit in Sekunden (für Szenen mit Alarm) |
 | `ruhe.cjs` | Ruhe: lässt das Gerät im Takt laufen wie im Betrieb, rechnet jedes übersprungene Bild trotzdem und vergleicht es Farbwert für Farbwert mit dem gezeigten. 41 Fälle (Krisseln in drei Stufen, jedes Blatt ohne Krisseln und Puls-Animation und mit „Bewegung reduzieren“, Alarm, Tod, Aus- und Einschalten, Eingriffe), je mit Kontrolle. Zählt die gerechneten Bilder. Teil 2: die gewählte Bildrate an Bildschirmen mit 60 und 144 Hz. Einmal quer, einmal hochkant |
 | `start.cjs` | Auswahl beim Start mit drei Karten in 15 Bildschirmgrößen und ihre Reihenfolge (seit 5.14.4: Typ-79-C, Leitstand, Klassisch), Wechsel der Ansicht aus den Optionen in beide Richtungen, entfernte Ansichten, Hinweis ohne WebGL, gedrehter Monitor, Hinweis auf kleinen Bildschirmen |
 | `vorschau.py` | Vorschaubilder für die Auswahl beim Start, quer und hochkant |
@@ -475,7 +490,8 @@ Für Prüfskripte gibt die Seite `window.TYP79` heraus (`engine`, `regie`, `W`, 
 Uhr an: `engine.einzelbild(t)` zeichnet genau ein Bild zur Zeit `t`. `window.PROBE = { halt, guete }` startet ohne
 eigene Bildschleife und mit fester Gütestufe, `PROBE.glatt` schaltet dabei die Kantenglättung ein, `window.SCHNELL`
 überspringt die Wartezeiten des Einschaltens. Unter `PROBE` schweigt die Kulisse der Laufschrift,
-`PROBE.kulisse = Saat` schaltet sie mit festem Zufall ein. Mit `FILM` malt das Gerät jedes Bild ganz neu, mit
+`PROBE.kulisse = Saat` schaltet sie mit festem Zufall ein. Ebenso steht unter `PROBE` die Veränderung des Rumpfs in der
+reduzierten Kampfansicht fest, auf null oder auf `PROBE.gang` (Prozentpunkte), weil sie an der echten Uhr hängt. Mit `FILM` malt das Gerät jedes Bild ganz neu, mit
 `FILM.teilweise` trotz gestellter Uhr in Stücken wie im Betrieb.
 
 Stolpersteine: Zwei Läufe im selben Profil stören einander, weil sich Seiten eines Profils gegenseitig neu laden. Die

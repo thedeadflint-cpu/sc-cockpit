@@ -554,6 +554,49 @@ body[data-view=turret] :is(#comps,#dmgLog,#cms,#opSeg,#shipZones .zone){display:
 :is(.L-hoch,.L-quer) body[data-view=turret] :is(#armor,#shRegen){font-size:1.7rem}
 :is(.L-hoch,.L-quer) body[data-view=turret] .wrow:not(.wh){font-size:1.6rem;min-height:3rem}
 
+/* ---------- Testfunktion: reduzierte Kampfansicht (GEFECHT in gemeinsam.js) ----------
+   Eingeschaltet zeigen Kampf und Turret „Schilde und Schäden“ groß, daneben klein die Raketenabwehr und das Fenster „Kampfwerte“:
+   wenige große Werte. Gelb und Rot folgen dort den Warnschwellen aus den Optionen. body.gefecht steht nur, solange die Testfunktion
+   an ist und einer der beiden Reiter gezeigt wird. #def.gross setzt gefOrt(), solange das Fenster groß genug für die große Fassung ist:
+   Verkleinert der Nutzer es, steht es wie gewohnt da. Die Regeln gehen denen für Turret vor (#grid davor: zwei Kennungen statt einer). */
+#hullGang{display:none}
+body.gefecht :is(#comps,#dmgLog){display:none}
+body.gefecht #hullGang{display:block;margin-top:.5rem;font-size:1.5rem;color:var(--label);white-space:nowrap}
+#grid #def.gross .body{grid-template-columns:minmax(0,1fr) 30rem;grid-template-rows:minmax(0,1fr);align-items:center;gap:2.4rem;padding-right:2rem}
+#grid #def.gross #defSvg{max-height:100%;min-height:0}
+#grid #def.gross #sdNote{max-width:14rem;font-size:1.5rem}
+#grid #def.gross #defInfo{grid-template-columns:1fr;grid-template-rows:none;align-content:center;row-gap:2.8rem}
+#grid #def.gross #defInfo .big{font-size:11rem}
+#grid #def.gross #defInfo .lbl{font-size:1.9rem}
+#grid #def.gross #defInfo .big .unit{font-size:3.2rem;letter-spacing:0;margin-left:.8rem}
+#grid #def.gross #defInfo .abs{display:block;margin:.6rem 0 0;font-size:1.7rem}
+#grid #def.gross :is(#armor,#shRegen,#hullGang){font-size:1.8rem}
+#grid #def.gross #defZ{display:block;line-height:1.3}
+.L-hoch #grid #def.gross .body{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:1.2rem;padding-right:0}
+.L-hoch #grid #def.gross #defInfo{grid-column:1;grid-row:2;grid-template-columns:1fr 1fr;column-gap:3rem;row-gap:.8rem}
+.L-hoch #grid #def.gross #defInfo .big{font-size:9rem}
+/* Meldungen stehen dann in der freien Ecke dieses Fensters: Mitten über dem Bildschirm verdeckten sie den vorderen Schildwert. */
+#grid #def.gross>#toasts{position:absolute;left:auto;right:1.6rem;top:4.8rem;transform:none;align-items:flex-end;width:36rem}
+.L-hoch #grid #def.gross>#toasts{top:auto;bottom:1.2rem;width:31rem;flex-direction:column-reverse}
+#gef .body{display:grid;grid-template-rows:minmax(0,1fr) auto auto;gap:1.4rem}
+#gefK{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:1rem;min-height:0}
+.gk{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:.2rem;min-width:0;min-height:0;padding:.8rem 1.1rem .7rem;border:1px solid rgb(var(--hr) / .25);background:rgb(var(--hr) / .04);overflow:hidden}
+.gk .big{font-size:min(8.4rem,16cqw);white-space:nowrap}
+.gk.l .big{font-size:min(5.4rem,10.5cqw)} /* Werte mit mehr als sieben Zeichen kleiner, damit sie in der Kachel bleiben („12 / 12“ und „Stealth“ passen noch groß) */
+.gk small{display:block;min-height:1.7rem;font-size:1.3rem;line-height:1.3;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gk>i{position:absolute;right:.9rem;top:.9rem;width:1.1rem;height:1.1rem;display:none}
+.gk.n .big{color:var(--dim)}
+.gk.w{border-color:var(--amber)} .gk.w :is(.big,.lbl){color:var(--amber)} .gk.w>i{display:block;background:var(--amber)}
+.gk.x{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)} .gk.x :is(.big,.lbl){color:var(--red)} .gk.x>i{display:block;background:var(--red);animation:blink 1s steps(1) infinite} /* nur das kleine Feld blinkt, die Zahl steht */
+#gefB .top{display:flex;align-items:baseline;gap:1rem;margin-bottom:.4rem} #gefBv{margin-left:auto;font-size:4rem}
+#gefB .bar{height:2rem;overflow:visible;margin-bottom:.9rem}
+#gefB .bar>u{position:absolute;top:100%;width:2px;height:.8rem;margin-left:-1px;background:var(--amber)} #gefB .bar>u+u{background:var(--red)} /* Marken der beiden Warnschwellen */
+#gefB.w #gefBv{color:var(--amber)} #gefB.w .bar>i{background:var(--amber)} #gefB.x #gefBv{color:var(--red)} #gefB.x .bar>i{background:var(--red)}
+#gefS{display:flex;align-items:center;gap:1.2rem;min-height:3.4rem} #gefSl{display:flex;flex-wrap:wrap;gap:.6rem;min-width:0}
+#gefSl span{font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:.12em;text-transform:uppercase;padding:.5rem .9rem;border:1px solid var(--amber);color:#04131c;background:var(--amber);white-space:nowrap}
+#gefSl span.x{border-color:var(--red);background:var(--red);color:#fff} #gefSl span.fl{animation:blink 1s steps(1) infinite}
+#gefSl em{font-style:normal;font-size:1.35rem;color:var(--dim)}
+
 /* ---------- Modusleiste ---------- */
 #modebar{display:flex;gap:.35rem;flex:none;height:3.6rem;position:relative}
 .mt{flex:1 1 0;min-width:0;font:inherit;color:var(--label);background:linear-gradient(180deg,rgb(var(--hr) / .07),rgb(var(--hr) / .02));border:0;border-bottom:2px solid rgb(var(--hr) / .25);
@@ -1081,7 +1124,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
       <div id="sdNote">Trefferseite geschätzt</div>
       <div id="defInfo">
         <div><div class="lbl">Schilde gesamt</div><div class="big glow" id="shTot">—</div></div>
-        <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div></div>
+        <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div><div id="hullGang"></div></div>
         <div id="defZ"><div id="shRegen">&nbsp;</div><div id="armor" title="Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht."></div><div id="hullWarn"><span>Rumpf schwer beschädigt.</span><span class="lang"> Lande und repariere über das mobiGlas.</span></div></div>
         <div id="comps"></div>
         <div id="dmgLog"></div>
@@ -1250,6 +1293,20 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
       <div id="thrCm"></div>
       <ol id="thrAdv"></ol>
       <div class="srcNote">Faustregel: gegen IR helfen Decoys, gegen EM und CS hilft Noise. Die Lenkart meldet das Spiel nicht.</div>
+    </div>
+  </section>
+
+  <section class="pnl" id="gef">
+    <div class="ph"><span class="t">Kampfwerte</span><span class="ln"></span><span class="n">Testfunktion</span></div>
+    <div class="body">
+      <div id="gefK">
+        <div class="gk" id="gk_w"><span class="lbl">Waffen bereit</span><b class="big">—</b><small></small><i></i></div>
+        <div class="gk" id="gk_m"><span class="lbl">Flugmodus</span><b class="big">—</b><small></small><i></i></div>
+        <div class="gk" id="gk_d"><span class="lbl">Decoys</span><b class="big">—</b><small></small><i></i></div>
+        <div class="gk" id="gk_n"><span class="lbl">Noise</span><b class="big">—</b><small></small><i></i></div>
+      </div>
+      <div id="gefB"><div class="top"><span class="lbl">Boost</span><span class="lbl" id="gefBs"></span><b class="big" id="gefBv">—</b></div><div class="bar"><i id="gefBb"></i><u id="gefB1"></u><u id="gefB2"></u></div></div>
+      <div id="gefS"><span class="lbl">Warnleuchten</span><div id="gefSl"></div></div>
     </div>
   </section>
 
@@ -1457,7 +1514,7 @@ let kicked=false, wantFull=true, neuDat=false; // neuDat: seit dem letzten Bild 
 function kick(frame){ if (!frame) wantFull=true; if (kicked) return; kicked=true; setTimeout(flush,0); }
 function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); if (neuDat){ neuDat=false; BILD.d.tick(performance.now()); } }catch(e){ console.error(e); } }
 /* Blinken ohne Animation (Stufe „Aus“): Warnungen wechseln alle halbe Sekunde die Helligkeit, blinken also einmal je Sekunde. */
-const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,#dollPuls.hat,.ck.bad i";
+const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,#dollPuls.hat,.ck.bad i,.gk.x>i,#gefSl span.fl";
 let blinkEls=[], blinkPh=-1;
 function blinkTick(){
   if (AN>0){ if (blinkEls.length){ for (const e of blinkEls) e.style.opacity=""; blinkEls=[]; } return; }
@@ -1629,6 +1686,7 @@ function onFrame(f){
   lastFrameAt=now;
   LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
   SCHADEN.neu(st, demo);  // Anlagen und geschätzte Trefferseite für das Schiffsbild
+  GEFECHT.neu(st);        // Veränderung des Rumpfs für die reduzierte Kampfansicht (Testfunktion)
   watchQuantum(f);
   watchComfort(f);
   watchV4(f);
@@ -1890,24 +1948,26 @@ function renderTape(alt){
 function renderDefense(vs){
   const sh=get(vs,"shields"), faces=sh? (sh.faces||[]).map(Number):[], n=faces.length;
   const lvl=num(get(sh,"level"));
+  // Reduzierte Kampfansicht (Testfunktion): Dort färben die Warnschwellen aus den Optionen, sonst die festen Grenzen. st: 0 unauffällig, 1 gelb, 2 rot
+  const gf=vk(view)!==view, st=(k,v,gelb,rot)=> gf? GEFECHT.stufe(k,v*100) : v<=rot? 2 : v<=gelb? 1 : 0;
   setHTML("shTot", sh? `${pct(lvl)}<span class="unit">%</span>${absHp(lvl,"shield")}` : (vs? '<span class="mut" style="font-size:2.4rem">keine</span>':"—"));
-  $("shTot").style.color = sh? colorFor((lvl||0)*100,40,15) : "";
+  $("shTot").style.color = !sh? "" : gf? ["var(--value)","var(--amber)","var(--red)"][GEFECHT.stufe("schild",(lvl||0)*100)] : colorFor((lvl||0)*100,40,15);
   // Segmente: 4 Flächen oder Blase/2 Flächen auf die 4 Bögen abgebildet
   const map = n===4? [0,1,2,3] : n===2? [0,1,null,null] : n===1? [null,null,null,null] : [null,null,null,null];
   $("sg_bubble").style.display = n===1? "" : "none";
-  if (n===1){ const v=faces[0]; setAttr("sg_bubble","stroke", v<=0.15?"#ff3d4d":v<=0.4?"#ffb13b":"var(--holo)"); setAttr("sg_bubble","opacity",(0.25+0.75*clamp01(v)).toFixed(2)); }
+  if (n===1){ const v=faces[0], s=st("schild",v,0.4,0.15); setAttr("sg_bubble","stroke", s===2?"#ff3d4d":s===1?"#ffb13b":"var(--holo)"); setAttr("sg_bubble","opacity",(0.25+0.75*clamp01(v)).toFixed(2)); }
   for (let f=0; f<4; f++){
     const idx=map[f], v= idx===null||idx===undefined? undefined : faces[idx];
     // bei 2 Flächen: links/rechts aus Mittelwert anzeigen
     const vv = v;
     const lit = vv===undefined? 0 : Math.round(clamp01(vv)*8);
-    const col = vv===undefined? "#1b3444" : vv<=0.15?"#ff3d4d":vv<=0.4?"#ffb13b":"var(--holo)";
+    const fs= vv===undefined? 0 : st("schild",vv,0.4,0.15), col = vv===undefined? "#1b3444" : fs===2?"#ff3d4d":fs===1?"#ffb13b":"var(--holo)";
     for (let i=0;i<8;i++){ const el=$(`sg_${f}_${i}`); setAttr(el,"stroke", i<lit? col : "rgb(var(--hr) / .10)"); }
     const prev=sess.prevFaces[f];
     if (vv!==undefined && prev!==undefined && prev-vv>0.03 && !LOW && blitzFrei(f)){ for(let i=0;i<8;i++) $(`sg_${f}_${i}`).animate([{stroke:"#ffffff",strokeWidth:14},{stroke:"#ff3d4d",strokeWidth:12},{}],{duration:650,easing:"ease-out"}); }
     sess.prevFaces[f]=vv;
     const trend = trendOf(f, vv);
-    setText("fp"+f, vv===undefined? "" : `${pct(vv)} %${trend}`); setAttr("fp"+f,"fill", vv===undefined?"#7fa6bd": vv<=0.15?"#ff3d4d":vv<=0.4?"#ffb13b":"#eaf8ff");
+    setText("fp"+f, vv===undefined? "" : `${pct(vv)} %${trend}`); setAttr("fp"+f,"fill", vv===undefined?"#7fa6bd": fs===2?"#ff3d4d":fs===1?"#ffb13b":"#eaf8ff");
   }
   // Regeneration aus dem Verlauf der letzten Sekunden
   let regen="\u00a0";
@@ -1916,11 +1976,13 @@ function renderDefense(vs){
   if (sh && vs.power && !vs.power.shieldGenerators) regen='<span class="a">Schildgeneratoren aus</span>';
   setHTML("shRegen", vs? regen : "\u00a0");
   const hp=num(get(vs,"health"));
-  setHTML("hull", hp===undefined? "—" : `${pct(hp)}<span class="unit">%</span>${absHp(hp,"hull")}`); $("hull").style.color = hp===undefined? "" : colorFor(hp*100,50,25);
+  setHTML("hull", hp===undefined? "—" : `${pct(hp)}<span class="unit">%</span>${absHp(hp,"hull")}`); $("hull").style.color = hp===undefined? "" : gf? ["var(--value)","var(--amber)","var(--red)"][GEFECHT.stufe("rumpf",hp*100)] : colorFor(hp*100,50,25);
+  if (gf){ const gang= hp===undefined? null : GEFECHT.rumpfGang(); // Veränderung über die letzten zehn Sekunden
+    setHTML("hullGang", gang===null? "&nbsp;" : gang<=-1? `<span class="a">−${Math.abs(gang)} % in 10 s</span>` : gang>=1? `+${gang} % in 10 s` : "Stabil"); }
   setText("armor", vs&&shipRec&&shipRec.armor? `Panzerung ab Werk ${NF0.format(shipRec.armor)} HP` : "");
   // Schaden am Schiffsbild in drei Stufen (SCHADEN in gemeinsam.js): aus, nur Gemeldetes, dazu die geschätzte Trefferseite
   const sb=SCHADEN.bild(CFG.schaden);
-  setAttr("hullBody","stroke", hp===undefined||!sb? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
+  { const rs= hp===undefined||!sb? 0 : gf? GEFECHT.stufe("rumpf",hp*100) : hp<0.25? 2 : hp<0.5? 1 : 0; setAttr("hullBody","stroke", rs===2?"#ff3d4d": rs===1?"#ffb13b":"#7fa6bd"); }
   setAttr("hullCracks","opacity", hp===undefined||!sb? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
   for (const k of "vhlr"){ const q= sb? sb.seiten.find(x=>x.k===k) : null, z=$("sd_"+k), zc="seite"+(q&&q.st? " s"+q.st : ""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc); }
   $("sdNote").classList.toggle("show", !!(sb&&sb.da));
@@ -2453,7 +2515,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.15.1";
+const VERSION = "5.17.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -2524,7 +2586,7 @@ const ICON = {
   inv:"M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
   gear:"M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" };
 const PN = {hero:"Fluginstrumente",def:"Schilde und Schäden",fuel:"Tanks",ann:"Warnpanel und Energie",qt:"Quantumantrieb",ifcs:"Flugsteuerung",weap:"Waffen",pil:"Pilot",doors:"Türen und Luken",
-  threat:"Raketenabwehr",msl:"Raketen",idev:"Interdiction und EMP",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
+  threat:"Raketenabwehr",gef:"Kampfwerte",msl:"Raketen",idev:"Interdiction und EMP",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
   trp:"Handelspotenzial",trl:"Trading-Logs",trf:"Finanzen",bpl:"Blueprints",flt:"Schiffe",act:"Aktionen",env:"Umgebung",loc:"Ort und Gesetz",ctr:"Auftrag",perf:"Leistung",srv:"Server",log:"Sitzung"};
 
 /* Vorlagen. Hochformat: Zeilen [Höhe, [Fenster, Breite, 0 = anfangs aus]…] auf 24 Spalten und 80 Zeilen.
@@ -2557,6 +2619,15 @@ const TPL_Q = {
   foot:[[24,["char","*"]],[12,["act","*"],["env",8],["log",4]],[12,["loc","*"],["ctr",9],["perf",10],["srv",9]]],
   trade:[[16,["trp","*"]],[16,["trl","*"]],[16,["trf","*"]]],
   inv:[[26,["bpl","*"]],[22,["flt","*"]]] };
+/* Testfunktion „Reduzierte Kampfansicht“ (GEFECHT in gemeinsam.js): Eingeschaltet haben Kampf und Turret eine eigene Vorlage (combatG, turretG)
+   mit eigener Auswahl und Anordnung der Fenster: „Schilde und Schäden“ groß, daneben klein die Raketenabwehr und das Fenster „Kampfwerte“.
+   Alles Übrige ist anfangs aus und lässt sich in den Optionen einblenden. Die gewohnte Anordnung bleibt unberührt und kommt mit dem
+   Ausschalten zurück. vk nennt den Schlüssel der Vorlage, die für eine Ansicht gerade gilt; unter ihm stehen auch Auswahl und Anordnung im Profil. */
+TPL_H.combatG=[["*",["def",24]],[26,["gef",14],["threat",10]],[14,["idev",24,"g"]],[6,["ann",24,0]],[18,["weap",14,0],["msl",10,0]],[20,["hero",24,0]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24,0]],...EXTRA,[7,["loc",14,0],["ctr",10,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]];
+TPL_Q.combatG=[[14,["threat",15],["gef","*"]],[34,["def","*"],["idev",12]]];
+TPL_H.turretG=[["*",["def",24]],[26,["gef",14],["threat",10]],[23,["weap",24,0]],[10,["qt",24,0]],[8,["loc",14,0],["ctr",10,0]],[20,["hero",24,0]],[7,["pil",24,0]],[8,["fuel",24,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]];
+TPL_Q.turretG=[[14,["threat",15],["gef","*"]],[34,["def","*"]]];
+const vk = v => (v==="combat"||v==="turret") && GEFECHT.an()? v+"G" : v;
 const GRID = {hoch:{C:24,R:80,mw:4,mh:3}, quer:{C:48,R:42,mw:7,mh:3}};
 /* Leitstand: Die Übersicht ist dort eine eigene Ansicht ohne Fenster und steht vorn in der Leiste. Auch die übrigen Reiter sind dort
    feste Blätter (leitstand.js); die Vorlagen unten gelten im Leitstand nur noch auf sehr schmalen Geräten. */
@@ -2571,9 +2642,9 @@ let VIS=jget("vis",{}), CUS=jget("cus",{}), LAY={}, gridRows=80, MOUNTED=new Set
 if (store.get("lv")!=="51"){ let chg=false; for (const k of Object.keys(CUS)) if (/\/foot$/.test(k)){ delete CUS[k]; chg=true; } if (VIS.foot && "gear" in VIS.foot){ delete VIS.foot.gear; chg=true; }
   KD.lv="51"; if (chg){ store.set("cus",JSON.stringify(CUS)); store.set("vis",JSON.stringify(VIS)); } } // ein leeres Profil wird beim bloßen Öffnen nicht beschrieben
 
-const viewIds = v => (TPL_H[v]||[]).flatMap(r=>r.slice(1));
+const viewIds = v => (TPL_H[vk(v)]||[]).flatMap(r=>r.slice(1));
 /* visWahl: was der Nutzer gewählt hat oder was die Vorlage vorgibt. isVis: ob das Fenster jetzt zu sehen ist ("g" nur mit Gerät an Bord). */
-function visWahl(v,id){ const o=(VIS[v]||{})[id]; if(o!==undefined) return !!o; const p=viewIds(v).find(p=>p[0]===id); return !!p && (p[2]==="ng"? !geraet() : p[2]!==0); }
+function visWahl(v,id){ const o=(VIS[vk(v)]||{})[id]; if(o!==undefined) return !!o; const p=viewIds(v).find(p=>p[0]===id); return !!p && (p[2]==="ng"? !geraet() : p[2]!==0); }
 function isVis(v,id){ const p=viewIds(v).find(p=>p[0]===id); return !(p && p[2]==="g" && !geraet()) && visWahl(v,id); }
 const visIds = v => viewIds(v).map(p=>p[0]).filter(id=>isVis(v,id));
 function spread(sizes,total){ const sum=sizes.reduce((a,b)=>a+b,0)||1; let acc=0, prev=0; return sizes.map(s=>{ acc+=s; const e=Math.round(acc/sum*total), r=e-prev; prev=e; return r; }); }
@@ -2581,7 +2652,7 @@ function flexSizes(list,total,minFlex){ const fixed=list.filter(s=>s!=="*").redu
   return spread(list.map(s=>s==="*"?f:s), total); }
 function autoLayout(L,v){
   const {C,R}=GRID[L], out={}, shown=new Set(visIds(v));
-  const bands=(L==="quer"? TPL_Q:TPL_H)[v].map(b=>({s:b[0], ps:b.slice(1).filter(p=>shown.has(p[0]))})).filter(b=>b.ps.length);
+  const bands=(L==="quer"? TPL_Q:TPL_H)[vk(v)].map(b=>({s:b[0], ps:b.slice(1).filter(p=>shown.has(p[0]))})).filter(b=>b.ps.length);
   const placed=new Set(bands.flatMap(b=>b.ps.map(p=>p[0]))), missing=[...shown].filter(id=>!placed.has(id));
   if (missing.length){ if(L==="quer") bands[bands.length-1].ps.push(...missing.map(id=>[id,8])); else bands.push(...missing.map(id=>({s:8,ps:[[id,24]]}))); }
   if (L==="hoch"){ const hs=flexSizes(bands.map(b=>b.s),R,12); let y=0;
@@ -2600,7 +2671,7 @@ function compact(items, first){
     done.push(it); }
 }
 function currentLayout(L,v){
-  const auto=autoLayout(L,v), c=CUS[L+"/"+v]; if(!c) return auto;
+  const auto=autoLayout(L,v), c=CUS[L+"/"+vk(v)]; if(!c) return auto;
   const out={}; let bottom=0;
   for (const id in auto) if (c[id]){ out[id]=[...c[id]]; bottom=Math.max(bottom,c[id][1]+c[id][3]); }
   for (const id in auto) if (!out[id]){ out[id]=[0,bottom,auto[id][2],auto[id][3]]; bottom+=auto[id][3]; }
@@ -2621,10 +2692,20 @@ function place(){
     const lab=$(id).querySelector(":scope > .eh small"); if(lab) lab.textContent=Tf("{0} × {1} Felder", w, h); }
   setText("editInfo", gridRows>R? "Die Fenster brauchen mehr Platz als der Bildschirm hat. Alles wird kleiner dargestellt." : "Fenster ziehen zum Verschieben, an der Ecke unten rechts die Größe ändern");
   $("editInfo").style.color = gridRows>R? "var(--amber)" : "";
+  gefOrt();
+}
+/* Reduzierte Kampfansicht (Testfunktion): Die große Fassung von „Schilde und Schäden“ gilt nur, solange das Fenster dafür groß genug ist
+   (quer mindestens der halbe Bildschirm breit und 24 Felder hoch, hochkant 16 Felder breit und 36 hoch). Dann stehen auch die Meldungen
+   in seiner freien Ecke statt mitten über dem Bildschirm, wo sie den vorderen Schildwert verdeckten. */
+function gefOrt(){
+  const G=GRID[layoutName], d=LAY.def, def=$("def"), tz=$("toasts");
+  const gross= !!G && !blattAn && document.body.classList.contains("gefecht") && MOUNTED.has("def") && !!d && (layoutName==="quer"? d[2]>=24&&d[3]>=24 : d[2]>=16&&d[3]>=36), heim= gross? def : document.body;
+  def.classList.toggle("gross", gross); if (tz.parentNode!==heim) heim.appendChild(tz);
 }
 function applyLayout(viewChanged){
-  const L=chooseLayout(), ga=!!geraet(), key=L+"/"+view+"/"+layoutRev+"/"+ga; gerAn=ga; if (key===builtKey) return; geoRev++;
+  const L=chooseLayout(), ga=!!geraet(), key=L+"/"+vk(view)+"/"+layoutRev+"/"+ga; gerAn=ga; if (key===builtKey) return; geoRev++;
   builtKey=key; layoutName=L; document.documentElement.className="L-"+L; document.body.dataset.view=view;
+  document.body.classList.toggle("gefecht", vk(view)!==view); // Testfunktion: reduzierte Kampfansicht in Kampf und Turret
   blattAn=!!(LS && LS.istBlatt(view)); document.body.classList.toggle("blatt",blattAn); // Leitstand: ein festes Blatt statt der Fenster
   const cv=$("canvas"), stash=$("stash");
   for (const el of [...cv.querySelectorAll(".pnl,#hdr,#modebar,#ls")]){ el.removeAttribute("style"); stash.appendChild(el); }
@@ -2645,6 +2726,7 @@ function applyLayout(viewChanged){
     cv.appendChild($("ver"));
   }
   if (editMode) addHandles();
+  gefOrt();
   if (view==="trade"){ HD.zeigen(); renderTrade(); }
   if (view==="inv"){ INV.zeigen(); renderInv(); }
   if (viewChanged && !LOW){ document.body.classList.remove("viewswap"); void document.body.offsetWidth; document.body.classList.add("viewswap"); setTimeout(()=>document.body.classList.remove("viewswap"),1400); modeFx(view); }
@@ -2661,8 +2743,8 @@ function setEdit(on){
   if (on && blattAn){ toast("Die Blätter sind fest","Bewegliche Fenster hat die klassische Ansicht","warn"); return; }
   editMode=on; document.body.classList.toggle("edit",on); if (on){ addHandles(); closeOpt(); }
 }
-function saveCustom(){ CUS[layoutName+"/"+view]=LAY; store.set("cus",JSON.stringify(CUS)); }
-function setVis(v,id,on){ (VIS[v]=VIS[v]||{})[id]=on?1:0; store.set("vis",JSON.stringify(VIS)); if (v===view){ layoutRev++; applyLayout(false); } }
+function saveCustom(){ CUS[layoutName+"/"+vk(view)]=LAY; store.set("cus",JSON.stringify(CUS)); }
+function setVis(v,id,on){ const k=vk(v); (VIS[k]=VIS[k]||{})[id]=on?1:0; store.set("vis",JSON.stringify(VIS)); if (v===view){ layoutRev++; applyLayout(false); } }
 document.addEventListener("pointerdown", e=>{
   if (!editMode) return; const el=e.target.closest("#grid > .pnl"); if (!el) return;
   if (e.target.closest(".ehx")){ setVis(view, el.id, false); return; }
@@ -2875,6 +2957,7 @@ function optEigen(a){
     if (LS&&LS.passt()) return [txt("Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.")];
     const v= TPL_H[optView||view].length? (optView||view) : "flight";
     return [txt("Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei."),
+      vk(v)!==v? txt("Für Kampf und Turret gilt gerade die reduzierte Kampfansicht (Testfunktion). Sie hat ihre eigene Auswahl und Anordnung der Fenster.") : null,
       {a:"liste",o:"optview",eid:"optView",t:"Fenster dieser Ansicht",still:true,von:VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>[id,"Ansicht: "+l+(id===view?" (aktuell)":"")]),ist:()=>v,setze:x=>{ optView=x; }},
       ...viewIds(v).map(([id,,art])=>({a:"schalter",o:"vis",id,t:PN[id],h: art==="g"? "nur auf Schiffen mit Quantum-Störgerät oder EMP":"",ist:()=>visWahl(v,id),setze:an=>setVis(v,id,an)}))];
   }
@@ -2884,7 +2967,7 @@ function optEigen(a){
     const v= TPL_H[optView||view].length? (optView||view) : "flight";
     return [txt(GRID[layoutName]? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."),
       {a:"knoepfe",von:[{o:"edit",t:"Fenster verschieben",tu:()=>{ setEdit(true); return false; }},
-        {o:"autoarr",t:"Automatisch anordnen",tu:()=>{ delete CUS[layoutName+"/"+v]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }},
+        {o:"autoarr",t:"Automatisch anordnen",tu:()=>{ delete CUS[layoutName+"/"+vk(v)]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }},
         {o:"reset",t:"Alles zurücksetzen",tu:allesZurueck}]}];
   }
   if (a==="auto") return [txt(LS? "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der Strich unter einem Reiter zeigt, in welchem Modus das Schiff gerade ist." : "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist."),
@@ -2930,13 +3013,15 @@ function initOpt(){
     abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true),
     wartung:{ist:()=>CFG.svc, setze:v=>{ CFG.svc=v; saveCfg(); }},
     schaden:{ist:()=>SCHADEN.stufe(CFG.schaden), setze:v=>{ CFG.schaden=v; saveCfg(); kick(); }},
+    // Testfunktion „Reduzierte Kampfansicht“: Schalter und Warnschwellen setzt die Leiste selbst (GEFECHT). Mit dem Schalter wechseln Kampf und Turret die Vorlage.
+    gefecht:{neu:was=>{ if (was==="an") applyLayout(false); kick(); }},
     vollbild:()=>$("fsBtn").click(),
     ueber:()=>Tf(LS? "SC Cockpit {0}, Leitstand." : "SC Cockpit {0}, klassische Ansicht.", VERSION)+" "+(DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", DSTAND) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")),
     schriften: LS? "Schriften: B612, B612 Mono (SIL Open Font License)." : "Schriften: Orbitron, Saira (SIL Open Font License)."});
   $("optBtn").addEventListener("click", ()=>OPT.um());
   $("editDone").addEventListener("click", ()=>setEdit(false));
   $("editWin").addEventListener("click", openOpt);
-  $("editAuto").addEventListener("click", ()=>{ delete CUS[layoutName+"/"+view]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); });
+  $("editAuto").addEventListener("click", ()=>{ delete CUS[layoutName+"/"+vk(view)]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); });
 }
 
 /* ---------- Verlauf für Flugschreiber und Tankfluss ---------- */
@@ -3032,6 +3117,26 @@ function renderThreat(c){
   setHTML("thrCm", rowCm("Decoys",cm.d,cap[0])+rowCm("Noise",cm.n,cap[1]));
   setHTML("thrAdv", threatAdvice(TH.level,cm).map(x=>`<li>${x}</li>`).join(""));
   setText("thrNote", TH.level? "" : "bereit");
+}
+/* Kampfwerte: das Fenster der reduzierten Kampfansicht (Testfunktion, GEFECHT in gemeinsam.js). Wenige große Werte; Gelb und Rot folgen den
+   Warnschwellen aus den Optionen. Ob Waffen bereit sind, färbt keine Schwelle: Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator
+   meldet, ist am echten Spiel nicht beobachtet. Unten stehen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet. */
+function renderGef(c){
+  const vs=c.vs, kach=(id,wert,st,sub)=>{ const e=$(id), k="gk"+(wert==="—"? " n" : st===2? " x" : st===1? " w" : "")+(wert.length>7? " l" : ""); if (e.className!==k) e.className=k; setText(e.children[1], wert); setText(e.children[2], sub||""); };
+  const list= vs&&c.w? (c.w.weapons||[]) : [], ohne=list.filter(x=>!x.isPowered).length;
+  kach("gk_w", list.length? list.filter(x=>x.readyToFire).length+" / "+list.length : "—", 0, !list.length? "" : ohne? ohne+" "+T("ohne Strom") : opMode(c)==="MISSILE"? "Raketenmodus aktiv" : "");
+  const mm=get(vs,"masterMode"), mode= mm? en(mm.mode,"VEHICLE_MASTER_MODE_") : "", nav= mode==="NAVIGATION"; // gelb nur, solange der NAV-Modus noch spult
+  kach("gk_m", mm? (TXT.mm[mode]||"—") : "—", nav&&!mm.spooled? 1 : 0, nav? (mm.spooled? "Bereit" : "Spult") : "");
+  const cm= vs? cmCounts(c.w) : {};
+  kach("gk_d", cm.d===undefined? "—" : String(cm.d), GEFECHT.stufe("decoy",cm.d), "");
+  kach("gk_n", cm.n===undefined? "—" : String(cm.n), GEFECHT.stufe("noise",cm.n), "");
+  const bo=get(c.ins,"boost"), res= bo? clamp01(num(bo.reserves)) : undefined, bs= res===undefined? 0 : GEFECHT.stufe("boost",res*100), B=$("gefB"), bk= bs===2? "x" : bs===1? "w" : "";
+  if (B.className!==bk) B.className=bk;
+  setText("gefBv", res===undefined? "—" : pct(res)+" %"); setText("gefBs", !bo? "" : bo.critical? "Kritisch" : bo.engaged? "Aktiv" : "Bereit"); setW("gefBb", res===undefined? 0 : res);
+  GEFECHT.schwelle("boost").forEach((g,i)=>{ const e=$("gefB"+(i+1)), l=g+"%", weg=!(g>0&&g<100); if (e.style.left!==l) e.style.left=l; if (e.hidden!==weg) e.hidden=weg; });
+  const an=LEUCHTEN.meld(vs), da= an? ANN.map(([k,l])=>[k,l,en(an[k],"ANNUNCIATOR_STATE_")]).filter(x=>/^(MINOR|MAJOR)/.test(x[2])) : [];
+  setHTML("gefSl", da.length? da.map(([k,l,s])=>`<span class="${s.startsWith("MAJOR")?"x":""}${s.endsWith("FLASHING")?" fl":""}">${l}</span>`).join("") : `<em>${vs? "Keine Warnleuchte an" : "—"}</em>`);
+  $("gef").classList.toggle("off", !vs);
 }
 function renderWeaponsV4(c){
   const w=c.w, op=opMode(c);
@@ -3245,10 +3350,10 @@ const RENDER = {
     setText("heroMsgBig", !c.a? (TXT.game[c.gs]||"Warte") : c.inVeh? "Keine Flugdaten" : (TXT.loco[c.loco]||"Zu Fuß"));
     if (c.ins) renderFlight(c.ins, c.vs); else clearFlight(); renderChips(c.vs, c.fl); heroV4(c); },
   def:c=>{ renderDefense(c.vs); defV4(); }, fuel:c=>renderFuel(c.vs,c.ins), ann:c=>renderAnn(c.vs), qt:c=>renderQt(c.vs,c.a), ifcs:c=>renderIfcs(c.fl,c.a), weap:renderWeaponsV4, pil:c=>renderPilot(c.a),
-  doors:renderDoors, threat:renderThreat, msl:renderMsl, idev:renderIdev, scan:renderScan, mine:renderMine, salv:renderSalv, refuel:renderRefuel, spec:renderSpec, chk:renderChk, rec:renderRec,
+  doors:renderDoors, threat:renderThreat, gef:renderGef, msl:renderMsl, idev:renderIdev, scan:renderScan, mine:renderMine, salv:renderSalv, refuel:renderRefuel, spec:renderSpec, chk:renderChk, rec:renderRec,
   char:c=>{ renderChar(c.a); renderGear(); }, env:c=>renderEnv(c.a), loc:c=>renderLoc(c.a), ctr:c=>{ if(!MOUNTED.has("loc")) renderLoc(c.a); }, perf:renderPerf, srv:renderSrv, log:renderLog };
 /* Instrumente, Schilde, Abwehr und Waffen folgen jedem Datenpaket. Alles andere ändert sich langsam und wird seltener neu geschrieben. */
-const FAST=new Set(["hero","def","threat","weap","msl"]);
+const FAST=new Set(["hero","def","threat","weap","msl","gef"]);
 let rTick=0;
 function renderPanels(c){
   const full = wantFull || (++rTick % Math.max(1, Math.round(HZ/3.4)) === 0); wantFull=false;

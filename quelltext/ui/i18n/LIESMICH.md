@@ -14,7 +14,8 @@ wenn Englisch gewählt ist.
   zurückgreift (siehe unten). Zwei Zeilen einer Tastenbeschriftung trennt dort ein senkrechter Strich:
   `"FLUG-|BEREIT": "FLIGHT|READY"`.
 
-Die Texte des gemeinsamen Optionsmenüs (`ui/optionen.js`, seit 5.13.0) stehen in `en_optionen.json`.
+Die Texte des gemeinsamen Optionsmenüs (`ui/optionen.js`, seit 5.13.0) stehen in `en_optionen.json`, die der
+reduzierten Kampfansicht (Testfunktion, seit 5.17.0) für alle drei Ansichten in `en_gefecht.json`.
 
 Was noch fehlt, zeigt `python3 werkzeug/texte_sammeln.py --fehlend` (sucht im Quelltext nach deutschen Texten
 ohne Eintrag; Namen und Kennungen meldet es mit, die brauchen keinen).

@@ -187,6 +187,29 @@ messages, the program's log, the names of files, fields and switches, and the wo
   sequence under “Hit from the side” (Classic and Leitstand: `demoZeige('treffer')` jumps to the hit scene of the
   demo; Typ-79-C: `DEMO.treffer`, for test pictures `DEMO.trefferFest`). The rule is tested without a browser with
   `pruefwerkzeug/schaden/schaden.cjs`, the path from the game to the picture with `schaden/ansichten.py`.
+- Reduced combat view (since 5.17.0, a test feature, off by default): the switch, the warning thresholds and the
+  change of the hull exist once in `ui/gemeinsam.js` (`GEFECHT`) and apply to all three views. The profile holds
+  `gefecht = {an: 0|1, s: {id: [yellow, red]}}`; if a limit is missing or makes no sense, the default from
+  `GEFECHT.SCHWELLEN` applies. Each view calls `GEFECHT.neu(fahrzeug)` once per data packet and, when drawing, asks
+  `GEFECHT.stufe(id, value)` (0 inconspicuous, 1 yellow, 2 red; what is compared is the rounded number shown on the
+  screen) and `GEFECHT.rumpfGang()` (percentage points over the last ten seconds). The thresholds only colour the
+  reduced view; all other windows keep their fixed limits. No threshold colours “Weapons ready”: what `readyToFire`
+  reports with heat or an empty capacitor has not been observed in the real game. No state depends on colour alone: a
+  conspicuous field gets a marker that blinks at most once a second when red, in Typ-79-C every shield side does too
+  (during a missile warning the whole screen is red there). Where the views show it: Classic has templates of its own
+  for Combat and Turret (`TPL_H` and `TPL_Q`, `combatG` and `turretG`; `vk(view)` gives the key under which selection
+  and arrangement are also stored in the profile), the window `gef` (“Combat values”, `renderGef`) and the large
+  version of “Shields and damage” (`#def.gross`, set by `gefOrt()` as long as the window is large enough for it; then
+  the messages also appear in its free corner). The Leitstand shows the sheet `GEF` instead of the sheets Combat and
+  Turret (`blattVon`, fields `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret
+  `gefechtTurm`) before the familiar one, drawn by `GRAFIK.gefecht`; while it is shown, the window “Ship” holds the
+  small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
+  (`GEFECHT_KOPF`). The options (`ui/optionen.js`, section “Test features”) set the switch and the thresholds
+  themselves and then call the view's `gefecht.neu('an')` or `gefecht.neu('schwelle')`. The English texts are in
+  `ui/i18n/en_gefecht.json`. In the test tools (`window.PROBE`) `rumpfGang()` is fixed, to `PROBE.gang` or to zero, so
+  that every picture stays repeatable. The rule is tested without a browser with `pruefwerkzeug/gefecht/gefecht.cjs`,
+  the path from the game to the picture with `gefecht/ansichten.py`. A further test feature gets its switch in the
+  same section.
 - Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
   those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
   reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves
@@ -224,7 +247,8 @@ messages, the program's log, the names of files, fields and switches, and the wo
   the tab with `?view=inter`. This is tested with `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Since 5.13.0 the options are one shared menu for all three views: the building block `OPT` in `ui/optionen.js` (bar
   at the right edge, jump bar, sections in a fixed order: Profile, Language, View, Windows, Arrangement, Automatic
-  switching, Appearance, Animations, Controls, Notices, Connection and demo, Program, Discord, Updates, Info). Each
+  switching, Appearance, Animations, Controls, Notices, Test features, Connection and demo, Program, Discord, Updates,
+  Info). Each
   view registers with `OPT.start` and supplies only what it has itself and how its values are read and set: Classic
   and Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in `v2/optionen.js` (Windows, Arrangement and
   Automatic switching are missing there). A switch that all should have goes into `ui/optionen.js`, its English texts
