@@ -1,5 +1,5 @@
 #!/bin/sh
-# Baut das Linux-Programm sc-cockpit aus dem Quelltext. Voraussetzung: Go 1.24 oder neuer und Git.
+# Baut das Linux-Programm sc-cockpit aus dem Quelltext. Voraussetzung: Go 1.26 oder neuer und Git.
 # Nach Änderungen in ui, in v2 oder am Wörterbuch (ui/i18n) zuerst: python3 ui/build.py
 set -e
 cd "$(dirname "$0")/bridge"

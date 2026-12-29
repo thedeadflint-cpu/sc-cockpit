@@ -43,16 +43,19 @@ type injury struct {
 type GameLog struct {
 	app      *App
 	datei    os.FileInfo
-	equip    map[string]map[string]*gear // Spieler -> Port -> Gegenstand
+	equip    map[string]map[string]*gear // Spieler -> Port -> Gegenstand; nur der eigene Spieler, siehe handle
 	injuries map[string]injury
 	seen     int
 	path     string
 	dirty    bool
-	lastName string
+	lastName string // der eigene Name aus der Telemetrie
+	fuer     string // für diesen Namen ist equip von Beginn der Datei an gesammelt
+	offen    bool   // Ausrüstungszeilen übergangen, solange der eigene Name fehlte
+	takt     time.Duration
 }
 
 func newGameLog(a *App) *GameLog {
-	return &GameLog{app: a, equip: map[string]map[string]*gear{}, injuries: map[string]injury{}}
+	return &GameLog{app: a, equip: map[string]map[string]*gear{}, injuries: map[string]injury{}, takt: 700 * time.Millisecond}
 }
 
 func (a *App) loadItems() {
@@ -95,26 +98,6 @@ func (g *GameLog) lookup(cls string) (string, string) {
 	return prettyClass(cls), ""
 }
 
-// aufraeumen vergisst in langen Sitzungen die Ausrüstung fremder Spieler, die am längsten nicht mehr vorkam.
-func (g *GameLog) aufraeumen() {
-	if g.lastName == "" || len(g.equip) <= 200 {
-		return
-	}
-	weg, bis := "", time.Time{}
-	for p, slots := range g.equip {
-		var zuletzt time.Time
-		for _, it := range slots {
-			if it.At.After(zuletzt) {
-				zuletzt = it.At
-			}
-		}
-		if p != g.lastName && (weg == "" || zuletzt.Before(bis)) {
-			weg, bis = p, zuletzt
-		}
-	}
-	delete(g.equip, weg)
-}
-
 func lineTime(line string) time.Time {
 	if m := rxTime.FindStringSubmatch(line); m != nil {
 		if t, err := time.Parse("2006-01-02T15:04:05", m[1]); err == nil {
@@ -133,6 +116,12 @@ func (g *GameLog) handle(line string) {
 		}
 		g.seen++
 		player, port := strings.TrimSpace(m[1]), strings.TrimSpace(m[3])
+		if g.lastName == "" || player != g.lastName {
+			// Ausrüstung anderer Spieler merkt sich das Programm nicht, auch nicht vorübergehend. Fehlt der eigene
+			// Name noch, gilt das für jede Zeile: Run liest sie nach, sobald er feststeht (nachlesen).
+			g.offen = g.offen || g.lastName == ""
+			return
+		}
 		parts := strings.Split(m[2], ",")
 		for i := range parts {
 			parts[i] = strings.TrimSpace(parts[i])
@@ -166,10 +155,7 @@ func (g *GameLog) handle(line string) {
 		} else {
 			slots[port] = &gear{Cls: cls, ID: id, Name: name, Art: art, Port: port, At: lineTime(line)}
 		}
-		if g.lastName == "" || player == g.lastName { // Ausrüstung anderer Spieler ändert die Anzeige nicht
-			g.dirty = true
-		}
-		g.aufraeumen()
+		g.dirty = true
 	case strings.Contains(line, "<StoreItem>"):
 		if m := rxStore.FindStringSubmatch(line); m != nil {
 			cls := strings.TrimSpace(m[1])
@@ -301,16 +287,38 @@ func (g *GameLog) find() string {
 
 func (g *GameLog) reset() {
 	g.equip, g.injuries, g.seen, g.dirty = map[string]map[string]*gear{}, map[string]injury{}, 0, true
+	g.fuer, g.offen = g.lastName, false
+}
+
+// namePruefen übernimmt den eigenen Namen aus der Telemetrie. true heißt: Schon gelesene Zeilen können ihm gelten.
+// Das Programm hat sie übergangen, weil es den Namen noch nicht kannte oder bis eben ein anderer galt.
+func (g *GameLog) namePruefen() bool {
+	name := g.app.hub.playerName()
+	if name == g.lastName {
+		return false
+	}
+	g.lastName, g.dirty = name, true
+	return name != "" && (g.offen || name != g.fuer)
+}
+
+// nachlesen geht die schon gelesenen Zeilen der offenen Datei noch einmal durch, nur für Ausrüstung und Verletzungen.
+// Handel und Inventar lesen nicht mit: Sie haben diese Zeilen schon gesehen. ReadAt lässt die Lesestelle von Run stehen.
+func (g *GameLog) nachlesen(f io.ReaderAt, bis int64) {
+	g.reset()
+	r := bufio.NewReaderSize(io.NewSectionReader(f, 0, bis), 256<<10)
+	for {
+		line, err := r.ReadString('\n')
+		if err != nil { // eine angefangene letzte Zeile wertet Run aus, sobald sie vollständig ist
+			return
+		}
+		g.handle(strings.TrimRight(line, "\r\n"))
+	}
 }
 
 func (g *GameLog) publish() {
-	name := g.app.hub.playerName()
-	if name != g.lastName {
-		g.lastName, g.dirty = name, true
-	}
 	if g.dirty {
 		g.dirty = false
-		g.app.hub.set("g", g.snapshot(name))
+		g.app.hub.set("g", g.snapshot(g.lastName))
 	}
 }
 
@@ -331,6 +339,7 @@ func (g *GameLog) Run() {
 		log.Printf("Lese Ausrüstung aus %s", path)
 		g.path = path
 		g.datei, _ = f.Stat()
+		g.namePruefen()
 		g.reset()
 		g.app.handel.logDatei(path)
 		g.app.inv.logDatei(path)
@@ -354,11 +363,14 @@ func (g *GameLog) Run() {
 			if err != io.EOF {
 				break
 			}
+			if g.namePruefen() {
+				g.nachlesen(f, pos-int64(len(partial)))
+			}
 			g.publish()
 			g.app.handel.logPause()
 			g.app.inv.logPause()
 			select {
-			case <-time.After(700 * time.Millisecond):
+			case <-time.After(g.takt):
 			case <-g.app.quit:
 				f.Close()
 				return
@@ -377,7 +389,8 @@ func (g *GameLog) Run() {
 	}
 }
 
-// Report wertet die Datei einmal aus und beschreibt, was erkannt wurde (ohne Spielernamen).
+// Report wertet die Datei einmal aus und beschreibt, was für den eigenen Spieler erkannt wurde (ohne Spielernamen).
+// Den eigenen Namen kennt die Telemetrie. Läuft das Spiel nicht, nennt ihn die Anmeldezeile der Datei.
 func (g *GameLog) Report(lang string) string {
 	t := func(de string) string { return tx(lang, de) }
 	path := g.find()
@@ -389,15 +402,22 @@ func (g *GameLog) Report(lang string) string {
 		return t("Game.log nicht lesbar: ") + err.Error()
 	}
 	defer f.Close()
+	g.lastName = g.app.hub.playerName()
 	g.reset()
 	ports := map[string]string{}
-	total := 0
+	total, eigene := 0, 0
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 1<<20), 8<<20)
 	for sc.Scan() {
 		line := sc.Text()
 		total++
-		if m := rxAttach.FindStringSubmatch(line); m != nil {
+		if g.lastName == "" && strings.Contains(line, "<AccountLoginCharacterStatus_Character>") {
+			if m := rxLoginName.FindStringSubmatch(line); m != nil {
+				g.lastName = m[1]
+			}
+		}
+		if m := rxAttach.FindStringSubmatch(line); m != nil && g.lastName != "" && strings.TrimSpace(m[1]) == g.lastName {
+			eigene++
 			parts := strings.Split(m[2], ",")
 			cls := strings.TrimSpace(parts[0])
 			if len(parts) > 1 {
@@ -408,17 +428,13 @@ func (g *GameLog) Report(lang string) string {
 		g.handle(line)
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, t("SC Cockpit %s – Auswertung der Game.log\nDatei: %s\nZeilen: %d, Ausrüstungszeilen: %d, Spieler mit Ausrüstung: %d\nNamenstabelle: %d Einträge, Stand %s\n\n"),
-		version, filepath.Base(filepath.Dir(path))+"/Game.log", total, g.seen, len(g.equip), len(g.app.items), g.app.meta)
-	best := ""
-	for p, s := range g.equip {
-		if best == "" || len(s) > len(g.equip[best]) {
-			best = p
-		}
-	}
-	if best != "" {
-		snap := g.snapshot(best)
-		b.WriteString(t("Erkannt für den Spieler mit den meisten Einträgen:\n"))
+	fmt.Fprintf(&b, t("SC Cockpit %s – Auswertung der Game.log\nDatei: %s\nZeilen: %d, Ausrüstungszeilen: %d, davon vom eigenen Spieler: %d\nNamenstabelle: %d Einträge, Stand %s\n\n"),
+		version, filepath.Base(filepath.Dir(path))+"/Game.log", total, g.seen, eigene, len(g.app.items), g.app.meta)
+	if g.lastName == "" {
+		b.WriteString(t("Der eigene Spielername ist nicht bekannt: Das Spiel ist nicht verbunden, und die Datei nennt ihn nicht. Ausrüstung anderer Spieler wertet SC Cockpit nicht aus.\n"))
+	} else {
+		snap := g.snapshot(g.lastName)
+		b.WriteString(t("Erkannt für den eigenen Spieler:\n"))
 		for _, k := range []string{"helm", "torso", "arme", "beine", "unter", "ruck"} {
 			if e, _ := snap["slots"].(map[string]any)[k].(map[string]any); e != nil {
 				fmt.Fprintf(&b, "  %-6s %v\n", t(k), e["n"])
@@ -436,7 +452,7 @@ func (g *GameLog) Report(lang string) string {
 		}
 		fmt.Fprintf(&b, t("  Verletzungen: %d\n"), len(g.injuries))
 	}
-	b.WriteString(t("\nAlle Ports der Datei (zuletzt gesehene Klasse | Name | Art):\n"))
+	b.WriteString(t("\nPorts des eigenen Spielers in der Datei (zuletzt gesehene Klasse | Name | Art):\n"))
 	keys := make([]string, 0, len(ports))
 	for p := range ports {
 		keys = append(keys, p)

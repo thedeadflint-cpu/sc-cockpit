@@ -1,7 +1,8 @@
 """Versionsnummer an allen Stellen prüfen oder setzen.
   python3 quelltext/werkzeug/version.py            zeigt die Version, Fehler bei Widersprüchen
   python3 quelltext/werkzeug/version.py 5.4.0      setzt sie überall und baut die Oberflächen neu
-  python3 quelltext/werkzeug/version.py --notizen  gibt den Abschnitt aus CHANGELOG.md zu dieser Version aus
+  python3 quelltext/werkzeug/version.py --notizen  gibt den Abschnitt aus CHANGELOG.md zu dieser Version aus und prüft,
+                                                   ob er beide Sprachen hat („### Deutsch“, dann „### English“)
 
 Hat die neue Nummer eine andere Länge als die alte (5.9.1 zu 5.10.0), muss die Windows-Ressource neu erzeugt werden. Das
 macht das Skript selbst, wenn es das Werkzeug rsrc findet: im Suchpfad oder über die Umgebungsvariable RSRC.
@@ -10,7 +11,8 @@ import os, pathlib, re, shutil, subprocess, sys
 
 Q = pathlib.Path(__file__).resolve().parent.parent
 MANIFEST = ("bridge/app.manifest", r'(<assemblyIdentity version=")(\d+\.\d+\.\d+)(\.0" processorArchitecture="amd64" name="SCCockpit")')
-STELLEN = [("bridge/main.go", r'(const version = ")(\d+\.\d+\.\d+)(")'), ("ui/klassik/klassik.html", r'(const VERSION = ")(\d+\.\d+\.\d+)(")'), MANIFEST]
+STELLEN = [("bridge/main.go", r'(const version = ")(\d+\.\d+\.\d+)(")'), ("ui/klassik/klassik.html", r'(const VERSION = ")(\d+\.\d+\.\d+)(")'), MANIFEST,
+           ("../LIESMICH.md", r'(\A# SC Cockpit )(\d+\.\d+\.\d+)(\n)'), ("../README.md", r'(\A# SC Cockpit )(\d+\.\d+\.\d+)(\n)')]  # Überschrift der Anleitungen
 SYSO = Q / "bridge/rsrc_windows_amd64.syso"  # enthält das Manifest noch einmal, dazu das Symbol
 
 # Der erste Satz je Sprache: verlangt die Telemetrie-Lizenz (Abschnitt 3) bei jeder Veröffentlichung. Der zweite: ohne Gewähr,
@@ -61,6 +63,13 @@ def notizen(v):
     m = re.search(rf"^## (?:{re.escape(v)}|{re.escape(kurz)})(?![.\d]).*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not m or not m[1].strip():
         sys.exit(f"CHANGELOG.md hat keinen Abschnitt „## {kurz}“")
+    # Jede Version steht auf Deutsch und Englisch da (Basti, 29.12.2026). Die zwei Überschriften trennen auch die beiden
+    # Karten der Meldung in Discord (.github/discord/melden.py, sprachen).
+    teile = re.fullmatch(r"### Deutsch[ \t]*\n(.*?)\n### English[ \t]*\n(.*)", m[1].strip(), re.S)
+    if not teile or not teile[1].strip() or not teile[2].strip():
+        sys.exit(f"CHANGELOG.md: Der Abschnitt „## {kurz}“ braucht beide Sprachen, erst „### Deutsch“ mit dem deutschen Text, dann „### English“ mit dem englischen")
+    if re.search(r"^#{1,3} ", teile[1] + "\n" + teile[2], re.M):
+        sys.exit(f"CHANGELOG.md: Im Abschnitt „## {kurz}“ stehen Zwischenüberschriften mit vier Rauten („#### Neu“, „#### New“), „###“ ist den Sprachen vorbehalten")
     return m[1].strip() + "\n\n---\n\n" + HINWEIS
 
 

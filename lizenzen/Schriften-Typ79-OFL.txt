@@ -1,4 +1,5 @@
-Schriften der Ansichten Typ-79-A und Typ-79-C (Version 2 der Oberfläche)
+Schriften der Ansicht Typ-79-C (Version 2 der Oberfläche)
+Fonts of the Typ-79-C view (version 2 of the interface)
 ====================================================================================
 
 Diese Schriften liegen unter quelltext/bridge/assets/ui/f/ und stehen unter der SIL Open Font License,
@@ -6,6 +7,12 @@ Version 1.1. Der Lizenztext steht unten. Die Dateien sind die lateinischen Teils
 unverändert so, wie die genannte Quelle sie ausliefert. "SCSegment" ist ein Teilsatz der Schrift DSEG7
 von Keshikan (nur Ziffern und Trennzeichen) und trägt deshalb einen eigenen Namen: Der Name "DSEG" ist
 dem Original vorbehalten.
+
+English: These fonts are located under quelltext/bridge/assets/ui/f/ and are licensed under the SIL Open
+Font License, Version 1.1. The licence text is below. The files are the Latin subsets in WOFF2 format,
+unchanged as delivered by the source named ("Quelle"). "SCSegment" is a subset of the font DSEG7 by
+Keshikan (digits and separators only) and therefore has a name of its own: the name "DSEG" is reserved
+for the original.
 
 Michroma  (michroma-400.woff2)
   Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)

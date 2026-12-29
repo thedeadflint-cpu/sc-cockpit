@@ -1,0 +1,371 @@
+# Developing SC Cockpit
+
+Deutsch: [`ENTWICKLUNG.md`](ENTWICKLUNG.md). The German file is the reference; this is its translation. Names in the
+source code, file names, switches and the workflows under Actions are German and are quoted here as they are.
+
+| Folder | Content |
+|---|---|
+| `quelltext/bridge` | the program (Go), for Windows and Linux |
+| `quelltext/ui` | version 1 of the interface (Classic, Leitstand) and the selection at start, dictionary `i18n`, build script `build.py` |
+| `quelltext/v2` | version 2 of the interface: the device Typ-79-C on its own graphics engine, see `quelltext/v2/README.md` |
+| `quelltext/werkzeug` | tools: generate game data, find missing translations |
+| `pruefwerkzeug` | rebuilt game and test scripts, see `pruefwerkzeug/README.md` |
+| `lizenzen`, guides, `CHANGELOG.md` | belong in the finished package (`paket.sh`) |
+
+## Making changes
+
+1. After changes in `quelltext/ui` or `quelltext/v2`, always run `python3 quelltext/ui/build.py`. The four generated
+   pages in `quelltext/bridge/assets/ui` and the modules in `quelltext/bridge/assets/v2` are checked in; on a conflict
+   there, simply rebuild.
+2. In `quelltext/bridge`: `go vet ./... && go test ./...` (Go 1.26 or newer)
+3. New German texts need an entry in `quelltext/ui/i18n`. Two traps: an entry with `{0#}` (numbers only) is found by
+   `T` on the fully assembled text, `Tf` on the template with `{0}` does not find it. And translate texts written in
+   CAPITALS first, then capitalise: `T(text).toUpperCase()`.
+4. After changes to the data stream, to trading or to a view: `python3 pruefwerkzeug/stabil/stabil.py`. It checks on
+   Classic and Leitstand what has applied to long sessions since 5.4, see `pruefwerkzeug/stabil/README.md`. It does
+   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`.
+
+Patches against a package apply in the main folder with `git apply -p1`.
+
+## German and English
+
+Everything that users and visitors read exists in both languages (Basti on 29 December 2026: “mach gern immer alles
+auf deutsch und englisch”). Whoever changes one version changes the other in the same commit.
+
+| What | German | English |
+|---|---|---|
+| Guides | `LIESMICH.md`, `LIESMICH-LINUX.md` | `README.md`, `README-LINUX.md` |
+| Developer notes | `ENTWICKLUNG.md` | `DEVELOPMENT.md` |
+| Guides of the tools | `LIESMICH.md` in the folder | `README.md` next to it, shorter |
+| Change list | `CHANGELOG.md`, per version the part `### Deutsch` | the same section, part `### English` |
+| The project's own notices in `lizenzen` | at the top of the file | below, after the line “English” |
+| Interface | text in the source code | dictionary `quelltext/ui/i18n` |
+| Texts of the program outside the pages | text in the source code | table `txEN` in `bridge/profile.go` |
+| Notice under every version | `HINWEIS` in `werkzeug/version.py` and `.github/discord/melden.py` | in the same sentence |
+| Pull requests | text | short English version below |
+
+The German version is the more detailed one. These stay German: comments and names in the source code, commit
+messages, the program's log, the names of files, fields and switches, and the workflows under Actions.
+
+## The views
+
+| View | Source | Page |
+|---|---|---|
+| Classic (`klassik`) | `ui/klassik/klassik.html` | `klassik.html` |
+| Leitstand | `ui/klassik/klassik.html` and `ui/leitstand` | `leitstand.html` |
+| Typ-79-C | `v2` | `typ79.html`, plus the modules in `bridge/assets/v2` |
+| Selection at start | `ui/start/start.html` | `start.html` |
+
+### Version 2: Typ 79
+
+- Since 5.9 there is, besides Classic and Leitstand (version 1), version 2 named Typ 79, since 5.10 as one device:
+  Typ-79-C, landscape and portrait. It runs in the same program but is built separately: its own page, its own
+  modules without a bundler, its own graphics engine on three.js (WebGL 2). Structure, rules, performance, test tools
+  and what version 2 cannot do yet are described in `quelltext/v2/LIESMICH.md` (short English version: `README.md`
+  there).
+- Both versions share the common part of the page (`ui/gemeinsam.js`, `ui/umrisse.js`, trading, inventory, Discord).
+  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`) therefore also apply to Typ 79. A new
+  rule of this kind belongs there as well and not in a single view.
+- A new value, a new button or a new tab has to be entered separately in version 2 (`v2/daten/modell.js`,
+  `v2/blatt/blaetter.js`). Nothing from the classic source appears there by itself.
+- The selection at start shows three cards in one row. The program knows the views `klassik`, `leitstand` and
+  `typ79c` (`profile.go`, `web.go`); a new view needs an entry there, in the selection and in the options of all
+  views. If the texts wrap more often than expected and a few points of height are missing, `passe()` in `start.html`
+  shows up to a quarter less of the pictures at the bottom. A window counts as portrait from 4:5: there the cards show
+  the tall preview pictures, and on a phone the row becomes a list.
+- The MFD view and Typ-79-B are gone since 5.9.1, Typ-79-A since 5.10.0. Their addresses `/mfd`, `/typ79b` and
+  `/typ79a` redirect to the selection at start (`/start?weg=mfd`), and a profile that had chosen one of them is asked
+  again at the next start, even with “Don’t ask again” (`ansicht` in `profile.go`). In both cases the selection names
+  the reason (`FORT` in `start.html`). Settings of the MFD view stay unused in the profile (`mfd`). The entries in
+  CAPITALS in `i18n/en.json` come from the MFD view and stay: Typ 79 falls back on them (`U` in
+  `v2/kern/zeichner.js`).
+- Whatever is on every screen in all views needs a fixed place in each. Since 5.10 this applies to temperature and
+  breathable air where the figure is: in Classic in the header, on the right in the line below the ship name
+  (`#envMini`, `renderEnvMini`), in the Leitstand in the title block at the bottom right (`#lsTemp`, `#lsLuft`), in
+  Typ-79-C in the window “Environment”. The thresholds are the same everywhere as in the environment tile of Classic:
+  yellow below −20 and above 40 °C and for air that is not breathable, no red, a dash without data. In Classic such
+  an item must not take room from the ship name: next to the status mark and the clock it shortened the name on a
+  monitor in portrait. When space is tight, the line to its left now shortens, and on a phone it gets a line of its
+  own.
+
+### Version 1: Classic and Leitstand
+
+- The Leitstand is generated from the classic source. `build.py` sets `LOOK` to `"leitstand"` there, swaps the colours
+  according to `ui/leitstand/farben.json` and appends `leitstand.css` and `leitstand.js`.
+- Since 5.6 every tab in the Leitstand is a fixed sheet (`leitstand.js`, table `SEITEN`). A sheet has the main display
+  on the left (header, tab bar, messages, system schematic) and rows of fields on the right. A field is either drawn
+  (`riss`, `lage`, `polar`, `inst`, `quant`, `zust`, `konto`, `auf`, `schrift`) or a window of the classic view
+  (`f:<id>`). Windows hang in a wrapper `.gw` that is scaled so that one rem of the window measures ten pixels of the
+  sheet (`REM`, `passe`). The classic drawing routines fill them unchanged; they are listed in `MOUNTED`.
+- A new window or a new tab of the classic view (`VIEWS`, `TPL_H`, `TPL_Q`) appears in the Leitstand by itself only on
+  narrow devices (below 640 points it shows the windows one below the other). For the sheet you enter the window in
+  `SEITEN` and check whether it fits its field (`leitstand55.py`, `pruefen_en.py`) and whether the tab bar still has
+  room. Without an entry in `SEITEN` the tab shows the windows on wide devices too.
+- The windows “Flight instruments”, “Shields and damage”, “Warning panel and power”, “Location and law” and
+  “Contract” are on no sheet: their values and buttons are shown by header, messages, system schematic, instruments,
+  status, account, contract and the row of buttons. The cards “Landed. Service?” and the countermeasure hint lie above
+  the sheet (`KARTEN`).
+- Rules of the sheet in `leitstand.css` do not apply inside the windows: general selectors such as `#ls button`
+  therefore carry `:where(:not(.gw *))`. What a window needs differently on the sheet is under “Fenster als Felder des
+  Blatts”.
+- Missiles have belonged to Combat since 5.6. Classic and Leitstand show the window “Missiles” in the Combat view. The
+  old parameter `?view=missile` leads to Combat.
+- What concerns only one of the two hangs on `LOOK` or on the object `LS` in the classic source.
+- Shared things belong in `ui/gemeinsam.js` (profiles, language, data stream, warning without power), so that Typ 79
+  gets them too.
+- Since 5.6.1 rules that all views share are there as well. `PLATZ.arbeit` says whether a seat is mining or salvage:
+  the mode of the seat takes precedence over the role gunner, and a turret on a ship with `caps` “mining” counts as
+  mining. `LEUCHTEN` returns the warning lights the way the views show them: advisories and faults of the thrusters
+  count as unremarkable in NAV mode and in quantum travel, plus three seconds afterwards. `LEUCHTEN.neu` runs once per
+  data packet, `LEUCHTEN.meld` returns the warning lights. Whoever reads the warning lights takes `LEUCHTEN.meld` and
+  not `annunciators` directly. Another rule of this kind belongs there as well. The real game switches on the yellow
+  weapons advisory even with weapons ready. It still stays as the game reports it: Basti decided that on 24 December
+  2026.
+- Since 5.6.1 mining shows only buttons, because the game reports neither laser nor rock, charge or modules. No view
+  reads the fields `laser` and `lasers` in `schiffe.json` any more. Stock values do not belong there again: they are
+  wrong as soon as the player fits something else.
+- Since 5.7 the ship views show the vehicle being flown from above. The game reports only the class name
+  (`vehicle.state.className`); the shape comes from `ui/umrisse.json`. `build.py` checks the table and inserts it into
+  `ui/umrisse.js` (building block `RISS`), which is part of all views. Whoever draws a vehicle asks
+  `RISS.form(klasse)` and `RISS.zeichnung(form, cx, cy, lang, breit, kreis)`: without an entry `null` comes back, and
+  each view draws its generic outline as before. These draw: `umriss`, `rissZeichne` and `lageZeichne` in
+  `leitstand.js` (fields `riss` and `lage`), `defV4` and `renderDoors` in `klassik.html`, in version 2
+  `v2/blatt/grafik.js` and `v2/kern/draht.js`.
+- The table has one entry per ship series. The key is the beginning of the class name, in lower case and up to an
+  underscore (`drak_cutlass` applies to `DRAK_Cutlass_Black`, not to `drak_cutlassx`); the longest match wins. A text
+  as value refers to another key (`"orig_350r": "orig_300i"`), an empty text excludes a variant whose shape does not
+  fit the series. The dimensions are in the header of `umrisse.js`: y from 0 (bow) to 1000 (stern), x from the centre
+  line; `r` right half, `l` left half only for unequal halves, `t` detached parts, `d` and `m` lines. The drawing keeps
+  its own proportions: length and width from `schiffe.json` are partly counted differently (folded wings, landing
+  gear) and would only distort it.
+- A new outline: one line in `umrisse.json`, then `python3 quelltext/werkzeug/umrisse.py` (counts, and reports keys
+  that no vehicle of the ship data reaches), `python3 quelltext/werkzeug/umrisse.py blatt.svg` (all drawings on one
+  sheet to look at) and `pruefwerkzeug/home/claude/testing/umriss57.py`. The drawings are original work done by eye.
+  Images, renderings or models from the game or from third parties do not go into the repository, not even as a
+  reference or an intermediate state, and nothing is traced by machine (`lizenzen/UMRISSE.txt`).
+- Since 5.11 all views show the same figure as a hologram under “On foot”: a flat picture from the front, no 3D body,
+  nothing rotates (Basti's requirement of 28 December 2026). The drawing is in `ui/figur.json` (lines, areas of the
+  six body parts, reference points of the labels, a small greyscale image of the brightness). `build.py` checks the
+  table and inserts it into `ui/figur.js` (building block `FIGUR`), which is part of all views. `FIGUR` knows no
+  colour: each view passes in its colours and determines size and place. `FIGUR.bild` paints the figure once into an
+  image of its own (rows, lines, glow), `FIGUR.sockel` the illuminated base, `FIGUR.band` lays the travelling band of
+  light over it, `FIGUR.punkt(name)` gives the reference points of the labels. These paint: `holoBaue` and `holoMale`
+  in `klassik.html` (area `#dollHolo`, the severely injured body part blinks in `#dollPuls`, the labels lie above as
+  SVG), in version 2 `hologramm` and `koerper` in `v2/blatt/grafik.js`. The still image is only created anew when
+  size, colour, injuries or armour change. In Classic and Leitstand something moves only at the level “Full” (the
+  band of light), in Typ-79-C nothing with “Reduce motion”. The band of light computes and paints only the strip it is
+  currently in, and `holoMale` resets only this strip at the next frame (in 4K without a graphics card 1.7 instead of
+  9.8 ms per frame). The colour of an injury is a statement and stays pure: an injured body part gets no brightening
+  from below (`rein` in `FIGUR.bild`), and `holoBaue` removes the light of the base behind it (`FIGUR.form`). Without
+  that, a red injured leg looked pale pink at the bottom in Classic.
+- Regenerating the figure: `quelltext/werkzeug/figur` (procedure and addresses in the `README.md` there). The body
+  shape comes from the public-domain base body of MakeHuman (CC0 1.0), the combat suit is an original design. Only the
+  drawing goes into the repository, not the base body (`lizenzen/FIGUR.txt`).
+- `RISS.zonen` places the areas of the systems for “Shields and damage” into the outline. They are clipped at the
+  contour, so they follow the stretch on which the hull covers the centre line, and two of them (radar, weapons) the
+  area that remains after clipping. `umriss57.py` measures this for every drawing.
+- Damage on the ship picture (since 5.14.0): the rule exists once in `ui/gemeinsam.js` (`SCHADEN`) and applies to all
+  three views. Each calls `SCHADEN.neu(fahrzeug, demo)` once per data packet, right after `LEUCHTEN.neu`, and draws
+  what `SCHADEN.bild(stufe)` returns: the seven systems with level, “off” and “blinking” (from `LEUCHTEN.meld` and
+  `power`), the hull, and at the level `voll` the lost share per side with its level. `kenn` changes exactly when a
+  redraw is needed. For the hull the game reports only `health` for the whole ship. The side is therefore an estimate
+  from the shield faces, and each view writes “Hit side estimated” next to it as long as a side is hatched. How the
+  estimate works is described in the header of the building block; the thresholds are constants there (`SPANNE`,
+  `WARTE`, `FALL`, `LEER`, `HINWEIS`, `ROT`). Reported things are filled, estimated things are hatched: this
+  separation also applies to any further view. The sides are kept in the browser's session storage (`sccSchaden`, per
+  class, nothing in the profile, nothing from the demo). `RISS.seiten(Z, n)` gives the wedges for four or two faces of
+  a drawing, `RISS.keile` the same for a rectangle (generic outline of Classic). Clipping happens at the contour. The
+  option is called `schaden` in all profiles (`aus`, `anlagen`, `voll`; without an entry `voll`). The demo shows a
+  sequence under “Hit from the side” (Classic and Leitstand: `demoZeige('treffer')` jumps to the hit scene of the
+  demo; Typ-79-C: `DEMO.treffer`, for test pictures `DEMO.trefferFest`). The rule is tested without a browser with
+  `pruefwerkzeug/schaden/schaden.cjs`, the path from the game to the picture with `schaden/ansichten.py`.
+- Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
+  those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
+  reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves
+  everything else alone. Stock values are acceptable here, unlike for mining: the mounts are fixed. Only the two EMPs
+  of the Sabre Raven can be refitted (`fest: false`); the display says so. The game reports nothing for these devices
+  and does not let them be switched: no telemetry field, no triggerable action.
+- The logic is in `ui/gemeinsam.js` and applies to all views. `GERAET.von(schiff)` returns the devices of the occupied
+  ship or `null`, plus names, stock values (`werte`), the ranges for the drawing, what the game reports around them
+  (`live`: flight mode, quantum drive, weapon power, armistice zone) and the list “Before triggering” (`vorher`).
+  `UHR` is the project's own timer per device: the player taps when they charge, trigger or switch off in the game,
+  and the timer counts down the stock charge time, discharge and cooldown. It sends nothing to the game and writes
+  nothing into the profile; its state is in `sessionStorage` and applies to this ship and this browser session. What
+  the game does not report is shown as “Check manually” and is not guessed.
+- `QWARN` (also `gemeinsam.js`) detects two things about your own quantum drive for which the game has no signal.
+  Abort: the state leaves `TRAVELING` although at least five seconds and 50 km were still open after the last report.
+  The cause cannot be told apart (snare, obstacle, your own abort in the game), so the banner says “Quantum travel
+  aborted” with the addition “Possible interdiction”. NAV stuck: the flight mode is NAV, the drive is on and free, but
+  `masterMode.spooled` does not become true for clearly longer than the drive needs to spool (`qspool` from the ship
+  data); or the player chose NAV from here and the mode does not change. That a dampener holds the mode like this is
+  an assumption and not verified against the real game. Each view calls `QWARN.neu` once per real data packet (not for
+  extrapolated ones), reports its own buttons with `QWARN.gesendet` and `QWARN.wirkte` (an abort shortly after one of
+  your own buttons stays without a warning) and shows only what `QWARN` returns. Both warnings have a switch in the
+  section “Notices” in all views and are on by default. The sound for the banner (`ALARMTON.sprung`) follows the
+  switch for the warning sounds.
+- Where the display is. Classic: window `idev` in Combat. In the templates it has a `"g"` instead of the 0 (window
+  only on device ships, initially on there) and the missiles have an `"ng"` (initially on, initially off only on
+  device ships); `isVis` and `visWahl` evaluate that, and the player's own choice takes precedence. Leitstand: tab
+  `inter` behind Combat (`SEITEN.inter` with the fields `geraet`, `ringe`, `uhr`, `check`). `LS.leiste` shows it only
+  while you sit in such a ship and names it after the device (“Interdiction” or “EMP”). “Auto” never switches there,
+  because the game reports no mode for it; a stored choice counts as “Auto” without a device (`modus()`) and is not
+  overwritten. In the system schematic the outlet Q9 (`res`) carries the device with the state of the project's own
+  timer; on other ships it stays a reserve.
+- To look at it without the game, the demo of Classic and Leitstand knows `?schiff=<class name>` (for example
+  `rsi_mantis`), `?abbruch` (the jump ends early) and `?navsperre` (NAV does not become ready). The Leitstand opens
+  the tab with `?view=inter`. This is tested with `pruefwerkzeug/home/claude/testing/geraete58.py`.
+- Since 5.13.0 the options are one shared menu for all three views: the building block `OPT` in `ui/optionen.js` (bar
+  at the right edge, jump bar, sections in a fixed order: Profile, Language, View, Windows, Arrangement, Automatic
+  switching, Appearance, Animations, Controls, Notices, Connection and demo, Program, Discord, Updates, Info). Each
+  view registers with `OPT.start` and supplies only what it has itself and how its values are read and set: Classic
+  and Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in `v2/optionen.js` (Windows, Arrangement and
+  Automatic switching are missing there). A switch that all should have goes into `ui/optionen.js`, its English texts
+  into `ui/i18n/en_optionen.json`. What “Set to economical” sets is stated by each view itself (`sparsam`). The rules
+  for the countermeasure hint and for “Landed. Service?” exist once in `ui/gemeinsam.js` (`ABWEHR`, `WARTUNG`) and
+  apply to all three.
+- The preview pictures of the selection (`bridge/assets/ui/v`) show the demo of each view. When the look of a view or
+  the version number changes, `pruefwerkzeug/home/claude/testing/vorschau.py` regenerates them, the two of Typ-79-C
+  (landscape and portrait) `pruefwerkzeug/typ79/vorschau.py`.
+- The fixed addresses `/klassik`, `/leitstand` and `/typ79c` store their view in the profile via `PROF.merkeAnsicht`,
+  and only when the page was opened, not when it reloads. If a page wrote into the profile on every load, two devices
+  of the same profile with different views would reload each other endlessly (`pruefwerkzeug/stabil/stabil.py`, part
+  `geraete`). The same applies to everything else that a page writes into the profile on its own when loading.
+- No view sends a command to the game on its own: one action per tap, dangerous things only with holding.
+- Operating tests: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), plus the older ones for Classic. The selection
+  at start and switching between all three views is tested by `pruefwerkzeug/typ79/start.cjs`, the device Typ-79-C by
+  `pruefwerkzeug/typ79/bedienung.cjs`. Which ones exist, what they need and which older scripts still contain steps
+  for the removed MFD view is in `pruefwerkzeug/LIESMICH.md` (short English version: `README.md` there).
+
+### Game.log: only your own player
+
+The `Game.log` can contain lines about other players. The program keeps, shows and writes nothing of that (telemetry
+licence, section 4: no data of other players). For equipment this means since 5.14.3 (`bridge/gamelog.go`): `handle`
+skips every equipment line that does not carry your own name. The name comes from telemetry (`hub.playerName`). As
+long as it is missing, the program keeps no equipment at all and only notes that lines are open. As soon as the name
+is known or changes, `nachlesen` goes through the already read lines of the open file once more, for equipment and
+injuries only; trading and inventory do not read along. `Report` (“Save diagnostics”) likewise lists only your own
+lines and, without a running game, takes the name from the login line of the file. Whoever evaluates a further kind of
+line follows the same rule. Tests: `TestFremdeAusruestungBleibtDraussen` and `TestAusruestungErstMitEigenemNamen` in
+`stabil_test.go`.
+
+### Measurement log
+
+The measurement log (`bridge/messung.go`, building block `MESS` in `ui/gemeinsam.js`) writes lines in JSONL format
+into the folder `messung`. Times are local time of the PC without a zone.
+
+- `start`: version, system, cores, since 5.14.0 `monitore` (width `b`, height `h`, `haupt`), as far as the system
+  reports them.
+- `takt`, every five seconds from the program: packets of the game, largest gap, computing time, connected displays,
+  state of the game (`spiel_fps`, `gpu_ms` and more from `game.debug`; these are the most recently reported values,
+  not a mean over the interval, and since 5.14.1 they are only present if the game reported them in this interval).
+  Since 5.14.0 `vorn` (`spiel`, `cockpit`, `anderes`) and `spiel_vorn_s`, the seconds of this line with the game in
+  the foreground. Both are missing where this cannot be determined (Wayland without X, other systems). `cockpit` means
+  only the program's own app window; as a tab of a normal browser the cockpit counts as `anderes`, and then `fokus`
+  of the display says whether it was in front. The function `vordergrund` exists per system in `sys_windows.go`,
+  `x11_linux.go` and `sys_other.go`. It only compares and never records which other program is in front.
+- `strom_ende`: the connection to the game ended or was not established, with `grund`. If the game is missing, this
+  happens every two seconds. Since 5.14.1 the same reason is written once and only again when it changes
+  (`messung.stromEnde`). How often it happened is counted by `versuche`: in every `takt` line for its interval, in
+  `spiel_wieder_da` since the last packet of the game.
+- `spiel_stumm` (one second without a packet, with the last state of the game) and `spiel_wieder_da` (`pause_s`,
+  `versuche`; since 5.14.1 without the state, which would still be the one from before the pause).
+- `anzeige`, every ten seconds per browser: `pakete`, `bilder` (packets drawn), `haenger`, `max_hang_ms`. Since 5.14.0
+  `sek` (length of the interval; much more than 10 means the browser had frozen the page), `sichtbar_s`, `fokus_s`,
+  `fokus`, `breite`, `hoehe`, `dpr`, `schirm_b`, `schirm_h`, `vollbild` and `guete`.
+- `guete` comes from the view: it sets `MESS.lage` to a function that returns a few short values. Classic and
+  Leitstand: `anim`, `hz`, `ruhig`, `puls`, `schleife`, `takte`. Typ-79-C: `guete` (the level in effect),
+  `guete_wahl`, `aufl`, `glatt`, `bildrate`, `ruhig`, `krissel`, `puls`, `bild_b`, `bild_h` (computed pixels), `takte`
+  (passes of the frame loop since the last report) and `bilder_3d` (frames computed among them). The function resets
+  counters on every call. The program filters (`messGüte`): at most 16 entries, names from lower-case letters, digits
+  and underscore, values only a number, yes/no or one word of up to 16 characters. Free text cannot get into the file
+  this way. A new view sets `MESS.ansicht` and `MESS.lage`.
+- Stutter and sleep (since 5.14.1): `MESS.tick` runs every 250 ms and measures how much later than planned. A delay
+  only counts as a stutter if the page was continuously visible since the previous step. If it was hidden or has only
+  just become visible again (`weg`), the browser slowed or froze it: delays of more than two seconds then count
+  towards `geschlafen_s`. Up to 5.14.0 the whole pause of a window waking up was written to the file as a stutter;
+  such lines can be recognised there by `sek` far above 10 and a small `sichtbar_s`.
+
+## Publishing a new version
+
+1. In `CHANGELOG.md`, create a section for the new version at the top, for example
+   `## 5.5 (DD.MM.YYYY), gegenüber 5.4`, and finish it. It has two parts: `### Deutsch` with the German text, then
+   `### English` with the English one. Subheadings carry four hash signs (`#### Neu`, `#### New`). `version.py
+   --notizen` aborts if a part is missing. The section becomes the text of the version on GitHub and the message in
+   Discord. There each language gets its own card. Together both are shown in full up to 4800 characters (`PAAR_MAX`
+   in `.github/discord/melden.py`); otherwise they are shortened: each part keeps at least half and refers to GitHub.
+   Only the first card carries the address of the version in its title, the second gives it in a field of its own:
+   Discord combines cards with the same address into one, and the text of the second can get lost in the process.
+   This is how long the two texts get:
+
+   ```
+   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
+   ```
+
+   In `LIESMICH.md` and `README.md`, a section “Neu in …” and “New in …” is added at the top.
+2. `python3 quelltext/werkzeug/version.py 5.5.0` sets the number in all places, since 5.14.3 also in the heading of
+   `LIESMICH.md` and `README.md`. If the number gets longer or shorter in the process (5.9.1 to 5.10.0), the script
+   regenerates the Windows resource and needs the tool `rsrc` for that, see the header of the script. Check in, bring
+   to `main`.
+3. On GitHub under Actions, start “Version veröffentlichen”. It tests, builds both packages and creates tag and
+   release.
+
+From then on, every SC Cockpit from 5.4 offers the version. `./paket.sh` builds the same packages into `dist/` for
+trying out.
+
+Package names, the folder name inside and the tag `v5.4.0` are agreed with `quelltext/bridge/update.go`. A version
+that loses the switch `-version` or `/api/info` could no longer be installed by update.
+
+The script for the message in Discord is tested without network against a rebuilt Discord:
+`python3 .github/discord/test_melden.py`. The test also checks whether the section of the current version in
+`CHANGELOG.md` has both languages, and since 5.14.3 it runs on every push (`pruefen.yml`).
+
+### Moving a tag (“Marke umsetzen”)
+
+Pull requests are merged locally with git, not with the button on GitHub: the button writes the real e-mail address of
+the account into the merge as long as “Keep my email addresses private” is off there. If it happens anyway and `main`
+is then replaced by a commit with identical content, the tag of a version published in the meantime still points to
+the replaced commit. That is what happened with `v5.9.0`.
+
+For this there is “Marke umsetzen” under Actions (`.github/workflows/marke-umsetzen.yml`, script
+`.github/marke/umsetzen.sh`), to be started by hand on `main`. Without input it goes through all version tags; with
+“Nur nachsehen” (look only) it changes nothing and says what would happen. A tag whose commit is on `main` stays.
+Otherwise it looks on `main` for the commit with exactly the same content, among several for the one with the same
+parents, and moves the tag there. If it finds none or it remains ambiguous, it changes nothing and ends with an error.
+The release and its packages stay as they are: they hang on the name of the tag, and the update function only asks
+for the newest release.
+
+The script is tested without network against a rebuilt repository: `bash .github/marke/test_umsetzen.sh`. The test
+runs on every push (`pruefen.yml`).
+
+### Hiding old versions (“Alte Versionen verbergen”)
+
+Under Actions there is “Alte Versionen verbergen” (`.github/workflows/versionen-verbergen.yml`, script
+`.github/versionen/verbergen.sh`), to be started by hand on `main`. It sets all published versions except the newest
+back to draft. Their texts and packages are then only visible to those who may write to the repository. Whoever
+follows an old link, for example from a message in Discord, only sees the tag with the two source code archives there;
+the packages answer “not found”. The tags with their source code and the whole history stay public. The newest version
+always stays, because the update function only asks for it.
+
+Start it once after every new version if the previous one should no longer be downloadable. With “Nur nachsehen” it
+changes nothing and says what would happen. The action “zurueckholen” (bring back) makes hidden versions public again,
+all of them or the one in the field “version”. It does not declare any of them the newest and triggers no message in
+Discord. Brought back by hand via “Publish release”, GitHub would propose the old version as the newest and Discord
+would announce it once more.
+
+The script is tested without network against a rebuilt `gh`: `bash .github/versionen/test_verbergen.sh`. The test runs
+on every push (`pruefen.yml`).
+
+## Earlier states
+
+| Version | Commit |
+|---|---|
+| 5.2.0 | cf900e0 |
+| 5.2.1 | 9da4ca9 |
+| 5.3.0 Windows | 1946c96 |
+| 5.3.0 Linux | 2ae30d8 |
+
+## Never check in
+
+`sc-cockpit.json` (passphrase, network key, Discord access), `discord-token.json`, `profile.json`, `handel.json`,
+`inventar.json`, logs and real `Game.log` files. `.gitignore` blocks the usual names. The passphrase in the test tools
+belongs to the rebuilt game.

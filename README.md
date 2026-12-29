@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.1
+# SC Cockpit 5.14.3
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -22,6 +22,27 @@ Cloud Imperium Games. It is free and for private, non-commercial use only.
 Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Rights LLC. Data use and contact: see “Privacy and contact”. No warranty: see “Disclaimer”.
 The German guide `LIESMICH.md` is the more detailed one.
 
+**Built with AI.** The source code, the guides and the drawings were created by Claude, an AI model made by Anthropic,
+following the author's specifications and feedback. Testing is done against a rebuilt game and, by the author, with
+the real game. What has been tested how is listed under “State of testing”. Where this guide says “I”, it is usually
+the AI speaking: it does not have the real game and therefore states what it could not test.
+
+
+## New in 5.14.3
+
+- **Only your own equipment.** The `Game.log` can also contain equipment lines of other players. SC Cockpit has only
+  ever shown your own, but kept the others in memory for a while. It now skips those lines entirely. The file from
+  “Save diagnostics” used to evaluate all equipment lines, without giving names. It, too, now only lists what belongs
+  to your own player.
+- **Library updated.** `golang.org/x/sys` is now at 0.51.0. The previous version had a known vulnerability in a
+  Windows function that SC Cockpit does not call. Building from source now needs Go 1.26.
+- **German and English.** From this version on, the change list is written in both languages: under every version on
+  GitHub and in the message in Discord. English is now also available for the project's own notices in the `lizenzen`
+  folder, for the developer notes (`DEVELOPMENT.md`) and for the guides of the developer tools.
+- **Built with AI.** The guide now says openly, right at the start, that SC Cockpit is built with AI.
+- **Two small things.** The notice under Options, “Info” now says, like this guide, that the project is independent
+  and neither endorsed nor supported by RSI or CIG. And in the “Set up Discord” form, the box “Offer screen sharing”
+  is only ticked when the setting is on.
 
 ## New in 5.14.2
 
@@ -1425,6 +1446,30 @@ figure, the invented lines, the sounds and the performance measurement did not r
 This defect came out of testing and was fixed: the sides were lost as soon as the page reloaded, for example because
 a second device in the same profile changed an option. Now the browser remembers them for the session.
 
+5.14.3 (equipment of other players is no longer remembered, library for Windows raised, change list and developer
+texts in German and English), tested against the rebuilt game and in the test browser. Three new tests in the
+program: 900 lines of another player leave nothing behind (`TestFremdeAusruestungBleibtDraussen`); the whole path
+through reading the file (`TestAusruestungErstMitEigenemNamen`): no equipment without your own name, with it the file
+has been re-read, a line that has only begun counts once it is complete, another character gets its own equipment;
+the diagnostics never give a player name and count only your own lines (`TestDiagnoseNurEigeneZeilen`). Cross-check:
+without the filter and without the re-read the tests fail. Trial run against the rebuilt game, 18 points: the
+Game.log holds lines of your own and of another player. Without the game the page shows no equipment. As soon as the
+game reports the name, your own armor and weapons are there and nothing of the other player. While running, a line of
+another player changes nothing, one of your own appears. The diagnostics count 17 of 21 lines as your own. The data
+stream of the equipment, the diagnostics and the program's log give no player name. Classic shows your own equipment
+under “On foot”. Library `golang.org/x/sys` 0.51.0: the vulnerability check (`govulncheck`) reports nothing for Linux
+and Windows, `go mod verify` confirms all modules, and the program builds with an unchanged `go.mod`, the way the
+check on GitHub does it. Discord message: 15 tests of the script, new among them two cards for German and English, the
+limit of 6000 characters per message even with long texts and addresses, and the text of this version from the change
+list (both languages unshortened). That test now runs with every check on GitHub. The new notice under “Info” in the
+options menu: in Classic, Leitstand and Typ-79-C (landscape and portrait) and at phone size, German and English,
+complete and without overflow. The tests in the program pass, the Windows program builds, and the tests of the scripts
+“Marke umsetzen” (moving a tag, 27 points) and “Alte Versionen verbergen” (hiding old versions, 38 points) pass. The
+preview pictures of Typ-79-C are retaken (they show the version number). The tests of the views themselves did not
+run: nothing changed in them. The check box “Offer screen sharing” was checked in the source only. The new rule has
+not yet run with the real game and a real Game.log. The message has not been tried in Discord itself: two cards in
+one message are first sent when this version is published.
+
 Not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
 without lowering the shield (then the loss stays without a side), in which order it reports two and four shield faces
@@ -1464,7 +1509,7 @@ proofread them. The dictionary is `quelltext/ui/i18n/en.json`, one line per text
 
 ## Building it yourself
 
-In the `quelltext` folder: `bridge` is the program (Go 1.24 or newer), `bauen.bat` builds
+In the `quelltext` folder: `bridge` is the program (Go 1.26 or newer), `bauen.bat` builds
 `SC-Cockpit.exe`. `ui/klassik/klassik.html` is the classic view,
 `ui/gemeinsam.js` the shared part (profiles, language, warning without power), `ui/start/start.html`
 the chooser at startup, `ui/i18n/en.json` and the `en_*.json` files next to it the dictionary. The
@@ -1481,6 +1526,8 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
 
 - **Game data** (telemetry, `Game.log`) stays on your PC. In network mode it is also shown on the devices you connect in
   your home network.
+- **Other players:** from the `Game.log`, SC Cockpit only evaluates what concerns you. It skips lines about other
+  players' equipment without keeping anything (since 5.14.3).
 - **Files:** settings, profiles, ledger, inventory, last location and logs are next to the program, or under `%APPDATA%\SC Cockpit`
   if it runs straight from the ZIP. They stay until you delete them. The log can contain addresses of devices in your home network.
 - **Internet:** GitHub is asked for updates and UEX for prices. Both see your IP address, as any website does, and both

@@ -1,5 +1,7 @@
 # Englische Fassung
 
+English: [`README.md`](README.md)
+
 `en.json` ist das Wörterbuch Deutsch → Englisch für alle Ansichten. Schlüssel ist der deutsche Text, so wie er
 im Quelltext steht. Das Bauskript (`ui/build.py`) setzt die Datei in alle Seiten ein; gelesen wird sie nur,
 wenn Englisch gewählt ist.

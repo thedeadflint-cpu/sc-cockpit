@@ -1,5 +1,7 @@
 # Stabilität prüfen
 
+English: [`README.md`](README.md) (kürzer gefasst)
+
 Seit 5.4 sichert SC Cockpit für lange Sitzungen einiges zu. `stabil.py` prüft das an jeder Ansicht, ohne ihren Aufbau
 zu kennen. Gedacht für jede Änderung am Datenstrom, am Trading und für jede neue Ansicht.
 

@@ -1,5 +1,7 @@
 # Version 2: Typ 79
 
+English: [`README.md`](README.md) (kürzer gefasst)
+
 Typ-79-C ist die zweite Fassung der Oberfläche. Das Gerät läuft im selben Programm wie Klassik und Leitstand
 (Version 1), ist aber getrennt gebaut: eine eigene Seite, eigene Module, eine eigene Grafik-Engine auf three.js
 (WebGL 2). Gemeinsam haben beide Fassungen nur, was das Programm ausliefert, und den gemeinsamen Teil der Seite:

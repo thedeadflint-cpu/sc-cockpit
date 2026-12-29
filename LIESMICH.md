@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.1
+# SC Cockpit 5.14.3
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -23,6 +23,27 @@ Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der Cloud 
 Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“. Ohne Gewähr: siehe „Haftung und Gewähr“.
 An English guide is in `README.md`.
 
+**Mit KI gebaut.** Quelltext, Anleitungen und Zeichnungen hat Claude erstellt, ein KI-Modell von Anthropic, nach den
+Vorgaben und Rückmeldungen des Autors. Geprüft wird an einem nachgebauten Spiel und vom Autor mit dem echten Spiel.
+Was wie geprüft ist, steht unter „Stand der Prüfung“. Wo diese Anleitung „ich“ sagt, spricht in der Regel die KI: Sie
+hat das echte Spiel nicht und nennt darum, was sie nicht prüfen konnte.
+
+
+## Neu in 5.14.3
+
+- **Nur noch die eigene Ausrüstung.** Die `Game.log` kann auch Ausrüstungszeilen anderer Spieler enthalten. Gezeigt
+  hat SC Cockpit immer nur die eigene, die übrigen hielt es aber vorübergehend im Arbeitsspeicher. Jetzt übergeht es
+  solche Zeilen ganz. Die Datei aus „Diagnose speichern“ wertete bisher alle Ausrüstungszeilen aus, ohne Namen zu
+  nennen. Auch sie nennt jetzt nur noch, was zum eigenen Spieler gehört.
+- **Bibliothek erneuert.** `golang.org/x/sys` ist auf dem Stand 0.51.0. Die bisherige Fassung hatte eine bekannte
+  Schwachstelle in einer Windows-Funktion, die SC Cockpit nicht aufruft. Wer selbst baut, braucht jetzt Go 1.26.
+- **Deutsch und Englisch.** Ab dieser Version steht die Änderungsliste in beiden Sprachen da: unter jeder Version auf
+  GitHub und in der Meldung in Discord. Englisch gibt es jetzt auch für die eigenen Vermerke im Ordner `lizenzen`,
+  für die Entwickler-Notizen (`DEVELOPMENT.md`) und für die Anleitungen der Entwicklerwerkzeuge.
+- **Mit KI gebaut.** Die Anleitung sagt jetzt gleich am Anfang offen, dass SC Cockpit mit KI gebaut ist.
+- **Zwei Kleinigkeiten.** Der Hinweis unter Optionen, „Info“ sagt wie die Anleitung, dass das Projekt unabhängig ist
+  und von RSI und CIG weder gebilligt noch unterstützt wird. Und im Formular „Discord einrichten“ ist der Haken
+  „Bildschirm teilen anbieten“ nur gesetzt, wenn die Einstellung an ist.
 
 ## Neu in 5.14.2
 
@@ -1319,8 +1340,8 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
   einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
-- **Rüstung bleibt leer**: „Diagnose speichern“ (Optionen, Programm). Die Datei zeigt
-  alle Ausrüstungszeilen der `Game.log` mit Platz und Gegenstand, ohne Passphrase und ohne
+- **Rüstung bleibt leer**: „Diagnose speichern“ (Optionen, Programm), am besten bei laufendem Spiel. Die Datei zeigt
+  die Ausrüstungszeilen deines eigenen Spielers aus der `Game.log` mit Platz und Gegenstand, ohne Passphrase und ohne
   Spielernamen. Schick sie mir, dann passe ich die Erkennung an.
 - **Wieder eine unsinnige Zahl**: Schick mir ein Foto und, wenn möglich, die Diagnose. Der
   Filter fängt bisher Werte ab, die das Spiel als „kein Wert“ mit einer Riesenzahl meldet.
@@ -1774,6 +1795,37 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Seiten gingen verloren, sobald die Seite neu lud, etwa weil ein zweites Gerät im selben Profil eine Option
   änderte. Jetzt merkt sie sich der Browser für die Sitzung.
 
+- **5.14.3** (Ausrüstung anderer Spieler wird nicht mehr gemerkt, Bibliothek für Windows angehoben, Änderungsliste
+  und Entwickler-Texte auf Deutsch und Englisch): geprüft am nachgebauten Spiel und im Test-Browser.
+  - Drei neue Tests im Programm: 900 Zeilen eines anderen Spielers hinterlassen nichts
+    (`TestFremdeAusruestungBleibtDraussen`). Der ganze Weg durch das Lesen der Datei
+    (`TestAusruestungErstMitEigenemNamen`): ohne eigenen Namen keine Ausrüstung, mit ihm ist die Datei nachgelesen,
+    eine angefangene Zeile zählt erst vollständig, ein anderer Charakter bekommt seine eigene Ausrüstung. Die
+    Diagnose nennt nie einen Spielernamen und zählt nur eigene Zeilen (`TestDiagnoseNurEigeneZeilen`). Gegenprobe:
+    Ohne den Filter und ohne das Nachlesen schlagen die Tests fehl.
+  - Probelauf am nachgebauten Spiel, 18 Punkte: In der Game.log stehen Zeilen des eigenen und eines anderen
+    Spielers. Ohne Spiel zeigt die Seite keine Ausrüstung. Sobald das Spiel den Namen meldet, stehen die eigene
+    Rüstung und die eigenen Waffen da und nichts vom anderen Spieler. Im Betrieb ändert eine fremde Zeile nichts,
+    eine eigene erscheint. Die Diagnose zählt 17 von 21 Zeilen als eigene. Der Datenstrom der Ausrüstung, die
+    Diagnose und das Protokoll des Programms nennen keinen Spielernamen. Die Klassik zeigt unter „Zu Fuß“ die
+    eigene Ausrüstung.
+  - Bibliothek `golang.org/x/sys` 0.51.0: Die Schwachstellenprüfung (`govulncheck`) meldet für Linux und Windows
+    nichts, `go mod verify` bestätigt alle Module, und das Programm lässt sich mit unveränderter `go.mod` bauen, so
+    wie es die Prüfung auf GitHub tut.
+  - Discord-Meldung: 15 Tests des Skripts, neu darunter zwei Karten für Deutsch und Englisch, die Grenze von 6000
+    Zeichen je Meldung auch mit langen Texten und Adressen, und der Text dieser Version aus der Änderungsliste (beide
+    Sprachen ungekürzt). Diese Probe läuft jetzt bei jeder Prüfung auf GitHub mit.
+  - Der neue Hinweis unter „Info“ im Optionsmenü: in Klassik, Leitstand und Typ-79-C (quer und hochkant) und auf
+    Handygröße, Deutsch und Englisch, vollständig und ohne Überlauf.
+  - Die Tests im Programm laufen durch, das Windows-Programm lässt sich bauen, die Proben der Skripte „Marke
+    umsetzen“ (27 Punkte) und „Alte Versionen verbergen“ (38 Punkte) bestehen. Die Vorschaubilder von Typ-79-C sind
+    neu aufgenommen (sie zeigen die Versionsnummer).
+
+  Nicht gelaufen sind die Prüfungen der Ansichten selbst: An ihnen hat sich nichts geändert. Der Haken „Bildschirm
+  teilen anbieten“ ist nur am Quelltext geprüft. Mit dem echten Spiel und einer echten Game.log ist die neue Regel
+  noch nicht gelaufen. In Discord selbst ist die Meldung nicht erprobt: Zwei Karten in einer Meldung sendet erst die
+  Veröffentlichung dieser Version.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
 - die Neuerungen von 5.13 mit einer echten Grafikkarte und dem echten Spiel: wie viel die Ruhe im Bild dort spart, wie
@@ -1845,7 +1897,7 @@ Quantum, Armistice, Decoy, Noise). Ein Muttersprachler hat sie nicht gegengelese
 
 Im Ordner `quelltext`:
 
-- `bridge` ist das Programm (Go 1.24 oder neuer). `bauen.bat` baut `SC-Cockpit.exe`.
+- `bridge` ist das Programm (Go 1.26 oder neuer). `bauen.bat` baut `SC-Cockpit.exe`.
 - `ui\klassik\klassik.html` ist die klassische Ansicht (eine Datei),
   `ui\gemeinsam.js` der gemeinsame Teil (Profile, Sprache, Warnung ohne Energie), `ui\start\start.html`
   die Auswahl beim Start. Der Leitstand entsteht beim Bauen aus der klassischen Ansicht: `ui\leitstand`
@@ -1869,6 +1921,8 @@ SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik.
 
 - **Spieldaten** (Telemetrie, `Game.log`) bleiben auf deinem PC. Im Netzmodus erscheinen sie auch auf den Geräten, die du
   im Heimnetz verbindest.
+- **Andere Spieler:** Aus der `Game.log` wertet SC Cockpit nur aus, was dich selbst betrifft. Zeilen über die Ausrüstung
+  anderer Spieler übergeht es, ohne sich etwas zu merken (seit 5.14.3).
 - **Dateien:** Einstellungen, Profile, Kassenbuch, Inventar, letzter Standort und Protokolle liegen neben dem Programm, beim Start
   direkt aus dem ZIP unter `%APPDATA%\SC Cockpit`. Sie bleiben, bis du sie löschst. Das Protokoll kann Adressen von Geräten im Heimnetz enthalten.
 - **Internet:** GitHub wird nach Updates gefragt, UEX nach Preisen. Beide sehen wie jede Webseite deine IP-Adresse, beides

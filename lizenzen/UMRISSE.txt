@@ -1,3 +1,5 @@
+Deutsch. English version below.
+
 Draufsichten der Schiffe und Fahrzeuge (quelltext/ui/umrisse.json, von quelltext/ui/build.py
 in die drei Ansichten unter quelltext/bridge/assets/ui eingesetzt)
 
@@ -27,3 +29,37 @@ Cloud Imperium Rights LLC. Die Namen der Schiffe und ihrer Hersteller gehoeren z
 stehen hier nur zur Bezeichnung. SC Cockpit ist ein inoffizielles Fan-Werkzeug und
 steht in keiner Verbindung zu Cloud Imperium Games. Es wird von Roberts Space
 Industries und Cloud Imperium Games weder gebilligt noch unterstuetzt.
+
+------------------------------------------------------------------------------
+English
+------------------------------------------------------------------------------
+
+Top views of ships and vehicles (quelltext/ui/umrisse.json, inserted by quelltext/ui/build.py
+into the three views under quelltext/bridge/assets/ui)
+
+The outlines are original, heavily simplified drawings: for each ship series one contour made of
+straight segments and a few lines, entered by hand as rows of numbers. 69 drawings cover 232 of
+the 343 vehicle classes of game version 5.0 LIVE. All other vehicles show a generic outline that
+does not depict any particular ship.
+
+How they were made: publicly available top views of the ships were looked at (FleetYards.net,
+as of 24 December 2026), the corner points were read off a grid by eye and entered. As a check,
+it was measured how closely drawing and reference match. Nothing was traced or converted by
+machine.
+
+Not included are images, renderings, 3D models, textures, logos or icons from the game, from
+Cloud Imperium or from third parties, not even scaled down or edited. The references are
+included neither with the program nor with the source code.
+
+The design of the ships belongs to Cloud Imperium. The drawings are fan work without commission
+and without approval from Cloud Imperium, intended for private, non-commercial use in this
+program. The licence of the telemetry interface (Telemetrie-SDK-LICENSE-CIG.txt) grants no
+rights to graphics of the game and therefore does not cover the drawings. They can be removed
+at any time: with an empty table in quelltext/ui/umrisse.json every view shows the generic
+outline again.
+
+Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of
+Cloud Imperium Rights LLC. The names of the ships and their manufacturers belong to the game
+and are used here only to identify them. SC Cockpit is an unofficial fan tool and is not
+affiliated with Cloud Imperium Games. It is neither endorsed nor supported by Roberts Space
+Industries or Cloud Imperium Games.

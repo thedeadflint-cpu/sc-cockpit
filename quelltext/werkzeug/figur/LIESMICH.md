@@ -1,5 +1,7 @@
 # Figur unter „Zu Fuß“: Werkzeug zum Neuerzeugen
 
+English: [`README.md`](README.md)
+
 Die Figur, die alle drei Ansichten unter „Zu Fuß“ als Hologramm zeigen, ist eine flache Zeichnung von vorn:
 `quelltext/ui/figur.json`. Im Programm gibt es keinen 3D-Körper, und nichts dreht sich (Bastis Vorgabe vom 28.12.2026).
 Dieses Werkzeug erzeugt die Zeichnung. Wer nur baut, braucht es nicht: Die fertige Tabelle liegt im Repository.

@@ -1,4 +1,73 @@
-# SC Cockpit: Änderungen
+# SC Cockpit: Änderungen / Changes
+
+Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Abschnitte gibt es nur auf Deutsch.
+
+From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
+summarises them in English under “New in …”.
+
+## 5.14.3 (29.12.2026), gegenüber 5.14.2 / compared with 5.14.2
+
+### Deutsch
+
+Behebungen aus einer Prüfung von Lizenzen, Recht und Sicherheit, dazu Englisch an den Stellen, die bisher nur
+deutsch waren. An den Ansichten und an der Bedienung ändert sich nichts.
+
+#### Behoben
+
+- Ausrüstung anderer Spieler: Die `Game.log` kann auch Ausrüstungszeilen anderer Spieler enthalten. SC Cockpit zeigte
+  immer nur die eigene, hielt die übrigen aber vorübergehend im Arbeitsspeicher. Jetzt übergeht es solche Zeilen
+  ganz. Kennt es den eigenen Namen noch nicht, merkt es sich gar keine Ausrüstung und liest die Zeilen nach, sobald
+  die Telemetrie ihn nennt.
+- „Diagnose speichern“ wertete bisher alle Ausrüstungszeilen aus, ohne Namen zu nennen. Jetzt nennt die Datei nur
+  noch, was zum eigenen Spieler gehört. Den Namen kennt sie aus der Telemetrie, ohne laufendes Spiel aus der
+  Anmeldezeile der `Game.log`.
+- Bibliothek `golang.org/x/sys` von 0.30.0 auf 0.51.0. Die alte Fassung hatte eine bekannte Schwachstelle
+  (GO-2026-5024) in einer Windows-Funktion, die SC Cockpit nicht aufruft. Die Bibliotheken stehen jetzt unter ihrem
+  eigentlichen Namen in `go.mod`, damit die Schwachstellenprüfung von Go sie erkennt. Wer selbst baut, braucht Go 1.26.
+- Im Formular „Discord einrichten“ ist der Haken „Bildschirm teilen anbieten“ nur gesetzt, wenn die Einstellung an
+  ist.
+
+#### Geändert
+
+- Der Hinweis unter Optionen, „Info“ sagt wie die Anleitung: unabhängig, von Roberts Space Industries und Cloud
+  Imperium Games weder gebilligt noch unterstützt.
+- Die Änderungsliste steht ab dieser Version auf Deutsch und Englisch da, unter jeder Version auf GitHub und in der
+  Meldung in Discord (dort als zwei Karten).
+- Englisch gibt es jetzt auch für `lizenzen/DATEN.txt`, `UMRISSE.txt` und `FIGUR.txt`, für die Entwickler-Notizen
+  (`DEVELOPMENT.md`) und für die Anleitungen der Entwicklerwerkzeuge.
+- Die Anleitung sagt am Anfang offen, dass SC Cockpit mit KI gebaut ist: Quelltext, Anleitungen und Zeichnungen hat
+  Claude erstellt, ein KI-Modell von Anthropic, nach den Vorgaben und Rückmeldungen des Autors.
+- Die Überschrift der Anleitungen nennt wieder die laufende Version. Bei 5.14.2 stand dort noch 5.14.1.
+
+### English
+
+Fixes from a review of licences, legal matters and security, plus English in the places that were German only.
+Nothing changes in the views or in how you operate the program.
+
+#### Fixed
+
+- Other players' equipment: the `Game.log` can also contain equipment lines of other players. SC Cockpit only ever
+  showed your own, but kept the others in memory for a while. It now skips those lines entirely. As long as it does
+  not know your own name, it keeps no equipment at all and re-reads the lines once telemetry reports the name.
+- “Save diagnostics” used to evaluate all equipment lines, without giving names. The file now only lists what belongs
+  to your own player. It knows the name from telemetry or, when the game is not running, from the login line of the
+  `Game.log`.
+- Library `golang.org/x/sys` from 0.30.0 to 0.51.0. The old version had a known vulnerability (GO-2026-5024) in a
+  Windows function that SC Cockpit does not call. The libraries are now listed in `go.mod` under their canonical
+  names, so that Go's vulnerability check recognises them. Building from source needs Go 1.26.
+- In the “Set up Discord” form, the box “Offer screen sharing” is only ticked when the setting is on.
+
+#### Changed
+
+- The notice under Options, “Info” now says, like the guide: independent, neither endorsed nor supported by Roberts
+  Space Industries or Cloud Imperium Games.
+- From this version on, the change list is written in German and English, under every version on GitHub and in the
+  message in Discord (there as two cards).
+- English is now also available for `lizenzen/DATEN.txt`, `UMRISSE.txt` and `FIGUR.txt`, for the developer notes
+  (`DEVELOPMENT.md`) and for the guides of the developer tools.
+- The guide now says openly at the start that SC Cockpit is built with AI: the source code, the guides and the
+  drawings were created by Claude, an AI model made by Anthropic, following the author's specifications and feedback.
+- The heading of the guides shows the current version again. For 5.14.2 it still said 5.14.1.
 
 ## 5.14.2 (29.12.2026), gegenüber 5.14.1
 

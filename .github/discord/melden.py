@@ -16,6 +16,7 @@ API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 RX_WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+(?:\?thread_id=\d+)?")
 DISCORD = "https://discord.com/api/v10"
 TEXT_MAX = 3000  # Discord erlaubt 4096 Zeichen im Text und 6000 in der ganzen Meldung
+PAAR_MAX = 4800  # deutscher und englischer Text zusammen: Ihre zwei Karten zählen gemeinsam gegen die 6000
 # Steht am Ende jedes Release-Textes (quelltext/werkzeug/version.py), in Discord als Fußzeile, damit Kürzen ihn nicht abschneidet.
 HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge, provided as is, use at your own risk."
 NEBENDATEI = (".sha256", ".sha512", ".sig", ".asc", ".minisig", ".json", ".txt")
@@ -67,7 +68,14 @@ def ohne_hinweis(md):
     return re.sub(r"\s*(?:-{3}\s*)?" + re.escape(HINWEIS), "", md or "")
 
 
-def kuerze(t, grenze, url):
+def sprachen(md):
+    """Deutscher und englischer Teil eines Release-Textes. quelltext/werkzeug/version.py verlangt dafür die Überschriften
+    „### Deutsch“ und „### English“. None, wenn der Text nicht so gegliedert ist, etwa bei einer Version vor 5.14.3."""
+    m = re.search(r"^###[ \t]+Deutsch[ \t]*\n(.*?)^###[ \t]+English[ \t]*\n(.*)", (md or "").replace("\r\n", "\n"), re.S | re.M)
+    return (m[1].strip(), m[2].strip()) if m and m[1].strip() and m[2].strip() else None
+
+
+def kuerze(t, grenze, url, mehr="… alle Änderungen auf GitHub"):
     if len(t) <= grenze:
         return t
     t = t[:grenze]
@@ -76,7 +84,13 @@ def kuerze(t, grenze, url):
         t = t[: t.rfind("\n")].rstrip()
     if t.count("```") % 2:
         t += "\n```"
-    return f"{t}\n\n[… alle Änderungen auf GitHub]({url})"
+    return f"{t}\n\n[{mehr}]({url})"
+
+
+def zeichen(karten):
+    """So zählt Discord die 6000 Zeichen einer Meldung: Titel, Text, Felder und Fußzeile aller Karten zusammen."""
+    return sum(len(e.get("title", "")) + len(e.get("description", "")) + len(e.get("footer", {}).get("text", ""))
+               + sum(len(f["name"]) + len(f["value"]) for f in e.get("fields", [])) for e in karten)
 
 
 def groesse(b):
@@ -84,14 +98,11 @@ def groesse(b):
 
 
 def meldung(r):
+    """Die Meldung zu einem Release. Hat der Text einen deutschen und einen englischen Teil, bekommt jeder seine Karte."""
     name, url = (r.get("name") or r["tag_name"]).strip(), r["html_url"]
     if "cockpit" not in name.lower():
         name = "SC Cockpit " + name
-    titel = name + (" (Testversion)" if r.get("prerelease") else " ist da")
-    e = {"title": titel[:256], "url": url, "description": kuerze(text(ohne_hinweis(r.get("body"))), TEXT_MAX, url) or "Neue Version auf GitHub.",
-         "footer": {"text": HINWEIS}, "color": 0xE0A030 if r.get("prerelease") else 0x2FB7C6}
-    if r.get("published_at"):
-        e["timestamp"] = r["published_at"]
+    test, farbe = r.get("prerelease"), 0xE0A030 if r.get("prerelease") else 0x2FB7C6
     laden = ""
     for a in r.get("assets") or []:
         if a["name"].lower().endswith(NEBENDATEI):
@@ -100,10 +111,39 @@ def meldung(r):
         if len(laden) + len(z) > 1024:
             break
         laden += z
-    if laden:
-        e["fields"] = [{"name": "Herunterladen", "value": laden.strip()}]
+    roh = ohne_hinweis(r.get("body"))
+    paar = sprachen(roh)
+
+    def karten(platz):
+        if not paar:
+            return [{"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
+                     "description": kuerze(text(roh), min(TEXT_MAX, platz), url) or "Neue Version auf GitHub. / New version on GitHub."}]
+        de, en = text(paar[0]), text(paar[1])
+        # Passen beide nicht ganz, behält jeder mindestens die Hälfte. Was der kürzere nicht braucht, bekommt der längere.
+        # Nur die erste Karte trägt die Adresse im Titel: Karten mit derselben Adresse fasst Discord zu einer zusammen
+        # (so entstehen dort Karten mit mehreren Bildern), und der Text der zweiten kann dabei verloren gehen.
+        return [{"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
+                 "description": kuerze(de, min(TEXT_MAX, max(platz // 2, platz - len(en))), url) or "Neue Version auf GitHub."},
+                {"title": (name + (" (test version)" if test else " is out"))[:256], "color": farbe,
+                 "description": kuerze(en, min(TEXT_MAX, max(platz // 2, platz - len(de))), url, "… all changes on GitHub") or "New version on GitHub."}]
+
+    platz = PAAR_MAX if paar else TEXT_MAX
+    while True:
+        k = karten(platz)
+        # Fußzeile, Zeit, Downloads und der Weg zur Versionsseite stehen einmal, unter der letzten Karte.
+        k[-1]["footer"] = {"text": HINWEIS}
+        if r.get("published_at"):
+            k[-1]["timestamp"] = r["published_at"]
+        felder = [{"name": "Herunterladen / Download", "value": laden.strip()}] if laden else []
+        if paar and len(url) <= 900:  # die englische Karte hat keinen Titel mit Adresse, darum hier der Weg zur Versionsseite
+            felder.append({"name": "GitHub", "value": f"[Versionsseite / Release page]({url})"})
+        if felder:
+            k[-1]["fields"] = felder
+        if zeichen(k) <= 5900 or platz <= 400:  # sehr lange Titel oder Adressen: lieber den Text kürzen, als dass Discord ablehnt
+            break
+        platz -= 200
     # Ein @everyone im Release-Text soll niemanden anpingen.
-    return {"embeds": [e], "allowed_mentions": {"parse": []}}
+    return {"embeds": k, "allowed_mentions": {"parse": []}}
 
 
 def anfrage(url, inhalt=None, methode="POST", token=None, versuche=4):

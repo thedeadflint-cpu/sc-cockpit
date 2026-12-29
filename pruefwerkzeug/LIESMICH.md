@@ -1,5 +1,7 @@
 # SC Cockpit 5.2.1: Prüfwerkzeug
 
+English: [`README.md`](README.md) (kürzer gefasst)
+
 Skripte und Testdaten, mit denen Version 5.2.1 geprüft wurde. Nicht nötig, um SC Cockpit zu benutzen.
 Gedacht für die Weiterarbeit an der nächsten Version, zusammen mit `SC-Cockpit-5.2.1.zip`.
 
@@ -11,7 +13,7 @@ Die Skripte enthalten feste Pfade. Der Inhalt dieses Ordners ist deshalb so abge
 Zusätzlich:
 
 - Quelltext aus `SC-Cockpit-5.2.1.zip` (Ordner `quelltext`) nach `/home/claude/sc5` (also `/home/claude/sc5/bridge`, `/ui`, `/werkzeug`).
-- Go 1.24 unter `/usr/local/go/bin`, Python 3 mit `playwright`, `grpcio`, `grpcio-tools`, `protobuf`, `Pillow`, Node, Google Chrome unter `/usr/bin/google-chrome`.
+- Go 1.26 oder neuer unter `/usr/local/go/bin`, Python 3 mit `playwright`, `grpcio`, `grpcio-tools`, `protobuf`, `Pillow`, Node, Google Chrome unter `/usr/bin/google-chrome`.
 - Die Einstellungen des Testlaufs legt `up52.sh` in `/tmp/sc5run` an (Port 8942, Spielordner `/tmp/fakesc4/StarCitizen`).
 
 ## Ablauf

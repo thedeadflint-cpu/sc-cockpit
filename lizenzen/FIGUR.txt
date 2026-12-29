@@ -1,3 +1,5 @@
+Deutsch. English version below.
+
 Figur unter "Zu Fuss" als Hologramm (quelltext/ui/figur.json, von quelltext/ui/build.py in die drei
 Ansichten unter quelltext/bridge/assets/ui eingesetzt)
 
@@ -38,3 +40,49 @@ Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der
 Cloud Imperium Rights LLC. SC Cockpit ist ein inoffizielles Fan-Werkzeug und
 steht in keiner Verbindung zu Cloud Imperium Games. Es wird von Roberts Space
 Industries und Cloud Imperium Games weder gebilligt noch unterstuetzt.
+
+------------------------------------------------------------------------------
+English
+------------------------------------------------------------------------------
+
+Figure under "On foot" as a hologram (quelltext/ui/figur.json, inserted by quelltext/ui/build.py into
+the three views under quelltext/bridge/assets/ui)
+
+The figure is an original drawing: a person in a combat suit seen from the front, flat, with no 3D
+body in the program. The table contains 260 lines, six areas for the body parts, twelve reference
+points for the labels and a small greyscale image of the brightness. From this, quelltext/ui/figur.js
+paints the hologram in every view.
+
+How it was made (tool and procedure: quelltext/werkzeug/figur/README.md):
+
+- Body shape: proportions and structure come from the base body of the MakeHuman project
+  (https://github.com/makehumancommunity/makehuman, as of 28 December 2026): the mesh base.obj,
+  posed with the skeleton default.mhskel and the weights default_weights.mhw. The project has
+  dedicated the data it ships to the public domain (CC0 1.0 Universal, LICENSE.md of the project,
+  section C: "These assets have been released under CC0 1.0 Universal") and makes no claims on
+  results created from them (section D). Skeleton and weights are not listed there separately.
+  They are data that contribute to the image, not program code, and therefore fall under
+  section C. Pose (arms lowered, legs slightly closed) and build were set for this project.
+- Combat suit: helmet, visor, plates, slats, belt, backpack, pouches, holster and all panels are an
+  original design (quelltext/werkzeug/figur/ruestung.py), as shells over the smoothed body. It
+  shows no particular armour, no manufacturer and no figure from the game, from a film or from
+  third parties.
+- Drawing: from body and suit the tool computes a front view and from it the lines (outline, plate
+  edges, panels), the areas of the body parts and the brightness. Only this result is in the
+  repository.
+
+Not included are the MakeHuman base body, its skeleton and its weights, no 3D model at all and no
+program code from MakeHuman (which is under the AGPL and was not used). Anyone who wants to
+regenerate the figure downloads the three files themselves; addresses and checksums are in
+quelltext/werkzeug/figur/README.md.
+
+Also not included are images, renderings, 3D models, textures, logos or icons from the game, from
+Cloud Imperium, from films or from third parties, not even as a reference. The sample image that
+set the style (an engraved, illuminated acrylic pane) is included neither with the program nor with
+the source code; only the manner of presentation comes from it: light in horizontal lines on a
+round illuminated base.
+
+Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of
+Cloud Imperium Rights LLC. SC Cockpit is an unofficial fan tool and is not
+affiliated with Cloud Imperium Games. It is neither endorsed nor supported by
+Roberts Space Industries or Cloud Imperium Games.
