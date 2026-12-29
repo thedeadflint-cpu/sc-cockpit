@@ -37,7 +37,13 @@ LS = (() => {
      gewohnten. Links bleiben Meldetafel und Anlagenschema. Rechts steht das Fahrzeug groß in seinen Schildflächen, daneben sechs große
      Werte, darunter flach die Raketenabwehr und der Boost. Gelb und Rot folgen in diesen Feldern den Warnschwellen aus den Optionen. */
   const GEF = {z: [[500, ["rklage", 0, 566], ["rkwerte", 578, 410]], [154, ["f:threat", 0, 566], ["rkboost", 578, 410]], FUSS("zust")]};
-  const blattVon = v => (v === "combat" || v === "turret") && GEFECHT.an() ? GEF : SEITEN[v];
+  /* Vorflugcheck (VORFLUG in gemeinsam.js): Steht das Schiff am Boden, zeigt die Übersicht unten links die Checkliste mit dem
+     Vorflugcheck statt des Quantumantriebs, der am Boden nichts zu melden hat. Nach dem Abheben steht der Antrieb wieder da.
+     Wann gewechselt wird, entscheidet die Ansicht (decideView in klassik.html) und sagt es mit boden(an): erst wenn der Zustand
+     eine Sekunde hält, damit das Blatt nicht mit jeder Meldung umbaut. */
+  const BODEN = {z: [SEITEN.sheet.z[0], SEITEN.sheet.z[1], FUSS("f:chk")]};
+  let amBoden = false; const boden = an => { amBoden = !!an; };
+  const blattVon = v => (v === "combat" || v === "turret") && GEFECHT.an() ? GEF : v === "sheet" && amBoden ? BODEN : SEITEN[v];
   const REM = 10;
   /* Karten über dem Blatt: die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis der klassischen Ansicht. Auf den Blättern liegen sie
      unten rechts über Auftrag und Schriftfeld (zusammen 646 Pixel breit), wo sie am wenigsten verdecken. */
@@ -896,5 +902,5 @@ LS = (() => {
     zeig("Hinweis", !!kopfzeile); tx("Hk", kopfzeile || ""); tx("Ht", text || ""); kl("Hinweis", "la ltab" + (art === "err" ? " x" : art === "info" ? "" : " w"));
   }
   bauen();
-  return {einbauen, zeige, merke, leiste, verbindung, passt, passe, fenster, istBlatt, zurueck};
+  return {einbauen, zeige, merke, leiste, verbindung, passt, passe, fenster, istBlatt, zurueck, boden};
 })();

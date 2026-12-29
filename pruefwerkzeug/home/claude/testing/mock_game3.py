@@ -110,7 +110,7 @@ def frame(seq, t):
                      ("ifcs_gravity_compensation", "grav"), ("ifcs_proximity_assist_landing", "prox")]:
         getattr(se, fld).enabled = True; getattr(se, fld).active = st[key]
     ins = fl.instruments
-    ins.speed = 0 if st["landed"] else 150 + 30 * math.sin(t / 4); ins.hydrogen_fuel = 0.43; ins.quantum_fuel = 0.38
+    ins.speed = 0 if st["landed"] else 150 + 30 * math.sin(t / 4); ins.hydrogen_fuel = st.get("h2", 0.43); ins.quantum_fuel = st.get("qf", 0.38)  # {"h2": 0.98, "qf": 1.0}: Wasserstoff und Quantum-Treibstoff
     ins.g_meter.current = 1.0; ins.g_meter.max = 4.2; ins.boost.reserves = st.get("boost", 0.8)  # {"boost": 0.12}: Vorrat des Boosts
     ins.radar_altitude = 0.5 if st["landed"] else 600 + 40 * math.sin(t / 3); ins.heading = 0 if st.get("space") else (t * 5) % 360
     ins.vertical_speed_indicator = 0 if st["landed"] else 12 * math.cos(t / 3); ins.boost.output = 0.4; ins.boost.engaged = st.get("op") == "COMBAT"
@@ -123,7 +123,7 @@ def frame(seq, t):
     on = st["pwr"]  # Kraftwerk (v_power_toggle oder {"pwr": false} in /tmp/mock_ctl.json): ohne Strom ist alles Übrige aus
     p.powerplants = on; p.engines = on and st["pwr_eng"]; p.weapons = on and st["pwr_wpn"]; p.coolers = on; p.life_support = on
     p.gravity_generators = on; p.sensors = on; p.shield_generators = on and st["pwr_shd"]; p.shield_emitters = on and st["pwr_shd"]
-    vs.shields.level = 0.7 if p.shield_generators else 0
+    vs.shields.level = st.get("shield", 0.7) if p.shield_generators else 0  # {"shield": 1.0}: Schild gesamt
     vs.shields.faces.extend(st.get("faces", [0.9, 0.4, 0.8, 0.7]) if p.shield_generators else [0, 0, 0, 0])
     vs.health = st.get("hull", 0.72)
     if st["mm"]:  # "SCM", "STEALTH", alles andere ist NAV; {"mm": ""} lässt den Flugmodus weg, wie bei einem Fahrzeug ohne
@@ -140,6 +140,8 @@ def frame(seq, t):
         elif eta >= 0: q.eta_seconds = eta
         if weg is None: q.remaining_distance_m = 3.9e10 * (1 - (t % 184) / 184)
         elif weg >= 0: q.remaining_distance_m = weg
+    if not st.get("wctl", True):  # {"wctl": false}: ein Platz ohne Waffensteuerung, der Waffenteil mit Waffen und Täuschkörpern fehlt im Paket
+        return f
     w = f.weapons
     w.preset_name = "Alle Waffen"
     ws_ = w.settings

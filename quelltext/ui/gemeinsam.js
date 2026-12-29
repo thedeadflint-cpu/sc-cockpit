@@ -780,6 +780,8 @@ const VORFLUG = {
   // Einzelne Zeilen lassen sich abwählen
   zeile(k) { const z = this.d().z; return !(z && typeof z === 'object' && z[k] === 0); },
   setzeZeile(k, an) { if (!this.ZEILEN.some(q => q[0] === k)) return; const z = Object.assign({}, this.d().z); if (an) delete z[k]; else z[k] = 0; this.schreibe({z}); },
+  // Ist überhaupt eine Zeile gewählt? Sind alle abgewählt, zeigt keine Ansicht den Check.
+  gewaehlt() { return this.ZEILEN.some(q => this.zeile(q[0])); },
   // Die zwei Grenzen einer Schwelle: [gelb ab, rot ab]. Fehlt eine im Profil oder ist sie unsinnig, gilt die Vorgabe.
   schwelle(k) {
     const v = this.SCHWELLEN.find(q => q[0] === k); if (!v) return [-1, -1];

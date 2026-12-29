@@ -215,7 +215,11 @@ const WERK = { cm: [48, 5] }; // Werksdaten der F7A Mk II: 48 Decoys, 5 Noise
 // 13 Abgewählte Zeilen fehlen und zählen nicht
 { const { V } = neu({ vorflug: { z: { noise: 0, tuer: 0, leuchten: 0 } } }), r = V.pruefe(paket({ tuer: 'OPENED', ann: { cool: 'MAJOR_ON' } }), WERK);
   gleich(r.zeilen.map(x => x.k), ALLE.filter(k => !['noise', 'tuer', 'leuchten'].includes(k)), '13 drei Zeilen abgewählt'); gleich([r.zahl, r.offen, r.rot], [6, 1, 0], '13 Summe ohne die abgewählten');
-  const { V: V2 } = neu({ vorflug: { z: Object.fromEntries(ALLE.map(k => [k, 0])) } }), r2 = V2.pruefe(paket(), WERK); gleich([r2.da, r2.zeilen.length, r2.zahl, r2.offen], [true, 0, 0, 0], '13 alle abgewählt: leer, aber da'); }
+  const { V: V2 } = neu({ vorflug: { z: Object.fromEntries(ALLE.map(k => [k, 0])) } }), r2 = V2.pruefe(paket(), WERK); gleich([r2.da, r2.zeilen.length, r2.zahl, r2.offen], [true, 0, 0, 0], '13 alle abgewählt: leer, aber da');
+  // gewaehlt(): Ist überhaupt eine Zeile gewählt? Danach richten sich die Ansichten (ohne Zeile zeigen sie den Check nicht).
+  ok(V.gewaehlt() && !V2.gewaehlt(), '13 gewaehlt: mit sieben Zeilen ja, ohne Zeile nein');
+  const { V: V3 } = neu({ vorflug: { z: Object.fromEntries(ALLE.slice(1).map(k => [k, 0])) } }); ok(V3.gewaehlt(), '13 gewaehlt: eine einzige Zeile genügt');
+  const { V: V4 } = neu({ vorflug: { z: 'kaputt' } }); ok(V4.gewaehlt(), '13 gewaehlt: unlesbare Auswahl gilt als Vorgabe'); }
 
 // 14 Hinweis beim Abheben
 { const { P, V } = neu(), boden = o => paket(Object.assign({ gelandet: true }, o)), luft = o => paket(Object.assign({ gelandet: false }, o));

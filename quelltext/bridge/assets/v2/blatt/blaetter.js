@@ -111,9 +111,10 @@ const sollText = r => r.soll === 'eigen' ? (r.sollTag ? UF('Soll vom {0}', typeo
 function listeSchiff(R, zu) {
   const daten = listeDaten(); if (!vorflugDa()) return daten;
   // Erste Seite der Check, aufgefüllt auf volle Seiten, dann die Schiffsdaten. Wie viele Zeilen eine Seite fasst, steht nach dem ersten Malen fest.
-  const r = VORFLUG.pruefe(W.f, sd()), z = zeilenVorflug(r), n = zu && zu.n > 0 ? zu.n : 0, voll = n ? Math.ceil(z.length / n) * n : 0, vorn = !n || (zu.ab | 0) < voll / n;
+  const r = VORFLUG.pruefe(W.f, sd()); if (!r.zeilen.length) return daten;   // alle Zeilen abgewählt, oder das Spiel meldet zu keiner etwas
+  const z = zeilenVorflug(r), n = zu && zu.n > 0 ? zu.n : 0, voll = n ? Math.ceil(z.length / n) * n : 0, vorn = !n || (zu.ab | 0) < voll / n;
   while (z.length < voll) z.push({ z: ['', ''] });
-  return { kopf: vorn ? U('Vorflugcheck') : daten.kopf, neben: vorn ? (r.offen ? UF('{0} offen', r.offen) : U('alles klar')) : daten.neben, fuss: vorn ? sollText(r) : daten.fuss, fussArt: vorn && r.rot ? 'warn' : '',
+  return { kopf: vorn ? U('Vorflugcheck') : daten.kopf, neben: vorn ? (r.offen ? UF('{0} offen', r.offen) : U('alles klar')) : daten.neben, fuss: vorn ? sollText(r) : daten.fuss, fussArt: vorn ? '' : daten.fussArt || '',
     zeilen: n && daten.zeilen.length ? z.concat(daten.zeilen) : z, leer: daten.leer };
 }
 function listeDaten() {
