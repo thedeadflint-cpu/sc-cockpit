@@ -180,9 +180,11 @@ function listeRouten(R, S) {
   const r = HD.r || {}, fr = (r.fracht || []).filter(x => x.ziele && x.ziele.length), bord = S.art === 'fracht' && fr.length > 0;
   const L = bord ? fr.flatMap(x => x.ziele.map(z => Object.assign({ an: x }, z))) : r.routen || [];
   return { kopf: sauber(HD.ortText() || U('Standort unbekannt')), neben: sauber((HD.schiffName() || U('Kein Schiff')) + ' · ' + HD.scu(r.raum || 0) + (r.mitGeld && !fr.length ? ' · ' + U('Budget') + ' ' + HD.kurz(r.budget) : '')),
-    zeilen: L.map(x => ({ z: [x.ware + ' ' + HD.scu(x.scu), HD.plus(x.gewinn)], art: x.gewinn < 0 ? 'rot' : x.illegal ? 'warn' : '',
-      u: sauber((bord ? '> ' : x.von + ' > ') + HD.mitSys(x.nach, x.nachSys)) + ' · ' + (bord ? '' : U('EK') + ' ' + HD.n0(x.kauf) + ' · ') + U('VK') + ' ' + HD.n0(x.verkauf),
-      ur: bord ? HD.alter(x.t) : (x.stunde != null ? HD.kah(x.stunde) + ' · ' : '') + HD.proz(x.rendite),
+    // Rechts oben der Gewinn der Rundreise. Fährt Rückfracht mit, nennt die zweite Zeile sie statt der Preise (die stehen im Fenster
+    // der Route). Hinter kaUEC/h steht in Klammern, aus wie vielen eigenen Durchgängen die Dauer der Strecke stammt.
+    zeilen: L.map(x => ({ z: [x.ware + ' ' + HD.scu(x.scu), HD.plus(bord || x.summe == null ? x.gewinn : x.summe)], art: x.gewinn < 0 ? 'rot' : x.illegal ? 'warn' : '',
+      u: sauber((bord ? '> ' : x.von + ' > ') + HD.mitSys(x.nach, x.nachSys)) + ' · ' + (!bord && x.rueck ? U('zurück mit') + ' ' + x.rueck.ware : (bord ? '' : U('EK') + ' ' + HD.n0(x.kauf) + ' · ') + U('VK') + ' ' + HD.n0(x.verkauf)),
+      ur: bord ? HD.alter(x.t) : (x.stunde != null ? HD.kah(x.stunde) + (x.hinN ? ' (' + x.hinN + '×)' : '') + ' · ' : '') + HD.proz(x.rendite),
       klick: () => { if (bord) { const v = HD.z && HD.z.vorgaenge.find(q => q.id === x.an.id); if (v) HD.vorgang(v); } else HD.route(x); } })),
     leer: U(HD.leer()), fuss: (HD.demo ? U('Beispieldaten') + ' · ' : HD.standText() ? HD.standText() + ' · ' : '') + U(bord ? 'Beste Verkaufsorte für offene Fracht' : (HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]) + (bord ? '' : ', ' + U('nach') + ' ' + hdSort()) };
 }
@@ -291,11 +293,12 @@ export const BLAETTER = {
   trading: [
     { id: 'routen', n: 'Routen', g: 'liste', zh: 2, hd: true, liste: listeRouten, kopf: () => U('Handelspotenzial'), werte: wHandel, balken: bAlle,
       tasten: [{ n: 'Sortierung', f: R => { R.S.ab = 0; HD.naechste('sort', HD.SORT); }, z: () => [hdSort(), 0] }, { n: 'Einkauf ab', f: R => { R.S.ab = 0; HD.naechste('ab', HD.AB); }, z: () => [U((HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]), 0] },
-        { n: 'Bestand egal', f: () => { const an = !(HD.f.lager && HD.f.bedarf); HD.setze({ lager: an, bedarf: an }); }, z: () => zust(!!(HD.f.lager && HD.f.bedarf), 'ja', 'nein') }, { n: 'Filter', f: () => HD.filter(), z: () => ['öffnen', 0] },
-        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? UF('{0} offen', n) : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } }, null, null, blaettern] },
+        { n: 'Bestand egal', f: () => { const an = !(HD.f.lager && HD.f.bedarf); HD.setze({ lager: an, bedarf: an }); }, z: () => zust(!!(HD.f.lager && HD.f.bedarf), 'ja', 'nein') }, { n: 'Filter', f: () => HD.filter(), z: () => { const n = HD.aktiv(); return [n ? UF('aktiv: {0}', n) : 'öffnen', n ? 1 : 0]; } },
+        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? UF('{0} offen', n) : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } },
+        { n: 'Rückfracht', f: R => { R.S.ab = 0; HD.setze({ rueck: !HD.f.rueck }); }, z: () => zust(!!HD.f.rueck, 'ja', 'nein') }, null, blaettern] },
     { id: 'log', n: 'Logbuch', g: 'liste', zh: 2, hd: true, liste: listeLog, kopf: () => U('Handelslog'), werte: wHandel, balken: bAlle,
       tasten: [{ n: 'Status', f: R => { const i = HD_FILTER.findIndex(x => x[0] === (R.S.art || '')); R.S.art = HD_FILTER[(i + 1) % HD_FILTER.length][0]; R.S.ab = 0; }, z: R => [U((HD_FILTER.find(x => x[0] === (R.S.art || '')) || HD_FILTER[0])[1]), R.S.art ? 1 : 0] },
-        { n: 'Einkauf eintragen', f: () => HD.kauf(), z: () => ['öffnen', 0] }, null, null, null, null, null, blaettern] },
+        { n: 'Einkauf eintragen', f: () => HD.kauf(), z: () => ['öffnen', 0] }, { n: 'Eigene Routen', f: () => HD.strecken(), z: () => { const n = (HD.z && HD.z.strecken || []).length; return [n ? String(n) : 'öffnen', 0]; } }, null, null, null, null, blaettern] },
     { id: 'finanzen', n: 'Finanzen', g: 'liste', zh: 2, hd: true, liste: listeFinanzen, kopf: () => U('Kassenbuch'), werte: wHandel, balken: bAlle,
       tasten: [{ n: 'Tage', f: () => HD.setze({ zeit: 'tag' }), z: () => zust(HD.f.zeit === 'tag', 'gewählt', '') }, { n: 'Wochen', f: () => HD.setze({ zeit: 'woche' }), z: () => zust(HD.f.zeit === 'woche', 'gewählt', '') }, { n: 'Monate', f: () => HD.setze({ zeit: 'monat' }), z: () => zust(HD.f.zeit === 'monat', 'gewählt', '') },
         { n: 'Buchung eintragen', f: () => HD.buchung(), z: () => ['öffnen', 0] }, { n: 'Auswertung', f: () => HD.auswertung(), z: () => ['öffnen', 0] }, null, null, blaettern] }

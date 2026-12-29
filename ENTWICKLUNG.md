@@ -28,6 +28,8 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
    `python3 pruefwerkzeug/stabil/warnung.py` (alle drei Ansichten, Deutsch und Englisch).
 5. Nach Änderungen an `herkunft.go`, `herkunft_laden.go`, an `version.yml` oder an der Umgebung `freigabe`: erst
    „Das Programm prüft den Herkunftsnachweis“ lesen. Dort steht, was alle Programme ab 5.16.0 von Updates aussperrt.
+6. Nach Änderungen am Handelspotenzial, an seinen Filtern oder an den Fenstern des Trading-Reiters zusätzlich
+   `python3 pruefwerkzeug/handel/rundreise.py` (alle drei Ansichten, Deutsch und Englisch, ohne Spiel und ohne Internet).
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
@@ -398,6 +400,42 @@ Schreiben (`bridge/schutz.go`, oben in der Datei steht der ganze Aufbau).
   `schutz_windows_test.go` (läuft nur unter Windows oder Wine). Im Test-Browser spielt
   `pruefwerkzeug/einrichtung/einrichtung.cjs` das Update von 5.14.4, das zurückgenommene Update und den Ordner auf
   einem anderen PC durch.
+
+### Trading: Rundreise, Rückfracht, eigene Routen (seit 5.18.0)
+
+Das Handelspotenzial rechnet `routen` in `bridge/handel_uex.go`, die gemessenen Durchgänge `fahrten` und `strecken` in
+`bridge/handel.go`. Die Fenster dazu liegen für alle drei Ansichten in `ui/handel.js` (`H.filter`, `H.route`,
+`H.strecken`). Was beim Ändern gilt:
+
+- **Rundreise.** Jede Route ist A nach B und zurück nach A. Beladen dauert eine Strecke so lange, wie der Spieler sie
+  mit dem gewählten Schiff gemessen hat (ab `fahrtAb` Durchgängen, Median der letzten `fahrtFenster`), sonst Weg plus
+  Ladezeit. Der Weg ohne Laden ist der Quantumflug, oder die Messung ohne die Ladezeit, wenn die Strecke oder ihre
+  Gegenrichtung gemessen ist (mindestens der Flug). Leer zurück zählt nur der Weg. So unterscheiden sich beladene und
+  leere Strecke nie um mehr als die Ladezeit; wer das ändert, prüft `TestRueckfracht` und `TestEigeneRouten`.
+- **Rückfracht** zählt nur, wenn die Rundreise damit je Stunde mehr bringt (oder die Dauer unbekannt ist). Sie wird
+  am Ort des Ziels gekauft und am Ort des Einkaufs verkauft, nicht zwingend am selben Terminal. Der Systemfilter gilt
+  für sie nicht, alle anderen Filter schon. Geld für ihren Einkauf: Kontostand plus Gewinn der Hinfracht minus
+  Reserve; ein festes Budget gilt je Einkauf.
+- **Filter am Ort** (automatisches Beladen, nicht auf Planeten und Monden, ausgeschlossene Orte) und das Höchstalter
+  gelten für Einkauf, Verkauf, Rückfracht und für Fracht an Bord. Ein Ort ist `Name|System` (`uexTerminal.ort`).
+- **Kisten.** `gemeinsam` nennt die Größen, die Einkauf und Verkauf handeln, `packen` die größte Menge, die sich
+  daraus zusammensetzen lässt. `kiste` in der Antwort ist die größte gemeinsame Größe, unabhängig von der Menge. Nennt
+  UEX die Größen nur für einen der beiden Orte, gelten sie für beide. Ohne jede Angabe bleibt die Menge unverändert;
+  nur der Filter „Nur Kisten ab“ lässt solche Routen aus.
+- **Ein neues Feld von UEX** im Zwischenspeicher: `uexFassung` erhöhen. Ein Zwischenspeicher mit kleinerer Fassung
+  gilt weiter, bis der neue da ist, und wird dann einmal ganz neu geladen (`TestUEXFassung`). Prüfwerkzeuge, die
+  einen eigenen Zwischenspeicher schreiben, tragen `"V"` mit der aktuellen Fassung ein, sonst lädt das Programm echte
+  Preise darüber.
+- **Ein neuer Filter** braucht: Feld in `routenFilter`, Vorgabe in `VORGABE`, Feld in der Anfrage (`laden`), Zeile im
+  Fenster (`H.filter`), Zählung in `H.aktiv` (wenn er Routen ausblendet oder Mengen begrenzt), englischen Text.
+  `VORGABE` gilt auch für Profile aus älteren Versionen: Was dort an ist, ist nach dem Update für alle an.
+- **Eigene Routen.** Es zählt nur, was die `Game.log` gemeldet hat (nicht `Hand`), ganz und an einem einzigen anderen
+  Ort verkauft wurde, ohne verlorene Fracht, zwischen `fahrtMin` und `fahrtMax`. Einkäufe, die vor dem Verkauf der
+  ersten Ladung derselben Strecke liegen, gehören zum selben Durchgang. Für das Handelspotenzial muss der Ort aus dem
+  Kassenbuch genau einem Handelsort von UEX entsprechen (`terminalsAn`), sonst bleibt es bei der Schätzung.
+- **Prüfen:** `pruefwerkzeug/handel/rundreise.py` legt Preise (als Zwischenspeicher) und Kassenbuch selbst an und
+  prüft Liste, Fenster, jeden Filter einzeln, den Plan mit Rückfracht, die Handybreite und die englischen Texte.
+  Tests im Programm: `handel_routen_test.go`.
 
 ### Messprotokoll
 
