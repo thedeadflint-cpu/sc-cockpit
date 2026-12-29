@@ -240,6 +240,14 @@ frisch(); lauf({}, 20); gib({ rumpf: .9 }); F.ereignis('ACTOR_DEAD', false); lau
   neuStart(true); uhr += 2000; F.wach(); ok(F.m.length === m && F.wartet && JSON.stringify(F.tod) === tod, '17 nach dem Neuladen wieder da (vor dem ersten Paket)'); gleich(arten(), e, '17 Ereignisse wieder da');
   gib({ schiff: null, hp: 100 }); gleich(arten(), e, '17 kurze Pause beim Neuladen: keine Lücke'); ok(F.m.length === m + 1, '17 es geht nahtlos weiter');
   F.sichere(uhr); neuStart(true); uhr += 40000; gib({ schiff: null, hp: 100 }); gleich(letzt().k, 'luecke', '17 lange Pause: Lücke'); gleich(letzt().p, [40], '17 Länge der Lücke'); }
+// Neuladen binnen einer Sekunde (auch der Wechsel der Ansicht): Es bleibt bei einem Messpunkt je Sekunde
+{ const stand = [F, LEUCHTEN, QWARN, sp, opt, uhr];
+  frisch(); lauf({}, 5); const m = F.m.length, letzter = F.m[m - 1][0]; F.sichere(uhr); neuStart(true); gib({}, 300);
+  ok(F.m.length === m, '17 Neuladen binnen einer Sekunde: Das erste Paket bringt keinen zweiten Messpunkt in derselben Sekunde (' + F.m.length + ' statt ' + m + ')');
+  while (uhr < letzter + 1000) gib({}, 100);
+  ok(F.m.length === m + 1 && F.m[m][0] - letzter === 1000, '17 … der nächste kommt eine Sekunde nach dem letzten (' + (F.m.length > m ? F.m[m][0] - letzter : 'keiner') + ')');
+  lauf({}, 3); ok(F.m.length === m + 4 && F.m[m + 3][0] - letzter === 4000, '17 … und danach wieder einer je Sekunde (' + F.m.length + ' statt ' + (m + 4) + ')');
+  [F, LEUCHTEN, QWARN, sp, opt, uhr] = stand; }
 // Demo: nichts im Speicher, und der echte Stand kommt nach der Demo wieder
 { const vorher = F.m.length, geschrieben = sp.n, e0 = arten(); gib({}, 100, true); ok(F.m.length === 1 && arten().join() === 'start', '17 Demo beginnt leer'); const n1 = sp.n; lauf({ rumpf: .5 }, 40, true); F.ereignis('ACTOR_DEAD', true); F.sichere(uhr);
   ok(sp.n === n1 && n1 === geschrieben + 1, '17 in der Demo wird nichts geschrieben (nur der echte Stand beim Wechsel)'); ok(!!F.tod, '17 die Demo hat ihre eigene Aufnahme');

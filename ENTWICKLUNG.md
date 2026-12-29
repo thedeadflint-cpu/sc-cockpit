@@ -212,7 +212,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild
   wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel
   bis ins Bild mit `gefecht/ansichten.py`. Eine weitere Testfunktion bekommt ihren Schalter im selben Abschnitt.
-- Flugschreiber (seit 5.19.0): `ui/flugschreiber.js`, im gemeinsamen Teil aller drei Ansichten (`build.py` hängt die
+- Flugschreiber (seit 5.20.0): `ui/flugschreiber.js`, im gemeinsamen Teil aller drei Ansichten (`build.py` hängt die
   Datei an das Bündel mit Trading, Inventar und Optionen). Zwei Bausteine: `FLUGSCHREIBER` ist die Regel ohne Fenster
   und ohne Profil (ein Messpunkt je Sekunde in der Reihenfolge von `FELDER`, Ereignisse als `{t, k, a, p}`, die
   Aufnahme bis zum Tod, der Sitzungsspeicher `sccFlug`), `FLUG` ist das Fenster über der Ansicht (`dialog#flug`),
@@ -223,7 +223,13 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   - Ohne Daten keine Entwarnung, wie in den Ansichten selbst (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     nennt, wie lange das Spiel schon schweigt (Menü und Ladebild zählen nicht als Daten). Über `STILLE` (zehn
     Sekunden, dieselbe Frist wie `LEUCHTEN.STILL`) zeigt das Fenster statt des Warnbands „Rakete im Anflug“ das Band
-    „Keine Daten“ (`.f-m.f-alt`), und die Unterzeile nennt, seit wann.
+    „Keine Daten“ (`.f-m.f-alt`), und die Unterzeile nennt, seit wann. Bei der Aufnahme bis zum Tod gehört die
+    Unterzeile dem Tod: Dort nennt das Band die Dauer selbst („Keine Daten seit 12 s“), damit niemand „Keine Daten“
+    auf die Aufnahme bezieht.
+  - Der Browser meldet das Schließen des Fensters (`close`) verzögert. Wird es im selben Augenblick wieder geöffnet
+    (der Wecker nach der Todesszene trifft den Tipp auf „Schließen“), kommt die Meldung erst danach: Das Aufräumen
+    in diesem Ereignis prüft darum zuerst `dlg.open` und lässt ein schon wieder offenes Fenster unberührt. Wer dort
+    etwas ergänzt, hält sich daran.
   - Eine Ansicht schließt sich so an: je Datenpaket `FLUG.neu(f, demo)` nach `LEUCHTEN.neu` und `QWARN.neu`, je
     Ereignis des Spiels `FLUG.ereignis(art, demo)` (nur live, nicht für nachgereichte), ihr Knopf ruft `FLUG.um()`, und
     einmal `FLUG.start({verzug, knopf, selbst})`: `verzug()` nennt die Dauer ihrer Todesszene in Millisekunden,

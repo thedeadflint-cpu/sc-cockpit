@@ -217,7 +217,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
   zero, so that every picture stays repeatable. The rule is tested without a browser with
   `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
   test feature gets its switch in the same section.
-- Flight recorder (since 5.19.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
+- Flight recorder (since 5.20.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
   the file to the bundle with trading, inventory and options). Two building blocks: `FLUGSCHREIBER` is the rule
   without a window and without the profile (one reading per second in the order of `FELDER`, events as
   `{t, k, a, p}`, the recording up to the death, the session storage `sccFlug`), `FLUG` is the window above the view
@@ -228,7 +228,13 @@ messages, the program's log, the names of files, fields and switches, and the wo
   - No all-clear without data, as in the views themselves (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     says for how long the game has been silent (menu and loading screen do not count as data). Above `STILLE` (ten
     seconds, the same limit as `LEUCHTEN.STILL`) the window shows the band “No data” (`.f-m.f-alt`) instead of the
-    warning band “Missile incoming”, and the subtitle says since when.
+    warning band “Missile incoming”, and the subtitle says since when. With the recording up to the death, the
+    subtitle belongs to the death: there the band names the duration itself (“No data for 12 s”), so that nobody
+    takes “No data” to refer to the recording.
+  - The browser reports the closing of the window (`close`) late. If the window is reopened in the same instant (the
+    timer after the death scene meets the tap on “Close”), the event only arrives afterwards: the clean-up in this
+    event therefore checks `dlg.open` first and leaves a window alone that is already open again. Whoever adds
+    something there keeps to this.
   - A view connects like this: per data packet `FLUG.neu(f, demo)` after `LEUCHTEN.neu` and `QWARN.neu`, per game
     event `FLUG.ereignis(art, demo)` (live only, not for replayed ones), its button calls `FLUG.um()`, and once
     `FLUG.start({verzug, knopf, selbst})`: `verzug()` gives the length of its death scene in milliseconds,

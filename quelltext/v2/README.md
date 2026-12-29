@@ -69,7 +69,7 @@ There is no bundler. The browser loads the modules one by one (ES modules), thre
 - No all-clear without data. If the game has been silent for more than ten seconds (`datenAlt()` in
   `daten/modell.js`), the missile warner and the warning-light line say “No data” instead of “No threat” and “No
   warning light on”.
-- The flight recorder (since 5.19.0, `ui/flugschreiber.js`, see `DEVELOPMENT.md`) is fed by the director per real
+- The flight recorder (since 5.20.0, `ui/flugschreiber.js`, see `DEVELOPMENT.md`) is fed by the director per real
   packet and per game event. Its button is the first of the four fields in the window “Account and network”
   (`knopf-flug`); it only displays and therefore also works with the lock on. Its window is a `dialog` of the page
   above the picture, styled in `typ79.css`.

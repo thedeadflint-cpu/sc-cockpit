@@ -262,7 +262,9 @@ const FLUGSCHREIBER = {
       const letzter = this.m.length ? this.m[this.m.length - 1][0] : 0, luecke = this.z ? stille : letzter ? jetzt - letzter : 0;
       if (luecke > this.STILLE) this.melde('luecke', 1, [Math.round(luecke / 1000)], jetzt);
       else if (!this.m.length && !this.e.length) this.melde('start', 0, null, jetzt);
-      this.z = this.merke(L, jetzt); this.gSp = null; this.gunSp = null; this.faellig = 0;
+      // Der erste Messpunkt kommt sofort. Nur wenn der letzte keine Sekunde alt ist (die Seite wurde neu geladen oder die Ansicht
+      // gewechselt), wartet er dessen Sekunde ab: Es bleibt bei einem Messpunkt je Sekunde.
+      this.z = this.merke(L, jetzt); this.gSp = null; this.gunSp = null; this.faellig = letzter && jetzt >= letzter && jetzt - letzter < 1000 ? letzter + 1000 : 0;
     }
     else this.pruefe(L, this.z, jetzt);
     this.zuletzt = jetzt; this.schiff = L.schiff; this.ort = L.ort;
@@ -604,12 +606,15 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
     stand = S;
     if (zeiger && (zeiger.t < S.von || zeiger.t > S.bis)) zeiger = null;
     // Ohne Daten gibt es keine Entwarnung (Regel seit 5.15.2 und 5.17.0): Schweigt das Spiel länger als zehn Sekunden, steht statt
-    // des Warnbands „Keine Daten“ da, wie in den Ansichten selbst, und die Unterzeile nennt, seit wann.
+    // des Warnbands „Keine Daten“ da, wie in den Ansichten selbst, und die Unterzeile nennt, seit wann. Zeigt das Fenster die
+    // Aufnahme bis zum Tod, gehört die Unterzeile dem Tod: Dann nennt das Band die Dauer selbst („Keine Daten seit 12 s“), damit
+    // niemand „Keine Daten“ auf die Aufnahme bezieht. Das ist der Fall, den ein Spieler als Erstes sieht, falls das echte Spiel
+    // nach dem Tod eine Weile nichts meldet.
     const still = R.still(R.uhr()), stumm = still > R.STILLE;
     const u = untertitel(S, stumm ? still : 0);
     if (el.u.textContent !== u) { el.u.textContent = u; el.u.title = u; }
     el.live.setAttribute('aria-pressed', S.art === 'live'); el.tod.setAttribute('aria-pressed', S.art === 'tod'); el.tod.disabled = !R.tod;
-    const rakete = !stumm && !!R.z && R.z.misl === 2, band = rakete ? T('Rakete im Anflug') : stumm ? T('Keine Daten') : '';
+    const rakete = !stumm && !!R.z && R.z.misl === 2, band = rakete ? T('Rakete im Anflug') : !stumm ? '' : S.art === 'tod' ? Tf('Keine Daten seit {0}', betrag(still)) : T('Keine Daten');
     if (band && el.m.textContent !== band) el.m.textContent = band;
     el.m.classList.toggle('f-alt', !rakete); el.m.hidden = !band;
     el.o.setAttribute('aria-checked', c.tod);
@@ -735,7 +740,10 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
     el.s.addEventListener('click', e => { const t = zeitVon(e); if (t !== null) setzeZeiger(t, true); });
     for (const ev of ['pointerdown', 'keydown', 'wheel']) dlg.addEventListener(ev, () => { beruehrt = true; }, {passive: true});
     for (const ev of ['dblclick', 'contextmenu']) dlg.addEventListener(ev, e => e.stopPropagation()); // gehört dem Fenster, nicht der Ansicht darunter (Vollbild per Doppelklick)
-    dlg.addEventListener('close', () => { clearInterval(takt); takt = 0; auto = false; zeiger = null; bildK = ''; bildE = ''; el.s.innerHTML = ''; el.e.innerHTML = ''; clearTimeout(sage.t); el.sag.textContent = ''; });
+    // Aufräumen nach dem Schließen. Das Ereignis „close“ kommt verzögert: Ist das Fenster bis dahin schon wieder offen (geschlossen
+    // und im selben Augenblick wieder geöffnet, etwa wenn es sich nach dem Tod genau dann einblendet, wenn der Spieler es schließt),
+    // gehört alles hier schon dem neuen Fenster. Dann bleibt es unberührt, sonst stünde es leer da und sein Takt wäre weg.
+    dlg.addEventListener('close', () => { if (dlg.open) return; clearInterval(takt); takt = 0; auto = false; zeiger = null; bildK = ''; bildE = ''; el.s.innerHTML = ''; el.e.innerHTML = ''; clearTimeout(sage.t); el.sag.textContent = ''; });
     window.addEventListener('resize', () => zeichne());
   }
   function auf(a, selbst) {

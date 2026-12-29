@@ -31,6 +31,9 @@ KLEIN = {"klassik": 'button.mt[data-v="%s"]', "leitstand": '#ls button.lt[data-v
 NACH_TOD = {"klassik": (4.2, 9.0), "leitstand": (4.2, 9.0), "typ79c": (6.0, 11.5)}
 SCHIFF = "Drake Cutlass Black"   # so heißt das Schiff im nachgebauten Spiel
 STUMM = 16   # so viele Sekunden schweigt das nachgebaute Spiel in Teil 3 (ab zehn Sekunden gilt es als stumm)
+# Das Startbild von Klassik und Leitstand (#boot) liegt nach dem Laden über allem und blendet sich dann aus. Typ-79-C hat keines.
+FREI = """() => { const b = document.getElementById('boot'); if (!b) return true; const s = getComputedStyle(b);
+  return s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0; }"""
 GRUND = dict(foot=False, landed=False, mm="SCM", qt="IDLE", op="FLIGHT", space=False, misl=0, hull=0.72, faces=[0.9, 0.4, 0.8, 0.7],
              pwr=True, ann={}, qeta=None, qweg=None)
 WOERTER = json.loads((WURZEL / "quelltext/ui/i18n/en_flugschreiber.json").read_text(encoding="utf-8"))
@@ -176,7 +179,13 @@ class Probe:
         await self.pg.wait_for_function("() => !FLUG.offen", timeout=5000)
 
     async def bild(self, name):
+        """Legt ein Bild ab. Klassik und Leitstand zeigen nach jedem Laden knapp zwei Sekunden lang ihr Startbild, auch über den
+        Optionen: Ein Bild gleich nach dem Neuladen zeigte nur dieses. Darum wartet die Probe hier, bis es weg ist."""
         if self.bilder:
+            try:
+                await self.pg.wait_for_function(FREI, timeout=8000)
+            except Exception:
+                pass
             await self.pg.screenshot(path=str(self.bilder / f"{self.name}-{self.sprache}-{name}.png"))
 
     async def sterbe(self):
@@ -258,6 +267,13 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             P("ein Tipp neben das Fenster schließt es, ein Tipp auf seinen Rand nicht", frei and innen and ok, {**q, "innen": innen})
             await s.pg.evaluate("() => FLUG.auf('live')")
             l, ok = await s.bis(lambda l: l["offen"] and l["kurven"] >= 10, 5)
+            # Schließen und im selben Augenblick wieder öffnen: Der Browser meldet das Schließen verzögert, und das Aufräumen danach darf
+            # das neu geöffnete Fenster nicht leeren und anhalten. (So stand es einmal leer da: Die Probe hatte es gleich nach dem Tipp
+            # neben das Fenster wieder geöffnet.) Die Sekunde Wartezeit lässt die verzögerte Meldung sicher eintreffen.
+            await s.pg.evaluate("() => { FLUG.zu(); FLUG.auf('live'); }")
+            await asyncio.sleep(1.2)
+            l, ok2 = await s.bis(lambda l: l["offen"] and l["kurven"] >= 10 and len(l["liste"]) >= 1, 3)
+            P("schließen und im selben Augenblick wieder öffnen: Das Fenster steht gefüllt da, mit Liste und Kurven", ok and ok2, f"offen {l['offen']}, {l['kurven']} Kurven, {len(l['liste'])} Zeilen in der Liste")
 
             # ---- 3 Rakete: Zeile in der Liste und Warnung im offenen Fenster
             await s.spiel(misl=2)
@@ -428,6 +444,15 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             P("Bild: eine PNG-Datei, 1600 Punkte breit", n2.endswith(".png") and kopf[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">I", kopf[16:20])[0] == 1600 and f2.stat().st_size > 30000, f"{n2}, {f2.stat().st_size} Bytes")
             sag = await s.pg.text_content("#flugSag")
             P("das Fenster nennt die gespeicherte Datei", sag == f"Bild gespeichert: {n2}", sag)
+            # Die Aufnahme bis zum Tod ist offen, und das Spiel schweigt (so sähe es aus, falls das echte Spiel nach dem Tod eine Weile
+            # nichts meldet): Die Unterzeile gehört hier dem Tod, darum nennt das Band die Dauer selbst.
+            await s.spiel(stall=STUMM)
+            l, ok = await s.bis(lambda l: re.fullmatch(r"Keine Daten seit \d+ s", l["band"] or "") is not None, STUMM - 1)
+            m = re.fullmatch(r"Keine Daten seit (\d+) s", l["band"] or "")
+            P("Aufnahme bis zum Tod offen, das Spiel schweigt: Das Band nennt selbst, seit wann („Keine Daten seit … s“), die Unterzeile bleibt die des Todes",
+              ok and l["bandAlt"] and l["art"] == "tod" and bool(m) and 10 <= int(m.group(1)) <= STUMM and l["unter"].startswith("Bis zum Tod um ") and "keine Daten" not in l["unter"], [l["band"], l["unter"]])
+            l, ok = await s.bis(lambda l: not l["band"], STUMM + 6)
+            P("es meldet sich wieder: Das Band ist weg, die Aufnahme bis zum Tod steht unverändert da", ok and l["art"] == "tod" and l["liste"][-1:] == ["Gestorben"], [l["band"], l["liste"][-1:]])
             await s.zu()
 
             # ---- 9 Schalter aus: kein Einblenden, die Marke bleibt, der Knopf zeigt die Aufnahme

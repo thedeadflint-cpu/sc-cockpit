@@ -5,7 +5,7 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
-## 5.19.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+## 5.20.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
 
 ### Deutsch
 
@@ -41,6 +41,8 @@ als Kurven, daneben eine Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt 
   Das Programm speichert nichts davon, und nichts davon geht ins Netz. Gespeicherte Dateien lassen sich im Cockpit
   nicht wieder öffnen.
 - Von den Warnleuchten der Anlagen stehen nur rote Störungen in der Liste, keine gelben Hinweise.
+- Schweigt das Spiel länger als zehn Sekunden, steht im Fenster „Keine Daten“. Eine Raketenwarnung verschwindet dann
+  nicht stillschweigend.
 - Geprüft nur mit dem nachgebauten Spiel. Wie das echte Spiel Treffer, Schilde und den Tod zeitlich meldet, zeigt
   erst ein Flug.
 
@@ -77,6 +79,8 @@ curves, next to a list of events with their time. After a death it shows what ha
   browser on your device, ends when the tab is closed and can be cleared at once in the options. The program stores
   none of it, and none of it goes to the network. Saved files cannot be opened again in the cockpit.
 - Of the systems' warning lights, only red faults are in the list, no yellow notices.
+- If the game is silent for more than ten seconds, the window says “No data”. A missile warning does not silently
+  vanish then.
 - Tested only with the rebuilt game. How the real game times hits, shields and death will only show in a flight.
 
 ## 5.17.0 (29.12.2026), gegenüber 5.16.0 / compared with 5.16.0

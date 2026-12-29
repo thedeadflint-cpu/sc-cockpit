@@ -530,7 +530,7 @@ Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
 
 ## Flugschreiber
 
-Seit 5.19 hält SC Cockpit die letzten Minuten deiner eigenen Flugdaten fest: je Sekunde einen Messpunkt, dazu eine
+Seit 5.20 hält SC Cockpit die letzten Minuten deiner eigenen Flugdaten fest: je Sekunde einen Messpunkt, dazu eine
 Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt er, was davor geschah. Er läuft in allen drei Ansichten gleich
 und zeichnet immer mit, auch wenn sein Fenster zu ist.
 
@@ -558,7 +558,9 @@ eine rote Raute für Gefahr. Auf einem schmalen Bildschirm stehen Liste und Kurv
 - **Warnband:** Ist eine Rakete im Anflug, während das Fenster offen ist, steht das oben im Fenster.
 - **Keine Daten:** Schweigt das Spiel länger als zehn Sekunden, steht oben im Fenster „Keine Daten“, und die Unterzeile
   nennt, seit wann. Das gilt auch mitten in einer Raketenwarnung: Das Warnband verschwindet dann nicht einfach, denn
-  Entwarnung gibt nur das Spiel. Meldet es sich wieder, steht die Lücke in der Liste („Keine Daten für 16 s“).
+  Entwarnung gibt nur das Spiel. Meldet es sich wieder, steht die Lücke in der Liste („Keine Daten für 16 s“). Zeigt
+  das Fenster gerade die Aufnahme bis zum Tod, nennt das Band die Dauer selbst („Keine Daten seit 12 s“): Gemeint
+  ist das Spiel in diesem Augenblick, nicht die Aufnahme.
 - **Lücken:** Wo das Spiel einen Wert nicht meldet (zu Fuß, im Menü), hat die Kurve eine Lücke. Im Quantensprung
   bleibt das Tempo aus der Kurve, es würde alles andere flach drücken. G-Last und eigenes Feuer zeigen die Spitze
   jeder Sekunde, alles andere den Stand am Ende der Sekunde.
@@ -611,7 +613,7 @@ davon geht ins Netz. Jedes Gerät zeichnet für sich auf: Ein Tablet, das späte
 der Demo merkt er sich nicht über das Neuladen hinaus.
 
 **Der kleine Flugschreiber** in Klassik (Fenster „Flugschreiber“) und im Leitstand (Blatt Quantum) zeigt weiter vier
-Kurven: Tempo, Höhe, G-Last und Rumpf, seit 5.19 über die ganze gewählte Dauer. Ein Tipp darauf öffnet das große
+Kurven: Tempo, Höhe, G-Last und Rumpf, seit 5.20 über die ganze gewählte Dauer. Ein Tipp darauf öffnet das große
 Fenster.
 
 Geprüft ist der Flugschreiber nur mit dem nachgebauten Spiel. Wie das echte Spiel Treffer, Schilde und den Tod
@@ -1356,7 +1358,7 @@ durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwa
 führst du in allen Ansichten über die Optionen vor.
 
 
-## Neu in 5.19.0
+## Neu in 5.20.0
 
 - **Flugschreiber als eigenes Fenster, in allen drei Ansichten.** Die letzten Minuten deiner eigenen Flugdaten als 13
   Kurven, daneben eine Liste der Ereignisse mit Uhrzeit: Raketen, Treffer, Schilde, Störungen, Quantensprung, Landung
@@ -1374,6 +1376,8 @@ führst du in allen Ansichten über die Optionen vor.
 - **Deine Daten:** Aufgezeichnet wird nur, was das Spiel über dein eigenes Schiff und deine eigene Figur meldet. Die
   Aufzeichnung bleibt im Browser auf deinem Gerät, übersteht das Neuladen, endet mit dem Schließen des Tabs und lässt
   sich in den Optionen sofort leeren. Das Programm speichert nichts davon, und nichts davon geht ins Netz.
+- **Ohne Daten keine Entwarnung:** Schweigt das Spiel länger als zehn Sekunden, steht im Fenster „Keine Daten“. Eine
+  Raketenwarnung verschwindet dann nicht stillschweigend.
 - **Geprüft nur mit dem nachgebauten Spiel.** Wie das echte Spiel Treffer, Schilde und den Tod zeitlich meldet, zeigt
   erst ein Flug.
 
@@ -2559,7 +2563,7 @@ SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik.
   sie dafür nicht.
 - **Andere Spieler:** Aus der `Game.log` wertet SC Cockpit nur aus, was dich selbst betrifft. Zeilen über die Ausrüstung
   anderer Spieler übergeht es, ohne sich etwas zu merken (seit 5.14.3).
-- **Flugschreiber** (seit 5.19): Die Aufzeichnung der letzten Minuten enthält nur deine eigenen Flugdaten und die
+- **Flugschreiber** (seit 5.20): Die Aufzeichnung der letzten Minuten enthält nur deine eigenen Flugdaten und die
   Ereignisse daraus. Sie dient dazu, dir zu zeigen, was vor einem Treffer oder einem Tod geschah. Sie liegt im
   Sitzungsspeicher des Browsers auf dem Gerät, das die Ansicht zeigt, nicht im Programm und nicht im Profil. Was älter
   ist als die gewählte Dauer (1, 5 oder 10 Minuten), fällt laufend heraus, die Aufnahme bis zum letzten Tod bleibt
