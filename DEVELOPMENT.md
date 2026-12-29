@@ -24,7 +24,9 @@ source code, file names, switches and the workflows under Actions are German and
    CAPITALS first, then capitalise: `T(text).toUpperCase()`.
 4. After changes to the data stream, to trading or to a view: `python3 pruefwerkzeug/stabil/stabil.py`. It checks on
    Classic and Leitstand what has applied to long sessions since 5.4, see `pruefwerkzeug/stabil/README.md`. It does
-   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`.
+   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`. After changes to the missile warning, the
+   “Weapons” window or the connection notice also run `python3 pruefwerkzeug/stabil/warnung.py` (all three views,
+   German and English).
 5. After changes to `herkunft.go`, `herkunft_laden.go`, to `version.yml` or to the environment `freigabe`: read “The
    program checks the provenance attestation” first. It says what locks every program from 5.16.0 on out of updates.
 

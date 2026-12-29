@@ -24,6 +24,8 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
 4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
    Es prüft an Klassik und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
    `pruefwerkzeug/stabil/LIESMICH.md`. Typ-79-C kennt es noch nicht; dafür gibt es `pruefwerkzeug/typ79`.
+   Nach Änderungen an der Raketenwarnung, am Fenster „Waffen“ oder am Hinweis zur Verbindung dazu
+   `python3 pruefwerkzeug/stabil/warnung.py` (alle drei Ansichten, Deutsch und Englisch).
 5. Nach Änderungen an `herkunft.go`, `herkunft_laden.go`, an `version.yml` oder an der Umgebung `freigabe`: erst
    „Das Programm prüft den Herkunftsnachweis“ lesen. Dort steht, was alle Programme ab 5.16.0 von Updates aussperrt.
 

@@ -318,16 +318,25 @@ const PLATZ = {
 // Ein Fahrzeug ohne Flugmodus zeigt sie immer. Abgeschaltete Triebwerke („aus“) sind keine Störung und bleiben sichtbar.
 // Alle anderen Leuchten bleiben, wie das Spiel sie meldet. Das gilt ausdrücklich auch für den gelben Hinweis der Waffen,
 // den das Spiel selbst bei bereiten Waffen schaltet: Er soll dastehen wie im Cockpit des Spiels.
+// Seit 5.15.2 gilt eine zweite Regel: Die Raketenwarnung zählt nur, solange das Spiel sendet. Zehn Sekunden nach dem letzten
+// Datenpaket weiß niemand mehr, ob die Rakete noch kommt, und die Leuchte gilt als unauffällig, bis das Spiel sich wieder meldet.
 const LEUCHTEN = {
-  nach: 3000, bis: 0, schubRuht: false,
+  nach: 3000, bis: 0, schubRuht: false, t: 0, STILL: 10000,
+  alt() { return this.t > 0 && performance.now() - this.t > this.STILL; }, // das letzte Datenpaket ist älter als zehn Sekunden
   neu(vs) { // einmal je Datenpaket
     const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
+    this.t = jetzt;
     const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
     if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
     this.schubRuht = nav || jetzt < this.bis;
   },
   // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
-  meld(vs) { const a = vs && vs.annunciators; return a && this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
+  // und „misl“, sobald das Spiel zehn Sekunden schweigt
+  meld(vs) {
+    const a = vs && vs.annunciators; if (!a) return null;
+    const thr = this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')), msl = /MINOR|MAJOR/.test(String(a.misl || '')) && this.alt();
+    return thr || msl ? Object.assign({}, a, thr ? {thr: 'ANNUNCIATOR_STATE_NOMINAL'} : null, msl ? {misl: 'ANNUNCIATOR_STATE_NOMINAL'} : null) : a;
+  }
 };
 
 // ---------------------------------------------------------------- Schaden am Schiffsbild
@@ -620,6 +629,12 @@ const ABWEHR = {
       if (!bekannt) return ['Gegenmaßnahmen meldet das Spiel nur an einem Platz mit Waffensteuerung.'];
       A.push(hatN && hatD ? 'Bei einer Warnung: erst Noise, dann Decoys in kurzen Stößen.' : hatD ? 'Bei einer Warnung: Decoys in kurzen Stößen und ausweichen.' : hatN ? 'Bei einer Warnung: Noise setzen und ausweichen.' : 'Keine Gegenmaßnahmen an Bord. Bei einer Warnung bleibt nur Ausweichen.');
       if (cm.d !== undefined && cm.d < 8) A.push('Decoys gehen zur Neige. Nach der Landung aufmunitionieren.');
+      return A;
+    }
+    // Nur aufgeschaltet (Stufe 1): bereithalten statt auswerfen, damit kein Täuschkörper verschwendet wird (seit 5.15.2; vorher dieselben Schritte wie im Anflug)
+    if (stufe === 1) {
+      A.push(hatD || hatN ? 'Noch keine Rakete im Anflug: Täuschkörper bereithalten.' : bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : 'Täuschkörper bereithalten.');
+      if (hatD || hatN || !bekannt) A.push('Auf Ausweichen vorbereiten.');
       return A;
     }
     if (!hatD && !hatN) A.push(bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : 'Gegenmaßnahmen auswerfen, falls vorhanden.');

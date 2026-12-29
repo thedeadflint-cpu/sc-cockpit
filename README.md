@@ -207,7 +207,11 @@ stock of Decoy and Noise. In the Leitstand the warning is an alert in the alert 
 bottom right of the sheet. A mere lock gives an amber notice without the glow.
 
 The hint follows the countermeasures on board: it names Noise and Decoys only while some are left, otherwise it tells
-you to evade. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
+you to evade. On a mere lock it says, since 5.15.2, “keep countermeasures ready” and “prepare to evade”; dropping
+them comes only when the missile is inbound. If the game falls silent in the middle of a warning, the warning tone
+stops after three seconds without data, and after ten seconds all views withdraw banner, red glow and warning light:
+nobody knows any more whether the missile is still coming. When the game reports again and it is, the warning starts
+anew. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
 Bar and hint blink once a second. Switch it off under Options, Notices, “Defense hint on missile warning”; the banner
 of Typ-79-C then names only the stock.
 
@@ -906,6 +910,10 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Names, passphrase, balance,
   location and server are not in it. The files
   are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
+- **“No data” (Classic, Leitstand) or “GAME SILENT” (Typ 79)**: the game is not sending anything right now, for
+  example during a long quantum jump. The last values stay; SC Cockpit waits up to three minutes. Since 5.15.2 the
+  notice in Classic and Leitstand states the age of the last data (“Last data from the game 12 s ago.”); Typ-79-C
+  shows it as “Data silent 12 S”.
 - **Equipment, injuries, purchases or new blueprints are missing**: is “Evaluate the game's Game.log” switched on
   (Options, “Program”, on the PC)? Since 5.15.0 the switch is off by default. The views say so under “On foot”.
 - **The setup appears at every start**: it only counts as finished once you press “Done” in the last step. Until then
@@ -963,6 +971,20 @@ hand, it applies, and the program stores it encrypted shortly after startup.
   says where a package comes from, not whether it is free of faults. An SC Cockpit that has not been updated for a
   long time may at some point be unable to check newer attestations and then needs the manual way once. Limits of the
   check: `SECURITY.md` in the repository.
+
+## New in 5.15.2
+
+- **The total in the “Weapons” window counts every weapon.** In Classic and Leitstand, alpha, DPS and range counted
+  only the first eight reported weapons. If the game reports more than eight, seven rows are now shown with “… and n
+  more”, and the total covers all of them. Next to the name of the group you now see how many of its weapons are
+  ready.
+- **On a mere lock the advice says “keep ready”.** Until now the detailed list gave the same steps as for an inbound
+  missile. Dropping countermeasures now comes only when the missile is inbound.
+- **If the game falls silent in the middle of a missile warning,** the warning tone stops after three seconds, and
+  after ten seconds all views withdraw the warning. Until now the tone in Classic and Leitstand kept sounding until
+  the game reported again.
+- **The “No data” notice states the age of the last data** (Classic and Leitstand).
+- Sounds are still off by default.
 
 ## New in 5.15.1
 
@@ -1740,6 +1762,18 @@ tests in the program pass unchanged. The step that attests the packages and its 
 before this version. The workflow only publishes if both succeed: that this version exists means they did. I could
 not run `gh attestation verify` myself from here. The checks of the views did not run: only the version number
 changed in the program.
+
+5.15.2 (weapon total, advice on a lock, silence during a missile warning, age of the last data). The new test
+`pruefwerkzeug/stabil/warnung.py` with the rebuilt game, in German and English, 50 of 50 points passed: twelve
+reported weapons give three times the total of four, seven rows and “… and 5 more”, “12 / 12 ready” and without
+weapon power “0 / 12”; on a lock Classic, Leitstand and Typ-79-C say “keep ready”, inbound they say “drop”; the game
+then stays silent for 22 seconds: after six seconds the tone is off and the notice states the age, after 13 seconds
+banner, red glow, card and alert are gone in all three views, and when the game returns the warning starts anew. Long
+sessions (`stabil.py`, Classic and Leitstand): 65 of 65 passed. The tests in the program pass. Looked at: the weapons
+window with twelve weapons, the notice with the age in Classic and Leitstand in both languages, Typ-79-C on a lock.
+Not run: the English overflow check of the windows (`pruefen_en.py`); the two new texts sit in places that already
+hold longer ones. Not tested with the real game: whether it reports a lock as an amber and an inbound missile as a
+red warning light the way the rebuilt game does, and how many weapons a seat really reports.
 
 5.16.0 (the update function checks the provenance attestation itself). The tests in the program (`herkunft_test.go`,
 `herkunft_laden_test.go`) all pass, under Linux and as a Windows program under Wine: the real attestation of 5.15.1

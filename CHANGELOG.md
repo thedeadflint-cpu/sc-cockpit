@@ -5,7 +5,7 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
-## 5.16.0 (29.12.2026), gegenüber 5.15.1 / compared with 5.15.1
+## 5.16.0 (29.12.2026), gegenüber 5.15.2 / compared with 5.15.2
 
 ### Deutsch
 
@@ -60,6 +60,71 @@ views.
   Then the manual way helps once; it is described under “Updates”.
 - `SECURITY.md` describes what is checked and the limits. The Windows warning on the first start stays: the program is
   still not signed.
+
+## 5.15.2 (29.12.2026), gegenüber 5.15.1 / compared with 5.15.1
+
+### Deutsch
+
+Kleine Korrekturen nach der Durchsicht eines Spielers: die Summe im Waffenfenster, der Rat bei einer bloßen
+Aufschaltung, und was die Ansichten tun, wenn das Spiel mitten in einer Raketenwarnung verstummt.
+
+#### Behoben
+
+- Fenster „Waffen“ in Klassik und Leitstand: Alpha, DPS und Reichweite der Gruppe zählten nur die ersten acht
+  gemeldeten Waffen. Jetzt zählt die Summe alle Waffen der Gruppe. Meldet das Spiel mehr als acht, stehen sieben Zeilen
+  da und darunter „… und n weitere“. Typ-79-C rechnete schon richtig.
+- Rat zur Raketenabwehr: Bei einer bloßen Aufschaltung nannte die ausführliche Liste dieselben Schritte wie bei einer
+  Rakete im Anflug (Noise setzen, Decoys auswerfen). Jetzt heißt es dort „Täuschkörper bereithalten“ und „Auf
+  Ausweichen vorbereiten“; ausgeworfen wird erst im Anflug. Das gilt für Klassik, Leitstand und die Laufschrift von
+  Typ-79-C. Das Banner von Typ-79-C unterschied das schon.
+- Verstummt das Spiel mitten in einer Raketenwarnung, lief der Warnton in Klassik und Leitstand weiter, bis das nächste
+  Datenpaket kam. Jetzt endet er nach drei Sekunden ohne Daten. Nach zehn Sekunden nehmen alle drei Ansichten Banner,
+  roten Schein und Warnleuchte zurück, weil niemand mehr weiß, ob die Rakete noch kommt; das Fenster „Raketenabwehr“
+  sagt dann „Keine Daten“. Meldet sich das Spiel wieder und die Rakete kommt noch, beginnt die Warnung von vorn.
+
+#### Neu
+
+- Neben dem Namen der Waffengruppe steht in Klassik und Leitstand, wie viele ihrer Waffen bereit sind, etwa
+  „4 / 6 bereit“, gelb hervorgehoben, wenn nicht alle bereit sind. Die Summe darunter nennt weiter, was die Waffen ab
+  Werk leisten, unabhängig davon.
+- Der Hinweis zur Verbindung nennt in Klassik und Leitstand das Alter der letzten Daten, solange alte Werte dastehen:
+  „Letzte Daten vom Spiel vor 12 s.“ Typ-79-C zeigt das schon als „Daten stumm 12 S“.
+
+#### Unverändert
+
+- Töne sind ab Werk aus und bleiben es.
+
+### English
+
+Small corrections after a player's review: the total in the weapons window, the advice on a mere missile lock, and
+what the views do when the game falls silent in the middle of a missile warning.
+
+#### Fixed
+
+- “Weapons” window in Classic and Leitstand: alpha, DPS and range of the group counted only the first eight reported
+  weapons. The total now counts every weapon of the group. If the game reports more than eight, seven rows are shown
+  and “… and n more” below them. Typ-79-C already counted correctly.
+- Missile defense advice: on a mere lock, the detailed list gave the same steps as for an inbound missile (drop Noise,
+  drop Decoys). It now says “keep countermeasures ready” and “prepare to evade”; dropping comes only when the missile
+  is inbound. This applies to Classic, Leitstand and the teletype of Typ-79-C. The banner of Typ-79-C already made
+  that difference.
+- If the game fell silent in the middle of a missile warning, the warning tone in Classic and Leitstand kept sounding
+  until the next data packet arrived. It now stops after three seconds without data. After ten seconds all three views
+  withdraw banner, red glow and warning light, because nobody knows any more whether the missile is still coming; the
+  “Missile defense” window then says “No data”. When the game reports again and the missile is still inbound, the
+  warning starts anew.
+
+#### New
+
+- Next to the name of the weapon group, Classic and Leitstand show how many of its weapons are ready, for example
+  “4 / 6 ready”, highlighted in amber when not all are ready. The total below still states what the weapons deliver
+  as built, independent of that.
+- In Classic and Leitstand the connection notice states the age of the last data while old values are on screen:
+  “Last data from the game 12 s ago.” Typ-79-C already shows this as “Data silent 12 S”.
+
+#### Unchanged
+
+- Sounds are off by default and stay that way.
 
 ## 5.15.1 (29.12.2026), gegenüber 5.15.0 / compared with 5.15.0
 
