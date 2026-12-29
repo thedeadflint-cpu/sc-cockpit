@@ -2441,9 +2441,75 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Schirm rot ist; jetzt steht ein kleines Feld neben dem Namen der Seite. In der Klassik verlor die große Fassung von
   „Schilde und Schäden“ in Turret gegen die Regeln dieses Reiters, und Werte wie „12 / 12“ wurden unnötig klein. Die
   Regel nahm einen fehlenden Wert als Grenze 0 an (über die Eingabefelder nicht erreichbar).
+- **5.20.0** (Flugschreiber als eigenes Fenster in allen drei Ansichten: Ereignisliste, Kurven, Aufnahme bis zum Tod,
+  Speichern als Bericht und Bild): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
+  nachgebauten Spiel.
+  - Die Regel ohne Browser (neues Werkzeug `flugschreiber/flugschreiber.cjs`, 331 Punkte, mit gestellter Uhr): Das
+    erste Paket und das erste nach einer Lücke merken nur den Stand, ein Messpunkt je Sekunde auch über ein Neuladen
+    hinweg, jede Art von Ereignis mit ihrer Sperrzeit, Treffer einer Salve als eine Zeile, Wechsel des Fahrzeugs,
+    Ereignis des Spiels und Gesundheit null als ein Tod, die Aufnahme bis zum Tod, der Sitzungsspeicher mit strenger
+    Prüfung (Beispieldaten kommen nie hinein), wie lange das Spiel schon schweigt, und für jeden Text ein Eintrag im
+    englischen Wörterbuch.
+  - Die Gegenprobe dazu (neues Werkzeug `flugschreiber/gegenprobe.cjs`): 75 absichtlich eingebaute Fehler in der
+    Regel, einer nach dem anderen, die Prüfung erkennt jeden. Ihre erste Fassung ließ 14 von 72 durch, darunter die
+    Haltezeit der Waffenmeldung, die Obergrenze der Liste, die Reihenfolge im Sitzungsspeicher und eine angesehene
+    Aufnahme, die erst später gemerkt wurde. Dafür kamen 19 Prüfpunkte dazu.
+  - Der Weg vom Spiel bis ins Fenster (neues Werkzeug `flugschreiber/fenster.py`, 261 Punkte: je Ansicht 80, dazu 21
+    auf Englisch): Klassik, Leitstand und Typ-79-C nebeneinander, jede mit eigenem nachgebautem Spiel und eigenem
+    Programm. Der Knopf der Ansicht mit echter Maus (in Typ-79-C die gezeichnete Stelle), 13 Kurven mit den Werten
+    des Spiels, Schließen mit Esc und mit einem Tipp daneben, Schließen und sofort wieder Öffnen, Raketenwarnung mit
+    Warnband, das Spiel verstummt mitten in der Warnung und bei offener Aufnahme bis zum Tod, Ereignisse eines nach
+    dem anderen, der kleine Flugschreiber, Neuladen und Wechsel der Ansicht, die Optionen, der Tod mit Einblenden
+    nach der Todesszene (nicht früher und nicht viel später), Speichern als Bericht und Bild, Schalter aus, Optionen
+    offen, schon angesehen, Leeren, Beispieldaten und ein Handy hochkant. Nichts ging ans Spiel, keine Seite meldet
+    einen Fehler, der Name der Figur steht weder im Fenster noch im Bericht.
+  - Am Bild angesehen: Fenster, Optionen, Aufnahme bis zum Tod und Handy hochkant in jeder Ansicht, das Fenster auch
+    auf Englisch, ein gespeichertes Bild, und die Messwerte eines gespeicherten Berichts Zeile für Zeile gegen seine
+    Kurven.
+  - Klassik, Kopfzeile: in 33 Fenstergrößen und beiden Sprachen gegen 5.15.1 vermessen (Breite der Seite, Platz für
+    den Schiffsnamen und die Zeile darunter, Lage der Knöpfe). Die Seite wird nirgends breiter, kein Knopf ragt
+    hinaus. Auf großen Bildschirmen, quer wie hochkant, und in kleinen Fenstern im Hochformat verliert nichts Platz,
+    in kleinen Fenstern im Querformat die Zeile unter dem Schiffsnamen höchstens 39 Punkte (englisch weniger). Ein
+    Rest: In einem Fenster von 700 × 600 Punkten ist der Schiffsname in beiden Sprachen um rund 20 Punkte
+    abgeschnitten. Fenster unter rund 720 Punkten Breite und über rund 520 Punkten Höhe scrollen schon in 5.15.1
+    seitwärts.
+  - Typ-79-C: Bedienprobe mit echtem Zeiger quer und hochkant je 253 Punkte, sieben davon neu (der Knopf
+    „Flugschreiber“ öffnet sein Fenster, auch mit Sperre, und sendet nichts). Teilbild gleich Vollbild quer: 753
+    Prüfungen, 728 Zwischenbilder und 2208 Vergleiche der Textur ohne Befund.
+  - Am gemeinsamen Stand mit 5.15.2, 5.16.0 und 5.17.0, einmal nach dem Zusammenführen: Regel, Gegenprobe und der Weg
+    vom Spiel bis ins Fenster (die Zahlen oben), die Tests des Programms, die reduzierte Kampfansicht in allen drei
+    Ansichten (`gefecht/ansichten.py`, 132 Punkte), Bedienprobe und Teilbild quer von Typ-79-C. Vor dem
+    Zusammenführen liefen und sind danach nicht wiederholt: Teilbild hochkant und fein (je 659 Prüfungen), Ruhe im
+    Bild quer und hochkant (je 4030 Bilder, 1386 und 1389 davon übersprungen und verglichen), Englisch von Typ-79-C
+    (36 Bilder), die Kulisse (236 Punkte) und die Stabilität von Klassik und Leitstand (65 Punkte), alles ohne
+    Befund.
+
+  Nicht gelaufen sind Auswahl beim Start, Einrichtung, Auflösung und Grafik, Farbschemata, Töne, Figur, Schaden am
+  Schiffsbild und der direkte Leseweg des Schirms: An ihnen hat sich nichts geändert. Diese Mängel kamen bei der
+  Prüfung heraus und sind behoben:
+  - Wurde das Fenster geschlossen und im selben Augenblick wieder geöffnet, stand es leer da und lief nicht weiter:
+    Der Browser meldet das Schließen verzögert, und das Aufräumen traf das neue Fenster. Gezeigt hat sich das an
+    einem einzigen Lauf der Browser-Prüfung unter Last, danach ließ es sich gezielt nachstellen. Die Prüfung stellt
+    den Fall jetzt in jeder Ansicht.
+  - Das Warnband „Rakete im Anflug“ verschwand drei Sekunden nach dem letzten Datenpaket. Das las sich wie eine
+    Entwarnung. Jetzt steht nach zehn Sekunden „Keine Daten“ da (Regel seit 5.15.2).
+  - Nach dem Neuladen der Seite kam sofort ein zweiter Messpunkt in derselben Sekunde.
+  - Wer die Aufnahme bis zum Tod schon selbst angesehen hatte, bekam sie nach der Todesszene noch einmal eingeblendet.
+  - Klassik: Der beschriftete Knopf nahm im Hochformat dem Namen der Figur den Platz und in kleinen Fenstern im
+    Querformat der Zeile unter dem Schiffsnamen bis zu 165 Punkte. Dort zeigt er jetzt nur sein Symbol.
+  - Leitstand: Mit Interdiction-Reiter, Discord-Knopf und dem neuen Knopf zugleich lief die Reiterleiste auf Englisch
+    über. Sie passt sich jetzt in zwei weiteren Stufen ein.
+  - Die Klassen des Fensters hießen zuerst so kurz wie eigene Klassen der Ansichten und kamen sich mit ihnen ins
+    Gehege. Sie beginnen jetzt mit `f-`.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- den Flugschreiber (5.20) mit dem echten Spiel: wie es Treffer, Schilde und den Tod zeitlich meldet und ob die
+  Ereignisliste dabei stimmt; ob nach dem Tod noch Daten kommen (sonst steht im Fenster nach zehn Sekunden „Keine
+  Daten seit … s“); was es für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet (daraus entsteht die Zeile
+  „Waffen: x von y nicht bereit“); ob das Einblenden zur rechten Zeit nach der Todesszene kommt und wie lange der
+  Schirm von Typ-79-C danach dunkel bleibt. Dazu echte Tablets und Handys (geprüft sind Fenstergrößen im
+  Test-Browser) und das Speichern in anderen Browsern als Chrome,
 - die reduzierte Kampfansicht (5.17) mit dem echten Spiel: ob die Anordnung im Gefecht hält, was sie verspricht, und
   ob die Grenzen ab Werk passen (Schild je Seite 40 und 15 Prozent, Rumpf 80 und 40, Decoys 12 und 5, Noise 2 und 0,
   Boost 35 und 15). Offen ist auch, was das Spiel für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet: Darum
