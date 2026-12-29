@@ -9,7 +9,8 @@ summarises them in English under “New in …”.
 
 ### Deutsch
 
-Die Auswahl beim Start hat eine neue Reihenfolge. Sonst ändert sich nichts.
+Die Auswahl beim Start hat eine neue Reihenfolge. Das Bildschirm teilen über Discord ist ab Werk aus und lässt sich
+nur mit bestätigter Warnung einschalten. Sonst ändert sich nichts.
 
 #### Geändert
 
@@ -17,16 +18,24 @@ Die Auswahl beim Start hat eine neue Reihenfolge. Sonst ändert sich nichts.
   umgekehrt. Auf dem Handy hochkant steht Typ-79-C entsprechend oben in der Liste.
 - Die Tasten 1 bis 3 zählen wie die Karten: 1 öffnet Typ-79-C, 2 den Leitstand, 3 die klassische Ansicht.
 - Optionen, Abschnitt „Ansicht“: Die drei Knöpfe stehen in derselben Reihenfolge.
+- Discord, Bildschirm teilen: Ab Werk ist es jetzt aus, bisher war der Haken „Bildschirm teilen anbieten“ beim
+  Einrichten schon gesetzt. Wer ihn setzt, bekommt eine Warnung und muss sie bestätigen: Discord beschreibt den Befehl
+  nicht öffentlich, und Discords Bedingungen für Entwickler sehen nur die Nutzung vor, die dokumentiert ist. Ohne die
+  Bestätigung schaltet auch das Programm das Teilen nicht ein. „Zugang löschen“ schaltet es mit aus.
+- Die Anleitung sagt im Abschnitt „Discord“ deutlicher, wer wofür einsteht: Wer eine Discord-Anwendung anlegt, stimmt
+  selbst Discords Bedingungen für Entwickler zu und ist für sie verantwortlich.
 
 #### Unverändert
 
+- Wer Discord schon eingerichtet hat, behält seine Einstellung: Ein eingeschaltetes Teilen bleibt an, ohne Nachfrage.
 - Die Vorgabe ab Werk bleibt die klassische Ansicht. Sie trägt das Schild „Vorgabe“ jetzt auf der dritten Karte.
 - Wer schon eine Ansicht gewählt oder „Nicht mehr fragen“ angekreuzt hat, merkt nichts. Profile, Einstellungen und
   die Adressen `/klassik`, `/leitstand` und `/typ79c` bleiben, wie sie sind.
 
 ### English
 
-The chooser at startup has a new order. Nothing else changes.
+The chooser at startup has a new order. Screen sharing through Discord is off by default and can only be switched on
+after confirming a warning. Nothing else changes.
 
 #### Changed
 
@@ -34,9 +43,16 @@ The chooser at startup has a new order. Nothing else changes.
   round. On a phone in portrait, Typ-79-C is accordingly at the top of the list.
 - Keys 1 to 3 count like the cards: 1 opens Typ-79-C, 2 the Leitstand, 3 the classic view.
 - Options, section “View”: the three buttons are in the same order.
+- Discord, screen sharing: it is now off by default; until now the box “Offer screen sharing” was already ticked
+  during setup. If you tick it, you get a warning and have to confirm it: Discord does not document the command
+  publicly, and Discord's developer terms only provide for use as documented. Without the confirmation the program
+  itself does not switch screen sharing on either. “Delete access” switches it off as well.
+- The guide's “Discord” section says more clearly who answers for what: whoever creates a Discord application accepts
+  Discord's developer terms themselves and is responsible for it.
 
 #### Unchanged
 
+- If you have already set up Discord, you keep your setting: screen sharing that is on stays on, without a prompt.
 - The default out of the box is still the classic view. It now carries the “Default” label on the third card.
 - If you have already chosen a view or ticked “Don’t ask again”, you will not notice anything. Profiles, settings and
   the addresses `/klassik`, `/leitstand` and `/typ79c` stay as they are.

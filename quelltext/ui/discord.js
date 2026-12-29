@@ -7,7 +7,7 @@ const DC = (() => {
   const svg = (d, aus) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/>${aus ? `<path class="aus" d="${AUS}"/>` : ''}</svg>`;
   const PHASE = {aus: 'Discord ist ausgeschaltet.', einrichten: 'Noch nicht eingerichtet.', keine_app: 'Die Discord-App läuft auf dem PC nicht.', verbindet: 'Verbinde mit Discord …',
     wartet: 'Bestätige die Anfrage im Discord-Fenster am PC.', anmelden: 'Discord braucht einmal deine Zustimmung.', bereit: '', fehler: ''};
-  const D = {st: {phase: 'aus', leute: []}, lokal: !!SCC.lokal && !SCC.ohne, einst: null, form: false, hinweis: '', schlecht: false, warte: 0};
+  const D = {st: {phase: 'aus', leute: []}, lokal: !!SCC.lokal && !SCC.ohne, einst: null, form: false, hinweis: '', schlecht: false, warte: 0, tok: false};
   let leiste = null, feld = null, hTimer = 0, sig = '';
 
   const CSS = `#dcbar{--dcl:var(--holo,var(--ink));display:inline-flex;gap:.35rem;flex:0 0 auto}#dcbar[hidden]{display:none}
@@ -25,7 +25,8 @@ const DC = (() => {
 #dcp li.dc-r{border-left-color:var(--green,var(--ink));background:rgba(255,255,255,.07)}#dcp li.dc-m svg{color:var(--red,var(--rd))}
 #dcp label{display:block;margin:.6rem 0 .2rem}#dcp input[type=text],#dcp input[type=password]{width:100%;padding:.5rem .6rem;border:1px solid rgba(255,255,255,.28);border-radius:.25rem;background:#05090b;color:inherit;font:inherit;-webkit-user-select:text;user-select:text}
 #dcp label.dc-c{display:flex;gap:.5rem;align-items:center}#dcp label.dc-c input{width:1.2em;height:1.2em;accent-color:var(--dcl)}
-#dcp .dc-w{margin:.6rem 0 0;padding:.4rem .6rem;border-left:.25rem solid var(--dcl);background:rgba(255,255,255,.06)}#dcp .dc-w.dc-x{border-left-color:var(--amber,var(--am))}`;
+#dcp .dc-w{margin:.6rem 0 0;padding:.4rem .6rem;border-left:.25rem solid var(--dcl);background:rgba(255,255,255,.06)}#dcp .dc-w.dc-x{border-left-color:var(--amber,var(--am))}
+#dcp .dc-w[hidden]{display:none}#dcp .dc-w>p:first-child{margin-top:.2rem;font-weight:600}`;
 
   const post = body => fetch('/api/discord', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
   function sage(text, schlecht) {
@@ -61,9 +62,20 @@ const DC = (() => {
 <label for="dcid">Client ID</label><input id="dcid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(e.id || '')}">
 <label for="dcse">Client Secret</label><input id="dcse" type="password" autocomplete="off" spellcheck="false" maxlength="128" placeholder="${e.geheim ? 'gespeichert, leer lassen' : ''}">
 <label class="dc-c"><input id="dcte" type="checkbox"${e.teilen === true ? ' checked' : ''}> Bildschirm teilen anbieten</label>
+<div id="dcwa" class="dc-w dc-x" role="alert" hidden><p>Bildschirm teilen auf eigene Verantwortung</p><p>Discord beschreibt diesen Befehl nicht öffentlich, und Discords Bedingungen für Entwickler sehen nur die Nutzung vor, die dokumentiert ist. Discord kann deine Anwendung deshalb einschränken oder sperren.</p>
+<div class="dc-g"><button type="button" class="dc-an" data-d="tja">Verstanden, einschalten</button><button type="button" data-d="tnein">Nicht einschalten</button></div></div>
 <p class="dc-z">Discord fragt danach einmal nach deiner Zustimmung. Das Bildschirmteilen ist von Discord nicht offiziell beschrieben und kann nach einem Discord-Update ausfallen.</p>
 <div class="dc-g"><button type="button" class="dc-an dc-b" data-d="speichern">Speichern und verbinden</button><button type="button" data-d="zurueck">Zurück</button>${e.id ? '<button type="button" data-d="vergessen">Zugang löschen</button>' : ''}</div>`;
   }
+  // Bildschirm teilen einschalten: Erst die Warnung bestätigen, so lange ruht „Speichern“. Das Programm verlangt die
+  // Bestätigung auch selbst (discord.go). Ist das Teilen schon gespeichert, fragt niemand noch einmal.
+  function warnung(an) {
+    const w = feld.querySelector('#dcwa'), s = feld.querySelector('[data-d="speichern"]');
+    if (w) w.hidden = !an;
+    if (s) s.disabled = an;
+    if (an) { const n = feld.querySelector('[data-d="tnein"]'); if (n) n.focus(); }
+  }
+  function haken(an) { D.tok = false; warnung(an && !(D.einst && D.einst.teilen === true)); }
   function inhalt() {
     const s = D.st, bereit = s.phase === 'bereit', los = D.warte ? ' disabled' : '';
     if (D.form && D.lokal) return formular();
@@ -126,9 +138,11 @@ const DC = (() => {
     const was = b.dataset.d, w = id => feld.querySelector(id);
     if (was === 'offen') offen(feld.hidden);
     else if (was === 'zu') offen(false);
-    else if (was === 'form') { const auf = () => { D.form = true; sig = ''; sage(''); }; if (D.einst) auf(); else einst().then(ok => ok && auf()); }
+    else if (was === 'form') { const auf = () => { D.form = true; D.tok = false; sig = ''; sage(''); }; if (D.einst) auf(); else einst().then(ok => ok && auf()); }
+    else if (was === 'tja') { D.tok = true; warnung(false); w('[data-d="speichern"]').focus(); }
+    else if (was === 'tnein') { D.tok = false; w('#dcte').checked = false; warnung(false); w('#dcte').focus(); }
     else if (was === 'zurueck') { D.form = false; sage(''); }
-    else if (was === 'speichern') einst({tu: 'speichern', id: w('#dcid').value, geheim: w('#dcse').value, teilen: w('#dcte').checked}).then(ok => { if (ok) { D.form = false; zeichne(); } });
+    else if (was === 'speichern') einst({tu: 'speichern', id: w('#dcid').value, geheim: w('#dcse').value, teilen: w('#dcte').checked, bestaetigt: D.tok}).then(ok => { if (ok) { D.form = false; D.tok = false; zeichne(); } });
     else if (was === 'vergessen') einst({tu: 'vergessen'}).then(ok => { if (ok) { D.form = false; zeichne(); } });
     else if (was === 'ein' || was === 'aus') einst({tu: 'schalten', an: was === 'ein'});
     else if (was === 'anmelden') einst({tu: 'anmelden'});
@@ -142,6 +156,7 @@ const DC = (() => {
     leiste = document.createElement('span'); leiste.id = 'dcbar'; leiste.hidden = true; leiste.addEventListener('click', klick); vor.parentNode.insertBefore(leiste, vor);
     feld = document.createElement('div'); feld.id = 'dcp'; feld.hidden = true; feld.setAttribute('role', 'dialog'); feld.setAttribute('aria-label', 'Discord'); feld.addEventListener('click', klick); document.body.appendChild(feld);
     feld.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); offen(false); } });
+    feld.addEventListener('change', e => { if (e.target.id === 'dcte') haken(e.target.checked); });
     zeichne();
   };
   return D;

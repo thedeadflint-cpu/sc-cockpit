@@ -5,6 +5,7 @@ package main
 // Befehle und die Anmeldung, nie Daten aus dem Spiel: die Telemetrie-Lizenz verlangt, dass sie auf dem Gerät bleiben.
 // Dokumentiert: https://docs.discord.com/developers/topics/rpc. Das Teilen des Bildschirms (TOGGLE_SCREENSHARE) ist es
 // nicht und kann mit jedem Discord-Update ausfallen. Alles andere läuft dann weiter.
+// Darum ist das Teilen ab Werk aus und lässt sich nur mit bestätigter Warnung einschalten.
 
 import (
 	"context"
@@ -841,6 +842,7 @@ func (w *webServer) discord(rw http.ResponseWriter, r *http.Request, who caller)
 		ID     *string `json:"id"`
 		Geheim string  `json:"geheim"`
 		Teilen *bool   `json:"teilen"`
+		Best   bool    `json:"bestaetigt"` // die Warnung zum Bildschirm teilen ist bestätigt
 	}
 	if !postOK(r) || json.NewDecoder(io.LimitReader(r.Body, 2048)).Decode(&req) != nil {
 		deny(rw, 400, tx(a.lang(r), "ungültige Anfrage"))
@@ -880,6 +882,10 @@ func (w *webServer) discord(rw http.ResponseWriter, r *http.Request, who caller)
 			schlecht("Das Client Secret fehlt oder ist unvollständig.")
 			return
 		}
+		if req.Teilen != nil && *req.Teilen && !c.DiscordTeilen && !req.Best { // einschalten nur mit bestätigter Warnung, siehe ui/discord.js
+			schlecht("Bildschirm teilen braucht deine Bestätigung der Warnung.")
+			return
+		}
 		a.mu.Lock()
 		a.cfg.Discord, a.cfg.DiscordID, a.cfg.DiscordGeheim = true, id, geheim
 		if req.Teilen != nil {
@@ -900,7 +906,7 @@ func (w *webServer) discord(rw http.ResponseWriter, r *http.Request, who caller)
 		d.neustart(false)
 	case "vergessen":
 		a.mu.Lock()
-		a.cfg.Discord, a.cfg.DiscordID, a.cfg.DiscordGeheim = false, "", ""
+		a.cfg.Discord, a.cfg.DiscordID, a.cfg.DiscordGeheim, a.cfg.DiscordTeilen = false, "", "", false
 		a.mu.Unlock()
 		a.saveConfig()
 		os.Remove(a.path(discordDatei))
