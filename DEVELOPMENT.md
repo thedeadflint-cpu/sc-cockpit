@@ -451,7 +451,7 @@ The script for the message in Discord is tested without network against a rebuil
 
 ### Approval and provenance
 
-Since 29.12.2026 (after 5.15.0), “Version veröffentlichen” publishes nothing unless the maintainer approves the run on
+Since 5.15.1 (29.12.2026), “Version veröffentlichen” publishes nothing unless the maintainer approves the run on
 GitHub, and it attests the provenance of both packages.
 
 **Approval.** The job is bound to the environment `freigabe` (`environment:` in `version.yml`). GitHub holds it until
@@ -507,8 +507,9 @@ command `gh release verify-asset` did not find it for v5.15.0 on 29.12.2026 (“
 gh 2.89.0): it looks for the commit ID as SHA-1, and this repository counts with SHA-256. That is why the guide does
 not mention it.
 
-State 29.12.2026: the test of the script and the check of the workflows with `actionlint` have passed. The
-attestation step and its verification have never run on GitHub; the first real run is the next version.
+State 29.12.2026: the test of the script and the check of the workflows with `actionlint` have passed. The approval
+has been tried on the real GitHub (“Alte Versionen verbergen” with “Nur nachsehen”: the run waited, and the log names
+reviewer and approval). The attestation step and its verification run on GitHub for the first time with 5.15.1.
 
 ### Moving a tag (“Marke umsetzen”)
 

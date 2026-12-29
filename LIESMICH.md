@@ -1,4 +1,4 @@
-# SC Cockpit 5.15.0
+# SC Cockpit 5.15.1
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -179,8 +179,8 @@ und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg
   Updates suchen“. Eine neue Installation fragt erst, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort
   steht dieser Schalter zur Wahl.
 - **Sicherheit**: Das geladene Paket muss zur Prüfsumme passen, die GitHub nennt. Das Programm ist nicht signiert.
-- **Herkunft der Pakete**: Eine Version erscheint erst, wenn der Betreuer den Bau auf GitHub freigegeben hat. Für
-  Versionen nach 5.15.0 gibt es zu jedem Paket einen signierten Herkunftsnachweis von GitHub. Mit dem GitHub-Werkzeug
+- **Herkunft der Pakete**: Eine Version erscheint erst, wenn der Betreuer den Bau auf GitHub freigegeben hat. Seit
+  5.15.1 gibt es zu jedem Paket einen signierten Herkunftsnachweis von GitHub. Mit dem GitHub-Werkzeug
   `gh` prüfst du ein geladenes Paket selbst:
   `gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit`. Das zeigt, dass es auf GitHub
   aus dem öffentlichen Quelltext gebaut wurde, nicht, dass es fehlerfrei ist. Die Update-Funktion prüft weiter die
@@ -1185,6 +1185,18 @@ durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwa
 führst du in allen Ansichten über die Optionen vor.
 
 
+## Neu in 5.15.1
+
+- **Am Programm ändert sich nichts.** Neu ist, wie eine Version entsteht.
+- **Herkunftsnachweis für die Pakete.** Zum Windows- und zum Linux-Paket legt der Bau auf GitHub eine signierte
+  Bescheinigung ab: Prüfsumme, Repository, Commit und der Lauf, der es gebaut hat. Mit dem GitHub-Werkzeug `gh` prüfst
+  du ein geladenes Paket selbst, der Aufruf steht unter „Updates“. Das zeigt, woher ein Paket stammt, nicht, dass es
+  fehlerfrei ist.
+- **Veröffentlicht wird erst nach einer Freigabe.** Der Ablauf, der eine Version baut, hält an, bis der Betreuer ihn
+  auf GitHub mit seinem Konto freigibt. Er prüft den Herkunftsnachweis selbst, bevor er veröffentlicht.
+- **Was bleibt:** Die Windows-Warnung beim ersten Start, denn das Programm ist weiter nicht signiert. Die
+  Update-Funktion prüft wie bisher Größe und Prüfsumme. Einzelheiten und Grenzen stehen in `SECURITY.md` im Repository.
+
 ## Neu in 5.15.0
 
 - **Einrichtung beim ersten Start.** Am PC führt SC Cockpit einmal durch die fünf Schalter, die die Regeln des
@@ -2043,6 +2055,19 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Nicht gelaufen sind die übrigen Prüfungen der Ansichten (Typ-79-C, Auswahl beim Start, Figur, Schaden): An den
   Ansichten selbst hat sich nur der Hinweis unter „Zu Fuß“ geändert, und die Optionen haben neue Zeilen unter
   „Programm“. Drei ältere Prüfskripte mit festen Pfaden sind nur im Text angepasst.
+- **5.15.1** (Freigabe vor dem Veröffentlichen, Herkunftsnachweis für beide Pakete; am Programm nichts geändert):
+  - Probe `.github/freigabe/test_pruefen.sh`, 90 Prüfpunkte, alle bestanden: das Skript, das die Freigabe nachprüft, an
+    einem nachgebauten GitHub (eingerichtet, ohne Regeln, ohne Prüfer, nicht abfragbar, unlesbare Antwort), und die
+    Abläufe selbst, Job für Job (Schreibrecht nur hinter der Freigabe, Prüfung als erster Befehl, Reihenfolge bauen,
+    bescheinigen, nachprüfen, veröffentlichen). 24 absichtlich eingebaute Fehler hat die Probe alle erkannt.
+  - Die Freigabe am echten GitHub, vom Autor am 29.12.2026 erprobt: Ein Lauf von „Alte Versionen verbergen“ mit „Nur
+    nachsehen“ wartete, bis er ihn freigab, und das Protokoll nennt den Prüfer und die Freigabe.
+  - Die Abläufe mit `actionlint` durchgesehen, ohne Befund. Die Tests im Programm laufen unverändert durch.
+
+  Der Schritt, der die Pakete bescheinigt, und seine Nachprüfung liefen vor dieser Version nie auf GitHub. Der Ablauf
+  veröffentlicht nur, wenn beides gelingt: Dass es diese Version gibt, heißt, dass es gelungen ist. Den Aufruf
+  `gh attestation verify` konnte ich von hier nicht selbst ausführen. Nicht gelaufen sind die Prüfungen der
+  Ansichten: Am Programm hat sich nur die Versionsnummer geändert.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

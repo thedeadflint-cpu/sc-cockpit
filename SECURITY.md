@@ -77,12 +77,12 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   HTTPS. Es installiert erst auf deinen Klick und nur, wenn Größe und SHA-256-Prüfsumme zu dem passen, was GitHub für
   die Version nennt. Seit 5.14.2 sind veröffentlichte Versionen auf GitHub unveränderlich (Immutable Releases): Ihre
   Dateien und ihre Marke lassen sich nachträglich nicht austauschen.
-- **Pakete entstehen auf GitHub, erst nach einer Freigabe.** Den Bau übernimmt der Ablauf „Version veröffentlichen“
+- **Pakete entstehen auf GitHub, erst nach einer Freigabe (seit 5.15.1).** Den Bau übernimmt der Ablauf „Version veröffentlichen“
   (GitHub Actions) aus dem öffentlichen Quelltext. Nach dem Start hält er an, bis der Betreuer ihn auf GitHub mit
   seinem angemeldeten Konto freigibt (Umgebung `freigabe` mit „Required reviewers“). Ist diese Freigabe im
   Repository nicht eingerichtet, bricht der Ablauf ab, bevor er etwas baut. Der vollständige Quelltext liegt jedem
   Paket im Ordner `quelltext` bei.
-- **Herkunftsnachweis für die Pakete (Versionen nach 5.15.0).** Für das Windows- und das Linux-Paket erzeugt der
+- **Herkunftsnachweis für die Pakete (seit 5.15.1).** Für das Windows- und das Linux-Paket erzeugt der
   Ablauf eine signierte Bescheinigung (GitHub Artifact Attestations: Build Provenance nach SLSA, signiert über
   Sigstore). Darin stehen die SHA-256-Prüfsumme des Pakets, das Repository, der Commit und der Lauf, der es gebaut
   hat. Damit lässt sich nachprüfen, dass ein Paket auf GitHub aus diesem Quelltext gebaut und nicht von Hand
@@ -221,12 +221,12 @@ not patched.
   HTTPS. It installs only when you click, and only if size and SHA-256 checksum match what GitHub states for the
   version. Since 5.14.2, published versions are immutable on GitHub (immutable releases): their files and their tag
   cannot be replaced afterwards.
-- **Packages are built on GitHub, and only after an approval.** The workflow “Version veröffentlichen” (GitHub
+- **Packages are built on GitHub, and only after an approval (since 5.15.1).** The workflow “Version veröffentlichen” (GitHub
   Actions) builds them from the public source code. After it is started it stops and waits until the maintainer
   approves it on GitHub with their signed-in account (environment `freigabe` with “Required reviewers”). If this
   approval is not set up in the repository, the workflow aborts before it builds anything. Every package contains
   the complete source code in the `quelltext` folder.
-- **Provenance for the packages (versions after 5.15.0).** For the Windows and the Linux package the workflow creates
+- **Provenance for the packages (since 5.15.1).** For the Windows and the Linux package the workflow creates
   a signed attestation (GitHub Artifact Attestations: SLSA build provenance, signed through Sigstore). It states the
   SHA-256 checksum of the package, the repository, the commit and the workflow run that built it. This lets you
   verify that a package was built on GitHub from this source code and was not uploaded by hand or replaced. You need

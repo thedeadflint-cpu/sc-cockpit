@@ -1,4 +1,4 @@
-# SC Cockpit 5.15.0
+# SC Cockpit 5.15.1
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -97,7 +97,7 @@ website, GitHub sees your IP address. Switch it off under Updates. A new install
 finished (since 5.15.0): that switch is offered there. Coming from 5.3 or older, replace the program by hand.
 
 **Where the packages come from.** The downloaded package must match the checksum GitHub states. A version is only
-published after the maintainer has approved the build on GitHub. For versions after 5.15.0, GitHub provides a signed
+published after the maintainer has approved the build on GitHub. Since 5.15.1, GitHub provides a signed
 provenance attestation for every package. With the GitHub command line tool `gh` you can check a downloaded package
 yourself: `gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`. This shows that it was
 built on GitHub from the public source code, not that it is free of faults. The update function still checks the
@@ -922,6 +922,18 @@ Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If 
 hand, it applies, and the program stores it encrypted shortly after startup.
 
 
+## New in 5.15.1
+
+- **Nothing changes in the program.** What is new is how a version comes about.
+- **Provenance for the packages.** For the Windows and the Linux package, the build on GitHub stores a signed
+  attestation: checksum, repository, commit and the workflow run that built it. With the GitHub command line tool `gh`
+  you can check a downloaded package yourself; the command is under “Updates”. This shows where a package comes from,
+  not that it is free of faults.
+- **Publishing only after an approval.** The workflow that builds a version stops until the maintainer approves it on
+  GitHub with their account. It verifies the provenance itself before it publishes.
+- **What stays:** the Windows warning on the first start, because the program is still not signed. The update function
+  checks size and checksum as before. Details and limits are in `SECURITY.md` in the repository.
+
 ## New in 5.15.0
 
 - **Setup on the first start.** On the PC, SC Cockpit takes you once through the five switches that touch the rules of
@@ -1674,6 +1686,18 @@ the options of Typ-79-C, the “Program” section in the Leitstand, the “Conn
 The other checks of the views (Typ-79-C, chooser at startup, figure, damage) did not run: in the views themselves
 only the note under “On foot” changed, and the options have new lines under “Program”. Three older test scripts with
 fixed paths were adapted in text only.
+
+5.15.1 (approval before publishing, provenance for both packages; nothing changed in the program). The test
+`.github/freigabe/test_pruefen.sh`, 90 points, all passed, covers the script that checks the approval against a
+rebuilt GitHub (set up, without rules, without reviewers, not answering, unreadable answer) and the workflows
+themselves, job by job (write permission only behind the approval, the check as first command, the order build,
+attest, verify, publish). It detected all 24 faults built in on purpose. The approval on the real GitHub was tried by
+the author on 29.12.2026: a run of “Alte Versionen verbergen” with “Nur nachsehen” waited until he approved it, and
+the log names the reviewer and the approval. The workflows were checked with `actionlint`, without findings, and the
+tests in the program pass unchanged. The step that attests the packages and its verification had never run on GitHub
+before this version. The workflow only publishes if both succeed: that this version exists means they did. I could
+not run `gh attestation verify` myself from here. The checks of the views did not run: only the version number
+changed in the program.
 
 Not tested: the new features of 5.15 under real Windows: whether the data protection interface (DPAPI) protects and
 opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
