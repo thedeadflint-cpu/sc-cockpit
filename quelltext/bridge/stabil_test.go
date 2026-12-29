@@ -337,19 +337,148 @@ func TestMessOhneSpiel(t *testing.T) {
 	}
 }
 
-func TestFremdeAusruestungWaechstNicht(t *testing.T) {
+// Ausrüstung anderer Spieler merkt sich das Programm nicht, auch nicht vorübergehend. Ohne den eigenen Namen merkt es
+// sich gar keine und hält nur fest, dass Zeilen offen sind.
+func TestFremdeAusruestungBleibtDraussen(t *testing.T) {
 	a := &App{items: map[string][2]string{}}
 	g := newGameLog(a)
-	g.lastName = "Ich"
 	zeile := "<2026-12-22T20:%02d:%02d.000Z> <AttachmentReceived> Player[%s] Attachment[a, klasse_x, %d] Status[x] Port[wep_stocked_2]"
+	g.handle(fmt.Sprintf(zeile, 0, 0, "Ich", 1))
+	pruefe(t, "ohne Namen nichts gemerkt", len(g.equip), 0)
+	pruefe(t, "ohne Namen offen", g.offen, true)
+	g.lastName = "Ich"
+	g.reset()
 	g.handle(fmt.Sprintf(zeile, 0, 0, "Ich", 1))
 	g.dirty = false
 	for i := 0; i < 900; i++ {
 		g.handle(fmt.Sprintf(zeile, i/60, i%60, fmt.Sprint("P", i), i))
 	}
-	pruefe(t, "Spieler", len(g.equip), 200)
+	pruefe(t, "Spieler", len(g.equip), 1)
 	pruefe(t, "eigene bleibt", len(g.equip["Ich"]), 1)
 	pruefe(t, "Anzeige unberührt", g.dirty, false)
+	pruefe(t, "nichts offen", g.offen, false)
+	pruefe(t, "Zeilen gezählt", g.seen, 901)
+}
+
+// Der ganze Weg durch Run: Solange die Telemetrie den eigenen Namen nicht genannt hat, zeigt das Programm keine
+// Ausrüstung. Nennt sie ihn, liest es die schon gelesenen Zeilen nach und zeigt allein die eigenen. Eine angefangene
+// letzte Zeile zählt erst, wenn sie vollständig ist, und nach einem Wechsel des Namens gilt nur noch der neue.
+func TestAusruestungErstMitEigenemNamen(t *testing.T) {
+	a := testApp(t, false)
+	kanal := filepath.Join(a.cfg.SCOrdner, "LIVE")
+	if err := os.MkdirAll(kanal, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	zeile := func(sek int, spieler, klasse, port string) string {
+		return fmt.Sprintf("<2026-12-29T20:00:%02d.000Z> [Notice] <AttachmentReceived> Player[%s] Attachment[%s_%d, %s, %d] Status[persistent] Port[%s] Elapsed[0.5]",
+			sek, spieler, klasse, 7000+sek, klasse, 7000+sek, port)
+	}
+	letzte := zeile(4, "Ich", "behr_rifle_ballistic_01", "wep_stocked_2")
+	datei := filepath.Join(kanal, "Game.log")
+	anfang := zeile(1, "Fremd", "behr_rifle_ballistic_01", "wep_stocked_2") + "\r\n" + zeile(2, "Ich", "klwe_pistol_energy_01", "wep_sidearm") + "\r\n" +
+		zeile(3, "Fremd", "klwe_pistol_energy_01", "wep_sidearm") + "\r\n" + letzte[:60]
+	if err := os.WriteFile(datei, []byte(anfang), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	g := newGameLog(a)
+	g.takt = 10 * time.Millisecond
+	fertig := make(chan struct{})
+	go func() { g.Run(); close(fertig) }()
+	defer func() { close(a.quit); <-fertig }()
+	name := func(n string) { a.hub.mu.Lock(); a.hub.player = n; a.hub.mu.Unlock() }
+	warte := func(was string, spieler bool, zeilen int, orte string) {
+		t.Helper()
+		ist := ""
+		for i := 0; i < 500; i++ {
+			a.hub.mu.Lock()
+			roh := string(a.hub.gamelog)
+			a.hub.mu.Unlock()
+			var m struct {
+				Spieler bool `json:"spieler"`
+				Zeilen  int  `json:"zeilen"`
+				Waffen  []struct {
+					Ort string `json:"ort"`
+				} `json:"waffen"`
+			}
+			json.Unmarshal([]byte(strings.TrimSpace(roh[strings.Index(roh, "data: ")+6:])), &m)
+			var o []string
+			for _, w := range m.Waffen {
+				o = append(o, w.Ort)
+			}
+			ist = fmt.Sprint(m.Spieler, " ", m.Zeilen, " ", strings.Join(o, "+"))
+			if ist == fmt.Sprint(spieler, " ", zeilen, " ", orte) {
+				return
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		t.Fatalf("%s: %s statt %s", was, ist, fmt.Sprint(spieler, " ", zeilen, " ", orte))
+	}
+	warte("ohne Namen keine Ausrüstung", false, 3, "")
+	name("Ich")
+	warte("mit Namen nur die eigene, nachgelesen", true, 3, "Holster")
+	f, err := os.OpenFile(datei, os.O_APPEND|os.O_WRONLY, 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	f.WriteString(letzte[60:] + "\r\n" + zeile(5, "Fremd", "behr_rifle_ballistic_01", "wep_stocked_1") + "\r\n")
+	f.Close()
+	warte("angefangene Zeile zählt, sobald sie vollständig ist", true, 5, "Holster+Rücken 2")
+	name("Fremd")
+	warte("anderer Name: nur noch dessen Zeilen", true, 5, "Holster+Rücken 1+Rücken 2")
+}
+
+// „Diagnose speichern“ nennt nur, was zum eigenen Spieler gehört, und nie einen Namen. Den eigenen Namen kennt die
+// Telemetrie, ohne laufendes Spiel die Anmeldezeile der Datei. Ist er nicht zu erfahren, steht keine Ausrüstung da.
+func TestDiagnoseNurEigeneZeilen(t *testing.T) {
+	a := testApp(t, false)
+	kanal := filepath.Join(a.cfg.SCOrdner, "LIVE")
+	if err := os.MkdirAll(kanal, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	zeile := func(sek int, spieler, klasse, port string) string {
+		return fmt.Sprintf("<2026-12-29T20:00:%02d.000Z> [Notice] <AttachmentReceived> Player[%s] Attachment[%s_%d, %s, %d] Status[persistent] Port[%s] Elapsed[0.5]\n",
+			sek, spieler, klasse, 7000+sek, klasse, 7000+sek, port)
+	}
+	anmeldung := "<2026-12-29T19:59:00.000Z> [Notice] <AccountLoginCharacterStatus_Character> Character: createdAt 1700000000000 - updatedAt 1700000000001 - geid 200146290001 - accountId 1234567 - name Ich_Selbst - state STATE_CURRENT [Team_GameServices][Login]\n"
+	rest := zeile(1, "Fremder_Pilot", "behr_rifle_ballistic_01", "wep_stocked_2") + zeile(2, "Ich_Selbst", "klwe_pistol_energy_01", "wep_sidearm") +
+		zeile(3, "Fremder_Pilot", "klwe_pistol_energy_01", "fremder_port_9")
+	schreibe := func(inhalt string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(kanal, "Game.log"), []byte(inhalt), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pruefeBericht := func(was, b string, eigene int, mit, ohne []string) {
+		t.Helper()
+		if !strings.Contains(b, fmt.Sprintf("Ausrüstungszeilen: 3, davon vom eigenen Spieler: %d", eigene)) {
+			t.Errorf("%s: Kopfzeile stimmt nicht:\n%s", was, b)
+		}
+		for _, x := range mit {
+			if !strings.Contains(b, x) {
+				t.Errorf("%s: %q fehlt:\n%s", was, x, b)
+			}
+		}
+		for _, x := range append(ohne, "Ich_Selbst", "Fremder_Pilot") {
+			if strings.Contains(b, x) {
+				t.Errorf("%s: %q steht im Bericht:\n%s", was, x, b)
+			}
+		}
+	}
+	// Ohne laufendes Spiel: Der Name kommt aus der Anmeldezeile.
+	schreibe(anmeldung + rest)
+	pruefeBericht("Anmeldezeile", newGameLog(a).Report("de"), 1, []string{"Erkannt für den eigenen Spieler", "wep_sidearm", "(Holster)"}, []string{"wep_stocked_2", "fremder_port_9", "behr_rifle"})
+	// Weder Spiel noch Anmeldezeile: keine Ausrüstung, auch nicht die mit den meisten Einträgen.
+	schreibe(rest)
+	pruefeBericht("ohne Namen", newGameLog(a).Report("de"), 0, []string{"Der eigene Spielername ist nicht bekannt"}, []string{"wep_stocked_2", "wep_sidearm", "fremder_port_9", "Erkannt für"})
+	// Mit laufendem Spiel gilt der Name aus der Telemetrie, hier ein anderer als in der Anmeldezeile.
+	a.hub.mu.Lock()
+	a.hub.player = "Fremder_Pilot"
+	a.hub.mu.Unlock()
+	schreibe(anmeldung + rest)
+	pruefeBericht("Telemetrie", newGameLog(a).Report("de"), 2, []string{"wep_stocked_2", "fremder_port_9", "(Rücken 2)"}, []string{"wep_sidearm", "(Holster)"})
+	if en := newGameLog(a).Report("en"); !strings.Contains(en, "of which from your own player: 2") || !strings.Contains(en, "Recognized for your own player") || !strings.Contains(en, "Ports of your own player") {
+		t.Errorf("englischer Bericht:\n%s", en)
+	}
 }
 
 // Jede Ansicht hängt am gemeinsamen Datenstrom STROM (ui/gemeinsam.js). Nur er zeichnet nach einem Hänger allein das

@@ -1,6 +1,6 @@
 @echo off
 rem Baut SC-Cockpit.exe aus dem Quelltext.
-rem Voraussetzung: Go 1.24 oder neuer (https://go.dev/dl/) und Git fuer die Abhaengigkeiten.
+rem Voraussetzung: Go 1.26 oder neuer (https://go.dev/dl/) und Git fuer die Abhaengigkeiten.
 rem Die Seiten liegen schon fertig in bridge\assets\ui (klassik.html, leitstand.html, start.html, typ79.html).
 rem Nach Aenderungen in ui, in v2 oder am Woerterbuch ui\i18n zuerst:
 rem   python ui\build.py

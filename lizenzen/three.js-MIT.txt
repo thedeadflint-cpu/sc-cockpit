@@ -1,5 +1,7 @@
 three.js 0.188.0 (quelltext/v2/lib/three.module.js und three.core.js, unverändert aus dem Paket "three" von npm)
-Grafikbibliothek der Ansichten Typ-79-A und Typ-79-C. Quelle: https://github.com/mrdoob/three.js
+Grafikbibliothek der Ansicht Typ-79-C. Quelle: https://github.com/mrdoob/three.js
+English: three.js 0.188.0 (the two files named above, unchanged from the npm package "three"),
+graphics library of the Typ-79-C view. Source: https://github.com/mrdoob/three.js
 
 The MIT License
 

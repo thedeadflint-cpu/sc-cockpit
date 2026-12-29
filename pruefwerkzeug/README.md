@@ -1,0 +1,65 @@
+# SC Cockpit: test tools
+
+Deutsch: [`LIESMICH.md`](LIESMICH.md). The German file is the detailed reference: it lists every script with its
+number of steps and its switches. This is a shorter English overview.
+
+Scripts and test data used to test SC Cockpit. They are not needed to use the program.
+
+## Two generations of tools
+
+**Tools without fixed paths** (current): `stabil/`, `typ79/`, `figur/` and `schaden/`. They either start the program
+themselves in a folder of their own with free ports (`stabil/`, `schaden/ansichten.py`), or they run against a running
+program with demo data, for example:
+
+    sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
+
+No actions go to a game in that case. The Node tools need Node with Playwright (`NODE_PATH=$(npm root -g)`), the
+Python tools Python 3 with `playwright`, `grpcio`, `grpcio-tools`, `protobuf` and `Pillow`.
+
+**Older scripts with fixed paths** (`home/claude/...`, `tmp/...`). They date from version 5.2.1 and expect the content
+of this folder where its name says: `home/claude/...` under `/home/claude/...`, `tmp/...` under `/tmp/...`. In
+addition: the source code (folder `quelltext`) under `/home/claude/sc5`, Go 1.26 or newer under `/usr/local/go/bin`,
+Node, and Google Chrome under `/usr/bin/google-chrome`.
+
+`FRISCH=1 MOCK=1 /home/claude/testing/up52.sh` builds all pages and the program and starts the rebuilt game and the
+program (settings in `/tmp/sc5run`, port 8942, game folder `/tmp/fakesc4/StarCitizen`). `FRISCH=1` clears the
+profiles, `MOCK=1` restarts the test game, `SPRACHE=en` sets English, `LOOK=leitstand` switches all profiles to the
+Leitstand, `WAHL=1` keeps the selection at start. Start with `FRISCH=1` before every test script: the scripts assume
+empty profiles and leave settings behind.
+
+The MFD view was removed in 5.9.1. Some of the older scripts still contain steps for it and report errors at those
+steps; the German guide names them. For 5.9.1 and later, testing was done with the tools without fixed paths and with
+the tests inside the program.
+
+## The tools
+
+| File | Purpose |
+|---|---|
+| `stabil/stabil.py` | stability per view: the game is silent during quantum travel, the page hangs, measurement log, trading after a restart, load, several devices in one profile. See `stabil/README.md` |
+| `home/claude/testing/mock_game3.py` | the rebuilt game (telemetry on port 2942). It is controlled through `/tmp/mock_ctl.json`; the keys are listed in the German guide. Port and control file can be moved with `MOCK_PORT` and `MOCK_CTL` |
+| `typ79/bild.cjs` | Typ-79-C: stills with a clock set by hand, one by one or as a sequence (`blaetter.json`, `ereignisse.json`), with switches for screen size, language, quality level, “Reduce motion” and colour scheme |
+| `typ79/englisch.py` | English version of Typ-79-C across all pictures: reports untranslated, half-translated and shortened texts |
+| `typ79/bedienung.cjs` | operating test of Typ-79-C with a real pointer, landscape and portrait: one tap sends exactly one action, dangerous actions only after holding, nothing is sent while locked |
+| `typ79/aufloesung.cjs`, `start.cjs` | options “Resolution” and “Graphics”; selection at start in 15 screen sizes, switching between the views, removed views |
+| `typ79/kulisse.cjs`, `farben.cjs`, `ton.cjs` | the invented system lines of the teletype, the eleven colour schemes, the sounds |
+| `typ79/teilbild.cjs`, `schirmbild.cjs`, `ruhe.cjs`, `messen.cjs` | partial painting equals full painting, the screen's direct read path, frames that need no recomputation, performance |
+| `typ79/vorschau.py`, `home/claude/testing/vorschau.py` | generate the preview pictures of the selection at start (Typ-79-C; Classic and Leitstand) |
+| `figur/figur.cjs` | the figure under “On foot” as a hologram in all three views |
+| `schaden/schaden.cjs`, `schaden/ansichten.py` | the rule “damage on the ship picture” without browser and game, and the path from the game to the picture in all three views |
+| `home/claude/testing/*.py`, `tmp/t52/*.py` | older operating tests (5.2 to 5.8): views, Leitstand, trading, inventory, mining, outlines, interdiction and EMP, English against German |
+| `home/claude/testing/qwarn58.js` | evaluation of the end of a jump and of the flight mode (`QWARN`) with a clock set by hand, without browser |
+| `tmp/fakesc4` | rebuilt game folder with the passphrase `pilot-vanguard-missile` and a Game.log. The passphrase belongs to the rebuilt game |
+
+The tests inside the program run with `go vet ./... && go test ./...` in `quelltext/bridge`.
+
+Under Wine, a call needs an existing `/run/user/<user id>`, otherwise the wineserver aborts.
+
+## Third-party files
+
+- `home/claude/sc-cockpit/proto`: telemetry interface of the game (Cloud Imperium, SDK licence, see `lizenzen` in the
+  main package).
+- `home/claude/untrusted/repos/Sokren_sc-telemetry-deck/schema/actions.json`: list of game actions from the project
+  sc-telemetry-deck by Sokren, Mozilla Public License 2.0 (the licence text is next to it). Unchanged.
+
+Not included: the Wine environment for trial runs of the Windows program and the raw data for the data tables
+(StarCitizenWiki/scunpacked-data).

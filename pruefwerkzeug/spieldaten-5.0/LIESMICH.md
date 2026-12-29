@@ -1,5 +1,7 @@
 # Spieldaten für Star Citizen 5.0
 
+English: [`README.md`](README.md) (kürzer gefasst)
+
 Stand 22.12.2026. Eingebaut in `5.2.1-daten-5.0/SC-Cockpit-5.2.1-Daten-5.0.zip`. Die Originaldateien von SC Cockpit 5.2 sind unverändert. Für eine andere Fassung die drei Dateien aus `daten/` nach `quelltext/bridge/assets/daten/` kopieren und neu bauen, oder den Ordner `daten` neben das Programm legen. Im Menü der MFD-Ansicht nennt der Text in `ui/src/boot.js:37` und `ui/i18n/en.json` noch die alte Quelle.
 
 ## Inhalt

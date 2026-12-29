@@ -60,7 +60,7 @@ const DC = (() => {
 <li>Kopiere von dort „Client ID“ und „Client Secret“ hierher.</li></ol>
 <label for="dcid">Client ID</label><input id="dcid" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(e.id || '')}">
 <label for="dcse">Client Secret</label><input id="dcse" type="password" autocomplete="off" spellcheck="false" maxlength="128" placeholder="${e.geheim ? 'gespeichert, leer lassen' : ''}">
-<label class="dc-c"><input id="dcte" type="checkbox"${e.teilen === false ? '' : ' checked'}> Bildschirm teilen anbieten</label>
+<label class="dc-c"><input id="dcte" type="checkbox"${e.teilen === true ? ' checked' : ''}> Bildschirm teilen anbieten</label>
 <p class="dc-z">Discord fragt danach einmal nach deiner Zustimmung. Das Bildschirmteilen ist von Discord nicht offiziell beschrieben und kann nach einem Discord-Update ausfallen.</p>
 <div class="dc-g"><button type="button" class="dc-an dc-b" data-d="speichern">Speichern und verbinden</button><button type="button" data-d="zurueck">Zurück</button>${e.id ? '<button type="button" data-d="vergessen">Zugang löschen</button>' : ''}</div>`;
   }

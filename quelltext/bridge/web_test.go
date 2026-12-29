@@ -150,6 +150,7 @@ func TestQR(t *testing.T) {
 func TestGameLogRuestungVorSpawn(t *testing.T) {
 	a := testApp(t, false)
 	g := newGameLog(a)
+	g.lastName = "Tester"
 	att := func(sec, cls, port string) string {
 		id := "2019900" + sec
 		return "<2026-12-21T20:00:" + sec + ".000Z> [Notice] <AttachmentReceived> Player[Tester] Attachment[" + cls + "_" + id + ", " + cls + ", " + id + "] Status[persistent] Port[" + port + "] Elapsed[0.5]"

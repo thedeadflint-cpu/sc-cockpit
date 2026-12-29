@@ -1,3 +1,5 @@
+Deutsch. English version below.
+
 Schiffs-, Waffen-, Waren- und Gegenstandsdaten (quelltext/bridge/assets/daten/*.json)
 sind mit werkzeug/daten_bauen.py aus dem Projekt Azharran/sc-unpacked-data erzeugt
 (https://github.com/Azharran/sc-unpacked-data, Commit 750275f vom 19.12.2026),
@@ -12,3 +14,22 @@ Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der
 Cloud Imperium Rights LLC. SC Cockpit ist ein inoffizielles Fan-Werkzeug und
 steht in keiner Verbindung zu Cloud Imperium Games. Es wird von Roberts Space
 Industries und Cloud Imperium Games weder gebilligt noch unterstuetzt.
+
+------------------------------------------------------------------------------
+English
+------------------------------------------------------------------------------
+
+Ship, weapon, commodity and item data (quelltext/bridge/assets/daten/*.json)
+are generated with werkzeug/daten_bauen.py from the project Azharran/sc-unpacked-data
+(https://github.com/Azharran/sc-unpacked-data, commit 750275f of 19 December 2026),
+game version 5.0 LIVE, build 13468618. The format is that of StarCitizenWiki/scunpacked-data.
+Changed compared with the source: pilot DPS and alpha damage of 52 ships (counted as before),
+cargo of the Nomad Teach's Special, flight values of the Scorpius Wikelo Sneak Special. 45 item
+names still come from StarCitizenWiki/scunpacked-data, version 4.10.3
+(https://github.com/StarCitizenWiki/scunpacked-data).
+Only names and numeric values are included, no graphics, logos or icons.
+
+Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of
+Cloud Imperium Rights LLC. SC Cockpit is an unofficial fan tool and is not
+affiliated with Cloud Imperium Games. It is neither endorsed nor supported by
+Roberts Space Industries or Cloud Imperium Games.

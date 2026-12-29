@@ -1,5 +1,7 @@
 # SC Cockpit weiterentwickeln
 
+English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
+
 | Ordner | Inhalt |
 |---|---|
 | `quelltext/bridge` | Programm (Go), für Windows und Linux |
@@ -7,14 +9,14 @@
 | `quelltext/v2` | Version 2 der Oberfläche: das Gerät Typ-79-C auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
-| `lizenzen`, `*.md` | gehören ins fertige Paket |
+| `lizenzen`, Anleitungen, `CHANGELOG.md` | gehören ins fertige Paket (`paket.sh`) |
 
 ## Ändern
 
 1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die vier erzeugten
    Seiten in `quelltext/bridge/assets/ui` und die Module in `quelltext/bridge/assets/v2` werden mit eingecheckt; bei
    einem Konflikt dort einfach neu bauen.
-2. In `quelltext/bridge`: `go vet ./... && go test ./...`
+2. In `quelltext/bridge`: `go vet ./... && go test ./...` (Go 1.26 oder neuer)
 3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`. Zwei Fallen: Einen Eintrag mit `{0#}` (nur
    Zahlen) findet `T` am fertig zusammengesetzten Text, `Tf` an der Vorlage mit `{0}` findet ihn nicht. Und GROSS
    geschriebene Texte erst übersetzen, dann groß schreiben: `T(text).toUpperCase()`.
@@ -23,6 +25,26 @@
    `pruefwerkzeug/stabil/LIESMICH.md`. Typ-79-C kennt es noch nicht; dafür gibt es `pruefwerkzeug/typ79`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
+
+## Deutsch und Englisch
+
+Alles, was Nutzer und Besucher lesen, steht in beiden Sprachen da (Basti am 29.12.2026: „mach gern immer alles auf
+deutsch und englisch“). Wer die eine Fassung ändert, ändert die andere im selben Commit.
+
+| Was | Deutsch | Englisch |
+|---|---|---|
+| Anleitungen | `LIESMICH.md`, `LIESMICH-LINUX.md` | `README.md`, `README-LINUX.md` |
+| Entwickler-Notizen | `ENTWICKLUNG.md` | `DEVELOPMENT.md` |
+| Anleitungen der Werkzeuge | `LIESMICH.md` im Ordner | `README.md` daneben, kürzer gefasst |
+| Änderungsliste | `CHANGELOG.md`, je Version der Teil `### Deutsch` | derselbe Abschnitt, Teil `### English` |
+| Eigene Vermerke in `lizenzen` | oben in der Datei | darunter, nach der Zeile „English“ |
+| Oberfläche | Text im Quelltext | Wörterbuch `quelltext/ui/i18n` |
+| Texte des Programms außerhalb der Seiten | Text im Quelltext | Tabelle `txEN` in `bridge/profile.go` |
+| Hinweis unter jeder Version | `HINWEIS` in `werkzeug/version.py` und `.github/discord/melden.py` | im selben Satz |
+| Pull Requests | Text | englische Kurzfassung darunter |
+
+Die deutsche Fassung ist die ausführlichere. Deutsch bleiben Kommentare und Namen im Quelltext, Commit-Nachrichten, das
+Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Abläufe unter Actions.
 
 ## Die Ansichten
 
@@ -210,6 +232,18 @@ Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
   `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt, was sie brauchen und welche älteren Skripte noch Schritte für
   die entfernte MFD-Ansicht enthalten, steht in `pruefwerkzeug/LIESMICH.md`.
 
+### Game.log: nur der eigene Spieler
+
+Die `Game.log` kann Zeilen über andere Spieler enthalten. Das Programm merkt, zeigt und schreibt davon nichts
+(Telemetrie-Lizenz, Abschnitt 4: keine Daten anderer Spieler). Für die Ausrüstung heißt das seit 5.14.3
+(`bridge/gamelog.go`): `handle` übergeht jede Ausrüstungszeile, die nicht den eigenen Namen trägt. Den Namen nennt die
+Telemetrie (`hub.playerName`). Solange er fehlt, merkt sich das Programm gar keine Ausrüstung und hält nur fest, dass
+Zeilen offen sind. Sobald er feststeht oder wechselt, geht `nachlesen` die schon gelesenen Zeilen der offenen Datei
+noch einmal durch, nur für Ausrüstung und Verletzungen; Handel und Inventar lesen dabei nicht mit. `Report` („Diagnose
+speichern“) nennt ebenfalls nur eigene Zeilen und nimmt den Namen ohne laufendes Spiel aus der Anmeldezeile der Datei.
+Wer eine weitere Zeilenart auswertet, hält sich daran. Tests: `TestFremdeAusruestungBleibtDraussen` und
+`TestAusruestungErstMitEigenemNamen` in `stabil_test.go`.
+
 ### Messprotokoll
 
 Das Messprotokoll (`bridge/messung.go`, Baustein `MESS` in `ui/gemeinsam.js`) schreibt Zeilen im Format JSONL in den
@@ -248,22 +282,33 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
 
 ## Neue Version veröffentlichen
 
-1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub
-   und zur Meldung in Discord. Dort steht er nur bis 3000 Zeichen ganz, ein längerer wird gekürzt und verweist auf GitHub
-   (`TEXT_MAX` in `.github/discord/melden.py`). So lang wird die Meldung:
+1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5 (TT.MM.JJJJ), gegenüber 5.4`, und
+   abschließen. Er hat zwei Teile: `### Deutsch` mit dem deutschen Text, danach `### English` mit dem englischen.
+   Zwischenüberschriften tragen vier Rauten (`#### Neu`, `#### New`). `version.py --notizen` bricht ab, wenn ein Teil
+   fehlt. Der Abschnitt wird zum Text der Version auf GitHub und zur Meldung in Discord. Dort bekommt jede Sprache ihre
+   Karte. Zusammen stehen beide bis 4800 Zeichen ganz da (`PAAR_MAX` in `.github/discord/melden.py`), sonst wird
+   gekürzt: Jeder Teil behält mindestens die Hälfte und verweist auf GitHub. Nur die erste Karte trägt die Adresse der
+   Version im Titel, die zweite nennt sie in einem eigenen Feld: Karten mit derselben Adresse fasst Discord zu einer
+   zusammen, und der Text der zweiten kann dabei verloren gehen. So lang werden die beiden Texte:
 
    ```
-   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; print(len(melden.text(sys.stdin.read())))"
+   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
    ```
-2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen. Wird die Nummer dabei länger oder kürzer
-   (5.9.1 zu 5.10.0), erzeugt das Skript die Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts.
-   Einchecken, nach `main` bringen.
+
+   In `LIESMICH.md` und `README.md` kommt oben je ein Abschnitt „Neu in …“ und „New in …“ dazu.
+2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen, seit 5.14.3 auch in der Überschrift
+   von `LIESMICH.md` und `README.md`. Wird die Nummer dabei länger oder kürzer (5.9.1 zu 5.10.0), erzeugt das Skript die
+   Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts. Einchecken, nach `main` bringen.
 3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Das prüft, baut beide Pakete und legt Marke und Release an.
 
 Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselben Pakete zum Ausprobieren nach `dist/`.
 
 Paketnamen, Ordnername darin und die Marke `v5.4.0` sind mit `quelltext/bridge/update.go` verabredet. Eine Version, die den
 Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update einspielen.
+
+Das Skript für die Meldung in Discord wird ohne Netz an einem nachgebauten Discord erprobt:
+`python3 .github/discord/test_melden.py`. Die Probe prüft auch, ob der Abschnitt der laufenden Version in
+`CHANGELOG.md` beide Sprachen hat, und läuft seit 5.14.3 bei jedem Push mit (`pruefen.yml`).
 
 ### Marke umsetzen
 
@@ -286,9 +331,10 @@ läuft bei jedem Push mit (`pruefen.yml`).
 
 Unter Actions gibt es „Alte Versionen verbergen“ (`.github/workflows/versionen-verbergen.yml`, Skript
 `.github/versionen/verbergen.sh`), von Hand auf `main` zu starten. Es stellt alle veröffentlichten Versionen außer der
-neuesten auf Entwurf zurück. Ihre Seiten und Pakete sieht dann nur noch, wer ins Repository schreiben darf; Links
-dorthin, etwa aus alten Meldungen in Discord, führen ins Leere. Öffentlich bleiben die Marken mit ihrem Quelltext und
-der ganze Verlauf. Die neueste Version bleibt immer stehen, denn nur nach ihr fragt die Update-Funktion.
+neuesten auf Entwurf zurück. Ihre Texte und Pakete sieht dann nur noch, wer ins Repository schreiben darf. Wer einem
+alten Link folgt, etwa aus einer Meldung in Discord, sieht dort nur noch die Marke mit den zwei Quelltext-Archiven; die
+Pakete melden „nicht gefunden“. Öffentlich bleiben die Marken mit ihrem Quelltext und der ganze Verlauf. Die neueste
+Version bleibt immer stehen, denn nur nach ihr fragt die Update-Funktion.
 
 Nach jeder neuen Version einmal starten, wenn die vorige nicht mehr ladbar sein soll. Mit „Nur nachsehen“ ändert es
 nichts und sagt, was geschähe. Die Aktion „zurueckholen“ macht verborgene Versionen wieder öffentlich, alle oder die

@@ -5,6 +5,8 @@ import io
 import json
 import os
 import pathlib
+import subprocess
+import sys
 import threading
 import unittest
 import urllib.parse
@@ -194,13 +196,21 @@ class Test(unittest.TestCase):
 
     def test_grenzen(self):
         assets = [{"name": f"Datei-{i}.zip", "browser_download_url": "https://github.com/" + "x" * 80, "size": 5000000} for i in range(40)]
-        for body in ("- Zeile mit Text\n" * 900, "x" * 9000, "wort " * 3000, "```\n" + "a\n" * 5000, "", None):
-            e = melden.meldung(release(body=body, assets=assets, name="N" * 400))["embeds"][0]
-            self.assertLessEqual(len(e["title"]), 256)
-            self.assertTrue(0 < len(e["description"]) <= 4096)
-            self.assertLessEqual(len(e["fields"][0]["value"]), 1024)
-            self.assertLessEqual(len(e["title"]) + len(e["description"]) + len(e["fields"][0]["value"]) + 13, 6000)
-            self.assertEqual(e["description"].count("```") % 2, 0)
+        lang = "- Zeile mit Text\n" * 900
+        beide = lambda de, en: f"### Deutsch\n\n{de}\n### English\n\n{en}"
+        for body in (lang, "x" * 9000, "wort " * 3000, "```\n" + "a\n" * 5000, "", None,
+                     beide(lang, lang), beide(lang, "- kurz\n"), beide("- kurz\n", lang), beide("```\n" + "a\n" * 5000 + "```\n", "x" * 9000)):
+            for url in ("https://github.com/x/y/releases/tag/v5.4.0", "https://github.com/" + "x" * 700):
+                karten = melden.meldung(release(body=body, assets=assets, name="N" * 400, html_url=url))["embeds"]
+                self.assertEqual(len(karten), 2 if body and body.startswith("### Deutsch") else 1)
+                for e in karten:
+                    self.assertLessEqual(len(e["title"]), 256)
+                    self.assertTrue(0 < len(e["description"]) <= 4096)
+                    self.assertEqual(e["description"].count("```") % 2, 0)
+                self.assertEqual(sum("url" in e for e in karten), 1)
+                for f in karten[-1]["fields"]:
+                    self.assertTrue(0 < len(f["value"]) <= 1024 and 0 < len(f["name"]) <= 256)
+                self.assertLessEqual(melden.zeichen(karten), 6000)
 
     def test_inhalt(self):
         m = melden.meldung(release(body="@everyone neu", assets=[
@@ -210,6 +220,45 @@ class Test(unittest.TestCase):
         self.assertEqual(m["embeds"][0]["fields"][0]["value"], "[SC-Cockpit.zip](https://e/z) (5,0 MB)")
         self.assertEqual(m["allowed_mentions"], {"parse": []})
         self.assertIn("Testversion", melden.meldung(release(prerelease=True))["embeds"][0]["title"])
+
+    def test_zweisprachig(self):
+        body = ("### Deutsch\r\n\r\nKurz gesagt.\r\n\r\n#### Behoben\r\n\r\n- Eins geht\r\n  weiter\r\n\r\n### English\r\n\r\nIn short.\r\n\r\n"
+                "#### Fixed\r\n\r\n- One goes\r\n  on\r\n\r\n---\r\n\r\n" + melden.HINWEIS)
+        m = melden.meldung(release(body=body, assets=[{"name": "SC-Cockpit.zip", "browser_download_url": "https://e/z", "size": 5242880}]))
+        de, en = m["embeds"]
+        self.assertEqual((de["title"], de["description"]), ("SC Cockpit v5.4.0 ist da", "Kurz gesagt.\n\n**Behoben**\n\n- Eins geht weiter"))
+        self.assertEqual((en["title"], en["description"]), ("SC Cockpit v5.4.0 is out", "In short.\n\n**Fixed**\n\n- One goes on"))
+        # Nur die deutsche Karte trägt die Adresse: Karten mit derselben Adresse fasst Discord zu einer zusammen
+        self.assertEqual(de["url"], "https://github.com/x/y/releases/tag/v5.4.0")
+        self.assertNotIn("url", en)
+        # Fußzeile, Downloads und der Weg zur Versionsseite stehen einmal, unter der englischen Karte
+        self.assertEqual((en["footer"]["text"], en["fields"][0]["name"]), (melden.HINWEIS, "Herunterladen / Download"))
+        self.assertEqual(en["fields"][1], {"name": "GitHub", "value": "[Versionsseite / Release page](https://github.com/x/y/releases/tag/v5.4.0)"})
+        self.assertFalse("footer" in de or "fields" in de)
+        self.assertIn("test version", melden.meldung(release(body=body, prerelease=True))["embeds"][1]["title"])
+        ohne = melden.meldung(release(body=body))["embeds"]  # ohne Pakete bleibt der Weg zur Versionsseite
+        self.assertEqual([f["name"] for f in ohne[1]["fields"]], ["GitHub"])
+        # Passt nicht alles, behält jeder Teil mindestens die Hälfte, und jeder verweist in seiner Sprache auf GitHub
+        lang = "- Zeile mit Text\n" * 900
+        de, en = melden.meldung(release(body=f"### Deutsch\n{lang}\n### English\n{lang}"))["embeds"]
+        self.assertTrue(de["description"].endswith("[… alle Änderungen auf GitHub](https://github.com/x/y/releases/tag/v5.4.0)"))
+        self.assertTrue(en["description"].endswith("[… all changes on GitHub](https://github.com/x/y/releases/tag/v5.4.0)"))
+        self.assertTrue(2200 < len(de["description"]) < 2600 and 2200 < len(en["description"]) < 2600)
+        de, en = melden.meldung(release(body=f"### Deutsch\n{lang}\n### English\n- short"))["embeds"]
+        self.assertTrue(len(de["description"]) > 2900 and en["description"] == "- short")
+        # Ohne englischen Teil bleibt es bei einer Karte, die Überschrift steht dann einfach im Text
+        self.assertEqual(len(melden.meldung(release(body="### Deutsch\n- Neu"))["embeds"]), 1)
+        self.assertIsNone(melden.sprachen("### English\n- New\n### Deutsch\n- Neu"))
+
+    def test_changelog(self):
+        """Der Abschnitt der laufenden Version in CHANGELOG.md hat beide Sprachen, und die Meldung trennt sie in zwei Karten."""
+        wurzel = pathlib.Path(__file__).parents[2]
+        aus = subprocess.run([sys.executable, str(wurzel / "quelltext/werkzeug/version.py"), "--notizen"], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(aus.returncode, 0, aus.stderr)
+        self.assertTrue(aus.stdout.rstrip().endswith(melden.HINWEIS))
+        karten = melden.meldung(release(body=aus.stdout))["embeds"]
+        self.assertEqual(len(karten), 2)
+        self.assertNotIn("### ", karten[0]["description"] + karten[1]["description"])
 
     def test_hinweis(self):
         version = (pathlib.Path(__file__).parents[2] / "quelltext/werkzeug/version.py").read_text(encoding="utf-8")

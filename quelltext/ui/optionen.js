@@ -228,7 +228,7 @@ const OPT = (() => {
       case 'info':
         return [
           text(A.ueber(), {roh: true}),
-          text('Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries. Nur für den privaten, nicht kommerziellen Gebrauch. Telemetrie bleibt auf diesem PC und im Heimnetz.'),
+          text('Inoffizielles, unabhängiges Fan-Werkzeug, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. Nur für den privaten, nicht kommerziellen Gebrauch. Telemetrie bleibt auf diesem PC und im Heimnetz.'),
           text(A.schriften), text('Die Lizenztexte liegen im Ordner „lizenzen“ neben dem Programm.')];
     }
     return [];
