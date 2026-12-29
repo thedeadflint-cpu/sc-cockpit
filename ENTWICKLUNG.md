@@ -10,6 +10,7 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, Anleitungen, `CHANGELOG.md` | gehören ins fertige Paket (`paket.sh`) |
+| `bilder`, `SECURITY.md` | nur für GitHub: Bilder im Einstieg der Anleitungen, Sicherheitshinweise und Meldeweg. Nicht im Paket |
 
 ## Ändern
 
@@ -38,6 +39,8 @@ deutsch und englisch“). Wer die eine Fassung ändert, ändert die andere im se
 | Anleitungen der Werkzeuge | `LIESMICH.md` im Ordner | `README.md` daneben, kürzer gefasst |
 | Änderungsliste | `CHANGELOG.md`, je Version der Teil `### Deutsch` | derselbe Abschnitt, Teil `### English` |
 | Eigene Vermerke in `lizenzen` | oben in der Datei | darunter, nach der Zeile „English“ |
+| Sicherheitshinweise | `SECURITY.md`, Teil „Deutsch“ | dieselbe Datei, Teil „English“ |
+| Bilder im Einstieg der Anleitungen | `bilder/*-de.webp` | `bilder/*-en.webp` |
 | Oberfläche | Text im Quelltext | Wörterbuch `quelltext/ui/i18n` |
 | Texte des Programms außerhalb der Seiten | Text im Quelltext | Tabelle `txEN` in `bridge/profile.go` |
 | Hinweis unter jeder Version | `HINWEIS` in `werkzeug/version.py` und `.github/discord/melden.py` | im selben Satz |
@@ -221,6 +224,12 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
   Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden von
   Typ-79-C (quer und hochkant) `pruefwerkzeug/typ79/vorschau.py`.
+- Die Bilder im Einstieg von `LIESMICH.md` und `README.md` liegen im Ordner `bilder`, je Ansicht eines auf Deutsch und
+  eines auf Englisch. `pruefwerkzeug/anleitungsbilder.cjs` erzeugt alle sechs aus der Demo; es bricht ab, wenn der
+  Name des Demo-Piloten im Bild stünde. Neu erzeugen, wenn sich das Aussehen einer Ansicht sichtbar ändert. Die
+  Versionsnummer in den Bildern darf zurückliegen: Jede neue Fassung legt rund ein Megabyte in den Verlauf. Der Ordner
+  gehört nicht ins Paket, die Bilder sieht man auf GitHub. Der Einstieg der beiden Anleitungen bleibt kurz: was es
+  ist, Bilder, Download, die drei Ansichten, die Hinweise, dann gleich der Schnellstart.
 - Die festen Adressen `/klassik`, `/leitstand` und `/typ79c` merken ihre Ansicht im
   Profil über `PROF.merkeAnsicht`, und nur wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite
   bei jedem Laden ins Profil, lüden sich zwei Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig
@@ -295,7 +304,9 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
    python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
    ```
 
-   In `LIESMICH.md` und `README.md` kommt oben je ein Abschnitt „Neu in …“ und „New in …“ dazu.
+   In `LIESMICH.md` und `README.md` kommt je ein Abschnitt „Neu in …“ und „New in …“ dazu: direkt über dem bisher
+   neuesten. Diese Abschnitte stehen nicht mehr am Anfang, sondern hinter „Wenn etwas nicht geht“ und “Troubleshooting”,
+   vor „Stand der Prüfung“ und “State of testing”. Am Anfang stehen Einstieg und Schnellstart.
 2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen, seit 5.14.3 auch in der Überschrift
    von `LIESMICH.md` und `README.md`. Wird die Nummer dabei länger oder kürzer (5.9.1 zu 5.10.0), erzeugt das Skript die
    Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts. Einchecken, nach `main` bringen.
