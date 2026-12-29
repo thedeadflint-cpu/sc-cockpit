@@ -446,7 +446,7 @@ Das Skript für die Meldung in Discord wird ohne Netz an einem nachgebauten Disc
 
 ### Freigabe und Herkunftsnachweis
 
-Seit dem 29.12.2026 (nach 5.15.0) gibt „Version veröffentlichen“ nichts mehr heraus, ohne dass der Betreuer den Lauf
+Seit 5.15.1 (29.12.2026) gibt „Version veröffentlichen“ nichts mehr heraus, ohne dass der Betreuer den Lauf
 auf GitHub freigibt, und bescheinigt die Herkunft beider Pakete.
 
 **Freigabe.** Der Job hängt an der Umgebung `freigabe` (`environment:` in `version.yml`). GitHub hält ihn an, bis ein
@@ -503,8 +503,9 @@ Versionen legt GitHub außerdem selbst eine Bescheinigung ab (zu sehen über die
 v5.15.0 nicht („no attestations found for tag“, gh 2.89.0): Er sucht nach der Kennung des Commits als SHA-1, und
 dieses Repository zählt mit SHA-256. Darum nennt die Anleitung ihn nicht.
 
-Stand 29.12.2026: Die Probe des Skripts und die Prüfung der Abläufe mit `actionlint` sind bestanden. Der Schritt zur
-Bescheinigung und ihre Nachprüfung liefen noch nie auf GitHub, der erste echte Lauf ist die nächste Version.
+Stand 29.12.2026: Die Probe des Skripts und die Prüfung der Abläufe mit `actionlint` sind bestanden. Die Freigabe ist
+am echten GitHub erprobt („Alte Versionen verbergen“ mit „Nur nachsehen“: Der Lauf wartete, und das Protokoll nennt
+Prüfer und Freigabe). Der Schritt zur Bescheinigung und ihre Nachprüfung laufen mit 5.15.1 zum ersten Mal auf GitHub.
 
 ### Marke umsetzen
 

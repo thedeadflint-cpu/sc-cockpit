@@ -5,6 +5,56 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.15.1 (29.12.2026), gegenüber 5.15.0 / compared with 5.15.0
+
+### Deutsch
+
+Am Programm selbst ändert sich nichts. Neu ist, wie eine Version entsteht: Sie erscheint erst nach einer Freigabe auf
+GitHub, und zu beiden Paketen gibt es einen signierten Herkunftsnachweis. Dies ist die erste Version damit.
+
+#### Neu
+
+- Herkunftsnachweis: Für das Windows- und das Linux-Paket legt der Bau auf GitHub eine signierte Bescheinigung ab
+  (GitHub Artifact Attestations). Sie nennt die Prüfsumme des Pakets, das Repository, den Commit und den Lauf, der es
+  gebaut hat. Mit dem GitHub-Werkzeug `gh` prüfst du ein geladenes Paket selbst:
+  `gh attestation verify SC-Cockpit-5.15.1.zip --repo thedeadflint-cpu/sc-cockpit`. Das zeigt, dass es auf GitHub aus
+  dem öffentlichen Quelltext gebaut wurde, nicht, dass es fehlerfrei ist.
+- Freigabe: Der Ablauf, der eine Version baut und veröffentlicht, hält an, bis der Betreuer ihn auf GitHub mit seinem
+  Konto freigibt. Ist die Freigabe im Repository nicht eingerichtet, bricht er ab, bevor er etwas baut.
+
+#### Geändert
+
+- Der Ablauf prüft den Herkunftsnachweis beider Pakete selbst, bevor er veröffentlicht. Scheitert das, erscheint keine
+  Version.
+- In den Abläufen des Repositorys darf nur noch schreiben, was hinter der Freigabe liegt. Das prüft bei jeder Änderung
+  eine eigene Probe.
+- `SECURITY.md` und die Anleitungen beschreiben Freigabe, Prüfung der Herkunft und die Grenzen: Die Windows-Warnung
+  beim ersten Start bleibt, und die Update-Funktion prüft weiter die Prüfsumme, nicht die Bescheinigung.
+
+### English
+
+Nothing changes in the program itself. What is new is how a version comes about: it is only published after an
+approval on GitHub, and both packages come with a signed provenance attestation. This is the first version with it.
+
+#### New
+
+- Provenance: for the Windows and the Linux package, the build on GitHub stores a signed attestation (GitHub Artifact
+  Attestations). It states the checksum of the package, the repository, the commit and the workflow run that built
+  it. With the GitHub command line tool `gh` you can check a downloaded package yourself:
+  `gh attestation verify SC-Cockpit-5.15.1.zip --repo thedeadflint-cpu/sc-cockpit`. This shows that it was built on
+  GitHub from the public source code, not that it is free of faults.
+- Approval: the workflow that builds and publishes a version stops until the maintainer approves it on GitHub with
+  their account. If the approval is not set up in the repository, it aborts before it builds anything.
+
+#### Changed
+
+- The workflow verifies the provenance of both packages itself before it publishes. If that fails, no version is
+  published.
+- In the workflows of the repository, only what lies behind the approval may write. A dedicated test checks this on
+  every change.
+- `SECURITY.md` and the guides describe the approval, how to verify provenance and the limits: the Windows warning on
+  the first start stays, and the update function still checks the checksum, not the attestation.
+
 ## 5.15.0 (29.12.2026), gegenüber 5.14.4 / compared with 5.14.4
 
 ### Deutsch
