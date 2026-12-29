@@ -14,7 +14,10 @@ selected.
   (see below). Two lines of a button label are separated there by a vertical bar: `"FLUG-|BEREIT": "FLIGHT|READY"`.
 
 The texts of the shared options menu (`ui/optionen.js`, since 5.13.0) are in `en_optionen.json`, those of the reduced
-combat view (test feature, since 5.17.0) for all three views in `en_gefecht.json`.
+combat view (test feature, since 5.17.0) for all three views in `en_gefecht.json`, those of the pre-flight check
+(since 5.20.0) including its section in the options in `en_vorflug.json`. In a line's value of the pre-flight check
+“kein Soll” is shortened there to “no ref.”: the narrow fields cut the long form off. It is written out in the note
+beside the button (“kein Soll gemerkt”, “no reference saved”).
 
 What is still missing is shown by `python3 werkzeug/texte_sammeln.py --fehlend` (searches the source code for German
 texts without an entry; it also reports names and identifiers, which need none).

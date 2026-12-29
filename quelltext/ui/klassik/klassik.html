@@ -906,9 +906,16 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .ck.vf span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ck.vf b{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-weight:600;color:var(--value)}
 .ck.vf.breit,.ck.vf.breit2{grid-column:1/-1}
-@container (min-width:44rem){ #chkList:has(.vf){grid-template-columns:1fr 1fr 1fr} .ck.vf.breit2{grid-column:1} .ck.vf.breit{grid-column:2/-1} }
+/* Wogegen der Vorflugcheck vergleicht („Soll vom …“, „Soll ab Werk“), steht oben rechts. Schmale Fenster lassen so eine Angabe neben
+   Knöpfen weg (siehe .ph:has(.acts) .n). Hat die Checkliste drei Spalten, passen Angabe und Knopf nebeneinander: Dort bleibt sie stehen. */
+@container (min-width:44rem) and (max-width:50rem){ #chk .ph:has(.acts) .n{display:block} #chk .ph:has(.acts) .ln{min-width:0} }
+/* Breites Fenster, drei Spalten: „Anlagen“ und „Warnleuchten“ nennen Namen und bekommen je zwei Spalten. Damit alle zehn Zeilen
+   in vier Reihen passen, stehen die Türen dort hinter den Anlagen. */
+@container (min-width:44rem){ #chkList:has(.vf){grid-template-columns:1fr 1fr 1fr} .ck.vf.breit,.ck.vf.breit2{grid-column:span 2} .ck.vf.nach{order:1} .ck.vf.breit{order:2} }
 .ck.vf.warn b{color:var(--amber)}
-.ck.vf.bad{color:var(--value)} .ck.vf.bad i{background:var(--red);box-shadow:0 0 .8rem var(--red)} .ck.vf.bad b{color:var(--red)}
+/* Rot ist ein Kreuz, Gelb eine leere, Grün eine gefüllte Raute, ohne Wertung ein Strich: Kein Zustand hängt allein an der Farbe. */
+.ck.vf.bad{color:var(--value)} .ck.vf.bad b{color:var(--red)}
+.ck.vf.bad i{border:0;transform:rotate(45deg) scale(1.1);background:linear-gradient(var(--red),var(--red)) center/100% 26% no-repeat,linear-gradient(var(--red),var(--red)) center/26% 100% no-repeat;filter:drop-shadow(0 0 .3rem var(--red))}
 .ck.vf.nv i{border-color:var(--dim);transform:none;height:0;border-width:2px 0 0;border-radius:0} .ck.vf.nv b{color:var(--label);font-weight:400}
 @container (max-width:30rem){ #chkList{grid-template-columns:1fr} }
 #recGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;height:100%}
@@ -3347,8 +3354,8 @@ function renderChk(c){
   chkKnopf(vf);
   if (vf){
     setText("chkHead", vf.offen? `Vorflugcheck: ${vf.offen} offen` : "Vorflugcheck: alles klar"); $("chkHead").style.color= vf.rot? "var(--red)" : vf.offen? "var(--amber)":"var(--green)";
-    setHTML("chkList", vf.zeilen.map(z=>`<div class="ck vf ${["nv","ok","warn","bad"][z.s+1]}${z.k==="leuchten"?" breit":z.k==="anlagen"?" breit2":""}"><i></i><span>${esc(z.n)}</span><b title="${esc(z.w)}">${esc(z.w)}</b></div>`).join(""));
-    setText("chkNote", vf.soll==="eigen"? (vf.sollTag? Tf("Soll vom {0}", DATUM(vf.sollTag)) : "Soll gemerkt") : vf.soll==="werk"? "Soll ab Werk" : "kein Soll");
+    setHTML("chkList", vf.zeilen.map(z=>`<div class="ck vf ${["nv","ok","warn","bad"][z.s+1]}${z.k==="leuchten"?" breit":z.k==="anlagen"?" breit2":z.k==="tuer"?" nach":""}"><i></i><span>${esc(z.n)}</span><b title="${esc(z.w)}">${esc(z.w)}</b></div>`).join(""));
+    setText("chkNote", vf.soll==="eigen"? (vf.sollTag? Tf("Soll vom {0}", DATUM(vf.sollTag)) : "Soll gemerkt") : vf.soll==="werk"? "Soll ab Werk" : "kein Soll gemerkt");
     return;
   }
   let title, items;

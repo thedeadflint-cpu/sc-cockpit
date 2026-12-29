@@ -228,7 +228,7 @@ Spieldaten und sind in beiden Sprachen englisch.
 
 **Quantensprung.** Beim Ausrichten und im Sprung ziehen Sterne als Streifen vorbei. In der
 klassischen Ansicht laufen die Sterne hinter den Fluginstrumenten. Die Blätter des Leitstands zeigen
-Ziel, Ankunft und Reststrecke im Feld „Ziel“ (Blatt „Leitstand“) und im Feld „Quantumantrieb“ (Blätter
+Ziel, Ankunft und Reststrecke im Feld „Quantum“ (Blatt „Leitstand“) und im Feld „Quantumantrieb“ (Blätter
 Quantum und Turret). Ist der Sprung vorbei, steht wieder alles still.
 
 **Abgebrochener Quantensprung.** Endet ein Sprung, obwohl laut der letzten Meldung des Spiels noch mindestens fünf
@@ -341,6 +341,68 @@ schließt die Frage bis zur nächsten Landung (mindestens drei Sekunden in der L
 Triebwerke aus, bietet die Karte zusätzlich „Flugbereit“ an. Gefragt
 wird im Pilotensitz, nicht als Schütze oder Mitflieger. Reparieren selbst bietet das Spiel
 nicht als Aktion an.
+
+**Vorflugcheck.** Seit 5.20 zeigen alle drei Ansichten am Boden Zeile für Zeile, ob das Schiff startklar ist, jede
+Zeile mit Ampel. Der Vorflugcheck zeigt nur an: Er sendet nichts an das Spiel und löst nichts aus. Er ist ab Werk an.
+Schalter, Grenzen und Soll gehören zum Profil und gelten damit in allen drei Ansichten.
+
+| Zeile | Was dasteht | Gelb | Rot |
+|---|---|---|---|
+| Schilde | Stand in Prozent | bei 95 % oder weniger | bei 50 % oder weniger, und wenn die Schildgeneratoren aus sind |
+| Rumpf | Stand in Prozent | bei 99 % oder weniger | bei 75 % oder weniger |
+| Wasserstoff | Füllstand in Prozent | bei 90 % oder weniger | bei 25 % oder weniger |
+| Quantum | Füllstand in Prozent | bei 90 % oder weniger | bei 20 % oder weniger |
+| Waffen | gemeldete Waffen gegen dein Soll, etwa „6 / 6“ | es sind mehr Waffen als im Soll | eine Waffe aus dem Soll fehlt |
+| Decoys und Noise | Bestand gegen das Soll, etwa „14 / 48“ | unter dem Soll | bei einem Viertel des Solls oder weniger |
+| Türen | „offen“ oder „geschlossen“ | offen | nie |
+| Anlagen | „an“, oder was aus ist: Kraftwerk, Triebwerke, Kühlung | eine ist aus | nie |
+| Warnleuchten | Störungen und Hinweise an Energie, Kühlung, Triebwerken, Waffen, Schildgeneratoren, Quantum-Antrieb und Radar | nie | eine Störung |
+
+- **Soll:** Was an Waffen, Decoys und Noise an Bord sein soll, weiß das Spiel nicht. Du merkst es dir selbst: Steht
+  das Schiff so da, wie du starten willst, tippst du „Soll merken“. Gemerkt werden die Waffen nach Art und Zahl und
+  die Zahl der Decoys und Noise. Das Soll gilt je Schiff und Sitz, denn ein Turmsitz meldet andere Waffen als der
+  Pilotensitz. Entspricht der Zustand dem Soll, steht dort „Soll gemerkt“. Ein vorhandenes Soll ersetzt erst der
+  zweite Tipp innerhalb von dreieinhalb Sekunden („Soll ersetzen?“). Ein Profil behält 20 Soll-Zustände, danach
+  weicht der älteste.
+- **Ohne eigenes Soll** gilt für Decoys und Noise der Bestand ab Werk aus den Schiffsdaten („Soll ab Werk“). Das gilt
+  auch, wenn du mit leeren Werfern „Soll merken“ tippst. Die Waffen bleiben ohne Wertung („6, kein Soll“). Kennt SC
+  Cockpit zu einem Schiff keinen Bestand ab Werk, bleiben auch Decoys und Noise ohne Wertung.
+- **Ohne Wertung** heißt: Die Zeile steht da, zählt aber nicht als offen. So steht es bei allem, was das Spiel nicht
+  meldet oder wozu ein Soll fehlt, und bei einem Hinweis der Warnleuchten („Hinweis: Waffen“). Hinweise schaltet das
+  Spiel auch ohne erkennbaren Grund, siehe „Meldungen der Waffen“. Eine Störung ist rot.
+- **Nicht allein die Farbe:** In Klassik und Leitstand ist Grün eine gefüllte Raute, Gelb eine leere Raute, Rot ein
+  Kreuz und „ohne Wertung“ ein Strich. In Typ-79-C steht vor der Zeile „+“, „!“, „X“ oder „?“.
+- **Klassik:** Das Fenster „Checkliste“ zeigt am Boden den Vorflugcheck statt der festen Liste „Vor dem Start“: oben
+  „Vorflugcheck: 2 offen“ oder „Vorflugcheck: alles klar“, darunter die Zeilen, im Kopf des Fensters der Knopf „Soll
+  merken“. Daneben steht, wogegen verglichen wird: „Soll vom 29.12.2026“, „Soll ab Werk“ oder „kein Soll gemerkt“.
+  In einem schmalen Fenster weicht diese Angabe dem Knopf. Das Fenster ist in der Anordnung ab Werk ausgeblendet.
+  Darum steht bei den Fluginstrumenten neben „Boden“ das neue Feld „Vorflugcheck“ mit „alles klar“ oder der Zahl der
+  offenen Zeilen und ihren Namen, die roten zuerst. Ein Tipp auf das Feld blendet die Checkliste ein und wieder aus.
+  Der Reiter „Turret“ hat das Fenster nicht.
+- **Leitstand:** Das Feld „Checkliste“ im Blatt „Flug“ zeigt den Vorflugcheck. Im Blatt „Leitstand“ steht es am Boden
+  an der Stelle des Felds „Quantum“. Eine Sekunde nach dem Aufsetzen wechselt das Blatt dorthin, eine Sekunde nach dem
+  Abheben zurück. Neben dem Knopf „Soll merken“ hat die Angabe zum Soll dort keinen Platz.
+- **Typ-79-C:** Der Vorflugcheck ist am Boden die erste Seite der Tafel mit den Schiffsdaten (Blätter „Lage“,
+  „Bergbau“ und „Strahl“), die Schiffsdaten folgen als nächste Seite. Oben steht „Vorflugcheck“ und „2 offen“ oder
+  „alles klar“, unten die Angabe zum Soll. Die Zeile „Soll merken, antippen“ merkt das Soll. Mit „Bedienung sperren“
+  ist auch diese Zeile gesperrt.
+- **Hinweis beim Abheben:** Hebst du im Pilotensitz ab, während eine Zeile rot ist, nennt eine Meldung einmal, welche.
+  Klassik und Leitstand zeigen die Meldung „Vorflugcheck offen“, Typ-79-C ein gelbes Banner für sieben Sekunden und
+  die Zeilen im Fernschreiber, mit eingeschalteten Tönen dazu den Hinweiston. Gewertet wird der letzte Stand am
+  Boden. Der Hinweis kommt nur, wenn das Schiff vorher fünf Sekunden stand, höchstens einmal je Minute, und nicht,
+  wenn das Spiel dazwischen länger als zehn Sekunden schwieg. Gelbe Zeilen lösen ihn nicht aus.
+- **Einstellen** (Optionen, „Vorflugcheck“): den Vorflugcheck ganz ausschalten, den Hinweis beim Abheben ausschalten,
+  jede Zeile einzeln abwählen, je Wert die Grenzen „gelb ab“ und „rot ab“ setzen und einzelne Soll-Zustände wieder
+  vergessen. „Ab“ heißt: bei diesem Wert oder darunter, verglichen wird die ganze Zahl auf dem Schirm. Bei Decoys und
+  Noise ist der Wert der Anteil am Soll in Prozent, abgerundet: Mit der Vorgabe 99 ist alles unter dem Soll gelb. Rot
+  liegt nie über Gelb. „Grenzen zurücksetzen“ stellt die Vorgabe wieder her. Die Grenzen gelten nur für den
+  Vorflugcheck. Ausgeschaltet oder ohne gewählte Zeile zeigt die Checkliste wieder „Vor dem Start“, das Feld bei den
+  Fluginstrumenten fehlt, der Leitstand behält „Quantum“, und Typ-79-C zeigt gleich die Schiffsdaten.
+- **Was der Vorflugcheck nicht weiß:** Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise
+  meldet es nur an einem Platz mit Waffensteuerung. An einem anderen Platz steht dort „nicht gemeldet“, und „Soll
+  merken“ fehlt. Die Türen meldet es als einen Zustand für das ganze Fahrzeug. Hinweise und Störungen der Triebwerke
+  zählen nur im SCM-Modus, siehe „Meldungen der Triebwerke“. Mit dem echten Spiel ist der Vorflugcheck noch nicht
+  geprüft: Ob das Spiel am Boden alle Waffen meldet und ob die Grenzen ab Werk passen, zeigt erst der Flug.
 
 **Bildstörung bei Treffern.** Verliert der Rumpf auf einen Schlag 2 % oder mehr, ruckt das Bild kurz, in Typ-79-C
 stört kurz das Bild der Röhre. Der Schalter ist unabhängig von den Animationen und heißt seit 5.13 in allen Ansichten
@@ -545,6 +607,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
+| Vorflugcheck | „Vorflugcheck am Boden“ (ab Werk an), „Hinweis beim Abheben mit roter Zeile“, je Zeile ein Schalter, je Wert die Grenzen „gelb ab“ und „rot ab“ mit „Grenzen zurücksetzen“, dazu die Liste „Gemerktes Soll“ mit „Dieses Soll vergessen“. Siehe „Vorflugcheck“ |
 | Testfunktionen | neu und am echten Spiel noch nicht erprobt, ab Werk aus: „Reduzierte Kampfansicht“ und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
 | Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
@@ -644,8 +707,8 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 
 | Blatt | Felder |
 |---|---|
-| Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Tanks und Ziel |
-| Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
+| Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Quantum mit Antrieb und Ziel. Am Boden steht statt „Quantum“ die Checkliste mit dem Vorflugcheck |
+| Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste (am Boden der Vorflugcheck) |
 | Kampf | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
 | Interdiction oder EMP (nur auf diesen Schiffen) | Gerät mit Werten ab Werk, Reichweite als Draufsicht, eigene Uhr, „Vor dem Auslösen“, Zustand |
 | Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
@@ -722,7 +785,7 @@ direkt.
 | Reiter | Blätter |
 |---|---|
 | Auto | folgt dem Modus im Spiel |
-| Flug | Lage: die Fluganzeige mit Kompassring, Tempo, Höhe, Steigrate, G-Last und Boost; daneben Assistenten und Schiffsdaten |
+| Flug | Lage: die Fluganzeige mit Kompassring, Tempo, Höhe, Steigrate, G-Last und Boost; daneben Assistenten und Schiffsdaten, am Boden mit dem Vorflugcheck als erster Seite |
 | Kampf | Waffen: Raketenwarner, Bordwaffen mit Werten ab Werk, Feuerkraft nach Entfernung, Raketen, Täuschkörper. Auf Schiffen mit Störgerät oder EMP dazu Interdiction oder EMP |
 | Turret | Turm: wie Kampf, mit den Befehlen des Turms |
 | Scan | Scan |
@@ -1303,6 +1366,28 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.20.0
+
+Neu ist der Vorflugcheck: Am Boden zeigen alle drei Ansichten Zeile für Zeile mit Ampel, ob das Schiff startklar
+ist. Genauer steht es unter „Vorflugcheck“.
+
+- **Zehn Zeilen mit Ampel:** Schilde, Rumpf, Wasserstoff, Quantum, Waffen, Decoys, Noise, Türen, Anlagen und
+  Warnleuchten, jede grün, gelb oder rot. Der Vorflugcheck zeigt nur an und löst nichts aus. Er ist ab Werk an und
+  lässt sich in den Optionen unter „Vorflugcheck“ ausschalten.
+- **Eigenes Soll je Schiff und Sitz:** „Soll merken“ hält fest, welche Waffen und wie viele Decoys und Noise an Bord
+  sein sollen. Danach steht dort etwa „Waffen 6 / 6“, „Decoys 14 / 48“, „Noise 0 / 5“. Ohne eigenes Soll gilt für
+  Decoys und Noise der Bestand ab Werk, die Waffen bleiben ohne Wertung.
+- **Wo er steht:** in der Klassik im Fenster „Checkliste“ und kurz im neuen Feld „Vorflugcheck“ bei den
+  Fluginstrumenten, im Leitstand im Feld „Checkliste“ der Blätter „Leitstand“ und „Flug“, in Typ-79-C als erste Seite
+  bei den Schiffsdaten.
+- **Einstellbar:** Jede Zeile lässt sich abwählen, und die Grenzen für Gelb und Rot stellst du je Wert selbst ein.
+- **Hinweis beim Abheben:** Hebst du mit einer roten Zeile ab, nennt eine Meldung einmal, was rot war. Abschaltbar.
+- **Geändert:** Die Checkliste von Klassik und Leitstand zeigt am Boden den Vorflugcheck statt der festen Liste „Vor
+  dem Start“. Im Blatt „Leitstand“ steht am Boden das Feld „Checkliste“ an der Stelle des Felds „Quantum“. Mit
+  ausgeschaltetem Vorflugcheck ist beides wie zuvor.
+- **Grenzen:** Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise meldet es nur an einem
+  Platz mit Waffensteuerung. Mit dem echten Spiel ist der Vorflugcheck noch nicht geprüft.
 
 ## Neu in 5.18.0
 

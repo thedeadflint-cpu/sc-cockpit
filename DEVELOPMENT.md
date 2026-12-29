@@ -219,6 +219,34 @@ messages, the program's log, the names of files, fields and switches, and the wo
   zero, so that every picture stays repeatable. The rule is tested without a browser with
   `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
   test feature gets its switch in the same section.
+- Pre-flight check (since 5.20.0, on by default): the rule is in one place, `ui/gemeinsam.js` (`VORFLUG`), and
+  applies to all three views. It only displays. The profile holds `vorflug = {an: 0|1, ab: 0|1, z: {id: 0}, s: {id:
+  [yellow, red]}, soll: {key: {t, name, w, d, n}}}`, and of that only what the player changed. Reading never writes to
+  the profile; otherwise two devices would reload each other. `VORFLUG.pruefe(packet, stockData)` has no memory and
+  returns `{zeilen: [{k, n, w, s}], zahl, offen, rot, soll, sollTag, kann, gleich}`: id, name and value in German
+  (the view translates when it shows them), level 0 in order, 1 yellow, 2 red, -1 unrated. The key of a reference is
+  the ship's class in lower case and the seat (`anvl_hornet_f7a_mk2|PILOT`, `|GUNNER`, `|CREW`). The reference holds
+  the weapons as a sorted list `[class, count]`; the serial number at the end of the reported name
+  (`BEHR_LaserCannon_S4_834300373301`) is dropped because it changes from ship to ship. A saved reference of zero
+  decoys or noise does not count as a reference; the stock supply applies then (`cm` in `schiffe.json`). Every view
+  calls `VORFLUG.neu(packet, stockData)` once per data packet. At the moment of takeoff it answers with the red lines
+  of the last state on the ground: in the pilot seat only, after five seconds of standing, at most once a minute and
+  not after ten seconds without data. Where the views show the check: Classic paints it in `renderChk` into the
+  window `chk` (rows `.ck.vf` with the classes `ok`, `warn`, `bad` and `nv`). When the window has three columns,
+  “Systems” and “Warning lights” get two each and the doors move behind the systems: that way ten lines fit into four
+  rows and no value is cut off. `chkKnopf` sets the button “Save reference”, `renderChips` the field `cVf` in the
+  flight instruments; a tap on it shows and hides the window. The Leitstand shows the same window as the field
+  `f:chk` on the “Flight” sheet and, while the ship is on the ground, on the “Leitstand” sheet in place of the
+  “Quantum” field (`BODEN` and `boden()` in `leitstand.js`; `decideView` in `klassik.html` switches as soon as
+  “landed” has held for one second). Typ-79-C puts it as the first page before the ship data (`listeSchiff` and
+  `zeilenVorflug` in `v2/blatt/blaetter.js`, rows with `marke`; the row “Save reference” carries `klick`); the notice
+  on takeoff comes from `regie.js` as a banner and on the teletype. The options (`ui/optionen.js`, section
+  “Pre-flight check”) set everything themselves and then call the view's `vorflug.neu(what)`. Their number fields are
+  called `optZ_vf_<id>_gelb` and `_rot` so that they do not collide with those of the reduced combat view: the menu
+  builds all sections at once. No state depends on color alone: filled diamond, empty diamond, cross and dash, in
+  Typ-79-C “+”, “!”, “X” and “?”. The English texts are in `ui/i18n/en_vorflug.json`. In a line's value “kein Soll”
+  is the short “no ref.” there, because the narrow fields cut off the long form. The rule is tested without a browser
+  with `pruefwerkzeug/vorflug/vorflug.cjs`, the path from the game to the picture with `vorflug/ansichten.py`.
 - Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
   those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
   reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves

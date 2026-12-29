@@ -48,7 +48,7 @@ VORGABE = {"schild": [95, 50], "rumpf": [99, 75], "h2": [90, 25], "qt": [90, 20]
 # ---------------------------------------------------------------- Texte: deutsch geschrieben, englisch wie sie dastehen sollen
 EN = {"Schilde": "Shields", "Rumpf": "Hull", "Wasserstoff": "Hydrogen", "Quantum": "Quantum", "Waffen": "Weapons", "Decoys": "Decoys", "Noise": "Noise", "Türen": "Doors",
       "Anlagen": "Systems", "Warnleuchten": "Warning lights", "geschlossen": "closed", "offen": "open", "an": "on", "keine": "none", "aus": "off", "nicht gemeldet": "not reported",
-      "kein Soll": "no reference", "Soll ab Werk": "Stock reference", "Soll merken": "Save reference", "Soll gemerkt": "Reference saved", "Soll ersetzen?": "Replace reference?",
+      "kein Soll gemerkt": "no reference saved", "Soll ab Werk": "Stock reference", "Soll merken": "Save reference", "Soll gemerkt": "Reference saved", "Soll ersetzen?": "Replace reference?",
       "alles klar": "all clear", "Vorflugcheck": "Pre-flight check", "Vorflugcheck: alles klar": "Pre-flight check: all clear", "Vorflugcheck offen": "Pre-flight check not clear",
       "antippen": "tap", "noch einmal tippen": "tap again", "Soll": "Reference", "gemerkt": "saved", "aus: Triebwerke": "off: Thrusters", "Störung: Kühlung": "Fault: Cooling",
       "Dieses Soll vergessen": "Forget this reference", "Wirklich vergessen?": "Really forget?", "Noch kein Soll gemerkt.": "No reference saved yet.",
@@ -67,7 +67,7 @@ def tx(s):
         return m.group(1) + "%"
     m = re.fullmatch(r"(\d+), kein Soll", s)
     if m:
-        return m.group(1) + ", no reference"
+        return m.group(1) + ", no ref."   # die kurze Fassung: „no reference“ schnitte das schmale Feld ab
     m = re.fullmatch(r"Vorflugcheck: (\d+) offen", s)
     if m:
         return f"Pre-flight check: {m.group(1)} open"
@@ -100,13 +100,15 @@ class Lage:
     def fenster(self):
         knopf = None if self.knopf is None else {"text": tx({"merken": "Soll merken", "gemerkt": "Soll gemerkt", "frage": "Soll ersetzen?"}[self.knopf]),
                                                 "an": self.knopf == "gemerkt", "frage": self.knopf == "frage", "sichtbar": True}
-        return {"da": True, "kopf": self.kopf, "farbe": self.farbe, "notiz": self.notiz, "zeilen": self.zeilen, "alt": 0, "knopf": knopf, "passt": True}
+        return {"da": True, "kopf": self.kopf, "farbe": self.farbe, "notiz": self.notiz, "zeilen": self.zeilen, "alt": 0, "knopf": knopf, "passt": True, "gekuerzt": []}
 
     def klassik(self):
-        return {"ansicht": "flight", "fenster": self.fenster(), "chip": {"da": True, "text": self.chip, "stufe": self.farbe}}
+        # Im Fenster mit drei Spalten steht die Angabe zum Soll auch neben dem Knopf da und ist nicht gekürzt.
+        return {"ansicht": "flight", "fenster": {**self.fenster(), "notizDa": True}, "chip": {"da": True, "text": self.chip, "stufe": self.farbe}}
 
     def leitstand(self, blatt="sheet"):
-        return {"ansicht": blatt, "feld": True, "quant": False, "fenster": self.fenster()}
+        # Das Feld des Leitstands ist schmal: Neben dem Knopf „Soll merken“ hat die Angabe zum Soll dort keinen Platz.
+        return {"ansicht": blatt, "feld": True, "quant": False, "fenster": {**self.fenster(), "notizDa": self.knopf is None}}
 
     def typ79c(self):
         reihen = [["?+!X"[s + 1], n, w, s] for n, w, s in self.zeilen]
@@ -138,9 +140,10 @@ REGEL = """() => ({ an: VORFLUG.an(), ab: VORFLUG.ab(), vorgabe: VORFLUG.istVorg
 # Das Fenster „Checkliste“ (Klassik und, als Feld im Blatt, Leitstand): Kopf mit Farbe, Notiz, Zeilen, Knopf, und ob jede Zeile ganz im Fenster steht
 FENSTER = """(() => { const $ = id => document.getElementById(id), F = $('chk'), da = !!F && !!F.getClientRects().length, st = e => e.classList.contains('bad') ? 2 : e.classList.contains('warn') ? 1 : e.classList.contains('ok') ? 0 : -1, k = $('chkSoll');
   const c = $('chkHead').style.color, farbe = c.includes('--red') ? 2 : c.includes('--amber') ? 1 : c.includes('--green') ? 0 : -1, q = da ? F.getBoundingClientRect() : null;
-  return { da, kopf: $('chkHead').textContent.trim(), farbe, notiz: $('chkNote').textContent.trim(),
+  return { da, kopf: $('chkHead').textContent.trim(), farbe, notiz: $('chkNote').textContent.trim(), notizDa: (n => !!n.getClientRects().length && n.scrollWidth <= n.clientWidth)($('chkNote')),
     zeilen: [...document.querySelectorAll('#chkList .ck.vf')].map(e => [e.querySelector('span').textContent.trim(), e.querySelector('b').textContent.trim(), st(e)]),
     alt: document.querySelectorAll('#chkList .ck:not(.vf)').length,
+    gekuerzt: [...document.querySelectorAll('#chkList .ck.vf')].filter(e => [e.querySelector('span'), e.querySelector('b')].some(x => x.scrollWidth > x.clientWidth)).map(e => e.querySelector('span').textContent.trim()),
     knopf: $('chkActs').hidden ? null : { text: k.textContent.trim(), an: k.classList.contains('on'), frage: k.classList.contains('frage'), sichtbar: !!k.getClientRects().length },
     passt: da && [...document.querySelectorAll('#chkList .ck'), $('chkHead')].every(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.left >= q.left - 1 && r.right <= q.right + 1 && r.top >= q.top - 1 && r.bottom <= q.bottom + 1; }) }; })()"""
 MELDUNG = "{ rufe: window.__vfToast || [], da: [...document.querySelectorAll('#toasts .toast')].map(t => t.textContent.trim()) }"
@@ -554,6 +557,14 @@ async def lauf(sprache, arg, b):
                 await s.schalter("vfzeile", "noise")
                 await s.schalter("vfzeile", "noise")
             await schritt("17b alle wieder gewählt", OHNE)
+
+            # ---- 17c lange Werte: ein Schiff, zu dem es keinen Bestand ab Werk gibt, mit zwölf Waffen und dreistelligem Vorrat.
+            # Die Werte „12, kein Soll“ und „120, kein Soll“ sind die längsten ohne Wertung: Kein Feld darf sie abschneiden.
+            stand.spiel(cls="XXXX_Pruefstand_Mk9", name="Prüfstand Mk IX", wpn=[f"KLWE_LaserRepeater_S3_8343003735{i:02d}" for i in range(12)], decoy=120, noise=24)
+            LANG = Lage(grund(("12, kein Soll", -1), ("120, kein Soll", -1), ("24, kein Soll", -1)), "kein Soll gemerkt", "merken")
+            await schritt("17c Schiff ohne Bestand ab Werk, zwölf Waffen: „kein Soll“ steht überall ganz da", LANG)
+            stand.spiel(cls=F7A["cls"], name=F7A["name"], wpn=SECHS[:5], decoy=14, noise=0)
+            await schritt("17d zurück im Beispielschiff", OHNE)
 
             # ---- 18 Leitstand, Blatt „Flug“
             await leitstand.pg.evaluate("() => pickView('flight')")

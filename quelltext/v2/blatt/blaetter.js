@@ -107,7 +107,7 @@ function zeilenVorflug(r) {
     klick: () => { const s = VORFLUG.pruefe(W.f, sd()); if (!s.kann || s.gleich) return; if (s.soll === 'eigen' && VF.frage < performance.now()) VF.frage = performance.now() + 3500; else { VF.frage = 0; VORFLUG.merke(W.f); } } });
   return z;
 }
-const sollText = r => r.soll === 'eigen' ? (r.sollTag ? UF('Soll vom {0}', typeof DATUM === 'function' ? DATUM(r.sollTag) : r.sollTag) : U('Soll gemerkt')) : U(r.soll === 'werk' ? 'Soll ab Werk' : 'kein Soll');
+const sollText = r => r.soll === 'eigen' ? (r.sollTag ? UF('Soll vom {0}', typeof DATUM === 'function' ? DATUM(r.sollTag) : r.sollTag) : U('Soll gemerkt')) : U(r.soll === 'werk' ? 'Soll ab Werk' : 'kein Soll gemerkt');
 function listeSchiff(R, zu) {
   const daten = listeDaten(); if (!vorflugDa()) return daten;
   // Erste Seite der Check, aufgefüllt auf volle Seiten, dann die Schiffsdaten. Wie viele Zeilen eine Seite fasst, steht nach dem ersten Malen fest.

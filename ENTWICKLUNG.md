@@ -214,6 +214,35 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild
   wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel
   bis ins Bild mit `gefecht/ansichten.py`. Eine weitere Testfunktion bekommt ihren Schalter im selben Abschnitt.
+- Vorflugcheck (seit 5.20.0, ab Werk an): Die Regel steht einmal in `ui/gemeinsam.js` (`VORFLUG`) und gilt für alle
+  drei Ansichten. Sie zeigt nur an. Im Profil steht `vorflug = {an: 0|1, ab: 0|1, z: {kennung: 0}, s: {kennung:
+  [gelb, rot]}, soll: {schlüssel: {t, name, w, d, n}}}` und davon nur, was der Spieler geändert hat. Lesen schreibt
+  nie ins Profil, sonst laden sich zwei Geräte gegenseitig neu. `VORFLUG.pruefe(paket, werksdaten)` hat kein
+  Gedächtnis und liefert `{zeilen: [{k, n, w, s}], zahl, offen, rot, soll, sollTag, kann, gleich}`: Kennung, Name und
+  Wert auf Deutsch (die Ansicht übersetzt beim Zeigen), Stufe 0 in Ordnung, 1 gelb, 2 rot, -1 ohne Wertung. Der
+  Schlüssel eines Solls ist die Klasse des Schiffs in Kleinbuchstaben und der Sitz (`anvl_hornet_f7a_mk2|PILOT`,
+  `|GUNNER`, `|CREW`). Die Waffen stehen im Soll als sortierte Liste `[Klasse, Anzahl]`; die laufende Nummer am Ende
+  des gemeldeten Namens (`BEHR_LaserCannon_S4_834300373301`) fällt weg, sie wechselt von Schiff zu Schiff. Ein
+  gemerktes Soll von null Decoys oder Noise gilt nicht als Soll, dann gilt der Bestand ab Werk (`cm` in
+  `schiffe.json`). `VORFLUG.neu(paket, werksdaten)` ruft jede Ansicht einmal je Datenpaket. Es antwortet im Augenblick
+  des Abhebens mit den roten Zeilen des letzten Stands am Boden: nur im Pilotensitz, nach fünf Sekunden Stand,
+  höchstens einmal je Minute und nicht nach zehn Sekunden ohne Daten. Wo die Ansichten den Check zeigen: Die Klassik
+  malt ihn in `renderChk` ins Fenster `chk` (Zeilen `.ck.vf` mit den Klassen `ok`, `warn`, `bad` und `nv`). Hat das
+  Fenster drei Spalten, bekommen „Anlagen“ und „Warnleuchten“ je zwei, und die Türen rücken hinter die Anlagen: So
+  passen zehn Zeilen in vier Reihen, und kein Wert wird abgeschnitten. Den Knopf „Soll merken“ stellt `chkKnopf`, das
+  Feld `cVf` bei den Fluginstrumenten `renderChips`; ein Tipp darauf blendet das Fenster ein und aus. Der Leitstand
+  zeigt dasselbe Fenster als Feld `f:chk` im Blatt „Flug“ und, solange das Schiff am Boden steht, im Blatt
+  „Leitstand“ an der Stelle des Felds „Quantum“ (`BODEN` und `boden()` in `leitstand.js`; `decideView` in
+  `klassik.html` schaltet um, sobald „gelandet“ eine Sekunde gilt). Typ-79-C stellt ihn als erste Seite vor die
+  Schiffsdaten (`listeSchiff` und `zeilenVorflug` in `v2/blatt/blaetter.js`, Zeilen mit `marke`, die Zeile „Soll
+  merken“ trägt `klick`); der Hinweis beim Abheben kommt in `regie.js` als Banner und Fernschreiber. Die Optionen
+  (`ui/optionen.js`, Abschnitt „Vorflugcheck“) setzen alles selbst und rufen danach `vorflug.neu(was)` der Ansicht.
+  Ihre Zahlenfelder heißen `optZ_vf_<kennung>_gelb` und `_rot`, damit sie sich nicht mit denen der reduzierten
+  Kampfansicht überschneiden: Das Menü baut alle Abschnitte zugleich. Kein Zustand hängt allein an der Farbe: gefüllte
+  Raute, leere Raute, Kreuz und Strich, in Typ-79-C „+“, „!“, „X“ und „?“. Die englischen Texte stehen in
+  `ui/i18n/en_vorflug.json`. Im Wert einer Zeile heißt „kein Soll“ dort kurz „no ref.“, weil die schmalen Felder die
+  lange Fassung abschneiden. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/vorflug/vorflug.cjs`, der Weg vom
+  Spiel bis ins Bild mit `vorflug/ansichten.py`.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
