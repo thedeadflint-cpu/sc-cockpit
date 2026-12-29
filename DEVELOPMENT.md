@@ -25,6 +25,8 @@ source code, file names, switches and the workflows under Actions are German and
 4. After changes to the data stream, to trading or to a view: `python3 pruefwerkzeug/stabil/stabil.py`. It checks on
    Classic and Leitstand what has applied to long sessions since 5.4, see `pruefwerkzeug/stabil/README.md`. It does
    not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`.
+5. After changes to the trade routes, their filters or the windows of the trading tab, also run
+   `python3 pruefwerkzeug/handel/rundreise.py` (all three views, German and English, without game and without internet).
 
 Patches against a package apply in the main folder with `git apply -p1`.
 
@@ -369,6 +371,41 @@ encrypted in the file; in memory they stay as they are. They are converted only 
   `schutz_windows_test.go` (runs only on Windows or Wine). In the test browser,
   `pruefwerkzeug/einrichtung/einrichtung.cjs` plays through the update from 5.14.4, the update that is taken back and
   the folder on another PC.
+
+### Trading: round trip, return cargo, my routes (since 5.18.0)
+
+The trade routes are calculated by `routen` in `bridge/handel_uex.go`, the measured runs by `fahrten` and `strecken`
+in `bridge/handel.go`. The windows for all three views are in `ui/handel.js` (`H.filter`, `H.route`, `H.strecken`).
+Rules when changing them:
+
+- **Round trip.** Every route is A to B and back to A. Loaded, a leg takes as long as the player has measured it with
+  the selected ship (from `fahrtAb` runs, median of the latest `fahrtFenster`), otherwise way plus loading time. The
+  way without loading is the quantum flight, or the measurement without the loading time if the leg or its opposite
+  direction is measured (at least the flight). An empty return counts the way only. This keeps loaded and empty legs
+  within one loading time of each other; if you change it, check `TestRueckfracht` and `TestEigeneRouten`.
+- **Return cargo** only counts if it raises the round trip's profit per hour (or the duration is unknown). It is
+  bought at the place of the destination and sold at the place of the purchase, not necessarily at the same terminal.
+  The system filter does not apply to it, all other filters do. Money for its purchase: balance plus the outbound
+  profit minus the reserve; a fixed budget applies per purchase.
+- **Place filters** (automatic loading, not on planets and moons, excluded places) and the maximum age apply to
+  purchase, sale, return cargo and cargo on board. A place is `name|system` (`uexTerminal.ort`).
+- **Containers.** `gemeinsam` returns the sizes both purchase and sale trade, `packen` the largest quantity that can
+  be made up of them. `kiste` in the answer is the largest common size, whatever the quantity. If UEX names the sizes
+  for only one of the two places, they apply to both. Without any sizes the quantity stays unchanged; only the filter
+  “Only containers of at least” drops such routes.
+- **A new UEX field** in the cache: raise `uexFassung`. A cache with a lower version stays valid until the new one
+  has arrived and is then loaded once completely (`TestUEXFassung`). Test tools that write their own cache set `"V"`
+  to the current version, otherwise the program loads real prices over it.
+- **A new filter** needs: a field in `routenFilter`, a default in `VORGABE`, a field in the request (`laden`), a line
+  in the window (`H.filter`), the count in `H.aktiv` (if it hides routes or limits quantities), an English text.
+  `VORGABE` also applies to profiles from older versions: what is on there is on for everyone after the update.
+- **My routes.** Only what the `Game.log` reported counts (not `Hand`), sold completely at one other place, without
+  lost cargo, between `fahrtMin` and `fahrtMax`. Purchases made before the first cargo of the same leg was sold
+  belong to the same run. For the trade routes, the place from the ledger must match exactly one UEX trading place
+  (`terminalsAn`), otherwise the estimate stays.
+- **Testing:** `pruefwerkzeug/handel/rundreise.py` creates prices (as a cache) and ledger itself and checks the list,
+  the windows, every filter on its own, the plan with return cargo, phone width and the English texts. Tests in the
+  program: `handel_routen_test.go`.
 
 ### Measurement log
 

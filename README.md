@@ -1,4 +1,4 @@
-# SC Cockpit 5.15.1
+# SC Cockpit 5.18.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -702,10 +702,41 @@ plan”. When you buy the goods in game, the plan fills in by itself; when you s
 out profit, return and kaUEC/h, and the ledger records it. Trades without a plan are recorded too.
 
 - **Trade routes**: your location and last flown ship are preselected. Filter by quantity, budget,
-  systems, stock and demand; sort by profit, kaUEC/h, return, investment or distance. kaUEC/h
-  (thousand aUEC per hour) is an estimate for the round trip: flight time there and back plus 10 minutes for
-  loading and unloading, adjustable in the filters. Flight times are calculated
-  from the UEX distance and the speed and acceleration of the ship’s stock quantum drive, without takeoff, landing or jump points.
+  systems, stock and demand; sort by profit, kaUEC/h, return, investment or distance. “On board” shows the best places
+  to sell cargo you already carry.
+- **Round trip and return cargo**: every route is calculated as a round trip, out with the goods and back to the
+  purchase place. With “Return cargo” (button above the list, on by default) SC Cockpit looks at the destination for
+  the goods that earn most back at the purchase place. The list then shows the profit there and back and names the
+  return cargo with its share. It only counts if it raises the round trip's profit per hour, because loading and
+  unloading a second time costs time. The route's window lists both cargoes, and “Save as plan” can save both plans.
+  The money for the return cargo is what you have after selling the outbound cargo. The system filter applies to the
+  destination; the way back always leads to the purchase place.
+- **kaUEC/h** (thousand aUEC per hour) is an estimate for the whole round trip: profit there and back, divided by the
+  flight time there and back plus 10 minutes for loading and unloading per cargo run, adjustable in the filters. An
+  empty return counts as flight only. Flight times are calculated from the UEX distance and the speed and
+  acceleration of the ship’s stock quantum drive, without takeoff, landing or jump points.
+- **My routes, measured duration**: for every trade SC Cockpit detects in the `Game.log`, it measures the time from
+  the purchase to the last sale. This includes loading, takeoff, flight, jump points, landing, waiting and breaks; the
+  loading time alone cannot be derived from it. “My routes” (button next to the trade log) shows runs, typical time,
+  typical profit and kaUEC/h per route and ship. Typical means the median of the latest 20 runs, so a single
+  interruption barely shifts it. From three runs with the same ship, the trade routes use the measured duration on
+  that leg instead of the estimate, and the number of runs follows kaUEC/h, for example “(12×)”. The empty return of a
+  measured leg is estimated as the measured duration without the loading time from the filters. Measured legs usually
+  show less kaUEC/h than legs never flown: the measurement includes takeoff, landing and waiting, which the estimate
+  does not know. Only runs sold completely at one other place count; manual entries, runs with lost cargo and runs
+  shorter than a minute or longer than three hours do not, and two goods on the same trip are one run. Switch off:
+  filters, “Use the measured duration of my own routes”.
+- **Filters for places, money, prices and containers**: the “Filters” button shows how many are active. “Only places
+  with automatic loading and unloading” follows UEX (on 29.12.2026: all cities, most space stations, no outpost). “No
+  places on planets and moons” leaves space stations and Levski. “Exclude a place” removes a place as purchase and as
+  sale place from all routes, also for return cargo and cargo on board; one tap in a route's window does it, and the
+  filters allow it again. “Minimum reserve” stays in your account, purchases use only the rest. “Prices no older
+  than” drops prices reported longer ago than the chosen time (12 hours to 7 days). “Only containers of at least” 8,
+  16, 24 or 32 SCU: UEX reports the container sizes per commodity and terminal. A route's quantity is always made up
+  of containers both places trade (“Limited by: Container size” if cargo space stays free for that reason); with the
+  filter only containers of the chosen size or larger count, which shortens loading by hand, and routes without sizes
+  from UEX drop out. If the destination only takes smaller containers than the purchase place offers, the route's
+  window warns.
 - **Trade log**: planned, open, partly sold, completed or lost. “🐞 Bug” writes off vanished cargo as a
   loss at its purchase cost, and this can be undone.
 - **Finances**: the game only reports the balance. SC Cockpit matches each change to a trade or a
@@ -921,6 +952,35 @@ and `browser-profil` (a browser profile used only for the dashboard). Since 5.15
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
 
+
+## New in 5.18.0
+
+Trading calculates the whole round trip with return cargo, learns from your own runs how long a route takes, and has
+six new filters. “Trading” above has the details.
+
+- **Return cargo.** For every route, SC Cockpit looks at the destination for the goods that earn most back at the
+  purchase place. The list shows the profit there and back and names the return cargo with its share; kaUEC/h applies
+  to the whole round trip. Return cargo only counts if it raises the round trip's profit per hour. “Save as plan” can
+  save both plans. The “Return cargo” button above the list switches it off.
+- **My routes.** For every trade, SC Cockpit measures the time from purchase to sale from the `Game.log`. The table
+  “My routes” (next to the trade log) shows runs, typical time, typical profit and kaUEC/h per route and ship. Typical
+  means the median of the latest 20 runs, so a single interruption distorts little.
+- **Measured instead of estimated duration.** From three runs with the same ship, the trade routes use your measured
+  duration on that leg. The number of runs then follows kaUEC/h, for example “(12×)”. Measured legs usually show less
+  kaUEC/h than legs never flown: the measurement includes takeoff, landing and waiting, which the estimate does not
+  know.
+- **Six filters:** only places with automatic loading and unloading, no places on planets and moons, exclude single
+  places (also with one tap in a route's window), a minimum reserve in your account, a maximum age of prices, only
+  containers of at least 8, 16, 24 or 32 SCU. The “Filters” button shows how many are active.
+- **Container sizes.** A route's quantity can always be made up of containers that both the purchase and the sale
+  place trade according to UEX. If the destination only takes smaller containers than the purchase place offers, the
+  route's window warns.
+- **Changed:** the minutes for loading and unloading (10 by default) count per cargo run, previously once per round
+  trip. Without return cargo the figure stays the same. After the update SC Cockpit loads the prices once anew
+  because container sizes are added.
+- **Limits:** only what the `Game.log` reports is measured; without “Evaluate the game's Game.log” (options, off by
+  default) no run is added, and the table says so. Automatic loading, container sizes and prices are reported to UEX
+  by players and may be wrong or out of date. None of this has been tested with the real game yet.
 
 ## New in 5.15.1
 
@@ -1699,7 +1759,49 @@ before this version. The workflow only publishes if both succeed: that this vers
 not run `gh attestation verify` myself from here. The checks of the views did not run: only the version number
 changed in the program.
 
-Not tested: the new features of 5.15 under real Windows: whether the data protection interface (DPAPI) protects and
+5.18.0 (trading: round trip with return cargo, measured duration of your own routes, six filters), tested in the test
+browser against the running program, with the tests in the program and once against the real UEX prices. The new test
+tool `pruefwerkzeug/handel/rundreise.py`, 152 points, all passed, starts the program itself with invented prices and
+an invented ledger, without game and without internet, and checks Classic, Leitstand and Typ-79-C, each in German and
+English. The list: the round trip's profit, the return cargo line with its share, the number of your own runs behind
+kaUEC/h; the “Return cargo” button switches it off and on again for all routes, and “Filters” counts the active ones.
+The route's window: outbound and return cargo with prices, quantities and containers, the round trip time, for a
+measured leg the number of runs and the sentence about the estimated empty return, the warning when the destination
+only takes smaller containers, and “Exclude sale place”. The “Filters” window: all new lines, excluding and
+re-allowing places; filters set by hand take effect and are stored in the profile, “Defaults” resets everything. In
+addition every filter on its own through the page: return cargo off, automatic loading and unloading only, no places
+on planets and moons, a place excluded, prices no older than 24 hours, only containers of at least 16 SCU, minimum
+reserve, illegal goods also as return cargo, measured duration off. “Save as plan” creates two plans with the tick
+(there and back) and one without it. The “My routes” window: the table with the median of time and profit per route
+and ship, and the note when the `Game.log` is not being read. At 390 and 320 points width all three windows fit, and
+the table's values stand under the route with their names. Typ-79-C: the rows of the sheet, the keys “Return cargo”,
+“Filters” and “My routes”, both windows. In English no German word remains in list and windows, and the program
+loads nothing during the check. Six new tests in the program with 100 check points (`handel_routen_test.go`) cover
+reading and packing container sizes, every filter, reserve and budget, return cargo (when it counts, its money,
+illegal goods, the system filter), the round trip time (measured, estimated, only the opposite direction measured),
+which runs count, the median and the limit of 20 runs, the whole way from `Game.log` lines, and the cache of older
+versions. All tests of the program pass. Counter-check: 42 faults built into the calculation on purpose and 24 into
+the interface. Six of them went unnoticed at first: unknown container sizes with the container filter, the limit of
+the latest 20 runs, the sentence about the empty return, the container line in the route's window, the switch for
+the measured duration in the “Filters” window, and the “Return cargo” button in Classic and Leitstand. Tests and
+test tool were extended for them and now detect all 66. Once against the real UEX (29.12.2026): the program loaded
+114 terminals and 2,597 prices into the new cache; almost every price names container sizes, 51 terminals load
+automatically. The calculation took 2 to 14 milliseconds per request, also with “From anywhere” and a large freighter,
+and the filters reduced the hits plausibly. Found and fixed on the way: with small quantities the route's window
+wrongly warned about containers being too small, and the “My routes” table stuck out over the edge on phones. Long
+sessions (`stabil.py`, Classic and Leitstand): 65 of 65 passed, run before the last small changes (version number,
+one dictionary entry, the demo's sample data). The operation test of Typ-79-C (`typ79/bedienung.cjs`), landscape and
+portrait, 213 of 213 each: the new keys can be hit as well. The Windows program builds. Looked at: list, route
+window, filters and “My routes” in all three views, and the phone width. The other checks of the views (painting in
+pieces and quiet state of Typ-79-C, chooser at startup, figure, damage, setup) did not run: only the “Trading” tab
+and its windows changed.
+
+Not tested: trading from 5.18 with the real game: whether the measured duration from a real `Game.log` is right (I
+staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
+that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says
+about automatic loading and container sizes matches what the terminals in the game really offer. How well the
+estimated empty return of a measured leg fits will only show in practice. Also not tested: the new features of 5.15
+under real Windows: whether the data protection interface (DPAPI) protects and
 opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
 connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
 game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle

@@ -1,4 +1,4 @@
-# SC Cockpit 5.15.1
+# SC Cockpit 5.18.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -829,13 +829,52 @@ kaUEC/h aus, und das Kassenbuch bucht mit. Auch ohne Plan wird jeder Handel erfa
 steht nur das beste Ziel in der Liste. Im Filter wählst du
 ein anderes bisher geflogenes Schiff, Menge, Budget, Systeme, Sortierung (Gewinn, kaUEC/h, Rendite,
 Investition, Weg) und ob Lagerbestand oder Nachfrage ignoriert werden. „An Bord“ zeigt die besten
-Verkaufsorte für Fracht, die du schon hast. kaUEC/h (tausend aUEC je Stunde) ist eine
-Schätzung für die ganze Rundreise: Flugzeit hin und zurück plus 10 Minuten zum Be- und Entladen, im
-Filter änderbar. Die Flugzeit ist aus der Entfernung laut UEX und aus Tempo und Beschleunigung des
+Verkaufsorte für Fracht, die du schon hast.
+
+**Rundreise und Rückfracht.** Jede Route ist als Rundreise gerechnet: mit der Ware hin und zurück zum Einkaufsort. Mit
+„Rückfracht“ (Taste über der Liste, ab Werk an) sucht SC Cockpit am Ziel die Ware, die am Einkaufsort am meisten
+einbringt. Oben rechts steht dann der Gewinn hin und zurück, darunter die Rückfracht mit ihrem Anteil. Sie zählt nur
+mit, wenn die Rundreise damit je Stunde mehr bringt, denn das zweite Be- und Entladen kostet Zeit. Im Fenster der Route
+stehen beide Ladungen einzeln, und „Als Plan übernehmen“ legt auf Wunsch beide Pläne an. Für den Einkauf der
+Rückfracht rechnet SC Cockpit mit dem Geld, das nach dem Verkauf der Hinfracht da ist. Der Filter für die Systeme gilt
+für das Ziel; der Rückweg führt immer zum Einkaufsort.
+
+kaUEC/h (tausend aUEC je Stunde) ist eine Schätzung für die ganze Rundreise: Gewinn hin und zurück, geteilt durch
+Flugzeit hin und zurück plus 10 Minuten zum Be- und Entladen je Ladung, im Filter änderbar. Leer zurück zählt nur der
+Flug. Die Flugzeit ist aus der Entfernung laut UEX und aus Tempo und Beschleunigung des
 Quantumantriebs gerechnet, den das Schiff ab Werk hat. Die ETA der UEX-Website steht zum Vergleich in den
 Einzelheiten einer Route; UEX rechnet sie für jedes Schiff mit demselben Durchschnittstempo. Start, Landung und Sprungpunkte kommen dazu,
-und zwischen Orten am selben Planeten zählt UEX keine Strecke, die Schätzung ist dort also zu gut. Im
-Trading-Log zählt dagegen die gemessene Zeit vom Einkauf bis zum Verkauf, ohne Rückflug.
+und zwischen Orten am selben Planeten zählt UEX keine Strecke, die Schätzung ist dort also zu gut.
+
+**Eigene Routen: gemessene Dauer.** Bei jedem Handel, den SC Cockpit in der `Game.log` erkennt, misst es die Zeit vom
+Einkauf bis zum letzten Verkauf. Darin stecken Beladen, Start, Flug, Sprungpunkte, Landung, Wartezeiten und Pausen;
+die reine Ladezeit lässt sich daraus nicht ablesen. „Eigene Routen“ (Taste bei den Trading-Logs) zeigt je Route und
+Schiff die Zahl der Durchgänge, die typische Dauer, den typischen Gewinn und kaUEC/h. Typisch heißt Median der letzten
+20 Durchgänge: Eine einzelne Unterbrechung verfälscht ihn kaum, anders als den Durchschnitt. Ab drei Durchgängen mit
+demselben Schiff rechnet das Handelspotenzial auf dieser Strecke mit der gemessenen Dauer statt mit der Schätzung;
+hinter kaUEC/h steht dann die Zahl der Durchgänge, etwa „(12×)“. Den leeren Rückweg einer gemessenen Strecke schätzt
+SC Cockpit als gemessene Dauer ohne die Ladezeit aus dem Filter. Gemessene Strecken zeigen meist weniger kaUEC/h als
+nie geflogene: In der Messung stecken Start, Landung und Wartezeiten, die die Schätzung nicht kennt. Es zählt nur, was
+an einem einzigen anderen Ort ganz verkauft wurde. Von Hand Eingetragenes, Durchgänge mit verlorener Fracht und solche
+unter einer Minute oder über drei Stunden zählen nicht; zwei Waren auf derselben Fahrt sind ein Durchgang. Abschalten:
+Filter, „Gemessene Dauer meiner eigenen Routen nutzen“.
+
+**Filter für Orte, Geld, Preise und Kisten.** Die Taste „Filter“ zeigt, wie viele Filter gerade wirken.
+
+- „Nur Orte mit automatischem Be- und Entladen“: nach den Angaben von UEX. Am 29.12.2026 hatten das alle Städte, die
+  meisten Raumstationen und kein Außenposten.
+- „Keine Orte auf Planeten und Monden“: Es bleiben Raumstationen und Levski.
+- „Ort ausschließen“: nimmt einen Ort als Einkaufs- und als Verkaufsort aus allen Routen, auch für die Rückfracht und
+  für Fracht an Bord. Im Fenster einer Route geht das mit einem Tipp, im Filter lässt du ihn wieder zu.
+- „Mindestreserve“: So viel bleibt auf dem Konto, eingekauft wird nur mit dem Rest.
+- „Preise höchstens so alt“: lässt Preise aus, deren Meldung älter ist als die gewählte Zeit (12 Stunden bis 7 Tage).
+- „Nur Kisten ab“ 8, 16, 24 oder 32 SCU: UEX meldet je Ware und Terminal, in welchen Kistengrößen gehandelt wird. Die
+  Menge einer Route ist immer so gerechnet, dass sie sich aus Kisten zusammensetzen lässt, die beide Orte handeln;
+  bleibt deshalb Frachtraum frei, steht „Begrenzt durch: Kistengröße“ dabei. Mit dem Filter zählen nur Kisten ab der
+  gewählten Größe, das verkürzt das Laden von Hand. Routen, zu denen UEX keine Größen meldet, fallen dann heraus.
+  Nimmt das Ziel nur kleinere Kisten, als der Einkaufsort anbietet, warnt das Fenster der Route.
+
+Im Trading-Log zählt die gemessene Zeit vom Einkauf bis zum Verkauf, ohne Rückflug.
 
 **Trading-Logs.** Jeder Vorgang ist geplant, offen, teilweise verkauft, abgeschlossen oder verloren.
 Bei mehreren Käufen derselben Ware wird der älteste zuerst verkauft. „🐞 Bug“ bucht
@@ -1184,6 +1223,36 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.18.0
+
+Trading rechnet die ganze Rundreise mit Rückfracht, lernt aus deinen eigenen Fahrten, wie lange eine Route dauert, und
+hat sechs neue Filter. Alles steht unter „Trading“ genauer.
+
+- **Rückfracht.** Zu jeder Route sucht SC Cockpit am Ziel die Ware, die am Einkaufsort am meisten einbringt. Die Liste
+  zeigt den Gewinn hin und zurück und nennt die Rückfracht mit ihrem Anteil; kaUEC/h gilt für die ganze Rundreise.
+  Rückfracht zählt nur mit, wenn die Rundreise damit je Stunde mehr bringt. „Als Plan übernehmen“ legt auf Wunsch
+  beide Pläne an. Die Taste „Rückfracht“ über der Liste schaltet das ab.
+- **Eigene Routen.** SC Cockpit misst bei jedem Handel aus der `Game.log` die Zeit vom Einkauf bis zum Verkauf. Die
+  Tabelle „Eigene Routen“ (bei den Trading-Logs) zeigt je Route und Schiff die Durchgänge, die typische Dauer, den
+  typischen Gewinn und kaUEC/h. Typisch ist der Median der letzten 20 Durchgänge, damit eine einzelne Unterbrechung
+  wenig verfälscht.
+- **Gemessene statt geschätzter Dauer.** Ab drei Durchgängen mit demselben Schiff rechnet das Handelspotenzial auf
+  dieser Strecke mit deiner gemessenen Dauer. Hinter kaUEC/h steht dann die Zahl der Durchgänge, etwa „(12×)“.
+  Gemessene Strecken zeigen meist weniger kaUEC/h als nie geflogene: In der Messung stecken Start, Landung und
+  Wartezeiten, die die Schätzung nicht kennt.
+- **Sechs Filter:** nur Orte mit automatischem Be- und Entladen, keine Orte auf Planeten und Monden, einzelne Orte
+  ausschließen (auch mit einem Tipp im Fenster der Route), Mindestreserve auf dem Konto, Höchstalter der Preise, nur
+  Kisten ab 8, 16, 24 oder 32 SCU. Die Taste „Filter“ zeigt, wie viele gerade wirken.
+- **Kistengrößen.** Die Menge einer Route lässt sich immer aus Kisten zusammensetzen, die Einkaufs- und Verkaufsort
+  laut UEX handeln. Nimmt das Ziel nur kleinere Kisten, als der Einkaufsort anbietet, warnt das Fenster der Route.
+- **Geändert:** Die Minuten zum Be- und Entladen (ab Werk 10) zählen je Ladung, bisher einmal je Rundreise. Ohne
+  Rückfracht bleibt die Zahl gleich. Nach dem Update lädt SC Cockpit die Preise einmal neu, weil die Kistengrößen
+  dazukommen.
+- **Grenzen:** Gemessen ist nur, was die `Game.log` meldet; ohne „Game.log des Spiels auswerten“ (Optionen, ab Werk
+  aus) kommt kein Durchgang dazu, und die Tabelle sagt das. Automatisches Beladen, Kistengrößen und Preise sind
+  Angaben von Spielern an UEX und können falsch oder veraltet sein. Mit dem echten Spiel ist das alles noch nicht
+  geprüft.
 
 ## Neu in 5.15.1
 
@@ -2068,9 +2137,59 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   veröffentlicht nur, wenn beides gelingt: Dass es diese Version gibt, heißt, dass es gelungen ist. Den Aufruf
   `gh attestation verify` konnte ich von hier nicht selbst ausführen. Nicht gelaufen sind die Prüfungen der
   Ansichten: Am Programm hat sich nur die Versionsnummer geändert.
+- **5.18.0** (Trading: Rundreise mit Rückfracht, gemessene Dauer der eigenen Routen, sechs Filter): geprüft im
+  Test-Browser am laufenden Programm, mit den Tests im Programm und einmal gegen die echten Preise von UEX.
+  - Neues Prüfwerkzeug `pruefwerkzeug/handel/rundreise.py`, 152 Punkte, alle bestanden. Es startet das Programm
+    selbst, mit erfundenen Preisen und einem erfundenen Kassenbuch, ohne Spiel und ohne Internet, und prüft Klassik,
+    Leitstand und Typ-79-C, je auf Deutsch und Englisch.
+    - Liste: der Gewinn der Rundreise, die Zeile der Rückfracht mit ihrem Anteil, hinter kaUEC/h die Zahl der eigenen
+      Durchgänge. Die Taste „Rückfracht“ schaltet sie für alle Routen ab und wieder an, „Filter“ zählt die aktiven.
+    - Fenster der Route: Hin- und Rückfracht mit Preisen, Mengen und Kisten, die Dauer der Rundreise, bei einer
+      gemessenen Strecke die Zahl der Durchgänge und der Satz zum geschätzten leeren Rückweg, die Warnung, wenn das
+      Ziel nur kleinere Kisten nimmt, und „Verkaufsort ausschließen“.
+    - Fenster „Filter“: alle neuen Zeilen, Orte ausschließen und wieder zulassen. Von Hand gesetzte Filter wirken und
+      stehen im Profil, „Vorgaben“ stellt alles zurück. Dazu jeder Filter einzeln über die Seite: Rückfracht aus, nur
+      automatisches Be- und Entladen, keine Orte auf Planeten und Monden, Ort ausgeschlossen, Preise höchstens 24
+      Stunden alt, nur Kisten ab 16 SCU, Mindestreserve, verbotene Ware auch als Rückfracht, gemessene Dauer aus.
+    - „Als Plan übernehmen“ legt mit dem Haken zwei Pläne an (hin und zurück), ohne ihn einen.
+    - Fenster „Eigene Routen“: die Tabelle mit dem Median von Dauer und Gewinn je Route und Schiff und der Hinweis,
+      wenn die `Game.log` nicht mitgelesen wird. Auf 390 und 320 Punkten Breite passen alle drei Fenster, und die
+      Werte der Tabelle stehen mit ihrem Namen unter der Route.
+    - Typ-79-C: die Zeilen des Blatts, die Tasten „Rückfracht“, „Filter“ und „Eigene Routen“, beide Fenster.
+    - Im Englischen bleibt in Liste und Fenstern kein deutsches Wort stehen. Das Programm lädt während der Prüfung
+      nichts nach.
+  - Sechs neue Tests im Programm mit 100 Prüfpunkten (`handel_routen_test.go`): Kistengrößen lesen und packen, jeder
+    Filter, Reserve und Budget, Rückfracht (wann sie zählt, ihr Geld, verbotene Ware, Systemfilter), die Dauer der
+    Rundreise (gemessen, geschätzt, nur die Gegenrichtung gemessen), welche Durchgänge zählen, Median und die Grenze
+    von 20 Durchgängen, der ganze Weg aus Zeilen der `Game.log`, der Zwischenspeicher älterer Versionen. Alle Tests
+    des Programms laufen durch.
+  - Gegenprobe: 42 absichtlich eingebaute Fehler in der Rechnung und 24 in der Oberfläche. Sechs davon fielen
+    zunächst nicht auf: unbekannte Kistengrößen mit dem Kistenfilter, die Grenze der letzten 20 Durchgänge, der Satz
+    zum leeren Rückweg, die Kistenzeile im Fenster der Route, der Schalter für die gemessene Dauer im Filterfenster
+    und die Taste „Rückfracht“ in Klassik und Leitstand. Tests und Prüfwerkzeug sind dafür ergänzt und erkennen
+    jetzt alle 66.
+  - Einmal gegen das echte UEX (29.12.2026): Das Programm lud 114 Terminals und 2.597 Preise in den neuen
+    Zwischenspeicher. Fast jeder Preis nennt Kistengrößen, 51 Terminals laden automatisch. Die Rechnung brauchte je
+    Anfrage 2 bis 14 Millisekunden, auch mit „Ab überall“ und einem großen Frachter, und die Filter verringerten die
+    Treffer nachvollziehbar.
+  - Dabei gefunden und behoben: Bei kleinen Mengen warnte das Fenster der Route fälschlich vor zu kleinen Kisten, und
+    die Tabelle „Eigene Routen“ ragte auf Handys über den Rand.
+  - Lange Sitzungen (`stabil.py`, Klassik und Leitstand): 65 von 65 bestanden, gelaufen vor den letzten
+    Kleinigkeiten (Versionsnummer, ein Eintrag im Wörterbuch, Beispieldaten der Demo). Bedienprobe von Typ-79-C
+    (`typ79/bedienung.cjs`), quer und hochkant je 213 von 213: Auch die neuen Tasten sind zu treffen.
+  - Das Windows-Programm lässt sich bauen. Angesehen: Liste, Fenster der Route, Filter und „Eigene Routen“ in allen
+    drei Ansichten, dazu die Handybreite.
+
+  Nicht gelaufen sind die übrigen Prüfungen der Ansichten (Malen in Stücken und Ruhe von Typ-79-C, Auswahl beim
+  Start, Figur, Schaden, Einrichtung): Geändert haben sich nur der Reiter „Trading“ und seine Fenster.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- Trading ab 5.18 mit dem echten Spiel: ob die gemessene Dauer aus einer echten `Game.log` stimmt (die Zeilen für
+  Einkauf und Verkauf habe ich gestellt, gelesen werden sie wie bisher), ob das Spiel und UEX die Orte so schreiben,
+  dass eine gemessene Strecke ihrem Handelsort zugeordnet wird (sonst bleibt es dort bei der Schätzung), und ob die
+  Angaben von UEX zu automatischem Beladen und Kistengrößen zu dem passen, was die Terminals im Spiel wirklich
+  anbieten. Wie gut der geschätzte leere Rückweg einer gemessenen Strecke trifft, zeigt erst die Praxis,
 - die Neuerungen von 5.15 unter echtem Windows: ob die Datenschutz-Schnittstelle (DPAPI) dort wie erwartet schützt
   und öffnet (unter Wine ist sie nur nachgebildet), das Update aus einer echten 5.14.4 mit echten Zugangsdaten und
   verbundenem Tablet, der Eintrag „Netzmodus“ im Menü am Symbol, und die Übernahme einer echten Anmeldung bei Discord.

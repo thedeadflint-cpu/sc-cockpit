@@ -2453,7 +2453,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.15.1";
+const VERSION = "5.18.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -2747,17 +2747,21 @@ function renderTrade(){
     setText("trpN", demoT||HD.standText());
     const l=z&&z.schiffe||[], k=`<div class="tro">${esc(HD.ortText()||T("Standort unbekannt"))}</div><div class="trb">`
       +(l.length? trSel("schiff","Schiff",l.map(x=>[x.cls,"",x.name+" ("+x.scu+" SCU)"]),HD.schiff()):"")+trSel("ab","Einkaufen",HD.AB,HD.f.ab)+trSel("sort","Sortieren nach",HD.SORT,HD.f.sort)
-      +trBtn("lager","Lager egal",HD.f.lager)+trBtn("bedarf","Nachfrage egal",HD.f.bedarf)+trBtn("filter","Filter")+(fr.length? `<button class="btn sm always${bord?" on":""}" type="button" data-tr="bord">${esc(T("An Bord"))} ${fr.length}</button>`:"")+`</div>`;
-    trRahmen("trpB",k).innerHTML = !L.length? trLeer(HD.leer()) : L.map((r,i)=>`<button type="button" class="trr" data-tr="${bord?"an":"route"}" data-i="${bord?r.an:i}">
-      <b>${esc(r.ware)} <small>${esc(HD.scu(r.scu))}</small></b><b class="${r.gewinn<0?"r":"g"}">${esc(HD.plus(r.gewinn))}</b>
-      <span>${esc((bord?"":r.von+" ")+"→ "+HD.mitSys(r.nach,r.nachSys))}</span><span>${bord? esc(HD.alter(r.t)) : r.stunde!=null? "≈ "+esc(HD.kah(r.stunde)):""}</span>
-      <small>${bord?"":esc(T("EK"))+" "+esc(HD.n0(r.kauf))+" · "}${esc(T("VK"))} ${esc(HD.n0(r.verkauf))} · ${esc(T(bord?"Erlös":"Investition"))} ${esc(HD.n0(bord?r.erloes:r.invest))}</small><small>${bord?"":esc(HD.proz(r.rendite))}</small></button>`).join("");
+      +trBtn("rueck","Rückfracht",HD.f.rueck)+trBtn("lager","Lager egal",HD.f.lager)+trBtn("bedarf","Nachfrage egal",HD.f.bedarf)+`<button class="btn sm always${HD.aktiv()?" on":""}" type="button" data-tr="filter">${esc(T("Filter"))}${HD.aktiv()?" ("+HD.aktiv()+")":""}</button>`+(fr.length? `<button class="btn sm always${bord?" on":""}" type="button" data-tr="bord">${esc(T("An Bord"))} ${fr.length}</button>`:"")+`</div>`;
+    // Oben rechts steht der Gewinn der Rundreise; fährt Rückfracht mit, nennt die vierte Zeile ihren Anteil. Hinter kaUEC/h
+    // steht in Klammern, aus wie vielen eigenen Durchgängen die Dauer der Strecke stammt (sonst ist sie geschätzt).
+    trRahmen("trpB",k).innerHTML = !L.length? trLeer(HD.leer()) : L.map((r,i)=>{ const g=bord||r.summe==null? r.gewinn : r.summe, x=bord? null : r.rueck;
+      return `<button type="button" class="trr" data-tr="${bord?"an":"route"}" data-i="${bord?r.an:i}">
+      <b>${esc(r.ware)} <small>${esc(HD.scu(r.scu))}</small></b><b class="${g<0?"r":"g"}">${esc(HD.plus(g))}</b>
+      <span>${esc((bord?"":r.von+" ")+"→ "+HD.mitSys(r.nach,r.nachSys))}</span><span>${bord? esc(HD.alter(r.t)) : r.stunde!=null? "≈ "+esc(HD.kah(r.stunde))+(r.hinN? " ("+r.hinN+"×)":""):""}</span>
+      <small>${bord?"":esc(T("EK"))+" "+esc(HD.n0(r.kauf))+" · "}${esc(T("VK"))} ${esc(HD.n0(r.verkauf))} · ${esc(T(bord?"Erlös":"Investition"))} ${esc(HD.n0(bord?r.erloes:r.invest))}</small><small>${bord?"":esc(HD.proz(r.rendite))}</small>${
+      x? `<small>← ${esc(T("Rückfracht"))}: ${esc(x.ware)} ${esc(HD.scu(x.scu))}</small><small>${esc(T("davon"))} ${esc(HD.plus(x.gewinn))}</small>`:""}</button>`; }).join("");
     trRahmen._r=L;
   }
   if (MOUNTED.has("trl")){
     const L=(z&&z.vorgaenge||[]).filter(TR_P[trArt]); setText("trlN", demoT||(z?z.kanal:""));
     const k=`<div class="trs"><div><small>${esc(T("Gewinn aus Handel"))}</small><b class="${s.handel<0?"r":""}">${z?esc(HD.plus(s.handel)):"–"}</b></div><div><small>kaUEC/h</small><b>${s.stunde!=null?esc(HD.ka(s.stunde)):"–"}</b></div><div><small>${esc(T("Abgeschlossen"))}</small><b>${z?s.fertig:"–"}</b></div></div>
-      <div class="trb">${trSel("art","Status",TR_F,trArt)}${trBtn("kauf","Einkauf eintragen")}</div>`;
+      <div class="trb">${trSel("art","Status",TR_F,trArt)}${trBtn("kauf","Einkauf eintragen")}${trBtn("strecken","Eigene Routen")}</div>`;
     trRahmen("trlB",k).innerHTML = !L.length? trLeer(!z? HD.fehler||"Lädt …" : trArt? "Kein Vorgang mit diesem Status." : "Noch kein Handel. Käufe und Verkäufe am Terminal erscheinen hier von selbst.") : L.map(v=>{
       const vk=v.verkaeufe||[], p=v.plan, plan=v.status==="geplant", ziel=vk.length? vk[vk.length-1].ort : p? p.nach : "", farbe={verloren:"r",offen:"a",teilweise:"a",geplant:"c",abgeschlossen:"g"}[v.status];
       return `<div class="trw"><button type="button" class="trr" data-tr="vorgang" data-i="${v.id}"><b>${esc(v.ware)} <small>${esc(HD.scu(plan?p.scu:v.scu))}</small></b><span class="${farbe}">${esc(T(HD.STATUS[v.status]))}</span>
@@ -2773,7 +2777,7 @@ function renderTrade(){
   }
 }
 document.addEventListener("click",e=>{ const b=e.target.closest(".trd [data-tr]"); if (!b||editMode) return; const [a,w]=b.dataset.tr.split(":"), i=+b.dataset.i, V=()=>HD.z.vorgaenge.find(v=>v.id===i);
-  if (a==="lager"||a==="bedarf") HD.setze({[a]:!HD.f[a]}); else if (a==="zeit") HD.setze({zeit:w}); else if (a==="filter") HD.filter(); else if (a==="tab") HD.auswertung();
+  if (a==="lager"||a==="bedarf"||a==="rueck") HD.setze({[a]:!HD.f[a]}); else if (a==="zeit") HD.setze({zeit:w}); else if (a==="filter") HD.filter(); else if (a==="tab") HD.auswertung(); else if (a==="strecken") HD.strecken();
   else if (a==="bord"){ trBord=!trBord; renderTrade(); } else if (a==="kauf") HD.kauf(); else if (a==="buchung") HD.buchung();
   else if (a==="route"){ const r=trRahmen._r[i]; if (r) HD.route(r); } else if (a==="an"||a==="vorgang"){ const v=V(); if (v) HD.vorgang(v); } else if (a==="bug"){ const v=V(); if (v) HD.verlust(v); }
   else if (a==="buch"){ const x=HD.z.buchungen.find(q=>q.id===i); if (x) HD.buchung(x); } });
