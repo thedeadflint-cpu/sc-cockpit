@@ -16,20 +16,26 @@ const ok = (b, was) => { if (b) gut++; else { schlecht++; console.log('FEHLER: '
 const gleich = (a, b, was) => ok(JSON.stringify(a) === JSON.stringify(b), `${was}: ${JSON.stringify(a)} statt ${JSON.stringify(b)}`);
 const VORGABE = { schild: [40, 15], rumpf: [80, 40], decoy: [12, 5], noise: [2, 0], boost: [35, 15] };
 
-// 1 Leeres Profil: aus, alle Schwellen auf der Vorgabe, nichts wird beim Lesen gespeichert
+// 1 Leeres Profil: an (seit 5.19.0 ab Werk, bis 5.18.0 aus), alle Schwellen auf der Vorgabe, nichts wird beim Lesen gespeichert
 { const P = profil(), G = bau(P);
-  ok(G.an() === false, '1 ab Werk aus');
+  ok(G.an() === true, '1 ab Werk an');
   for (const k in VORGABE) gleich(G.schwelle(k), VORGABE[k], '1 Vorgabe ' + k);
   ok(G.SCHWELLEN.length === 5 && G.SCHWELLEN.every(v => v[0] in VORGABE), '1 genau fünf Schwellen');
   ok(G.istVorgabe(), '1 istVorgabe'); gleich(G.schwelle('gibtsnicht'), [-1, -1], '1 unbekannte Schwelle');
   ok(P.n === 0 && !('gefecht' in P.d), '1 Lesen schreibt nichts ins Profil'); }
 
-// 2 Schalter: speichert je einmal, lässt Schwellen und fremde Einträge des Profils stehen
+// 2 Schalter: speichert je einmal, lässt Schwellen und fremde Einträge des Profils stehen. Aus ist nur, wer es ausdrücklich im Profil
+//   stehen hat (an: 0): So bleibt die gewohnte Fassung bei dem, der sie gewählt hat, und alle anderen bekommen die Vorgabe.
 { const P = profil({ schaden: 'voll', gefecht: { s: { rumpf: [70, 30] } } }), G = bau(P);
-  ok(!G.an(), '2 ohne an: aus'); G.schalte(true); ok(G.an() && P.d.gefecht.an === 1 && P.n === 1, '2 ein, einmal gespeichert');
-  gleich(G.schwelle('rumpf'), [70, 30], '2 Schwelle bleibt beim Einschalten'); G.schalte(false); ok(!G.an() && P.d.gefecht.an === 0 && P.n === 2, '2 aus, einmal gespeichert');
-  gleich(G.schwelle('rumpf'), [70, 30], '2 Schwelle bleibt beim Ausschalten'); ok(P.d.schaden === 'voll', '2 fremder Eintrag bleibt');
-  for (const an of [true, 'ja', 2, '1', {}]) { P.d.gefecht = { an }; ok(!G.an(), '2 nur die Zahl 1 heißt an: ' + JSON.stringify(an)); } }
+  ok(G.an(), '2 ohne an: an'); G.schalte(false); ok(!G.an() && P.d.gefecht.an === 0 && P.n === 1, '2 aus, einmal gespeichert');
+  gleich(G.schwelle('rumpf'), [70, 30], '2 Schwelle bleibt beim Ausschalten'); G.schalte(true); ok(G.an() && P.d.gefecht.an === 1 && P.n === 2, '2 ein, einmal gespeichert');
+  gleich(G.schwelle('rumpf'), [70, 30], '2 Schwelle bleibt beim Einschalten'); ok(P.d.schaden === 'voll', '2 fremder Eintrag bleibt');
+  for (const an of [true, false, 'ja', 2, '0', '1', {}, null]) { P.d.gefecht = { an }; ok(G.an(), '2 nur die Zahl 0 heißt aus: ' + JSON.stringify(an)); }
+  // Profile aus 5.17 und 5.18: Wer dort eingeschaltet hat, bleibt an. Wer ein- und wieder ausgeschaltet hat, bleibt bei der gewohnten Fassung.
+  ok(bau(profil({ gefecht: { an: 1 } })).an(), '2 Profil aus 5.18 mit an: 1 bleibt an'); ok(!bau(profil({ gefecht: { an: 0 } })).an(), '2 Profil aus 5.18 mit an: 0 bleibt aus');
+  // Aus bleibt aus, auch wenn danach Schwellen gesetzt oder zurückgesetzt werden
+  { const Q = profil({ gefecht: { an: 0 } }), H = bau(Q); H.setze('rumpf', 0, 70); ok(!H.an() && Q.d.gefecht.an === 0, '2 aus bleibt aus nach dem Setzen einer Schwelle');
+    H.zurueck(); ok(!H.an() && Q.d.gefecht.an === 0 && H.istVorgabe(), '2 aus bleibt aus nach dem Zurücksetzen'); } }
 
 // 3 Stufe: verglichen wird die gerundete Zahl, „ab“ heißt gleich oder darunter
 { const G = bau(profil()), S = (k, v) => G.stufe(k, v);
@@ -66,7 +72,7 @@ const VORGABE = { schild: [40, 15], rumpf: [80, 40], decoy: [12, 5], noise: [2, 
   G.setze('decoy', 0, 0); gleich(G.schwelle('decoy'), [0, 0], '4 beide null'); ok(G.stufe('decoy', 1) === 0 && G.stufe('decoy', 0) === 2, '4 Grenze null färbt erst bei null'); }
 
 // 5 Kaputte Profile: Vorgabe statt Absturz, rot nie über gelb
-{ for (const kaputt of [null, 'an', 7, [1, 2], true]) { const G = bau(profil({ gefecht: kaputt })); ok(!G.an() && G.istVorgabe(), '5 kaputter Eintrag ' + JSON.stringify(kaputt)); G.setze('rumpf', 0, 60); gleich(G.schwelle('rumpf'), [60, 40], '5 danach setzbar ' + JSON.stringify(kaputt)); }
+{ for (const kaputt of [null, 'an', 7, [1, 2], true]) { const G = bau(profil({ gefecht: kaputt })); ok(G.an() && G.istVorgabe(), '5 kaputter Eintrag ' + JSON.stringify(kaputt)); G.setze('rumpf', 0, 60); gleich(G.schwelle('rumpf'), [60, 40], '5 danach setzbar ' + JSON.stringify(kaputt)); }
   const F = [[['x', 200], [80, 40]], [[50, 70], [50, 50]], [[-1, -5], [80, 40]], [[50], [50, 40]], [[30], [30, 30]], ['70,30', [80, 40]], [[NaN, null], [80, 40]], [[60.4, 20.6], [60, 21]], [{ 0: 60, 1: 20 }, [80, 40]], [[101, 50], [80, 50]]];
   for (const [roh, soll] of F) gleich(bau(profil({ gefecht: { an: 1, s: { rumpf: roh } } })).schwelle('rumpf'), soll, '5 Profilwert ' + JSON.stringify(roh));
   for (const s of [null, 'x', 5, []]) ok(bau(profil({ gefecht: { an: 1, s } })).istVorgabe(), '5 kaputte Schwellenliste ' + JSON.stringify(s)); }

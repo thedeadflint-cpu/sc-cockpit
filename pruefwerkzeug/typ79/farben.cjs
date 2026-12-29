@@ -20,7 +20,8 @@
 // --liste druckt jedes Schema mit Kontrasten und Abständen.
 //
 // Gerechnet wird ohne Grafikkarte: Die Prüfung ruft Bild für Bild, was die Engine vor dem Rendern ruft, und rendert nicht. Sie
-// stellt im gewählten Profil das Farbschema um und am Ende zurück.
+// stellt im gewählten Profil das Farbschema um und am Ende zurück. Die reduzierte Kampfansicht (Testfunktion, seit 5.19.0 ab Werk
+// an) steht dabei ausdrücklich an, damit auch ihre Übersicht in einem anderen Schema gemalt wird; am Ende steht wieder, was war.
 // Das Programm muss laufen, zum Beispiel: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
 const { chromium } = require('playwright');
 const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
@@ -128,6 +129,9 @@ const HELFER = `window.FP = {
   if (!arg.nur || arg.nur === 'seite') {
     console.log('--- Die Seite, quer');
     const vorher = (await p.evaluate(() => FP.stand())).farbe;
+    // Reduzierte Kampfansicht (Testfunktion, seit 5.19.0 ab Werk an): Für diese Prüfung steht sie ausdrücklich an. So malt der Schirm
+    // jedes Blatt von Kampf und Turret, die Übersicht und die gewohnte Tabelle. Am Ende steht im Profil wieder, was vorher dort stand.
+    const gefechtVorher = await p.evaluate(async () => { const v = PROF.d.gefecht === undefined ? null : JSON.stringify(PROF.d.gefecht); if (!GEFECHT.an()) { GEFECHT.schalte(true); TYP79.regie.stand(); await PROF.flush(); } return v; });
     const stand = () => p.evaluate(() => FP.stand());
     const passt = (s, sch) => s.farbe === sch.id && s.profil === sch.id && s.ink === sch.f.klar && s.holo === sch.f.klar && s.green === sch.f.klar && s.grund === sch.grund && s.licht === sch.licht;
     // Optionen: Abschnitt, Überschrift, elf Tasten
@@ -154,10 +158,10 @@ const HELFER = `window.FP = {
     await p.evaluate(() => OPT.zu());
     // Ein anderes Schema auf jedem Blatt: keine türkise Farbe mehr, Gelb und Rot wie immer
     const probe = von('magenta'); await p.evaluate(() => TYP79.regie.setze({ farbe: 'magenta' }));
-    const alle = new Set(), blaetter = [];
+    const alle = new Set(), blaetter = [], erste = {};
     for (const seite of ['flug', 'kampf', 'turret', 'scan', 'bergbau', 'bergung', 'tanken', 'quantum', 'fuss', 'trading', 'inventar']) {
       await p.evaluate(s => FP.geh(s), seite);
-      const n = (await stand()).blaetter;
+      const n = (await stand()).blaetter; erste[seite] = await p.evaluate(() => (TYP79.regie.V.def && TYP79.regie.V.def.id) || '');
       for (let i = 0; i < n; i++) { if (i) await p.evaluate(i => { TYP79.regie.blatt(i); FP.bild(4); }, i); for (const c of await p.evaluate(() => FP.male())) alle.add(c); blaetter.push(seite + ' ' + (i + 1)); }
       if (n > 1) await p.evaluate(() => { TYP79.regie.blatt(0); FP.bild(2); });
     }
@@ -177,7 +181,8 @@ const HELFER = `window.FP = {
     await p.evaluate(() => { TYP79.DEMO.rakFest = 0; FP.bild(12); });
     const hexe = [...alle].filter(c => /^#/.test(c)), erlaubt = new Set([...Object.values(probe.f), ...FEST]);
     const tuerkis = hexe.filter(c => tuerkisFarben.has(c)), fremd = hexe.filter(c => !erlaubt.has(c));
-    pruefe(blaetter.length >= 15 && !tuerkis.length, 'Magenta auf ' + blaetter.length + ' Blättern und mit Raketenwarnung: keine der zehn türkisen Farben wird mehr gemalt' + (tuerkis.length ? ': ' + tuerkis.join(' ') : ''));
+    pruefe(erste.kampf === 'gefecht' && erste.turret === 'gefechtTurm', 'Mit der reduzierten Kampfansicht ist das erste Blatt von Kampf und Turret die Übersicht (' + erste.kampf + ', ' + erste.turret + '), die Tabelle folgt als weiteres Blatt');
+    pruefe(blaetter.length >= 17 && !tuerkis.length, 'Magenta auf ' + blaetter.length + ' Blättern und mit Raketenwarnung: keine der zehn türkisen Farben wird mehr gemalt' + (tuerkis.length ? ': ' + tuerkis.join(' ') : ''));
     pruefe(!fremd.length, 'Magenta: Gemalt wird nur mit den zehn Farben des Schemas, Schwarz, Weiß und den Warnfarben (' + hexe.length + ' Farben)' + (fremd.length ? ', fremd: ' + fremd.join(' ') : ''));
     pruefe(hexe.includes(GELB) && hexe.includes(ROT), 'Magenta: Gelb ' + GELB + ' und Rot ' + ROT + ' sind die Warnfarben geblieben');
     // abgeleitete Töne (abgedunkelt für die Ferne) stammen aus dem Schema: jeder rgb()-Ton ist eine dunklere Fassung einer Schemafarbe
@@ -201,8 +206,9 @@ const HELFER = `window.FP = {
     farben = await p.evaluate(() => FP.male());
     pruefe(!farben.some(c => tuerkisFarben.has(c)) && farben.includes(probe.f.klar), 'Hochkant malt der Schirm in Magenta, ohne türkise Farbe');
     // zurückstellen
-    await p.evaluate(async v => { TYP79.regie.setze({ farbe: v }); TYP79.DEMO.rakFest = null; await PROF.flush(); }, vorher); await p.waitForTimeout(600);
+    await p.evaluate(async ([v, g]) => { TYP79.regie.setze({ farbe: v }); TYP79.DEMO.rakFest = null; if (JSON.stringify(PROF.d.gefecht) !== (g === null ? undefined : g)) { if (g === null) delete PROF.d.gefecht; else PROF.d.gefecht = JSON.parse(g); PROF.save(); } await PROF.flush(); }, [vorher, gefechtVorher]); await p.waitForTimeout(600);
     s = await stand(); pruefe(s.farbe === vorher, 'Am Ende steht das Profil wieder auf „' + vorher + '“');
+    pruefe(await p.evaluate(g => (PROF.d.gefecht === undefined ? null : JSON.stringify(PROF.d.gefecht)) === g, gefechtVorher), 'Am Ende steht zur reduzierten Kampfansicht im Profil wieder, was vorher dort stand (' + (gefechtVorher === null ? 'kein Eintrag' : gefechtVorher) + ')');
   }
   pruefe(!p.fehler.length, 'keine Fehler der Seite' + (p.fehler.length ? ': ' + p.fehler[0] : ''));
   await b.close();

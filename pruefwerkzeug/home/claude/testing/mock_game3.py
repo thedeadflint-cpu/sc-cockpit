@@ -131,7 +131,9 @@ def frame(seq, t):
         vs.master_mode.spooled = bool(st.get("spool", True))  # {"spool": false}: der Flugmodus wird nicht bereit
     q = vs.quantum_travel; q.state = getattr(types, "QUANTUM_TRAVEL_STATE_" + st.get("qt", "IDLE")); q.spool_ratio = 1.0 if st.get("qt") else 0.0
     if st.get("qt") in ("ALIGNING", "TRAVELING"):
-        q.calibration_ratio = 0.6 if st["qt"] == "ALIGNING" else 1.0; q.destination.id = "ArcCorp"; q.destination.display_name = "ArcCorp"
+        q.calibration_ratio = 0.6 if st["qt"] == "ALIGNING" else 1.0
+        ziel = st.get("qziel", "ArcCorp")  # {"qziel": ""}: ein Ziel ohne Namen, das Spiel lässt das Feld dann weg
+        if ziel: q.destination.id = ziel; q.destination.display_name = ziel
     if st.get("qt") == "TRAVELING":
         # ohne Angabe laufen Restzeit und Reststrecke in 184 s herunter. "qeta" (s) und "qweg" (m) setzen feste Werte,
         # eine negative Zahl lässt das Feld weg, null stellt den Ablauf wieder her

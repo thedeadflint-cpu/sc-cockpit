@@ -14,9 +14,9 @@ für einen großen Bildschirm ab Full HD, mit kleiner, feiner Schrift.
 Der Inhalt: zwölf Reiter (Auto, Flug, Kampf, Turret, Scan, Bergbau, Bergung, Tanken, Quantum, Zu Fuß, Trading,
 Inventar). Die meisten zeigen alles auf einem Schirm, „Zu Fuß“ hat zwei Blätter, Trading drei, Inventar zwei, und ein
 Schiff mit Störgerät oder EMP bekommt in Kampf ein zweites. Zusammen sind das 15 Blätter und das eine nach Bedarf. Mit
-der Testfunktion „Reduzierte Kampfansicht“ (seit 5.17.0, ab Werk aus) steht in Kampf und Turret das Blatt „Übersicht“
-davor. Seit 5.20.0 steht am Boden der Vorflugcheck (ab Werk an) als erste Seite vor den Schiffsdaten. Das Fenster der
-Schnellbefehle hat immer sechzehn Plätze.
+der Testfunktion „Reduzierte Kampfansicht“ (seit 5.17.0, seit 5.19.0 ab Werk an) steht in Kampf und Turret das Blatt
+„Übersicht“ davor. Seit 5.20.0 steht am Boden der Vorflugcheck (ab Werk an) als erste Seite vor den Schiffsdaten. Das
+Fenster der Schnellbefehle hat immer sechzehn Plätze.
 
 Was es nicht mehr gibt:
 
@@ -343,12 +343,16 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   (`PFADE`), denn die Spur zählt ein `Path2D` nach seiner Identität: Ein neu gebauter Pfad ließe das Fenster „Schiff“
   mit jedem Paket neu malen. Eine blinkende Anlage malt das Fenster zweimal je Sekunde neu, sonst nur bei einer
   Änderung (`teilbild.cjs` und `ruhe.cjs` haben dafür die Szene `kampf-treffer`).
-- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion, Regel `GEFECHT` in `ui/gemeinsam.js`, siehe
-  `ENTWICKLUNG.md`): `modell.js` ruft `GEFECHT.neu` je Paket. Ist der Schalter an, steht in Kampf und Turret das Blatt
-  `gefecht` („Übersicht“, in Turret `gefechtTurm`; `BLATT_GEFECHT` in `blatt/blaetter.js`, sichtbar über `da`) vor dem
+- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion, seit 5.19.0 ab Werk an; Regel `GEFECHT` in
+  `ui/gemeinsam.js`, siehe `ENTWICKLUNG.md`): `modell.js` ruft `GEFECHT.neu` je Paket. Ist der Schalter an (also
+  immer, solange im Profil nicht ausdrücklich `an: 0` steht), steht in Kampf und Turret das Blatt `gefecht`
+  („Übersicht“, in Turret `gefechtTurm`; `BLATT_GEFECHT` in `blatt/blaetter.js`, sichtbar über `da`) vor dem
   gewohnten. `GRAFIK.gefecht` zeichnet es: oben eine Kopfzeile mit der Bewaffnung ab Werk, links das Schiff im breiten
   Schildring mit dem Stand jeder Fläche, rechts sechs Felder mit großen Zahlen, darunter der Boost mit den Marken
-  seiner zwei Grenzen und die Warnleuchten, die das Spiel gerade meldet. Auf dem Blatt bewegt sich nichts: Es entsteht
+  seiner zwei Grenzen und die Warnleuchten, die das Spiel gerade meldet. In Turret zeigen die beiden unteren Felder
+  seit 5.19.0 die Reise statt Decoys und Noise: „Ankunft in“ mit dem Ziel und „Reststrecke“ mit dem Zustand des
+  Antriebs, ohne Schwellen (`W.sprung`, `dauer` und `strecke` aus `kern/zeichner.js`). Ein großer Wert wird dort nie
+  gekürzt: Passt er auch enger gesetzt nicht, wird die Schrift kleiner. Auf dem Blatt bewegt sich nichts: Es entsteht
   nur neu, wenn sich ein Wert ändert, und zweimal je Sekunde, solange ein rotes Feld blinkt. Solange es gezeigt wird,
   steht der Raketenwarner klein im Fenster „Schiff“ (`tausch()` in `typ/c.js`), das Schiff also nur einmal auf dem
   Schirm. Schweigt das Spiel länger als zehn Sekunden (`datenAlt()` in `daten/modell.js`), sagen der Warner und die
@@ -357,8 +361,9 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   und jede auffällige Schildseite trägt eine Marke: Unter einer Raketenwarnung ist der ganze Schirm rot, die Farbe
   allein sagte dort nichts. Die Optionen setzen Schalter und Schwellen (`gefecht.neu` in `optionen.js`); nach dem
   Schalten gilt in beiden Reitern wieder das erste Blatt. `teilbild.cjs` hat dafür die Szenen `gefecht-ruhig`,
-  `gefecht-alarm` und `gefecht-turret`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`, `bedienung.cjs` einen
-  eigenen Abschnitt.
+  `gefecht-alarm`, `gefecht-turret` und `gefecht-turret-sprung`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`,
+  `bedienung.cjs` einen eigenen Abschnitt. Ein Werkzeug, das das gewohnte Blatt meint, schaltet ausdrücklich aus
+  (`GEFECHT.schalte(false)`) und löscht am Ende den Eintrag `gefecht` aus dem Profil: Das ist der Zustand ab Werk.
 - Vorflugcheck (seit 5.20.0, ab Werk an, Regel `VORFLUG` in `ui/gemeinsam.js`, siehe `ENTWICKLUNG.md`): Steht das
   Schiff am Boden, stellt `listeSchiff` in `blatt/blaetter.js` den Check als erste Seite vor die Schiffsdaten. Das
   gilt auf den Blättern, die diese Tafel tragen (`TAFELN_SCHIFF`): „Lage“ im Reiter Flug, „Bergbau“ und „Strahl“.
@@ -493,7 +498,7 @@ Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright geg
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
 | `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), die Zeile „Soll merken“ des Vorflugchecks, Todesbild |
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe. Dazu die Kantenglättung: ab Werk aus, das Häkchen glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil |
-| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 24 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren, eine Warnschwelle der reduzierten Kampfansicht, „Soll merken“ und eine Grenze des Vorflugchecks). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
+| `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 25 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren, eine Warnschwelle der reduzierten Kampfansicht, ein Sprung im reduzierten Turret, „Soll merken“ und eine Grenze des Vorflugchecks). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
 | `schirmbild.cjs` | der direkte Leseweg des Schirms (`matFein`) gegen den Weg über die verkleinerten Kopien: dasselbe Bild auf den Wert genau, quer, hochkant und in Full HD, mit Gegenprobe |
 | `messen.cjs` | Leistung: Rechenarbeit je Sekunde Laufzeit in neun Szenen (seit 5.17.0 auch das Blatt „Übersicht“ der reduzierten Kampfansicht), getrennt nach Malen, Hochladen und 3D-Kette, dazu hochgeladene Bildpunkte, neu gerechnete Gehäuse, Mipmaps und Zeichenaufrufe. Greift nur von außen zu und läuft deshalb auch gegen ältere Fassungen (`--fps=60` für Fassungen vor 5.12.0). `--setze='{"ruhig":true}'` stellt Optionen für den Lauf, `--dauer=2` die gemessene Laufzeit in Sekunden (für Szenen mit Alarm) |
 | `ruhe.cjs` | Ruhe: lässt das Gerät im Takt laufen wie im Betrieb, rechnet jedes übersprungene Bild trotzdem und vergleicht es Farbwert für Farbwert mit dem gezeigten. 49 Fälle (Krisseln in drei Stufen, jedes Blatt ohne Krisseln und Puls-Animation und mit „Bewegung reduzieren“, Alarm, Schaden am Schiffsbild, reduzierte Kampfansicht, Vorflugcheck am Boden, Tod, Aus- und Einschalten, Eingriffe), je mit Kontrolle. Zählt die gerechneten Bilder. Teil 2: die gewählte Bildrate an Bildschirmen mit 60 und 144 Hz. Einmal quer, einmal hochkant |

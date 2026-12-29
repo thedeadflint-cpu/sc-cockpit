@@ -193,23 +193,31 @@ messages, the program's log, the names of files, fields and switches, and the wo
   sequence under “Hit from the side” (Classic and Leitstand: `demoZeige('treffer')` jumps to the hit scene of the
   demo; Typ-79-C: `DEMO.treffer`, for test pictures `DEMO.trefferFest`). The rule is tested without a browser with
   `pruefwerkzeug/schaden/schaden.cjs`, the path from the game to the picture with `schaden/ansichten.py`.
-- Reduced combat view (since 5.17.0, a test feature, off by default): the switch, the warning thresholds and the
-  change of the hull exist once in `ui/gemeinsam.js` (`GEFECHT`) and apply to all three views. The profile holds
-  `gefecht = {an: 0|1, s: {id: [yellow, red]}}`; if a limit is missing or makes no sense, the default from
-  `GEFECHT.SCHWELLEN` applies. Each view calls `GEFECHT.neu(fahrzeug)` once per data packet and, when drawing, asks
-  `GEFECHT.stufe(id, value)` (0 inconspicuous, 1 yellow, 2 red; what is compared is the rounded number shown on the
-  screen) and `GEFECHT.rumpfGang()` (percentage points over the last ten seconds). The thresholds only colour the
-  reduced view; all other windows keep their fixed limits. No threshold colours “Weapons ready”: what `readyToFire`
-  reports with heat or an empty capacitor has not been observed in the real game. No state depends on colour alone: a
-  conspicuous field gets a marker that blinks at most once a second when red, in Typ-79-C every shield side does too
-  (during a missile warning the whole screen is red there). Where the views show it: Classic has templates of its own
-  for Combat and Turret (`TPL_H` and `TPL_Q`, `combatG` and `turretG`; `vk(view)` gives the key under which selection
-  and arrangement are also stored in the profile), the window `gef` (“Combat values”, `renderGef`) and the large
-  version of “Shields and damage” (`#def.gross`, set by `gefOrt()` as long as the window is large enough for it; then
-  the messages also appear in its free corner). The Leitstand shows the sheet `GEF` instead of the sheets Combat and
-  Turret (`blattVon`, fields `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret
-  `gefechtTurm`) before the familiar one, drawn by `GRAFIK.gefecht`; while it is shown, the window “Ship” holds the
-  small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
+- Reduced combat view (since 5.17.0, a test feature; on by default since 5.19.0): the switch, the warning thresholds
+  and the change of the hull exist once in `ui/gemeinsam.js` (`GEFECHT`) and apply to all three views. The profile
+  holds `gefecht = {an: 0|1, s: {id: [yellow, red]}}`; if a limit is missing or makes no sense, the default from
+  `GEFECHT.SCHWELLEN` applies. The view is on as long as the profile does not explicitly hold `an: 0`
+  (`GEFECHT.an()`). Only the switch in the options writes that: a profile without an entry shows the reduced version,
+  and whoever used the switch in 5.17 or 5.18 keeps their choice. Test tools that mean the familiar version of Combat
+  or Turret therefore switch it off explicitly (`Stand(profil=GEWOHNT)` in `pruefwerkzeug/stabil/aufbau.py`, in the
+  page `GEFECHT.schalte(false)`) and restore the factory state at the end by deleting the entry. Each view calls
+  `GEFECHT.neu(fahrzeug)` once per data packet and, when drawing, asks `GEFECHT.stufe(id, value)` (0 inconspicuous, 1
+  yellow, 2 red; what is compared is the rounded number shown on the screen) and `GEFECHT.rumpfGang()` (percentage
+  points over the last ten seconds). The thresholds only colour the reduced view; all other windows keep their fixed
+  limits. No threshold colours “Weapons ready”: what `readyToFire` reports with heat or an empty capacitor has not
+  been observed in the real game. No state depends on colour alone: a conspicuous field gets a marker that blinks at
+  most once a second when red, in Typ-79-C every shield side does too (during a missile warning the whole screen is
+  red there). Where the views show it: Classic has templates of its own for Combat and Turret (`TPL_H` and `TPL_Q`,
+  `combatG` and `turretG`; `vk(view)` gives the key under which selection and arrangement are also stored in the
+  profile), the window `gef` (“Combat values”, `renderGef`) and the large version of “Shields and damage”
+  (`#def.gross`, set by `gefOrt()` as long as the window is large enough for it; then the messages also appear in its
+  free corner). The Leitstand shows the sheet `GEF` instead of the sheets Combat and Turret (`blattVon`, fields
+  `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret `gefechtTurm`) before the
+  familiar one, drawn by `GRAFIK.gefecht`; in Turret the two lower fields have shown the journey instead of decoys and
+  noise since 5.19.0 (“Arrival in” with the destination, “Distance left” with the state of the drive, without
+  thresholds; Classic and Leitstand tell the two apart by the tab in `renderGef` and `rkZeige`, Typ-79-C by the sheet
+  `gefechtTurm`). A large value is never shortened there but set smaller; while it is shown, the window “Ship” holds
+  the small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
   (`GEFECHT_KOPF`). If the game is silent for more than ten seconds (`LEUCHTEN.alt()`, since 5.15.2), no display gives
   an all-clear: where “No threat” or “No warning light on” would otherwise stand, it says “No data” (Classic and
   Leitstand in `renderThreat` and `renderGef`, Typ-79-C through `datenAlt()` in `daten/modell.js`, also in the missile
@@ -520,11 +528,22 @@ into the folder `messung`. Times are local time of the PC without a zone.
    The picture is sent as an attachment, Discord stores it itself. If it cannot be generated or Discord rejects the
    message with the picture, it goes out without a picture as it did up to 5.14.3. In the text of the version on
    GitHub, each language shows the three views; `melden.py` takes these lines out again for Discord. This is how long
-   the two texts get:
+   the two texts get, first those of the new version, then those of every included one:
 
    ```
-   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
+   python3 quelltext/werkzeug/version.py --notizen --seit 5.18.0 | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; print([(v[0] or 'neu', len(melden.text(v[2])), len(melden.text(v[3]))) for v in melden.versionen(sys.stdin.read())])"
    ```
+
+   Included versions (since 5.19.0): the text of a version lists in full every version that has been added since the
+   last release and never appeared on its own. `version.py --notizen --seit 5.18.0` puts their sections below its
+   own, per language under `#### Auch in dieser Version: 5.17.0 (29.12.2026)` and `#### Also in this version: …`,
+   newest first and with their subheadings one level lower. The workflow “Version veröffentlichen” asks GitHub for
+   the last released version itself. Nobody writes a paragraph „Auch in dieser Version“ by hand any more. If a
+   version is to be listed although it was already part of a released one (like 5.17.0, 5.16.0 and 5.15.2 for
+   5.19.0), the line `Im Versionstext auch / Also in the release text: 5.17.0, 5.16.0, 5.15.2` goes between the
+   heading of the section and `### Deutsch`. In Discord every included version gets a message of its own with two
+   cards after the main message (“Also in SC Cockpit 5.19.0: 5.17.0 (29.12.2026)”); only the main message is pinned.
+   The 4800 characters therefore apply per section, and an old section is no longer touched.
 
    In `LIESMICH.md` and `README.md`, a section “Neu in …” and “New in …” is added: directly above the newest one so
    far. These sections are no longer at the start but after „Wenn etwas nicht geht“ and “Troubleshooting”, before
@@ -546,7 +565,10 @@ that loses the switch `-version` or `/api/info` could no longer be installed by 
 
 The script for the message in Discord is tested without network against a rebuilt Discord:
 `python3 .github/discord/test_melden.py`. The test also checks whether the section of the current version in
-`CHANGELOG.md` has both languages, and since 5.14.3 it runs on every push (`pruefen.yml`).
+`CHANGELOG.md` has both languages, and since 5.14.3 it runs on every push (`pruefen.yml`). Since 5.19.0 the text of
+the version is tested by `python3 quelltext/werkzeug/test_version.py`: which versions a section brings along, the
+headings, the error cases and the step „Version prüfen“ from `version.yml` against a simulated `gh`. It runs on
+every push as well.
 
 ### Approval and provenance
 

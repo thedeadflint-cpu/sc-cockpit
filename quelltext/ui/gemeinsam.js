@@ -451,11 +451,15 @@ const SCHADEN = {
 };
 
 // ---------------------------------------------------------------- Testfunktion: reduzierte Kampfansicht
-/* Reduzierte Kampfansicht mit einstellbaren Warnschwellen (seit 5.17.0, eine Testfunktion: ab Werk aus). Eingeschaltet zeigen
-   „Kampf“ und „Turret“ in jeder Ansicht wenige große Werte: das Schiff mit seinen Schildflächen groß in der Mitte, daneben Rumpf,
-   Schild, Waffen, Flugmodus, Täuschkörper und Boost, den Raketenwarner klein daneben. Hier steht, was für alle Ansichten gleich
-   ist: der Schalter, die Warnschwellen und die Veränderung des Rumpfs. Schalter und Schwellen gehören zum Profil (PROF.d.gefecht)
-   und gelten damit in allen Ansichten dieses Profils.
+/* Reduzierte Kampfansicht mit einstellbaren Warnschwellen (seit 5.17.0, eine Testfunktion; seit 5.19.0 ab Werk an). Eingeschaltet
+   zeigen „Kampf“ und „Turret“ in jeder Ansicht wenige große Werte: das Schiff mit seinen Schildflächen groß in der Mitte, daneben
+   Rumpf, Schild, Waffen, Flugmodus, Täuschkörper und Boost, den Raketenwarner klein daneben. Hier steht, was für alle Ansichten
+   gleich ist: der Schalter, die Warnschwellen und die Veränderung des Rumpfs. Schalter und Schwellen gehören zum Profil
+   (PROF.d.gefecht) und gelten damit in allen Ansichten dieses Profils.
+   Ab Werk an (Basti, 29.12.2026): Die reduzierte Fassung gilt, solange im Profil nicht ausdrücklich „aus“ steht (an: 0). Das
+   schreibt nur der Schalter in den Optionen, und nur dort kommt man zur gewohnten Fassung zurück. Ein Profil, das den Schalter
+   nie berührt hat, zeigt damit seit 5.19.0 die reduzierte Fassung. Wer ihn in 5.17 oder 5.18 ein- und wieder ausgeschaltet
+   hat, behält die gewohnte: Bei ihm steht „aus“ im Profil.
    Eine Schwelle hat zwei Grenzen: Ab „gelb“ (Wert gleich oder darunter) steht der Wert in der Farbe der Hinweise, ab „rot“ in
    der Farbe der Störungen. Rot liegt nie über Gelb. Die Schwellen färben nur die reduzierte Kampfansicht: Alle anderen Fenster
    behalten ihre festen Grenzen.
@@ -469,7 +473,7 @@ const GEFECHT = {
   SPANNE: 10000, // Veränderung des Rumpfs: über die letzten zehn Sekunden
   spur: [], cls: '',
   d() { const d = PROF.d.gefecht; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; },
-  an() { return this.d().an === 1; },
+  an() { return this.d().an !== 0; },
   schalte(an) { PROF.d.gefecht = Object.assign({}, this.d(), {an: an ? 1 : 0}); PROF.save(); },
   // Die zwei Grenzen einer Schwelle: [gelb ab, rot ab]. Fehlt eine im Profil oder ist sie unsinnig, gilt die Vorgabe.
   schwelle(k) {

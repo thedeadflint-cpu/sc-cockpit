@@ -79,5 +79,5 @@ the German guide.
 | File | Purpose |
 |---|---|
 | `stabil.py` | the test |
-| `aufbau.py` | starts game and program in a folder of their own, also for your own scripts: `with Stand() as s: s.spiel_start(); s.programm_start(); s.spiel(qt="TRAVELING")` |
+| `aufbau.py` | starts game and program in a folder of their own, also for your own scripts: `with Stand() as s: s.spiel_start(); s.programm_start(); s.spiel(qt="TRAVELING")`. The three profiles are empty as after a new installation; `Stand(profil=GEWOHNT)` starts with the reduced combat view switched off (on by default since 5.19.0), for tools that test the familiar version of Combat or Turret |
 | `../home/claude/testing/mock_game3.py` | the rebuilt game |

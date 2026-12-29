@@ -33,12 +33,21 @@ jobs:
         with:
           go-version: stable
           cache-dependency-path: quelltext/bridge/go.sum
+      # Der Text führt auch jede Version auf, die seit der letzten Veröffentlichung dazukam und nie einzeln erschienen ist.
+      # Antwortet GitHub auf die Frage nach der neuesten mit 404, gibt es noch keine. Bei jedem anderen Fehler ist hier
+      # Schluss, sonst fehlte im Text womöglich etwas.
       - name: Version prüfen
         id: pruefen
         run: |
           V=$(python3 quelltext/werkzeug/version.py)
-          python3 quelltext/werkzeug/version.py --notizen > "$RUNNER_TEMP/notizen.md"
           if gh release view "v$V" >/dev/null 2>&1; then echo "::error::Version $V ist schon veröffentlicht"; exit 1; fi
+          if ! LETZTE=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name 2> "$RUNNER_TEMP/fehler"); then
+            grep -q "HTTP 404" "$RUNNER_TEMP/fehler" || { cat "$RUNNER_TEMP/fehler"; echo "::error::Die neueste veröffentlichte Version ließ sich nicht abfragen"; exit 1; }
+            LETZTE=
+          fi
+          python3 quelltext/werkzeug/version.py --notizen --seit "$LETZTE" > "$RUNNER_TEMP/notizen.md"
+          echo "Bisher veröffentlicht: ${LETZTE:-noch keine}. Der Text nennt außer $V auch:"
+          grep "^#### Auch in dieser Version: " "$RUNNER_TEMP/notizen.md" || echo "keine weitere"
           echo "V=$V" >> "$GITHUB_ENV"
           echo "tag=v$V" >> "$GITHUB_OUTPUT"
           echo "seite=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/v$V" >> "$GITHUB_OUTPUT"
