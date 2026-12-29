@@ -23,6 +23,11 @@ Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der Cloud 
 Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“. Ohne Gewähr: siehe „Haftung und Gewähr“.
 An English guide is in `README.md`.
 
+**Mit KI gebaut.** Quelltext, Anleitungen und Zeichnungen hat Claude erstellt, ein KI-Modell von Anthropic, nach den
+Vorgaben und Rückmeldungen des Autors. Geprüft wird an einem nachgebauten Spiel und vom Autor mit dem echten Spiel.
+Was wie geprüft ist, steht unter „Stand der Prüfung“. Wo diese Anleitung „ich“ sagt, spricht in der Regel die KI: Sie
+hat das echte Spiel nicht und nennt darum, was sie nicht prüfen konnte.
+
 
 ## Neu in 5.14.3
 
@@ -35,6 +40,7 @@ An English guide is in `README.md`.
 - **Deutsch und Englisch.** Ab dieser Version steht die Änderungsliste in beiden Sprachen da: unter jeder Version auf
   GitHub und in der Meldung in Discord. Englisch gibt es jetzt auch für die eigenen Vermerke im Ordner `lizenzen`,
   für die Entwickler-Notizen (`DEVELOPMENT.md`) und für die Anleitungen der Entwicklerwerkzeuge.
+- **Mit KI gebaut.** Die Anleitung sagt jetzt gleich am Anfang offen, dass SC Cockpit mit KI gebaut ist.
 - **Zwei Kleinigkeiten.** Der Hinweis unter Optionen, „Info“ sagt wie die Anleitung, dass das Projekt unabhängig ist
   und von RSI und CIG weder gebilligt noch unterstützt wird. Und im Formular „Discord einrichten“ ist der Haken
   „Bildschirm teilen anbieten“ nur gesetzt, wenn die Einstellung an ist.

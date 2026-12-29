@@ -35,6 +35,8 @@ deutsch waren. An den Ansichten und an der Bedienung ändert sich nichts.
   Meldung in Discord (dort als zwei Karten).
 - Englisch gibt es jetzt auch für `lizenzen/DATEN.txt`, `UMRISSE.txt` und `FIGUR.txt`, für die Entwickler-Notizen
   (`DEVELOPMENT.md`) und für die Anleitungen der Entwicklerwerkzeuge.
+- Die Anleitung sagt am Anfang offen, dass SC Cockpit mit KI gebaut ist: Quelltext, Anleitungen und Zeichnungen hat
+  Claude erstellt, ein KI-Modell von Anthropic, nach den Vorgaben und Rückmeldungen des Autors.
 - Die Überschrift der Anleitungen nennt wieder die laufende Version. Bei 5.14.2 stand dort noch 5.14.1.
 
 ### English
@@ -63,6 +65,8 @@ Nothing changes in the views or in how you operate the program.
   message in Discord (there as two cards).
 - English is now also available for `lizenzen/DATEN.txt`, `UMRISSE.txt` and `FIGUR.txt`, for the developer notes
   (`DEVELOPMENT.md`) and for the guides of the developer tools.
+- The guide now says openly at the start that SC Cockpit is built with AI: the source code, the guides and the
+  drawings were created by Claude, an AI model made by Anthropic, following the author's specifications and feedback.
 - The heading of the guides shows the current version again. For 5.14.2 it still said 5.14.1.
 
 ## 5.14.2 (29.12.2026), gegenüber 5.14.1

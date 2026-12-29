@@ -22,6 +22,11 @@ Cloud Imperium Games. It is free and for private, non-commercial use only.
 Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Rights LLC. Data use and contact: see “Privacy and contact”. No warranty: see “Disclaimer”.
 The German guide `LIESMICH.md` is the more detailed one.
 
+**Built with AI.** The source code, the guides and the drawings were created by Claude, an AI model made by Anthropic,
+following the author's specifications and feedback. Testing is done against a rebuilt game and, by the author, with
+the real game. What has been tested how is listed under “State of testing”. Where this guide says “I”, it is usually
+the AI speaking: it does not have the real game and therefore states what it could not test.
+
 
 ## New in 5.14.3
 
@@ -34,6 +39,7 @@ The German guide `LIESMICH.md` is the more detailed one.
 - **German and English.** From this version on, the change list is written in both languages: under every version on
   GitHub and in the message in Discord. English is now also available for the project's own notices in the `lizenzen`
   folder, for the developer notes (`DEVELOPMENT.md`) and for the guides of the developer tools.
+- **Built with AI.** The guide now says openly, right at the start, that SC Cockpit is built with AI.
 - **Two small things.** The notice under Options, “Info” now says, like this guide, that the project is independent
   and neither endorsed nor supported by RSI or CIG. And in the “Set up Discord” form, the box “Offer screen sharing”
   is only ticked when the setting is on.
