@@ -11,7 +11,7 @@ import { klemme } from '../kern/engine.js';
 import { U, UF, G, NF0, NF1, zahl, sauber } from '../kern/zeichner.js';
 import { schiffsForm } from '../kern/draht.js';
 import { standVon } from '../kern/spur.js';
-import { STATUS_TEXT, DATEN } from '../daten/modell.js';
+import { STATUS_TEXT, DATEN, LAMPEN, datenAlt } from '../daten/modell.js';
 import { INJ, sitzText, raketenAbWerk, ohneLog } from './blaetter.js';
 
 const D = Math.PI / 180;
@@ -225,7 +225,7 @@ function eigenMarke(k, cx, cy, g, farbe) {
    keine Entfernung. Darum färbt sich das ganze Rundbild, eine Peilung zeigt es nicht (Schema).
    Ruhe: Der Suchstrahl läuft um. Erfasst: Strahl und Ringe gelb. Im Anflug: Rote Ringe laufen auf die eigene Position zu,
    jede Sekunde einer. Ohne Bewegung stehen die Ringe still, der Strahl fehlt. */
-function warner(k, cx, cy, r, m) {
+export function warner(k, cx, cy, r, m) {
   const { c, Z, P, W, t } = k, sk = P.sk, farbe = m === 2 ? P.rot : m === 1 ? P.warn : P.mittel;
   c.strokeStyle = P.dunkel; c.lineWidth = 1; c.setLineDash([]); c.beginPath(); // Speichen alle 30 Grad
   for (let g = 30; g < 360; g += 30) { if (g % 90 === 0) continue; const s = Math.sin(g * D), q = -Math.cos(g * D); c.moveTo(cx + r / 3 * s, cy + r / 3 * q); c.lineTo(cx + r * s, cy + r * q); }
@@ -298,7 +298,8 @@ function kampf(k) {
   // Raketenwarner: füllt das linke Feld über den Täuschkörpern, die Bedrohung steht als Kasten in seiner unteren Hälfte
   const ty = A.y + A.h - 84 * sk, oben = A.y + 46 * sk, frei = ty - 24 * sk - oben, r = Math.min(A.w / 2 - 30 * sk, frei / 2 - 14 * sk), cx = A.x + A.w / 2, cy = oben + frei / 2;
   warner(k, cx, cy, r, m);
-  marke(k, A, G('Raketenwarner'), G(m === 2 ? 'Im Anflug' : m === 1 ? 'Erfasst' : 'Keine Bedrohung'), m === 2 ? P.rot : m === 1 ? P.warn : P.klar);
+  const still = !m && datenAlt();   // das Spiel schweigt seit über zehn Sekunden: „Keine Daten“ statt Entwarnung, wie im Fenster „Raketenabwehr“ von Klassik und Leitstand
+  marke(k, A, G('Raketenwarner'), G(m === 2 ? 'Im Anflug' : m === 1 ? 'Erfasst' : still ? 'Keine Daten' : 'Keine Bedrohung'), m === 2 ? P.rot : m === 1 ? P.warn : still ? P.mittel : P.klar);
   const bw = Math.min(r * 1.5, 250 * sk), bx = cx - bw / 2, by = cy + r * 0.42, bm = cx;
   if (m) { c.fillStyle = '#000'; c.fillRect(bx - 3, by - 3, bw + 6, 20 * sk + 6); }
   if (m === 2) { if (blink) Z.invers(bx, by, bw, 20 * sk, G('Rakete im Anflug'), tt(P, 10.5, { flaeche: P.rot, tinte: P.rotTinte, aus: 'm', sperr: 2 })); else { Z.kasten(bx, by, bw, 20 * sk, P.rot, 2); Z.text(bm, by + 14 * sk, G('Rakete im Anflug'), tt(P, 10.5, { farbe: P.rot, aus: 'm', sperr: 2, max: bw - 10 })); } }
@@ -364,6 +365,112 @@ function kampf(k) {
   Z.text(x, ry - 2 * sk, gross(U('Der geladene Bestand wird nicht erfasst.')), st(P, 9.5, { farbe: P.matt, sperr: 0.4, max: w }));
   // Fußzeile: Herkunft der Werte und die Kürzel der Schadensart
   Z.text(x, B.y + B.h - 9 * sk, gross(U('Werte ab Werk. Umbauten sind nicht erfasst.')) + (DATEN.stand ? ' ' + G('Datenstand') + ' ' + DATEN.stand + '.' : '') + '  E ' + G('Energie') + ' · B ' + G('Ballistik') + ' · D DISTORTION', st(P, 9.5, { farbe: P.mittel, sperr: 0.4, max: w }));
+}
+
+/* ---------------------------------------------------------------- Reduzierte Kampfansicht (Testfunktion; Schalter und Warnschwellen: GEFECHT in ui/gemeinsam.js)
+   Kampf und Turret mit wenigen großen Werten. Links das Schiff groß im Schildring, an jeder Schildfläche ihr Stand als große
+   Zahl. Rechts sechs Felder (Rumpf, Schild, Waffen, Flugmodus, Decoy, Noise), darunter der Boost als Balken und die Anlagen,
+   die das Spiel als gestört meldet. Die Kopfzeile nennt die Bewaffnung ab Werk. Ein großes Warnbanner liegt genau über ihr
+   (bannerOrt in typ/c.js): So wechselt kein Wert seinen Platz, und keiner der großen wird verdeckt.
+   Der Raketenwarner steht solange klein im Fenster „Schiff“ (maleSchiff in typ/c.js), das Schiff also nur einmal auf dem Schirm.
+   Hier bewegt sich nichts: Das Bild entsteht nur neu, wenn sich ein Wert ändert. Gelb und Rot folgen den Warnschwellen aus den
+   Optionen. Ob Waffen bereit sind, färbt nichts (siehe GEFECHT). */
+export const GEFECHT_KOPF = 88;   // Höhe der Kopfzeile: so viel braucht ein großes Warnbanner samt Abstand
+const ROT_MATT = '#8f2415';
+const stufenFarbe = (P, stufe, sonst) => stufe === 2 ? P.rot : stufe === 1 ? P.warn : sonst;
+// Summe der Werkswerte über die Waffen des Waffensatzes (meldet das Spiel keinen: über alle). Die Reichweite der Gruppe ist die kürzeste.
+function waffenSumme(L) {
+  const mit = L.filter(q => q.werk), satz = mit.filter(q => q.imSatz), Sm = satz.length ? satz : mit; if (!Sm.length) return null;
+  const sum = f => Sm.reduce((a, q) => a + (zahl(q.werk[f]) ? q.werk[f] : 0), 0), weit = Math.min(...Sm.map(q => zahl(q.werk.rng) ? q.werk.rng : Infinity));
+  return { n: Sm.length, satz: satz.length > 0, alpha: sum('alpha'), dps: sum('dps'), dauer: sum('dauer'), weit: isFinite(weit) ? weit : null };
+}
+// Schildring der reduzierten Kampfansicht: breiter, in den Farben der Warnschwellen. Eine Fläche im roten Bereich bekommt auch einen roten Grund.
+function schildRingGross(k, cx, cy, r, dick) {
+  const { Z, P, W } = k, S = W.schild;
+  if (!S.da) { Z.kreis(cx, cy, r, P.dunkel, 1, 0, Math.PI * 2, [3, 5]); return; }
+  for (const [key, a0, a1] of S.bogen) {
+    const v = S[key], a = zahl(v) ? v / 100 : 0, m = (a0 + a1) / 2, hb = (a1 - a0) / 2 * a, stufe = GEFECHT.stufe('schild', v);
+    Z.kreis(cx, cy, r, stufe === 2 ? ROT_MATT : P.matt, dick, (a0 - 90) * D, (a1 - 90) * D);
+    if (a > 0) Z.kreis(cx, cy, r, stufenFarbe(P, stufe, P.hell), Math.max(1.5, dick - 3), (m - hb - 90) * D, (m + hb - 90) * D);
+  }
+}
+function gefecht(k) {
+  const { Z, P, W, blink } = k, R = k.R, sk = P.sk, S = W.schild, L = W.waffen;
+  const kopf = Math.round(GEFECHT_KOPF * sk), lw = Math.round(R.w * 0.54), A = { x: R.x, y: R.y + kopf, w: lw, h: R.h - kopf }, B = { x: R.x + lw, y: R.y + kopf, w: R.w - lw, h: R.h - kopf };
+  // Kopfzeile: Bewaffnung ab Werk. Sie liegt ganz im Feld des großen Banners.
+  const kx = R.x + 14 * sk, kw = R.w - 28 * sk, sum = waffenSumme(L), fw = kw / 5.6, f0 = kw - 4 * fw;
+  const kb = Z.text(kx, R.y + 22 * sk, G('Bewaffnung ab Werk'), st(P, 10.5, { farbe: P.mittel, sperr: 1.6, max: kw * 0.4 }));
+  Z.text(kx + kw, R.y + 22 * sk, gross(U('Werte ab Werk. Umbauten sind nicht erfasst.')) + (DATEN.stand ? ' ' + G('Datenstand') + ' ' + DATEN.stand + '.' : ''), st(P, 9.5, { farbe: P.matt, aus: 'r', sperr: 0.4, max: kw - kb - 24 * sk }));
+  Z.linie(kx, R.y + 30 * sk, kx + kw, R.y + 30 * sk, P.matt, 1);
+  [[G(W.satz ? 'Waffensatz' : 'Bordwaffen'), W.satz ? gross(W.satz) : L.length ? L.length + ' ' + G(L.length === 1 ? 'Waffe' : 'Waffen') : '--'], ['ALPHA', sum ? knapp(sum.alpha) : '--'], ['DPS', sum ? ganz(sum.dps) : '--'],
+    [G('Dauer-DPS'), sum ? ganz(sum.dauer) : '--'], [G('Reichweite'), sum && sum.weit !== null ? NF0.format(sum.weit) + ' M' : '--']].forEach(([n, v], i) => {
+    const fx = kx + (i ? f0 + (i - 1) * fw : 0), b = (i ? fw : f0) - 16 * sk;
+    if (i) Z.linie(fx - 9 * sk, R.y + 38 * sk, fx - 9 * sk, R.y + 74 * sk, P.dunkel, 1);
+    Z.text(fx, R.y + 48 * sk, n, st(P, 9.5, { farbe: P.mittel, sperr: 1, max: b }));
+    Z.text(fx, R.y + 70 * sk, v, st(P, 17, { farbe: v === '--' ? P.matt : i ? P.weiss : P.hell, sperr: 0.4, gewicht: 700, max: b }));
+  });
+  Z.linie(kx, R.y + kopf - 5.5 * sk, kx + kw, R.y + kopf - 5.5 * sk, P.dunkel, 1);
+  Z.linie(B.x + 0.5, A.y + 4 * sk, B.x + 0.5, A.y + A.h - 8 * sk, P.dunkel, 1);
+
+  // Das Schiff im Schildring, an jeder Fläche ihr Stand
+  const cx = Math.round(A.x + A.w / 2), cy = Math.round(A.y + A.h / 2 - 2 * sk), Rr = Math.floor(Math.min(A.w / 2 - 100 * sk, A.h / 2 - 66 * sk)), lab = st(P, 10.5, { farbe: P.mittel, sperr: 1.6 });
+  Z.text(A.x + 14 * sk, A.y + 16 * sk, G('Schild je Seite') + ' · %', { ...lab, max: A.w / 2 - 60 * sk });
+  schildRingGross(k, cx, cy, Rr, 10 * sk);
+  if (!S.da) Z.text(cx, cy - Rr - 16 * sk, G('Schild') + ' ' + G('n/v'), { ...lab, farbe: P.matt, aus: 'm' });
+  else for (const [key, name] of S.seiten) {
+    const v = S[key], stufe = GEFECHT.stufe('schild', v), farbe = zahl(v) ? stufenFarbe(P, stufe, P.weiss) : P.matt, text = zahl(v) ? String(Math.round(v)) : '--', zs = st(P, 40, { farbe, gewicht: 700 }), ls = { ...lab, farbe: stufe ? farbe : P.mittel };
+    // Wie bei den Feldern rechts steht neben dem Namen der Seite ein kleines Feld (gelb: steht, rot: blinkt einmal je Sekunde).
+    // Unter einer Raketenwarnung ist der ganze Schirm rot: Dort sagt die Farbe allein nichts mehr.
+    const marke = (x, y) => { if (stufe === 1 || (stufe === 2 && blink)) Z.flaeche(x, y - 9 * sk, 9 * sk, 9 * sk, farbe); else if (stufe === 2) Z.kasten(x, y - 9 * sk, 9 * sk, 9 * sk, farbe, 1); };
+    if (key === 'v') { const b = Z.text(cx, cy - Rr - 48 * sk, G(name), { ...ls, aus: 'm' }); marke(cx + b / 2 + 7 * sk, cy - Rr - 48 * sk); Z.text(cx, cy - Rr - 14 * sk, text, { ...zs, aus: 'm' }); }
+    else if (key === 'h') { Z.text(cx, cy + Rr + 43 * sk, text, { ...zs, aus: 'm' }); const b = Z.text(cx, cy + Rr + 58 * sk, G(name), { ...ls, aus: 'm' }); marke(cx + b / 2 + 7 * sk, cy + Rr + 58 * sk); }
+    else if (key === 'l') { const b = Z.text(cx - Rr - 16 * sk, cy - 22 * sk, G(name), { ...ls, aus: 'r' }); marke(cx - Rr - 16 * sk - b - 16 * sk, cy - 22 * sk); Z.text(cx - Rr - 16 * sk, cy + 18 * sk, text, { ...zs, aus: 'r' }); }
+    else { const b = Z.text(cx + Rr + 16 * sk, cy - 22 * sk, G(name), ls); marke(cx + Rr + 16 * sk + b + 7 * sk, cy - 22 * sk); Z.text(cx + Rr + 16 * sk, cy + 18 * sk, text, zs); }
+  }
+  // Schaden am Schiffsbild (Optionen, drei Stufen): Rand in der Farbe des Rumpfs nach seinen Warnschwellen, Anlagen nach ihren Warnleuchten, geschätzte Trefferseite schraffiert
+  const sb = k.schaden, gr = 2 * (Rr - 40 * sk), { Zg } = schiffsBild(k, cx, cy, gr, gr, Rr - 34 * sk, sb ? stufenFarbe(P, GEFECHT.stufe('rumpf', W.rumpf), P.weiss) : P.weiss, P.satt || P.mittel, sb, blink);
+  if (sb && sb.da) Z.text(A.x + 14 * sk, A.y + A.h - 10 * sk, G('Trefferseite') + ' ' + G('geschätzt'), st(P, 9.5, { farbe: P.mittel, sperr: 0.6, max: A.w / 2 - 70 * sk }));
+  if (Zg.F.key === 'allgemein') schema(k, A, G('Schema') + ' · ' + G('Umriss allgemein'));
+
+  // Sechs Felder mit großen Zahlen. Störung: Rahmen und Zahl rot, dazu blinkt ein kleines Feld einmal je Sekunde. Die Zahl selbst steht immer.
+  const bx = B.x + 14 * sk, bw = B.w - 28 * sk, gap = 8 * sk, tw = (bw - gap) / 2, by0 = B.y + 6 * sk, th = Math.floor(Math.min(132 * sk, (B.h - 146 * sk - 3 * gap) / 3)), NV = G('n/v');
+  const kachel = (i, name, wert, einheit, stufe, neben, nebenFarbe) => {
+    const x = bx + (i % 2) * (tw + gap), y = by0 + Math.floor(i / 2) * (th + gap), da = wert !== '--' && wert !== NV, farbe = !da ? P.matt : stufenFarbe(P, stufe, P.weiss);
+    Z.kasten(x, y, tw, th, stufe ? farbe : da ? P.matt : P.dunkel, stufe === 2 ? 2 : 1);
+    Z.text(x + 10 * sk, y + 20 * sk, name, st(P, 10.5, { farbe: stufe ? farbe : P.mittel, sperr: 1.6, max: tw - 44 * sk }));
+    if (stufe === 1 || (stufe === 2 && blink)) Z.flaeche(x + tw - 22 * sk, y + 10 * sk, 12 * sk, 12 * sk, farbe); else if (stufe === 2) Z.kasten(x + tw - 22 * sk, y + 10 * sk, 12 * sk, 12 * sk, farbe, 1);
+    const b = Z.text(x + 10 * sk, y + th - 30 * sk, wert, st(P, 54, { farbe, gewicht: 700, sperr: 0.5, max: tw - 20 * sk - (einheit ? 34 * sk : 0) }));
+    if (einheit && da) Z.text(x + 17 * sk + b, y + th - 30 * sk, einheit, st(P, 20, { farbe: stufe ? farbe : P.klar }));
+    if (neben) Z.text(x + 10 * sk, y + th - 10 * sk, neben, st(P, 10.5, { farbe: nebenFarbe || P.klar, sperr: 0.8, max: tw - 20 * sk }));
+  };
+  const rumpf = W.rumpf, gang = zahl(rumpf) ? GEFECHT.rumpfGang() : null, bereit = L.filter(q => q.bereit).length, ohne = L.filter(q => !q.an).length, nav = W.mm === 'NAVIGATION', spult = nav && !W.bereit;
+  let schwach = null; if (S.da && S.n > 1) for (const q of S.seiten) if (zahl(S[q[0]]) && (!schwach || S[q[0]] < S[schwach[0]])) schwach = q;
+  kachel(0, G('Rumpf'), zahl(rumpf) ? String(Math.round(rumpf)) : '--', '%', GEFECHT.stufe('rumpf', rumpf), gang === null ? '' : gang <= -1 ? '−' + Math.abs(gang) + ' % ' + G('in 10 s') : gang >= 1 ? '+' + gang + ' % ' + G('in 10 s') : G('Stabil'), gang !== null && gang <= -1 ? P.warn : P.klar);
+  kachel(1, G('Schild gesamt'), !S.da ? NV : zahl(S.ges) ? String(Math.round(S.ges)) : '--', '%', GEFECHT.stufe('schild', S.da ? S.ges : null), schwach && S[schwach[0]] < 99.5 ? G('Schwächste Seite') + ': ' + G(schwach[1]) : '');
+  kachel(2, G('Waffen bereit'), L.length ? bereit + ' / ' + L.length : '--', '', 0, !L.length ? '' : ohne ? ohne + ' ' + G('Ohne Strom') : W.op === 'MISSILE' ? G('Raketenmodus aktiv') : '');
+  kachel(3, G('Flugmodus'), W.modus && W.modus !== '--' ? W.modus : '--', '', spult ? 1 : 0, nav ? G(W.bereit ? 'Bereit' : 'Spult') : '');
+  kachel(4, 'DECOY', zahl(W.taeusch) ? String(W.taeusch) : '--', '', GEFECHT.stufe('decoy', W.taeusch), '');
+  kachel(5, 'NOISE', zahl(W.stoer) ? String(W.stoer) : '--', '', GEFECHT.stufe('noise', W.stoer), '');
+  // Boost: Balken mit den Marken der beiden Warnschwellen
+  const oy = by0 + 3 * (th + gap), bo = W.boost, bz = zahl(bo), bst = GEFECHT.stufe('boost', bo), bf = !bz ? P.matt : stufenFarbe(P, bst, W.boostAn ? P.weiss : P.klar), hy = oy + 28 * sk, hh = 18 * sk;
+  const bb = Z.text(bx, oy + 18 * sk, 'BOOST', st(P, 10.5, { farbe: bst ? bf : P.mittel, sperr: 1.6 }));
+  if (bz && W.boostAn) Z.text(bx + bb + 14 * sk, oy + 18 * sk, G('Aktiv'), st(P, 10.5, { farbe: P.weiss, sperr: 1 }));
+  Z.text(bx + bw, oy + 20 * sk, bz ? Math.round(bo) + ' %' : '--', st(P, 22, { farbe: bf, aus: 'r', gewicht: 700 }));
+  Z.kasten(bx, hy, bw, hh, bz ? P.matt : P.dunkel, 1);
+  if (bz && bo > 0.5) Z.flaeche(bx + 3 * sk, hy + 3 * sk, (bw - 6 * sk) * klemme(bo / 100, 0, 1), hh - 6 * sk, bf);
+  GEFECHT.schwelle('boost').forEach((g, i) => { if (g > 0 && g < 100) { const mx = bx + 3 * sk + (bw - 6 * sk) * g / 100; Z.linie(mx, hy + hh + 2 * sk, mx, hy + hh + 8 * sk, i ? P.rot : P.warn, 2); } });
+  // Warnleuchten: nur die, die das Spiel gerade als Hinweis oder Störung meldet
+  const ly = oy + 66 * sk, an = LAMPEN.filter(q => W.leuchten[q[0]] > 0);
+  Z.text(bx, ly + 12 * sk, G('Warnleuchten'), st(P, 10.5, { farbe: P.mittel, sperr: 1.6 }));
+  if (!an.length) Z.text(bx, ly + 38 * sk, G(datenAlt() ? 'Keine Daten' : 'Keine Warnleuchte an'), st(P, 12, { farbe: P.matt, sperr: 0.8, max: bw }));   // schweigt das Spiel, weiß niemand, was leuchtet
+  else {
+    const cw = Math.min(118 * sk, (bw - (an.length - 1) * 6 * sk) / an.length);
+    an.forEach(([key, kurz, name], i) => {
+      const x = bx + i * (cw + 6 * sk), y = ly + 20 * sk, stufe = W.leuchten[key], farbe = stufe === 2 ? P.rot : P.warn, text = cw >= 100 * sk ? kurz + ' ' + G(name) : kurz;
+      if (stufe === 2 ? blink : true) Z.invers(x, y, cw, 26 * sk, text, st(P, 11.5, { flaeche: farbe, tinte: stufe === 2 ? P.rotTinte : P.warnTinte, aus: 'm', sperr: 0.6, gewicht: 700, fett: 0.4 }));
+      else { Z.kasten(x, y, cw, 26 * sk, farbe, 1); Z.text(x + cw / 2, y + 17.5 * sk, text, st(P, 11.5, { farbe, aus: 'm', sperr: 0.6, gewicht: 700, max: cw - 8 })); }
+    });
+  }
 }
 
 /* ---------------------------------------------------------------- Scan: Rundsicht mit Suchstrahl (Schema), Zustand des Radars, Bedienhilfe */
@@ -552,7 +659,7 @@ function geraet(k) {
   for (const z of GERAET.vorher(Gr, W.f && W.f.vehicle && W.f.vehicle.state, W.f && W.f.actor && W.f.actor.state).filter(q => q[2] !== 'live')) { if (y > R.y + R.h - 6 * sk) break; paar(k, x, y, w, gross(U(z[0])), G(z[1]), z[2] === 'hinweis' ? P.warn : P.mittel, 10.5); y += 15 * sk; }
 }
 
-export const GRAFIK = { liste, kampf, scan, arbeit, tank, koerper, geraet };
+export const GRAFIK = { liste, kampf, gefecht, scan, arbeit, tank, koerper, geraet };
 /* Teil des Felds, in dem sich eine Grafik mit jedem Bild bewegt (Suchstrahl, Ringe, Arbeitsstrahl). Das Gerät malt nur diesen Teil
    mit jedem Bild neu, den Rest zehnmal je Sekunde. Grafiken ohne Eintrag stehen still. */
 export const BEWEGT = { kampf: (R, P) => ({ x: R.x, y: R.y, w: kampfLinks(R, P), h: R.h }), scan: R => teile(R, 0.5, SCAN_HOCH)[0], arbeit: R => teile(R, 0.44, ARBEIT_HOCH)[0] };

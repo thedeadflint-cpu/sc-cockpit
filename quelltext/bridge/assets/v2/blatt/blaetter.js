@@ -227,8 +227,16 @@ const flugWerte = () => [wTempo(), wKurs(), wG(), ['Höhe', n0(W.hoehe), 'm'], [
 const kampfWerte = () => [wSchild(), wRumpf(), ['Decoy', zahl(W.taeusch) ? String(W.taeusch) : '--', '', W.taeusch === 0 ? 'warn' : ''], ['Noise', zahl(W.stoer) ? String(W.stoer) : '--', '', W.stoer === 0 ? 'warn' : ''], wTempo(), wG(), ['Boost', pz(W.boost), '%'], ['Waffensatz', W.satz || '--', '', 'roh'], wModus()];
 const kampfBalken = () => { const S = W.schild, seiten = S.seiten.map(([k, n]) => [n, S[k], schwach(S[k])]); return [...seiten.slice(0, 4), ['Rumpf', W.rumpf, schwach(W.rumpf)], ['Boost', W.boost, '']].slice(0, 6); };
 const kampfTasten = [K.gimbal, K.staffel, K.pip, K.lupe, K.rakM, K.rakP, K.esp, K.entkoppelt, K.waffenE, K.schilde, K.energie, K.trieb, K.modus, K.limit, K.limitM, K.limitP];
+const turmTasten = [K.gimbal, K.staffel, K.pip, K.lupe, K.waffenE, null, null, null];
 const arbeitWerte = () => [wSchild(), wRumpf(), ['Kraftwerk', W.anlagen.kraftwerk === null ? '--' : W.anlagen.kraftwerk ? 'ein' : 'aus', '', W.anlagen.kraftwerk === 0 ? 'rot' : ''], ['Waffenenergie', W.anlagen.waffen === null ? '--' : W.anlagen.waffen ? 'ein' : 'aus', '', W.anlagen.waffen === 0 ? 'warn' : ''], wTempo(), wModus()];
 const BLATT_KAMPF = { id: 'waffen', n: 'Waffen', g: 'kampf', kopf: () => W.op === 'MISSILE' ? U('Raketenmodus aktiv') : W.satz || U('Bordwaffen'), werte: kampfWerte, balken: kampfBalken, tasten: kampfTasten };
+/* Reduzierte Kampfansicht (Testfunktion, GEFECHT in ui/gemeinsam.js): Mit ihr bekommen Kampf und Turret vorn ein Blatt „Übersicht“
+   mit wenigen großen Werten, das Blatt mit den Tabellen bleibt als zweites. Die großen Werte stehen im Bild, darum nennen die
+   Messwerte daneben, was dort fehlt: Tempo, G-Last und die Tanks. */
+const gefechtAn = () => typeof GEFECHT === 'object' && GEFECHT.an();
+const gefechtWerte = () => [wTempo(), wG(), ['Wasserstoff', pz(W.h2), '%', knapp(W.h2)], ['Quantum', pz(W.qt), '%', knapp(W.qt)], ['Waffensatz', W.satz || '--', '', 'roh'], ['G-Spitze', n1(W.gSpitze), 'G']];
+const gefechtBalken = () => [['Tempo %', zahl(W.tempo) && W.boostMax ? Math.min(100, W.tempo / W.boostMax * 100) : null, '', W.scm && W.boostMax ? W.scm / W.boostMax * 100 : null], ...bVorrat()];
+const BLATT_GEFECHT = { id: 'gefecht', n: 'Übersicht', g: 'gefecht', da: gefechtAn, kopf: () => U('Testfunktion') + ' · ' + U('Reduzierte Kampfansicht'), werte: gefechtWerte, balken: gefechtBalken, tasten: kampfTasten };
 const fussWerte = () => { const p = W.pilot; return [['Gesundheit', pz(p.gesund), '', schwach(p.gesund)], ['Sauerstoff', pz(p.o2), '%', schwach(p.o2)], ['Puls', pz(p.puls), '/min', p.puls > 150 ? 'warn' : ''], ['Körpertemperatur', n1(p.temp), '°C', zahl(p.temp) && (p.temp > 39 || p.temp < 35) ? 'warn' : ''],
   ['Nahrung', pz(p.hunger), '%', knapp(p.hunger)], ['Wasser', pz(p.durst), '%', knapp(p.durst)], ['Rausch', zahl(p.rausch) ? TOX[p.rausch] || String(p.rausch) : '--', '', p.rausch >= 3 ? 'rot' : p.rausch ? 'warn' : ''], ['Konto', zahl(W.konto) ? NF0.format(W.konto) : '--', 'aUEC']]; };
 const fussBalken = () => { const p = W.pilot; return [['Gesundheit', p.gesund, schwach(p.gesund)], ['O2', p.o2, schwach(p.o2)], ['Nahrung', p.hunger, knapp(p.hunger)], ['Wasser', p.durst, knapp(p.durst)]]; };
@@ -247,11 +255,11 @@ export const BLAETTER = {
   ],
   // Kampf auf einem Schirm: Raketenwarner, Bordwaffen mit ihren Werten ab Werk, Raketen ab Werk, Täuschkörper. Ein Schiff mit Störgerät oder EMP bekommt dafür ein zweites Blatt.
   kampf: [
-    BLATT_KAMPF,
+    BLATT_GEFECHT, BLATT_KAMPF,
     { id: 'geraet', n: () => W.geraet ? W.geraet.reiter : 'Interdiction', g: 'geraet', da: () => !!W.geraet, kopf: () => W.geraet ? U(W.geraet.titel) : '', werte: () => [...GERAET.live(W.f && W.f.vehicle && W.f.vehicle.state, W.f && W.f.actor && W.f.actor.state).map(l => [l[0], l[1], '', l[2] ? 'warn' : '']), wSchild(), wRumpf()], balken: kampfBalken, tafeln: TAFELN_SCHIFF,
       tasten: [K.nav, K.scm, K.waffenE, uhrTaste(0), uhrTaste(1), { n: 'Uhr', f: () => UHR.zurueck('*'), z: () => ['auf null', 0] }, K.schilde, K.entkoppelt] }
   ],
-  turret: [{ ...BLATT_KAMPF, id: 'turm', n: 'Turm', kopf: () => W.satz || U('Geschützturm'), tasten: [K.gimbal, K.staffel, K.pip, K.lupe, K.waffenE, null, null, null] }],
+  turret: [{ ...BLATT_GEFECHT, id: 'gefechtTurm', tasten: turmTasten }, { ...BLATT_KAMPF, id: 'turm', n: 'Turm', kopf: () => W.satz || U('Geschützturm'), tasten: turmTasten }],
   scan: [{ id: 'scan', n: 'Scan', g: 'scan', kopf: () => U(W.op === 'SCANNING' ? 'Scanmodus aktiv' : 'Radar'), werte: () => [['Radar', W.meld.radr === 'NOMINAL' ? 'bereit' : W.meld.radr === 'OFF' ? 'aus' : W.meld.radr ? 'Störung' : '--', '', W.meld.radr && W.meld.radr !== 'NOMINAL' ? 'warn' : ''], wTempo(), wKurs(), ['Höhe', n0(W.hoehe), 'm'], wModus()], balken: bAlle, tafeln: TAFELN_SCHIFF,
     tasten: [{ n: 'Fokus −', a: 'v_dec_scan_focus_level' }, { n: 'Fokus +', a: 'v_inc_scan_focus_level' }, { n: 'Scan', a: 'v_scanning_trigger_scan' }, { n: 'Ping', a: 'v_invoke_ping' }, { n: 'Ping 2 s', a: 'v_invoke_ping', hold: 2000, z: () => ['aufgeladen', 0] }, K.licht, K.modus, K.entkoppelt] }],
   bergbau: [{ id: 'bergbau', n: 'Bergbau', g: 'arbeit', art: 'mine', kopf: () => U(W.op === 'MINING' ? 'Bergbaumodus aktiv' : 'Bergbau'), werte: arbeitWerte, balken: bAlle, tafeln: TAFELN_SCHIFF,

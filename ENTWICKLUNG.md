@@ -186,6 +186,32 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   führt unter „Treffer von der Seite“ einen Ablauf vor (Klassik und Leitstand: `demoZeige('treffer')` springt in die
   Trefferszene der Demo; Typ-79-C: `DEMO.treffer`, für Prüfbilder `DEMO.trefferFest`). Geprüft wird die Regel ohne
   Browser mit `pruefwerkzeug/schaden/schaden.cjs`, der Weg vom Spiel bis ins Bild mit `schaden/ansichten.py`.
+- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion, ab Werk aus): Schalter, Warnschwellen und die Veränderung
+  des Rumpfs stehen einmal in `ui/gemeinsam.js` (`GEFECHT`) und gelten für alle drei Ansichten. Im Profil steht
+  `gefecht = {an: 0|1, s: {kennung: [gelb, rot]}}`; fehlt eine Grenze oder ist sie unsinnig, gilt die Vorgabe aus
+  `GEFECHT.SCHWELLEN`. Jede Ansicht ruft `GEFECHT.neu(fahrzeug)` einmal je Datenpaket und fragt beim Zeichnen
+  `GEFECHT.stufe(kennung, wert)` (0 unauffällig, 1 gelb, 2 rot; verglichen wird die gerundete Zahl, die auf dem Schirm
+  steht) und `GEFECHT.rumpfGang()` (Prozentpunkte über die letzten zehn Sekunden). Die Schwellen färben nur die
+  reduzierte Ansicht, alle anderen Fenster behalten ihre festen Grenzen. „Waffen bereit“ färbt keine Schwelle: Was
+  `readyToFire` bei Hitze oder leerem Kondensator meldet, ist am echten Spiel nicht beobachtet. Kein Zustand hängt
+  allein an der Farbe: Ein auffälliges Feld bekommt eine Marke, die bei Rot höchstens einmal je Sekunde blinkt, in
+  Typ-79-C auch jede Schildseite (unter einer Raketenwarnung ist dort der ganze Schirm rot). Wo die Ansichten sie
+  zeigen: Die Klassik hat für Kampf und Turret eigene Vorlagen (`TPL_H` und `TPL_Q`, `combatG` und `turretG`;
+  `vk(view)` nennt den Schlüssel, unter dem auch Auswahl und Anordnung im Profil stehen), das Fenster `gef`
+  („Kampfwerte“, `renderGef`) und die große Fassung von „Schilde und Schäden“ (`#def.gross`, gesetzt von `gefOrt()`,
+  solange das Fenster dafür groß genug ist; dann stehen auch die Meldungen in seiner freien Ecke). Der Leitstand zeigt
+  statt der Blätter Kampf und Turret das Blatt `GEF` (`blattVon`, Felder `rklage`, `rkwerte`, `rkboost`). Typ-79-C hat
+  das Blatt `gefecht` („Übersicht“, in Turret `gefechtTurm`) vor dem gewohnten, gezeichnet von `GRAFIK.gefecht`;
+  solange es gezeigt wird, steht im Fenster „Schiff“ der kleine Raketenwarner (`tausch()` in `typ/c.js`), und der
+  große Banner liegt über der Kopfzeile des Blatts (`GEFECHT_KOPF`). Schweigt das Spiel länger als zehn Sekunden
+  (`LEUCHTEN.alt()`, seit 5.15.2), gibt keine Anzeige Entwarnung: Wo sonst „Keine Bedrohung“ oder „Keine Warnleuchte
+  an“ stünde, steht „Keine Daten“ (Klassik und Leitstand in `renderThreat` und `renderGef`, Typ-79-C über `datenAlt()`
+  in `daten/modell.js`, auch im Raketenwarner des gewohnten Blatts). Die Optionen (`ui/optionen.js`, Abschnitt
+  „Testfunktionen“) setzen Schalter und Schwellen selbst und rufen danach `gefecht.neu('an')` oder
+  `gefecht.neu('schwelle')` der Ansicht. Die englischen Texte stehen in `ui/i18n/en_gefecht.json`. In den
+  Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild
+  wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel
+  bis ins Bild mit `gefecht/ansichten.py`. Eine weitere Testfunktion bekommt ihren Schalter im selben Abschnitt.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
@@ -223,8 +249,8 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Die Optionen sind seit 5.13.0 ein gemeinsames Menü für alle drei Ansichten: der Baustein `OPT` in `ui/optionen.js`
   (Leiste am rechten Rand, Sprungleiste, Abschnitte in fester Reihenfolge: Profil, Sprache, Ansicht, Fenster,
-  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Verbindung und Demo, Programm,
-  Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
+  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Testfunktionen, Verbindung und Demo,
+  Programm, Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
   ihre Werte gelesen und gesetzt werden: Klassik und Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in
   `v2/optionen.js` (dort fehlen Fenster, Anordnung und Automatischer Wechsel). Ein Schalter, den alle haben sollen,
   kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,

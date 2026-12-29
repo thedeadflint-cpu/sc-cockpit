@@ -118,6 +118,7 @@ export function leite(f) {
   // Fahrzeug
   if (typeof LEUCHTEN === 'object') LEUCHTEN.neu(v);
   if (typeof SCHADEN === 'object') SCHADEN.neu(v, W.demo);   // Anlagen und geschätzte Trefferseite für das Schiffsbild (gemeinsam.js)
+  if (typeof GEFECHT === 'object') GEFECHT.neu(v);            // Veränderung des Rumpfs für die reduzierte Kampfansicht (Testfunktion, gemeinsam.js)
   if (!v) {
     Object.assign(W, { schiff: '', klasse: '', art: '', rolleSchiff: '', sd: null, geraet: null, lang: null, breit: null, masse: null, scu: null, scm: null, boostMax: null, rumpfHP: null, panzerHP: null, schildHP: null, mm: '', modus: '', bereit: false,
       tempo: null, hoehe: null, radar: null, steigen: null, kurs: null, kursRoh: null, g: null, gSpitze: null, boost: null, boostAn: false, dichte: null, nah: false, h2: null, qt: null, schild: leerSchild(), rumpf: null, strom: false, gelandet: false, fahrwerk: '',
@@ -199,4 +200,8 @@ export const STATUS_TEXT = {
   bridge_offline: ['Keine Verbindung', 'Das Programm SC Cockpit läuft nicht oder ist von diesem Gerät aus nicht erreichbar.'],
   connected: ['Verbunden', 'Datenverbindung steht.'], demo: ['Demo', 'Demo-Daten aktiv.']
 };
+/* Das letzte Datenpaket des Spiels ist älter als zehn Sekunden (LEUCHTEN.alt im gemeinsamen Teil der Seite, seit 5.15.2). Die Regie nimmt
+   dann die Raketenwarnung zurück, weil offen ist, ob die Rakete noch kommt. Eine Anzeige, die sonst „Keine Bedrohung“ oder „Keine
+   Warnleuchte an“ schriebe, schreibt in dieser Zeit „Keine Daten“: Entwarnung gibt nur das Spiel. Die Demo kennt keine alten Daten. */
+export const datenAlt = () => !W.demo && typeof LEUCHTEN === 'object' && LEUCHTEN.alt();
 export const statusMarke = () => W.demo ? 'DEMO' : W.status === 'connected' && !W.ok ? (W.spiel === 'LOADING' ? U('LADEN') : W.spiel === 'FRONT_END' ? U('MENÜ') : U('WARTE')) : U(STATUS_KURZ[W.status] || 'WARTE');

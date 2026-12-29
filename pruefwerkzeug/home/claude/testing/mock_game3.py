@@ -111,7 +111,7 @@ def frame(seq, t):
         getattr(se, fld).enabled = True; getattr(se, fld).active = st[key]
     ins = fl.instruments
     ins.speed = 0 if st["landed"] else 150 + 30 * math.sin(t / 4); ins.hydrogen_fuel = 0.43; ins.quantum_fuel = 0.38
-    ins.g_meter.current = 1.0; ins.g_meter.max = 4.2; ins.boost.reserves = 0.8
+    ins.g_meter.current = 1.0; ins.g_meter.max = 4.2; ins.boost.reserves = st.get("boost", 0.8)  # {"boost": 0.12}: Vorrat des Boosts
     ins.radar_altitude = 0.5 if st["landed"] else 600 + 40 * math.sin(t / 3); ins.heading = 0 if st.get("space") else (t * 5) % 360
     ins.vertical_speed_indicator = 0 if st["landed"] else 12 * math.cos(t / 3); ins.boost.output = 0.4; ins.boost.engaged = st.get("op") == "COMBAT"
     if not st.get("space"):
@@ -147,8 +147,8 @@ def frame(seq, t):
     ws_.use_single_pips = st["single"]; ws_.use_fading_pips = st["fade"]; ws_.precision_lines = st["prec"]; ws_.magnified_ui = st["mag"]
     for nm in st.get("wpn", ["KLWE_LaserRepeater_S3_834300373229", "KLWE_LaserRepeater_S3_834300373230", "BEHR_LaserCannon_S4_834300373301", "BEHR_LaserCannon_S4_834300373302"]):
         x = w.weapons.add(); x.name = nm; x.is_powered = on and st["pwr_wpn"]; x.ready_to_fire = on and st["pwr_wpn"]; x.contained_in_preset = True
-    cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_DECOY; cm.amount = 20
-    cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_NOISE; cm.amount = 4
+    cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_DECOY; cm.amount = st.get("decoy", 20)  # {"decoy": 5, "noise": 0}: Bestand der Täuschkörper
+    cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_NOISE; cm.amount = st.get("noise", 4)
     return f
 
 

@@ -450,6 +450,63 @@ const SCHADEN = {
   }
 };
 
+// ---------------------------------------------------------------- Testfunktion: reduzierte Kampfansicht
+/* Reduzierte Kampfansicht mit einstellbaren Warnschwellen (seit 5.17.0, eine Testfunktion: ab Werk aus). Eingeschaltet zeigen
+   „Kampf“ und „Turret“ in jeder Ansicht wenige große Werte: das Schiff mit seinen Schildflächen groß in der Mitte, daneben Rumpf,
+   Schild, Waffen, Flugmodus, Täuschkörper und Boost, den Raketenwarner klein daneben. Hier steht, was für alle Ansichten gleich
+   ist: der Schalter, die Warnschwellen und die Veränderung des Rumpfs. Schalter und Schwellen gehören zum Profil (PROF.d.gefecht)
+   und gelten damit in allen Ansichten dieses Profils.
+   Eine Schwelle hat zwei Grenzen: Ab „gelb“ (Wert gleich oder darunter) steht der Wert in der Farbe der Hinweise, ab „rot“ in
+   der Farbe der Störungen. Rot liegt nie über Gelb. Die Schwellen färben nur die reduzierte Kampfansicht: Alle anderen Fenster
+   behalten ihre festen Grenzen.
+   Ob Waffen bereit sind, färbt keine Schwelle. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am echten
+   Spiel noch nicht beobachtet, und den gelben Hinweis der Waffen schaltet es selbst bei bereiten Waffen (siehe LEUCHTEN).
+   Die Ansichten rufen neu() einmal je Datenpaket und fragen beim Zeichnen stufe() und rumpfGang().
+   Geprüft wird die Regel ohne Browser mit pruefwerkzeug/gefecht/gefecht.cjs, der Weg vom Spiel bis ins Bild mit gefecht/ansichten.py. */
+const GEFECHT = {
+  // Kennung, Name, Einheit, gelb ab, rot ab (Vorgabe), größte Eingabe
+  SCHWELLEN: [['schild', 'Schild je Seite', '%', 40, 15, 100], ['rumpf', 'Rumpf', '%', 80, 40, 100], ['decoy', 'Decoys', '', 12, 5, 999], ['noise', 'Noise', '', 2, 0, 999], ['boost', 'Boost', '%', 35, 15, 100]],
+  SPANNE: 10000, // Veränderung des Rumpfs: über die letzten zehn Sekunden
+  spur: [], cls: '',
+  d() { const d = PROF.d.gefecht; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; },
+  an() { return this.d().an === 1; },
+  schalte(an) { PROF.d.gefecht = Object.assign({}, this.d(), {an: an ? 1 : 0}); PROF.save(); },
+  // Die zwei Grenzen einer Schwelle: [gelb ab, rot ab]. Fehlt eine im Profil oder ist sie unsinnig, gilt die Vorgabe.
+  schwelle(k) {
+    const v = this.SCHWELLEN.find(q => q[0] === k); if (!v) return [-1, -1];
+    const s = this.d().s, e = s && Array.isArray(s[k]) ? s[k] : [], gut = (x, sonst) => typeof x === 'number' && isFinite(x) && x >= 0 && x <= v[5] ? Math.round(x) : sonst;
+    const gelb = gut(e[0], v[3]); return [gelb, Math.min(gut(e[1], v[4]), gelb)];
+  },
+  // Eine Grenze setzen (i: 0 gelb, 1 rot). Die andere rückt mit, damit Rot nie über Gelb liegt. Eine leere oder unlesbare Eingabe ändert nichts.
+  setze(k, i, wert) {
+    const v = this.SCHWELLEN.find(q => q[0] === k), n = typeof wert === 'number' || typeof wert === 'string' ? Math.round(+wert) : NaN;
+    if (!v || (i !== 0 && i !== 1) || String(wert).trim() === '' || !isFinite(n)) return;
+    const d = this.d(), sw = this.schwelle(k); sw[i] = Math.max(0, Math.min(v[5], n));
+    if (sw[1] > sw[0]) sw[1 - i] = sw[i];
+    PROF.d.gefecht = Object.assign({}, d, {s: Object.assign({}, d.s, {[k]: sw})}); PROF.save();
+  },
+  // Alle Schwellen zurück auf die Vorgabe
+  zurueck() { const d = Object.assign({}, this.d()); delete d.s; PROF.d.gefecht = d; PROF.save(); },
+  istVorgabe() { return this.SCHWELLEN.every(v => { const s = this.schwelle(v[0]); return s[0] === v[3] && s[1] === v[4]; }); },
+  // Stufe eines Werts: 0 unauffällig, 1 gelb, 2 rot. Was das Spiel nicht meldet, bleibt unauffällig. Verglichen wird die ganze Zahl,
+  // die auch auf dem Schirm steht: Zeigt die Anzeige „15“, gilt die Grenze 15 als erreicht.
+  stufe(k, v) { if (typeof v !== 'number' || !isFinite(v)) return 0; const s = this.schwelle(k), r = Math.round(v); return r <= s[1] ? 2 : r <= s[0] ? 1 : 0; },
+  // Einmal je Datenpaket, mit dem Zustand des Fahrzeugs: merkt sich den Rumpf der letzten zehn Sekunden
+  neu(vs) {
+    const hp = vs && typeof vs.health === 'number' && isFinite(vs.health) ? Math.max(0, Math.min(1, vs.health)) * 100 : null, cls = vs ? String(vs.className || '') : '', jetzt = performance.now(), S = this.spur;
+    if (hp === null || cls !== this.cls) { S.length = 0; this.cls = cls; if (hp === null) return; }
+    S.push([jetzt, hp]); while (S.length > 1 && jetzt - S[0][0] > this.SPANNE) S.shift();
+  },
+  // Veränderung des Rumpfs in ganzen Prozentpunkten über die letzten zehn Sekunden (negativ: Verlust). null ohne Fahrzeug.
+  // In den Prüfwerkzeugen (window.PROBE) steht sie fest, auf PROBE.gang oder auf null Punkten: Sie hängt an der echten Uhr,
+  // und jedes Bild dort soll wiederholbar bleiben.
+  rumpfGang() {
+    const S = this.spur; if (!S.length) return null;
+    const probe = typeof window === 'object' && window ? window.PROBE : null;
+    return probe ? Math.round(+probe.gang || 0) : Math.round(S[S.length - 1][1] - S[0][1]);
+  }
+};
+
 // ---------------------------------------------------------------- Interdiction und EMP
 // Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP. Welche das sind und was ihre Geräte ab Werk leisten, steht in den
 // Schiffsdaten (schiffe.json, Felder qig und emp; werkzeug/daten_bauen.py). Die Plätze sind fest verbaut, nur die zwei EMP der

@@ -18,9 +18,9 @@ import { blendeGeo, stelle, stoffe } from '../kern/bauteile.js';
 import { Zeichner, Fernschreiber, Herzlinie, G, UF, NF0, NF1, NF3, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
 import { Spur, spiele } from '../kern/spur.js';
 import { Sternflug, Sprungsterne } from '../kern/draht.js';
-import { W, LAMPEN, ANLAGEN, QT_WORT } from '../daten/modell.js';
+import { W, LAMPEN, ANLAGEN, QT_WORT, datenAlt } from '../daten/modell.js';
 import { REITER } from '../blatt/blaetter.js';
-import { schiffsBild, schildRing, stand, ruhebild, umbruch, BEWEGT } from '../blatt/grafik.js';
+import { schiffsBild, schildRing, stand, ruhebild, umbruch, warner, BEWEGT } from '../blatt/grafik.js';
 import { Typ, kurs3, pzt, ganz, serverText, sitzung, paket, anlagenStand, anlagenEin } from './basis.js';
 import { schema } from '../farben.js';
 
@@ -154,6 +154,7 @@ export class TypC extends Typ {
   bannerPlatz() { const I = this.bannerInfo, def = this.V && this.V.def; return I && !I.klein && def && (TEXTBLATT[def.g] || def.g === 'kampf') && !ruhebild(def, W) ? BANNER_H + 12 : 0; }
   bannerOrt() {
     const R = this.L.F.blatt, F0 = this.FELD, def = this.V.def, { GF, Sp } = this.teilung(), h = BANNER_H;
+    if (def && def.g === 'gefecht' && !ruhebild(def, W)) return { x: GF.x + 7, y: F0.y + 6, w: GF.w - 14, h };   // reduzierte Kampfansicht: über ihrer Kopfzeile, kein Wert rückt und keiner der großen wird verdeckt
     if (this.bannerPlatz()) { const links = def.g === 'kampf' ? BEWEGT.kampf(GF, C) : null, x0 = links ? links.x + links.w + 8 : GF.x + 7; return { x: x0, y: F0.y + 6, w: GF.x + GF.w - 7 - x0, h }; }
     const b = Math.min(520, GF.w - (def && def.g === 'flug' ? 2 * FLUG_RAND : 16));
     if (Sp && b >= 400) return { x: GF.x + (GF.w - b) / 2, y: R.y + 96, w: b, h };
@@ -306,7 +307,7 @@ export class TypC extends Typ {
     const einzeln = (id, R, f) => { if (this.nimm(id, f) || alles) this.lege(this.pix(R), [id], alles); };
     const paar = (id, R, f, id2, R2, f2) => { const a = this.nimm(id, f), b = this.nimm(id2, f2); if (a || alles) this.lege(this.pix(R), [id, id2], alles); else if (b) this.lege(R2 ? this.pix(R2) : this.schriftFeld(), [id2], false); };
     einzeln('kopf', this.kopfOrt(), () => this.maleKopf(Z, S));
-    einzeln('schiff', F.schiff, () => this.maleSchiff(Z, S, blink));
+    einzeln('schiff', F.schiff, () => this.maleSchiff(Z, S, blink, t));
     einzeln('anlagen', F.anlagen, () => this.maleAnlagen(Z, blink));
     paar('pilot', F.pilot, () => this.malePilot(Z, S), 'herz', this.herzOrt(), () => this.maleHerz(S));
     einzeln('umwelt', F.umwelt, () => this.maleUmwelt(Z));
@@ -343,6 +344,7 @@ export class TypC extends Typ {
   maleSchnell(t) {
     const Z = this.Z, S = this.spur, fs = this.fs, blink = RUHIG.matches || (t % 1) < 0.5;
     this.pruefeBlatt(t, blink, false, false);
+    if (this.warnerLaeuft() && this.nimm('schiff', () => this.maleSchiff(Z, S, blink, t))) this.lege(this.pix(this.L.F.schiff), ['schiff'], false);   // der kleine Raketenwarner bewegt sich nur während einer Warnung
     if (this.herzAn && this.nimm('herz', () => this.maleHerz(S))) this.lege(this.pix(this.herzOrt()), ['herz'], false);   // ohne Puls-Animation steht das Feld: Die Prüfung aller Fenster genügt
     if ((fs.geaendert || fs.schreibt) && this.nimm('schrift', () => this.maleSchrift(Z, t))) this.lege(this.schriftFeld(), ['schrift'], false);
     if ((this.halt.not > 0 || this.V.tasten.some((k, i) => k && k.halten && this.halt['taste-' + i] > 0)) && this.nimm('befehle', () => this.maleBefehle(Z, S))) this.lege(this.pix(this.L.F.befehle), ['befehle'], false);
@@ -367,8 +369,25 @@ export class TypC extends Typ {
     this.t(B.w - 14, 42, V.datum, 10, C.satt, { aus: 'r' });
   }
 
+  /* Reduzierte Kampfansicht (Testfunktion): Zeigt das Blatt das Schiff groß, steht im Fenster „Schiff“ an dessen Stelle der
+     Raketenwarner. Beide tauschen also den Platz, und das Schiff steht nur einmal auf dem Schirm. Ohne Warnung steht der
+     Warner still. Erst wenn eine Rakete erfasst hat oder anfliegt, bewegt er sich, und nur dann entsteht das Fenster mit jedem
+     Bild neu (maleSchnell). Schweigt das Spiel länger als zehn Sekunden, steht unter ihm „Keine Daten“ statt „Keine Bedrohung“
+     (datenAlt im Modell): Die Regie hat die Warnung dann zurückgenommen, Entwarnung gibt aber nur das Spiel. */
+  tausch() { const def = this.V.def; return !!def && def.g === 'gefecht' && W.ok && !W.zuFuss; }
+  warnerLaeuft() { return this.tausch() && W.leuchten.misl > 0 && !RUHIG.matches; }
+  maleWarner(Z, c, R, sx, sy, blink, t) {
+    const m = W.leuchten.misl || 0, still = !m && datenAlt(), Rr = 86, farbe = m === 2 ? C.rot : m === 1 ? C.warn : still ? C.mittel : C.klar, by = sy + Rr + 18, bw = Math.min(R.w - 40, 250), bx = sx - bw / 2;
+    this.t(R.x + R.w - 10, R.y + 36, G('Raketenwarner'), 9.5, C.mittel, { aus: 'r', sperr: 1.4, max: 120 });
+    warner({ c, Z, P: C, W, t: RUHIG.matches ? 0 : t, ruhig: RUHIG.matches || !m }, sx, sy, Rr, m);
+    const text = G(m === 2 ? 'Rakete im Anflug' : m === 1 ? 'Rakete erfasst uns' : still ? 'Keine Daten' : 'Keine Bedrohung'), ts = { f: 'film', px: 10.5, sperr: 2, aus: 'm' };   // schweigt das Spiel länger als zehn Sekunden: keine Entwarnung
+    if (m === 2 && blink) Z.invers(bx, by, bw, 20, text, { ...ts, flaeche: C.rot, tinte: C.rotTinte });
+    else { if (m) Z.kasten(bx, by, bw, 20, farbe, m === 2 ? 2 : 1); Z.text(sx, by + 14, text, { ...ts, farbe, max: bw - 10 }); }
+    this.t(sx, by + 34, G('Schema') + ' · ' + G('Richtung unbekannt'), 9, C.matt, { aus: 'm', sperr: 0.8, max: R.w - 20 });
+  }
+
   // ---- Bauplan des Schiffs: Riss von oben im Schildring, Maße und Kennwerte ab Werk
-  maleSchiff(Z, c, blink) {
+  maleSchiff(Z, c, blink, t) {
     const R = this.L.F.schiff, breit = R.w > 450, Rr = 100, sx = R.x + (breit ? 152 : 176), sy = R.y + (breit ? 170 : 164), k = { c, Z, P: C, W }, S = W.schild, sd = W.sd;
     const kenn = [[G('Masse'), zahl(W.masse) ? NF1.format(W.masse) + ' T' : ''], [G('Fracht'), zahl(W.scu) ? NF0.format(W.scu) + ' SCU' : ''], [G('Rumpf') + ' HP', zahl(W.rumpfHP) ? NF0.format(W.rumpfHP) : ''], [G('Schild') + ' HP', zahl(W.schildHP) ? NF0.format(W.schildHP) : ''],
       [G('Besatzung'), sd && sd.crew != null ? String(sd.crew) : ''], ['SCM', zahl(W.scm) ? NF0.format(W.scm) + ' M/S' : ''], ['BOOST', zahl(W.boostMax) ? NF0.format(W.boostMax) + ' M/S' : ''], [G('Quantum'), sd && sd.qrange ? NF0.format(sd.qrange) + ' GM' : '']];
@@ -386,8 +405,10 @@ export class TypC extends Typ {
       if (W.ok && W.spieler) this.t(sx, sy + 28, W.spieler.toUpperCase(), 10.5, C.satt, { aus: 'm', max: 180 });
       return;
     }
-    this.t(R.x + 10, R.y + 36, (W.schiff || '--').toUpperCase(), 14, C.weiss, { sperr: 1.2, gewicht: 700, max: kw });
+    const tausch = this.tausch(), nw = tausch ? kw - 126 : kw;   // neben dem Namen steht dann „Raketenwarner“
+    this.t(R.x + 10, R.y + 36, (W.schiff || '--').toUpperCase(), 14, C.weiss, { sperr: 1.2, gewicht: 700, max: nw });
     this.t(R.x + 10, R.y + 50, [W.rolleSchiff, W.art ? G(W.art) : ''].filter(Boolean).join(' · ').toUpperCase(), 9.5, C.mittel, { sperr: 0.6, max: kw });
+    if (tausch) { this.maleWarner(Z, c, R, sx, breit ? sy : sy - 8, blink, t); return; }
     schildRing(k, sx, sy, Rr, 5);
     if (S.da) for (const [key, a0, a1] of S.bogen) { const v = S[key], m = (a0 + a1) / 2 * D, rt = Rr - 17; this.t(sx + rt * Math.sin(m), sy - rt * Math.cos(m) + 4.5, ganz(v), 12, stand(C, v), { aus: 'm', sperr: 0.4, gewicht: 700 }); }
     else this.t(sx, sy - Rr + 22, G('Schild') + ' ' + G('n/v'), 9.5, C.matt, { aus: 'm' });

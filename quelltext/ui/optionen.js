@@ -16,6 +16,8 @@
 //   bildrate              {von: [[wert, name]], ist(), setze(wert), gerade(), h, titel}
 //   wartung               {ist(), setze(wert)} mit 'zone', 'immer' oder 'aus'
 //   schaden               {ist(), setze(wert)} mit 'aus', 'anlagen' oder 'voll': Schaden am Schiffsbild (SCHADEN in gemeinsam.js)
+//   gefecht               {neu(was)}: Die Ansicht kennt die reduzierte Kampfansicht (Testfunktion, GEFECHT in gemeinsam.js). Schalter
+//                         und Warnschwellen liest und setzt die Leiste selbst; danach ruft sie neu('an') oder neu('schwelle')
 //   sparsam()             stellt die Ansicht auf ihre sparsamste Fassung; Antwort {was: [Texte], zurueck()}
 //   vollbild()            schaltet das Vollbild um (fehlt es, tut es die Leiste selbst)
 //   ueber()               erster Absatz unter „Info“ (fertig übersetzt), schriften: Satz zu den Schriften der Ansicht
@@ -33,6 +35,7 @@
 //   {a: 'liste', o, t, von: [[wert, name]], ist, setze, still, knopf: {t, tu}}    Auswahlliste; mit knopf wirkt erst dessen Druck,
 //                                  still: t nur für Vorleseprogramme
 //   {a: 'eingabe', o, t, art, ist, setze, platz, min, max, knopf: {t, tu}}    Eingabefeld, art 'zahl' für Zahlen
+//   {a: 'zahlen', o, id, t, von: [{id, t, min, max, ist, setze}]}    mehrere Zahlenfelder in einer Zeile unter einem Namen
 // setze und tu dürfen ein Promise liefern; danach wird neu gezeichnet. Die Antwort false heißt: nicht neu zeichnen (die Seite
 // wechselt ohnehin) und eine angefangene Eingabe stehen lassen.
 const OPT = (() => {
@@ -40,7 +43,7 @@ const OPT = (() => {
   const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
   // Abschnitte in der Reihenfolge der Leiste: Kennung, Überschrift, kurzer Name für die Sprungleiste
   const ABSCHNITTE = [['profil', 'Profil'], ['sprache', 'Sprache'], ['ansicht', 'Ansicht'], ['fenster', 'Fenster'], ['anordnung', 'Anordnung'], ['auto', 'Automatischer Wechsel', 'Wechsel'],
-    ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['verbindung', 'Verbindung und Demo', 'Verbindung'],
+    ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['test', 'Testfunktionen', 'Test'], ['verbindung', 'Verbindung und Demo', 'Verbindung'],
     ['programm', 'Programm'], ['discord', 'Discord'], ['updates', 'Updates'], ['info', 'Info']];
   const ANSICHTEN = [['typ79c', 'Typ-79-C'], ['leitstand', 'Leitstand'], ['klassik', 'Klassisch']]; // dieselbe Reihenfolge wie die Karten der Auswahl beim Start
   const STATUS = {connected: 'Verbunden mit dem Spiel.', game_offline: 'Wartet auf das Spiel.', need_passphrase: 'Keine Passphrase gefunden.', auth_failed: 'Das Spiel hat die Passphrase abgelehnt.',
@@ -69,6 +72,8 @@ const OPT = (() => {
 #opt .ofeld>label{display:block}
 #opt .obtns>input,#opt .obtns>select{flex:1 1 12em;min-width:0;max-width:100%}
 #opt .obtns>input[type=number]{flex:0 1 6em}
+#opt .ozahl>span{flex:1 1 9em;min-width:0}
+#opt .ozahl>input[type=number]{flex:0 1 5em}
 #opt a.btn{text-decoration:none}`;
 
   let A = null;             // die Ansicht, die sich angemeldet hat
@@ -185,6 +190,21 @@ const OPT = (() => {
           {a: 'schalter', o: 'afk', id: 'an', t: 'AFK-Erinnerung', ist: () => AFK.c.an, setze: an => AFK.setze({an})},
           {a: 'schalter', o: 'afk', id: 'ton', t: 'Ton zur AFK-Erinnerung', ist: () => AFK.c.ton, setze: ton => AFK.setze({ton})},
           {a: 'eingabe', o: 'afkmin', eid: 'optAfk', art: 'zahl', t: 'Erinnern nach Minuten', min: 1, max: 60, ist: () => AFK.c.min, setze: v => AFK.setze({min: v})}];
+      case 'test': {
+        // Testfunktionen: neu, am echten Spiel noch nicht erprobt, ab Werk aus. Bisher eine: die reduzierte Kampfansicht.
+        const g = A.gefecht;
+        if (!g) return [];
+        const z = [
+          text('Testfunktionen sind neu und am echten Spiel noch nicht erprobt. Sie sind ab Werk aus und können sich mit einer späteren Version ändern oder wieder entfallen.'),
+          {a: 'schalter', o: 'test', id: 'gefecht', t: 'Reduzierte Kampfansicht', h: 'Kampf und Turret zeigen das Schiff mit seinen Schilden groß in der Mitte, daneben wenige große Werte und klein den Raketenwarner',
+            ist: () => GEFECHT.an(), setze: an => { GEFECHT.schalte(an); g.neu('an'); }}];
+        if (GEFECHT.an()) z.push(titel('Warnschwellen der reduzierten Kampfansicht'),
+          text('Ein Wert wird gelb, sobald er auf die erste Grenze fällt, und rot ab der zweiten. Die Grenzen färben nur die reduzierte Kampfansicht, alle anderen Anzeigen bleiben, wie sie sind.'),
+          ...GEFECHT.SCHWELLEN.map(([k, name, einheit, , , max]) => ({a: 'zahlen', o: 'schwelle', id: k, roh: true, t: T(name) + (einheit ? ' ' + einheit : ''),
+            von: [['gelb', 'gelb ab'], ['rot', 'rot ab']].map(([id, t], i) => ({id, t, min: 0, max, ist: () => GEFECHT.schwelle(k)[i], setze: v => { GEFECHT.setze(k, i, v); g.neu('schwelle'); }}))})),
+          {a: 'knoepfe', von: [{o: 'schwellen0', t: 'Grenzen zurücksetzen', aus: GEFECHT.istVorgabe(), tu: () => { GEFECHT.zurueck(); g.neu('schwelle'); }}]});
+        return z;
+      }
       case 'verbindung': {
         const z = [{a: 'text', eid: 'optConn', kl: 'ostat', status: true, live: statusText}], d = A.demo;
         if (info && info.temp) z.push(text('Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.', {kl: 'warn'}));
@@ -297,6 +317,12 @@ const OPT = (() => {
         if (zahl) return '<div class="obtns">' + lab + feld + '</div>';
         return '<div class="ofeld">' + lab + '<div class="obtns">' + feld + (z.knopf ? '<button type="button" class="btn always"' + d + ' data-k="0" data-f="' + esc(f + 'k') + '">' + esc(T(z.knopf.t)) + '</button>' : '') + '</div></div>';
       }
+      case 'zahlen':
+        return '<div class="obtns ozahl" role="group" aria-label="' + tx(z.t) + '" data-id="' + esc(z.id) + '"><span>' + tx(z.t) + '</span>' + z.von.map((u, k) => {
+          const id = 'optZ_' + z.id + '_' + u.id;
+          return '<label for="' + esc(id) + '">' + esc(T(u.t)) + '</label><input id="' + esc(id) + '"' + d + ' data-w="' + k + '" data-id="' + esc(z.id + '/' + u.id) + '" data-f="' + esc(f + z.id + '/' + u.id) + '" type="number" inputmode="numeric" step="1"'
+            + (u.min != null ? ' min="' + u.min + '"' : '') + (u.max != null ? ' max="' + u.max + '"' : '') + ' value="' + esc(u.ist()) + '">';
+        }).join('') + '</div>';
     }
     return '';
   }
@@ -397,7 +423,7 @@ const OPT = (() => {
     }
   }
   function wechsel(e) {
-    const t = e.target, z = t.dataset && t.dataset.z != null ? zeilen[+t.dataset.z] : null;
+    const t = e.target, zl = t.dataset && t.dataset.z != null ? zeilen[+t.dataset.z] : null, z = zl && zl.a === 'zahlen' ? zl.von[+t.dataset.w] : zl; // mehrere Felder in einer Zeile: jedes setzt für sich
     if (z && !z.knopf && z.setze && (t.tagName === 'SELECT' || t.tagName === 'INPUT')) tu(() => z.setze(t.value), t.id);
   }
   function taste(e) {

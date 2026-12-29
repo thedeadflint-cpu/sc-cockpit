@@ -5,7 +5,8 @@
 // Geprüft wird in beiden Anordnungen (q = quer, h = hochkant), was die Lizenz der Fan-Werkzeuge und die eigene Vorsicht verlangen:
 // Ein Tipp löst genau eine Aktion aus, gefährliche Aktionen (Notausstieg, Schleudersitz) nur nach dem Halten, mit Sperre sendet
 // nichts, und eine Stelle, unter der das Blatt oder das Format wechselt, löst nichts mehr aus. Das große Warnbanner verdeckt
-// nichts Berührbares (Listen rücken darunter), was das Todesbild verdeckt, ist nicht zu treffen. Dazu: Reiter, Blätter, die Tafel „Assistenten“ neben der Grafik, Menü und die Tastatur.
+// nichts Berührbares (Listen rücken darunter), was das Todesbild verdeckt, ist nicht zu treffen. Dazu: Reiter, Blätter, die Tafel „Assistenten“ neben der Grafik, Menü und die Tastatur,
+// und die reduzierte Kampfansicht (Testfunktion) mit ihrem Schalter in den Optionen.
 // Die Stellen zum Antippen sucht die Probe selbst: Sie fährt mit dem Zeiger ein Raster ab und merkt sich, was die Engine dort trifft.
 // Gedrückt und losgelassen wird danach mit der echten Maus des Test-Browsers. Die Uhr der Engine stellt die Probe von Hand,
 // so dauern Haltezeiten genau so lang wie verlangt. Aktionen gehen dabei nicht ans Spiel: Das Programm läuft mit Beispieldaten.
@@ -48,6 +49,8 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
           const s = E.schwebt; if (!s || !s.id) continue; let m = M.get(s.id); if (!m) M.set(s.id, m = { n: 0, x: 0, y: 0 }); m.n++; m.x += x; m.y += y; }
         c.dispatchEvent(new PointerEvent('pointerleave', {}));
         return Object.fromEntries([...M].map(([id, m]) => [id, { x: m.x / m.n, y: m.y / m.n, n: m.n }])); };` });
+    // Die Testfunktion „Reduzierte Kampfansicht“ gehört zum Profil: Hat ein abgebrochener Lauf sie an gelassen, steht sie hier wieder aus
+    await p.evaluate(() => { if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); window.TYP79.regie.stand(); } });
     let jetzt = 0;
     const weiter = async sek => { await p.evaluate(async ({ von, bis }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + 0.1; t < bis - 1e-9; t += 0.1) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von: jetzt, bis: jetzt + sek }); jetzt += sek; };
     const fuehre = async js => { await p.addScriptTag({ content: 'window.__vor = 0; (async () => {' + js + '\n})().then(() => { window.__vor = 1; }, e => { window.__vor = String(e && e.stack || e); });' }); await p.waitForFunction(() => window.__vor, null, { timeout: 20000 }); const r = await p.evaluate(() => window.__vor); if (r !== 1) fehler.push('Skript: ' + r); };
@@ -289,6 +292,41 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     pruefe(s.felder.length === 14, 'Mit Banner hat die Tafel „Assistenten“ ' + s.felder.length + ' Felder statt 14');
     for (let i = 0; i < s.felder.length; i++) pruefe(!!ort[N.feld(i)], 'Mit Banner ist Feld ' + (i + 1) + ' der Assistenten nicht zu treffen');
     for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Mit Banner ist Schnellbefehl ' + (i + 1) + ' nicht zu treffen');
+    // 13 Reduzierte Kampfansicht (Testfunktion, seit 5.17.0): Kampf und Turret bekommen ein erstes Blatt „Übersicht“. Der Schalter
+    //    sitzt in den Optionen und wird dort mit einem echten Klick gestellt. Das Blatt hat dieselben sechzehn Schnellbefehle wie
+    //    die Tabelle, ein Tipp löst genau eine Aktion aus, die Blattmarken wählen direkt, und das große Banner liegt über der
+    //    Kopfzeile des Blatts: ganz im Fenster, über keiner berührbaren Stelle, und nichts rückt.
+    const gefecht = () => p.evaluate(() => { const r = window.TYP79.regie; return { an: GEFECHT.an(), blatt: (r.V.def && r.V.def.id) || '', g: (r.V.def && r.V.def.g) || '', tasten: r.V.tasten.map(t => t ? t.n : '').join('|') }; });
+    const schalter = async () => { await p.evaluate(() => OPT.auf('test')); await p.waitForTimeout(300); await p.click('#optBody .orow[data-id="gefecht"]'); await p.waitForTimeout(300); await p.evaluate(() => OPT.zu()); await weiter(0.8); };
+    const stellen = () => p.evaluate(() => window.TYP79.regie.akt.r.flaechen.map(f => f.id + ':' + Math.round(f.x) + ',' + Math.round(f.y)).sort().join(' '));
+    const felder = () => p.evaluate(() => { OPT.auf('test'); const z = document.querySelector('#optBody .orow[data-id="gefecht"]'), n = document.querySelectorAll('#optBody input[id^="optZ_"]').length; OPT.zu(); return z ? n : -1; });
+    await fuehre("TYP79.DEMO.rakFest = 0; zeige('kampf', 'waffen'); await warte(300)"); await weiter(1.0); await suche();
+    let gz = await gefecht(); s = await lies(); const tabelle = gz.tasten;
+    pruefe(!gz.an && gz.blatt === 'waffen' && s.blaetter === 1 && !ort['blatt-0'], 'Ausgangslage: Kampf hat ohne die Testfunktion nicht genau ein Blatt (' + JSON.stringify(gz) + ', ' + s.blaetter + ')');
+    pruefe(await felder() === 0, 'Optionen, Testfunktionen: Der Schalter fehlt, oder die Schwellen stehen schon da, obwohl er aus ist');
+    await weiter(0.4); await schalter(); await suche(); gz = await gefecht(); s = await lies(); vor = s.n;
+    pruefe(gz.an && gz.g === 'gefecht' && gz.blatt === 'gefecht' && s.seite === 'kampf' && s.blaetter === 2 && s.blatt === 0, 'Nach dem Einschalten zeigt Kampf nicht die Übersicht als erstes von zwei Blättern: ' + JSON.stringify(gz) + ', Blatt ' + (s.blatt + 1) + ' von ' + s.blaetter);
+    pruefe(gz.tasten === tabelle, 'Die Übersicht hat andere Schnellbefehle als die Tabelle');
+    for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Übersicht: Schnellbefehl ' + (i + 1) + ' ist nicht zu treffen');
+    for (let i = 0; i < 2; i++) pruefe(!!ort['blatt-' + i], 'Übersicht: Blattmarke ' + (i + 1) + ' ist nicht zu treffen');
+    const freiK = s.tasten.findIndex(t => t && !t.halten && !t.f && t.frei);
+    pruefe(freiK >= 0, 'Die Übersicht hat keinen einfachen Schnellbefehl');
+    if (freiK >= 0) { await tippe(N.taste(freiK)); s = await lies(); pruefe(s.n === vor + 1 && s.letzte && s.letzte[1] === 0, 'Übersicht: Ein Tipp auf „' + s.tasten[freiK].n + '“ sendet ' + (s.n - vor) + ' Aktionen statt einer'); vor = s.n; }
+    await tippe('blatt-1'); gz = await gefecht(); pruefe(gz.blatt === 'waffen', 'Tipp auf die zweite Blattmarke zeigt nicht die Tabelle (' + gz.blatt + ')');
+    await weiter(0.6); await tippe('blatt-0'); gz = await gefecht(); pruefe(gz.blatt === 'gefecht', 'Tipp auf die erste Blattmarke zeigt nicht die Übersicht (' + gz.blatt + ')');
+    await weiter(0.6); const ohneBanner = await stellen();
+    await fuehre("TYP79.DEMO.stelle('kampf'); TYP79.DEMO.rakFest = 2; await warte(400)"); await weiter(1.0);
+    { const z = await banner(); pruefe(z.g === 'gefecht' && z.gross && z.innen && !z.unter.length, 'Übersicht mit Raketenalarm: ' + JSON.stringify(z));
+      pruefe(z.platz === 0, 'Die Übersicht rückt unter das Banner, obwohl es über ihrer Kopfzeile liegen soll (Platz ' + z.platz + ')');
+      pruefe(await stellen() === ohneBanner, 'Mit Banner liegen die berührbaren Stellen der Übersicht woanders als ohne'); }
+    await fuehre("TYP79.DEMO.rakFest = 0; await warte(300)"); await weiter(0.8);
+    await fuehre("zeige('turret')"); await weiter(1.0); gz = await gefecht(); s = await lies();
+    pruefe(gz.g === 'gefecht' && gz.blatt === 'gefechtTurm' && s.blaetter === 2, 'Turret zeigt mit der Testfunktion nicht die Übersicht: ' + JSON.stringify(gz));
+    pruefe(await felder() === 10, 'Optionen, Testfunktionen: Mit dem Schalter stehen nicht zehn Eingabefelder für die Schwellen da');
+    await fuehre("zeige('kampf')"); await weiter(0.8);
+    await schalter(); await suche(); gz = await gefecht(); s = await lies();
+    pruefe(!gz.an && gz.blatt === 'waffen' && s.blaetter === 1 && !ort['blatt-0'], 'Nach dem Ausschalten hat Kampf nicht wieder genau ein Blatt: ' + JSON.stringify(gz) + ', ' + s.blaetter);
+    pruefe(s.n === vor, 'Schalter, Blattmarken und Banner der Übersicht haben etwas gesendet (' + (s.n - vor) + ')');
     // Todesbild über der Liste: Was es verdeckt, ist nicht zu treffen
     await fuehre("TYP79.DEMO.rakFest = null; zeige('inventar', 'plaene'); await warte(600)"); await weiter(1.5);
     await fuehre("TYP79.regie.demoZeige('tod'); await warte(400)"); await weiter(1.0);
