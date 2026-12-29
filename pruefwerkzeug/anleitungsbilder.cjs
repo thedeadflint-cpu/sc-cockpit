@@ -14,6 +14,8 @@
 //
 // Neu erzeugen, wenn sich das Aussehen einer Ansicht sichtbar ändert. Die Versionsnummer in den Bildern darf
 // zurückliegen: Jede neue Fassung der sechs Bilder legt rund ein Megabyte in den Verlauf.
+// Danach vorschaubilder.cjs laufen lassen: Es setzt aus diesen Bildern das Sammelbild für Discord und das Bild der
+// Link-Vorschau zusammen.
 const { chromium } = require('playwright');
 const { execFileSync } = require('child_process');
 const fs = require('fs'), os = require('os'), path = require('path');

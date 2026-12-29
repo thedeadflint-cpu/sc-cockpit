@@ -45,6 +45,7 @@ the tests inside the program.
 | `typ79/teilbild.cjs`, `schirmbild.cjs`, `ruhe.cjs`, `messen.cjs` | partial painting equals full painting, the screen's direct read path, frames that need no recomputation, performance |
 | `typ79/vorschau.py`, `home/claude/testing/vorschau.py` | generate the preview pictures of the selection at start (Typ-79-C; Classic and Leitstand) |
 | `anleitungsbilder.cjs` | generates the six pictures at the start of `LIESMICH.md` and `README.md` (folder `bilder`) from the demo: three views, German and English |
+| `vorschaubilder.cjs` | combines these pictures into two preview pictures, without a running program: `bilder/discord-vorschau.webp` for the version message in Discord and `bilder/link-vorschau.jpg` for the link preview of the repository (uploaded on GitHub by hand). Run it after new guide pictures |
 | `figur/figur.cjs` | the figure under “On foot” as a hologram in all three views |
 | `schaden/schaden.cjs`, `schaden/ansichten.py` | the rule “damage on the ship picture” without browser and game, and the path from the game to the picture in all three views |
 | `home/claude/testing/*.py`, `tmp/t52/*.py` | older operating tests (5.2 to 5.8): views, Leitstand, trading, inventory, mining, outlines, interdiction and EMP, English against German |

@@ -10,7 +10,7 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, Anleitungen, `CHANGELOG.md` | gehören ins fertige Paket (`paket.sh`) |
-| `bilder`, `SECURITY.md` | nur für GitHub: Bilder im Einstieg der Anleitungen, Sicherheitshinweise und Meldeweg. Nicht im Paket |
+| `bilder`, `SECURITY.md` | nur für GitHub: Bilder im Einstieg der Anleitungen und im Text jeder Version, Vorschaubilder für Discord und für die Link-Vorschau, Sicherheitshinweise und Meldeweg. Nicht im Paket |
 
 ## Ändern
 
@@ -230,6 +230,15 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Versionsnummer in den Bildern darf zurückliegen: Jede neue Fassung legt rund ein Megabyte in den Verlauf. Der Ordner
   gehört nicht ins Paket, die Bilder sieht man auf GitHub. Der Einstieg der beiden Anleitungen bleibt kurz: was es
   ist, Bilder, Download, die drei Ansichten, die Hinweise, dann gleich der Schnellstart.
+- Dieselben sechs Bilder stehen an zwei weiteren Stellen, immer in der Reihenfolge der Startauswahl (Typ-79-C,
+  Leitstand, Klassik). Im Text jeder Version auf GitHub setzt `version.py --notizen` sie klein nebeneinander unter
+  `### Deutsch` und unter `### English`; die Adressen zeigen auf die Marke der Version. Aus ihnen baut
+  `pruefwerkzeug/vorschaubilder.cjs` zwei Vorschaubilder: `bilder/discord-vorschau.webp`, das Sammelbild über der
+  Meldung in Discord (deutsche Bilder), und `bilder/link-vorschau.jpg` für die Link-Vorschau des Repositorys (englisch,
+  weil eine geteilte Adresse nur ein Bild haben kann). Ändern sich die sechs Bilder, beide neu erzeugen. Das
+  Link-Bild nimmt GitHub nur von Hand an: Settings, General, „Social preview“, Edit, „Upload an image“. Discord,
+  Reddit und andere zeigen es, wenn jemand die Adresse des Repositorys teilt; Discord merkt sich eine Vorschau etwa
+  eine halbe Stunde.
 - Die festen Adressen `/klassik`, `/leitstand` und `/typ79c` merken ihre Ansicht im
   Profil über `PROF.merkeAnsicht`, und nur wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite
   bei jedem Laden ins Profil, lüden sich zwei Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig
@@ -298,7 +307,12 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
    Karte. Zusammen stehen beide bis 4800 Zeichen ganz da (`PAAR_MAX` in `.github/discord/melden.py`), sonst wird
    gekürzt: Jeder Teil behält mindestens die Hälfte und verweist auf GitHub. Nur die erste Karte trägt die Adresse der
    Version im Titel, die zweite nennt sie in einem eigenen Feld: Karten mit derselben Adresse fasst Discord zu einer
-   zusammen, und der Text der zweiten kann dabei verloren gehen. So lang werden die beiden Texte:
+   zusammen, und der Text der zweiten kann dabei verloren gehen. Mit Vorschaubild (`VORSCHAU` in `melden.py`, das
+   Sammelbild aus dem Ordner `bilder`) steht über beiden eine Bildkarte: Sie trägt Titel und Adresse, die Textkarten
+   heißen dann „Was neu ist“ und „What's new“. Das Bild geht als Anhang mit, Discord hebt es selbst auf. Fehlt die
+   Datei oder lehnt Discord die Meldung mit Bild ab, geht sie ohne Bild raus wie bis 5.14.3. Im Text der Version auf
+   GitHub stehen je Sprache die drei Ansichten; diese Zeilen nimmt `melden.py` für Discord wieder heraus. So lang
+   werden die beiden Texte:
 
    ```
    python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
