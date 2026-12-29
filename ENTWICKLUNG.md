@@ -606,8 +606,8 @@ ohne Anmeldung, dazu ein verändertes Paket, das abgelehnt werden muss) und der 
 
 - `programm_prueft.sh --mild`: Das Programm aus dem neuen Paket prüft beide neuen Pakete.
 - `vorversion_prueft.sh`: Das Programm aus der bisher neuesten Version prüft sie auch. Vorher bestätigt das neue
-  Programm deren Herkunft, sonst wird ihr Programm nicht ausgeführt. Bis einschließlich 5.15.1 prüft die
-  veröffentlichte Version noch nichts, dann entfällt die Frage.
+  Programm deren Herkunft, sonst wird ihr Programm nicht ausgeführt. Eine veröffentlichte Version vor 5.16.0
+  prüft noch nichts, dann entfällt die Frage.
 
 Lehnt eines der beiden Programme ab, wird nichts veröffentlicht. So fällt vor dem Veröffentlichen auf, was sonst
 erst die Nutzer merken: eine Version, die sich nicht per Klick einbauen lässt.

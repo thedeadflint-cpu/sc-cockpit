@@ -1813,11 +1813,13 @@ without signing in) and rejects the altered package. The cross-check with the li
 built-in trust data are at Sigstore's current state. All tests of the program pass,
 and the Windows program builds. A trial build of the packages: both carry the new license notes, and the programs
 from them (the Windows one under Wine) confirm a real package of 5.15.1 and reject an altered one. The preview
-pictures of Typ-79-C were regenerated with the new number. The checks of the views did not run: the “Updates”
+pictures of Typ-79-C were regenerated with the new number. On the combined state with 5.15.2, once after merging:
+all tests of the program, the Windows build and the test `pruefwerkzeug/stabil/warnung.py` from 5.15.2 (50 of 50 in
+both languages, no page errors in any of the three views). The other checks of the views did not run: the “Updates”
 section gained one sentence and one status line, and both were looked at.
 
 Not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. The first
-update that is really checked is the one from 5.16.0 to the version after it: the published 5.15.1 does not check
+update that is really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not check
 anything yet. Three things were not possible from my test machine, because my access signs every request to GitHub
 and blocks two servers: a request without signing in, the real storage GitHub will point to in future, and the
 comparison of the built-in trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub

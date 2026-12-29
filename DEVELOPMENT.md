@@ -611,8 +611,8 @@ without signing in, plus a modified package that must be rejected), and the comp
 
 - `programm_prueft.sh --mild`: the program from the new package checks both new packages.
 - `vorversion_prueft.sh`: the program from the latest version so far checks them as well. Before that, the new
-  program confirms where that version comes from; otherwise its program is not run. Up to and including 5.15.1 the
-  published version does not check anything yet, so the question does not arise.
+  program confirms where that version comes from; otherwise its program is not run. A published version before
+  5.16.0 does not check anything yet, so the question does not arise.
 
 If either program rejects, nothing is published. This way, something is noticed before publishing that otherwise
 only the users would notice: a version that cannot be installed by click.

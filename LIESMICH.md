@@ -2183,14 +2183,17 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Alle Tests des Programms laufen durch, das Windows-Programm baut. Paketbau zur Probe: Beide Pakete tragen die
     neuen Lizenzhinweise, und die Programme daraus (das für Windows unter Wine) bestätigen ein echtes Paket von 5.15.1
     und lehnen ein verändertes ab. Die Vorschaubilder von Typ-79-C sind mit der neuen Nummer neu erzeugt.
+  - Am gemeinsamen Stand mit 5.15.2, einmal nach dem Zusammenführen: alle Tests des Programms, der Bau für Windows
+    und die Probe `pruefwerkzeug/stabil/warnung.py` aus 5.15.2 (50 von 50 in beiden Sprachen, in allen drei Ansichten
+    keine Fehler in der Seite).
 
-  Nicht gelaufen sind die Prüfungen der Ansichten: Dort kam im Abschnitt „Updates“ ein Satz und eine Zeile für den
-  Zustand dazu, beides ist angesehen. Was sich von hier nicht prüfen ließ, steht unten als erster Punkt.
+  Die übrigen Prüfungen der Ansichten sind nicht gelaufen: Dort kam im Abschnitt „Updates“ ein Satz und eine Zeile
+  für den Zustand dazu, beides ist angesehen. Was sich von hier nicht prüfen ließ, steht unten als erster Punkt.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
 - den Herkunftsnachweis beim Update (5.16) unter echtem Windows und so, wie er bei dir läuft. Das erste Update, das
-  wirklich geprüft wird, ist das von 5.16.0 auf die Version danach: Die veröffentlichte 5.15.1 prüft noch nichts.
+  wirklich geprüft wird, ist das von 5.16.0 auf die Version danach: Versionen vor 5.16.0 prüfen noch nichts.
   Drei Dinge gingen von meinem Testrechner aus nicht, weil mein Zugang jede Anfrage an GitHub anmeldet und zwei
   Server sperrt: eine Anfrage ohne Anmeldung, der echte Speicher, auf den GitHub künftig verweist, und der Vergleich
   der eingebauten Vertrauensdaten mit dem Stand von Sigstore. Sie laufen stattdessen im Ablauf „Prüfen“ auf GitHub

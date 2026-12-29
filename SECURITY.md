@@ -142,7 +142,7 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   Der Herkunftsnachweis (oben) ändert an der Warnung nichts: Er ist keine Code-Signatur, Windows kennt ihn nicht.
 - **Der Herkunftsnachweis sagt, woher ein Paket stammt, nicht, ob es fehlerfrei ist.** Er belegt den Bau auf GitHub
   aus einem bestimmten Commit dieses Repositorys. Ob der Quelltext an diesem Commit sicher ist, sagt er nicht.
-  Versionen bis 5.15.0 haben keinen. Programme bis 5.15.1 prüfen ihn beim Update nicht: Das erste Update, bei dem
+  Versionen bis 5.15.0 haben keinen. Programme vor 5.16.0 prüfen ihn beim Update nicht: Das erste Update, bei dem
   das Programm ihn prüft, ist das von 5.16.0 auf die Version danach. Was du zum ersten Mal oder von Hand lädst,
   prüft kein Programm für dich, das geht nur mit `gh` (oben).
 - **Die Freigabe schützt den Ablauf, nicht das Konto und nicht das Repository.** Wer das GitHub-Konto des Betreuers
@@ -329,7 +329,7 @@ not patched.
   The provenance (above) does not change the warning: it is not a code signature, and Windows does not know it.
 - **Provenance says where a package comes from, not whether it is free of faults.** It proves the build on GitHub
   from a specific commit of this repository. It does not say whether the source code at that commit is secure.
-  Versions up to 5.15.0 have none. Programs up to 5.15.1 do not check it when updating: the first update for which
+  Versions up to 5.15.0 have none. Programs before 5.16.0 do not check it when updating: the first update for which
   the program checks it is the one from 5.16.0 to the version after it. What you download for the first time or by
   hand is not checked by any program for you; that only works with `gh` (above).
 - **The approval protects the workflow, not the account and not the repository.** Whoever takes over the
