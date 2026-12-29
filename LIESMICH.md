@@ -1,4 +1,4 @@
-# SC Cockpit 5.15.1
+# SC Cockpit 5.15.2
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -287,7 +287,11 @@ eine Meldung in der Meldeliste), dazu ein roter Schein um den ganzen Bildschirm,
 Bestand an Decoy und Noise. Im Leitstand liegt der Hinweis als Karte unten rechts über dem Blatt. Hat eine Rakete
 nur aufgeschaltet, bleibt es bei einem gelben Hinweis ohne Schein. Mit eingeschaltetem Warnton piept es dazu.
 Welche Lenkart die Rakete hat, meldet das Spiel nicht, deshalb bleibt der Rat allgemein. Er richtet sich nach den
-Täuschkörpern an Bord: Noise und Decoys nennt er nur, solange welche da sind, sonst bleibt das Ausweichen. Typ-79-C
+Täuschkörpern an Bord: Noise und Decoys nennt er nur, solange welche da sind, sonst bleibt das Ausweichen. Hat die
+Rakete nur aufgeschaltet, heißt der Rat seit 5.15.2 „Täuschkörper bereithalten“ und „Auf Ausweichen vorbereiten“;
+auswerfen nennt er erst im Anflug. Verstummt das Spiel mitten in einer Warnung, endet der Warnton nach drei Sekunden
+ohne Daten, und nach zehn Sekunden nehmen alle Ansichten Banner, roten Schein und Warnleuchte zurück: Dann weiß
+niemand mehr, ob die Rakete noch kommt. Meldet sich das Spiel wieder und sie kommt noch, beginnt die Warnung von vorn. Typ-79-C
 zeigt den Rat im Banner und schreibt die Schritte in die Laufschrift, höchstens alle 20 Sekunden. Balken und Hinweis
 blinken einmal je Sekunde. Abschalten: Optionen, Hinweise, „Abwehrhinweis bei Raketenwarnung“. In Typ-79-C nennt das
 Banner dann nur noch den Bestand.
@@ -1126,7 +1130,9 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   (`versuche`). Namen, Passphrase, Kontostand, Ort und Server stehen nicht
   darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
-  einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
+  einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten. Seit 5.15.2
+  nennt der Hinweis in Klassik und Leitstand das Alter der letzten Daten („Letzte Daten vom Spiel vor 12 s.“),
+  Typ-79-C zeigt es als „Daten stumm 12 S“.
 - **Ausrüstung, Verletzungen, Käufe oder neue Blueprints fehlen**: Ist „Game.log des Spiels auswerten“ eingeschaltet
   (Optionen, „Programm“, am PC)? Seit 5.15.0 ist der Schalter ab Werk aus. Die Ansichten sagen es unter „Zu Fuß“ dazu.
 - **Rüstung bleibt leer, obwohl der Schalter an ist**: „Diagnose speichern“ (Optionen, Programm), am besten bei
@@ -1184,6 +1190,19 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.15.2
+
+- **Die Summe im Fenster „Waffen“ zählt alle Waffen.** In Klassik und Leitstand zählten Alpha, DPS und Reichweite nur
+  die ersten acht gemeldeten Waffen. Meldet das Spiel mehr als acht, stehen jetzt sieben Zeilen da und „… und n
+  weitere“, und die Summe gilt für alle. Neben dem Namen der Gruppe steht neu, wie viele ihrer Waffen bereit sind.
+- **Bei einer bloßen Aufschaltung heißt der Rat „bereithalten“.** Bisher nannte die ausführliche Liste dieselben
+  Schritte wie bei einer Rakete im Anflug. Ausgeworfen wird jetzt erst im Anflug.
+- **Verstummt das Spiel mitten in einer Raketenwarnung,** endet der Warnton nach drei Sekunden, und nach zehn Sekunden
+  nehmen alle Ansichten die Warnung zurück. Bisher lief der Ton in Klassik und Leitstand weiter, bis das Spiel sich
+  wieder meldete.
+- **Der Hinweis „Keine Daten“ nennt das Alter der letzten Daten** (Klassik und Leitstand).
+- Töne sind weiter ab Werk aus.
 
 ## Neu in 5.15.1
 
@@ -2068,6 +2087,20 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   veröffentlicht nur, wenn beides gelingt: Dass es diese Version gibt, heißt, dass es gelungen ist. Den Aufruf
   `gh attestation verify` konnte ich von hier nicht selbst ausführen. Nicht gelaufen sind die Prüfungen der
   Ansichten: Am Programm hat sich nur die Versionsnummer geändert.
+- **5.15.2** (Waffensumme, Rat bei Aufschaltung, Schweigen während einer Raketenwarnung, Alter der letzten Daten):
+  - Neue Probe `pruefwerkzeug/stabil/warnung.py` mit dem nachgebauten Spiel, auf Deutsch und Englisch, 50 von 50
+    Punkten bestanden: Zwölf gemeldete Waffen ergeben das Dreifache der Summe von vier, sieben Zeilen und „… und 5
+    weitere“, „12 / 12 bereit“ und ohne Waffenenergie „0 / 12“. Bei einer Aufschaltung sagen Klassik, Leitstand und
+    Typ-79-C „bereithalten“, im Anflug „auswerfen“. Danach schweigt das Spiel 22 Sekunden: Nach sechs Sekunden ist
+    der Ton aus und der Hinweis nennt das Alter, nach 13 Sekunden sind Banner, roter Schein, Karte und Meldung in
+    allen drei Ansichten weg, und meldet sich das Spiel wieder, beginnt die Warnung von vorn.
+  - Lange Sitzungen (`stabil.py`, Klassik und Leitstand): 65 von 65 bestanden. Die Tests im Programm laufen durch.
+  - Angesehen: das Waffenfenster mit zwölf Waffen, der Hinweis mit dem Alter in Klassik und Leitstand in beiden
+    Sprachen, Typ-79-C bei einer Aufschaltung.
+
+  Nicht gelaufen ist die englische Überlaufprüfung der Fenster (`pruefen_en.py`): Die zwei neuen Texte stehen an
+  Stellen, die schon längere fassen. Nicht mit dem echten Spiel geprüft: ob es eine Aufschaltung als gelbe und eine
+  Rakete im Anflug als rote Warnleuchte meldet wie das nachgebaute Spiel, und wie viele Waffen ein Sitz wirklich meldet.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

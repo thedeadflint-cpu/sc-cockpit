@@ -24,7 +24,9 @@ source code, file names, switches and the workflows under Actions are German and
    CAPITALS first, then capitalise: `T(text).toUpperCase()`.
 4. After changes to the data stream, to trading or to a view: `python3 pruefwerkzeug/stabil/stabil.py`. It checks on
    Classic and Leitstand what has applied to long sessions since 5.4, see `pruefwerkzeug/stabil/README.md`. It does
-   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`.
+   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`. After changes to the missile warning, the
+   “Weapons” window or the connection notice also run `python3 pruefwerkzeug/stabil/warnung.py` (all three views,
+   German and English).
 
 Patches against a package apply in the main folder with `git apply -p1`.
 
