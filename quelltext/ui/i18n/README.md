@@ -13,7 +13,8 @@ selected.
 - The entries in CAPITALS come from the MFD view that existed up to 5.9.0. They stay because Typ 79 falls back on them
   (see below). Two lines of a button label are separated there by a vertical bar: `"FLUG-|BEREIT": "FLIGHT|READY"`.
 
-The texts of the shared options menu (`ui/optionen.js`, since 5.13.0) are in `en_optionen.json`.
+The texts of the shared options menu (`ui/optionen.js`, since 5.13.0) are in `en_optionen.json`, those of the reduced
+combat view (test feature, since 5.17.0) for all three views in `en_gefecht.json`.
 
 What is still missing is shown by `python3 werkzeug/texte_sammeln.py --fehlend` (searches the source code for German
 texts without an entry; it also reports names and identifiers, which need none).

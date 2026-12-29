@@ -12,7 +12,9 @@ Typ-79-C (address `/typ79c`) is a flat screen in a narrow metal frame with nine 
 colour schemes). It is operated on the screen and comes in two arrangements: landscape, and portrait for a rotated
 monitor (9:16). It is drawn for a large screen from Full HD upwards. Content: twelve tabs (Auto, Flight, Combat,
 Turret, Scan, Mining, Salvage, Refuel, Quantum, On foot, Trading, Inventory), together 15 sheets plus one on demand
-for ships with a jamming device or EMP.
+for ships with a jamming device or EMP. With the test feature “Reduced combat view” (since 5.17.0, off by default)
+Combat and Turret get the sheet “Overview” in front (`BLATT_GEFECHT` in `blatt/blaetter.js`, drawn by
+`GRAFIK.gefecht`; rule `GEFECHT` in `ui/gemeinsam.js`, see `DEVELOPMENT.md`).
 
 Typ-79-A and Typ-79-B, the two other devices of the series, were removed in 5.10 and 5.9.1.
 
@@ -62,6 +64,11 @@ There is no bundler. The browser loads the modules one by one (ES modules), thre
   `ui/i18n/en_typ79.json`, see `ui/i18n/README.md`.
 - Everything that blinks does so at most once per second, and the flicker on death dips at most twice per second.
   The limit protects photosensitive people.
+- No state depends on colour alone. In the reduced combat view every conspicuous field and shield side carries a
+  marker, because during a missile warning the whole screen is red.
+- No all-clear without data. If the game has been silent for more than ten seconds (`datenAlt()` in
+  `daten/modell.js`), the missile warner and the warning-light line say “No data” instead of “No threat” and “No
+  warning light on”.
 - The flight recorder (since 5.18.0, `ui/flugschreiber.js`, see `DEVELOPMENT.md`) is fed by the director per real
   packet and per game event. Its button is the first of the four fields in the window “Account and network”
   (`knopf-flug`); it only displays and therefore also works with the lock on. Its window is a `dialog` of the page
@@ -78,8 +85,10 @@ are listed in `pruefwerkzeug/README.md`. In addition `bridge/typ79_test.go` test
 modules including their imports, fonts, preview pictures and the profile.
 
 For test scripts the page exposes `window.TYP79` (`engine`, `regie`, `W`, `DEMO`, `bereit`). `window.FILM` stops the
-clock: `engine.einzelbild(t)` draws exactly one frame at time `t`. Under `window.PROBE` the flight recorder does not
-appear by itself after a death, so that pictures stay repeatable; `PROBE.flug = true` allows it.
+clock: `engine.einzelbild(t)` draws exactly one frame at time `t`. Under `window.PROBE` the change of the hull in the
+reduced combat view is fixed, to zero or to `PROBE.gang` (percentage points), because it depends on the real clock.
+Likewise the flight recorder does not appear by itself after a death under `window.PROBE`, so that pictures stay
+repeatable; `PROBE.flug = true` allows it.
 
 ## What version 2 does not have
 

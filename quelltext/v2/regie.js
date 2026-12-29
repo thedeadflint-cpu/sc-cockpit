@@ -273,7 +273,7 @@ export class Regie {
   demoZeige(was) {
     if (!W.demo) return;
     if (was === 'tod') { DEMO.sterbe(); this.demoLebt = this.e.zeit + 9; return; } // nach neun Sekunden meldet die Demo wieder Leben
-    this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : 'waffen';
+    this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : GEFECHT.an() ? 'gefecht' : 'waffen';
     DEMO.szene = ''; DEMO.stelle(this.demoFest || 'kampf'); if (was === 'rakete') DEMO.t0 = Date.now() - 9000; // die Warnung beginnt gleich
     DEMO.treffer = was === 'treffer' ? Date.now() : 0;
     this.merke(); this.paket(DEMO.paket()); this.stand();
@@ -285,6 +285,9 @@ export class Regie {
     // Schweigt das Spiel im Quantensprung, läuft der Countdown nach der eigenen Uhr weiter
     const stumm = !W.demo && W.status === 'connected' && W.ok ? RESTZEIT.stumm() : 0;
     if (stumm > 2.5 && W.f && W.sprung.zs === 'TRAVELING' && RESTZEIT.weiter(W.f)) { const q = W.f.vehicle.state.quantumTravel; W.sprung.eta = q.etaSeconds; if (zahl(q.remainingDistanceM)) W.sprung.rest = q.remainingDistanceM; }
+    // Schweigt das Spiel länger als zehn Sekunden, ist offen, ob die Rakete noch kommt: Banner, roter Schein und Warnfeld schweigen, bis es sich
+    // wieder meldet (LEUCHTEN.alt im gemeinsamen Teil der Seite, seit 5.15.2). Kommt sie dann noch, beginnt die Warnung von vorn.
+    if (W.leuchten.misl && !W.demo && LEUCHTEN.alt()) { W.leuchten.misl = 0; W.meld.misl = 'NOMINAL'; this.merk.misl = 0; }
     // Reiter und Blatt
     const seite = E.seite === 'auto' ? (W.ok ? this.autoSeite : 'flug') : E.seite;
     const bl = blaetterVon(seite); let nr = bl.findIndex(b => b.id === this.blattWahl[seite]); if (nr < 0) nr = 0;

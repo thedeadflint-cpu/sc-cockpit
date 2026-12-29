@@ -78,6 +78,210 @@ curves, next to a list of events with their time. After a death it shows what ha
   none of it, and none of it goes to the network. Saved files cannot be opened again in the cockpit.
 - Of the systems' warning lights, only red faults are in the list, no yellow notices.
 - Tested only with the rebuilt game. How the real game times hits, shields and death will only show in a flight.
+## 5.17.0 (29.12.2026), gegenüber 5.16.0 / compared with 5.16.0
+
+### Deutsch
+
+Kampf und Turret gibt es jetzt auch in einer reduzierten Fassung mit wenigen großen Werten und einstellbaren
+Warnschwellen, in allen drei Ansichten. Sie ist eine Testfunktion: ab Werk aus und am echten Spiel noch nicht erprobt.
+
+#### Neu
+
+- Reduzierte Kampfansicht (Optionen, „Testfunktionen“): Das Schiff steht mit seinem Schildring groß in der Mitte, an
+  jeder Schildfläche ihr Stand als große Zahl. Daneben stehen Rumpf, Schild gesamt, „Waffen bereit“, Flugmodus, Decoys,
+  Noise und Boost, dazu die Warnleuchten, die das Spiel gerade meldet. Der Raketenwarner steht klein daneben. Der
+  Schalter gilt für das Profil und damit in allen drei Ansichten.
+- Typ-79-C: zusätzliches erstes Blatt „Übersicht“ in Kampf und Turret, das gewohnte Blatt bleibt als zweites. Der
+  Banner einer Raketenwarnung liegt über der Kopfzeile des Blatts und verdeckt keinen der großen Werte.
+- Leitstand: Das Anlagenschema bleibt links, rechts stehen „Schild“ mit großer Draufsicht, „Kampfwerte“,
+  „Raketenabwehr“ und „Boost“.
+- Klassik: eigene Anordnung für Kampf und Turret mit „Schilde und Schäden“ groß, „Raketenabwehr“ und dem neuen Fenster
+  „Kampfwerte“. Die gewohnte Anordnung bleibt unberührt.
+- Warnschwellen: Für Schild je Seite (ab Werk 40 und 15 %), Rumpf (80 und 40 %), Decoys (12 und 5), Noise (2 und 0)
+  und Boost (35 und 15 %) stellst du ein, ab welchem Wert die Anzeige gelb und ab welchem sie rot wird. Die Grenzen
+  färben nur die reduzierte Kampfansicht.
+- Der Rumpf zeigt dort seine Veränderung über die letzten zehn Sekunden, zum Beispiel „−16 % in 10 s“.
+
+#### Behoben
+
+- Typ-79-C: Schweigt das Spiel länger als zehn Sekunden, sagt der Raketenwarner „Keine Daten“ statt „Keine
+  Bedrohung“, wie das Fenster „Raketenabwehr“ in Klassik und Leitstand seit 5.15.2.
+
+#### Unverändert
+
+- Ausgeschaltet sieht alles aus wie zuvor. Es gibt keine neuen Töne, und die Töne bleiben ab Werk aus. Keine Ansicht
+  sendet von sich aus etwas an das Spiel.
+- Ein auffälliger Wert hängt nie allein an der Farbe: Sein Feld bekommt ein kleines Quadrat in der Ecke, das bei Rot
+  etwa einmal je Sekunde blinkt. Die Zahl steht still.
+
+#### Offen
+
+- Am echten Spiel ist die Funktion nicht erprobt: weder die Anordnung noch die Grenzen ab Werk noch ihr Einfluss auf
+  die Bildrate. Sie kann sich ändern oder wieder entfallen.
+- „Waffen bereit“ färbt keine Schwelle. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist noch
+  nicht beobachtet.
+
+### English
+
+Combat and Turret now also come in a reduced version with a few large values and adjustable warning thresholds, in
+all three views. It is a test feature: off by default and not yet tried in the real game.
+
+#### New
+
+- Reduced combat view (Options, “Test features”): the ship stands large in the center inside its shield ring, with
+  each shield face's level as a large number. Next to it are hull, total shield, “Weapons ready”, flight mode, decoys,
+  noise and boost, plus the warning lights the game currently reports. The missile warner sits small beside it. The
+  switch belongs to the profile and therefore applies in all three views.
+- Typ-79-C: an additional first sheet “Overview” in Combat and Turret; the familiar sheet stays as the second. The
+  banner of a missile warning lies over the sheet's header line and covers none of the large values.
+- Leitstand: the system schematic stays on the left; on the right are “Shield” with a large top view, “Combat
+  values”, “Missile defense” and “Boost”.
+- Classic: an arrangement of its own for Combat and Turret with a large “Shields and damage”, “Missile defense” and
+  the new window “Combat values”. The familiar arrangement stays untouched.
+- Warning thresholds: for shield per side (default 40 and 15 %), hull (80 and 40 %), decoys (12 and 5), noise (2 and
+  0) and boost (35 and 15 %) you set at which value the display turns yellow and at which it turns red. The limits
+  only color the reduced combat view.
+- The hull shows its change over the last ten seconds there, for example “−16% in 10 s”.
+
+#### Fixed
+
+- Typ-79-C: when the game has been silent for more than ten seconds, the missile warner says “No data” instead of
+  “No threat”, like the “Missile defense” window in Classic and Leitstand since 5.15.2.
+
+#### Unchanged
+
+- Switched off, everything looks as before. There are no new sounds, and sounds stay off by default. No view sends
+  anything to the game by itself.
+- A conspicuous value never depends on color alone: its field gets a small square in the corner, which blinks about
+  once a second when red. The number stands still.
+
+#### Open
+
+- The feature has not been tried in the real game: neither the arrangement nor the default limits nor its effect on
+  the frame rate. It may change or be removed again.
+- No threshold colors “Weapons ready”. How the game reports “ready” with heat or an empty capacitor has not been
+  observed yet.
+
+## 5.16.0 (29.12.2026), gegenüber 5.15.2 / compared with 5.15.2
+
+### Deutsch
+
+Die Update-Funktion prüft jetzt selbst, woher ein Paket stammt, bevor sie es einbaut. An den Ansichten ändert sich
+nichts.
+
+#### Neu
+
+- Herkunftsnachweis beim Update: Nach dem Laden holt das Programm bei GitHub die signierte Bescheinigung zum Paket und
+  prüft sie. Eingebaut wird nur, was der Ablauf „Version veröffentlichen“ dieses Repositorys gebaut hat: vom Stand
+  `main`, in einem freigegebenen Lauf, unter dem Namen der angebotenen Version. Erst danach wird ausgepackt und zur
+  Probe gestartet.
+- Passt der Nachweis nicht oder lässt er sich nicht laden, baut das Programm nichts ein, und die bisherige Version
+  läuft weiter. Die Meldung sagt, was los ist, und die Anleitung unter „Updates“, was dann zu tun ist.
+- Vor dem Veröffentlichen prüfen zwei Programme die neuen Pakete so, wie es die Update-Funktion tut: das eben gebaute
+  und das der bisher neuesten Version. Lehnt eines ab, erscheint keine Version.
+
+#### Geändert
+
+- Die Prüfung ist eigener Quelltext und braucht keine neue Bibliothek. Die Schlüssel von Sigstore bringt das Programm
+  als feste Kopie mit, gefragt wird nur GitHub. Die offizielle Bibliothek von Sigstore dient als Gegenprobe in den
+  Tests, bei jedem Push.
+- Sie greift ab dem Update danach: Auf 5.16.0 bringt dich noch die Update-Funktion deiner bisherigen Version.
+- Ein SC Cockpit, das lange kein Update bekommen hat, kann neuere Nachweise irgendwann nicht mehr prüfen. Dann hilft
+  einmal der Weg von Hand, er steht unter „Updates“.
+- `SECURITY.md` beschreibt, was geprüft wird, und die Grenzen. Die Windows-Warnung beim ersten Start bleibt: Das
+  Programm ist weiter nicht signiert.
+
+### English
+
+The update function now checks for itself where a package comes from before installing it. Nothing changes in the
+views.
+
+#### New
+
+- Provenance check when updating: after downloading, the program fetches the signed attestation for the package from
+  GitHub and checks it. It installs only what the workflow “Version veröffentlichen” of this repository has built:
+  from `main`, in an approved run, under the name of the version on offer. Only then does it unpack and start the new
+  version for a trial run.
+- If the attestation does not match or cannot be loaded, the program installs nothing and the previous version keeps
+  running. The message says what happened, and the guide says what to do under “Updates”.
+- Before publishing, two programs check the new packages the way the update function does: the one just built and the
+  one of the latest version so far. If either rejects them, no version is published.
+
+#### Changed
+
+- The check is the project's own source code and needs no new library. The Sigstore keys come with the program as a
+  fixed copy; only GitHub is asked. Sigstore's official library serves as a cross-check in the tests, on every push.
+- It takes effect from the update after this one: you get to 5.16.0 through the update function of your current
+  version.
+- An SC Cockpit that has not been updated for a long time may at some point be unable to check newer attestations.
+  Then the manual way helps once; it is described under “Updates”.
+- `SECURITY.md` describes what is checked and the limits. The Windows warning on the first start stays: the program is
+  still not signed.
+
+## 5.15.2 (29.12.2026), gegenüber 5.15.1 / compared with 5.15.1
+
+### Deutsch
+
+Kleine Korrekturen nach der Durchsicht eines Spielers: die Summe im Waffenfenster, der Rat bei einer bloßen
+Aufschaltung, und was die Ansichten tun, wenn das Spiel mitten in einer Raketenwarnung verstummt.
+
+#### Behoben
+
+- Fenster „Waffen“ in Klassik und Leitstand: Alpha, DPS und Reichweite der Gruppe zählten nur die ersten acht
+  gemeldeten Waffen. Jetzt zählt die Summe alle Waffen der Gruppe. Meldet das Spiel mehr als acht, stehen sieben Zeilen
+  da und darunter „… und n weitere“. Typ-79-C rechnete schon richtig.
+- Rat zur Raketenabwehr: Bei einer bloßen Aufschaltung nannte die ausführliche Liste dieselben Schritte wie bei einer
+  Rakete im Anflug (Noise setzen, Decoys auswerfen). Jetzt heißt es dort „Täuschkörper bereithalten“ und „Auf
+  Ausweichen vorbereiten“; ausgeworfen wird erst im Anflug. Das gilt für Klassik, Leitstand und die Laufschrift von
+  Typ-79-C. Das Banner von Typ-79-C unterschied das schon.
+- Verstummt das Spiel mitten in einer Raketenwarnung, lief der Warnton in Klassik und Leitstand weiter, bis das nächste
+  Datenpaket kam. Jetzt endet er nach drei Sekunden ohne Daten. Nach zehn Sekunden nehmen alle drei Ansichten Banner,
+  roten Schein und Warnleuchte zurück, weil niemand mehr weiß, ob die Rakete noch kommt; das Fenster „Raketenabwehr“
+  sagt dann „Keine Daten“. Meldet sich das Spiel wieder und die Rakete kommt noch, beginnt die Warnung von vorn.
+
+#### Neu
+
+- Neben dem Namen der Waffengruppe steht in Klassik und Leitstand, wie viele ihrer Waffen bereit sind, etwa
+  „4 / 6 bereit“, gelb hervorgehoben, wenn nicht alle bereit sind. Die Summe darunter nennt weiter, was die Waffen ab
+  Werk leisten, unabhängig davon.
+- Der Hinweis zur Verbindung nennt in Klassik und Leitstand das Alter der letzten Daten, solange alte Werte dastehen:
+  „Letzte Daten vom Spiel vor 12 s.“ Typ-79-C zeigt das schon als „Daten stumm 12 S“.
+
+#### Unverändert
+
+- Töne sind ab Werk aus und bleiben es.
+
+### English
+
+Small corrections after a player's review: the total in the weapons window, the advice on a mere missile lock, and
+what the views do when the game falls silent in the middle of a missile warning.
+
+#### Fixed
+
+- “Weapons” window in Classic and Leitstand: alpha, DPS and range of the group counted only the first eight reported
+  weapons. The total now counts every weapon of the group. If the game reports more than eight, seven rows are shown
+  and “… and n more” below them. Typ-79-C already counted correctly.
+- Missile defense advice: on a mere lock, the detailed list gave the same steps as for an inbound missile (drop Noise,
+  drop Decoys). It now says “keep countermeasures ready” and “prepare to evade”; dropping comes only when the missile
+  is inbound. This applies to Classic, Leitstand and the teletype of Typ-79-C. The banner of Typ-79-C already made
+  that difference.
+- If the game fell silent in the middle of a missile warning, the warning tone in Classic and Leitstand kept sounding
+  until the next data packet arrived. It now stops after three seconds without data. After ten seconds all three views
+  withdraw banner, red glow and warning light, because nobody knows any more whether the missile is still coming; the
+  “Missile defense” window then says “No data”. When the game reports again and the missile is still inbound, the
+  warning starts anew.
+
+#### New
+
+- Next to the name of the weapon group, Classic and Leitstand show how many of its weapons are ready, for example
+  “4 / 6 ready”, highlighted in amber when not all are ready. The total below still states what the weapons deliver
+  as built, independent of that.
+- In Classic and Leitstand the connection notice states the age of the last data while old values are on screen:
+  “Last data from the game 12 s ago.” Typ-79-C already shows this as “Data silent 12 S”.
+
+#### Unchanged
+
+- Sounds are off by default and stay that way.
 
 ## 5.15.1 (29.12.2026), gegenüber 5.15.0 / compared with 5.15.0
 

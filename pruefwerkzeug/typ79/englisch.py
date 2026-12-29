@@ -22,7 +22,7 @@ GLEICH = set("""/min Agree Alarm All Alpha ATC aUEC Auto Blueprints Boost Dampen
 Hand Holster Indigo INFO Interdiction kaUEC/h Leitstand Magenta mobiGlas Name NAV Noise PILOT Ping Profit QT QUANTUM Radar Radius Salute Sand
 SCAN SCM Snare Status TANKS Temp Titanium Torso Trading TURRET Unlocked Update Version Wave Window Medium OFFLINE""".split()) | {
     "Decoy / Noise", "From here", "HUD +", "Last used", "Limit +", "Limit −", "NAV / SCM", "Ping 2 s", "Quantum Enforcement",
-    "SC Cockpit · Typ 79", "Typ-79-C", "Time left", "Over 30 km from any armistice zone", "Full HD", "WQHD"}
+    "SC Cockpit · Typ 79", "Typ-79-C", "Time left", "Over 30 km from any armistice zone", "Full HD", "WQHD", "in 10 s"}
 WORT = re.compile(r"[A-Za-zÄÖÜäöüß]{2}")
 ZAHL = re.compile(r"[\d.,:+\-−% ]*\d[\d.,:+\-−% ]*(?:[A-Za-z/°]{1,7})?")
 

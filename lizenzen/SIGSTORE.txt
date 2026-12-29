@@ -1,0 +1,71 @@
+Deutsch. English version below.
+
+Vertrauensdaten von Sigstore fuer den Herkunftsnachweis
+(quelltext/bridge/herkunft/trusted_root.json, in das Programm eingebaut)
+
+Seit 5.16.0 prueft die Update-Funktion den Herkunftsnachweis eines Pakets, bevor sie es einbaut. Dafuer
+bringt das Programm eine unveraenderte Kopie der Datei trusted_root.json des Projekts Sigstore mit. Sie
+enthaelt nur oeffentliche Angaben: die Zertifikate der Ausgabestelle (Fulcio), die oeffentlichen Schluessel
+des Transparenzprotokolls (Rekor) und der Zertifikatsprotokolle sowie das Zertifikat des Zeitstempeldienstes,
+jeweils mit ihrer Geltungszeit.
+
+- Quelle: https://github.com/sigstore/root-signing, Datei targets/trusted_root.json, Stand 29.12.2026.
+  Sigstore verteilt dieselbe Datei ueber sein TUF-Repository (https://tuf-repo-cdn.sigstore.dev).
+- Pruefsumme (SHA-256): 6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66
+- Rechte: Copyright 2021 The Sigstore Authors. Lizenz: Apache License 2.0, der Text steht in
+  Sigstore-Apache-2.0.txt in diesem Ordner. Eine NOTICE-Datei fuehrt das Projekt nicht. Die Datei ist
+  unveraendert.
+
+Was nicht von Sigstore stammt: Die Pruefung selbst ist eigener Quelltext von SC Cockpit
+(quelltext/bridge/herkunft.go, herkunft_laden.go), geschrieben nach den oeffentlichen Beschreibungen der
+Formate (Sigstore-Buendel, DSSE, in-toto, SLSA, RFC 6962 und RFC 9162) und nur mit der Standardbibliothek
+von Go. Das gilt auch fuer das Auspacken von Snappy-Daten, geschrieben nach der Formatbeschreibung des
+Projekts (https://github.com/google/snappy, format_description.txt). Im Programm steckt kein Quelltext von
+Sigstore, von GitHub oder aus dem Snappy-Projekt.
+
+Die offizielle Bibliothek sigstore-go (Apache License 2.0) dient nur als Gegenprobe in den Tests
+(pruefwerkzeug/herkunft-orakel). Sie gehoert nicht zum Programm und liegt keinem Paket bei.
+
+Die Testdaten unter quelltext/bridge/testdata/herkunft enthalten den Herkunftsnachweis, den GitHub fuer
+die Pakete von SC Cockpit 5.15.1 ausgestellt hat (oeffentlich abrufbar unter
+https://github.com/thedeadflint-cpu/sc-cockpit/attestations), und die Vertrauensdaten noch einmal in
+gepackter Form.
+
+SC Cockpit steht in keiner Verbindung zu Sigstore, zur Linux Foundation oder zu GitHub und wird von ihnen
+weder gebilligt noch unterstuetzt.
+
+------------------------------------------------------------------------------
+English
+------------------------------------------------------------------------------
+
+Sigstore trust data for the provenance check
+(quelltext/bridge/herkunft/trusted_root.json, built into the program)
+
+Since 5.16.0 the update function checks the provenance attestation of a package before installing it. For
+this, the program carries an unmodified copy of the file trusted_root.json of the Sigstore project. It
+contains public information only: the certificates of the certificate authority (Fulcio), the public keys
+of the transparency log (Rekor) and of the certificate transparency logs, and the certificate of the
+timestamp authority, each with its validity period.
+
+- Source: https://github.com/sigstore/root-signing, file targets/trusted_root.json, as of 29 December 2026.
+  Sigstore distributes the same file through its TUF repository (https://tuf-repo-cdn.sigstore.dev).
+- Checksum (SHA-256): 6494e21ea73fa7ee769f85f57d5a3e6a08725eae1e38c755fc3517c9e6bc0b66
+- Rights: Copyright 2021 The Sigstore Authors. Licence: Apache License 2.0, the text is in
+  Sigstore-Apache-2.0.txt in this folder. The project has no NOTICE file. The file is unmodified.
+
+What does not come from Sigstore: the check itself is SC Cockpit's own source code
+(quelltext/bridge/herkunft.go, herkunft_laden.go), written from the public descriptions of the formats
+(Sigstore bundle, DSSE, in-toto, SLSA, RFC 6962 and RFC 9162) and using only Go's standard library. The
+same holds for unpacking Snappy data, written from the project's format description
+(https://github.com/google/snappy, format_description.txt). The program contains no source code from
+Sigstore, from GitHub or from the Snappy project.
+
+The official library sigstore-go (Apache License 2.0) serves only as a cross-check in the tests
+(pruefwerkzeug/herkunft-orakel). It is not part of the program and is not included in any package.
+
+The test data under quelltext/bridge/testdata/herkunft contain the provenance attestation that GitHub
+issued for the packages of SC Cockpit 5.15.1 (publicly available at
+https://github.com/thedeadflint-cpu/sc-cockpit/attestations) and the trust data once more in packed form.
+
+SC Cockpit is not affiliated with Sigstore, the Linux Foundation or GitHub and is neither endorsed nor
+supported by them.

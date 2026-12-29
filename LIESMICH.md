@@ -1,4 +1,4 @@
-# SC Cockpit 5.15.1
+# SC Cockpit 5.17.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -177,15 +177,31 @@ und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg
 - **Internet**: Beim Start und einmal am Tag fragt SC Cockpit bei `api.github.com` nach der neuesten Version. Daten über
   dich sendet es nicht; GitHub sieht wie jede Webseite deine IP-Adresse. Abschalten: „Beim Start und täglich nach
   Updates suchen“. Eine neue Installation fragt erst, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort
-  steht dieser Schalter zur Wahl.
-- **Sicherheit**: Das geladene Paket muss zur Prüfsumme passen, die GitHub nennt. Das Programm ist nicht signiert.
+  steht dieser Schalter zur Wahl. Beim Einbau lädt es das Paket von GitHub und fragt dort seit 5.16.0 auch nach dem
+  Herkunftsnachweis des Pakets. Nennt GitHub dafür nur eine Adresse, lädt das Programm die Bescheinigung von dort
+  (ein Speicher von GitHub). Die Server von Sigstore fragt es nicht.
+- **Sicherheit**: Das geladene Paket muss zur Prüfsumme passen, die GitHub nennt, und seit 5.16.0 zu seinem
+  Herkunftsnachweis (nächster Punkt). Das Programm ist nicht signiert.
 - **Herkunft der Pakete**: Eine Version erscheint erst, wenn der Betreuer den Bau auf GitHub freigegeben hat. Seit
-  5.15.1 gibt es zu jedem Paket einen signierten Herkunftsnachweis von GitHub. Mit dem GitHub-Werkzeug
-  `gh` prüfst du ein geladenes Paket selbst:
-  `gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit`. Das zeigt, dass es auf GitHub
-  aus dem öffentlichen Quelltext gebaut wurde, nicht, dass es fehlerfrei ist. Die Update-Funktion prüft weiter die
-  Prüfsumme. Einzelheiten und Grenzen: `SECURITY.md` im Repository.
-- Von 5.3 und älter kommst du nur von Hand hierher: neue Version laden, Programm beenden, Datei ersetzen.
+  5.15.1 gibt es zu jedem Paket einen signierten Herkunftsnachweis von GitHub. Seit 5.16.0 prüft ihn die
+  Update-Funktion selbst, bevor sie das Paket auspackt oder etwas daraus startet: Es muss nachweislich aus dem Ablauf
+  „Version veröffentlichen“ dieses Repositorys stammen, vom Stand `main`, aus einem freigegebenen Lauf, und den
+  Namen der angebotenen Version tragen. Passt etwas nicht, baut sie nichts ein, und die bisherige Version läuft
+  weiter. Der Nachweis zeigt, dass ein Paket auf GitHub aus dem öffentlichen Quelltext gebaut wurde, nicht, dass es
+  fehlerfrei ist. Einzelheiten und Grenzen: `SECURITY.md` im Repository.
+- **Meldet das Update etwas zum Herkunftsnachweis**, wurde nichts eingebaut:
+  - „Der Herkunftsnachweis der neuen Version ließ sich nicht laden“: GitHub war gerade nicht erreichbar. Versuche es
+    später noch einmal.
+  - „Zu diesem Paket gibt es keinen Herkunftsnachweis“ oder „… ließ sich nicht bestätigen“: Sieh auf der Seite der
+    Version nach, ob dort ein Hinweis steht. Entweder ist das Paket nicht das echte. Oder dein SC Cockpit ist älter
+    als die Schlüssel, mit denen heute signiert wird: Es kennt die vom Tag seiner Veröffentlichung und lädt keine
+    nach. Dann kommst du einmal von Hand auf die neue Version (nächster Punkt). Der genaue Grund steht in
+    `sc-cockpit.log` neben dem Programm.
+- **Von Hand aktualisieren**: neue Version von der Seite der Versionen laden, Programm beenden, `SC-Cockpit.exe`
+  (Linux: `sc-cockpit`) durch die Datei aus dem Paket ersetzen. Einstellungen und Profile bleiben. Mit dem
+  GitHub-Werkzeug `gh` prüfst du das geladene Paket vorher selbst:
+  `gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit`. Scheitert auch das, nimm das
+  Paket nicht und melde es (siehe „Datenschutz und Kontakt“). Von 5.3 und älter kommst du nur auf diesem Weg hierher.
 
 Alle Versionen: https://github.com/thedeadflint-cpu/sc-cockpit/releases
 
@@ -287,7 +303,11 @@ eine Meldung in der Meldeliste), dazu ein roter Schein um den ganzen Bildschirm,
 Bestand an Decoy und Noise. Im Leitstand liegt der Hinweis als Karte unten rechts über dem Blatt. Hat eine Rakete
 nur aufgeschaltet, bleibt es bei einem gelben Hinweis ohne Schein. Mit eingeschaltetem Warnton piept es dazu.
 Welche Lenkart die Rakete hat, meldet das Spiel nicht, deshalb bleibt der Rat allgemein. Er richtet sich nach den
-Täuschkörpern an Bord: Noise und Decoys nennt er nur, solange welche da sind, sonst bleibt das Ausweichen. Typ-79-C
+Täuschkörpern an Bord: Noise und Decoys nennt er nur, solange welche da sind, sonst bleibt das Ausweichen. Hat die
+Rakete nur aufgeschaltet, heißt der Rat seit 5.15.2 „Täuschkörper bereithalten“ und „Auf Ausweichen vorbereiten“;
+auswerfen nennt er erst im Anflug. Verstummt das Spiel mitten in einer Warnung, endet der Warnton nach drei Sekunden
+ohne Daten, und nach zehn Sekunden nehmen alle Ansichten Banner, roten Schein und Warnleuchte zurück: Dann weiß
+niemand mehr, ob die Rakete noch kommt. Meldet sich das Spiel wieder und sie kommt noch, beginnt die Warnung von vorn. Typ-79-C
 zeigt den Rat im Banner und schreibt die Schritte in die Laufschrift, höchstens alle 20 Sekunden. Balken und Hinweis
 blinken einmal je Sekunde. Abschalten: Optionen, Hinweise, „Abwehrhinweis bei Raketenwarnung“. In Typ-79-C nennt das
 Banner dann nur noch den Bestand.
@@ -456,6 +476,57 @@ Spiel ihn meldet, und eine Schätzung darüber hinaus:
   „Aus“ lässt das Schiffsbild neutral; Zahlen, Schildring und die Liste der Anlagen bleiben.
 - Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
 
+**Reduzierte Kampfansicht (Testfunktion).** Seit 5.17 gibt es für die Reiter „Kampf“ und „Turret“ eine zweite Fassung
+mit wenigen großen Werten, die sich im Gefecht mit einem kurzen Blick lesen lassen. Sie ist ab Werk aus. Du schaltest
+sie in den Optionen unter „Testfunktionen“ ein. Der Schalter gehört zum Profil und gilt damit in allen drei
+Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
+
+- **Was sie zeigt:** Das Schiff steht mit seinem Schildring groß in der Mitte, an jeder Schildfläche ihr Stand als
+  große Zahl. Daneben stehen wenige große Werte: der Rumpf mit seiner Veränderung über die letzten zehn Sekunden
+  („−16 % in 10 s“ oder „Stabil“), der Schild gesamt (in Leitstand und Typ-79-C mit der schwächsten Seite), „Waffen
+  bereit“ (wie viele der gemeldeten Waffen bereit melden), Flugmodus, Decoys, Noise und der Boost als Balken. Dazu
+  kommen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet. Im Leitstand stehen sie wie immer
+  links in der Meldung. Der Raketenwarner steht klein daneben. Die Raketenwarnung selbst bleibt, wie sie ist.
+  Schweigt das Spiel länger als zehn Sekunden, ist eine Raketenwarnung zurückgenommen (seit 5.15.2). Entwarnung gibt
+  die Anzeige dann nicht: Der Raketenwarner sagt „Keine Daten“ statt „Keine Bedrohung“, und wo keine Warnleuchte zu
+  nennen ist, steht ebenfalls „Keine Daten“.
+- **Typ-79-C:** Kampf und Turret haben dann ein zusätzliches erstes Blatt „Übersicht“. Das gewohnte Blatt („Waffen“
+  oder „Turm“) bleibt als zweites: Ein zweiter Tipp auf den Reiter oder die Blattmarke wechselt dorthin. Solange die
+  Übersicht gezeigt wird, steht der kleine Raketenwarner im Fenster „Schiff“, wo sonst das Schiffsbild steht. Das
+  Schiff ist so nur einmal auf dem Schirm. Oben am Blatt steht eine Zeile mit der Bewaffnung ab Werk. Auf ihr liegt bei
+  einer Raketenwarnung der große Banner, sodass er keinen der großen Werte verdeckt.
+- **Leitstand:** Das Anlagenschema bleibt links. Rechts stehen die Felder „Schild“ mit der großen Draufsicht,
+  „Kampfwerte“, „Raketenabwehr“ und „Boost“.
+- **Klassik:** Kampf und Turret haben dann eine eigene Anordnung: „Schilde und Schäden“ groß, daneben
+  „Raketenabwehr“ und das neue Fenster „Kampfwerte“. Alle anderen Fenster sind dort anfangs aus und lassen sich in
+  den Optionen unter „Fenster“ einblenden. Auswahl und Anordnung merkt sich das Profil getrennt von der gewohnten, die
+  unberührt bleibt. Meldungen erscheinen in der freien Ecke des großen Fensters statt über der Bildmitte. Auf einem
+  kleinen Bildschirm wie dem Handy stehen die drei Fenster untereinander, „Schilde und Schäden“ in gewohnter Größe.
+- **Warnschwellen:** Eingeschaltet zeigen die Optionen fünf Zeilen mit je zwei Grenzen. Ein Wert wird gelb, sobald er
+  auf die erste Grenze fällt, und rot ab der zweiten:
+
+  | Wert | gelb ab | rot ab |
+  |---|---|---|
+  | Schild je Seite, auch „Schild gesamt“ | 40 % | 15 % |
+  | Rumpf | 80 % | 40 % |
+  | Decoys | 12 | 5 |
+  | Noise | 2 | 0 |
+  | Boost | 35 % | 15 % |
+
+  „Ab“ heißt: bei diesem Wert oder darunter. Verglichen wird die ganze Zahl, die auf dem Schirm steht. Rot liegt nie
+  über Gelb: Schiebst du eine Grenze über die andere, rückt die andere mit. „Grenzen zurücksetzen“ stellt die Vorgabe
+  wieder her. Die Grenzen färben nur die reduzierte Kampfansicht. Alle anderen Fenster und Blätter behalten ihre festen
+  Grenzen. Am Balken des Boosts zeigen zwei Marken, wo die Grenzen liegen.
+- **Nicht allein die Farbe:** Ein gelbes Feld hat zusätzlich ein kleines gefülltes Quadrat in der Ecke, ein rotes
+  einen dickeren Rahmen und ein Quadrat, das etwa einmal je Sekunde blinkt. Die Zahl selbst steht still. An den
+  Schildflächen ist die Zahl im Leitstand dann farbig hinterlegt, in Typ-79-C steht ein Quadrat neben dem Namen der
+  Seite, und in der Klassik zeigt der Ring den Stand wie gewohnt in Segmenten.
+- **Was keine Grenze färbt:** „Waffen bereit“. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am
+  echten Spiel noch nicht beobachtet. Der Flugmodus wird nur gelb, solange der NAV-Modus noch spult.
+- **Warum Testfunktion:** Anordnung und Grenzen ab Werk sind am echten Spiel noch nicht erprobt. Die Funktion kann
+  sich mit einer späteren Version ändern oder wieder entfallen. Sie bringt keine neuen Töne mit, und wie jede Ansicht
+  sendet sie von sich aus nichts an das Spiel.
+
 
 ## Flugschreiber
 
@@ -562,6 +633,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
 | Flugschreiber | „Flugschreiber öffnen“, Dauer der Aufzeichnung (1, 5 oder 10 Minuten), „Nach dem Tod einblenden“, „Aufzeichnung leeren“, siehe „Flugschreiber“ |
+| Testfunktionen | neu und am echten Spiel noch nicht erprobt, ab Werk aus: „Reduzierte Kampfansicht“ und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
 | Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
 | Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
@@ -665,6 +737,7 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 | Kampf | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
 | Interdiction oder EMP (nur auf diesen Schiffen) | Gerät mit Werten ab Werk, Reichweite als Draufsicht, eigene Uhr, „Vor dem Auslösen“, Zustand |
 | Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
+| Kampf und Turret mit der Testfunktion „Reduzierte Kampfansicht“ | Schild mit großer Draufsicht des Schiffs im Ring der Schildflächen, Kampfwerte, Raketenabwehr, Boost, Zustand |
 | Scan, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
 | Bergbau | das Feld Bergbau mit den Tasten, Polardiagramm der Schilde, Instrumente, Zustand |
 | Quantum | Quantumantrieb, Schiffsdaten, Tanks, Flugschreiber, Zustand |
@@ -748,6 +821,9 @@ direkt.
 | Zu Fuß | Körper: die Figur als Hologramm mit Rüstung und Verletzungen, daneben Gepäck und Gesten; Umgebung |
 | Trading | Routen, Logbuch, Finanzen |
 | Inventar | Blueprints, Schiffe |
+
+Mit der Testfunktion „Reduzierte Kampfansicht“ (Optionen, „Testfunktionen“) steht in Kampf und Turret das Blatt
+„Übersicht“ davor, siehe „Reduzierte Kampfansicht (Testfunktion)“.
 
 **Was die Grafik zeigt und was nicht:**
 
@@ -1201,6 +1277,8 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   Ordner, trage ihn in `sc-cockpit.json` unter `sc_ordner` ein, zum Beispiel
   `"D:\\Spiele\\StarCitizen"`.
 - **Tasten sind blass**: „Game Telemetry Actions“ im Spiel einschalten.
+- **Das Update meldet etwas zum Herkunftsnachweis**: Es wurde nichts eingebaut, die bisherige Version läuft weiter.
+  Was die Meldungen bedeuten und wie du von Hand aktualisierst, steht unter „Updates“.
 - **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Optionen, Programm, am PC), spielen, danach „Messprotokoll
   speichern“. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Seit
   5.14.0 steht dabei, unter welchen Umständen gemessen wurde: je Anzeige, wie lange die Seite sichtbar war und den
@@ -1214,7 +1292,9 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   (`versuche`). Namen, Passphrase, Kontostand, Ort und Server stehen nicht
   darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
-  einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
+  einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten. Seit 5.15.2
+  nennt der Hinweis in Klassik und Leitstand das Alter der letzten Daten („Letzte Daten vom Spiel vor 12 s.“),
+  Typ-79-C zeigt es als „Daten stumm 12 S“.
 - **Ausrüstung, Verletzungen, Käufe oder neue Blueprints fehlen**: Ist „Game.log des Spiels auswerten“ eingeschaltet
   (Optionen, „Programm“, am PC)? Seit 5.15.0 ist der Schalter ab Werk aus. Die Ansichten sagen es unter „Zu Fuß“ dazu.
 - **Rüstung bleibt leer, obwohl der Schalter an ist**: „Diagnose speichern“ (Optionen, Programm), am besten bei
@@ -1293,6 +1373,57 @@ führst du in allen Ansichten über die Optionen vor.
   sich in den Optionen sofort leeren. Das Programm speichert nichts davon, und nichts davon geht ins Netz.
 - **Geprüft nur mit dem nachgebauten Spiel.** Wie das echte Spiel Treffer, Schilde und den Tod zeitlich meldet, zeigt
   erst ein Flug.
+## Neu in 5.17.0
+
+- **Reduzierte Kampfansicht als Testfunktion, in allen drei Ansichten.** Kampf und Turret gibt es jetzt auch in einer
+  Fassung mit wenigen großen Werten: das Schiff mit seinem Schildring groß in der Mitte, daneben Rumpf, Schild, „Waffen
+  bereit“, Flugmodus, Decoys, Noise und Boost, der Raketenwarner klein daneben. Sie ist ab Werk aus und steht in den
+  Optionen unter „Testfunktionen“. Typ-79-C bekommt dafür ein erstes Blatt „Übersicht“, der Leitstand ein eigenes
+  Blatt neben dem Anlagenschema, die Klassik eine eigene Anordnung mit dem neuen Fenster „Kampfwerte“.
+- **Einstellbare Warnschwellen.** Ab welchem Wert Schild, Rumpf, Decoys, Noise und Boost gelb und ab welchem sie rot
+  werden, stellst du in den Optionen selbst ein. Die Grenzen färben nur die reduzierte Kampfansicht. Alle anderen
+  Anzeigen bleiben, wie sie sind.
+- **Der Rumpf zeigt, wie schnell er fällt.** Neben der Zahl steht dort die Veränderung über die letzten zehn Sekunden.
+- **Schweigt das Spiel, gibt Typ-79-C keine Entwarnung mehr.** Nach zehn Sekunden ohne Daten nehmen alle Ansichten
+  eine Raketenwarnung zurück (seit 5.15.2). Der Raketenwarner von Typ-79-C sagte dann „Keine Bedrohung“. Jetzt sagt er
+  „Keine Daten“, wie das Fenster „Raketenabwehr“ in Klassik und Leitstand, bis das Spiel sich wieder meldet.
+- **Was bleibt:** Ausgeschaltet sieht alles aus wie zuvor. Es gibt keine neuen Töne, und die Töne bleiben ab Werk aus.
+  Am echten Spiel ist die Funktion noch nicht erprobt, darum heißt sie Testfunktion. Siehe „Reduzierte Kampfansicht
+  (Testfunktion)“.
+
+## Neu in 5.16.0
+
+- **Die Update-Funktion prüft den Herkunftsnachweis selbst.** Bisher verglich sie Größe und Prüfsumme mit dem, was
+  GitHub nennt. Jetzt holt sie vor dem Einbau auch die signierte Bescheinigung zum Paket und prüft sie: gebaut vom
+  Ablauf „Version veröffentlichen“ dieses Repositorys, vom Stand `main`, in einem freigegebenen Lauf, unter dem Namen
+  der angebotenen Version. Erst danach packt sie aus und startet die neue Version zur Probe. Solange sie prüft, steht
+  im Abschnitt „Updates“ „Herkunft des Pakets wird geprüft …“.
+- **Passt der Nachweis nicht, bleibt alles, wie es ist.** Die Meldung sagt, ob er sich nicht laden ließ, fehlt oder
+  nicht bestätigt werden konnte. Was dann zu tun ist, steht unter „Updates“.
+- **Keine neue Bibliothek, kein weiterer Server.** Die Prüfung ist eigener Quelltext mit den Bordmitteln von Go.
+  Die Schlüssel von Sigstore, gegen die sie prüft, bringt das Programm als feste Kopie mit. Gefragt wird nur GitHub.
+  Die offizielle Bibliothek von Sigstore dient als Gegenprobe in den Tests und steckt nicht im Programm.
+- **Greift ab dem Update danach.** Auf 5.16.0 bringt dich noch die Update-Funktion deiner bisherigen Version, die
+  den Nachweis nicht prüft. Ab 5.16.0 prüft das Programm jedes weitere Update.
+- **Vor dem Veröffentlichen** prüfen jetzt zwei Programme die neuen Pakete so, wie es die Update-Funktion tut: das
+  eben gebaute und das der bisher neuesten Version. Lehnt eines ab, erscheint keine Version.
+- **Was bleibt:** Das Programm ist weiter nicht signiert, die Windows-Warnung beim ersten Start bleibt. Der Nachweis
+  sagt, woher ein Paket stammt, nicht, ob es fehlerfrei ist. Ein SC Cockpit, das lange kein Update bekommen hat, kann
+  neuere Nachweise irgendwann nicht mehr prüfen und braucht dann einmal den Weg von Hand. Grenzen der Prüfung:
+  `SECURITY.md` im Repository.
+
+## Neu in 5.15.2
+
+- **Die Summe im Fenster „Waffen“ zählt alle Waffen.** In Klassik und Leitstand zählten Alpha, DPS und Reichweite nur
+  die ersten acht gemeldeten Waffen. Meldet das Spiel mehr als acht, stehen jetzt sieben Zeilen da und „… und n
+  weitere“, und die Summe gilt für alle. Neben dem Namen der Gruppe steht neu, wie viele ihrer Waffen bereit sind.
+- **Bei einer bloßen Aufschaltung heißt der Rat „bereithalten“.** Bisher nannte die ausführliche Liste dieselben
+  Schritte wie bei einer Rakete im Anflug. Ausgeworfen wird jetzt erst im Anflug.
+- **Verstummt das Spiel mitten in einer Raketenwarnung,** endet der Warnton nach drei Sekunden, und nach zehn Sekunden
+  nehmen alle Ansichten die Warnung zurück. Bisher lief der Ton in Klassik und Leitstand weiter, bis das Spiel sich
+  wieder meldete.
+- **Der Hinweis „Keine Daten“ nennt das Alter der letzten Daten** (Klassik und Leitstand).
+- Töne sind weiter ab Werk aus.
 
 ## Neu in 5.15.1
 
@@ -2177,9 +2308,147 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   veröffentlicht nur, wenn beides gelingt: Dass es diese Version gibt, heißt, dass es gelungen ist. Den Aufruf
   `gh attestation verify` konnte ich von hier nicht selbst ausführen. Nicht gelaufen sind die Prüfungen der
   Ansichten: Am Programm hat sich nur die Versionsnummer geändert.
+- **5.15.2** (Waffensumme, Rat bei Aufschaltung, Schweigen während einer Raketenwarnung, Alter der letzten Daten):
+  - Neue Probe `pruefwerkzeug/stabil/warnung.py` mit dem nachgebauten Spiel, auf Deutsch und Englisch, 50 von 50
+    Punkten bestanden: Zwölf gemeldete Waffen ergeben das Dreifache der Summe von vier, sieben Zeilen und „… und 5
+    weitere“, „12 / 12 bereit“ und ohne Waffenenergie „0 / 12“. Bei einer Aufschaltung sagen Klassik, Leitstand und
+    Typ-79-C „bereithalten“, im Anflug „auswerfen“. Danach schweigt das Spiel 22 Sekunden: Nach sechs Sekunden ist
+    der Ton aus und der Hinweis nennt das Alter, nach 13 Sekunden sind Banner, roter Schein, Karte und Meldung in
+    allen drei Ansichten weg, und meldet sich das Spiel wieder, beginnt die Warnung von vorn.
+  - Lange Sitzungen (`stabil.py`, Klassik und Leitstand): 65 von 65 bestanden. Die Tests im Programm laufen durch.
+  - Angesehen: das Waffenfenster mit zwölf Waffen, der Hinweis mit dem Alter in Klassik und Leitstand in beiden
+    Sprachen, Typ-79-C bei einer Aufschaltung.
+
+  Nicht gelaufen ist die englische Überlaufprüfung der Fenster (`pruefen_en.py`): Die zwei neuen Texte stehen an
+  Stellen, die schon längere fassen. Nicht mit dem echten Spiel geprüft: ob es eine Aufschaltung als gelbe und eine
+  Rakete im Anflug als rote Warnleuchte meldet wie das nachgebaute Spiel, und wie viele Waffen ein Sitz wirklich meldet.
+- **5.16.0** (die Update-Funktion prüft den Herkunftsnachweis selbst):
+  - Tests im Programm (`herkunft_test.go`, `herkunft_laden_test.go`), alle bestanden, unter Linux und als
+    Windows-Programm unter Wine: der echte Nachweis von 5.15.1 für beide Pakete; 114 selbst erzeugte Bescheinigungen,
+    von denen genau die 12 gültigen angenommen werden (abgelehnt unter anderem: anderes Repository, gleichnamiges neu
+    angelegtes Repository, anderer Ablauf, anderer Zweig, andere oder keine Umgebung, selbst betriebener Rechner,
+    fremde Ausgabestelle, abgelaufenes Zertifikat, fehlender oder falscher Eintrag in einem der Protokolle, falsche
+    Signatur, andere Prüfsumme, dieselbe Datei unter anderem Namen); 287 Verstümmelungen des echten Nachweises, keine
+    wird angenommen; 21 Lagen des Dienstes (Nachweis in der Antwort, nur als gepackte Datei unter einer Adresse, fehlend,
+    gestört, gebremst, unlesbar, zu groß); der Aufruf `-herkunft` in 13 Fällen; und der Einbau: Ein Paket mit
+    passender Größe und Prüfsumme, aber ohne gültigen Nachweis, wird weder ausgepackt noch gestartet.
+  - Gegenprobe mit der offiziellen Bibliothek von Sigstore (`sigstore-go` 1.4.2, `pruefwerkzeug/herkunft-orakel`):
+    112 Fälle gingen an beide. In keinem nimmt das Programm etwas an, das die Bibliothek ablehnt, in 27 ist es
+    strenger.
+  - Echtes Update am echten GitHub, von einem Programm dieses Stands mit der Nummer 5.15.0 auf die veröffentlichte
+    5.15.1. Unter Linux: Nachweis bestätigt (das Protokoll nennt Lauf, Stand des Quelltexts und Zeit der Signatur),
+    Programm getauscht, die neue Version läuft und ist Byte für Byte das Programm aus dem Paket. Mit dem
+    Windows-Programm unter Wine: Nachweis bestätigt, Programm getauscht und ebenfalls gleich dem aus dem Paket. Den
+    Neustart danach gibt es unter Wine nicht, weil dort das Symbol im Infobereich fehlt, über das sich das Programm
+    beendet; von Hand gestartet meldet sich das getauschte Programm als 5.15.1.
+  - Mit nachgebautem GitHub, unter Linux und mit dem Windows-Programm unter Wine: ein lauffähiges gefälschtes Paket
+    mit passender Größe und Prüfsumme (ohne Nachweis: „Zu diesem Paket gibt es keinen Herkunftsnachweis“, mit dem
+    echten Nachweis des echten Pakets: „ließ sich nicht bestätigen“), nur eine fremde Bescheinigung, ein gestörter
+    Dienst (zwei Versuche, dann „ließ sich nicht laden“), dazu unter Linux ein gebremstes GitHub und eine Adresse,
+    die nichts liefert. Nach jedem dieser Läufe war die Programmdatei unverändert, im Ordner lag nichts Neues, und
+    das gefälschte Programm war nie gestartet worden (es hätte eine Spur hinterlassen). Dazu ein gelungenes Update,
+    bei dem der Nachweis nur als gepackte Datei unter einer Adresse liegt, so wie GitHub ihn künftig liefert. Die
+    Adresse steht nie mit ihrer Unterschrift im Protokoll.
+  - Angesehen in Klassik, Leitstand und Typ-79-C, auf Deutsch und Englisch: „Herkunft des Pakets wird geprüft …“
+    und die lange Ablehnung stehen vollständig im Abschnitt „Updates“ und im Hinweis der Ansicht, die Knöpfe sind
+    währenddessen gesperrt.
+  - Proben der Skripte für die Abläufe, alle bestanden: `test_programm_prueft.sh` (98 Prüfpunkte),
+    `test_vorversion_prueft.sh` (79), `test_wurzel_pruefen.py` (14 Tests), `.github/freigabe/test_pruefen.sh` (jetzt
+    94). Von 20 absichtlich eingebauten Fehlern erkannten die Proben 19; der zwanzigste zeigte eine überflüssige
+    Zeile, die entfernt ist. Beide Skripte liefen einmal am echten GitHub: Das neue Programm bestätigt beide Pakete
+    von 5.15.1 und lehnt eine um ein Byte verlängerte Kopie ab, und die Frage an die Vorversion endet richtig mit
+    „Niemand zu fragen“, weil 5.15.1 noch nichts prüft. Die Abläufe mit `actionlint` durchgesehen, ohne Befund.
+  - Auf GitHub, erster Lauf von „Prüfen“ am 29.12.2026, auf einem Rechner von GitHub und ohne meinen Zugang: Das
+    Programm bestätigt beide Pakete von 5.15.1 auf allen drei Wegen (Nachweis in der Antwort, vom echten Speicher
+    geladen und ausgepackt, ohne Anmeldung aus dem Netz) und lehnt das veränderte Paket ab. Die Gegenprobe mit der
+    Bibliothek besteht dort ebenso, und die eingebauten Vertrauensdaten sind auf dem Stand von Sigstore.
+  - Alle Tests des Programms laufen durch, das Windows-Programm baut. Paketbau zur Probe: Beide Pakete tragen die
+    neuen Lizenzhinweise, und die Programme daraus (das für Windows unter Wine) bestätigen ein echtes Paket von 5.15.1
+    und lehnen ein verändertes ab. Die Vorschaubilder von Typ-79-C sind mit der neuen Nummer neu erzeugt.
+  - Am gemeinsamen Stand mit 5.15.2, einmal nach dem Zusammenführen: alle Tests des Programms, der Bau für Windows
+    und die Probe `pruefwerkzeug/stabil/warnung.py` aus 5.15.2 (50 von 50 in beiden Sprachen, in allen drei Ansichten
+    keine Fehler in der Seite).
+
+  Die übrigen Prüfungen der Ansichten sind nicht gelaufen: Dort kam im Abschnitt „Updates“ ein Satz und eine Zeile
+  für den Zustand dazu, beides ist angesehen. Was sich von hier nicht prüfen ließ, steht unten im Punkt zum
+  Herkunftsnachweis.
+- **5.17.0** (reduzierte Kampfansicht als Testfunktion in allen drei Ansichten, einstellbare Warnschwellen): geprüft
+  im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am nachgebauten Spiel.
+  - Die Regel ohne Browser (neues Werkzeug `gefecht/gefecht.cjs`, 134 Punkte, mit gestellter Uhr): ab Werk aus, der
+    Schalter, die Vorgaben der fünf Warnschwellen, jede Grenze genau auf dem Wert, knapp darüber und darunter samt
+    Rundung, Eingaben (leer, Text, negativ, zu groß, Rot über Gelb), unbrauchbare Profile, „Grenzen zurücksetzen“, die
+    Veränderung des Rumpfs über zehn Sekunden, anderes Schiff, kein Rumpfwert. Elf absichtlich eingebaute Fehler hat
+    die Prüfung alle erkannt.
+  - Der Weg vom Spiel bis ins Bild (neues Werkzeug `gefecht/ansichten.py`, 132 Punkte): Klassik, Leitstand und
+    Typ-79-C zugleich am nachgebauten Spiel, jede in ihrem Profil. Ab Werk aus, der Schalter mit echten Klicks in den
+    Optionen, Werte genau auf den Grenzen (gelb und rot an denselben Stellen in allen drei Ansichten, samt Rahmen und
+    kleinem Feld), eigene Grenzen aus den Eingabefeldern, „Grenzen zurücksetzen“, die Veränderung des Rumpfs und ihr
+    Rückweg zu „Stabil“, Turret, Neuladen der Seite, Aus- und Einsteigen, ein Schiff mit zwei Schildflächen,
+    Ausschalten. Dazu die Raketenwarnung in der reduzierten Ansicht: erfasst, im Anflug (Zustand und Rat stehen ganz
+    im flachen Fenster), das Spiel verstummt mitten in der Warnung, meldet sich wieder, Entwarnung. Keine Seite meldet
+    einen Fehler.
+  - Am Bild angesehen: Ruhe, Rakete im Anflug und Treffer in jeder Ansicht, quer und hochkant, Klassik und Leitstand
+    auch auf Englisch. Dazu in Klassik und Leitstand: kein Fahrzeug, kein Schild, eine und zwei Schildflächen, ein
+    Schiff ohne eigene Zeichnung, Stealth, fehlende Werte, Turret; in der Klassik ein Schiff mit Störgerät und
+    Fenstergrößen von Full HD bis zum Handy. Die Optionen mit allen Eingaben in jeder Ansicht.
+  - Typ-79-C mit den drei neuen Szenen: Teilbild gleich Vollbild quer und hochkant, 1506 Prüfungen, 1456
+    Zwischenbilder und 4416 Vergleiche der Textur ohne Befund. Ruhe im Bild, 47 Fälle quer und hochkant, vier davon
+    neu: 8780 Bilder, 3017 davon übersprungen und verglichen, keines sähe anders aus. Mit „Bewegung reduzieren“
+    entstehen auf dem neuen Blatt 31 von 90 Bildern wie auf dem gewohnten Kampfblatt, unter einer Raketenwarnung 22
+    (hochkant 20).
+  - Bedienprobe mit echtem Zeiger quer und hochkant je 246 Punkte, 33 davon neu: Schalter mit echtem Klick in den
+    Optionen, zwei Blattmarken, sechzehn Tasten, ein Tipp eine Aktion, das Banner über der Kopfzeile, Turret und die
+    Eingabefelder der Grenzen. Englisch: alle 38 Bilder von Typ-79-C ohne unübersetzten, halb übersetzten oder
+    gekürzten Text. Die Prüfung meldete zuerst „IN 10 S“ als unübersetzt: Der Text lautet in beiden Sprachen gleich
+    und steht jetzt in ihrer Liste solcher Texte. Wie bisher und ohne Befund: Auswahl beim Start 696 Punkte,
+    Farbschemata 102, Schaden am Schiffsbild 72 und 228 Punkte, Stabilität von Klassik und Leitstand 65 Punkte. Die
+    Tests im Programm laufen durch, das Windows-Programm lässt sich bauen.
+  - Last in Typ-79-C (`typ79/messen.cjs`, Full HD, Stufe „Hoch“, Rechenarbeit je Sekunde Laufzeit, gemessen über zwei
+    Sekunden, ohne Grafikkarte): Das neue Blatt „Übersicht“ braucht fürs Malen 114 ms statt 172 ms auf dem gewohnten
+    Blatt „Waffen“ und lädt 16,0 statt 25,8 Millionen Bildpunkte zur Grafik (35 statt 53 ms), unter einer
+    Raketenwarnung 175 statt 239 ms und 23,8 statt 46,6 Millionen (53 statt 109 ms). Die 3D-Kette ist auf beiden
+    Blättern gleich (11,2 und 11,4 Sekunden, unter der Warnung 15,4 und 15,8) und ohne Grafikkarte der weitaus größte
+    Teil: In der Summe liegen beide Blätter innerhalb der Schwankung zweier Läufe. Das Werkzeug misst dafür auf Wunsch
+    länger (`--dauer`): Unter einem Alarm entsteht das Gehäuse elfmal je Sekunde neu, in Schüben im Sekundentakt und
+    auf beiden Blättern gleich; der Auslöser, der pulsierende Schein des Schirms und die Leuchte am Rahmen, ist von
+    dieser Version unberührt. Die üblichen 0,3 Sekunden trafen davon je nach Zufall keinen oder zwei.
+  - Am gemeinsamen Stand mit 5.15.2 und 5.16.0, einmal nach dem Zusammenführen: alle Tests des Programms, der Bau für
+    Windows, die Regel (`gefecht/gefecht.cjs`), der Weg vom Spiel bis ins Bild (`gefecht/ansichten.py`), die Probe
+    `pruefwerkzeug/stabil/warnung.py` aus 5.15.2 (jetzt 54 von 54 in beiden Sprachen) und die Stabilität von Klassik
+    und Leitstand (65 Punkte), alles ohne Befund. Dabei kam ein Mangel heraus, der behoben ist: Verstummte das Spiel
+    mitten in einer Raketenwarnung, nahm Typ-79-C sie nach zehn Sekunden zurück (so seit 5.15.2), und sein
+    Raketenwarner sagte dann „Keine Bedrohung“, im gewohnten Blatt wie in der reduzierten Ansicht; dort hieß es in
+    Typ-79-C und Klassik außerdem „Keine Warnleuchte an“. Jetzt steht in dieser Zeit „Keine Daten“ da. Beide Proben
+    prüfen das mit (darum 132 und 54 Punkte) und liefen danach noch einmal; die neue Stelle in `warnung.py` schlägt am
+    Stand davor an. Regel und Stabilität liefen vor der Behebung: Sie ändert drei Beschriftungen, die beide nicht
+    lesen. Die Bildprüfungen von Typ-79-C (Teilbild, Ruhe, Bedienprobe, Englisch), Start, Farbschemata und Schaden
+    liefen vor dem Zusammenführen und sind danach nicht wiederholt. 5.15.2 ändert, was die Ansichten zeigen, wenn das
+    Spiel schweigt (das kommt in ihnen nicht vor), die Summe im Waffenfenster der Klassik und den Rat bei einer
+    Aufschaltung; dessen englische Fassung steht im Wörterbuch der Seite von Typ-79-C, das ist nachgesehen. 5.16.0
+    fügt den Optionen einen Satz und eine Zeile unter „Updates“ hinzu.
+
+  Nicht gelaufen sind Auflösung und Grafik, der direkte Leseweg des Schirms, Figur, erfundene Zeilen, Töne und die
+  Einrichtung: An ihnen hat sich nichts geändert. Diese Mängel kamen bei der Prüfung heraus und sind behoben: In
+  Typ-79-C hing der Zustand einer Schildseite unter einer Raketenwarnung allein an der Farbe, weil dort der ganze
+  Schirm rot ist; jetzt steht ein kleines Feld neben dem Namen der Seite. In der Klassik verlor die große Fassung von
+  „Schilde und Schäden“ in Turret gegen die Regeln dieses Reiters, und Werte wie „12 / 12“ wurden unnötig klein. Die
+  Regel nahm einen fehlenden Wert als Grenze 0 an (über die Eingabefelder nicht erreichbar).
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die reduzierte Kampfansicht (5.17) mit dem echten Spiel: ob die Anordnung im Gefecht hält, was sie verspricht, und
+  ob die Grenzen ab Werk passen (Schild je Seite 40 und 15 Prozent, Rumpf 80 und 40, Decoys 12 und 5, Noise 2 und 0,
+  Boost 35 und 15). Offen ist auch, was das Spiel für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet: Darum
+  färbt dort keine Grenze. Wie viel Bildrate das neue Blatt von Typ-79-C auf dem Spiel-PC kostet oder spart, ist nicht
+  mit einer echten Grafikkarte gemessen (ohne Grafikkarte spart es beim Malen und Hochladen, nicht an der 3D-Kette),
+- den Herkunftsnachweis beim Update (5.16) unter echtem Windows und so, wie er bei dir läuft. Das erste Update, das
+  wirklich geprüft wird, ist das von 5.16.0 auf die Version danach: Versionen vor 5.16.0 prüfen noch nichts.
+  Drei Dinge gingen von meinem Testrechner aus nicht, weil mein Zugang jede Anfrage an GitHub anmeldet und zwei
+  Server sperrt: eine Anfrage ohne Anmeldung, der echte Speicher, auf den GitHub künftig verweist, und der Vergleich
+  der eingebauten Vertrauensdaten mit dem Stand von Sigstore. Sie laufen stattdessen im Ablauf „Prüfen“ auf GitHub
+  (siehe oben). Bescheinigungen im Nachfolger des Transparenzprotokolls (Rekor v2) lehnt das Programm ab; für dieses
+  Repository gibt es noch keine, an der sich das zeigen ließe. Der neue Schritt in „Version veröffentlichen“ läuft
+  zum ersten Mal mit dieser Version: Dass es sie gibt, heißt, dass er bestanden ist,
 - die Neuerungen von 5.15 unter echtem Windows: ob die Datenschutz-Schnittstelle (DPAPI) dort wie erwartet schützt
   und öffnet (unter Wine ist sie nur nachgebildet), das Update aus einer echten 5.14.4 mit echten Zugangsdaten und
   verbundenem Tablet, der Eintrag „Netzmodus“ im Menü am Symbol, und die Übernahme einer echten Anmeldung bei Discord.
@@ -2302,7 +2571,9 @@ SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik.
   eigenen Konto. Gibt es auf einem System keinen Schutz, stehen sie wie früher im Klartext dort, und die Optionen
   sagen es unter „Programm“.
 - **Internet:** GitHub wird nach Updates gefragt, UEX nach Preisen. Beide sehen wie jede Webseite deine IP-Adresse, beides
-  ist abschaltbar, auch schon in der Einrichtung beim ersten Start. Spieldaten werden nicht gesendet.
+  ist abschaltbar, auch schon in der Einrichtung beim ersten Start. Spieldaten werden nicht gesendet. Baust du ein
+  Update ein, fragt das Programm GitHub auch nach dem Herkunftsnachweis des Pakets (seit 5.16.0) und nennt dabei nur
+  dessen Prüfsumme.
 - **Discord** wird nur angesprochen, wenn du es einrichtest. Namen aus dem Sprachkanal werden angezeigt, nicht gespeichert.
 
 Fragen, Probleme und Datenschutz: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Dort ist alles öffentlich, also
@@ -2336,7 +2607,8 @@ SC Cockpit ist ein kostenloses Hobbyprojekt. Du bekommst es so, wie es ist, und 
 Siehe Ordner `lizenzen`: Telemetrie-Schnittstelle (Cloud Imperium, SDK-Lizenz), Schriften
 B612, B612 Mono, Orbitron und Saira, für Typ 79 dazu Michroma, Oxanium, Saira Stencil One, Share Tech Mono und die
 Ziffernschrift SCSegment aus DSEG7 (alle SIL Open Font License), three.js für die Grafik von Typ 79 (MIT),
-systray (Apache 2.0), go-qrcode (MIT), golang.org/x/sys und Go (BSD). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
+systray (Apache 2.0), go-qrcode (MIT), golang.org/x/sys und Go (BSD), die Vertrauensdaten von Sigstore für den
+Herkunftsnachweis (Apache 2.0, `SIGSTORE.txt`). Das Lesen der Handelszeilen folgt StarCargoTracker (MIT). Preise: UEX. Das Programmsymbol ist selbst gezeichnet. Es werden keine
 Grafiken, Logos oder Symbole aus dem Spiel verwendet. Die Draufsichten der Schiffe sind eigene, vereinfachte Zeichnungen
 ohne Freigabe von Cloud Imperium (`UMRISSE.txt`). Die Figur unter „Zu Fuß“ ist eine eigene Zeichnung: Der Kampfanzug ist
 selbst entworfen, die Körperform stammt aus dem gemeinfreien Grundkörper des Projekts MakeHuman (CC0 1.0, `FIGUR.txt`).

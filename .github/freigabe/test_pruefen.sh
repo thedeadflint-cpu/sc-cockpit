@@ -186,12 +186,19 @@ for datei in "$ablaeufe"/*.yml; do
   done
 done
 
-# „Version veröffentlichen“ bescheinigt die Pakete und prüft die Bescheinigung, bevor es veröffentlicht.
+# „Version veröffentlichen“ bescheinigt die Pakete, prüft die Bescheinigung und lässt das neue Programm und das der
+# bisher neuesten Version die Pakete prüfen, wie es die Update-Funktion tut, bevor es veröffentlicht.
 v="$ablaeufe/version.yml"
 zeile() { grep -n -m1 -E "$1" "$v" | cut -d: -f1 || true; }
 bauen=$(zeile '\./paket\.sh'); bescheinigen=$(zeile 'uses: actions/attest@'); nachpruefen=$(zeile 'gh attestation verify'); raus=$(zeile 'gh release create')
-pruefe "version.yml: alle vier Schritte da" "$([ -n "$bauen" ] && [ -n "$bescheinigen" ] && [ -n "$nachpruefen" ] && [ -n "$raus" ] && echo ja)" ja
-pruefe "version.yml: Reihenfolge bauen, bescheinigen, nachprüfen, veröffentlichen" "$([ "${bauen:-0}" -lt "${bescheinigen:-0}" ] && [ "${bescheinigen:-0}" -lt "${nachpruefen:-0}" ] && [ "${nachpruefen:-0}" -lt "${raus:-0}" ] && echo ja)" ja
+selbst=$(zeile '^\s+bash \.github/herkunft/programm_prueft\.sh '); vorige=$(zeile '^\s+bash \.github/herkunft/vorversion_prueft\.sh ')
+pruefe "version.yml: alle sechs Schritte da" "$([ -n "$bauen" ] && [ -n "$bescheinigen" ] && [ -n "$nachpruefen" ] && [ -n "$selbst" ] && [ -n "$vorige" ] && [ -n "$raus" ] && echo ja)" ja
+pruefe "version.yml: Reihenfolge bauen, bescheinigen, nachprüfen, Programme fragen, veröffentlichen" "$([ "${bauen:-0}" -lt "${bescheinigen:-0}" ] && [ "${bescheinigen:-0}" -lt "${nachpruefen:-0}" ] && [ "${nachpruefen:-0}" -lt "${selbst:-0}" ] && [ "${selbst:-0}" -lt "${vorige:-0}" ] && [ "${vorige:-0}" -lt "${raus:-0}" ] && echo ja)" ja
+# Gefragt werden das Programm aus dem Paket und die Pakete, die gleich veröffentlicht werden. Kein Schritt dazwischen darf scheitern dürfen.
+enthaelt "version.yml: das Programm aus dem Paket prüft die Pakete" "$(cat "$v")" 'bash .github/herkunft/programm_prueft.sh --mild "probe/SC-Cockpit-$V/sc-cockpit" dist/*'
+enthaelt "version.yml: das Programm der bisherigen Version prüft die Pakete" "$(cat "$v")" 'bash .github/herkunft/vorversion_prueft.sh "$V" "probe/SC-Cockpit-$V/sc-cockpit" dist/*'
+ohne "version.yml: kein Schritt darf scheitern" "$(sed 's/#.*//' "$v")" "continue-on-error"
+ohne "version.yml: kein Schritt wird übersprungen" "$(sed 's/#.*//' "$v" | grep -E '^\s+if:' | grep -v "if: github.ref == 'refs/heads/main'" || true)" "if:"
 for recht in "id-token: write" "attestations: write" "contents: write"; do
   enthaelt "version.yml: Recht $recht" "$(cat "$v")" "$recht"
 done
