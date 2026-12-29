@@ -22,7 +22,7 @@ HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industrie
 
 # Vorschaubilder im Text der Version auf GitHub: die Bilder aus dem Einstieg der Anleitungen (Ordner bilder), je Sprache, in
 # der Reihenfolge der Startauswahl. Die Meldung in Discord (.github/discord/melden.py) nimmt diese Zeilen aus ihrem Text
-# wieder heraus und zeigt stattdessen ein Sammelbild der drei Ansichten als Anhang.
+# wieder heraus und zeigt stattdessen ein Bild mit Schriftzug, Versionsnummer und den drei Ansichten (.github/discord/bild.py).
 ANSICHTEN = (("typ79c", "Ansicht Typ-79-C: ein Flachschirm im Stil alter Bordrechner mit Fluganzeige, Schiffsdaten und Schnellbefehlen",
               "Typ-79-C view: a flat panel in the style of old shipboard computers with flight display, ship data and quick commands"),
              ("leitstand", "Ansicht Leitstand: ein technisches Blatt mit dem Anlagenschema des Schiffs, seiner Draufsicht und den Flugwerten",

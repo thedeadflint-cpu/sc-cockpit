@@ -2,18 +2,21 @@
 """Meldet ein GitHub-Release in einem Discord-Kanal. Aufgerufen von .github/workflows/discord.yml.
 
 Umgebung: DISCORD_WEBHOOK (geheim), DISCORD_BOT_TOKEN (geheim, nur zum Anpinnen), GITHUB_REPOSITORY, TAG (leer = neuestes Release), GH_TOKEN.
-Die Vorschaubilder der Meldung liest das Skript aus dem Ordner bilder des ausgecheckten Repositorys.
+Das Vorschaubild der Meldung erzeugt bild.py aus dem ausgecheckten Repository, dafür braucht es ein Chrome oder Chromium.
 """
 import json
 import os
 import pathlib
 import re
 import secrets
+import tempfile
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+import bild
 
 API = os.environ.get("GITHUB_API_URL", "https://api.github.com")
 RX_WEBHOOK = re.compile(r"https://(?:\w+\.)?discord(?:app)?\.com/api/(?:v\d+/)?webhooks/\d+/[\w-]+(?:\?thread_id=\d+)?")
@@ -23,12 +26,11 @@ PAAR_MAX = 4800  # deutscher und englischer Text zusammen: Ihre zwei Karten zäh
 # Steht am Ende jedes Release-Textes (quelltext/werkzeug/version.py), in Discord als Fußzeile, damit Kürzen ihn nicht abschneidet.
 HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge, provided as is, use at your own risk."
 NEBENDATEI = (".sha256", ".sha512", ".sig", ".asc", ".minisig", ".json", ".txt")
-# Vorschaubild der Meldung, aus dem Ordner bilder: ein Sammelbild der drei Ansichten (pruefwerkzeug/vorschaubilder.cjs).
-# Ein einzelnes Bild zeigt Discord in einer Karte ganz, höchstens 400 × 300 Punkte groß. Stehen hier mehrere (bis zu
-# vier), setzt Discord sie nebeneinander und beschneidet sie nach eigenem Maß.
-VORSCHAU = (("discord-vorschau.webp", "Die drei Ansichten: Typ-79-C, Leitstand und Klassik / The three views: Typ-79-C, Leitstand and Classic"),)
-BILDER = pathlib.Path(__file__).resolve().parents[2] / "bilder"
-BILD_MAX = 8 << 20  # je Datei; Discord nimmt mehr an, das Sammelbild hat rund 0,25 MB
+# Vorschaubild der Meldung: der Schriftzug „SC COCKPIT“ mit der Versionsnummer und den drei Ansichten (bild.py). Ein
+# einzelnes Bild zeigt Discord in einer Karte ganz, höchstens 400 × 300 Punkte groß; mehrere (bis zu vier) setzt es
+# nebeneinander und beschneidet sie nach eigenem Maß.
+BILD_MAX = 8 << 20  # Discord nimmt mehr an, das Bild hat rund 1,7 MB
+BILDART = {".png": "image/png", ".webp": "image/webp", ".jpg": "image/jpeg", ".gif": "image/gif"}
 
 
 class Fehler(Exception):
@@ -109,21 +111,21 @@ def groesse(b):
     return f"{b / 1048576:.1f} MB".replace(".", ",") if b >= 104858 else f"{max(1, round(b / 1024))} KB"
 
 
-def bilder(ordner=None):
-    """Die Vorschaubilder als Liste (Dateiname, Beschreibung, Inhalt). Fehlt eines, geht die Meldung ohne es raus."""
-    aus = []
-    for name, was in VORSCHAU[:4]:
-        d = pathlib.Path(ordner or BILDER) / name
-        try:
-            b = d.read_bytes()
-        except OSError:
-            print(f"::warning::Vorschaubild {d.name} fehlt, die Meldung zeigt es nicht.")
-            continue
-        if b[:4] != b"RIFF" or b[8:12] != b"WEBP" or len(b) > BILD_MAX:
-            print(f"::warning::Vorschaubild {d.name} ist kein WebP-Bild oder größer als {BILD_MAX >> 20} MB, die Meldung zeigt es nicht.")
-            continue
-        aus.append((d.name, was, b))
-    return aus
+def bilder(r):
+    """Das Vorschaubild zu einem Release als Liste (Dateiname, Beschreibung, Inhalt): für diese Meldung erzeugt, mit der
+    Versionsnummer aus der Marke. Geht das nicht, etwa weil kein Chrome da ist, geht die Meldung ohne Bild raus."""
+    version = re.sub(r"[^0-9A-Za-z.+-]", "", re.sub(r"^v(?=\d)", "", r.get("tag_name") or ""))[:24]
+    with tempfile.TemporaryDirectory() as tmp:
+        ziel = pathlib.Path(tmp) / "vorschau.png"
+        fehler = bild.erzeuge(ziel, version)
+        if not fehler:
+            b = ziel.read_bytes()
+            if len(b) <= BILD_MAX:
+                return [(f"sc-cockpit-{version or 'vorschau'}.png".replace("+", "-"),
+                         f"SC Cockpit {version}: die drei Ansichten Typ-79-C, Leitstand und Klassik / the three views Typ-79-C, Leitstand and Classic", b)]
+            fehler = f"das Bild ist größer als {BILD_MAX >> 20} MB"
+    print(f"::warning::Kein Vorschaubild, die Meldung geht ohne Bild raus: {fehler}.")
+    return []
 
 
 def meldung(r, bilder=()):
@@ -195,7 +197,8 @@ def mehrteilig(inhalt, dateien):
     teile = [f'--{grenze}\r\nContent-Disposition: form-data; name="payload_json"\r\nContent-Type: application/json\r\n\r\n'.encode()
              + json.dumps(inhalt).encode() + b"\r\n"]
     for i, (name, _, b) in enumerate(dateien):
-        teile.append(f'--{grenze}\r\nContent-Disposition: form-data; name="files[{i}]"; filename="{name}"\r\nContent-Type: image/webp\r\n\r\n'.encode()
+        art = BILDART.get(pathlib.PurePath(name).suffix.lower(), "application/octet-stream")
+        teile.append(f'--{grenze}\r\nContent-Disposition: form-data; name="files[{i}]"; filename="{name}"\r\nContent-Type: {art}\r\n\r\n'.encode()
                      + b + b"\r\n")
     return b"".join(teile) + f"--{grenze}--\r\n".encode(), "multipart/form-data; boundary=" + grenze
 
@@ -348,7 +351,7 @@ def main():
     if r.get("draft"):
         print("::notice::Das Release ist noch ein Entwurf, es wird nichts gemeldet.")
         return
-    b = bilder()
+    b = bilder(r)
     try:
         nachricht = sende(webhook, meldung(r, b), b)
     except Fehler as f:
@@ -356,9 +359,9 @@ def main():
         # Die Meldung geht dann ohne Bilder raus, die Version soll nicht an einem Bild hängen.
         if not b or f.code not in (400, 413):
             raise
-        print(f"::warning::Discord nimmt die Meldung mit Bildern nicht an, sie geht ohne Bilder raus. {f}")
+        print(f"::warning::Discord nimmt die Meldung mit Bild nicht an, sie geht ohne Bild raus. {f}")
         b, nachricht = [], sende(webhook, meldung(r))
-    print(f"{r['tag_name']} in Discord gemeldet" + (f", mit {len(b)} Vorschaubild(ern)." if b else ", ohne Vorschaubilder."))
+    print(f"{r['tag_name']} in Discord gemeldet" + (", mit Vorschaubild." if b else ", ohne Vorschaubild."))
     if not token or r.get("prerelease"):  # eine Testversion verdrängt nicht die angepinnte fertige
         print("Nicht angepinnt: " + ("Testversion." if token else "kein DISCORD_BOT_TOKEN hinterlegt."))
         return

@@ -28,3 +28,5 @@ jobs:
         run: bash .github/versionen/test_verbergen.sh
       - name: Skript „Discord-Meldung“ besteht seine Probe
         run: python3 .github/discord/test_melden.py
+      - name: Vorschaubild der Discord-Meldung lässt sich erzeugen
+        run: python3 .github/discord/bild.py "$RUNNER_TEMP/vorschau.png" 9.99.9

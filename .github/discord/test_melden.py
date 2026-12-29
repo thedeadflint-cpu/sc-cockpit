@@ -12,16 +12,29 @@ import sys
 import tempfile
 import threading
 import unittest
+import stat
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from unittest import mock
 
+import bild
 import melden
 
 GEHEIM = "geheimesToken123"
-# Drei kleine Bilder: Inhalt beliebig, nur der Anfang sieht nach WebP aus. Die echte Meldung trägt eines (melden.VORSCHAU),
-# die Probe nimmt drei, damit auch der Weg mit mehreren Bildern erprobt ist.
+# Drei kleine Bilder mit beliebigem Inhalt. Die echte Meldung trägt eines (melden.bilder), die Probe nimmt drei, damit
+# auch der Weg mit mehreren Bildern erprobt ist.
 BILDER = [(f"{n}-de.webp", f"Ansicht {n} / {n} view", b"RIFF\x10\x00\x00\x00WEBP" + n.encode() * 50) for n in ("typ79c", "leitstand", "klassik")]
+# Ein Programm, das sich wie Chrome aufrufen lässt und ein leeres PNG der verlangten Größe schreibt: Die Probe braucht so
+# keinen Browser. Ob ein echtes Chrome das Bild erzeugt, probiert pruefen.yml in einem eigenen Schritt.
+CHROME = """#!/usr/bin/env python3
+import pathlib, struct, sys
+a = dict(x[2:].split("=", 1) for x in sys.argv[1:] if x.startswith("--") and "=" in x)
+b, h = (int(x) * int(a["force-device-scale-factor"]) for x in a["window-size"].split(","))
+seite = pathlib.Path(sys.argv[-1][7:]).read_text(encoding="utf-8")
+if "MODUS" != "stumm":
+    pathlib.Path(a["screenshot"]).write_bytes(b"\\x89PNG\\r\\n\\x1a\\n\\x00\\x00\\x00\\rIHDR" + struct.pack(">II", b // (2 if "MODUS" == "klein" else 1), h)
+                                              + seite.encode()[:400000].ljust(400000, b"."))
+"""
 
 
 class Empfaenger(BaseHTTPRequestHandler):
@@ -137,6 +150,7 @@ class Pinnen(unittest.TestCase):
             aus = io.StringIO()
             with mock.patch.dict(os.environ, {"DISCORD_WEBHOOK": "https://discord.com/api/webhooks/1/a", "GITHUB_REPOSITORY": "x/y", "TAG": "", "DISCORD_BOT_TOKEN": token}), \
                     mock.patch.object(melden, "hole_release", return_value=release(**k)), mock.patch.object(melden, "sende", return_value=self.NEU), \
+                    mock.patch.object(melden, "bilder", return_value=[]), \
                     contextlib.redirect_stdout(aus):
                 melden.main()
             return aus.getvalue()
@@ -303,21 +317,46 @@ class Test(unittest.TestCase):
         self.assertEqual(([e["title"] for e in ohne["embeds"]], "attachments" in ohne), (["SC Cockpit v5.4.0 ist da", "SC Cockpit v5.4.0 is out"], False))
 
     def test_bilder(self):
-        """Das Bild der Meldung kommt aus dem Ordner bilder des Repositorys: ein Sammelbild der drei Ansichten."""
-        b = melden.bilder()
-        self.assertEqual([x[0] for x in b], ["discord-vorschau.webp"])
-        for name, was, inhalt in b:
-            self.assertTrue(inhalt[:4] == b"RIFF" and inhalt[8:12] == b"WEBP" and 10000 < len(inhalt) < 1 << 20, name)
-            self.assertIn(" / ", was)
-        self.assertEqual(melden.meldung(release(), b)["embeds"][0]["image"], {"url": "attachment://discord-vorschau.webp"})
-        # Fehlt ein Bild oder ist es keines, geht die Meldung ohne es raus
-        namen = (("a.webp", "A / A"), ("b.webp", "B / B"), ("c.webp", "C / C"))
-        with tempfile.TemporaryDirectory() as ordner, mock.patch.object(melden, "VORSCHAU", namen), contextlib.redirect_stdout(io.StringIO()) as aus:
-            self.assertEqual(melden.bilder(ordner), [])
-            (pathlib.Path(ordner) / "b.webp").write_bytes(b[0][2])
-            (pathlib.Path(ordner) / "c.webp").write_bytes(b"<html>kein Bild</html>")
-            self.assertEqual(melden.bilder(ordner), [("b.webp", "B / B", b[0][2])])
-        self.assertEqual(aus.getvalue().count("::warning::"), 5)
+        """Das Bild der Meldung erzeugt bild.py für jede Version neu: Schriftzug, Versionsnummer aus der Marke, drei Ansichten."""
+        seite = bild.seite("5.14.4")
+        self.assertIn("COCKPIT<i>5.14.4</i></h1>", seite)
+        self.assertEqual(seite.count("<figure><img src=\"data:image/webp;base64,"), 3)
+        self.assertTrue(seite.index("Typ-79-C</figcaption>") < seite.index("Leitstand</figcaption>") < seite.index("Classic</figcaption>"))  # wie die Startauswahl
+        self.assertNotIn("http", seite)  # nichts wird aus dem Netz geladen
+        self.assertIn("COCKPIT</h1>", bild.seite())  # ohne Versionsnummer: die Link-Vorschau des Repositorys
+        self.assertTrue("<i>5.15.0-beta1ionloadx</i>" in bild.seite('5.15.0-beta1<i onload="x">'))  # nur Ziffern, Buchstaben, Punkt, Plus, Strich
+        # Die eingecheckte Link-Vorschau hat die Größe und das Format, die GitHub annimmt
+        link = (pathlib.Path(__file__).parents[2] / "bilder/link-vorschau.png").read_bytes()
+        self.assertTrue(bild.masse(link) == (1280, 640) and 150000 < len(link) < 1000 * 1024)
+        with tempfile.TemporaryDirectory() as ordner:
+            def chrome(modus):
+                p = pathlib.Path(ordner) / modus
+                p.write_text(CHROME.replace("MODUS", modus), encoding="utf-8")
+                p.chmod(p.stat().st_mode | stat.S_IXUSR)
+                return str(p)
+            ziel = pathlib.Path(ordner) / "bild.png"
+            self.assertIsNone(bild.erzeuge(ziel, "5.14.4", programm=chrome("gut")))
+            self.assertEqual(bild.masse(ziel.read_bytes()), (2560, 1280))
+            self.assertIn(b"<i>5.14.4</i>", ziel.read_bytes())  # Chrome bekam die Seite mit der Versionsnummer
+            self.assertIsNone(bild.erzeuge(ziel, faktor=1, programm=chrome("gut")))
+            self.assertEqual(bild.masse(ziel.read_bytes()), (1280, 640))
+            # Bleibt das Bild aus oder hat es die falsche Größe, sagt erzeuge warum, und melden.bilder liefert keines
+            self.assertIn("unvollständig", bild.erzeuge(ziel, "5.14.4", programm=chrome("klein")))
+            ziel.unlink()
+            self.assertIn("kein Bild geschrieben", bild.erzeuge(ziel, "5.14.4", programm=chrome("stumm")))
+            self.assertIn("lief nicht", bild.erzeuge(ziel, "5.14.4", programm=str(pathlib.Path(ordner) / "fehlt")))
+            self.assertIsNone(bild.chrome({"CHROME": str(pathlib.Path(ordner) / "fehlt")}))
+            self.assertEqual(bild.chrome({"CHROME": chrome("gut")}), chrome("gut"))
+            with mock.patch.object(bild, "chrome", return_value=None):
+                self.assertIn("kein Chrome", bild.erzeuge(ziel, "5.14.4"))
+                with contextlib.redirect_stdout(io.StringIO()) as aus:
+                    self.assertEqual(melden.bilder(release()), [])
+                self.assertIn("::warning::Kein Vorschaubild, die Meldung geht ohne Bild raus: kein Chrome", aus.getvalue())
+            with mock.patch.object(bild, "chrome", return_value=chrome("gut")):
+                (name, was, inhalt), = melden.bilder(release(tag_name="v5.14.4"))
+        self.assertEqual((name, bild.masse(inhalt)), ("sc-cockpit-5.14.4.png", (2560, 1280)))
+        self.assertTrue(was.startswith("SC Cockpit 5.14.4: ") and " / " in was)
+        self.assertEqual(melden.meldung(release(), [(name, was, inhalt)])["embeds"][0]["image"], {"url": "attachment://sc-cockpit-5.14.4.png"})
 
     def test_senden_mit_bildern(self):
         m = melden.meldung(release(body="### Deutsch\n\nÄnderung „eins“\n\n### English\n\nChange"), BILDER)
@@ -329,6 +368,8 @@ class Test(unittest.TestCase):
         heikel = [("a.webp", "x", b"RIFF\r\n--sc-cockpit-\r\n\x00\xff\r\n")]
         melden.sende(self.url, {"embeds": []}, heikel)
         self.assertEqual(Empfaenger.dateien[1]["files[0]"][2], heikel[0][2])
+        melden.sende(self.url, {"embeds": []}, [("sc-cockpit-5.14.4.png", "x", b"\x89PNG")])
+        self.assertEqual(Empfaenger.dateien[2]["files[0]"][:2], ("sc-cockpit-5.14.4.png", "image/png"))
 
     def test_ohne_bilder_weiter(self):
         """Lehnt Discord die Meldung mit Bildern ab, geht sie ohne Bilder raus. Bei anderen Fehlern bleibt es beim Abbruch."""
@@ -343,12 +384,12 @@ class Test(unittest.TestCase):
                 melden.main()
             return aus.getvalue()
         aus = lauf()
-        self.assertIn("mit 3 Vorschaubild(ern)", aus)
+        self.assertIn("mit Vorschaubild.", aus)
         self.assertEqual(len(Empfaenger.post[0][2]["embeds"]), 4)
         for code in (400, 413):
             aus = lauf((code, {}))
-            self.assertIn("::warning::Discord nimmt die Meldung mit Bildern nicht an", aus)
-            self.assertIn("ohne Vorschaubilder", aus)
+            self.assertIn("::warning::Discord nimmt die Meldung mit Bild nicht an", aus)
+            self.assertIn("ohne Vorschaubild.", aus)
             self.assertNotIn(GEHEIM, aus)
             self.assertEqual([len(p[2]["embeds"]) for p in Empfaenger.post], [4, 1])
             self.assertEqual(Empfaenger.post[1][2]["embeds"][0]["title"], "SC Cockpit v5.4.0 ist da")
@@ -408,6 +449,7 @@ class Test(unittest.TestCase):
         aus = io.StringIO()
         with mock.patch.dict(os.environ, {"DISCORD_WEBHOOK": adresse, "GITHUB_REPOSITORY": "x/y", "TAG": ""}), \
                 mock.patch.object(melden, "hole_release", return_value=r) as hole, mock.patch.object(melden, "sende") as sende, \
+                mock.patch.object(melden, "bilder", return_value=[]), \
                 contextlib.redirect_stdout(aus):
             melden.main()
         return aus.getvalue(), hole.called, sende.called
