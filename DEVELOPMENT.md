@@ -71,9 +71,13 @@ messages, the program's log, the names of files, fields and switches, and the wo
   rule of this kind belongs there as well and not in a single view.
 - A new value, a new button or a new tab has to be entered separately in version 2 (`v2/daten/modell.js`,
   `v2/blatt/blaetter.js`). Nothing from the classic source appears there by itself.
-- The selection at start shows three cards in one row. The program knows the views `klassik`, `leitstand` and
-  `typ79c` (`profile.go`, `web.go`); a new view needs an entry there, in the selection and in the options of all
-  views. If the texts wrap more often than expected and a few points of height are missing, `passe()` in `start.html`
+- The selection at start shows three cards in one row, since 5.14.4 in the order Typ-79-C, Leitstand, Classic. The
+  order is that of the cards in `ui/start/start.html`; keys 1 to 3 count accordingly, and the options list the views
+  in the same order (`ANSICHTEN` in `ui/optionen.js`). Whoever changes it changes both places and `ANSICHTEN` in
+  `pruefwerkzeug/typ79/start.cjs`. The default out of the box does not depend on the order: without an entry in the
+  profile the classic view applies (`look` in `profile.go`, `vorgabe` in `start.html`).
+- The program knows the views `klassik`, `leitstand` and `typ79c` (`profile.go`, `web.go`); a new view needs an entry
+  there, in the selection and in the options of all views. If the texts wrap more often than expected and a few points of height are missing, `passe()` in `start.html`
   shows up to a quarter less of the pictures at the bottom. A window counts as portrait from 4:5: there the cards show
   the tall preview pictures, and on a phone the row becomes a list.
 - The MFD view and Typ-79-B are gone since 5.9.1, Typ-79-A since 5.10.0. Their addresses `/mfd`, `/typ79b` and

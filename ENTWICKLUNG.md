@@ -69,9 +69,13 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
 - Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
   (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
-- Die Auswahl beim Start zeigt drei Karten in einer Reihe. Das Programm kennt die Ansichten `klassik`, `leitstand`
-  und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl und in den Optionen aller
-  Ansichten einen Eintrag. Brechen die Texte öfter um als gedacht und fehlen ein paar Punkte Höhe, zeigt `passe()` in
+- Die Auswahl beim Start zeigt drei Karten in einer Reihe, seit 5.14.4 in der Reihenfolge Typ-79-C, Leitstand,
+  Klassisch. Die Reihenfolge ist die der Karten in `ui/start/start.html`; die Tasten 1 bis 3 zählen danach, und die
+  Optionen nennen die Ansichten in derselben Reihenfolge (`ANSICHTEN` in `ui/optionen.js`). Wer sie ändert, ändert
+  beide Stellen und `ANSICHTEN` in `pruefwerkzeug/typ79/start.cjs`. Die Vorgabe ab Werk hängt nicht an der
+  Reihenfolge: Ohne Angabe im Profil gilt die klassische Ansicht (`look` in `profile.go`, `vorgabe` in `start.html`).
+- Das Programm kennt die Ansichten `klassik`, `leitstand` und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht
+  braucht dort, in der Auswahl und in den Optionen aller Ansichten einen Eintrag. Brechen die Texte öfter um als gedacht und fehlen ein paar Punkte Höhe, zeigt `passe()` in
   `start.html` von den Bildern unten bis zu einem Viertel weniger. Als hochkant gilt ein Fenster ab 4:5: Dort zeigen
   die Karten die hohen Vorschaubilder, auf dem Handy wird aus der Reihe eine Liste.
 - Die MFD-Ansicht und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.0. Ihre Adressen `/mfd`, `/typ79b`

@@ -3,6 +3,7 @@
 //   node start.cjs [--adresse=http://127.0.0.1:8942] [--profil=3] [--bilder=<ordner>]
 //
 // Geprüft wird: die Auswahl mit drei Karten in allen üblichen Bildschirmgrößen (nichts abgeschnitten, kein Rollen zur Seite),
+// ihre Reihenfolge (seit 5.14.4: Typ-79-C, Leitstand, Klassisch; dieselbe in den Optionen jeder Ansicht), die Vorgabe ab Werk,
 // die Tasten 1 bis 3 und der Tipp auf eine Karte, „Nicht mehr fragen“ samt Rückweg über die Optionen, der Wechsel der Ansicht
 // aus den Optionen jeder Ansicht in beide Richtungen (Version 1 und Version 2), die englische Fassung der Auswahl,
 // der Hinweis ohne WebGL 2 mit dem Weg zu den anderen Ansichten, Typ-79-C auf einem gedrehten Monitor und sein Hinweis auf
@@ -13,7 +14,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)=?(.*)$/s); return [m[1], m[2] === '' ? true : m[2]]; }));
-const ANSICHTEN = ['klassik', 'leitstand', 'typ79c'];
+// In der Reihenfolge der Karten und der Knöpfe in den Optionen. Die Vorgabe ab Werk bleibt die klassische Ansicht, also die dritte Karte.
+const ANSICHTEN = ['typ79c', 'leitstand', 'klassik'], NAMEN = { de: ['Typ-79-C', 'Leitstand', 'Klassisch'], en: ['Typ-79-C', 'Leitstand', 'Classic'] };
 // Breite, Höhe und wie viele Karten nebeneinander stehen: 3 heißt eine Reihe, 1 die Liste auf dem Handy hochkant.
 // Als hochkant gilt ein Fenster ab 4:5, ein fast quadratisches (960 × 1010) noch nicht.
 const GROESSEN = [[1600, 900, 3], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440, 3], [1536, 864, 3], [1366, 768, 3], [1280, 800, 3], [1280, 720, 3], [1024, 768, 3],
@@ -59,11 +61,18 @@ const GROESSEN = [[1600, 900, 3], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440,
     const m = await p.evaluate(() => {
       const r = e => e.getBoundingClientRect(), de = document.documentElement, karten = [...document.querySelectorAll('#wahl .karte')];
       return { rollB: de.scrollWidth - innerWidth, rollH: de.scrollHeight - innerHeight, neben: karten.filter(k => Math.abs(r(k).top - r(karten[0]).top) < 2).length, gruppen: document.querySelectorAll('#wahl .gr').length, fort: !document.getElementById('fort').hidden, vorgabe: [...document.querySelectorAll('.kv')].filter(e => !e.hidden).length,
+        ab: (document.querySelector('.karte[aria-current]') || { dataset: {} }).dataset.l, fokus: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.l : '',
+        namen: karten.map(k => k.querySelector('b').firstChild.nodeValue),
         karten: karten.map(k => { const q = r(k), t = r(k.querySelector('.kt')), b = r(k.querySelector('picture')), i = k.querySelector('img'), kb = k.querySelector('.kb');
           return { l: k.dataset.l, x: q.left, y: q.top, w: q.width, h: q.height, textUnten: t.bottom - q.bottom, textRechts: t.right - q.right, textBreit: kb.scrollWidth - kb.clientWidth, bild: i.complete && i.naturalWidth > 0, quelle: i.currentSrc.replace(/^.*\//, ''), seite: b.width / b.height, rechts: q.right - innerWidth }; }) };
     });
     const wo = w + '×' + h + (sprache === 'en' ? ' englisch: ' : ': ');
     pruefe(m.karten.map(x => x.l).join() === ANSICHTEN.join(), wo + 'Karten ' + m.karten.map(x => x.l).join());
+    pruefe(m.namen.join() === NAMEN[sprache].join(), wo + 'Namen der Karten ' + m.namen.join());
+    // Auch auf dem Bildschirm in dieser Reihenfolge: nebeneinander von links nach rechts, in der Liste von oben nach unten
+    pruefe(m.karten.every((x, i) => i === 0 || (m.neben > 1 ? x.x > m.karten[i - 1].x + 1 : x.y > m.karten[i - 1].y + 1)), wo + 'Lage der Karten ' + JSON.stringify(m.karten.map(x => [x.l, Math.round(x.x), Math.round(x.y)])));
+    // Ein leeres Profil: Vorgabe und Fokus liegen auf der klassischen Ansicht, auch wenn sie nicht mehr vorn steht
+    pruefe(m.ab === 'klassik' && m.fokus === 'klassik', wo + 'Vorgabe ab Werk „' + m.ab + '“, Fokus auf „' + m.fokus + '“');
     pruefe(m.gruppen === 0 && m.vorgabe === 1, wo + m.gruppen + ' Gruppenüberschriften, ' + m.vorgabe + ' Karten als Vorgabe markiert');
     pruefe(m.rollB <= 0, wo + 'Die Seite rollt zur Seite (' + m.rollB + ' px)');
     pruefe(m.neben === neben, wo + m.neben + ' Karten nebeneinander statt ' + neben);
@@ -92,7 +101,7 @@ const GROESSEN = [[1600, 900, 3], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440,
     const d = await profilDaten(p); pruefe(d && d.look === ANSICHTEN[i] && d.wahl !== 0, 'Nach Taste ' + (i + 1) + ' steht im Profil ' + JSON.stringify(d && { look: d.look, wahl: d.wahl }));
   }
   await p.goto(basis + '/'); pruefe(await welche(p) === 'start', 'Ohne „Nicht mehr fragen“ fragt der nächste Start nicht');
-  pruefe(await p.evaluate(() => { const k = document.querySelector('.karte[aria-current]'); return k && k.dataset.l; }) === 'typ79c', 'Die zuletzt gewählte Ansicht ist in der Auswahl nicht als Vorgabe markiert');
+  pruefe(await p.evaluate(() => { const k = document.querySelector('.karte[aria-current]'); return k && k.dataset.l; }) === ANSICHTEN[2], 'Die zuletzt gewählte Ansicht ist in der Auswahl nicht als Vorgabe markiert');
   await p.keyboard.press('4'); await p.keyboard.press('5'); await p.waitForTimeout(300);
   pruefe(await welche(p) === 'start', 'Die Tasten 4 und 5 wählen noch etwas, obwohl es nur drei Karten gibt');
   let da = await nachWechsel(p, () => p.click('.karte[data-l="leitstand"]'));
@@ -130,7 +139,7 @@ const GROESSEN = [[1600, 900, 3], [1920, 1080, 3], [2560, 1440, 3], [3440, 1440,
     const c = await chips(p, '#optBody .ochip[data-o="look"]'); pruefe(c.map(x => x[0]).join() === ANSICHTEN.join() && c.filter(x => x[1]).map(x => x[0]).join() === von, 'Optionen von ' + von + ': Ansichten ' + JSON.stringify(c));
     const da = await nachWechsel(p, () => p.click('#optBody .ochip[data-o="look"][data-id="' + ziel + '"]')); pruefe(da === ziel, 'Von ' + von + ' zu ' + ziel + ' führt zu „' + da + '“');
   };
-  da = await nachWechsel(p, () => p.keyboard.press('1')); pruefe(da === 'klassik', 'Taste 1 führt zu „' + da + '“');
+  da = await nachWechsel(p, () => p.keyboard.press('3')); pruefe(da === 'klassik', 'Taste 3 führt zu „' + da + '“');
   await v1('klassik', '#optBtn', '.ochip[data-o="look"]', '.ochip[data-o="look"][data-id="typ79c"]', 'typ79c');
   await v2('typ79c', 'leitstand');
   await v1('leitstand', '#lsMenu', '.ochip[data-o="look"]', '.ochip[data-o="look"][data-id="typ79c"]', 'typ79c');

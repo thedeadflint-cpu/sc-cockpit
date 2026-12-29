@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.3
+# SC Cockpit 5.14.4
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -65,7 +65,7 @@ im Repository: https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
 Das Programm erscheint als Symbol im Infobereich der Taskleiste (neben der Uhr) und öffnet das
 Dashboard als eigenes Fenster. Bei mehreren Monitoren nimmt es den, der hochkant steht, sonst
 den Zweitmonitor, und geht dort ins Vollbild. Eine Passphrase musst du nicht eintippen: das
-Programm liest sie aus dem Spielprofil. Als Erstes wählst du die Ansicht: Klassik, Leitstand oder Typ-79-C.
+Programm liest sie aus dem Spielprofil. Als Erstes wählst du die Ansicht: Typ-79-C, Leitstand oder Klassik.
 
 Beim allerersten Start warnt Windows vermutlich („Der Computer wurde durch Windows geschützt“),
 weil das Programm nicht signiert ist. Über „Weitere Informationen“ und „Trotzdem ausführen“
@@ -116,15 +116,16 @@ Speicher mehr, es ist also gleich, ob er Daten beim Schließen löscht.
 
 ### Ansicht wählen
 
-Beim Öffnen zeigt das Dashboard alle drei Ansichten nebeneinander, jede mit einem Vorschaubild: Klassik, Leitstand
-und Typ-79-C. Ein Tipp auf eine Karte (oder die Tasten 1 bis 3) öffnet die Ansicht und merkt sie im Profil. Die
-zuletzt gewählte trägt das Schild „Vorgabe“, ab Werk ist das die klassische. Auf einem hochkant stehenden Bildschirm
-zeigen die Karten die Ansichten im Hochformat, auf dem Handy stehen sie als Liste untereinander.
+Beim Öffnen zeigt das Dashboard alle drei Ansichten nebeneinander, jede mit einem Vorschaubild: Typ-79-C, Leitstand
+und Klassik (seit 5.14.4 in dieser Reihenfolge). Ein Tipp auf eine Karte öffnet die Ansicht und merkt sie im Profil.
+Dasselbe tun die Tasten 1 bis 3: 1 für Typ-79-C, 2 für den Leitstand, 3 für die klassische Ansicht. Die zuletzt
+gewählte trägt das Schild „Vorgabe“, ab Werk ist das die klassische. Auf einem hochkant stehenden Bildschirm zeigen
+die Karten die Ansichten im Hochformat, auf dem Handy stehen sie als Liste untereinander.
 
 - **Nicht mehr fragen**: ankreuzen, dann die Ansicht wählen. Dieses Profil startet künftig gleich damit.
 - **Wieder fragen**: Optionen, Abschnitt Ansicht, „Beim Start nach der Ansicht fragen“.
 - **Später wechseln**: Optionen, Abschnitt Ansicht. Dort stehen alle drei nebeneinander, in jeder Ansicht an
-  derselben Stelle. In Typ-79-C öffnet das Feld „Menü“ im Fenster „Konto und Netz“ die Optionen.
+  derselben Stelle und in derselben Reihenfolge wie die Karten. In Typ-79-C öffnet das Feld „Menü“ im Fenster „Konto und Netz“ die Optionen.
 - Die Frage gehört zum Profil. Monitor und Tablet können also verschieden starten, eines mit Frage, eines ohne.
 - Nach dem Update von 5.4 fragt jedes Profil, bis du „Nicht mehr fragen“ ankreuzt. Deine bisherige Ansicht ist
   die Vorgabe, Anordnungen und Schalter bleiben.
@@ -442,7 +443,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 |---|---|
 | Profil | wählen, umbenennen, kopieren, „Dieses Profil zurücksetzen“ |
 | Sprache | Automatisch, Deutsch oder English |
-| Ansicht | Klassik, Leitstand oder Typ-79-C, dazu „Beim Start nach der Ansicht fragen“ |
+| Ansicht | Typ-79-C, Leitstand oder Klassik, dazu „Beim Start nach der Ansicht fragen“ |
 | Fenster, Anordnung, Automatischer Wechsel | nur Klassik und Leitstand, siehe dort |
 | Darstellung | Farbe (Klassik) oder Farbschema, Güte der Grafik, Auflösung und Kantenglättung (Typ-79-C), dann Bildrate, „Sparsam einstellen“, „Schaden am Schiffsbild“ (Aus, Nur Anlagen, Anlagen und Trefferseite), Töne und „Vollbild umschalten“ |
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
@@ -1106,6 +1107,14 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.14.4
+
+- **Auswahl beim Start in neuer Reihenfolge.** Die Karten stehen jetzt so: Typ-79-C, Leitstand, Klassik. Die Tasten 1
+  bis 3 zählen wie die Karten, 1 öffnet also Typ-79-C und 3 die klassische Ansicht. In den Optionen stehen die drei
+  Ansichten unter „Ansicht“ in derselben Reihenfolge.
+- **Sonst bleibt alles.** Die Vorgabe ab Werk ist weiter die klassische Ansicht. Hast du schon eine Ansicht gewählt
+  oder „Nicht mehr fragen“ angekreuzt, merkst du nichts.
 
 ## Neu in 5.14.3
 
@@ -1852,6 +1861,23 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   teilen anbieten“ ist nur am Quelltext geprüft. Mit dem echten Spiel und einer echten Game.log ist die neue Regel
   noch nicht gelaufen. In Discord selbst ist die Meldung nicht erprobt: Zwei Karten in einer Meldung sendet erst die
   Veröffentlichung dieser Version.
+
+- **5.14.4** (Auswahl beim Start in der Reihenfolge Typ-79-C, Leitstand, Klassik): geprüft im Test-Browser mit der
+  Demo.
+  - Auswahl beim Start und Wechsel der Ansicht, 696 Punkte (bisher 606), alle bestanden: drei Karten in 15
+    Bildschirmgrößen auf Deutsch und Englisch. Neu darin, je Größe und Sprache: Die Karten heißen und stehen in der
+    neuen Reihenfolge, nebeneinander von links nach rechts und auf dem Handy von oben nach unten, und bei einem
+    leeren Profil liegen Schild „Vorgabe“ und Fokus auf der klassischen Ansicht. Die Tasten 1 bis 3 öffnen Typ-79-C,
+    Leitstand und Klassik. Die Optionen jeder der drei Ansichten nennen sie in derselben Reihenfolge, der Wechsel
+    geht in beide Richtungen. Wie bisher: „Nicht mehr fragen“, feste Adressen, entfernte Ansichten, Hinweis ohne
+    WebGL 2, gedrehter Monitor, kleine Bildschirme.
+  - Die Auswahl angesehen: quer und hochkant auf Deutsch, auf Handygröße auf Englisch.
+  - Die Tests im Programm laufen durch (der Test der Auswahl kennt die neue Reihenfolge), das Windows-Programm lässt
+    sich bauen, die Probe der Discord-Meldung besteht. Die Vorschaubilder von Typ-79-C sind neu aufgenommen (sie
+    zeigen die Versionsnummer).
+
+  Nicht gelaufen sind die Prüfungen der Ansichten selbst: An ihnen hat sich nichts geändert. Nicht geprüft unter
+  echtem Windows.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

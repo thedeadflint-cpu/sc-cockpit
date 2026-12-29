@@ -10,7 +10,8 @@
 <!--SCC-->
 <style>
 /* Auswahl der Ansicht beim Start. Die Seite ist bewusst schlicht: Die Bilder zeigen die Ansichten, wie sie sind.
-   Oben stehen die beiden Ansichten der Version 1, darunter die beiden Geräte der Version 2 (Typ 79). */
+   Reihenfolge der Karten seit 5.14.4: Typ-79-C, Leitstand, Klassisch. Die Optionen (ANSICHTEN in optionen.js) nennen
+   die Ansichten in derselben Reihenfolge. */
 @font-face{font-family:"B612";src:url(/f/b612-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"B612";src:url(/f/b612-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
@@ -71,9 +72,9 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
     <p id="fort" role="status" hidden></p>
   </header>
   <div id="wahl">
-    <button type="button" class="karte" data-l="klassik"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/klassik-hoch.webp" width="720" height="1280"><img src="/v/klassik.webp" width="1280" height="720" alt="Vorschau der klassischen Ansicht"></picture><span class="kt"><b>Klassisch<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.</span></span></button>
-    <button type="button" class="karte" data-l="leitstand"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/leitstand-hoch.webp" width="720" height="1280"><img src="/v/leitstand.webp" width="1280" height="720" alt="Vorschau des Leitstands"></picture><span class="kt"><b>Leitstand<span class="kv" hidden>Vorgabe</span></b><span class="kb">Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.</span></span></button>
     <button type="button" class="karte" data-l="typ79c"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/typ79c-hoch.webp" width="720" height="1280"><img src="/v/typ79c.webp" width="1280" height="720" alt="Vorschau von Typ-79-C"></picture><span class="kt"><b>Typ-79-C<span class="kv" hidden>Vorgabe</span></b><span class="kb">Flachschirm im Retro-Stil mit neun Fenstern und eigener 3D-Grafik, für große Bildschirme. Braucht WebGL 2.</span></span></button>
+    <button type="button" class="karte" data-l="leitstand"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/leitstand-hoch.webp" width="720" height="1280"><img src="/v/leitstand.webp" width="1280" height="720" alt="Vorschau des Leitstands"></picture><span class="kt"><b>Leitstand<span class="kv" hidden>Vorgabe</span></b><span class="kb">Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.</span></span></button>
+    <button type="button" class="karte" data-l="klassik"><picture><source media="(max-aspect-ratio:4/5)" srcset="/v/klassik-hoch.webp" width="720" height="1280"><img src="/v/klassik.webp" width="1280" height="720" alt="Vorschau der klassischen Ansicht"></picture><span class="kt"><b>Klassisch<span class="kv" hidden>Vorgabe</span></b><span class="kb">Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.</span></span></button>
   </div>
   <footer>
     <label class="chk"><input type="checkbox" id="merken"><span>Nicht mehr fragen<small>Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.</small></span></label>
@@ -762,7 +763,7 @@ const ALARMTON = {
 // ---------------------------------------------------------------- Auswahl der Ansicht beim Start
 // Die Wahl gehört zum Profil des Geräts: look nennt die Ansicht, wahl:0 stellt die Frage ab.
 (() => {
-  const ANSICHTEN = ['klassik', 'leitstand', 'typ79c']; // typ79c: das Gerät der Version 2 (eigene 3D-Grafik)
+  const ANSICHTEN = ['typ79c', 'leitstand', 'klassik']; // in der Reihenfolge der Karten; typ79c: das Gerät der Version 2 (eigene 3D-Grafik)
   const vorgabe = ANSICHTEN.indexOf(PROF.d.look) >= 0 ? PROF.d.look : 'klassik'; // ohne Angabe gilt die klassische Ansicht
   const wahl = document.getElementById('wahl'), merken = document.getElementById('merken'), karten = wahl.querySelectorAll('.karte');
   trDom(document.body);
@@ -798,7 +799,7 @@ const ALARMTON = {
     });
   }
   wahl.addEventListener('click', e => nimm(e.target.closest('.karte')));
-  // Tasten 1 bis 3 wählen wie ein Tipp auf die Karte
+  // Tasten 1 bis 3 wählen wie ein Tipp auf die Karte, gezählt in der Reihenfolge der Karten auf der Seite
   document.addEventListener('keydown', e => { if (e.ctrlKey || e.altKey || e.metaKey) return; const i = '123'.indexOf(e.key); if (i >= 0 && e.key) nimm(karten[i]); });
   const k0 = wahl.querySelector('[data-l="' + vorgabe + '"]'); if (k0) k0.focus({preventScroll: true});
   // Das Stylesheet bemisst die Karten so, dass sie ohne Rollen auf den Bildschirm passen. Brechen die Texte öfter um als gedacht

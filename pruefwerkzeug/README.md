@@ -40,7 +40,7 @@ the tests inside the program.
 | `typ79/bild.cjs` | Typ-79-C: stills with a clock set by hand, one by one or as a sequence (`blaetter.json`, `ereignisse.json`), with switches for screen size, language, quality level, “Reduce motion” and colour scheme |
 | `typ79/englisch.py` | English version of Typ-79-C across all pictures: reports untranslated, half-translated and shortened texts |
 | `typ79/bedienung.cjs` | operating test of Typ-79-C with a real pointer, landscape and portrait: one tap sends exactly one action, dangerous actions only after holding, nothing is sent while locked |
-| `typ79/aufloesung.cjs`, `start.cjs` | options “Resolution” and “Graphics”; selection at start in 15 screen sizes, switching between the views, removed views |
+| `typ79/aufloesung.cjs`, `start.cjs` | options “Resolution” and “Graphics”; selection at start in 15 screen sizes with the order of its cards (since 5.14.4: Typ-79-C, Leitstand, Classic), switching between the views, removed views |
 | `typ79/kulisse.cjs`, `farben.cjs`, `ton.cjs` | the invented system lines of the teletype, the eleven colour schemes, the sounds |
 | `typ79/teilbild.cjs`, `schirmbild.cjs`, `ruhe.cjs`, `messen.cjs` | partial painting equals full painting, the screen's direct read path, frames that need no recomputation, performance |
 | `typ79/vorschau.py`, `home/claude/testing/vorschau.py` | generate the preview pictures of the selection at start (Typ-79-C; Classic and Leitstand) |
