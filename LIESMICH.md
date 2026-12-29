@@ -554,7 +554,7 @@ eine rote Raute für Gefahr. Auf einem schmalen Bildschirm stehen Liste und Kurv
 
 - **Zeiger:** Ein Tipp auf ein Ereignis oder in die Kurven hält diesen Augenblick fest. Die Werte vor den Kurven
   zeigen dann den Stand von damals, darüber steht die Uhrzeit. Mit der Maus reicht es, über die Kurven zu fahren.
-  „Zeiger lösen“ zeigt wieder den letzten Stand.
+  „Zeiger lösen“ zeigt wieder den letzten Stand, bei der Aufnahme bis zum Tod den letzten davor.
 - **Warnband:** Ist eine Rakete im Anflug, während das Fenster offen ist, steht das oben im Fenster.
 - **Keine Daten:** Schweigt das Spiel länger als zehn Sekunden, steht oben im Fenster „Keine Daten“, und die Unterzeile
   nennt, seit wann. Das gilt auch mitten in einer Raketenwarnung: Das Warnband verschwindet dann nicht einfach, denn
@@ -2444,17 +2444,17 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 - **5.20.0** (Flugschreiber als eigenes Fenster in allen drei Ansichten: Ereignisliste, Kurven, Aufnahme bis zum Tod,
   Speichern als Bericht und Bild): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
   nachgebauten Spiel.
-  - Die Regel ohne Browser (neues Werkzeug `flugschreiber/flugschreiber.cjs`, 331 Punkte, mit gestellter Uhr): Das
+  - Die Regel ohne Browser (neues Werkzeug `flugschreiber/flugschreiber.cjs`, 355 Punkte, mit gestellter Uhr): Das
     erste Paket und das erste nach einer Lücke merken nur den Stand, ein Messpunkt je Sekunde auch über ein Neuladen
     hinweg, jede Art von Ereignis mit ihrer Sperrzeit, Treffer einer Salve als eine Zeile, Wechsel des Fahrzeugs,
-    Ereignis des Spiels und Gesundheit null als ein Tod, die Aufnahme bis zum Tod, der Sitzungsspeicher mit strenger
-    Prüfung (Beispieldaten kommen nie hinein), wie lange das Spiel schon schweigt, und für jeden Text ein Eintrag im
-    englischen Wörterbuch.
-  - Die Gegenprobe dazu (neues Werkzeug `flugschreiber/gegenprobe.cjs`): 75 absichtlich eingebaute Fehler in der
+    Ereignis des Spiels und Gesundheit null als ein Tod, die Aufnahme bis zum Tod mit dem letzten Stand davor, der
+    Sitzungsspeicher mit strenger Prüfung (Beispieldaten kommen nie hinein), wie lange das Spiel schon schweigt, und
+    für jeden Text ein Eintrag im englischen Wörterbuch.
+  - Die Gegenprobe dazu (neues Werkzeug `flugschreiber/gegenprobe.cjs`): 83 absichtlich eingebaute Fehler in der
     Regel, einer nach dem anderen, die Prüfung erkennt jeden. Ihre erste Fassung ließ 14 von 72 durch, darunter die
     Haltezeit der Waffenmeldung, die Obergrenze der Liste, die Reihenfolge im Sitzungsspeicher und eine angesehene
     Aufnahme, die erst später gemerkt wurde. Dafür kamen 19 Prüfpunkte dazu.
-  - Der Weg vom Spiel bis ins Fenster (neues Werkzeug `flugschreiber/fenster.py`, 261 Punkte: je Ansicht 80, dazu 21
+  - Der Weg vom Spiel bis ins Fenster (neues Werkzeug `flugschreiber/fenster.py`, 267 Punkte: je Ansicht 82, dazu 21
     auf Englisch): Klassik, Leitstand und Typ-79-C nebeneinander, jede mit eigenem nachgebautem Spiel und eigenem
     Programm. Der Knopf der Ansicht mit echter Maus (in Typ-79-C die gezeichnete Stelle), 13 Kurven mit den Werten
     des Spiels, Schließen mit Esc und mit einem Tipp daneben, Schließen und sofort wieder Öffnen, Raketenwarnung mit
@@ -2494,6 +2494,9 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Das Warnband „Rakete im Anflug“ verschwand drei Sekunden nach dem letzten Datenpaket. Das las sich wie eine
     Entwarnung. Jetzt steht nach zehn Sekunden „Keine Daten“ da (Regel seit 5.15.2).
   - Nach dem Neuladen der Seite kam sofort ein zweiter Messpunkt in derselben Sekunde.
+  - Neben den Kurven der Aufnahme bis zum Tod stand der letzte Messpunkt, also ein bis zu eine Sekunde alter Stand:
+    Die Liste nannte den letzten Treffer schon, die Zahl daneben noch nicht. Jetzt steht dort der Stand aus dem
+    letzten Datenpaket vor dem Tod.
   - Wer die Aufnahme bis zum Tod schon selbst angesehen hatte, bekam sie nach der Todesszene noch einmal eingeblendet.
   - Klassik: Der beschriftete Knopf nahm im Hochformat dem Namen der Figur den Platz und in kleinen Fenstern im
     Querformat der Zeile unter dem Schiffsnamen bis zu 165 Punkte. Dort zeigt er jetzt nur sein Symbol.

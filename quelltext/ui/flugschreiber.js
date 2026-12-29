@@ -24,7 +24,7 @@ const FLUGSCHREIBER = {
   ANLAGEN: ['pwr', 'cool', 'thr', 'wpn', 'shld', 'qdrv', 'radr'],
   STROM: ['powerplants', 'engines', 'weapons', 'coolers', 'lifeSupport', 'gravityGenerators', 'sensors', 'shieldGenerators', 'shieldEmitters'],
   dauer: 300, m: [], e: [], tod: null, wartet: false, todNeu: false, rev: 0, schiff: '', ort: '',
-  fl: null, z: null, faellig: 0, zuletzt: 0, gSp: null, gunSp: null, todZeit: 0, todOffen: 0, geschrieben: 0, letztSchiff: null,
+  fl: null, z: null, faellig: 0, zuletzt: 0, gSp: null, gunSp: null, todZeit: 0, todOffen: 0, geschrieben: 0, paket: null, letztSchiff: null,
   uhr() { return Date.now(); },
 
   // Die Texte der Ereignisse. p sind die Angaben des Ereignisses.
@@ -76,13 +76,21 @@ const FLUGSCHREIBER = {
   komma(x) { return typeof x === 'number' ? x.toLocaleString(LOC, {maximumFractionDigits: 1}) : String(x == null ? '' : x); },
   r(x, n) { return x === null ? null : Math.round(x * n) / n; },
 
+  // Der größere Ausschlag von beiden (G-Last zählt nach dem Betrag)
+  spitze(alt, neu) { return neu !== null && (alt === null || Math.abs(neu) > Math.abs(alt)) ? neu : alt; },
+  // Ein Messpunkt in der Reihenfolge von FELDER: der Stand L zur Zeit t, G-Last und eigenes Feuer als Spitzen g und gun
+  zeile(L, t, g, gun) {
+    const r = this.r;
+    return [t, r(L.spd, 10), r(L.boost, 1), r(g, 100), r(L.alt, 1), r(L.hull, 10), r(L.sh, 10), r(L.shMin, 10), r(gun, 1), L.wr, L.wn, L.dec, L.noi, L.pw, r(L.hp, 1), r(L.sfps, 10), r(L.ping, 1)];
+  },
+
   // Vor jedem Zugriff: Wechselt die Ansicht zwischen Demo und Spiel, beginnt die Aufzeichnung neu. Der echte Stand bleibt im
   // Sitzungsspeicher liegen und kommt wieder, wenn die Demo endet.
   bereit(fluechtig, jetzt) {
     if (this.fl === fluechtig) return;
     if (this.fl === false) this.sichere(jetzt);
     this.m = []; this.e = []; this.tod = null; this.wartet = false; this.todNeu = false; this.z = null; this.faellig = 0; this.zuletzt = 0; this.gSp = null; this.gunSp = null;
-    this.todZeit = 0; this.todOffen = 0; this.letztSchiff = null; this.schiff = ''; this.ort = ''; this.rev++;
+    this.todZeit = 0; this.todOffen = 0; this.paket = null; this.letztSchiff = null; this.schiff = ''; this.ort = ''; this.rev++;
     this.fl = fluechtig;
     if (!fluechtig) this.lade(jetzt);
   },
@@ -257,6 +265,7 @@ const FLUGSCHREIBER = {
     this.bereit(!!fluechtig, jetzt);
     if (!f || /(FRONT_END|LOADING)$/.test(String(f.game && f.game.state || ''))) { this.reife(jetzt); return; } // Menü und Ladebild: wie keine Daten
     const L = this.lies(f), stille = this.zuletzt ? jetzt - this.zuletzt : 0;
+    this.paket = {t: jetzt, L};
     if (stille < -5000) { this.m = []; this.e = []; this.z = null; } // die Uhr des Geräts wurde zurückgestellt: Die alten Zeiten gelten nicht mehr
     if (!this.z || stille > this.STILLE) {
       const letzter = this.m.length ? this.m[this.m.length - 1][0] : 0, luecke = this.z ? stille : letzter ? jetzt - letzter : 0;
@@ -268,13 +277,11 @@ const FLUGSCHREIBER = {
     }
     else this.pruefe(L, this.z, jetzt);
     this.zuletzt = jetzt; this.schiff = L.schiff; this.ort = L.ort;
-    if (L.kl) this.letztSchiff = {n: L.schiff, t: jetzt};
-    if (L.g !== null && (this.gSp === null || Math.abs(L.g) > Math.abs(this.gSp))) this.gSp = L.g;
-    if (L.gun !== null && (this.gunSp === null || L.gun > this.gunSp)) this.gunSp = L.gun;
+    if (L.kl) this.letztSchiff = {n: L.schiff, t: jetzt, L};
+    this.gSp = this.spitze(this.gSp, L.g); this.gunSp = this.spitze(this.gunSp, L.gun);
     if (jetzt >= this.faellig) {
       this.faellig = jetzt - this.faellig < 1000 ? this.faellig + 1000 : jetzt + 1000;
-      const r = this.r;
-      this.m.push([jetzt, r(L.spd, 10), r(L.boost, 1), r(this.gSp, 100), r(L.alt, 1), r(L.hull, 10), r(L.sh, 10), r(L.shMin, 10), r(this.gunSp, 1), L.wr, L.wn, L.dec, L.noi, L.pw, r(L.hp, 1), r(L.sfps, 10), r(L.ping, 1)]);
+      this.m.push(this.zeile(L, jetzt, this.gSp, this.gunSp));
       this.gSp = null; this.gunSp = null; this.rev++;
       this.kuerze(jetzt);
       if (jetzt - this.geschrieben >= 15000) this.sichere(jetzt);
@@ -297,10 +304,19 @@ const FLUGSCHREIBER = {
     const ab = jetzt - this.dauer * 1000, s = this.letztSchiff;
     // Schiff und Ort vom Augenblick des Todes. War das Schiff in den zehn Sekunden davor schon verloren, zählt es noch.
     this.tod = {t: jetzt, dauer: this.dauer, schiff: this.z && this.z.kl ? this.z.schiff : s && jetzt - s.t < 10000 && jetzt >= s.t ? s.n : '', ort: this.ort,
-      m: this.m.filter(p => p[0] >= ab && p[0] < jetzt).map(p => p.slice()), e: this.e.filter(x => x.t >= ab && x.t < jetzt).map(x => Object.assign({}, x))};
+      m: this.m.filter(p => p[0] >= ab && p[0] < jetzt).map(p => p.slice()), e: this.e.filter(x => x.t >= ab && x.t < jetzt).map(x => Object.assign({}, x)), w: this.todwerte(jetzt)};
     this.wartet = true; this.todNeu = true; this.rev++;
     this.reife(jetzt);
     this.sichere(jetzt);
+  },
+  // Der letzte Stand vor dem Tod in der Form eines Messpunkts. Der letzte Messpunkt kann eine Sekunde alt sein, und gerade die
+  // entscheidet: Darum zählt das letzte Datenpaket. Waren die Schiffsdaten darin schon weg, gelten die letzten Werte des
+  // Schiffs, das die Aufnahme nennt (dieselbe Frist). Vorn steht die Zeit dieses Standes, nicht die des Todes.
+  todwerte(jetzt) {
+    const P = this.paket, s = this.letztSchiff;
+    if (!P) return null;
+    const weg = !P.L.kl && !!s && jetzt - s.t < 10000 && jetzt >= s.t, L = weg ? Object.assign({}, s.L, {hp: P.L.hp, sfps: P.L.sfps, ping: P.L.ping}) : P.L;
+    return this.zeile(L, weg ? s.t : P.t, this.spitze(this.gSp, L.g), this.spitze(this.gunSp, L.gun));
   },
   // Was seit dem Tod dazukam, an die Aufnahme hängen: Was davor lag, bleibt, wie es beim Tod war (die laufende Aufzeichnung
   // verliert es inzwischen). Drei Sekunden nach dem Tod ist die Aufnahme fertig.
@@ -329,7 +345,7 @@ const FLUGSCHREIBER = {
   gesehen() { if (!this.wartet) return; this.wartet = false; this.rev++; this.sichere(this.uhr()); },
   // Alles löschen, auch im Sitzungsspeicher. Das nächste Paket beginnt eine neue Aufzeichnung.
   leer() {
-    this.m = []; this.e = []; this.tod = null; this.wartet = false; this.todNeu = false; this.z = null; this.todOffen = 0; this.todZeit = 0; this.zuletzt = 0; this.faellig = 0; this.rev++;
+    this.m = []; this.e = []; this.tod = null; this.wartet = false; this.todNeu = false; this.z = null; this.todOffen = 0; this.todZeit = 0; this.zuletzt = 0; this.faellig = 0; this.paket = null; this.letztSchiff = null; this.rev++;
     if (this.fl === false) try { sessionStorage.removeItem(this.MERK); } catch (e) { /* dann war nichts gespeichert */ }
   },
 
@@ -339,7 +355,7 @@ const FLUGSCHREIBER = {
   stand(art) {
     const jetzt = this.uhr();
     this.wach(); this.reife(jetzt); this.kuerze(jetzt);
-    if (art === 'tod') { const d = this.tod; return d ? {art: 'tod', von: d.t - d.dauer * 1000, bis: d.t + this.NACH, tod: d.t, dauer: d.dauer, m: d.m, e: d.e, schiff: d.schiff, ort: d.ort} : null; }
+    if (art === 'tod') { const d = this.tod; return d ? {art: 'tod', von: d.t - d.dauer * 1000, bis: d.t + this.NACH, tod: d.t, dauer: d.dauer, m: d.m, e: d.e, schiff: d.schiff, ort: d.ort, w: d.w} : null; }
     return {art: 'live', von: jetzt - this.dauer * 1000, bis: jetzt, tod: 0, dauer: this.dauer, m: this.m, e: this.e, schiff: this.schiff, ort: this.ort};
   },
   // Eine Spalte der laufenden Aufzeichnung auf n gleich breite Fächer verteilt (für kleine Kurven): {a, min, max, letzt}
@@ -380,7 +396,7 @@ const FLUGSCHREIBER = {
     const t = d.tod;
     if (t && typeof t === 'object' && zahl(t.t) && t.t <= jetzt + 5000 && this.DAUERN.indexOf(t.dauer) >= 0 && wort(t.schiff, 120) && wort(t.ort, 160)) {
       const tm = punkte(t.m), te = liste(t.e);
-      if (tm && te) { this.tod = {t: t.t, dauer: t.dauer, schiff: t.schiff, ort: t.ort, m: tm, e: te}; this.wartet = d.wartet === true; this.todZeit = zahl(d.todZeit) ? d.todZeit : t.t; }
+      if (tm && te) { this.tod = {t: t.t, dauer: t.dauer, schiff: t.schiff, ort: t.ort, m: tm, e: te, w: punkt(t.w) && t.w[0] <= t.t ? t.w : null}; this.wartet = d.wartet === true; this.todZeit = zahl(d.todZeit) ? d.todZeit : t.t; }
     }
     this.kuerze(jetzt); this.rev++;
   }
@@ -528,7 +544,8 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
       if (vor !== null) f += 'V' + grund + 'Z';
       return [d, f];
     };
-    let h = '', linien = 'M' + x0 + ' ' + (y0 - .5) + 'H' + x1, letzter = null;
+    // Die Werte neben den Kurven: der letzte Messpunkt, bei der Aufnahme bis zum Tod der letzte Stand davor (todwerte)
+    let h = '', linien = 'M' + x0 + ' ' + (y0 - .5) + 'H' + x1, letzter = S.w || null;
     for (let i = m.length - 1; i >= 0 && !letzter; i--) if (!S.tod || m[i][0] <= S.tod) letzter = m[i];
     REIHEN.forEach((r, n) => {
       const yr = y0 + n * rh, i = I[r.k], j = r.zwei ? I[r.zwei] : -1, b = r.bis ? I[r.bis] : -1;
@@ -574,12 +591,13 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
   }
   function werte() {
     if (!stand || !el.g) return;
-    const S = stand, t = zeiger ? zeiger.t : null, p = t === null ? el.g._letzter || null : naechster(S.m, t);
+    // Am Tod selbst zählt der letzte Stand davor, wenn er frisch ist: Der nächste Messpunkt kann einen Treffer davor oder danach liegen.
+    const S = stand, t = zeiger ? zeiger.t : null, p = t === null ? el.g._letzter || null : S.w && Math.abs(t - S.tod) < 500 && S.tod - S.w[0] < 1500 ? S.w : naechster(S.m, t);
     REIHEN.forEach((r, n) => { const b = el.w[n], s = p && p[I[r.k]] !== null ? r.w(p) : '—'; if (b.textContent !== s) b.textContent = s; });
     const zg = el.s.querySelector('.zg');
     if (zg && geo) zg.setAttribute('d', t !== null && t >= geo.von && t <= geo.von + geo.sp ? 'M' + (geo.x0 + (t - geo.von) / geo.sp * geo.pw).toFixed(1) + ' ' + (geo.y0 - 14) + 'V' + geo.fuss : '');
     let s = '';
-    if (t === null) s = S.art === 'tod' ? T('Die Werte links zeigen den Augenblick des Todes. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.') : T('Die Werte links zeigen den letzten Stand. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.');
+    if (t === null) s = S.art === 'tod' ? T('Die Werte links zeigen den letzten Stand vor dem Tod. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.') : T('Die Werte links zeigen den letzten Stand. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.');
     else if (S.art !== 'tod') s = Tf('Zeiger: {0}, vor {1}', uhrzeit(t), betrag(S.bis - t));
     else s = Math.abs(t - S.tod) < 500 ? Tf('Zeiger: {0}, Augenblick des Todes', uhrzeit(t)) : t < S.tod ? Tf('Zeiger: {0}, {1} vor dem Tod', uhrzeit(t), betrag(S.tod - t)) : Tf('Zeiger: {0}, {1} nach dem Tod', uhrzeit(t), betrag(t - S.tod));
     if (el.zt.textContent !== s) el.zt.textContent = s;

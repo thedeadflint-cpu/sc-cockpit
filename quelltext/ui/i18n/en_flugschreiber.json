@@ -44,7 +44,7 @@
 "Bis zum Tod um {0}": "Up to your death at {0}",
 "Bis zum Tod um {0} am {1}": "Up to your death at {0} on {1}",
 "Laufende Aufzeichnung, Stand {0} am {1}": "Live recording, as of {0} on {1}",
-"Die Werte links zeigen den Augenblick des Todes. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.": "The values on the left show the moment of death. Tap a curve or an event for another moment.",
+"Die Werte links zeigen den letzten Stand vor dem Tod. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.": "The values on the left show the last state before death. Tap a curve or an event for another moment.",
 "Die Werte links zeigen den letzten Stand. Tippe auf eine Kurve oder ein Ereignis für einen anderen Augenblick.": "The values on the left show the latest reading. Tap a curve or an event for another moment.",
 "Zeiger: {0}, vor {1}": "Cursor: {0}, {1} ago",
 "Zeiger: {0}, Augenblick des Todes": "Cursor: {0}, moment of death",

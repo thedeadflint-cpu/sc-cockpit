@@ -230,6 +230,21 @@ lauf({ schiff: null, hp: 100 }, 16); F.ereignis('ACTOR_DEAD', false); ok(arten()
 // Schiff explodiert, zwei Sekunden später stirbt die Figur: Die Aufnahme nennt das Schiff
 frisch(); lauf({}, 2); gib({ schiff: null, hp: 10 }); gib({ schiff: null, hp: 10 }, 2000); F.ereignis('ACTOR_DEAD', false); gleich(F.tod.schiff, 'Testschiff Eins', '16 Schiff kurz vor dem Tod verloren');
 frisch(); lauf({}, 2); lauf({ schiff: null, hp: 10 }, 30); F.ereignis('ACTOR_DEAD', false); gleich(F.tod.schiff, '', '16 Schiff schon eine halbe Minute verlassen: Die Aufnahme nennt keines');
+// 16b Der letzte Stand vor dem Tod steht neben den Kurven: Er kommt aus dem letzten Datenpaket, nicht aus dem letzten Messpunkt
+{ const I = k => F.FELDER.indexOf(k), wert = (...k) => k.map(x => F.tod.w ? F.tod.w[I(x)] : 'fehlt');
+  frisch(); lauf({}, 3); gib({ rumpf: .5 }); gib({ rumpf: .22, schildGes: .1, schild: [0, .4, 0, 0], g: -7.5 }); gib({ rumpf: .07, schildGes: 0, schild: [0, 0, 0, 0], g: 1 }); uhr += 60; F.ereignis('ACTOR_DEAD', false);
+  ok(F.m[F.m.length - 1][I('hull')] === 100, '16b Voraussetzung: Der letzte Messpunkt kennt die Treffer noch nicht');
+  gleich(wert('hull', 'sh', 'shMin', 'g'), [7, 0, 0, -7.5], '16b Tod durch das Ereignis des Spiels: Werte des letzten Pakets, G-Last als Spitze'); gleich(F.tod.w[0], uhr - 60, '16b vorn steht die Zeit dieses Pakets');
+  gleich(F.stand('tod').w, F.tod.w, '16b das Fenster bekommt sie'); ok(F.stand('live').w === undefined, '16b die laufende Aufzeichnung hat keinen solchen Stand');
+  frisch(); lauf({}, 3); gib({ rumpf: .3 }); gib({ rumpf: .12, hp: 0, g: 6 }); gleich(wert('hull', 'hp', 'g').concat(F.tod.w[0]), [12, 0, 6, uhr], '16b Tod durch Gesundheit null: Werte dieses Pakets');
+  const w = JSON.stringify(F.tod.w); lauf({ rumpf: .5, hp: 0 }, 4); gleich(JSON.stringify(F.tod.w), w, '16b was danach kommt, ändert ihn nicht');
+  ok(F.m.length === 8 && F.m.every((q, i) => !i || q[0] - F.m[i - 1][0] === 1000), '16b der Tod bringt keinen zusätzlichen Messpunkt (' + F.m.length + ')');
+  frisch(); lauf({}, 3); gib({ rumpf: .3, feuer: .6 }); gib({ rumpf: .04, waffen: [0, 0, 0, 1] }); gib({ schiff: null, hp: 0, sfps: 18, ping: 90 });
+  gleich(wert('hull', 'wr', 'gun', 'hp', 'sfps', 'ping').concat(F.tod.w[0]), [4, 1, 60, 0, 18, 90, uhr - 100], '16b die Schiffsdaten enden mit dem Tod: letzte Werte des Schiffs, Figur und Server von jetzt');
+  frisch(); lauf({}, 2); gib({ rumpf: .04 }); lauf({ schiff: null, hp: 10 }, 4); F.ereignis('ACTOR_DEAD', false); gleich([F.tod.schiff].concat(wert('hull', 'hp'), F.tod.w[0]), ['Testschiff Eins', 4, 10, uhr - 4000], '16b Schiff vier Sekunden vorher verloren: Name und Werte gehören zusammen');
+  frisch(); lauf({}, 2); lauf({ schiff: null, hp: 10 }, 30); F.ereignis('ACTOR_DEAD', false); gleich([F.tod.schiff].concat(wert('hull', 'wn', 'hp')), ['', null, null, 10], '16b Schiff schon eine halbe Minute verlassen: weder Name noch Werte');
+  frisch({ schiff: null }); gib({ schiff: null, hp: 0 }); gleich(wert('hull', 'hp'), [null, 0], '16b zu Fuß gestorben: nur die Figur');
+  neuStart(); F.ereignis('ACTOR_DEAD', false); ok(!!F.tod && F.tod.w === null, '16b Tod vor dem ersten Datenpaket: Aufnahme ja, Stand nein'); }
 // die übrigen Ereignisse des Spiels
 frisch(); for (const k of ['ACTOR_SPAWN', 'ACTOR_ENTER_SEAT', 'ACTOR_LEAVE_SEAT', 'ACTOR_DOWNED', 'ACTOR_RESPAWN', 'UNBEKANNT']) F.ereignis(k, false);
 gleich(texte().slice(1), ['Im Universum erschienen', 'Platz genommen', 'Sitz verlassen', 'Kampfunfähig', 'Neu erschienen'], '16 Ereignisse des Spiels'); ok(F.e[4].a === 2, '16 kampfunfähig ist Gefahr');
@@ -270,6 +285,9 @@ frisch(); lauf({}, 20); gib({ rumpf: .9 }); F.ereignis('ACTOR_DEAD', false); lau
   probe({ v: 1, m: gutM, e: gutE, tod: { t: uhr - 500, dauer: 60, schiff: 'x'.repeat(200), ort: 'Testmond', m: gutM, e: gutE }, wartet: true }, 'Aufnahme mit überlangem Schiffsnamen: laufender Stand ja', true); ok(F.tod === null && !F.wartet, '17 … die Aufnahme nicht');
   probe({ v: 1, m: gutM, e: gutE, tod: { t: uhr - 500, dauer: 60, schiff: 'Testschiff', ort: 'Testmond', m: gutM, e: gutE }, wartet: 'ja' }, 'Aufnahme, deren Marke kein Wahrheitswert ist', true); ok(!!F.tod && !F.wartet, '17 … wird gelesen, wartet aber nicht');
   probe({ v: 1, m: gutM, e: gutE, tod: { t: uhr - 500, dauer: 60, schiff: 'Testschiff', ort: 'Testmond', m: gutM, e: gutE }, wartet: true }, 'Aufnahme mit gültiger Form', true); ok(!!F.tod && F.wartet, '17 … wird gelesen');
+  const mitStand = (w, was, soll) => { probe({ v: 1, m: gutM, e: gutE, tod: { t: uhr - 500, dauer: 60, schiff: 'Testschiff', ort: 'Testmond', m: gutM, e: gutE, w }, wartet: true }, 'Aufnahme, Stand vor dem Tod: ' + was, true); ok(!!F.tod && JSON.stringify(F.tod.w) === JSON.stringify(soll), '17 … Aufnahme da, Stand ' + (soll ? 'gelesen' : 'verworfen')); };
+  const gutW = [uhr - 700].concat(new Array(16).fill(5)); mitStand(gutW, 'gültig', gutW); mitStand(undefined, 'fehlt', null); mitStand([uhr - 700, 1, 2], 'zu kurz', null); mitStand([uhr - 700, '<b>'].concat(new Array(15).fill(5)), 'Text statt Zahl', null); mitStand([uhr - 100].concat(new Array(16).fill(5)), 'jünger als der Tod', null);
+  probe({ v: 1, m: gutM, e: gutE }, 'noch einmal gültiger Inhalt', true);
   F.leer(); ok(!('sccFlug' in sp.d) && F.m.length === 0 && F.tod === null, '17 Leeren löscht auch den Sitzungsspeicher'); gib({}); gleich(arten(), ['start'], '17 nach dem Leeren beginnt eine neue Aufzeichnung'); }
 
 // Die Liste fasst höchstens 400 Zeilen, die ältesten fallen heraus

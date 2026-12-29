@@ -468,7 +468,7 @@ screen the list and the curves are stacked.
 
 - **Cursor:** a tap on an event or into the curves holds that moment. The values in front of the curves then show the
   readings of that moment, with the time above them. With a mouse, moving over the curves is enough. “Release cursor”
-  shows the latest reading again.
+  shows the latest state again, in the death recording the last one before the death.
 - **Warning band:** if a missile is incoming while the window is open, the top of the window says so.
 - **No data:** if the game has been silent for more than ten seconds, the top of the window says “No data”, and the
   subtitle says since when. This also applies in the middle of a missile warning: the warning band does not simply
@@ -2062,52 +2062,55 @@ fields).
 
 5.20.0 (the flight recorder as a window of its own in all three views: event list, curves, the recording up to the
 death, saving as a report and an image), tested in the test browser without a graphics card, with the sample data of
-the demo and against the rebuilt game. The rule without a browser (new tool `flugschreiber/flugschreiber.cjs`, 331
+the demo and against the rebuilt game. The rule without a browser (new tool `flugschreiber/flugschreiber.cjs`, 355
 points, with a set clock): the first packet and the first after a gap only note the state, one reading per second also
 across a reload, every kind of event with its lock time, the hits of a burst as one line, changing the vehicle, the
-game's event and health zero as one death, the recording up to the death, the session storage with strict checking
-(sample data never gets in), for how long the game has been silent, and an entry in the English dictionary for every
-text. The counter-check for it (new tool `flugschreiber/gegenprobe.cjs`): 75 faults built into the rule on purpose,
-one after the other, and the test detects each of them. Its first version let 14 of 72 through, among them the hold
-time of the weapons message, the upper limit of the list, the order in the session storage and a viewed recording that
-was only remembered later. 19 check points were added for this. The path from the game to the window (new tool
-`flugschreiber/fenster.py`, 261 points: 80 per view plus 21 in English): Classic, Leitstand and Typ-79-C side by side,
-each with a rebuilt game and a program of its own. The view's button with a real mouse (in Typ-79-C the drawn spot),
-13 curves with the game's values, closing with Esc and with a tap beside the window, closing and reopening at once,
-the missile warning with its warning band, the game falling silent in the middle of the warning and while the
-recording up to the death is open, events one after the other, the small flight recorder, reload and change of view,
-the options, death with the window appearing after the death scene (not earlier and not much later), saving as a
-report and an image, switch off, options open, already viewed, clearing, sample data and a phone held upright. Nothing
-went to the game, no page reports an error, the character's name is neither in the window nor in the report. Looked at
-on the picture: window, options, the recording up to the death and the upright phone in every view, the window in
-English too, a saved image, and the readings of a saved report line by line against its curves. Classic, header:
-measured against 5.15.1 in 33 window sizes and both languages (width of the page, room for the ship name and the line
-below it, position of the buttons). The page gets wider nowhere, no button sticks out. On large screens, landscape and
-portrait, and in small portrait windows nothing loses room; in small landscape windows the line below the ship name
-loses at most 39 pixels (less in English). One thing remains: in a window of 700 × 600 pixels the ship name is cut off
-by about 20 pixels in both languages. Windows narrower than about 720 pixels and higher than about 520 pixels already
-scroll sideways in 5.15.1. Typ-79-C: the pointer test in landscape and portrait, 253 points each, seven of them new
-(the button “Flight recorder” opens its window, also with the lock on, and sends nothing). Partial frame equals full
-frame in landscape: 753 checks, 728 intermediate frames and 2208 texture comparisons without a finding. On the
-combined state with 5.15.2, 5.16.0 and 5.17.0, once after merging: the rule, the counter-check and the path from the
-game to the window (the numbers above), the tests of the program, the reduced combat view in all three views
-(`gefecht/ansichten.py`, 132 points), the pointer test and partial frame in landscape of Typ-79-C. These ran before
-merging and were not repeated afterwards: partial frame in portrait and at fine resolution (659 checks each), rest in
-the picture in landscape and portrait (4030 frames each, 1386 and 1389 of them skipped and compared), English of
-Typ-79-C (36 pictures), the backdrop (236 points) and the stability of Classic and Leitstand (65 points), all without
-a finding. The chooser, the setup, resolution and graphics, the color schemes, the sounds, the figure, damage on the
-ship outline and the direct reading path of the screen did not run: nothing about them has changed. These defects came
-out of testing and were fixed: when the window was closed and reopened in the same instant, it stood there empty and
-did not carry on, because the browser reports the closing late and the clean-up hit the new window; this showed in a
-single run of the browser test under load, could then be reproduced on purpose, and the test now stages the case in
-every view. The warning band “Missile incoming” vanished three seconds after the last data packet, which read like an
-all-clear; now it says “No data” after ten seconds (the rule since 5.15.2). After a reload of the page a second
-reading came at once within the same second. Whoever had already viewed the recording up to the death got it shown
-once more after the death scene. In Classic the labelled button took the room of the character's name in portrait
-format and up to 165 pixels of the line below the ship name in small landscape windows; there it now shows only its
-symbol. In the Leitstand the tab bar overflowed in English with the Interdiction tab, the Discord button and the new
-button at the same time; it now fits itself in two further steps. The classes of the window were at first named as
-briefly as classes of the views themselves and got in each other's way; they now begin with `f-`.
+game's event and health zero as one death, the recording up to the death with the last state before it, the session
+storage with strict checking (sample data never gets in), for how long the game has been silent, and an entry in the
+English dictionary for every text. The counter-check for it (new tool `flugschreiber/gegenprobe.cjs`): 83 faults built
+into the rule on purpose, one after the other, and the test detects each of them. Its first version let 14 of 72
+through, among them the hold time of the weapons message, the upper limit of the list, the order in the session
+storage and a viewed recording that was only remembered later. 19 check points were added for this. The path from the
+game to the window (new tool `flugschreiber/fenster.py`, 267 points: 82 per view plus 21 in English): Classic,
+Leitstand and Typ-79-C side by side, each with a rebuilt game and a program of its own. The view's button with a real
+mouse (in Typ-79-C the drawn spot), 13 curves with the game's values, closing with Esc and with a tap beside the
+window, closing and reopening at once, the missile warning with its warning band, the game falling silent in the
+middle of the warning and while the recording up to the death is open, events one after the other, the small flight
+recorder, reload and change of view, the options, death with the window appearing after the death scene (not earlier
+and not much later), saving as a report and an image, switch off, options open, already viewed, clearing, sample data
+and a phone held upright. Nothing went to the game, no page reports an error, the character's name is neither in the
+window nor in the report. Looked at on the picture: window, options, the recording up to the death and the upright
+phone in every view, the window in English too, a saved image, and the readings of a saved report line by line against
+its curves. Classic, header: measured against 5.15.1 in 33 window sizes and both languages (width of the page, room
+for the ship name and the line below it, position of the buttons). The page gets wider nowhere, no button sticks out.
+On large screens, landscape and portrait, and in small portrait windows nothing loses room; in small landscape windows
+the line below the ship name loses at most 39 pixels (less in English). One thing remains: in a window of 700 × 600
+pixels the ship name is cut off by about 20 pixels in both languages. Windows narrower than about 720 pixels and
+higher than about 520 pixels already scroll sideways in 5.15.1. Typ-79-C: the pointer test in landscape and portrait,
+253 points each, seven of them new (the button “Flight recorder” opens its window, also with the lock on, and sends
+nothing). Partial frame equals full frame in landscape: 753 checks, 728 intermediate frames and 2208 texture
+comparisons without a finding. On the combined state with 5.15.2, 5.16.0 and 5.17.0, once after merging: the rule, the
+counter-check and the path from the game to the window (the numbers above), the tests of the program, the reduced
+combat view in all three views (`gefecht/ansichten.py`, 132 points), the pointer test and partial frame in landscape
+of Typ-79-C. These ran before merging and were not repeated afterwards: partial frame in portrait and at fine
+resolution (659 checks each), rest in the picture in landscape and portrait (4030 frames each, 1386 and 1389 of them
+skipped and compared), English of Typ-79-C (36 pictures), the backdrop (236 points) and the stability of Classic and
+Leitstand (65 points), all without a finding. The chooser, the setup, resolution and graphics, the color schemes, the
+sounds, the figure, damage on the ship outline and the direct reading path of the screen did not run: nothing about
+them has changed. These defects came out of testing and were fixed: when the window was closed and reopened in the
+same instant, it stood there empty and did not carry on, because the browser reports the closing late and the clean-up
+hit the new window; this showed in a single run of the browser test under load, could then be reproduced on purpose,
+and the test now stages the case in every view. The warning band “Missile incoming” vanished three seconds after the
+last data packet, which read like an all-clear; now it says “No data” after ten seconds (the rule since 5.15.2). After
+a reload of the page a second reading came at once within the same second. Next to the curves of the recording up to
+the death stood the last reading, a state up to one second old: the list already named the last hit, the number beside
+it did not yet; now it shows the state from the last data packet before the death. Whoever had already viewed the
+recording up to the death got it shown once more after the death scene. In Classic the labelled button took the room
+of the character's name in portrait format and up to 165 pixels of the line below the ship name in small landscape
+windows; there it now shows only its symbol. In the Leitstand the tab bar overflowed in English with the Interdiction
+tab, the Discord button and the new button at the same time; it now fits itself in two further steps. The classes of
+the window were at first named as briefly as classes of the views themselves and got in each other's way; they now
+begin with `f-`.
 
 Not tested: the flight recorder (5.20) with the real game: how it times hits, shields and death and whether the event
 list is right then; whether data still arrives after a death (otherwise the window says “No data for … s” after ten

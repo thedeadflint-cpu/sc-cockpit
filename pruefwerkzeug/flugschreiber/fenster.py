@@ -400,6 +400,8 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
 
             # ---- 7 Tod: Marke am Knopf, Einblenden nach der Todesszene, von selbst wieder zu
             früh, spät = NACH_TOD[name]
+            await s.spiel(hull=0.41)   # ein Treffer unmittelbar vor dem Tod: Der letzte Messpunkt kennt ihn meist noch nicht
+            await asyncio.sleep(0.35)
             t0 = await s.sterbe()
             l, ok = await s.bis(lambda l: l["hatTod"] and l["marke"], 2.5)
             P("Tod: sofort eine Aufnahme „bis zum Tod“ und die Marke am Knopf", ok and not l["offen"], f"Marke {l['marke']}, offen {l['offen']}")
@@ -409,6 +411,7 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             l, _ = await s.bis(lambda l: l["art"] == "tod" and "Gestorben" in l["liste"], 3)
             P("es zeigt die Aufnahme bis zum Tod: Unterzeile mit Uhrzeit, Schiff und Ort, letzte Zeile „Gestorben“",
               l["art"] == "tod" and re.match(r"^Bis zum Tod um \d\d:\d\d:\d\d · " + SCHIFF + " · New Babbage, microTech$", l["unter"]) is not None and l["liste"][-1:] == ["Gestorben"], [l["unter"], l["liste"][-1:]])
+            P("neben den Kurven steht der letzte Stand vor dem Tod, samt dem Treffer unmittelbar davor", l["werte"].get("Rumpf") == "41 %" and "Rumpftreffer: −19 %, Rumpf bei 41 %" in l["liste"], [l["werte"].get("Rumpf"), l["liste"][-3:]])
             P("angesehen: Die Marke am Knopf ist weg", l["marke"] is False and not l["wartet"])
             ab = await s.pg.evaluate("() => [...document.querySelectorAll('#flugE li i')].map(x => x.textContent)")
             P("die Liste nennt den Abstand zum Tod", ab[-1:] == ["0 s"] and all(re.match(r"^(−\d+(:\d\d)? (s|min)|0 s)$", x) for x in ab), ab[-3:])
@@ -431,6 +434,11 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             await s.pg.click("#flugTod")
             l, ok = await s.bis(lambda l: l["art"] == "tod", 3)
             P("„Letzter Tod“ zeigt die Aufnahme wieder", ok)
+            await s.pg.click("#flugE li:last-child button")
+            zt = await s.pg.text_content("#flugZT")
+            l = await s.lage()
+            P("ein Tipp auf „Gestorben“ zeigt denselben Stand, nicht den Messpunkt daneben", "Augenblick des Todes" in zt and l["werte"].get("Rumpf") == "41 %", [zt, l["werte"].get("Rumpf")])
+            await s.pg.click("#flugZL")
             n1, f1 = await s.speichere("bericht", ablage)
             html = f1.read_text(encoding="utf-8")
             P("Bericht: Dateiname mit Datum und Uhrzeit des Todes", re.match(r"^SC-Cockpit-Flugschreiber-\d{4}-\d\d-\d\d-\d{6}\.html$", n1) is not None, n1)

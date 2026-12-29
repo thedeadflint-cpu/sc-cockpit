@@ -231,6 +231,11 @@ messages, the program's log, the names of files, fields and switches, and the wo
     warning band “Missile incoming”, and the subtitle says since when. With the recording up to the death, the
     subtitle belongs to the death: there the band names the duration itself (“No data for 12 s”), so that nobody
     takes “No data” to refer to the recording.
+  - Next to the curves stands the last reading, with the recording up to the death however `tod.w`: the state from the
+    last data packet before the death in the form of a reading (`todwerte()`). The last reading can be a second old
+    and would then contradict the list, which already names the last hit. If the ship data ended within the ten
+    seconds before the death, the last values of that ship apply, which the recording also names. `w[0]` is the time
+    of that state. It does not go into the curves, they keep one reading per second.
   - The browser reports the closing of the window (`close`) late. If the window is reopened in the same instant (the
     timer after the death scene meets the tap on “Close”), the event only arrives afterwards: the clean-up in this
     event therefore checks `dlg.open` first and leaves a window alone that is already open again. Whoever adds

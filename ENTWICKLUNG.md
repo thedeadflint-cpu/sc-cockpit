@@ -226,6 +226,11 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
     „Keine Daten“ (`.f-m.f-alt`), und die Unterzeile nennt, seit wann. Bei der Aufnahme bis zum Tod gehört die
     Unterzeile dem Tod: Dort nennt das Band die Dauer selbst („Keine Daten seit 12 s“), damit niemand „Keine Daten“
     auf die Aufnahme bezieht.
+  - Neben den Kurven steht der letzte Messpunkt, bei der Aufnahme bis zum Tod aber `tod.w`: der Stand aus dem letzten
+    Datenpaket vor dem Tod in der Form eines Messpunkts (`todwerte()`). Der letzte Messpunkt kann eine Sekunde alt
+    sein und widerspräche dann der Liste, die den letzten Treffer schon nennt. Endeten die Schiffsdaten in den zehn
+    Sekunden vor dem Tod, gelten die letzten Werte dieses Schiffs, das die Aufnahme auch nennt. `w[0]` ist die Zeit
+    des Standes. In die Kurven geht er nicht ein, dort bleibt es bei einem Messpunkt je Sekunde.
   - Der Browser meldet das Schließen des Fensters (`close`) verzögert. Wird es im selben Augenblick wieder geöffnet
     (der Wecker nach der Todesszene trifft den Tipp auf „Schließen“), kommt die Meldung erst danach: Das Aufräumen
     in diesem Ereignis prüft darum zuerst `dlg.open` und lässt ein schon wieder offenes Fenster unberührt. Wer dort

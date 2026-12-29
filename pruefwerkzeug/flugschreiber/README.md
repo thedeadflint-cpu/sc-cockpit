@@ -15,20 +15,22 @@ All numbers and names in the tools are invented. None of them sends anything to 
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Reads the building blocks `LEUCHTEN`, `QWARN`, `ABWEHR` and `FLUGSCHREIBER` from the source code and feeds them with
-a clock of its own, without browser and without game. It only needs Node and takes less than a second. 331 check
+a clock of its own, without browser and without game. It only needs Node and takes less than a second. 355 check
 points; at the end it prints `… bestanden, … fehlgeschlagen` (passed, failed), the return value is 0 or 1.
 
 It covers: the first packet and the first after a gap only note the state; one reading per second and what stays empty
 when; every kind of event with its lock time; entering, leaving and changing a vehicle; death and the recording that
-is kept for it; the session storage (reload, still one reading per second across it, demo data never stored, strict
-reading); for how long the game has been silent (`still`, the window turns that into “No data”; packets from the menu
-do not count as data); and that every event and every fixed text of the window has an entry in the English dictionary.
+is kept for it; the last state before the death, taken from the last data packet instead of the last reading
+(`todwerte`, the window shows it next to the curves); the session storage (reload, still one reading per second across
+it, demo data never stored, strict reading); for how long the game has been silent (`still`, the window turns that
+into “No data”; packets from the menu do not count as data); and that every event and every fixed text of the window
+has an entry in the English dictionary.
 
 ### Counter-check: `gegenprobe.cjs`
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Tests the test: builds 75 faults, one after the other, into a copy of the rule (a threshold moved, a lock time
+Tests the test: builds 83 faults, one after the other, into a copy of the rule (a threshold moved, a lock time
 removed, a check of the session storage loosened, demo data in the storage …) and runs `flugschreiber.cjs` on each.
 Every fault has to turn the test red. Takes about ten seconds; ends with 0 if all were detected, with 1 if one got
 through. Every entry quotes its place in the source literally: whoever changes the rule changes the entry too,
@@ -41,7 +43,7 @@ entry here that breaks it; if that gets through, a check point is missing in `fl
     python3 pruefwerkzeug/flugschreiber/fenster.py
 
 Each view gets a rebuilt game and a program of its own in a folder of its own with free ports
-(`pruefwerkzeug/stabil/aufbau.py`), so the views run side by side. 261 check points (80 per view plus 21 in the
+(`pruefwerkzeug/stabil/aufbau.py`), so the views run side by side. 267 check points (82 per view plus 21 in the
 English pass); without a graphics card a run takes about ten minutes. At the end it prints
 `… bestanden, … fehlgeschlagen`, the return value is 0 or 1. The three views keep a machine with four cores busy:
 do not run anything heavy next to it, otherwise the timings shift.
@@ -58,15 +60,16 @@ Needed: Go, Python 3 with `playwright`, `grpcio`, `grpcio-tools`, `protobuf` and
 
 Per view it checks: recording with real data; the view's button opens the window (in Typ-79-C the test finds the drawn
 spot with the pointer); Esc and a tap beside the window close it; closing and reopening in the same instant leaves a
-filled window (the browser reports `close` late); missile warning with the warning band; the game
-falls silent in the middle of that warning (after ten seconds the band says “No data” and the subtitle says since
-when, no all-clear in the list; when the game reports again, the gap is in the list and the warning band is back);
-the small flight recorder of Classic and Leitstand; events from the game one after the other; reload and change of
-view; the options section; death (mark on the button, the window appears after the death scene and closes by itself);
-saving as report and image without the character's name; the game falls silent while the recording up to the death
-is open (the band then names the duration itself); switch off, options open, recording already viewed; clearing; demo
-data; nothing sent to the game; a narrow screen; and for Typ-79-C that nothing appears by itself on the test stand
-(`window.PROBE`). The English pass opens every view in English and looks for German leftovers.
+filled window (the browser reports `close` late); missile warning with the warning band; the game falls silent in the
+middle of that warning (after ten seconds the band says “No data” and the subtitle says since when, no all-clear in
+the list; when the game reports again, the gap is in the list and the warning band is back); the small flight recorder
+of Classic and Leitstand; events from the game one after the other; reload and change of view; the options section;
+death (mark on the button, the window appears after the death scene and closes by itself, and a hit right before the
+death shows in the list as well as in the value next to the curves); saving as report and image without the
+character's name; the game falls silent while the recording up to the death is open (the band then names the duration
+itself); switch off, options open, recording already viewed; clearing; demo data; nothing sent to the game; a narrow
+screen; and for Typ-79-C that nothing appears by itself on the test stand (`window.PROBE`). The English pass opens
+every view in English and looks for German leftovers.
 
 Pitfalls are listed in the German guide. The most important ones: a test tool for Classic or Leitstand that stages a
 death and then carries on sets `FLUG.c.tod = false` first, otherwise the window lies above the view after the death

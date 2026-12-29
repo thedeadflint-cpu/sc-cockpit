@@ -15,7 +15,7 @@ Alle Zahlen und Namen in den Werkzeugen sind erfunden. Keines sendet etwas an ei
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Liest die Bausteine `LEUCHTEN`, `QWARN`, `ABWEHR` und `FLUGSCHREIBER` aus dem Quelltext und füttert sie mit einer
-eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 331 Prüfpunkte, am Ende
+eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 355 Prüfpunkte, am Ende
 steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 Was geprüft wird:
@@ -32,6 +32,9 @@ Was geprüft wird:
 - Fahrzeug betreten, verlassen und wechseln: Der Stand am Fahrzeug beginnt neu.
 - Tod: Das Ereignis des Spiels und Gesundheit null sind zusammen ein Tod. Die Aufnahme bis zum Tod bleibt liegen,
   bis zu einer Stunde, und die laufende Aufzeichnung geht weiter.
+- Der letzte Stand vor dem Tod (`todwerte`, er steht im Fenster neben den Kurven): Er kommt aus dem letzten
+  Datenpaket und nicht aus dem letzten Messpunkt, trägt dessen Zeit und ändert sich danach nicht mehr. Endeten die
+  Schiffsdaten kurz vorher, gelten die letzten Werte des Schiffs, das die Aufnahme nennt.
 - Sitzungsspeicher: Neuladen der Seite, Beispieldaten kommen nie hinein, und was nicht genau die erwartete Form hat,
   wird nicht gelesen. Auch über ein Neuladen hinweg bleibt es bei einem Messpunkt je Sekunde.
 - Wie lange das Spiel schon schweigt (`still`, daraus macht das Fenster „Keine Daten“): null ohne jedes Paket und
@@ -45,7 +48,7 @@ Was geprüft wird:
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Prüft die Prüfung: baut der Reihe nach 75 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
+Prüft die Prüfung: baut der Reihe nach 83 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
 Sperrzeit entfernt, eine Prüfung des Sitzungsspeichers gelockert, Beispieldaten im Speicher …) und lässt
 `flugschreiber.cjs` jedes Mal darauf laufen. Jeder Fehler muss die Prüfung rot machen. Dauert rund zehn Sekunden,
 Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
@@ -53,7 +56,7 @@ Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
 - Jeder Eintrag der Liste nennt die Stelle im Quelltext wörtlich. Wer die Regel ändert, ändert die Stelle mit: Sonst
   meldet die Gegenprobe „Stelle nicht eindeutig“ und endet mit 2.
 - Eine neue Regel bekommt hier einen Eintrag, der sie bricht. Geht er durch, fehlt in `flugschreiber.cjs` ein
-  Prüfpunkt. So kamen 19 der 331 Prüfpunkte dazu.
+  Prüfpunkt. So kamen 19 der 355 Prüfpunkte dazu.
 - `flugschreiber.cjs` liest die Quelle dafür aus dem Ordner in der Umgebungsvariable `FLUG_QUELLE` (eine Kopie von
   `quelltext/ui` mit `gemeinsam.js`, `flugschreiber.js` und `i18n`).
 
@@ -64,7 +67,7 @@ Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
 Je Ansicht läuft ein eigenes nachgebautes Spiel mit eigenem Programm in einem eigenen Ordner mit freien Ports
 (`pruefwerkzeug/stabil/aufbau.py`), darum laufen die Ansichten nebeneinander. Das Spiel ändert seinen Zustand, das
 Programm reicht die Pakete weiter, die Ansicht füttert den Flugschreiber, und die Prüfung liest, was im Fenster
-steht. 261 Prüfpunkte (je Ansicht 80, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
+steht. 267 Prüfpunkte (je Ansicht 82, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
 Minuten (Typ-79-C rechnet sein Bild dann auf dem Prozessor). Am Ende steht `… bestanden, … fehlgeschlagen`, der
 Rückgabewert ist dann 0 oder 1. Die drei Ansichten lasten einen Rechner mit vier Kernen aus: nichts Schweres
 daneben laufen lassen, sonst verschieben sich die Zeiten.
@@ -104,7 +107,8 @@ Was je Ansicht geprüft wird:
    Tod einblenden“, „Flugschreiber öffnen“.
 8. Tod: Marke am Knopf, das Fenster blendet sich nach der Todesszene ein (nicht früher und nicht viel später), zeigt
    „Bis zum Tod um …“ mit Schiff und Ort, und schließt sich von selbst, wenn es unberührt blieb und die Figur wieder
-   im Fahrzeug sitzt.
+   im Fahrzeug sitzt. Kurz vor dem Tod bekommt das Schiff noch einen Treffer: Er steht in der Liste, und neben den
+   Kurven steht der Rumpf danach. Ein Tipp auf „Gestorben“ zeigt denselben Stand.
 9. Speichern: Der Bericht ist eine HTML-Datei ohne Skript und ohne Verweis nach außen, mit Ereignisliste, Kurven
    und Messwerten, das Bild eine PNG-Datei, 1600 Punkte breit. Der Dateiname nennt Datum und Uhrzeit des Todes, der
    Name der Figur steht nicht im Bericht. Danach schweigt das Spiel, während die Aufnahme bis zum Tod offen ist: Das
