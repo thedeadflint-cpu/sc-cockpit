@@ -79,6 +79,8 @@ const F = [
   ['Triebwerke aus ohne Sperrzeit', "this.darf(Z, 'tr', 2000, jetzt)", "this.darf(Z, 'tr', 0, jetzt)"],
   ['Schildfläche wird schon bei 30 % wieder scharf', "if (x >= 50) s.a = true;", "if (x >= 30) s.a = true;"],
   ['Aufnahme wächst nach dem Tod ohne Ende weiter', "if (!d || jetzt - this.todOffen >= this.NACH || jetzt < this.todOffen)", "if (!d || jetzt < this.todOffen)"],
+  ['Schweigen nach dem Neuladen nicht messbar', "const t = this.zuletzt || (this.m.length ? this.m[this.m.length - 1][0] : 0);", "const t = this.zuletzt;"],
+  ['Schweigen wird nie gemeldet', "return t && jetzt > t ? jetzt - t : 0; },", "return 0; },"],
   ['angesehene Aufnahme bleibt als wartend im Speicher', "gesehen() { if (!this.wartet) return; this.wartet = false; this.rev++; this.sichere(this.uhr()); }", "gesehen() { if (!this.wartet) return; this.wartet = false; this.rev++; }"],
 ];
 let erkannt = 0, unklar = 0; const offen = [];

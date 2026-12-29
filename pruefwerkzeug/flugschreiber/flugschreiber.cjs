@@ -201,6 +201,12 @@ gib({ rumpf: .2, schild: [0, 0, 0, 0], ann: { misl: MAJ } }); gleich(letzt().k, 
 frisch(); lauf({}, 2); { const n = F.m.length; for (let i = 0; i < 150; i++) gib({ spiel: 'GAME_STATE_FRONT_END', schiff: null, hp: 0 }); ok(F.m.length === n, '15 im Menü keine Messpunkte'); gib({ spiel: 'GAME_STATE_LOADING', schiff: null }); gib({});
   gleich([arten(), letzt().p], [['start', 'luecke'], [15]], '15 Menü und Ladebild zählen als Lücke'); }
 frisch(); lauf({}, 3); uhr -= 60000; gib({}); gleich([arten(), F.m.length], [['start'], 1], '15 Uhr zurückgestellt: neue Aufzeichnung');
+// still(): so lange schweigt das Spiel schon. Das Fenster zeigt damit „Keine Daten“ statt einer Warnung oder Entwarnung.
+neuStart(); F.wach(); gleich(F.still(uhr), 0, '15 ohne jede Daten gibt es kein Schweigen zu messen');
+frisch(); lauf({}, 3); gleich(F.still(uhr), 0, '15 gerade kam ein Paket: kein Schweigen'); uhr += 4000; gleich(F.still(uhr), 4000, '15 vier Sekunden nach dem letzten Paket');
+for (let i = 0; i < 80; i++) gib({ spiel: 'GAME_STATE_FRONT_END', schiff: null }); gleich(F.still(uhr), 12000, '15 Pakete aus dem Menü zählen nicht als Daten'); ok(F.still(uhr) > F.STILLE, '15 … und nach mehr als zehn Sekunden gilt das Spiel als stumm');
+gib({}); gleich(F.still(uhr), 0, '15 das Spiel meldet sich wieder');
+{ const letzter = F.m[F.m.length - 1][0]; F.sichere(uhr); neuStart(true); uhr += 2500; F.wach(); gleich(F.still(uhr), uhr - letzter, '15 nach dem Neuladen, vor dem ersten Paket: gemessen ab dem letzten Messpunkt'); }
 
 // 16 Tod: Ereignis des Spiels und Gesundheit null sind ein Tod, die Aufnahme bleibt liegen
 frisch(); F.setzeDauer(60); lauf({}, 90); gib({ ann: { misl: MAJ } }); gib({ ann: { misl: MAJ }, cm: [22, 8] }, 500); gib({ ann: { misl: MAJ }, cm: [22, 8], schild: [.2, 1, 1, 1] }, 500); gib({ ann: { misl: MAJ }, cm: [22, 8], schild: [0, 1, 1, 1], rumpf: .78 }, 500);
@@ -279,7 +285,11 @@ frisch({ tempo: 99 }); F.setzeDauer(60); for (let i = 0; i < 30; i++) gib({ temp
   gleich(F.text({ k: 'gibtsnicht' }), 'gibtsnicht', '19 unbekannte Kennung bleibt stehen');
   const gleichlautend = new Set(['Radar']); // im Englischen dasselbe Wort
   for (const s of gefragt) ok(Object.prototype.hasOwnProperty.call(en, s) || gleichlautend.has(s), '19 fehlt im englischen Wörterbuch: ' + s);
-  ok(gefragt.size >= 50, '19 Texte geprüft: ' + gefragt.size); }
+  ok(gefragt.size >= 50, '19 Texte geprüft: ' + gefragt.size);
+  // Das Fenster (FLUG): jeder Text, der wörtlich in T('…') oder Tf('…') steht, auch die seltenen wie „Keine Daten“
+  const fenster = new Set(); for (const m of eigen.slice(eigen.indexOf('\nconst FLUG = ')).matchAll(/\bTf?\('((?:[^'\\]|\\.)*)'/g)) fenster.add(m[1]);
+  const ohne = [...fenster].filter(t => !Object.prototype.hasOwnProperty.call(en, t) && !gleichlautend.has(t));
+  ok(fenster.size >= 30 && !ohne.length, '19 Texte des Fensters ohne Eintrag im englischen Wörterbuch (' + fenster.size + ' geprüft): ' + ohne.join(' | ')); }
 
 console.log(schlecht ? `${schlecht} Fehler, ${gut} bestanden` : `Flugschreiber: alle ${gut} Prüfpunkte bestanden`);
 process.exit(schlecht ? 1 : 0);

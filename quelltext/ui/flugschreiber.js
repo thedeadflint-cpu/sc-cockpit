@@ -318,6 +318,10 @@ const FLUGSCHREIBER = {
     i = 0; while (i < e.length && e[i].t < ab) i++; if (i) e.splice(0, i);
     if (this.tod && !this.todOffen && (jetzt - this.tod.t > this.TOD_BLEIBT || jetzt < this.tod.t - 5000)) { this.tod = null; this.wartet = false; this.rev++; }
   },
+  // So lange schweigt das Spiel schon (ms): seit dem letzten Datenpaket, vor dem ersten Paket dieser Seite seit dem letzten
+  // Messpunkt. 0, solange es nichts gibt, woran sich das messen ließe. Über STILLE weiß niemand, was gerade ist: Dann gilt
+  // weder eine Warnung noch eine Entwarnung (dieselbe Frist wie LEUCHTEN.STILL in gemeinsam.js).
+  still(jetzt) { const t = this.zuletzt || (this.m.length ? this.m[this.m.length - 1][0] : 0); return t && jetzt > t ? jetzt - t : 0; },
   setzeDauer(s) { s = this.DAUERN.indexOf(+s) >= 0 ? +s : 300; if (s === this.dauer) return; this.dauer = s; this.kuerze(this.uhr()); this.rev++; },
   // Die Aufnahme des letzten Todes wurde angesehen
   gesehen() { if (!this.wartet) return; this.wartet = false; this.rev++; this.sichere(this.uhr()); },
@@ -434,7 +438,9 @@ const FLUG = (() => {
   const spanne = ms => (Math.round(Math.abs(ms) / 1000) ? ms < 0 ? '−' : '+' : '') + betrag(ms);
   const schoen = v => { const e = Math.pow(10, Math.floor(Math.log10(v))), f = v / e; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * e; };
   const kurz = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-  const untertitel = S => S.art === 'tod' ? Tf('Bis zum Tod um {0}', uhrzeit(S.tod)) + ' · ' + (S.schiff || T('Zu Fuß')) + (S.ort ? ' · ' + S.ort : '') : dauerText(S.dauer) + ' · ' + (!S.m.length ? T('Noch keine Daten') : S.schiff || T('Zu Fuß'));
+  // still: so lange schweigt das Spiel schon (ms), 0 solange Daten kommen. Dann steht das in der Unterzeile der laufenden Aufzeichnung.
+  const untertitel = (S, still) => S.art === 'tod' ? Tf('Bis zum Tod um {0}', uhrzeit(S.tod)) + ' · ' + (S.schiff || T('Zu Fuß')) + (S.ort ? ' · ' + S.ort : '')
+    : dauerText(S.dauer) + ' · ' + (still ? Tf('keine Daten seit {0}', betrag(still)) + (S.schiff ? ' · ' + S.schiff : '') : !S.m.length ? T('Noch keine Daten') : S.schiff || T('Zu Fuß'));
 
   // Stil der Kurven: derselbe für das Fenster (Farben aus den Variablen der Ansicht) und für gespeicherte Bilder (feste Farben)
   const kurvenStil = (F, vor) => [['.li', 'fill:none;stroke:' + F.ak + ';stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round'], ['.l2', 'fill:none;stroke:' + F.dm + ';stroke-width:1.2;stroke-dasharray:3 3'],
@@ -459,6 +465,7 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
 #flug button.hp{background:var(--f-ak);border-color:var(--f-ak);color:#04121a;font-weight:600}
 #flug :focus-visible{outline:2px solid #fff;outline-offset:2px}
 #flug .f-m{flex:none;margin:0;padding:.35em 1em;background:var(--f-rt);color:#000;font-weight:700;letter-spacing:.08em;text-transform:uppercase;text-align:center}
+#flug .f-m.f-alt{background:none;color:var(--f-dm);border-top:1px solid var(--f-ln);border-bottom:1px solid var(--f-ln)}
 #flug .f-b{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(15em,24em) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
 #flug .f-e{min-height:0;display:flex;flex-direction:column;border-right:1px solid var(--f-ln)}
 #flug h3{flex:none;margin:0;padding:.7em 1em .35em;font-size:.85em;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--f-dm)}
@@ -596,10 +603,15 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
     if (!S) { art = 'live'; zeiger = null; S = R.stand('live'); }
     stand = S;
     if (zeiger && (zeiger.t < S.von || zeiger.t > S.bis)) zeiger = null;
-    const u = untertitel(S);
+    // Ohne Daten gibt es keine Entwarnung (Regel seit 5.15.2 und 5.17.0): Schweigt das Spiel länger als zehn Sekunden, steht statt
+    // des Warnbands „Keine Daten“ da, wie in den Ansichten selbst, und die Unterzeile nennt, seit wann.
+    const still = R.still(R.uhr()), stumm = still > R.STILLE;
+    const u = untertitel(S, stumm ? still : 0);
     if (el.u.textContent !== u) { el.u.textContent = u; el.u.title = u; }
     el.live.setAttribute('aria-pressed', S.art === 'live'); el.tod.setAttribute('aria-pressed', S.art === 'tod'); el.tod.disabled = !R.tod;
-    el.m.hidden = !(R.z && R.z.misl === 2 && R.uhr() - R.zuletzt < 3000);
+    const rakete = !stumm && !!R.z && R.z.misl === 2, band = rakete ? T('Rakete im Anflug') : stumm ? T('Keine Daten') : '';
+    if (band && el.m.textContent !== band) el.m.textContent = band;
+    el.m.classList.toggle('f-alt', !rakete); el.m.hidden = !band;
     el.o.setAttribute('aria-checked', c.tod);
     // Ereignisse: älteste oben, die neueste unten im Blick
     const he = S.e.map(e => '<li class="g' + e.a + '" data-t="' + e.t + '"><button type="button"><time>' + uhrzeit(e.t) + '</time><i>' + (S.art === 'tod' ? spanne(e.t - S.tod) : '') + '</i><span>' + esc(R.text(e)) + '</span></button></li>').join('');

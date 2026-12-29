@@ -30,6 +30,7 @@ KLEIN = {"klassik": 'button.mt[data-v="%s"]', "leitstand": '#ls button.lt[data-v
 # der Ansicht. Klassik und Leitstand: 5,2 s mit Animationen, 1,5 s ohne. Typ-79-C: 7,2 s, mit „Bewegung reduzieren“ 6,6 s.
 NACH_TOD = {"klassik": (4.2, 9.0), "leitstand": (4.2, 9.0), "typ79c": (6.0, 11.5)}
 SCHIFF = "Drake Cutlass Black"   # so heißt das Schiff im nachgebauten Spiel
+STUMM = 16   # so viele Sekunden schweigt das nachgebaute Spiel in Teil 3 (ab zehn Sekunden gilt es als stumm)
 GRUND = dict(foot=False, landed=False, mm="SCM", qt="IDLE", op="FLIGHT", space=False, misl=0, hull=0.72, faces=[0.9, 0.4, 0.8, 0.7],
              pwr=True, ann={}, qeta=None, qweg=None)
 WOERTER = json.loads((WURZEL / "quelltext/ui/i18n/en_flugschreiber.json").read_text(encoding="utf-8"))
@@ -39,7 +40,7 @@ LAGE = """() => { const R = FLUGSCHREIBER, q = s => document.querySelector(s), t
     dauer: FLUG.c.dauer, tod: FLUG.c.tod, hatTod: !!R.tod, art: t && FLUG.offen ? (t.getAttribute('aria-pressed') === 'true' ? 'tod' : 'live') : '',
     unter: q('#flugU') ? q('#flugU').textContent : '', liste: [...document.querySelectorAll('#flugE li span')].map(x => x.textContent),
     werte: Object.fromEntries([...document.querySelectorAll('#flug .f-r')].map(r => [r.querySelector('span').textContent, r.querySelector('b').textContent])),
-    luecke: R.m.reduce((g, p, i) => i ? Math.max(g, p[0] - R.m[i - 1][0]) : 0, 0), kurven: document.querySelectorAll('#flugS path.li').length, banner: !!q('#flugM') && !q('#flugM').hidden, todKnopf: !!t && !t.disabled,
+    luecke: R.m.reduce((g, p, i) => i ? Math.max(g, p[0] - R.m[i - 1][0]) : 0, 0), kurven: document.querySelectorAll('#flugS path.li').length, banner: !!q('#flugM') && !q('#flugM').hidden, band: q('#flugM') && !q('#flugM').hidden ? q('#flugM').textContent : '', bandAlt: !!q('#flugM') && q('#flugM').classList.contains('f-alt'), todKnopf: !!t && !t.disabled,
     speicher: (sessionStorage.getItem('sccFlug') || '').length, optionen: typeof OPT === 'object' && OPT.offen, jetzt: Date.now()}; }"""
 MARKE = {"klassik": "() => document.querySelector('#recBtn').classList.contains('neu')",
          "leitstand": "() => document.querySelector('#lsRec').classList.contains('neu')",
@@ -261,7 +262,18 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             # ---- 3 Rakete: Zeile in der Liste und Warnung im offenen Fenster
             await s.spiel(misl=2)
             l, ok = await s.bis(lambda l: "Rakete im Anflug" in l["liste"] and l["banner"], 5)
-            P("Rakete im Anflug: Zeile in der Liste und Warnband im offenen Fenster", ok, l["liste"][-2:])
+            P("Rakete im Anflug: Zeile in der Liste und Warnband im offenen Fenster", ok and l["band"] == "Rakete im Anflug" and not l["bandAlt"], [l["liste"][-2:], l["band"]])
+            # Das Spiel verstummt mitten in der Warnung. Ohne Daten gibt es keine Entwarnung (Regel der Ansichten seit 5.15.2 und 5.17.0):
+            # Nach zehn Sekunden steht statt des Warnbands „Keine Daten“ da, und die Unterzeile nennt, seit wann.
+            await s.spiel(misl=2, stall=STUMM)
+            l, ok = await s.bis(lambda l: l["band"] == "Keine Daten", STUMM - 1)
+            P("das Spiel verstummt mitten in der Warnung: Nach zehn Sekunden steht „Keine Daten“ im Band, keine Entwarnung in der Liste",
+              ok and l["bandAlt"] and "Keine Bedrohung" not in l["liste"], [l["band"], l["liste"][-2:]])
+            m = re.search(r"^letzte 5 Minuten · keine Daten seit (\d+) s · " + SCHIFF + "$", l["unter"])
+            P("die Unterzeile nennt, seit wann die Daten fehlen", bool(m) and 10 <= int(m.group(1)) <= STUMM, l["unter"])
+            l, ok = await s.bis(lambda l: l["band"] == "Rakete im Anflug" and any(re.fullmatch(r"Keine Daten für \d+ s", t) for t in l["liste"]), STUMM + 6)
+            P("es meldet sich wieder, die Rakete kommt noch: Lücke in der Liste, das Warnband steht wieder da, die Unterzeile ist wie zuvor",
+              ok and not l["bandAlt"] and "keine Daten seit" not in l["unter"] and l["liste"].count("Rakete im Anflug") == 1, [l["band"], l["unter"], l["liste"][-3:]])
             await s.spiel(misl=0)
             l, ok = await s.bis(lambda l: "Keine Bedrohung" in l["liste"] and not l["banner"], 6)
             P("Entwarnung: „Keine Bedrohung“, das Warnband geht weg", ok, l["liste"][-2:])
@@ -328,13 +340,16 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
 
             # ---- 5 Neuladen und Wechsel der Ansicht: Die Aufzeichnung bleibt (Sitzungsspeicher des Browsers)
             vor = await s.lage()
+            t_vor = await s.pg.evaluate("() => FLUGSCHREIBER.m.length ? FLUGSCHREIBER.m[FLUGSCHREIBER.m.length - 1][0] : 0")
             await s.lade()
             l = await s.lage()
             P("Neuladen: Messpunkte und Ereignisse sind noch da", l["n"] >= vor["n"] and l["e"][:len(vor["e"])] == vor["e"], f"{vor['n']} und {l['n']} Punkte, {len(vor['e'])} und {len(l['e'])} Ereignisse")
             # Typ-79-C lädt im Test-Browser manchmal länger als zehn Sekunden: Dann ist die Zeile richtig. Die Zeile zählt ab dem letzten
             # Datenpaket, die Probe misst zwischen zwei Messpunkten. Der letzte Messpunkt kann bis zu einer Sekunde vor dem letzten Paket
             # liegen: Die Zahl in der Zeile darf darum um so viel kleiner sein, und bei einer Lücke knapp über zehn Sekunden darf sie fehlen.
-            stumm, g = [t for t in l["e"] if t.startswith("Keine Daten")], l["luecke"] / 1000
+            # Gezählt wird nur, was seit dem Neuladen dazukam: Die Lücke aus Teil 3 (das Spiel schwieg) steht schon davor in der Liste.
+            g = await s.pg.evaluate("t => FLUGSCHREIBER.m.reduce((g, p, i, a) => i && p[0] > t ? Math.max(g, p[0] - a[i - 1][0]) : g, 0)", t_vor) / 1000
+            stumm = [t for t in l["e"][len(vor["e"]):] if t.startswith("Keine Daten")]
             P("Neuladen: keine neue Zeile „Aufzeichnung beginnt“, und „Keine Daten“ nur nach mehr als zehn Sekunden ohne Daten",
               l["e"].count("Aufzeichnung beginnt") == 1 and luecke_passt(stumm, g), f"längste Lücke {g:.1f} s, {stumm}")
             P("die Aufzeichnung liegt im Sitzungsspeicher des Browsers", l["speicher"] > 500, f"{l['speicher']} Zeichen")

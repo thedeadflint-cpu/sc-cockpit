@@ -217,7 +217,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
   zero, so that every picture stays repeatable. The rule is tested without a browser with
   `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
   test feature gets its switch in the same section.
-- Flight recorder (since 5.18.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
+- Flight recorder (since 5.19.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
   the file to the bundle with trading, inventory and options). Two building blocks: `FLUGSCHREIBER` is the rule
   without a window and without the profile (one reading per second in the order of `FELDER`, events as
   `{t, k, a, p}`, the recording up to the death, the session storage `sccFlug`), `FLUG` is the window above the view
@@ -225,6 +225,10 @@ messages, the program's log, the names of files, fields and switches, and the wo
   the head of the file: the first packet and the first after a gap only note the state, of the warning lights only
   red faults count, anything that can flutter has a lock time, and what comes in bursts grows into one line. The text
   of an event is only built when it is shown (`TEXT`), in the language of the view.
+  - No all-clear without data, as in the views themselves (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
+    says for how long the game has been silent (menu and loading screen do not count as data). Above `STILLE` (ten
+    seconds, the same limit as `LEUCHTEN.STILL`) the window shows the band “No data” (`.f-m.f-alt`) instead of the
+    warning band “Missile incoming”, and the subtitle says since when.
   - A view connects like this: per data packet `FLUG.neu(f, demo)` after `LEUCHTEN.neu` and `QWARN.neu`, per game
     event `FLUG.ereignis(art, demo)` (live only, not for replayed ones), its button calls `FLUG.um()`, and once
     `FLUG.start({verzug, knopf, selbst})`: `verzug()` gives the length of its death scene in milliseconds,

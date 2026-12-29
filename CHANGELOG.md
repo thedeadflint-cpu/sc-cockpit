@@ -5,7 +5,7 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
-## 5.18.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+## 5.19.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
 
 ### Deutsch
 
@@ -78,6 +78,7 @@ curves, next to a list of events with their time. After a death it shows what ha
   none of it, and none of it goes to the network. Saved files cannot be opened again in the cockpit.
 - Of the systems' warning lights, only red faults are in the list, no yellow notices.
 - Tested only with the rebuilt game. How the real game times hits, shields and death will only show in a flight.
+
 ## 5.17.0 (29.12.2026), gegenüber 5.16.0 / compared with 5.16.0
 
 ### Deutsch

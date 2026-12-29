@@ -2,7 +2,7 @@
 
 Deutsch: [`LIESMICH.md`](LIESMICH.md), the more detailed version.
 
-Since 5.18.0 SC Cockpit records the last minutes of the player's own flight data in all three views and shows them
+Since 5.19.0 SC Cockpit records the last minutes of the player's own flight data in all three views and shows them
 as curves with an event list (`quelltext/ui/flugschreiber.js`, see `DEVELOPMENT.md`). Two tools test this: one tests
 the rules without a browser, the other the whole path from the game to the window. A third one tests the test of the
 rules. They are meant for every change to the flight recorder, the warning lights, the evaluation of quantum travel,

@@ -444,7 +444,7 @@ is as before.
 
 ## Flight recorder
 
-Since 5.18 SC Cockpit keeps the last minutes of your own flight data: one reading per second, plus a list of events
+Since 5.19 SC Cockpit keeps the last minutes of your own flight data: one reading per second, plus a list of events
 with their time. After a death it shows what happened before. It works the same in all three views and always
 records, even while its window is closed.
 
@@ -470,6 +470,10 @@ screen the list and the curves are stacked.
   readings of that moment, with the time above them. With a mouse, moving over the curves is enough. “Release cursor”
   shows the latest reading again.
 - **Warning band:** if a missile is incoming while the window is open, the top of the window says so.
+- **No data:** if the game has been silent for more than ten seconds, the top of the window says “No data”, and the
+  subtitle says since when. This also applies in the middle of a missile warning: the warning band does not simply
+  vanish then, because only the game can give the all-clear. When the game reports again, the gap is in the list
+  (“No data for 16 s”).
 - **Gaps:** where the game reports no value (on foot, in the menu), the curve has a gap. During quantum travel the
   speed is left out of its curve, it would flatten everything else. G-load and gunfire show the peak of each second,
   everything else the reading at the end of the second.
@@ -520,7 +524,7 @@ itself stores none of it, and none of it goes to the network. Every device recor
 later starts anew. Demo data is not kept beyond a reload.
 
 **The small flight recorder** in the classic view (window “Flight recorder”) and in the Leitstand (sheet Quantum)
-still shows four curves: speed, altitude, G-load and hull, since 5.18 over the whole chosen length. A tap on it opens
+still shows four curves: speed, altitude, G-load and hull, since 5.19 over the whole chosen length. A tap on it opens
 the large window.
 
 The flight recorder has only been tested against the simulated game. How the real game times hits, shields and the
@@ -1093,7 +1097,7 @@ Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If 
 hand, it applies, and the program stores it encrypted shortly after startup.
 
 
-## New in 5.18.0
+## New in 5.19.0
 
 - **The flight recorder as a window of its own, in all three views.** The last minutes of your own flight data as 13
   curves, next to a list of events with their time: missiles, hits, shields, faults, quantum travel, landing and
@@ -1112,6 +1116,7 @@ hand, it applies, and the program stores it encrypted shortly after startup.
   stays in the browser on your device, survives a reload, ends when the tab is closed and can be cleared at once in
   the options. The program stores none of it, and none of it goes to the network.
 - **Tested only with the rebuilt game.** How the real game times hits, shields and death will only show in a flight.
+
 ## New in 5.17.0
 
 - **Reduced combat view as a test feature, in all three views.** Combat and Turret now also come in a version with a
@@ -2132,7 +2137,7 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
   to choose the most recently played channel between LIVE and PTU. It does not open the file for that.
 - **Other players:** from the `Game.log`, SC Cockpit only evaluates what concerns you. It skips lines about other
   players' equipment without keeping anything (since 5.14.3).
-- **Flight recorder** (since 5.18): the recording of the last minutes contains only your own flight data and the events
+- **Flight recorder** (since 5.19): the recording of the last minutes contains only your own flight data and the events
   derived from it. Its purpose is to show you what happened before a hit or a death. It lives in the browser's session
   storage on the device that shows the view, not in the program and not in the profile. Anything older than the chosen
   length (1, 5 or 10 minutes) drops out continuously, the recording up to the last death is kept for one hour at most.

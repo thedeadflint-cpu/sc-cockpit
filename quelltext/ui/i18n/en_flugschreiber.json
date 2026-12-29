@@ -96,5 +96,6 @@
 "Die Aufzeichnung enthält nur deine eigenen Daten. Sie bleibt auf diesem Gerät im Sitzungsspeicher des Browsers, wird nirgendwohin gesendet und endet, wenn du den Browser-Tab mit dem Cockpit schließt. Auf die Festplatte kommt nur, was du im Flugschreiber selbst speicherst.": "The recording contains only your own data. It stays on this device in the browser's session storage, is not sent anywhere and ends when you close the browser tab with the cockpit. Only what you save yourself in the flight recorder is written to disk.",
 "Aufzeichnung leeren": "Clear recording",
 "Wirklich leeren?": "Really clear?",
-"Aufzeichnung geleert": "Recording cleared"
+"Aufzeichnung geleert": "Recording cleared",
+"keine Daten seit {0}": "no data for {0}"
 }
