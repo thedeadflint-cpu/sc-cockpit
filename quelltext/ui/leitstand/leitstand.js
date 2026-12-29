@@ -37,7 +37,13 @@ LS = (() => {
      gewohnten. Links bleiben Meldetafel und Anlagenschema. Rechts steht das Fahrzeug groß in seinen Schildflächen, daneben sechs große
      Werte, darunter flach die Raketenabwehr und der Boost. Gelb und Rot folgen in diesen Feldern den Warnschwellen aus den Optionen. */
   const GEF = {z: [[500, ["rklage", 0, 566], ["rkwerte", 578, 410]], [154, ["f:threat", 0, 566], ["rkboost", 578, 410]], FUSS("zust")]};
-  const blattVon = v => (v === "combat" || v === "turret") && GEFECHT.an() ? GEF : SEITEN[v];
+  /* Vorflugcheck (VORFLUG in gemeinsam.js): Steht das Schiff am Boden, zeigt die Übersicht unten links die Checkliste mit dem
+     Vorflugcheck statt des Quantumantriebs, der am Boden nichts zu melden hat. Nach dem Abheben steht der Antrieb wieder da.
+     Wann gewechselt wird, entscheidet die Ansicht (decideView in klassik.html) und sagt es mit boden(an): erst wenn der Zustand
+     eine Sekunde hält, damit das Blatt nicht mit jeder Meldung umbaut. */
+  const BODEN = {z: [SEITEN.sheet.z[0], SEITEN.sheet.z[1], FUSS("f:chk")]};
+  let amBoden = false; const boden = an => { amBoden = !!an; };
+  const blattVon = v => (v === "combat" || v === "turret") && GEFECHT.an() ? GEF : v === "sheet" && amBoden ? BODEN : SEITEN[v];
   const REM = 10;
   /* Karten über dem Blatt: die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis der klassischen Ansicht. Auf den Blättern liegen sie
      unten rechts über Auftrag und Schriftfeld (zusammen 646 Pixel breit), wo sie am wenigsten verdecken. */
@@ -241,7 +247,7 @@ LS = (() => {
   }
   // Sechs große Werte. Störung: Rahmen und Zahl in Glut, dazu blinkt das kleine Feld in der Ecke. Die Zahl selbst steht immer.
   function rkwerteBau() {
-    const kachel = (n, i) => `<div class="rkk n" id="lsRkk${i}"><span class="lb">${n}</span><b class="mo" id="lsRkw${i}">—</b><span class="rks" id="lsRks${i}"></span><i></i></div>`;
+    const kachel = (n, i) => `<div class="rkk n" id="lsRkk${i}"><span class="lb" id="lsRkl${i}">${n}</span><b class="mo" id="lsRkw${i}">—</b><span class="rks" id="lsRks${i}"></span><i></i></div>`;
     return reiter("Kampfwerte", "Testfunktion") + A(14, 38, 382, 448, "rkg", ["Rumpf", "Schild gesamt", "Waffen bereit", "Flugmodus", "Decoys", "Noise"].map(kachel).join(""));
   }
   // Boost: Balken mit den Marken der beiden Warnschwellen
@@ -418,12 +424,13 @@ LS = (() => {
      Schwelle: Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am echten Spiel nicht beobachtet. */
   function rkZeige(c) {
     const vs = c.vs, sd = vs ? shipRec : null, ins = vs ? c.ins : null, sh = get(vs, "shields"), lvl = num(get(sh, "level")), faces = sh ? (sh.faces || []).map(Number) : [], nf = faces.length, hp = num(get(vs, "health"));
-    const art = st => st === 2 ? " x" : st === 1 ? " w" : "", zahl = (t, einheit) => esc(t) + (einheit ? `<small>${einheit}</small>` : "");
+    const art = st => st === 2 ? " x" : st === 1 ? " w" : "", zahl = (t, einheit) => eng(t) + (einheit ? `<small>${einheit}</small>` : "");
     lageZeichne(RKLAGE, vs, sd, faces, hp); kl("RkBild", "la gl" + (vs ? "" : " blass"));
     for (let i = 0; i < 4; i++) { const hat = i < nf; zeig("Rkf" + i, hat || (i === 0 && !!vs)); if (!hat) { if (i === 0) { tx("Rkn0", vs ? "Kein Schild" : ""); ht("Rkv0", ""); kl("Rkv0", ""); } continue; }
       const v = clamp01(faces[i]) * 100; tx("Rkn" + i, nf === 1 ? "Rundum" : FNAME[0][i]); ht("Rkv" + i, zahl(NF0.format(v), "%")); kl("Rkv" + i, art(GEFECHT.stufe("schild", v)).trim()); }
-    // t: Wert als Text, einheit: klein dahinter, st: Stufe nach den Warnschwellen, sub: Zeile darunter (fertig übersetzt), subKl: deren Farbe
-    const kachel = (i, t, einheit, st, sub, subKl) => { ht("Rkw" + i, zahl(t, t === "—" ? "" : einheit)); kl("Rkk" + i, "rkk" + (t === "—" ? " n" : art(st)) + (t.length > 7 ? " ll" : t.length > 5 ? " l" : "")); roh("Rks" + i, sub || ""); kl("Rks" + i, "rks" + (subKl || "")); };
+    // t: Wert als Text, einheit: klein dahinter, st: Stufe nach den Warnschwellen, sub: Zeile darunter (fertig übersetzt), subKl: deren Farbe.
+    // Lange Werte stehen kleiner, damit sie in der Kachel bleiben. Eine Längeneinheit („Gm“) zählt dabei als ein Zeichen mehr.
+    const kachel = (i, t, einheit, st, sub, subKl) => { const z = t.length + (einheit.length > 1 ? 1 : 0); ht("Rkw" + i, zahl(t, t === "—" ? "" : einheit)); kl("Rkk" + i, "rkk" + (t === "—" ? " n" : art(st)) + (z > 7 ? " ll" : z > 5 ? " l" : "")); roh("Rks" + i, sub || ""); kl("Rks" + i, "rks" + (subKl || "")); };
     const gang = hp === undefined ? null : GEFECHT.rumpfGang(); // Veränderung über die letzten zehn Sekunden
     kachel(0, hp === undefined ? "—" : NF0.format(clamp01(hp) * 100), "%", hp === undefined ? 0 : GEFECHT.stufe("rumpf", clamp01(hp) * 100), gang === null ? "" : gang <= -1 ? T("−" + Math.abs(gang) + " % in 10 s") : gang >= 1 ? T("+" + gang + " % in 10 s") : T("Stabil"), gang !== null && gang <= -1 ? " w" : "");
     let schwach = -1; if (nf > 1) faces.slice(0, 4).forEach((v, i) => { if (schwach < 0 || v < faces[schwach]) schwach = i; });
@@ -432,8 +439,16 @@ LS = (() => {
     kachel(2, liste.length ? liste.filter(x => x.readyToFire).length + " / " + liste.length : "—", "", 0, !liste.length ? "" : ohne ? ohne + " " + T("ohne Strom") : opMode(c) === "MISSILE" ? T("Raketenmodus aktiv") : "");
     const mm = get(vs, "masterMode"), modus = mm ? en(mm.mode, "VEHICLE_MASTER_MODE_") : "", nav = modus === "NAVIGATION"; // gelb nur, solange der NAV-Modus noch spult
     kachel(3, mm ? T(TXT.mm[modus] || "—") : "—", "", nav && !mm.spooled ? 1 : 0, nav ? T(mm.spooled ? "Bereit" : "Spult") : "");
-    const cm = vs ? cmCounts(c.w) : {};
-    kachel(4, cm.d === undefined ? "—" : String(cm.d), "", GEFECHT.stufe("decoy", cm.d), ""); kachel(5, cm.n === undefined ? "—" : String(cm.n), "", GEFECHT.stufe("noise", cm.n), "");
+    // Die zwei unteren Werte: in Kampf die Gegenmaßnahmen, in Turret die Reise, wie in der gewohnten Turret-Ansicht (ohne Meldung des Spiels „—“, ohne Schwellen)
+    const turm = seite === "turret"; tx("Rkl4", turm ? "Ankunft in" : "Decoys"); tx("Rkl5", turm ? "Reststrecke" : "Noise");
+    if (turm) {
+      const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : "", los = qs === "ALIGNING" || qs === "TRAVELING", ziel = get(q, "destination"), weg = q && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)).split(" ") : ["—"];
+      kachel(4, q && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : "—", "", 0, ziel ? String(ziel.displayName || ziel.id || "") : q && !los ? T("Kein Ziel") : "");
+      kachel(5, weg[0], weg[1] || "", 0, los ? T(QT[qs]) : "");
+    } else {
+      const cm = vs ? cmCounts(c.w) : {};
+      kachel(4, cm.d === undefined ? "—" : String(cm.d), "", GEFECHT.stufe("decoy", cm.d), ""); kachel(5, cm.n === undefined ? "—" : String(cm.n), "", GEFECHT.stufe("noise", cm.n), "");
+    }
     const bo = get(ins, "boost"), res = bo ? clamp01(num(bo.reserves)) : undefined, bs = res === undefined ? 0 : GEFECHT.stufe("boost", res * 100);
     ht("RkBv", res === undefined ? "—" : zahl(NF0.format(res * 100), "%")); kl("RkB", "la rkb" + art(bs)); balken("RkBb", res, art(bs).trim());
     tx("RkBs", !bo ? "—" : bo.critical ? "Kritisch" : bo.engaged ? "Aktiv" : "Bereit"); kl("RkBs", bo && bo.critical ? "u x" : "u"); nm("RkBo", bo ? proz(num(bo.output)) : "—");
@@ -908,5 +923,5 @@ LS = (() => {
     zeig("Hinweis", !!kopfzeile); tx("Hk", kopfzeile || ""); tx("Ht", text || ""); kl("Hinweis", "la ltab" + (art === "err" ? " x" : art === "info" ? "" : " w"));
   }
   bauen();
-  return {einbauen, zeige, merke, leiste, verbindung, passt, passe, fenster, istBlatt, zurueck};
+  return {einbauen, zeige, merke, leiste, verbindung, passt, passe, fenster, istBlatt, zurueck, boden};
 })();

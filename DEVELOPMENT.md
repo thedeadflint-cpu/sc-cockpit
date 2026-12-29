@@ -29,6 +29,8 @@ source code, file names, switches and the workflows under Actions are German and
    German and English).
 5. After changes to `herkunft.go`, `herkunft_laden.go`, to `version.yml` or to the environment `freigabe`: read “The
    program checks the provenance attestation” first. It says what locks every program from 5.16.0 on out of updates.
+6. After changes to the trade routes, their filters or the windows of the trading tab, also run
+   `python3 pruefwerkzeug/handel/rundreise.py` (all three views, German and English, without game and without internet).
 
 Patches against a package apply in the main folder with `git apply -p1`.
 
@@ -191,23 +193,31 @@ messages, the program's log, the names of files, fields and switches, and the wo
   sequence under “Hit from the side” (Classic and Leitstand: `demoZeige('treffer')` jumps to the hit scene of the
   demo; Typ-79-C: `DEMO.treffer`, for test pictures `DEMO.trefferFest`). The rule is tested without a browser with
   `pruefwerkzeug/schaden/schaden.cjs`, the path from the game to the picture with `schaden/ansichten.py`.
-- Reduced combat view (since 5.17.0, a test feature, off by default): the switch, the warning thresholds and the
-  change of the hull exist once in `ui/gemeinsam.js` (`GEFECHT`) and apply to all three views. The profile holds
-  `gefecht = {an: 0|1, s: {id: [yellow, red]}}`; if a limit is missing or makes no sense, the default from
-  `GEFECHT.SCHWELLEN` applies. Each view calls `GEFECHT.neu(fahrzeug)` once per data packet and, when drawing, asks
-  `GEFECHT.stufe(id, value)` (0 inconspicuous, 1 yellow, 2 red; what is compared is the rounded number shown on the
-  screen) and `GEFECHT.rumpfGang()` (percentage points over the last ten seconds). The thresholds only colour the
-  reduced view; all other windows keep their fixed limits. No threshold colours “Weapons ready”: what `readyToFire`
-  reports with heat or an empty capacitor has not been observed in the real game. No state depends on colour alone: a
-  conspicuous field gets a marker that blinks at most once a second when red, in Typ-79-C every shield side does too
-  (during a missile warning the whole screen is red there). Where the views show it: Classic has templates of its own
-  for Combat and Turret (`TPL_H` and `TPL_Q`, `combatG` and `turretG`; `vk(view)` gives the key under which selection
-  and arrangement are also stored in the profile), the window `gef` (“Combat values”, `renderGef`) and the large
-  version of “Shields and damage” (`#def.gross`, set by `gefOrt()` as long as the window is large enough for it; then
-  the messages also appear in its free corner). The Leitstand shows the sheet `GEF` instead of the sheets Combat and
-  Turret (`blattVon`, fields `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret
-  `gefechtTurm`) before the familiar one, drawn by `GRAFIK.gefecht`; while it is shown, the window “Ship” holds the
-  small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
+- Reduced combat view (since 5.17.0, a test feature; on by default since 5.19.0): the switch, the warning thresholds
+  and the change of the hull exist once in `ui/gemeinsam.js` (`GEFECHT`) and apply to all three views. The profile
+  holds `gefecht = {an: 0|1, s: {id: [yellow, red]}}`; if a limit is missing or makes no sense, the default from
+  `GEFECHT.SCHWELLEN` applies. The view is on as long as the profile does not explicitly hold `an: 0`
+  (`GEFECHT.an()`). Only the switch in the options writes that: a profile without an entry shows the reduced version,
+  and whoever used the switch in 5.17 or 5.18 keeps their choice. Test tools that mean the familiar version of Combat
+  or Turret therefore switch it off explicitly (`Stand(profil=GEWOHNT)` in `pruefwerkzeug/stabil/aufbau.py`, in the
+  page `GEFECHT.schalte(false)`) and restore the factory state at the end by deleting the entry. Each view calls
+  `GEFECHT.neu(fahrzeug)` once per data packet and, when drawing, asks `GEFECHT.stufe(id, value)` (0 inconspicuous, 1
+  yellow, 2 red; what is compared is the rounded number shown on the screen) and `GEFECHT.rumpfGang()` (percentage
+  points over the last ten seconds). The thresholds only colour the reduced view; all other windows keep their fixed
+  limits. No threshold colours “Weapons ready”: what `readyToFire` reports with heat or an empty capacitor has not
+  been observed in the real game. No state depends on colour alone: a conspicuous field gets a marker that blinks at
+  most once a second when red, in Typ-79-C every shield side does too (during a missile warning the whole screen is
+  red there). Where the views show it: Classic has templates of its own for Combat and Turret (`TPL_H` and `TPL_Q`,
+  `combatG` and `turretG`; `vk(view)` gives the key under which selection and arrangement are also stored in the
+  profile), the window `gef` (“Combat values”, `renderGef`) and the large version of “Shields and damage”
+  (`#def.gross`, set by `gefOrt()` as long as the window is large enough for it; then the messages also appear in its
+  free corner). The Leitstand shows the sheet `GEF` instead of the sheets Combat and Turret (`blattVon`, fields
+  `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret `gefechtTurm`) before the
+  familiar one, drawn by `GRAFIK.gefecht`; in Turret the two lower fields have shown the journey instead of decoys and
+  noise since 5.19.0 (“Arrival in” with the destination, “Distance left” with the state of the drive, without
+  thresholds; Classic and Leitstand tell the two apart by the tab in `renderGef` and `rkZeige`, Typ-79-C by the sheet
+  `gefechtTurm`). A large value is never shortened there but set smaller; while it is shown, the window “Ship” holds
+  the small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
   (`GEFECHT_KOPF`). If the game is silent for more than ten seconds (`LEUCHTEN.alt()`, since 5.15.2), no display gives
   an all-clear: where “No threat” or “No warning light on” would otherwise stand, it says “No data” (Classic and
   Leitstand in `renderThreat` and `renderGef`, Typ-79-C through `datenAlt()` in `daten/modell.js`, also in the missile
@@ -217,6 +227,36 @@ messages, the program's log, the names of files, fields and switches, and the wo
   zero, so that every picture stays repeatable. The rule is tested without a browser with
   `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
   test feature gets its switch in the same section.
+- Pre-flight check (since 5.20.0, on by default): the rule is in one place, `ui/gemeinsam.js` (`VORFLUG`), and
+  applies to all three views. It only displays. The profile holds `vorflug = {an: 0|1, ab: 0|1, z: {id: 0}, s: {id:
+  [yellow, red]}, soll: {key: {t, name, w, d, n}}}`, and of that only what the player changed. Reading never writes to
+  the profile; otherwise two devices would reload each other. `VORFLUG.pruefe(packet, stockData)` has no memory and
+  returns `{zeilen: [{k, n, w, s}], zahl, offen, rot, soll, sollTag, kann, gleich}`: id, name and value in German
+  (the view translates when it shows them), level 0 in order, 1 yellow, 2 red, -1 unrated. The key of a reference is
+  the ship's class in lower case and the seat (`anvl_hornet_f7a_mk2|PILOT`, `|GUNNER`, `|CREW`). The reference holds
+  the weapons as a sorted list `[class, count]`; the serial number at the end of the reported name
+  (`BEHR_LaserCannon_S4_834300373301`) is dropped because it changes from ship to ship. A saved reference of zero
+  decoys or noise does not count as a reference; the stock supply applies then (`cm` in `schiffe.json`). Every view
+  calls `VORFLUG.neu(packet, stockData)` once per data packet. At the moment of takeoff it answers with the red lines
+  of the last state on the ground: in the pilot seat only, after five seconds of standing, at most once a minute and
+  not after ten seconds without data. Where the views show the check: Classic paints it in `renderChk` into the
+  window `chk` (rows `.ck.vf` with the classes `ok`, `warn`, `bad` and `nv`). When the window has three columns,
+  “Systems” and “Warning lights” get two each and the doors move behind the systems: that way ten lines fit into four
+  rows and no value is cut off. `chkKnopf` sets the button “Save reference”, `renderChips` the field `cVf` in the
+  flight instruments; a tap on it shows and hides the window. The Leitstand shows the same window as the field
+  `f:chk` on the “Flight” sheet and, while the ship is on the ground, on the “Leitstand” sheet in place of the
+  “Quantum” field (`BODEN` and `boden()` in `leitstand.js`; `decideView` in `klassik.html` switches as soon as
+  “landed” has held for one second). Typ-79-C puts it as the first page before the ship data (`listeSchiff` and
+  `zeilenVorflug` in `v2/blatt/blaetter.js`, rows with `marke`; the row “Save reference” carries `klick`); the notice
+  on takeoff comes from `regie.js` as a banner and on the teletype. The options (`ui/optionen.js`, section
+  “Pre-flight check”) set everything themselves and then call the view's `vorflug.neu(what)`. Their number fields are
+  called `optZ_vf_<id>_gelb` and `_rot` so that they do not collide with those of the reduced combat view: the menu
+  builds all sections at once. No state depends on color alone: filled diamond, empty diamond, cross and dash, in
+  Typ-79-C “+”, “!”, “X” and “?”. The English texts are in `ui/i18n/en_vorflug.json`. In a line's value “kein Soll”
+  is the short “no ref.” there, because the narrow fields cut off the long form. `VORFLUG.namen` shortens lists to 32
+  characters at most (`BREIT`): as many names as fit, the rest as a number; the whole list is in `voll`. The rule is
+  tested without a browser with `pruefwerkzeug/vorflug/vorflug.cjs`, the path from the game to the picture with
+  `vorflug/ansichten.py`.
 - Flight recorder (since 5.21.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
   the file to the bundle with trading, inventory and options). Two building blocks: `FLUGSCHREIBER` is the rule
   without a window and without the profile (one reading per second in the order of `FELDER`, events as
@@ -453,6 +493,41 @@ encrypted in the file; in memory they stay as they are. They are converted only 
   `pruefwerkzeug/einrichtung/einrichtung.cjs` plays through the update from 5.14.4, the update that is taken back and
   the folder on another PC.
 
+### Trading: round trip, return cargo, my routes (since 5.18.0)
+
+The trade routes are calculated by `routen` in `bridge/handel_uex.go`, the measured runs by `fahrten` and `strecken`
+in `bridge/handel.go`. The windows for all three views are in `ui/handel.js` (`H.filter`, `H.route`, `H.strecken`).
+Rules when changing them:
+
+- **Round trip.** Every route is A to B and back to A. Loaded, a leg takes as long as the player has measured it with
+  the selected ship (from `fahrtAb` runs, median of the latest `fahrtFenster`), otherwise way plus loading time. The
+  way without loading is the quantum flight, or the measurement without the loading time if the leg or its opposite
+  direction is measured (at least the flight). An empty return counts the way only. This keeps loaded and empty legs
+  within one loading time of each other; if you change it, check `TestRueckfracht` and `TestEigeneRouten`.
+- **Return cargo** only counts if it raises the round trip's profit per hour (or the duration is unknown). It is
+  bought at the place of the destination and sold at the place of the purchase, not necessarily at the same terminal.
+  The system filter does not apply to it, all other filters do. Money for its purchase: balance plus the outbound
+  profit minus the reserve; a fixed budget applies per purchase.
+- **Place filters** (automatic loading, not on planets and moons, excluded places) and the maximum age apply to
+  purchase, sale, return cargo and cargo on board. A place is `name|system` (`uexTerminal.ort`).
+- **Containers.** `gemeinsam` returns the sizes both purchase and sale trade, `packen` the largest quantity that can
+  be made up of them. `kiste` in the answer is the largest common size, whatever the quantity. If UEX names the sizes
+  for only one of the two places, they apply to both. Without any sizes the quantity stays unchanged; only the filter
+  “Only containers of at least” drops such routes.
+- **A new UEX field** in the cache: raise `uexFassung`. A cache with a lower version stays valid until the new one
+  has arrived and is then loaded once completely (`TestUEXFassung`). Test tools that write their own cache set `"V"`
+  to the current version, otherwise the program loads real prices over it.
+- **A new filter** needs: a field in `routenFilter`, a default in `VORGABE`, a field in the request (`laden`), a line
+  in the window (`H.filter`), the count in `H.aktiv` (if it hides routes or limits quantities), an English text.
+  `VORGABE` also applies to profiles from older versions: what is on there is on for everyone after the update.
+- **My routes.** Only what the `Game.log` reported counts (not `Hand`), sold completely at one other place, without
+  lost cargo, between `fahrtMin` and `fahrtMax`. Purchases made before the first cargo of the same leg was sold
+  belong to the same run. For the trade routes, the place from the ledger must match exactly one UEX trading place
+  (`terminalsAn`), otherwise the estimate stays.
+- **Testing:** `pruefwerkzeug/handel/rundreise.py` creates prices (as a cache) and ledger itself and checks the list,
+  the windows, every filter on its own, the plan with return cargo, phone width and the English texts. Tests in the
+  program: `handel_routen_test.go`.
+
 ### Measurement log
 
 The measurement log (`bridge/messung.go`, building block `MESS` in `ui/gemeinsam.js`) writes lines in JSONL format
@@ -505,11 +580,22 @@ into the folder `messung`. Times are local time of the PC without a zone.
    The picture is sent as an attachment, Discord stores it itself. If it cannot be generated or Discord rejects the
    message with the picture, it goes out without a picture as it did up to 5.14.3. In the text of the version on
    GitHub, each language shows the three views; `melden.py` takes these lines out again for Discord. This is how long
-   the two texts get:
+   the two texts get, first those of the new version, then those of every included one:
 
    ```
-   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
+   python3 quelltext/werkzeug/version.py --notizen --seit 5.18.0 | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; print([(v[0] or 'neu', len(melden.text(v[2])), len(melden.text(v[3]))) for v in melden.versionen(sys.stdin.read())])"
    ```
+
+   Included versions (since 5.19.0): the text of a version lists in full every version that has been added since the
+   last release and never appeared on its own. `version.py --notizen --seit 5.18.0` puts their sections below its
+   own, per language under `#### Auch in dieser Version: 5.17.0 (29.12.2026)` and `#### Also in this version: …`,
+   newest first and with their subheadings one level lower. The workflow “Version veröffentlichen” asks GitHub for
+   the last released version itself. Nobody writes a paragraph „Auch in dieser Version“ by hand any more. If a
+   version is to be listed although it was already part of a released one (like 5.17.0, 5.16.0 and 5.15.2 for
+   5.19.0), the line `Im Versionstext auch / Also in the release text: 5.17.0, 5.16.0, 5.15.2` goes between the
+   heading of the section and `### Deutsch`. In Discord every included version gets a message of its own with two
+   cards after the main message (“Also in SC Cockpit 5.19.0: 5.17.0 (29.12.2026)”); only the main message is pinned.
+   The 4800 characters therefore apply per section, and an old section is no longer touched.
 
    In `LIESMICH.md` and `README.md`, a section “Neu in …” and “New in …” is added: directly above the newest one so
    far. These sections are no longer at the start but after „Wenn etwas nicht geht“ and “Troubleshooting”, before
@@ -531,7 +617,10 @@ that loses the switch `-version` or `/api/info` could no longer be installed by 
 
 The script for the message in Discord is tested without network against a rebuilt Discord:
 `python3 .github/discord/test_melden.py`. The test also checks whether the section of the current version in
-`CHANGELOG.md` has both languages, and since 5.14.3 it runs on every push (`pruefen.yml`).
+`CHANGELOG.md` has both languages, and since 5.14.3 it runs on every push (`pruefen.yml`). Since 5.19.0 the text of
+the version is tested by `python3 quelltext/werkzeug/test_version.py`: which versions a section brings along, the
+headings, the error cases and the step „Version prüfen“ from `version.yml` against a simulated `gh`. It runs on
+every push as well.
 
 ### Approval and provenance
 

@@ -1,7 +1,9 @@
 #!/bin/bash
 # Test-Spiel und Brücke (neu gebaut) starten. FRISCH=1 leert die Profile, MOCK=1 startet auch das Test-Spiel neu, SPRACHE=en stellt Englisch ein,
 # LOOK=leitstand stellt alle drei Profile auf diese Ansicht. Die Auswahl beim Start ist dabei abgestellt ("wahl":0), damit die
-# Prüfskripte unter / gleich die Ansicht bekommen; WAHL=1 lässt sie an.
+# Prüfskripte unter / gleich die Ansicht bekommen; WAHL=1 lässt sie an. Die reduzierte Kampfansicht (seit 5.19.0 ab Werk an) ist
+# in den Profilen ebenfalls abgestellt ("gefecht":{"an":0}), damit Kampf und Turret die gewohnte Fassung zeigen, für die diese
+# Skripte geschrieben sind; GEFECHT=1 lässt sie an.
 set -e
 if [ "$MOCK" = "1" ] || ! pgrep -f mock_game3.py >/dev/null; then
   M=$(cat /tmp/mock3.pid 2>/dev/null || true); [ -n "$M" ] && grep -qa mock_game3 /proc/$M/cmdline 2>/dev/null && kill $M || true; sleep 0.4
@@ -19,6 +21,7 @@ mkdir -p /tmp/sc5run
 if [ "$FRISCH" = "1" ] || [ -n "$LOOK" ]; then
   D=""; [ -n "$LOOK" ] && D="\"look\":\"$LOOK\""
   if [ "$WAHL" != "1" ]; then [ -n "$D" ] && D="$D,"; D="$D\"wahl\":0"; fi
+  if [ "$GEFECHT" != "1" ]; then [ -n "$D" ] && D="$D,"; D="$D\"gefecht\":{\"an\":0}"; fi
   [ -n "$D" ] && echo "{\"v\":1,\"pc\":1,\"netz\":2,\"profile\":[{\"daten\":{$D}},{\"daten\":{$D}},{\"daten\":{$D}}]}" > /tmp/sc5run/profile.json
 fi
 python3 - <<PY

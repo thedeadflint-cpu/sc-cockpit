@@ -8,10 +8,10 @@
    warn, rot, warnTinte, rotTinte, font und gewicht (Schrift der Daten), titel (Schrift der Überschriften), sk (Maßstab der Schrift).
    Was das Spiel nicht meldet, zeigt keine der Grafiken: Schemata sind als „Schema“ beschriftet. */
 import { klemme } from '../kern/engine.js';
-import { U, UF, G, NF0, NF1, zahl, sauber } from '../kern/zeichner.js';
+import { U, UF, G, NF0, NF1, zahl, sauber, dauer, strecke } from '../kern/zeichner.js';
 import { schiffsForm } from '../kern/draht.js';
 import { standVon } from '../kern/spur.js';
-import { STATUS_TEXT, DATEN, LAMPEN, datenAlt } from '../daten/modell.js';
+import { STATUS_TEXT, DATEN, LAMPEN, QT_WORT, datenAlt } from '../daten/modell.js';
 import { INJ, sitzText, raketenAbWerk, ohneLog } from './blaetter.js';
 
 const D = Math.PI / 180;
@@ -122,7 +122,8 @@ function kranz(k, cx, cy, r, kurs) {
 }
 
 /* ---------------------------------------------------------------- Listen und Tafeln
-   Zeilen: {z: [links, rechts], u, ur (zweite Zeile links und rechts), art, an (leuchtet), klick oder a (antippbar)}.
+   Zeilen: {z: [links, rechts], u, ur (zweite Zeile links und rechts), art, an (leuchtet), klick oder a (antippbar),
+   marke (ein Zeichen vor der Zeile, etwa „!“: So steht ein Zustand nicht allein in der Farbe)}.
    Die berührbaren Stellen liegen fest (listenFelder), die Liste malt ihre Zeilen genau dorthin.
    Eine Tafel ist eine Liste neben der Grafik (def.tafeln eines Blatts): Sie nennt mit reihen, wie viele Reihen sie zeigt,
    oder teilt sich mit den übrigen den Rest der Spalte. */
@@ -179,10 +180,11 @@ function liste(k) {
       else Z.text(x + w / 2, y + h / 2 + 4 * sk, gross(zl[0] || ''), st(P, flach ? 11 : 12, { farbe: tinte, aus: 'm', sperr: flach ? 0.6 : 1, max: w - 8 * sk, fett }));
       return;
     }
-    const { x, y, w } = zeilenOrt(M, i), h = M.zh - 1, by = y + (zwei ? Math.round(15.5 * sk) : Math.round(M.zh / 2 + 4 * sk)), ein = tipp ? 15 * sk : 3 * sk;
+    const { x, y, w } = zeilenOrt(M, i), h = M.zh - 1, by = y + (zwei ? Math.round(15.5 * sk) : Math.round(M.zh / 2 + 4 * sk)), ein = tipp || z.marke !== undefined ? 15 * sk : 3 * sk;
     if (druck) Z.flaeche(x, y, w, h, P.fein);
     if (zwei && i % M.reihen) Z.linie(x, y - 0.5, x + w, y - 0.5, P.dunkel, 1);
     if (tipp) Z.text(x + 3 * sk, by, '>', st(P, 12, { farbe: druck ? P.weiss : P.mittel }));
+    else if (z.marke) Z.text(x + 3 * sk, by, z.marke, st(P, 12, { farbe: z.art ? farbe : P.mittel }));
     let rb = 0; const rechts = zl.length > 1 ? gross(zl[1]) : '';
     if (rechts) {
       if (z.an !== undefined) { const bw = Math.min(w * 0.42, Z.breite(rechts, st(P, 12, { sperr: 0.8 })) + 16 * sk), bh = Math.min(Math.round(18 * sk), h - 2); rb = bw; if (z.an) Z.invers(x + w - bw, y + 1, bw, bh, rechts, st(P, 12, { flaeche: P.flaeche, tinte: P.tinte, aus: 'm', sperr: 0.8 })); else { Z.kasten(x + w - bw, y + 1, bw, bh, P.matt, 1); Z.text(x + w - bw / 2, by, rechts, st(P, 12, { farbe: P.mittel, aus: 'm', sperr: 0.8, max: bw - 6 })); } }
@@ -367,9 +369,10 @@ function kampf(k) {
 
 /* ---------------------------------------------------------------- Reduzierte Kampfansicht (Testfunktion; Schalter und Warnschwellen: GEFECHT in ui/gemeinsam.js)
    Kampf und Turret mit wenigen großen Werten. Links das Schiff groß im Schildring, an jeder Schildfläche ihr Stand als große
-   Zahl. Rechts sechs Felder (Rumpf, Schild, Waffen, Flugmodus, Decoy, Noise), darunter der Boost als Balken und die Anlagen,
-   die das Spiel als gestört meldet. Die Kopfzeile nennt die Bewaffnung ab Werk. Ein großes Warnbanner liegt genau über ihr
-   (bannerOrt in typ/c.js): So wechselt kein Wert seinen Platz, und keiner der großen wird verdeckt.
+   Zahl. Rechts sechs Felder (Rumpf, Schild, Waffen, Flugmodus, dazu in Kampf Decoy und Noise, in Turret Ankunft und Reststrecke),
+   darunter der Boost als Balken und die Anlagen, die das Spiel als gestört meldet. Die Kopfzeile nennt die Bewaffnung ab Werk.
+   Ein großes Warnbanner liegt genau über ihr (bannerOrt in typ/c.js): So wechselt kein Wert seinen Platz, und keiner der großen
+   wird verdeckt.
    Der Raketenwarner steht solange klein im Fenster „Schiff“ (maleSchiff in typ/c.js), das Schiff also nur einmal auf dem Schirm.
    Hier bewegt sich nichts: Das Bild entsteht nur neu, wenn sich ein Wert ändert. Gelb und Rot folgen den Warnschwellen aus den
    Optionen. Ob Waffen bereit sind, färbt nichts (siehe GEFECHT). */
@@ -437,8 +440,11 @@ function gefecht(k) {
     Z.kasten(x, y, tw, th, stufe ? farbe : da ? P.matt : P.dunkel, stufe === 2 ? 2 : 1);
     Z.text(x + 10 * sk, y + 20 * sk, name, st(P, 10.5, { farbe: stufe ? farbe : P.mittel, sperr: 1.6, max: tw - 44 * sk }));
     if (stufe === 1 || (stufe === 2 && blink)) Z.flaeche(x + tw - 22 * sk, y + 10 * sk, 12 * sk, 12 * sk, farbe); else if (stufe === 2) Z.kasten(x + tw - 22 * sk, y + 10 * sk, 12 * sk, 12 * sk, farbe, 1);
-    const b = Z.text(x + 10 * sk, y + th - 30 * sk, wert, st(P, 54, { farbe, gewicht: 700, sperr: 0.5, max: tw - 20 * sk - (einheit ? 34 * sk : 0) }));
-    if (einheit && da) Z.text(x + 17 * sk + b, y + th - 30 * sk, einheit, st(P, 20, { farbe: stufe ? farbe : P.klar }));
+    const es = st(P, 20, { farbe: stufe ? farbe : P.klar }), eb = einheit.length > 1 ? Z.breite(einheit, es) + 7 * sk : einheit ? 34 * sk : 0;   // „%“ hat einen festen Platz, eine Längeneinheit ihren gemessenen
+    const platz = tw - 20 * sk - eb, ws = st(P, 54, { farbe, gewicht: 700, sperr: 0.5, max: platz }), eng = Z.breite(wert, { ...ws, sperr: 0, px: ws.px * 0.62 });
+    if (eng > platz) { ws.sperr = 0; ws.px *= 0.61 * platz / eng; }   // eine Zahl wird nie gekürzt: Reicht die kleinste Stufe der Schrift nicht, schrumpft sie weiter
+    const b = Z.text(x + 10 * sk, y + th - 30 * sk, wert, ws);
+    if (einheit && da) Z.text(x + 17 * sk + b, y + th - 30 * sk, einheit, es);
     if (neben) Z.text(x + 10 * sk, y + th - 10 * sk, neben, st(P, 10.5, { farbe: nebenFarbe || P.klar, sperr: 0.8, max: tw - 20 * sk }));
   };
   const rumpf = W.rumpf, gang = zahl(rumpf) ? GEFECHT.rumpfGang() : null, bereit = L.filter(q => q.bereit).length, ohne = L.filter(q => !q.an).length, nav = W.mm === 'NAVIGATION', spult = nav && !W.bereit;
@@ -447,8 +453,15 @@ function gefecht(k) {
   kachel(1, G('Schild gesamt'), !S.da ? NV : zahl(S.ges) ? String(Math.round(S.ges)) : '--', '%', GEFECHT.stufe('schild', S.da ? S.ges : null), schwach && S[schwach[0]] < 99.5 ? G('Schwächste Seite') + ': ' + G(schwach[1]) : '');
   kachel(2, G('Waffen bereit'), L.length ? bereit + ' / ' + L.length : '--', '', 0, !L.length ? '' : ohne ? ohne + ' ' + G('Ohne Strom') : W.op === 'MISSILE' ? G('Raketenmodus aktiv') : '');
   kachel(3, G('Flugmodus'), W.modus && W.modus !== '--' ? W.modus : '--', '', spult ? 1 : 0, nav ? G(W.bereit ? 'Bereit' : 'Spult') : '');
-  kachel(4, 'DECOY', zahl(W.taeusch) ? String(W.taeusch) : '--', '', GEFECHT.stufe('decoy', W.taeusch), '');
-  kachel(5, 'NOISE', zahl(W.stoer) ? String(W.stoer) : '--', '', GEFECHT.stufe('noise', W.stoer), '');
+  // Die zwei unteren Felder: in Kampf die Gegenmaßnahmen, in Turret die Reise, damit am Geschütz jeder sieht, wohin der Sprung geht und wie lange er noch dauert
+  if (k.def.id === 'gefechtTurm') {
+    const Q = W.sprung, los = Q.zs === 'ALIGNING' || Q.zs === 'TRAVELING', [weg, einheit = ''] = strecke(Q.rest).split(/ (.*)/);   // ein Ziel ohne Namen meldet das Spiel nicht
+    kachel(4, G('Ankunft in'), zahl(Q.eta) ? dauer(Q.eta) : '--', '', 0, Q.ziel ? gross(Q.ziel) : Q.zs && !los ? G('Kein Ziel') : '');
+    kachel(5, G('Reststrecke'), weg, gross(einheit), 0, los ? G(QT_WORT[Q.zs]) : '');
+  } else {
+    kachel(4, 'DECOY', zahl(W.taeusch) ? String(W.taeusch) : '--', '', GEFECHT.stufe('decoy', W.taeusch), '');
+    kachel(5, 'NOISE', zahl(W.stoer) ? String(W.stoer) : '--', '', GEFECHT.stufe('noise', W.stoer), '');
+  }
   // Boost: Balken mit den Marken der beiden Warnschwellen
   const oy = by0 + 3 * (th + gap), bo = W.boost, bz = zahl(bo), bst = GEFECHT.stufe('boost', bo), bf = !bz ? P.matt : stufenFarbe(P, bst, W.boostAn ? P.weiss : P.klar), hy = oy + 28 * sk, hh = 18 * sk;
   const bb = Z.text(bx, oy + 18 * sk, 'BOOST', st(P, 10.5, { farbe: bst ? bf : P.mittel, sperr: 1.6 }));

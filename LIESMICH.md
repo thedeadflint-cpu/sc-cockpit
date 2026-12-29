@@ -1,4 +1,4 @@
-# SC Cockpit 5.17.0
+# SC Cockpit 5.20.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -228,8 +228,9 @@ Spieldaten und sind in beiden Sprachen englisch.
 
 **Quantensprung.** Beim Ausrichten und im Sprung ziehen Sterne als Streifen vorbei. In der
 klassischen Ansicht laufen die Sterne hinter den Fluginstrumenten. Die Blätter des Leitstands zeigen
-Ziel, Ankunft und Reststrecke im Feld „Ziel“ (Blatt „Leitstand“) und im Feld „Quantumantrieb“ (Blätter
-Quantum und Turret). Ist der Sprung vorbei, steht wieder alles still.
+Ziel, Ankunft und Reststrecke im Feld „Quantum“ (Blatt „Leitstand“), im Feld „Quantumantrieb“ (Blatt Quantum und das
+gewohnte Blatt Turret) und unter „Kampfwerte“ (Blatt Turret der reduzierten Kampfansicht). Ist der Sprung vorbei,
+steht wieder alles still.
 
 **Abgebrochener Quantensprung.** Endet ein Sprung, obwohl laut der letzten Meldung des Spiels noch mindestens fünf
 Sekunden und 50 km offen waren, erscheint in allen Ansichten für drei Sekunden ein großer roter Hinweis in der Mitte:
@@ -342,6 +343,70 @@ Triebwerke aus, bietet die Karte zusätzlich „Flugbereit“ an. Gefragt
 wird im Pilotensitz, nicht als Schütze oder Mitflieger. Reparieren selbst bietet das Spiel
 nicht als Aktion an.
 
+**Vorflugcheck.** Seit 5.20 zeigen alle drei Ansichten am Boden Zeile für Zeile, ob das Schiff startklar ist, jede
+Zeile mit Ampel. Der Vorflugcheck zeigt nur an: Er sendet nichts an das Spiel und löst nichts aus. Er ist ab Werk an.
+Schalter, Grenzen und Soll gehören zum Profil und gelten damit in allen drei Ansichten.
+
+| Zeile | Was dasteht | Gelb | Rot |
+|---|---|---|---|
+| Schilde | Stand in Prozent | bei 95 % oder weniger | bei 50 % oder weniger, und wenn die Schildgeneratoren aus sind |
+| Rumpf | Stand in Prozent | bei 99 % oder weniger | bei 75 % oder weniger |
+| Wasserstoff | Füllstand in Prozent | bei 90 % oder weniger | bei 25 % oder weniger |
+| Quantum | Füllstand in Prozent | bei 90 % oder weniger | bei 20 % oder weniger |
+| Waffen | gemeldete Waffen gegen dein Soll, etwa „6 / 6“ | es sind mehr Waffen als im Soll | eine Waffe aus dem Soll fehlt |
+| Decoys und Noise | Bestand gegen das Soll, etwa „14 / 48“ | unter dem Soll | bei einem Viertel des Solls oder weniger |
+| Türen | „offen“ oder „geschlossen“ | offen | nie |
+| Anlagen | „an“, oder was aus ist: Kraftwerk, Triebwerke, Kühlung | eine ist aus | nie |
+| Warnleuchten | Störungen und Hinweise an Energie, Kühlung, Triebwerken, Waffen, Schildgeneratoren, Quantum-Antrieb und Radar | nie | eine Störung |
+
+- **Soll:** Was an Waffen, Decoys und Noise an Bord sein soll, weiß das Spiel nicht. Du merkst es dir selbst: Steht
+  das Schiff so da, wie du starten willst, tippst du „Soll merken“. Gemerkt werden die Waffen nach Art und Zahl und
+  die Zahl der Decoys und Noise. Das Soll gilt je Schiff und Sitz, denn ein Turmsitz meldet andere Waffen als der
+  Pilotensitz. Entspricht der Zustand dem Soll, steht dort „Soll gemerkt“. Ein vorhandenes Soll ersetzt erst der
+  zweite Tipp innerhalb von dreieinhalb Sekunden („Soll ersetzen?“). Ein Profil behält 20 Soll-Zustände, danach
+  weicht der älteste.
+- **Ohne eigenes Soll** gilt für Decoys und Noise der Bestand ab Werk aus den Schiffsdaten („Soll ab Werk“). Das gilt
+  auch, wenn du mit leeren Werfern „Soll merken“ tippst. Die Waffen bleiben ohne Wertung („6, kein Soll“). Kennt SC
+  Cockpit zu einem Schiff keinen Bestand ab Werk, bleiben auch Decoys und Noise ohne Wertung.
+- **Ohne Wertung** heißt: Die Zeile steht da, zählt aber nicht als offen. So steht es bei allem, was das Spiel nicht
+  meldet oder wozu ein Soll fehlt, und bei einem Hinweis der Warnleuchten („Hinweis: Waffen“). Hinweise schaltet das
+  Spiel auch ohne erkennbaren Grund, siehe „Meldungen der Waffen“. Eine Störung ist rot. Sind es mehr, als in die
+  Zeile passen, steht der Rest als Zahl da: „Störung: Kühlung, Triebwerke, +2“. In Klassik und Leitstand nennt der
+  Mauszeiger auf der Zeile alle.
+- **Nicht allein die Farbe:** In Klassik und Leitstand ist Grün eine gefüllte Raute, Gelb eine leere Raute, Rot ein
+  Kreuz und „ohne Wertung“ ein Strich. In Typ-79-C steht vor der Zeile „+“, „!“, „X“ oder „?“.
+- **Klassik:** Das Fenster „Checkliste“ zeigt am Boden den Vorflugcheck statt der festen Liste „Vor dem Start“: oben
+  „Vorflugcheck: 2 offen“ oder „Vorflugcheck: alles klar“, darunter die Zeilen, im Kopf des Fensters der Knopf „Soll
+  merken“. Daneben steht, wogegen verglichen wird: „Soll vom 29.12.2026“, „Soll ab Werk“ oder „kein Soll gemerkt“.
+  In einem schmalen Fenster weicht diese Angabe dem Knopf. Das Fenster ist in der Anordnung ab Werk ausgeblendet.
+  Darum steht bei den Fluginstrumenten neben „Boden“ das neue Feld „Vorflugcheck“ mit „alles klar“ oder der Zahl der
+  offenen Zeilen und ihren Namen, die roten zuerst. Ein Tipp auf das Feld blendet die Checkliste ein und wieder aus.
+  Der Reiter „Turret“ hat das Fenster nicht.
+- **Leitstand:** Das Feld „Checkliste“ im Blatt „Flug“ zeigt den Vorflugcheck. Im Blatt „Leitstand“ steht es am Boden
+  an der Stelle des Felds „Quantum“. Eine Sekunde nach dem Aufsetzen wechselt das Blatt dorthin, eine Sekunde nach dem
+  Abheben zurück. Neben dem Knopf „Soll merken“ hat die Angabe zum Soll dort keinen Platz.
+- **Typ-79-C:** Der Vorflugcheck ist am Boden die erste Seite der Tafel mit den Schiffsdaten (Blätter „Lage“,
+  „Bergbau“ und „Strahl“), die Schiffsdaten folgen als nächste Seite. Oben steht „Vorflugcheck“ und „2 offen“ oder
+  „alles klar“, unten die Angabe zum Soll. Die Zeile „Soll merken, antippen“ merkt das Soll. Mit „Bedienung sperren“
+  ist auch diese Zeile gesperrt.
+- **Hinweis beim Abheben:** Hebst du im Pilotensitz ab, während eine Zeile rot ist, nennt eine Meldung einmal, welche.
+  Klassik und Leitstand zeigen die Meldung „Vorflugcheck offen“, Typ-79-C ein gelbes Banner für sieben Sekunden und
+  die Zeilen im Fernschreiber, mit eingeschalteten Tönen dazu den Hinweiston. Gewertet wird der letzte Stand am
+  Boden. Der Hinweis kommt nur, wenn das Schiff vorher fünf Sekunden stand, höchstens einmal je Minute, und nicht,
+  wenn das Spiel dazwischen länger als zehn Sekunden schwieg. Gelbe Zeilen lösen ihn nicht aus.
+- **Einstellen** (Optionen, „Vorflugcheck“): den Vorflugcheck ganz ausschalten, den Hinweis beim Abheben ausschalten,
+  jede Zeile einzeln abwählen, je Wert die Grenzen „gelb ab“ und „rot ab“ setzen und einzelne Soll-Zustände wieder
+  vergessen. „Ab“ heißt: bei diesem Wert oder darunter, verglichen wird die ganze Zahl auf dem Schirm. Bei Decoys und
+  Noise ist der Wert der Anteil am Soll in Prozent, abgerundet: Mit der Vorgabe 99 ist alles unter dem Soll gelb. Rot
+  liegt nie über Gelb. „Grenzen zurücksetzen“ stellt die Vorgabe wieder her. Die Grenzen gelten nur für den
+  Vorflugcheck. Ausgeschaltet oder ohne gewählte Zeile zeigt die Checkliste wieder „Vor dem Start“, das Feld bei den
+  Fluginstrumenten fehlt, der Leitstand behält „Quantum“, und Typ-79-C zeigt gleich die Schiffsdaten.
+- **Was der Vorflugcheck nicht weiß:** Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise
+  meldet es nur an einem Platz mit Waffensteuerung. An einem anderen Platz steht dort „nicht gemeldet“, und „Soll
+  merken“ fehlt. Die Türen meldet es als einen Zustand für das ganze Fahrzeug. Hinweise und Störungen der Triebwerke
+  zählen nur im SCM-Modus, siehe „Meldungen der Triebwerke“. Mit dem echten Spiel ist der Vorflugcheck noch nicht
+  geprüft: Ob das Spiel am Boden alle Waffen meldet und ob die Grenzen ab Werk passen, zeigt erst der Flug.
+
 **Bildstörung bei Treffern.** Verliert der Rumpf auf einen Schlag 2 % oder mehr, ruckt das Bild kurz, in Typ-79-C
 stört kurz das Bild der Röhre. Der Schalter ist unabhängig von den Animationen und heißt seit 5.13 in allen Ansichten
 gleich (in Klassik und Leitstand hieß er „Ruckeln bei Treffern“):
@@ -382,9 +447,12 @@ aus, steht dort gelb „Waffenenergie aus“.
 - Ob Bergbaulaser und Bergungsköpfe im Spiel an der Waffenenergie hängen, konnte ich nicht belegen. Der gelbe
   Hinweis nennt deshalb nur den Zustand und rät zum Prüfen.
 
-**Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“:
-Reise mit Ziel, Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel
-und der Zustand der Komponenten fehlen dort bewusst.
+**Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“. Seit 5.19
+zeigt sie von Haus aus die reduzierte Kampfansicht (siehe „Reduzierte Kampfansicht (Testfunktion)“): Schiff und
+Schilde groß, daneben Rumpf, Waffen und Flugmodus, darunter die Reise mit „Ankunft in“, Ziel und „Reststrecke“.
+Schaltest du die reduzierte Kampfansicht aus, steht dort die gewohnte Turret-Ansicht: die Reise mit Ziel,
+Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel und der Zustand der
+Komponenten fehlen in der gewohnten Turret-Ansicht bewusst.
 
 Zwei Ausnahmen seit 5.6.1:
 
@@ -477,19 +545,27 @@ Spiel ihn meldet, und eine Schätzung darüber hinaus:
 - Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
 
 **Reduzierte Kampfansicht (Testfunktion).** Seit 5.17 gibt es für die Reiter „Kampf“ und „Turret“ eine zweite Fassung
-mit wenigen großen Werten, die sich im Gefecht mit einem kurzen Blick lesen lassen. Sie ist ab Werk aus. Du schaltest
-sie in den Optionen unter „Testfunktionen“ ein. Der Schalter gehört zum Profil und gilt damit in allen drei
-Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
+mit wenigen großen Werten, die sich im Gefecht mit einem kurzen Blick lesen lassen. Seit 5.19 ist sie ab Werk an,
+auch für bestehende Profile. Zur gewohnten Ansicht schaltest du im Menü zurück: Optionen, „Testfunktionen“,
+„Reduzierte Kampfansicht“ ausschalten. Der Schalter gehört zum Profil und gilt damit in allen drei Ansichten.
+Ausgeschaltet steht alles wieder wie vor 5.17. Wer den Schalter in 5.17 oder 5.18 schon benutzt hat, behält seine
+Wahl.
 
 - **Was sie zeigt:** Das Schiff steht mit seinem Schildring groß in der Mitte, an jeder Schildfläche ihr Stand als
   große Zahl. Daneben stehen wenige große Werte: der Rumpf mit seiner Veränderung über die letzten zehn Sekunden
   („−16 % in 10 s“ oder „Stabil“), der Schild gesamt (in Leitstand und Typ-79-C mit der schwächsten Seite), „Waffen
-  bereit“ (wie viele der gemeldeten Waffen bereit melden), Flugmodus, Decoys, Noise und der Boost als Balken. Dazu
-  kommen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet. Im Leitstand stehen sie wie immer
-  links in der Meldung. Der Raketenwarner steht klein daneben. Die Raketenwarnung selbst bleibt, wie sie ist.
+  bereit“ (wie viele der gemeldeten Waffen bereit melden), Flugmodus, in Kampf Decoys und Noise, in Turret
+  stattdessen die Reise, und der Boost als Balken. Dazu kommen die Warnleuchten, die das Spiel gerade als Hinweis
+  oder Störung meldet. Im Leitstand stehen sie wie immer links in der Meldung. Der Raketenwarner steht klein
+  daneben. Die Raketenwarnung selbst bleibt, wie sie ist.
   Schweigt das Spiel länger als zehn Sekunden, ist eine Raketenwarnung zurückgenommen (seit 5.15.2). Entwarnung gibt
   die Anzeige dann nicht: Der Raketenwarner sagt „Keine Daten“ statt „Keine Bedrohung“, und wo keine Warnleuchte zu
   nennen ist, steht ebenfalls „Keine Daten“.
+- **Turret:** Wo Kampf Decoys und Noise zeigt, steht in Turret seit 5.19 die Reise: „Ankunft in“ mit dem Ziel
+  darunter und „Reststrecke“, darunter beim Ausrichten und im Sprung der Zustand des Antriebs. So sieht am Geschütz
+  jeder wie in der gewohnten Turret-Ansicht, wohin der Sprung geht und wie lange er noch dauert. Ankunft und
+  Reststrecke meldet das Spiel nur im Sprung, das Ziel beim Ausrichten und im Sprung und nur, wenn es einen Namen
+  hat. Sonst steht dort „—“ und ohne Sprung „kein Ziel“. Diese beiden Felder färbt keine Grenze.
 - **Typ-79-C:** Kampf und Turret haben dann ein zusätzliches erstes Blatt „Übersicht“. Das gewohnte Blatt („Waffen“
   oder „Turm“) bleibt als zweites: Ein zweiter Tipp auf den Reiter oder die Blattmarke wechselt dorthin. Solange die
   Übersicht gezeigt wird, steht der kleine Raketenwarner im Fenster „Schiff“, wo sonst das Schiffsbild steht. Das
@@ -516,16 +592,17 @@ Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
   „Ab“ heißt: bei diesem Wert oder darunter. Verglichen wird die ganze Zahl, die auf dem Schirm steht. Rot liegt nie
   über Gelb: Schiebst du eine Grenze über die andere, rückt die andere mit. „Grenzen zurücksetzen“ stellt die Vorgabe
   wieder her. Die Grenzen färben nur die reduzierte Kampfansicht. Alle anderen Fenster und Blätter behalten ihre festen
-  Grenzen. Am Balken des Boosts zeigen zwei Marken, wo die Grenzen liegen.
+  Grenzen. Am Balken des Boosts zeigen zwei Marken, wo die Grenzen liegen. Decoys und Noise stehen nur in Kampf: In
+  Turret wirken ihre Grenzen deshalb nicht.
 - **Nicht allein die Farbe:** Ein gelbes Feld hat zusätzlich ein kleines gefülltes Quadrat in der Ecke, ein rotes
   einen dickeren Rahmen und ein Quadrat, das etwa einmal je Sekunde blinkt. Die Zahl selbst steht still. An den
   Schildflächen ist die Zahl im Leitstand dann farbig hinterlegt, in Typ-79-C steht ein Quadrat neben dem Namen der
   Seite, und in der Klassik zeigt der Ring den Stand wie gewohnt in Segmenten.
 - **Was keine Grenze färbt:** „Waffen bereit“. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am
   echten Spiel noch nicht beobachtet. Der Flugmodus wird nur gelb, solange der NAV-Modus noch spult.
-- **Warum Testfunktion:** Anordnung und Grenzen ab Werk sind am echten Spiel noch nicht erprobt. Die Funktion kann
-  sich mit einer späteren Version ändern oder wieder entfallen. Sie bringt keine neuen Töne mit, und wie jede Ansicht
-  sendet sie von sich aus nichts an das Spiel.
+- **Warum Testfunktion:** Anordnung und Grenzen ab Werk sind am echten Spiel noch nicht erprobt. Das gilt auch,
+  seit sie mit 5.19 die Vorgabe ist. Die Funktion kann sich mit einer späteren Version ändern oder wieder entfallen.
+  Sie bringt keine neuen Töne mit, und wie jede Ansicht sendet sie von sich aus nichts an das Spiel.
 
 
 ## Flugschreiber
@@ -637,8 +714,9 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
+| Vorflugcheck | „Vorflugcheck am Boden“ (ab Werk an), „Hinweis beim Abheben mit roter Zeile“, je Zeile ein Schalter, je Wert die Grenzen „gelb ab“ und „rot ab“ mit „Grenzen zurücksetzen“, dazu die Liste „Gemerktes Soll“ mit „Dieses Soll vergessen“. Siehe „Vorflugcheck“ |
 | Flugschreiber | „Flugschreiber öffnen“, Dauer der Aufzeichnung (1, 5 oder 10 Minuten), „Nach dem Tod einblenden“, „Aufzeichnung leeren“, siehe „Flugschreiber“ |
-| Testfunktionen | neu und am echten Spiel noch nicht erprobt, ab Werk aus: „Reduzierte Kampfansicht“ und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
+| Testfunktionen | neu und am echten Spiel noch nicht erprobt: „Reduzierte Kampfansicht“ (seit 5.19 ab Werk an; ausgeschaltet zeigen Kampf und Turret die gewohnte Ansicht) und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
 | Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
 | Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
@@ -737,12 +815,12 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 
 | Blatt | Felder |
 |---|---|
-| Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Tanks und Ziel |
-| Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
-| Kampf | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
+| Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Quantum mit Antrieb und Ziel. Am Boden steht statt „Quantum“ die Checkliste mit dem Vorflugcheck |
+| Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste (am Boden der Vorflugcheck) |
+| Kampf und Turret (seit 5.19 ab Werk: reduzierte Kampfansicht) | Schild mit großer Draufsicht des Schiffs im Ring der Schildflächen, Kampfwerte (in Turret mit Ankunft, Ziel und Reststrecke statt Decoys und Noise), Raketenabwehr, Boost, Zustand |
+| Kampf, gewohnte Ansicht (reduzierte Kampfansicht aus) | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
 | Interdiction oder EMP (nur auf diesen Schiffen) | Gerät mit Werten ab Werk, Reichweite als Draufsicht, eigene Uhr, „Vor dem Auslösen“, Zustand |
-| Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
-| Kampf und Turret mit der Testfunktion „Reduzierte Kampfansicht“ | Schild mit großer Draufsicht des Schiffs im Ring der Schildflächen, Kampfwerte, Raketenabwehr, Boost, Zustand |
+| Turret, gewohnte Ansicht (reduzierte Kampfansicht aus) | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
 | Scan, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
 | Bergbau | das Feld Bergbau mit den Tasten, Polardiagramm der Schilde, Instrumente, Zustand |
 | Quantum | Quantumantrieb, Schiffsdaten, Tanks, Flugschreiber, Zustand |
@@ -815,7 +893,7 @@ direkt.
 | Reiter | Blätter |
 |---|---|
 | Auto | folgt dem Modus im Spiel |
-| Flug | Lage: die Fluganzeige mit Kompassring, Tempo, Höhe, Steigrate, G-Last und Boost; daneben Assistenten und Schiffsdaten |
+| Flug | Lage: die Fluganzeige mit Kompassring, Tempo, Höhe, Steigrate, G-Last und Boost; daneben Assistenten und Schiffsdaten, am Boden mit dem Vorflugcheck als erster Seite |
 | Kampf | Waffen: Raketenwarner, Bordwaffen mit Werten ab Werk, Feuerkraft nach Entfernung, Raketen, Täuschkörper. Auf Schiffen mit Störgerät oder EMP dazu Interdiction oder EMP |
 | Turret | Turm: wie Kampf, mit den Befehlen des Turms |
 | Scan | Scan |
@@ -827,8 +905,9 @@ direkt.
 | Trading | Routen, Logbuch, Finanzen |
 | Inventar | Blueprints, Schiffe |
 
-Mit der Testfunktion „Reduzierte Kampfansicht“ (Optionen, „Testfunktionen“) steht in Kampf und Turret das Blatt
-„Übersicht“ davor, siehe „Reduzierte Kampfansicht (Testfunktion)“.
+Seit 5.19 steht in Kampf und Turret von Haus aus das Blatt „Übersicht“ der reduzierten Kampfansicht davor, die
+Blätter der Tabelle folgen als zweites. Ausschalten lässt sich das unter Optionen, „Testfunktionen“, siehe
+„Reduzierte Kampfansicht (Testfunktion)“.
 
 **Was die Grafik zeigt und was nicht:**
 
@@ -998,13 +1077,52 @@ kaUEC/h aus, und das Kassenbuch bucht mit. Auch ohne Plan wird jeder Handel erfa
 steht nur das beste Ziel in der Liste. Im Filter wählst du
 ein anderes bisher geflogenes Schiff, Menge, Budget, Systeme, Sortierung (Gewinn, kaUEC/h, Rendite,
 Investition, Weg) und ob Lagerbestand oder Nachfrage ignoriert werden. „An Bord“ zeigt die besten
-Verkaufsorte für Fracht, die du schon hast. kaUEC/h (tausend aUEC je Stunde) ist eine
-Schätzung für die ganze Rundreise: Flugzeit hin und zurück plus 10 Minuten zum Be- und Entladen, im
-Filter änderbar. Die Flugzeit ist aus der Entfernung laut UEX und aus Tempo und Beschleunigung des
+Verkaufsorte für Fracht, die du schon hast.
+
+**Rundreise und Rückfracht.** Jede Route ist als Rundreise gerechnet: mit der Ware hin und zurück zum Einkaufsort. Mit
+„Rückfracht“ (Taste über der Liste, ab Werk an) sucht SC Cockpit am Ziel die Ware, die am Einkaufsort am meisten
+einbringt. Oben rechts steht dann der Gewinn hin und zurück, darunter die Rückfracht mit ihrem Anteil. Sie zählt nur
+mit, wenn die Rundreise damit je Stunde mehr bringt, denn das zweite Be- und Entladen kostet Zeit. Im Fenster der Route
+stehen beide Ladungen einzeln, und „Als Plan übernehmen“ legt auf Wunsch beide Pläne an. Für den Einkauf der
+Rückfracht rechnet SC Cockpit mit dem Geld, das nach dem Verkauf der Hinfracht da ist. Der Filter für die Systeme gilt
+für das Ziel; der Rückweg führt immer zum Einkaufsort.
+
+kaUEC/h (tausend aUEC je Stunde) ist eine Schätzung für die ganze Rundreise: Gewinn hin und zurück, geteilt durch
+Flugzeit hin und zurück plus 10 Minuten zum Be- und Entladen je Ladung, im Filter änderbar. Leer zurück zählt nur der
+Flug. Die Flugzeit ist aus der Entfernung laut UEX und aus Tempo und Beschleunigung des
 Quantumantriebs gerechnet, den das Schiff ab Werk hat. Die ETA der UEX-Website steht zum Vergleich in den
 Einzelheiten einer Route; UEX rechnet sie für jedes Schiff mit demselben Durchschnittstempo. Start, Landung und Sprungpunkte kommen dazu,
-und zwischen Orten am selben Planeten zählt UEX keine Strecke, die Schätzung ist dort also zu gut. Im
-Trading-Log zählt dagegen die gemessene Zeit vom Einkauf bis zum Verkauf, ohne Rückflug.
+und zwischen Orten am selben Planeten zählt UEX keine Strecke, die Schätzung ist dort also zu gut.
+
+**Eigene Routen: gemessene Dauer.** Bei jedem Handel, den SC Cockpit in der `Game.log` erkennt, misst es die Zeit vom
+Einkauf bis zum letzten Verkauf. Darin stecken Beladen, Start, Flug, Sprungpunkte, Landung, Wartezeiten und Pausen;
+die reine Ladezeit lässt sich daraus nicht ablesen. „Eigene Routen“ (Taste bei den Trading-Logs) zeigt je Route und
+Schiff die Zahl der Durchgänge, die typische Dauer, den typischen Gewinn und kaUEC/h. Typisch heißt Median der letzten
+20 Durchgänge: Eine einzelne Unterbrechung verfälscht ihn kaum, anders als den Durchschnitt. Ab drei Durchgängen mit
+demselben Schiff rechnet das Handelspotenzial auf dieser Strecke mit der gemessenen Dauer statt mit der Schätzung;
+hinter kaUEC/h steht dann die Zahl der Durchgänge, etwa „(12×)“. Den leeren Rückweg einer gemessenen Strecke schätzt
+SC Cockpit als gemessene Dauer ohne die Ladezeit aus dem Filter. Gemessene Strecken zeigen meist weniger kaUEC/h als
+nie geflogene: In der Messung stecken Start, Landung und Wartezeiten, die die Schätzung nicht kennt. Es zählt nur, was
+an einem einzigen anderen Ort ganz verkauft wurde. Von Hand Eingetragenes, Durchgänge mit verlorener Fracht und solche
+unter einer Minute oder über drei Stunden zählen nicht; zwei Waren auf derselben Fahrt sind ein Durchgang. Abschalten:
+Filter, „Gemessene Dauer meiner eigenen Routen nutzen“.
+
+**Filter für Orte, Geld, Preise und Kisten.** Die Taste „Filter“ zeigt, wie viele Filter gerade wirken.
+
+- „Nur Orte mit automatischem Be- und Entladen“: nach den Angaben von UEX. Am 29.12.2026 hatten das alle Städte, die
+  meisten Raumstationen und kein Außenposten.
+- „Keine Orte auf Planeten und Monden“: Es bleiben Raumstationen und Levski.
+- „Ort ausschließen“: nimmt einen Ort als Einkaufs- und als Verkaufsort aus allen Routen, auch für die Rückfracht und
+  für Fracht an Bord. Im Fenster einer Route geht das mit einem Tipp, im Filter lässt du ihn wieder zu.
+- „Mindestreserve“: So viel bleibt auf dem Konto, eingekauft wird nur mit dem Rest.
+- „Preise höchstens so alt“: lässt Preise aus, deren Meldung älter ist als die gewählte Zeit (12 Stunden bis 7 Tage).
+- „Nur Kisten ab“ 8, 16, 24 oder 32 SCU: UEX meldet je Ware und Terminal, in welchen Kistengrößen gehandelt wird. Die
+  Menge einer Route ist immer so gerechnet, dass sie sich aus Kisten zusammensetzen lässt, die beide Orte handeln;
+  bleibt deshalb Frachtraum frei, steht „Begrenzt durch: Kistengröße“ dabei. Mit dem Filter zählen nur Kisten ab der
+  gewählten Größe, das verkürzt das Laden von Hand. Routen, zu denen UEX keine Größen meldet, fallen dann heraus.
+  Nimmt das Ziel nur kleinere Kisten, als der Einkaufsort anbietet, warnt das Fenster der Route.
+
+Im Trading-Log zählt die gemessene Zeit vom Einkauf bis zum Verkauf, ohne Rückflug.
 
 **Trading-Logs.** Jeder Vorgang ist geplant, offen, teilweise verkauft, abgeschlossen oder verloren.
 Bei mehreren Käufen derselben Ware wird der älteste zuerst verkauft. „🐞 Bug“ bucht
@@ -1282,6 +1400,9 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   Ordner, trage ihn in `sc-cockpit.json` unter `sc_ordner` ein, zum Beispiel
   `"D:\\Spiele\\StarCitizen"`.
 - **Tasten sind blass**: „Game Telemetry Actions“ im Spiel einschalten.
+- **Kampf und Turret sehen seit 5.19 anders aus**: Die reduzierte Kampfansicht ist jetzt ab Werk an. Zur gewohnten
+  Ansicht geht es unter Optionen, „Testfunktionen“: „Reduzierte Kampfansicht“ ausschalten. Die Wahl gilt für das
+  Profil in allen drei Ansichten. In der Klassik kommt damit auch deine eigene Anordnung der Fenster zurück.
 - **Das Update meldet etwas zum Herkunftsnachweis**: Es wurde nichts eingebaut, die bisherige Version läuft weiter.
   Was die Meldungen bedeuten und wie du von Hand aktualisierst, steht unter „Updates“.
 - **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Optionen, Programm, am PC), spielen, danach „Messprotokoll
@@ -1380,6 +1501,77 @@ führst du in allen Ansichten über die Optionen vor.
   Raketenwarnung verschwindet dann nicht stillschweigend.
 - **Geprüft nur mit dem nachgebauten Spiel.** Wie das echte Spiel Treffer, Schilde und den Tod zeitlich meldet, zeigt
   erst ein Flug.
+
+## Neu in 5.20.0
+
+Neu ist der Vorflugcheck: Am Boden zeigen alle drei Ansichten Zeile für Zeile mit Ampel, ob das Schiff startklar
+ist. Genauer steht es unter „Vorflugcheck“.
+
+- **Zehn Zeilen mit Ampel:** Schilde, Rumpf, Wasserstoff, Quantum, Waffen, Decoys, Noise, Türen, Anlagen und
+  Warnleuchten, jede grün, gelb oder rot. Der Vorflugcheck zeigt nur an und löst nichts aus. Er ist ab Werk an und
+  lässt sich in den Optionen unter „Vorflugcheck“ ausschalten.
+- **Eigenes Soll je Schiff und Sitz:** „Soll merken“ hält fest, welche Waffen und wie viele Decoys und Noise an Bord
+  sein sollen. Danach steht dort etwa „Waffen 6 / 6“, „Decoys 14 / 48“, „Noise 0 / 5“. Ohne eigenes Soll gilt für
+  Decoys und Noise der Bestand ab Werk, die Waffen bleiben ohne Wertung.
+- **Wo er steht:** in der Klassik im Fenster „Checkliste“ und kurz im neuen Feld „Vorflugcheck“ bei den
+  Fluginstrumenten, im Leitstand im Feld „Checkliste“ der Blätter „Leitstand“ und „Flug“, in Typ-79-C als erste Seite
+  bei den Schiffsdaten.
+- **Einstellbar:** Jede Zeile lässt sich abwählen, und die Grenzen für Gelb und Rot stellst du je Wert selbst ein.
+- **Hinweis beim Abheben:** Hebst du mit einer roten Zeile ab, nennt eine Meldung einmal, was rot war. Abschaltbar.
+- **Geändert:** Die Checkliste von Klassik und Leitstand zeigt am Boden den Vorflugcheck statt der festen Liste „Vor
+  dem Start“. Im Blatt „Leitstand“ steht am Boden das Feld „Checkliste“ an der Stelle des Felds „Quantum“. Mit
+  ausgeschaltetem Vorflugcheck ist beides wie zuvor.
+- **Was er nicht weiß:** Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise meldet es nur an
+  einem Platz mit Waffensteuerung. Mit dem echten Spiel ist der Vorflugcheck noch nicht geprüft.
+
+## Neu in 5.19.0
+
+Kampf und Turret zeigen von Haus aus die reduzierte Kampfansicht. Wer die gewohnte Ansicht lieber hat, schaltet im
+Menü zurück.
+
+- **Reduzierte Kampfansicht ab Werk an**, in allen drei Ansichten und auch für bestehende Profile. Zurück zur
+  gewohnten Ansicht: Optionen, „Testfunktionen“, „Reduzierte Kampfansicht“ ausschalten. Der Schalter gilt für das
+  Profil und damit in allen drei Ansichten. Wer ihn in 5.17 oder 5.18 schon benutzt hat, behält seine Wahl.
+- **Nichts geht verloren.** In der Klassik bleibt deine eigene Anordnung von Kampf und Turret gespeichert und kommt
+  mit dem Ausschalten zurück. In Typ-79-C bleibt das gewohnte Blatt als zweites erreichbar.
+- **Turret mit Reiseanzeige.** Die reduzierte Ansicht zeigt in Turret „Ankunft in“ mit dem Ziel und „Reststrecke“
+  statt Decoys und Noise. So sieht am Geschütz jeder wie in der gewohnten Turret-Ansicht, wohin der Sprung geht und
+  wie lange er noch dauert. Kampf zeigt weiter Decoys und Noise.
+- **Weiter eine Testfunktion.** Am echten Spiel ist sie nicht erprobt und kann sich noch ändern. Die Warnschwellen und
+  ihre Vorgaben bleiben, und die Töne bleiben ab Werk aus. Siehe „Reduzierte Kampfansicht (Testfunktion)“.
+- **Text der Version.** Auf GitHub und in Discord führt der Text einer Version jetzt alles auf, was seit der vorigen
+  Veröffentlichung dazugekommen ist. Zu 5.19.0 stehen dort deshalb auch 5.17.0, 5.16.0 und 5.15.2 vollständig: Sie
+  sind nie einzeln erschienen und stecken seit 5.18.0 im Programm.
+
+## Neu in 5.18.0
+
+Trading rechnet die ganze Rundreise mit Rückfracht, lernt aus deinen eigenen Fahrten, wie lange eine Route dauert, und
+hat sechs neue Filter. Alles steht unter „Trading“ genauer.
+
+- **Rückfracht.** Zu jeder Route sucht SC Cockpit am Ziel die Ware, die am Einkaufsort am meisten einbringt. Die Liste
+  zeigt den Gewinn hin und zurück und nennt die Rückfracht mit ihrem Anteil; kaUEC/h gilt für die ganze Rundreise.
+  Rückfracht zählt nur mit, wenn die Rundreise damit je Stunde mehr bringt. „Als Plan übernehmen“ legt auf Wunsch
+  beide Pläne an. Die Taste „Rückfracht“ über der Liste schaltet das ab.
+- **Eigene Routen.** SC Cockpit misst bei jedem Handel aus der `Game.log` die Zeit vom Einkauf bis zum Verkauf. Die
+  Tabelle „Eigene Routen“ (bei den Trading-Logs) zeigt je Route und Schiff die Durchgänge, die typische Dauer, den
+  typischen Gewinn und kaUEC/h. Typisch ist der Median der letzten 20 Durchgänge, damit eine einzelne Unterbrechung
+  wenig verfälscht.
+- **Gemessene statt geschätzter Dauer.** Ab drei Durchgängen mit demselben Schiff rechnet das Handelspotenzial auf
+  dieser Strecke mit deiner gemessenen Dauer. Hinter kaUEC/h steht dann die Zahl der Durchgänge, etwa „(12×)“.
+  Gemessene Strecken zeigen meist weniger kaUEC/h als nie geflogene: In der Messung stecken Start, Landung und
+  Wartezeiten, die die Schätzung nicht kennt.
+- **Sechs Filter:** nur Orte mit automatischem Be- und Entladen, keine Orte auf Planeten und Monden, einzelne Orte
+  ausschließen (auch mit einem Tipp im Fenster der Route), Mindestreserve auf dem Konto, Höchstalter der Preise, nur
+  Kisten ab 8, 16, 24 oder 32 SCU. Die Taste „Filter“ zeigt, wie viele gerade wirken.
+- **Kistengrößen.** Die Menge einer Route lässt sich immer aus Kisten zusammensetzen, die Einkaufs- und Verkaufsort
+  laut UEX handeln. Nimmt das Ziel nur kleinere Kisten, als der Einkaufsort anbietet, warnt das Fenster der Route.
+- **Geändert:** Die Minuten zum Be- und Entladen (ab Werk 10) zählen je Ladung, bisher einmal je Rundreise. Ohne
+  Rückfracht bleibt die Zahl gleich. Nach dem Update lädt SC Cockpit die Preise einmal neu, weil die Kistengrößen
+  dazukommen.
+- **Grenzen:** Gemessen ist nur, was die `Game.log` meldet; ohne „Game.log des Spiels auswerten“ (Optionen, ab Werk
+  aus) kommt kein Durchgang dazu, und die Tabelle sagt das. Automatisches Beladen, Kistengrößen und Preise sind
+  Angaben von Spielern an UEX und können falsch oder veraltet sein. Mit dem echten Spiel ist das alles noch nicht
+  geprüft.
 
 ## Neu in 5.17.0
 
@@ -2441,6 +2633,142 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Schirm rot ist; jetzt steht ein kleines Feld neben dem Namen der Seite. In der Klassik verlor die große Fassung von
   „Schilde und Schäden“ in Turret gegen die Regeln dieses Reiters, und Werte wie „12 / 12“ wurden unnötig klein. Die
   Regel nahm einen fehlenden Wert als Grenze 0 an (über die Eingabefelder nicht erreichbar).
+- **5.18.0** (Trading: Rundreise mit Rückfracht, gemessene Dauer der eigenen Routen, sechs Filter): geprüft im
+  Test-Browser am laufenden Programm, mit den Tests im Programm und einmal gegen die echten Preise von UEX.
+  - Neues Prüfwerkzeug `pruefwerkzeug/handel/rundreise.py`, 152 Punkte, alle bestanden. Es startet das Programm
+    selbst, mit erfundenen Preisen und einem erfundenen Kassenbuch, ohne Spiel und ohne Internet, und prüft Klassik,
+    Leitstand und Typ-79-C, je auf Deutsch und Englisch.
+    - Liste: der Gewinn der Rundreise, die Zeile der Rückfracht mit ihrem Anteil, hinter kaUEC/h die Zahl der eigenen
+      Durchgänge. Die Taste „Rückfracht“ schaltet sie für alle Routen ab und wieder an, „Filter“ zählt die aktiven.
+    - Fenster der Route: Hin- und Rückfracht mit Preisen, Mengen und Kisten, die Dauer der Rundreise, bei einer
+      gemessenen Strecke die Zahl der Durchgänge und der Satz zum geschätzten leeren Rückweg, die Warnung, wenn das
+      Ziel nur kleinere Kisten nimmt, und „Verkaufsort ausschließen“.
+    - Fenster „Filter“: alle neuen Zeilen, Orte ausschließen und wieder zulassen. Von Hand gesetzte Filter wirken und
+      stehen im Profil, „Vorgaben“ stellt alles zurück. Dazu jeder Filter einzeln über die Seite: Rückfracht aus, nur
+      automatisches Be- und Entladen, keine Orte auf Planeten und Monden, Ort ausgeschlossen, Preise höchstens 24
+      Stunden alt, nur Kisten ab 16 SCU, Mindestreserve, verbotene Ware auch als Rückfracht, gemessene Dauer aus.
+    - „Als Plan übernehmen“ legt mit dem Haken zwei Pläne an (hin und zurück), ohne ihn einen.
+    - Fenster „Eigene Routen“: die Tabelle mit dem Median von Dauer und Gewinn je Route und Schiff und der Hinweis,
+      wenn die `Game.log` nicht mitgelesen wird. Auf 390 und 320 Punkten Breite passen alle drei Fenster, und die
+      Werte der Tabelle stehen mit ihrem Namen unter der Route.
+    - Typ-79-C: die Zeilen des Blatts, die Tasten „Rückfracht“, „Filter“ und „Eigene Routen“, beide Fenster.
+    - Im Englischen bleibt in Liste und Fenstern kein deutsches Wort stehen. Das Programm lädt während der Prüfung
+      nichts nach.
+  - Sechs neue Tests im Programm mit 100 Prüfpunkten (`handel_routen_test.go`): Kistengrößen lesen und packen, jeder
+    Filter, Reserve und Budget, Rückfracht (wann sie zählt, ihr Geld, verbotene Ware, Systemfilter), die Dauer der
+    Rundreise (gemessen, geschätzt, nur die Gegenrichtung gemessen), welche Durchgänge zählen, Median und die Grenze
+    von 20 Durchgängen, der ganze Weg aus Zeilen der `Game.log`, der Zwischenspeicher älterer Versionen. Alle Tests
+    des Programms laufen durch.
+  - Gegenprobe: 42 absichtlich eingebaute Fehler in der Rechnung und 24 in der Oberfläche. Sechs davon fielen
+    zunächst nicht auf: unbekannte Kistengrößen mit dem Kistenfilter, die Grenze der letzten 20 Durchgänge, der Satz
+    zum leeren Rückweg, die Kistenzeile im Fenster der Route, der Schalter für die gemessene Dauer im Filterfenster
+    und die Taste „Rückfracht“ in Klassik und Leitstand. Tests und Prüfwerkzeug sind dafür ergänzt und erkennen
+    jetzt alle 66.
+  - Einmal gegen das echte UEX (29.12.2026): Das Programm lud 114 Terminals und 2.597 Preise in den neuen
+    Zwischenspeicher. Fast jeder Preis nennt Kistengrößen, 51 Terminals laden automatisch. Die Rechnung brauchte je
+    Anfrage 2 bis 14 Millisekunden, auch mit „Ab überall“ und einem großen Frachter, und die Filter verringerten die
+    Treffer nachvollziehbar.
+  - Dabei gefunden und behoben: Bei kleinen Mengen warnte das Fenster der Route fälschlich vor zu kleinen Kisten, und
+    die Tabelle „Eigene Routen“ ragte auf Handys über den Rand.
+  - Lange Sitzungen (`stabil.py`, Klassik und Leitstand): 65 von 65 bestanden, gelaufen vor den letzten
+    Kleinigkeiten (Versionsnummer, ein Eintrag im Wörterbuch, Beispieldaten der Demo). Bedienprobe von Typ-79-C
+    (`typ79/bedienung.cjs`), quer und hochkant je 213 von 213: Auch die neuen Tasten sind zu treffen.
+  - Das Windows-Programm lässt sich bauen. Angesehen: Liste, Fenster der Route, Filter und „Eigene Routen“ in allen
+    drei Ansichten, dazu die Handybreite.
+  - Am gemeinsamen Stand mit 5.15.2, 5.16.0 und 5.17.0, einmal nach dem Zusammenführen: alle Tests des Programms, der
+    Bau für Windows, `handel/rundreise.py` (152 von 152), die Bedienprobe von Typ-79-C (quer und hochkant je 246 von
+    246, seit 5.17.0 mit der reduzierten Kampfansicht) und die Stabilität von Klassik und Leitstand (65 von 65), alles
+    ohne Befund. Die Proben der drei anderen Versionen (`gefecht/gefecht.cjs`, `gefecht/ansichten.py`,
+    `stabil/warnung.py`, die Proben zum Herkunftsnachweis außerhalb des Programms) liefen an deren Stand und sind
+    danach nicht wiederholt: Im Quelltext der Ansichten treffen sich Trading und die drei Versionen nur in der Zeile
+    mit der Versionsnummer, und neue Namen, Stilregeln und Einträge der Wörterbücher überschneiden sich nicht. Das ist
+    nachgesehen. Die Vorschaubilder von Typ-79-C sind mit der neuen Nummer neu erzeugt.
+
+  Nicht gelaufen sind die übrigen Prüfungen der Ansichten (Malen in Stücken und Ruhe von Typ-79-C, Auswahl beim
+  Start, Figur, Schaden, Einrichtung): Geändert haben sich nur der Reiter „Trading“ und seine Fenster.
+- **5.19.0** (reduzierte Kampfansicht ab Werk an, Reiseanzeige im reduzierten Turret, Versionstext mit den
+  mitgelieferten Versionen): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
+  nachgebauten Spiel.
+  - Die Regel ohne Browser (`gefecht/gefecht.cjs`, 141 Punkte, bis dahin 134): Ein leeres Profil ist an. Aus ist nur
+    ein Profil, in dem das ausdrücklich steht, und das schreibt allein der Schalter: Grenzen setzen und zurücksetzen
+    fügen es nie hinzu, und wer ausgeschaltet hat, bleibt dabei. Gegenprobe: Mit der Regel bis 5.18.0 schlägt die
+    Prüfung an 15 Stellen an.
+  - Der Weg vom Spiel bis ins Bild (`gefecht/ansichten.py`, 156 Punkte, bis dahin 132, alle bestanden; Klassik,
+    Leitstand und Typ-79-C zugleich am nachgebauten Spiel, jede in ihrem Profil): Mit leerem Profil zeigen Kampf und
+    Turret die reduzierte Fassung, und im Profil steht dazu nichts. Mit echten Klicks in den Optionen ausgeschaltet
+    sieht Kampf aus wie gewohnt und bleibt nach dem Neuladen so. Die Reiseanzeige im Turret: ohne Sprung ein Strich
+    und „kein Ziel“, beim Ausrichten das Ziel, im Sprung „3:04“, „ArcCorp“ und „38,47 Gm“ (Typ-79-C: „03:04“ und „38,5
+    Mio. km“), ein Ziel ohne Namen mit über einer Stunde Restzeit, nach der Ankunft wieder der Strich. Jeder große
+    Wert steht ganz in seinem Feld, und Kampf zeigt weiter Decoys und Noise.
+  - Nachgemessen, weil diese Schritte nur eine Bildschirmgröße sehen: das reduzierte Turret im Sprung auf elf
+    Bildschirmgrößen (Klassik fünf von Full HD bis zum Handy hochkant, Leitstand drei, Typ-79-C drei), auf Deutsch und
+    Englisch, je mit sechs Wertepaaren von 59 Sekunden und 999,9 km bis zu 100 Stunden und über 12.000 Gm, zusammen
+    132 Messungen. Dabei kamen drei Mängel heraus, die behoben sind: Der Leitstand setzte Zeit und Strecke mit breiten
+    Lücken („3: 04“, „38, 47“), und die Einheit stieß an den Rand des Felds. In der Klassik ragte eine sehr lange
+    Strecke („1.234,56 Gm“) in mehreren Größen 3 bis 6 Punkte aus dem Feld. Typ-79-C kürzte im Hochformat eine lange
+    Strecke mit drei Punkten ab; jetzt wird ein Wert dort nie gekürzt, die Schrift wird kleiner. Danach passt alles.
+    Einzig eine Strecke, die es im Spiel nicht gibt (12.345,67 Gm), endet im Leitstand 3 bis 4 Punkte vor dem Rand des
+    Felds statt mit dem üblichen Abstand.
+  - Werkzeuge, die die gewohnte Fassung prüfen, schalten jetzt ausdrücklich aus und liefen so: Raketenwarnung,
+    Waffensumme und alte Daten (`stabil/warnung.py`, 54 von 54 in beiden Sprachen) und der Schaden am Schiffsbild
+    (`schaden/ansichten.py`, 228 von 228).
+  - Typ-79-C: Bedienprobe quer und hochkant je 246 von 246 (gelaufen vor der Reiseanzeige, die keine berührbare Stelle
+    hat). Farbschemata 104 Punkte, zwei davon neu: Das erste Blatt von Kampf und Turret ist die Übersicht, und das
+    Profil steht am Ende wie vorher. Malen in Stücken mit der neuen Szene `gefecht-turret-sprung`, in der ein Sprung
+    mitten im Lauf beginnt und endet: alle 24 Szenen quer (791 Prüfungen, 2.304 Texturvergleiche), sechs Szenen zu
+    Kampf und Turret hochkant (192 und 576) und zwei in doppelter Punktdichte (68 und 192), ohne Befund. Ruhe quer:
+    alle 47 Fälle und die Bildraten ohne Befund. Die englische Fassung über alle 38 Bilder: nichts unübersetzt, nichts
+    halb übersetzt, nichts gekürzt. Alle neuen sichtbaren Texte stehen im englischen Wörterbuch (`texte_sammeln.py
+    --fehlend`, verglichen mit dem Stand von 5.18.0).
+  - Versionstext: neuer Test `quelltext/werkzeug/test_version.py` (fünf Tests: welche Versionen ein Abschnitt
+    mitbringt, die Überschriften, die Fehlerfälle, der Aufruf und der Schritt „Version prüfen“ gegen ein
+    nachgestelltes `gh`), dazu `test_melden.py` mit jetzt 22 Tests (drei neue zu den Folgemeldungen und ihrer
+    Reihenfolge). Gegenprobe: 16 absichtlich eingebaute Fehler auf diesem Weg wurden alle bemerkt. Der Text für 5.19.0
+    nennt 5.17.0, 5.16.0 und 5.15.2 vollständig. In Discord sind es vier Meldungen (Text 2.910, 4.800, 3.193 und 3.787
+    Zeichen), alle ungekürzt und jede insgesamt unter den 6.000 Zeichen, die Discord je Meldung zulässt. Die Probe der
+    Freigabe (`.github/freigabe/test_pruefen.sh`, 94 Prüfpunkte) besteht weiter.
+  - Alle Tests des Programms laufen durch, und das Windows-Programm lässt sich bauen. Die Vorschaubilder von Typ-79-C
+    sind mit der neuen Nummer neu erzeugt. Angesehen: das Turret im Sprung in allen drei Ansichten in Full HD, auf dem
+    Tablet hochkant und auf dem Handy, auf Deutsch und Englisch, auch mit sehr langen Werten.
+
+  Nicht gelaufen sind die Ruhe von Typ-79-C hochkant, der direkte Leseweg des Schirms (er liest in Kampf jetzt die
+  Übersicht statt der Tabelle), die Stabilität von Klassik und Leitstand, Trading, die Auswahl beim Start, Auflösung
+  und Grafik, Figur, erfundene Zeilen, Töne und die Einrichtung: Sie berühren Kampf und Turret nicht oder nur über das
+  Blatt, das gerade gezeigt wird. Die älteren Skripte mit festen Pfaden sind für die neue Vorgabe nur im Text
+  angepasst (`up52.sh` stellt die reduzierte Fassung in den Profilen ab) und nicht gelaufen.
+- **5.20.0** (Vorflugcheck am Boden in allen drei Ansichten, eigenes Soll je Schiff und Sitz): geprüft im Test-Browser
+  ohne Grafikkarte, mit den Beispieldaten der Demo und am nachgebauten Spiel.
+  - Die Regel ohne Browser (neues Werkzeug `vorflug/vorflug.cjs`, 313 Punkte, mit gestellter Uhr): ab Werk an, beim
+    Lesen wird nichts gespeichert, jede Grenze genau auf dem Wert, knapp darüber und darunter, unbrauchbare Eingaben
+    und Profile, das Soll je Schiff und Sitz, jede der zehn Zeilen, abgewählte Zeilen und der Hinweis beim Abheben
+    (nur Pilotensitz, nur rote Zeilen, erst nach fünf Sekunden am Boden, höchstens einmal je Minute). Von 29 absichtlich
+    eingebauten Fehlern fiel einer zunächst nicht auf (ein Noise weniger als im Soll galt noch als „Soll gemerkt“);
+    die Prüfung ist dafür ergänzt und erkennt jetzt alle.
+  - Der Weg vom Spiel bis ins Bild (neues Werkzeug `vorflug/ansichten.py`, auf Deutsch und auf Englisch je 172
+    Punkte): Klassik, Leitstand und Typ-79-C zugleich am nachgebauten Spiel, jede in ihrem Profil. Eine F7A Mk II mit
+    Soll 6 Waffen, 48 Decoys und 5 Noise zeigt mit 14 Decoys und ohne Noise überall „14 / 48“ gelb und „0 / 5“ rot.
+    Dazu „Soll merken“ mit echtem Klick, die Nachfrage vor dem Ersetzen und ihr Verfallen, eigene Grenzen aus den
+    Eingabefeldern, einzelne Zeilen abwählen, Waffe fehlt, Tür offen, Triebwerke aus, Störungen, Abheben mit roter
+    Zeile (genau ein Hinweis) und Landen, ein eigenes Soll am Schützensitz, ein Platz ohne Waffensteuerung, Aus- und
+    Einschalten, Neuladen. In jedem Schritt ist kein Name und kein Wert abgeschnitten, und keine Seite meldet einen
+    Fehler. Acht absichtlich eingebaute Fehler hat die Prüfung alle erkannt, und am Stand vor den Korrekturen unten
+    schlägt sie an.
+  - Typ-79-C mit den neuen Szenen am Boden: Teilbild gleich Vollbild quer, hochkant und fein, 2367 Prüfungen, 2274
+    Zwischenbilder und 6912 Vergleiche der Textur ohne Befund. Ruhe im Bild, 49 Fälle quer und hochkant, zwei davon
+    neu: 9140 Bilder, 3139 davon übersprungen und verglichen, keines sähe anders aus. Bedienprobe mit echtem Zeiger
+    quer und hochkant je 252 Punkte, sechs davon neu: Die Zeile „Soll merken“ ist zu treffen, mit Sperre merkt ein
+    Tipp nichts, ohne Sperre genau ein Soll, und ans Spiel geht dabei nichts.
+  - Dabei gefunden und behoben: In der Klassik schnitt das Fenster ab Werk lange Werte in „Anlagen“ ab, und neben dem
+    Knopf fehlte die Angabe zum Soll. Rot und Grün waren beide eine gefüllte Raute, unterschieden also nur an der
+    Farbe; Rot ist jetzt ein Kreuz. Im Englischen war „no reference“ für die schmalen Zeilen zu lang („no ref.“), und
+    ab drei Störungen zugleich passte die Zeile „Warnleuchten“ nicht. Der Rest steht jetzt als Zahl da; alle 254
+    möglichen Aufzählungen sind in den drei Ansichten und beiden Sprachen nachgemessen. Die Bildprüfungen von Typ-79-C
+    liefen vor dieser letzten Änderung: Sie ändert dort nur Texte.
+  - Angesehen in allen drei Ansichten, auf Deutsch und Englisch, Klassik auch auf einem hochkant gestellten Bildschirm.
+  - Am gemeinsamen Stand mit 5.19.0, alles ohne Befund: die Programmtests, der Bau für Windows, beide Prüfungen der
+    Ansichten (Vorflugcheck je Sprache 172 Punkte, reduzierte Kampfansicht 156), die Stabilität (65 Punkte), die
+    Bedienprobe quer und sechs der 25 Szenen des Teilbilds quer. An diesem Stand nicht wiederholt: die übrigen Szenen,
+    hochkant, fein und die Ruhe im Bild.
 - **5.21.0** (Flugschreiber als eigenes Fenster in allen drei Ansichten: Ereignisliste, Kurven, Aufnahme bis zum Tod,
   Speichern als Bericht und Bild): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
   nachgebauten Spiel.
@@ -2513,11 +2841,26 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   „Waffen: x von y nicht bereit“); ob das Einblenden zur rechten Zeit nach der Todesszene kommt und wie lange der
   Schirm von Typ-79-C danach dunkel bleibt. Dazu echte Tablets und Handys (geprüft sind Fenstergrößen im
   Test-Browser) und das Speichern in anderen Browsern als Chrome,
-- die reduzierte Kampfansicht (5.17) mit dem echten Spiel: ob die Anordnung im Gefecht hält, was sie verspricht, und
-  ob die Grenzen ab Werk passen (Schild je Seite 40 und 15 Prozent, Rumpf 80 und 40, Decoys 12 und 5, Noise 2 und 0,
-  Boost 35 und 15). Offen ist auch, was das Spiel für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet: Darum
-  färbt dort keine Grenze. Wie viel Bildrate das neue Blatt von Typ-79-C auf dem Spiel-PC kostet oder spart, ist nicht
-  mit einer echten Grafikkarte gemessen (ohne Grafikkarte spart es beim Malen und Hochladen, nicht an der 3D-Kette),
+- den Vorflugcheck (5.20) mit dem echten Spiel: ob es am Boden alle Waffen meldet und in jeder Lage gleich, was es an
+  einem Platz ohne Waffensteuerung wirklich weglässt, ob „gelandet“ in Hangars und auf Landeplätzen verlässlich kommt
+  und ob die Grenzen ab Werk passen (Schilde 95 und 50 Prozent, Rumpf 99 und 75, Wasserstoff 90 und 25, Quantum 90 und
+  20, Decoys und Noise 99 und 25 Prozent vom Soll),
+- Trading ab 5.18 mit dem echten Spiel: ob die gemessene Dauer aus einer echten `Game.log` stimmt (die Zeilen für
+  Einkauf und Verkauf habe ich gestellt, gelesen werden sie wie bisher), ob das Spiel und UEX die Orte so schreiben,
+  dass eine gemessene Strecke ihrem Handelsort zugeordnet wird (sonst bleibt es dort bei der Schätzung), und ob die
+  Angaben von UEX zu automatischem Beladen und Kistengrößen zu dem passen, was die Terminals im Spiel wirklich
+  anbieten. Wie gut der geschätzte leere Rückweg einer gemessenen Strecke trifft, zeigt erst die Praxis,
+- die reduzierte Kampfansicht (5.17, seit 5.19 ab Werk an) mit dem echten Spiel: ob die Anordnung im Gefecht hält, was
+  sie verspricht, und ob die Grenzen ab Werk passen (Schild je Seite 40 und 15 Prozent, Rumpf 80 und 40, Decoys 12 und
+  5, Noise 2 und 0, Boost 35 und 15). Seit 5.19 gehört dazu die Reiseanzeige im Turret: Laut Schnittstelle meldet das
+  Spiel das Ziel nur beim Ausrichten und im Sprung, Restzeit und Reststrecke nur im Sprung. Ob es das dem Schützen so
+  meldet wie dem Piloten, ist offen. Offen ist auch, was das Spiel für „Waffen bereit“ bei Hitze oder leerem
+  Kondensator meldet: Darum färbt dort keine Grenze. Wie viel Bildrate das neue Blatt von Typ-79-C auf dem Spiel-PC
+  kostet oder spart, ist nicht mit einer echten Grafikkarte gemessen (ohne Grafikkarte spart es beim Malen und
+  Hochladen, nicht an der 3D-Kette),
+- den Versionstext mit den mitgelieferten Versionen im echten Ablauf (5.19): Der Schritt „Version prüfen“ fragt GitHub
+  dann zum ersten Mal nach der zuletzt veröffentlichten Version, und Discord bekommt zum ersten Mal Folgemeldungen.
+  Beides ist nachgestellt geprüft, nicht echt,
 - den Herkunftsnachweis beim Update (5.16) unter echtem Windows und so, wie er bei dir läuft. Das erste Update, das
   wirklich geprüft wird, ist das von 5.16.0 auf die Version danach: Versionen vor 5.16.0 prüfen noch nichts.
   Drei Dinge gingen von meinem Testrechner aus nicht, weil mein Zugang jede Anfrage an GitHub anmeldet und zwei

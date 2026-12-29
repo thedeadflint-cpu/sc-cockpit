@@ -12,9 +12,15 @@ Typ-79-C (address `/typ79c`) is a flat screen in a narrow metal frame with nine 
 colour schemes). It is operated on the screen and comes in two arrangements: landscape, and portrait for a rotated
 monitor (9:16). It is drawn for a large screen from Full HD upwards. Content: twelve tabs (Auto, Flight, Combat,
 Turret, Scan, Mining, Salvage, Refuel, Quantum, On foot, Trading, Inventory), together 15 sheets plus one on demand
-for ships with a jamming device or EMP. With the test feature “Reduced combat view” (since 5.17.0, off by default)
-Combat and Turret get the sheet “Overview” in front (`BLATT_GEFECHT` in `blatt/blaetter.js`, drawn by
-`GRAFIK.gefecht`; rule `GEFECHT` in `ui/gemeinsam.js`, see `DEVELOPMENT.md`).
+for ships with a jamming device or EMP. With the test feature “Reduced combat view” (since 5.17.0, on by default
+since 5.19.0) Combat and Turret get the sheet “Overview” in front (`BLATT_GEFECHT` in `blatt/blaetter.js`, drawn by
+`GRAFIK.gefecht`; rule `GEFECHT` in `ui/gemeinsam.js`, see `DEVELOPMENT.md`). In Turret its two lower fields show the
+journey instead of decoys and noise (“Arrival in” with the destination, “Distance left” with the state of the drive);
+a large value is never shortened there, the type gets smaller instead.
+Since 5.20.0 the pre-flight check (on by default) is the first page in front of the ship data while the ship is on the
+ground, on the sheets that carry that panel (`listeSchiff` and `zeilenVorflug` in `blatt/blaetter.js`; rule `VORFLUG`
+in `ui/gemeinsam.js`, see `DEVELOPMENT.md`). Its line “Save reference” is the only line of the panel that can be
+tapped; it sends nothing to the game and is locked by “Lock controls”.
 
 Typ-79-A and Typ-79-B, the two other devices of the series, were removed in 5.10 and 5.9.1.
 
@@ -65,7 +71,8 @@ There is no bundler. The browser loads the modules one by one (ES modules), thre
 - Everything that blinks does so at most once per second, and the flicker on death dips at most twice per second.
   The limit protects photosensitive people.
 - No state depends on colour alone. In the reduced combat view every conspicuous field and shield side carries a
-  marker, because during a missile warning the whole screen is red.
+  marker, because during a missile warning the whole screen is red. For the same reason every line of the pre-flight
+  check starts with a sign: “+” fine, “!” yellow, “X” red, “?” unrated.
 - No all-clear without data. If the game has been silent for more than ten seconds (`datenAlt()` in
   `daten/modell.js`), the missile warner and the warning-light line say “No data” instead of “No threat” and “No
   warning light on”.
@@ -89,6 +96,8 @@ clock: `engine.einzelbild(t)` draws exactly one frame at time `t`. Under `window
 reduced combat view is fixed, to zero or to `PROBE.gang` (percentage points), because it depends on the real clock.
 Likewise the flight recorder does not appear by itself after a death under `window.PROBE`, so that pictures stay
 repeatable; `PROBE.flug = true` allows it.
+The demo never stands on the ground: a test tool sets `TYP79.DEMO.D.gelandet = true` and `D.raum = false` for the
+pre-flight check.
 
 ## What version 2 does not have
 

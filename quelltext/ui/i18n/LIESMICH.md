@@ -15,7 +15,10 @@ wenn Englisch gewählt ist.
   `"FLUG-|BEREIT": "FLIGHT|READY"`.
 
 Die Texte des gemeinsamen Optionsmenüs (`ui/optionen.js`, seit 5.13.0) stehen in `en_optionen.json`, die der
-reduzierten Kampfansicht (Testfunktion, seit 5.17.0) für alle drei Ansichten in `en_gefecht.json`.
+reduzierten Kampfansicht (Testfunktion, seit 5.17.0) für alle drei Ansichten in `en_gefecht.json`, die des
+Vorflugchecks (seit 5.20.0) samt seinem Abschnitt in den Optionen in `en_vorflug.json`. Im Wert einer Zeile des
+Vorflugchecks heißt „kein Soll“ dort kurz „no ref.“: Die schmalen Felder schneiden die lange Form ab. Ausgeschrieben
+steht sie in der Angabe neben dem Knopf („kein Soll gemerkt“, „no reference saved“).
 
 Was noch fehlt, zeigt `python3 werkzeug/texte_sammeln.py --fehlend` (sucht im Quelltext nach deutschen Texten
 ohne Eintrag; Namen und Kennungen meldet es mit, die brauchen keinen).

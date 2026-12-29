@@ -188,6 +188,7 @@ export class Regie {
     const w = QWARN.neu(f, W.sd, { ab: E.qab !== false, nav: E.navh !== false }), still = !this.bereit || this.totLauf;
     FLUG.neu(f, W.demo);   // Flugschreiber (ui/flugschreiber.js): nach LEUCHTEN (leite) und QWARN, die er liest
     const wt = WARTUNG.neu(f, W.sd, this.wartung());   // Nachfrage nach der Landung (die Regel steht im gemeinsamen Teil der Seite)
+    const vf = VORFLUG.neu(f, W.sd);                   // Vorflugcheck: das Schiff hebt mit einer roten Zeile ab (Regel ebenda)
     if (fz && W.klasse !== M.klasse) { M.klasse = W.klasse; M.leuchten = {}; M.gelandet = null; M.rumpf = null; M.misl = W.leuchten.misl; for (const [k] of BAUTEILE) M.leuchten[k] = W.leuchten[k]; }
     if (!still) {
       if (w.ab) {
@@ -197,6 +198,8 @@ export class Regie {
       if (w.nav && fz) { const x = QWARN.navText(); if (x) { TON.hinweis(); this.melde([{ t: U(x[0]), u: true, k: 'warn', halt: 200 }, { t: x[1], k: 'warn' }]); } }
       if (fz) {
         if (M.fz && M.gelandet !== null && W.gelandet !== M.gelandet) this.melde(U(W.gelandet ? 'Gelandet' : 'Abgehoben') + '.');
+        // Vorflugcheck offen: Banner und Laufschrift nennen die roten Zeilen, einmal beim Abheben
+        if (vf) { const titel = U('Vorflugcheck offen'); TON.hinweis(); this.banner(titel, VORFLUG.kurz(vf.zeilen) + '.', 'warn', 7000); this.melde([{ t: titel, u: true, k: 'warn', halt: 200 }, ...vf.zeilen.map(x => ({ t: U(x.n) + ' ' + U(x.w), k: 'rot', halt: 120 }))]); }
         if (sprung) this.melde((Q.ziel ? UF('Quantensprung nach {0}', Q.ziel) : U('Quantensprung')) + '.', 'hell');
         // Rakete. Mit dem Abwehrhinweis (Optionen) folgt, was zu tun ist: höchstens alle 20 Sekunden, auch wenn die Warnung öfter wechselt.
         const ms = W.leuchten.misl;

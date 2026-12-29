@@ -5,7 +5,7 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
-## 5.21.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+## 5.21.0 (30.12.2026), gegenüber 5.20.0 / compared with 5.20.0
 
 ### Deutsch
 
@@ -82,6 +82,197 @@ curves, next to a list of events with their time. After a death it shows what ha
 - If the game is silent for more than ten seconds, the window says “No data”. A missile warning does not silently
   vanish then.
 - Tested only with the rebuilt game. How the real game times hits, shields and death will only show in a flight.
+
+## 5.20.0 (30.12.2026), gegenüber 5.19.0 / compared with 5.19.0
+
+### Deutsch
+
+Neu ist der Vorflugcheck: Am Boden zeigen alle drei Ansichten Zeile für Zeile mit Ampel, ob das Schiff startklar ist.
+
+#### Neu
+
+- Vorflugcheck am Boden: Schilde, Rumpf, Wasserstoff, Quantum, Waffen, Decoys, Noise, Türen, Anlagen und
+  Warnleuchten, jede Zeile grün, gelb oder rot. Er zeigt nur an und löst nichts aus. Ab Werk an, abschaltbar in den
+  Optionen unter „Vorflugcheck“.
+- Eigenes Soll je Schiff und Sitz: „Soll merken“ hält fest, welche Waffen und wie viele Decoys und Noise an Bord sein
+  sollen. Danach steht dort etwa „Waffen 6 / 6“, „Decoys 14 / 48“, „Noise 0 / 5“. Ohne eigenes Soll gilt für Decoys
+  und Noise der Bestand ab Werk, die Waffen bleiben ohne Wertung.
+- Wo er steht: in der Klassik im Fenster „Checkliste“ und kurz im neuen Feld „Vorflugcheck“ bei den
+  Fluginstrumenten, im Leitstand im Feld „Checkliste“ der Blätter „Leitstand“ und „Flug“, in Typ-79-C als erste Seite
+  bei den Schiffsdaten.
+- Einstellbar: Jede Zeile lässt sich abwählen, und die Grenzen für Gelb und Rot stellst du je Wert selbst ein.
+- Hinweis beim Abheben: Hebst du mit einer roten Zeile ab, nennt eine Meldung einmal, was rot war. Abschaltbar.
+- Was er nicht weiß: Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise meldet es nur an
+  einem Platz mit Waffensteuerung. Mit dem echten Spiel ist der Vorflugcheck noch nicht geprüft.
+
+#### Geändert
+
+- Klassik und Leitstand: Die Checkliste zeigt am Boden den Vorflugcheck statt der festen Liste „Vor dem Start“. Mit
+  ausgeschaltetem Vorflugcheck steht die alte Liste wieder da.
+- Leitstand: Im Blatt „Leitstand“ steht am Boden das Feld „Checkliste“ an der Stelle des Felds „Quantum“.
+
+### English
+
+New: the pre-flight check. On the ground, all three views show line by line, each with a traffic light, whether the
+ship is ready for takeoff.
+
+#### New
+
+- Pre-flight check on the ground: shields, hull, hydrogen, quantum, weapons, decoys, noise, doors, systems and warning
+  lights, every line green, yellow or red. It only displays and triggers nothing. On by default; switch it off in the
+  options under “Pre-flight check”.
+- Your own reference per ship and seat: “Save reference” records which weapons and how many decoys and noise should
+  be on board. After that it reads, for example, “Weapons 6 / 6”, “Decoys 14 / 48”, “Noise 0 / 5”. Without your own
+  reference, the stock supply applies to decoys and noise, and the weapons stay unrated.
+- Where it is: in Classic in the “Checklist” window and in short in the new “Pre-flight check” field next to the
+  flight instruments, in Leitstand in the “Checklist” field of the sheets “Leitstand” and “Flight”, in Typ-79-C as the
+  first page of the ship data.
+- Adjustable: every line can be deselected, and you set the limits for yellow and red per value yourself.
+- Notice on takeoff: if you take off with a red line, a notice names once what was red. Can be switched off.
+- What it does not know: the game reports neither missile stock nor ammunition. It reports weapons, decoys and noise
+  only at a seat with weapon control. The pre-flight check has not yet been tested with the real game.
+
+#### Changed
+
+- Classic and Leitstand: on the ground the checklist shows the pre-flight check instead of the fixed list “Before
+  takeoff”. With the pre-flight check switched off, the old list is back.
+- Leitstand: on the ground, the sheet “Leitstand” shows the “Checklist” field in place of the “Quantum” field.
+
+## 5.19.0 (30.12.2026), gegenüber 5.18.0 / compared with 5.18.0
+
+Im Versionstext auch / Also in the release text: 5.17.0, 5.16.0, 5.15.2
+
+### Deutsch
+
+Kampf und Turret zeigen jetzt von Haus aus die reduzierte Kampfansicht. Wer die gewohnte Ansicht lieber hat, schaltet
+im Menü zurück.
+
+#### Geändert
+
+- Die reduzierte Kampfansicht ist ab Werk an, in allen drei Ansichten und auch für bestehende Profile. Zurück zur
+  gewohnten Ansicht: Optionen, „Testfunktionen“, „Reduzierte Kampfansicht“ ausschalten. Der Schalter gilt für das
+  Profil und damit in allen drei Ansichten.
+- Wer den Schalter in 5.17 oder 5.18 schon benutzt hat, behält seine Wahl.
+- Klassik: Deine eigene Anordnung von Kampf und Turret bleibt gespeichert und kommt mit dem Ausschalten zurück. In
+  Typ-79-C bleibt das gewohnte Blatt als zweites erreichbar.
+- Turret: Die reduzierte Ansicht zeigt dort „Ankunft in“ mit dem Ziel und „Reststrecke“ statt Decoys und Noise. So
+  sieht am Geschütz jeder wie in der gewohnten Turret-Ansicht, wohin der Sprung geht und wie lange er noch dauert.
+  Kampf zeigt weiter Decoys und Noise.
+
+#### Unverändert
+
+- Die Funktion heißt weiter Testfunktion: Am echten Spiel ist sie nicht erprobt und kann sich noch ändern. Die
+  Warnschwellen und ihre Vorgaben bleiben, und die Töne bleiben ab Werk aus.
+
+#### Zu diesem Text
+
+- Die Versionen 5.17.0, 5.16.0 und 5.15.2 sind nie einzeln erschienen und stecken seit 5.18.0 im Programm. Ihre
+  Neuerungen stehen unten vollständig. Wo es dort „ab Werk aus“ heißt, ist das der Stand von 5.17.0.
+- Künftig führt der Text jeder Version alles auf, was seit der vorigen Veröffentlichung dazugekommen ist.
+
+### English
+
+Combat and Turret now show the reduced combat view by default. If you prefer the familiar view, switch back in the
+menu.
+
+#### Changed
+
+- The reduced combat view is on by default, in all three views and for existing profiles too. Back to the familiar
+  view: Options, “Test features”, switch off “Reduced combat view”. The switch belongs to the profile and therefore
+  applies in all three views.
+- If you already used the switch in 5.17 or 5.18, your choice stays.
+- Classic: your own arrangement of Combat and Turret stays stored and comes back when you switch off. In Typ-79-C the
+  familiar sheet stays available as the second one.
+- Turret: there the reduced view shows “Arrival in” with the destination and “Distance left” instead of decoys and
+  noise. As in the familiar Turret view, everyone at a gun sees where the jump goes and how long it still takes.
+  Combat still shows decoys and noise.
+
+#### Unchanged
+
+- It is still called a test feature: it has not been tried in the real game and may still change. The warning
+  thresholds and their defaults stay, and sounds stay off by default.
+
+#### About this text
+
+- Versions 5.17.0, 5.16.0 and 5.15.2 were never released on their own and have been part of the program since
+  5.18.0. Their changes are listed in full below. Where it says “off by default” there, that is the state of 5.17.0.
+- From now on, the text of every version lists everything that has been added since the previous release.
+
+## 5.18.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+
+### Deutsch
+
+Trading rechnet jetzt die ganze Rundreise mit Rückfracht, lernt aus deinen eigenen Fahrten, wie lange eine Route
+dauert, und hat sechs neue Filter.
+
+#### Neu
+
+- Rückfracht: Zu jeder Route sucht SC Cockpit am Ziel die Ware, die am Einkaufsort am meisten einbringt. Die Liste
+  zeigt den Gewinn hin und zurück und nennt die Rückfracht mit ihrem Anteil; kaUEC/h gilt für die ganze Rundreise.
+  Rückfracht zählt nur mit, wenn die Rundreise damit je Stunde mehr bringt. „Als Plan übernehmen“ legt auf Wunsch
+  beide Pläne an. Abschalten: Taste „Rückfracht“ über der Liste.
+- Eigene Routen: SC Cockpit misst bei jedem Handel aus der `Game.log` die Zeit vom Einkauf bis zum Verkauf. Die
+  Tabelle „Eigene Routen“ (bei den Trading-Logs) zeigt je Route und Schiff die Durchgänge, die typische Dauer, den
+  typischen Gewinn und kaUEC/h. Typisch ist der Median der letzten 20 Durchgänge, damit eine einzelne Unterbrechung
+  wenig verfälscht. Dazu muss „Game.log des Spiels auswerten“ in den Optionen an sein (ab Werk aus).
+- Gemessene statt geschätzter Dauer: Ab drei Durchgängen mit demselben Schiff rechnet das Handelspotenzial auf dieser
+  Strecke mit deiner gemessenen Dauer. Hinter kaUEC/h steht dann die Zahl der Durchgänge, etwa „(12×)“.
+- Sechs Filter: nur Orte mit automatischem Be- und Entladen, keine Orte auf Planeten und Monden, einzelne Orte
+  ausschließen (auch im Fenster der Route), Mindestreserve, Höchstalter der Preise, nur Kisten ab 8, 16, 24 oder 32
+  SCU. Die Taste „Filter“ zeigt, wie viele gerade wirken.
+- Kistengrößen: Die Menge einer Route lässt sich immer aus Kisten zusammensetzen, die beide Orte laut UEX handeln.
+  Nimmt das Ziel nur kleinere Kisten als der Einkaufsort, warnt das Fenster der Route.
+
+#### Geändert
+
+- kaUEC/h: Die Minuten zum Be- und Entladen (ab Werk 10) zählen je Ladung, bisher einmal je Rundreise. Ohne Rückfracht
+  bleibt die Zahl gleich.
+- Gemessene Strecken zeigen meist weniger kaUEC/h als nie geflogene: In der Messung stecken Start, Landung und
+  Wartezeiten, die die Schätzung nicht kennt.
+- Nach dem Update lädt SC Cockpit die Preise einmal neu (wegen der Kistengrößen).
+
+#### Auch in dieser Version
+
+Mit dabei, weil nicht einzeln erschienen: 5.17.0 (reduzierte Kampfansicht mit einstellbaren Warnschwellen,
+Testfunktion, ab Werk aus), 5.16.0 (das Update prüft den Herkunftsnachweis), 5.15.2 (Korrekturen an Waffensumme und
+Raketenwarnung). Siehe `CHANGELOG.md`.
+
+### English
+
+Trading now calculates the whole round trip with return cargo, learns from your own runs how long a route takes, and
+has six new filters.
+
+#### New
+
+- Return cargo: for every route, SC Cockpit looks at the destination for the goods that earn most back at the purchase
+  place. The list shows the profit there and back and names the return cargo with its share; kaUEC/h applies to the
+  whole round trip. Return cargo only counts if it raises the round trip's profit per hour. “Save as plan” can save
+  both plans. Switch off: the “Return cargo” button above the list.
+- My routes: for every trade, SC Cockpit measures the time from purchase to sale from the `Game.log`. The table “My
+  routes” (next to the trade log) shows runs, typical time, typical profit and kaUEC/h per route and ship. Typical
+  means the median of the latest 20 runs, so a single interruption distorts little. This needs “Evaluate the game's
+  Game.log” switched on in the options (off by default).
+- Measured instead of estimated duration: from three runs with the same ship, the trade routes use your measured
+  duration on that leg. The number of runs then follows kaUEC/h, for example “(12×)”.
+- Six filters: only places with automatic loading and unloading, no places on planets and moons, exclude single places
+  (also in a route's window), a minimum reserve, a maximum age of prices, only containers of at least 8, 16, 24 or 32
+  SCU. The “Filters” button shows how many are active.
+- Container sizes: a route's quantity can always be made up of containers that both places trade according to UEX. If
+  the destination only takes smaller containers than the purchase place, the route's window warns.
+
+#### Changed
+
+- kaUEC/h: the minutes for loading and unloading (10 by default) count per cargo run, previously once per round trip.
+  Without return cargo the figure stays the same.
+- Measured legs usually show less kaUEC/h than legs never flown: the measurement includes takeoff, landing and
+  waiting, which the estimate does not know.
+- After the update SC Cockpit reloads the prices once (for the container sizes).
+
+#### Also in this version
+
+Included because they were never released on their own: 5.17.0 (reduced combat view with adjustable warning
+thresholds, test feature, off by default), 5.16.0 (the update checks the provenance attestation), 5.15.2 (fixes to the
+weapon total and the missile warning). See `CHANGELOG.md`.
 
 ## 5.17.0 (29.12.2026), gegenüber 5.16.0 / compared with 5.16.0
 

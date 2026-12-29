@@ -65,5 +65,5 @@ const SZENEN = {
     const e = await p.evaluate(n => LM.messe(n), n);
     console.log(`${wer} ${name.padEnd(15)} gesamt ${e.gesamt.toFixed(0).padStart(7)} ms/s · malen ${e.malen.toFixed(0).padStart(5)} · laden ${e.laden.toFixed(0).padStart(5)} · kette ${e.kette.toFixed(0).padStart(7)} · je Bild ${e.jeBild.toFixed(0).padStart(5)} ms · gemalt ${e.gemalt.toFixed(0).padStart(3)}/s · Uploads ${e.uploads.toFixed(0).padStart(4)}/s · ${e.mpx.toFixed(1).padStart(6)} Mio. Punkte/s${e.haus === null ? '' : ' · Gehäuse neu ' + e.haus.toFixed(0) + '/s'} · Mipmaps ${e.mips.toFixed(0)}/s · ${e.zuege.toFixed(1)} Zeichenaufrufe je Bild${e.anim ? ' · ANIMATION LÄUFT' : ''}`);
   }
-  await p.evaluate(() => { if (typeof GEFECHT === 'object' && GEFECHT.an()) { GEFECHT.schalte(false); LM.R.stand(); } LM.R.setze({ ...(LM.vorher || {}), ruhig: false, farbe: 'tuerkis' }); }); await p.waitForTimeout(2600); await b.close();
+  await p.evaluate(() => { if (typeof GEFECHT === 'object' && PROF.d.gefecht !== undefined) { delete PROF.d.gefecht; PROF.save(); LM.R.stand(); } LM.R.setze({ ...(LM.vorher || {}), ruhig: false, farbe: 'tuerkis' }); }); await p.waitForTimeout(2600); await b.close();   // reduzierte Kampfansicht: wieder wie ab Werk (ohne Eintrag im Profil)
 })().catch(e => { console.error(e); process.exit(1); });

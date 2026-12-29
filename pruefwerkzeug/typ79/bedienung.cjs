@@ -50,7 +50,9 @@ const N = { taste: i => 'taste-' + i, not: 'not', flug: 'knopf-flug', sperre: 'k
           const s = E.schwebt; if (!s || !s.id) continue; let m = M.get(s.id); if (!m) M.set(s.id, m = { n: 0, x: 0, y: 0 }); m.n++; m.x += x; m.y += y; }
         c.dispatchEvent(new PointerEvent('pointerleave', {}));
         return Object.fromEntries([...M].map(([id, m]) => [id, { x: m.x / m.n, y: m.y / m.n, n: m.n }])); };` });
-    // Die Testfunktion „Reduzierte Kampfansicht“ gehört zum Profil: Hat ein abgebrochener Lauf sie an gelassen, steht sie hier wieder aus
+    // Die Testfunktion „Reduzierte Kampfansicht“ gehört zum Profil und ist seit 5.19.0 ab Werk an. Die Abschnitte 1 bis 12 prüfen die
+    // gewohnte Ansicht, darum steht sie hier aus, mit den Schwellen der Vorgabe. Abschnitt 13 schaltet sie mit einem echten Klick
+    // ein und wieder aus. Am Ende steht das Profil des Prüfstands wieder wie ab Werk (ohne Eintrag, also an).
     await p.evaluate(() => { if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); window.TYP79.regie.stand(); } });
     let jetzt = 0;
     const weiter = async sek => { await p.evaluate(async ({ von, bis }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + 0.1; t < bis - 1e-9; t += 0.1) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von: jetzt, bis: jetzt + sek }); jetzt += sek; };
@@ -302,14 +304,14 @@ const N = { taste: i => 'taste-' + i, not: 'not', flug: 'knopf-flug', sperre: 'k
     pruefe(s.felder.length === 14, 'Mit Banner hat die Tafel „Assistenten“ ' + s.felder.length + ' Felder statt 14');
     for (let i = 0; i < s.felder.length; i++) pruefe(!!ort[N.feld(i)], 'Mit Banner ist Feld ' + (i + 1) + ' der Assistenten nicht zu treffen');
     for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Mit Banner ist Schnellbefehl ' + (i + 1) + ' nicht zu treffen');
-    // 13 Reduzierte Kampfansicht (Testfunktion, seit 5.17.0): Kampf und Turret bekommen ein erstes Blatt „Übersicht“. Der Schalter
+    // 13 Reduzierte Kampfansicht (Testfunktion, seit 5.17.0, seit 5.19.0 ab Werk an): Kampf und Turret bekommen ein erstes Blatt „Übersicht“. Der Schalter
     //    sitzt in den Optionen und wird dort mit einem echten Klick gestellt. Das Blatt hat dieselben sechzehn Schnellbefehle wie
     //    die Tabelle, ein Tipp löst genau eine Aktion aus, die Blattmarken wählen direkt, und das große Banner liegt über der
     //    Kopfzeile des Blatts: ganz im Fenster, über keiner berührbaren Stelle, und nichts rückt.
     const gefecht = () => p.evaluate(() => { const r = window.TYP79.regie; return { an: GEFECHT.an(), blatt: (r.V.def && r.V.def.id) || '', g: (r.V.def && r.V.def.g) || '', tasten: r.V.tasten.map(t => t ? t.n : '').join('|') }; });
     const schalter = async () => { await p.evaluate(() => OPT.auf('test')); await p.waitForTimeout(300); await p.click('#optBody .orow[data-id="gefecht"]'); await p.waitForTimeout(300); await p.evaluate(() => OPT.zu()); await weiter(0.8); };
     const stellen = () => p.evaluate(() => window.TYP79.regie.akt.r.flaechen.map(f => f.id + ':' + Math.round(f.x) + ',' + Math.round(f.y)).sort().join(' '));
-    const felder = () => p.evaluate(() => { OPT.auf('test'); const z = document.querySelector('#optBody .orow[data-id="gefecht"]'), n = document.querySelectorAll('#optBody input[id^="optZ_"]').length; OPT.zu(); return z ? n : -1; });
+    const felder = () => p.evaluate(() => { OPT.auf('test'); const z = document.querySelector('#optBody .orow[data-id="gefecht"]'), n = document.querySelectorAll('#optBody section[data-s="test"] input[id^="optZ_"]').length; OPT.zu(); return z ? n : -1; });   // nur dieser Abschnitt: Der Vorflugcheck hat eigene Zahlenfelder
     await fuehre("TYP79.DEMO.rakFest = 0; zeige('kampf', 'waffen'); await warte(300)"); await weiter(1.0); await suche();
     let gz = await gefecht(); s = await lies(); const tabelle = gz.tasten;
     pruefe(!gz.an && gz.blatt === 'waffen' && s.blaetter === 1 && !ort['blatt-0'], 'Ausgangslage: Kampf hat ohne die Testfunktion nicht genau ein Blatt (' + JSON.stringify(gz) + ', ' + s.blaetter + ')');
@@ -337,6 +339,24 @@ const N = { taste: i => 'taste-' + i, not: 'not', flug: 'knopf-flug', sperre: 'k
     await schalter(); await suche(); gz = await gefecht(); s = await lies();
     pruefe(!gz.an && gz.blatt === 'waffen' && s.blaetter === 1 && !ort['blatt-0'], 'Nach dem Ausschalten hat Kampf nicht wieder genau ein Blatt: ' + JSON.stringify(gz) + ', ' + s.blaetter);
     pruefe(s.n === vor, 'Schalter, Blattmarken und Banner der Übersicht haben etwas gesendet (' + (s.n - vor) + ')');
+    // Vorflugcheck am Boden (seit 5.20.0): Die Tafel mit den Schiffsdaten zeigt ihn als erste Seite. Die Zeile „Soll merken“ ist mit dem
+    // echten Zeiger zu treffen. Ein Tipp merkt das Soll und sendet nichts, mit Sperre geschieht nichts. Die Demo steht sonst nie am Boden.
+    const vfLies = () => p.evaluate(() => { const t = window.TYP79.regie.V.T.schiff, z = t && t.L && t.L.zeilen ? t.L.zeilen : [], j = z.findIndex(x => x && x.klick), zu = t ? t.zu : {};
+      return { kopf: t && t.L ? String(t.L.kopf || '') : '', j, id: j < 0 ? '' : 'feld-schiff:z' + (zu.je ? Math.floor(j / zu.je) * zu.reihen + j % zu.je : j), seite: zu.ab | 0, soll: VORFLUG.liste().length, n: window.GESENDET.length }; });
+    const vfLeer = () => p.evaluate(() => { VORFLUG.zurueck(); for (const e of VORFLUG.liste()) VORFLUG.vergiss(e.key); });
+    await vfLeer();
+    await fuehre("zeige('flug', 'lage'); TYP79.DEMO.D.raum = false; TYP79.DEMO.D.gelandet = true; await warte(700)"); await weiter(1.2); await suche();
+    let vf = await vfLies(); vor = vf.n;
+    pruefe(vf.j >= 0 && vf.seite === 0 && vf.soll === 0, 'Vorflugcheck am Boden: Die Tafel mit den Schiffsdaten zeigt keine Zeile „Soll merken“ auf ihrer ersten Seite (' + JSON.stringify(vf) + ')');
+    pruefe(!!vf.id && !!ort[vf.id], 'Vorflugcheck: Die Zeile „Soll merken“ ist nicht zu treffen (' + vf.id + ')');
+    if (vf.id && ort[vf.id]) {
+      await tippe(N.sperre); await tippe(vf.id); pruefe((await vfLies()).soll === 0, 'Vorflugcheck: Mit Sperre merkt ein Tipp auf „Soll merken“ das Soll');
+      await tippe(N.sperre); await tippe(vf.id); vf = await vfLies();
+      pruefe(vf.soll === 1, 'Vorflugcheck: Ein Tipp auf „Soll merken“ merkt kein Soll (' + vf.soll + ')');
+      pruefe(vf.n === vor, 'Vorflugcheck: „Soll merken“ hat etwas ans Spiel gesendet (' + (vf.n - vor) + ')');
+      pruefe(vf.j < 0, 'Vorflugcheck: Nach dem Merken ist die Zeile noch antippbar, obwohl der Zustand dem Soll entspricht');
+    }
+    await vfLeer(); await fuehre("TYP79.DEMO.D.gelandet = false; await warte(400)"); await weiter(0.8);
     // Todesbild über der Liste: Was es verdeckt, ist nicht zu treffen
     await fuehre("TYP79.DEMO.rakFest = null; zeige('inventar', 'plaene'); await warte(600)"); await weiter(1.5);
     await fuehre("TYP79.regie.demoZeige('tod'); await warte(400)"); await weiter(1.0);
@@ -351,6 +371,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', flug: 'knopf-flug', sperre: 'k
     await fuehre("zeige('auto')");
     console.log('Typ-79-C ' + lage[0] + ': ' + punkte + ' Prüfpunkte, ' + (fehler.length ? fehler.length + ' Fehler\n  ' + fehler.join('\n  ') : 'alles in Ordnung') + ' · gesendet in der Probe: ' + s.n);
     schlecht += fehler.length;
+    await p.evaluate(async () => { if (PROF.d.gefecht !== undefined) { delete PROF.d.gefecht; PROF.save(); await PROF.flush(); } });   // wieder wie ab Werk
     await k.close();
   }
   await b.close();

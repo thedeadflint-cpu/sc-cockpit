@@ -18,6 +18,9 @@
 //   schaden               {ist(), setze(wert)} mit 'aus', 'anlagen' oder 'voll': Schaden am Schiffsbild (SCHADEN in gemeinsam.js)
 //   gefecht               {neu(was)}: Die Ansicht kennt die reduzierte Kampfansicht (Testfunktion, GEFECHT in gemeinsam.js). Schalter
 //                         und Warnschwellen liest und setzt die Leiste selbst; danach ruft sie neu('an') oder neu('schwelle')
+//   vorflug               {wo, neu(was)}: Die Ansicht zeigt den Vorflugcheck (VORFLUG in gemeinsam.js). wo sagt in einem Satz, wo er
+//                         in dieser Ansicht steht. Schalter, Zeilen, Grenzen und gemerktes Soll liest und setzt die Leiste selbst;
+//                         danach ruft sie neu('an'), neu('zeile'), neu('schwelle') oder neu('soll')
 //   sparsam()             stellt die Ansicht auf ihre sparsamste Fassung; Antwort {was: [Texte], zurueck()}
 //   vollbild()            schaltet das Vollbild um (fehlt es, tut es die Leiste selbst)
 //   ueber()               erster Absatz unter „Info“ (fertig übersetzt), schriften: Satz zu den Schriften der Ansicht
@@ -43,7 +46,7 @@ const OPT = (() => {
   const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
   // Abschnitte in der Reihenfolge der Leiste: Kennung, Überschrift, kurzer Name für die Sprungleiste
   const ABSCHNITTE = [['profil', 'Profil'], ['sprache', 'Sprache'], ['ansicht', 'Ansicht'], ['fenster', 'Fenster'], ['anordnung', 'Anordnung'], ['auto', 'Automatischer Wechsel', 'Wechsel'],
-    ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['flug', 'Flugschreiber'], ['test', 'Testfunktionen', 'Test'],
+    ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['vorflug', 'Vorflugcheck'], ['flug', 'Flugschreiber'], ['test', 'Testfunktionen', 'Test'],
     ['verbindung', 'Verbindung und Demo', 'Verbindung'],
     ['programm', 'Programm'], ['discord', 'Discord'], ['updates', 'Updates'], ['info', 'Info']];
   const ANSICHTEN = [['typ79c', 'Typ-79-C'], ['leitstand', 'Leitstand'], ['klassik', 'Klassisch']]; // dieselbe Reihenfolge wie die Karten der Auswahl beim Start
@@ -191,6 +194,31 @@ const OPT = (() => {
           {a: 'schalter', o: 'afk', id: 'an', t: 'AFK-Erinnerung', ist: () => AFK.c.an, setze: an => AFK.setze({an})},
           {a: 'schalter', o: 'afk', id: 'ton', t: 'Ton zur AFK-Erinnerung', ist: () => AFK.c.ton, setze: ton => AFK.setze({ton})},
           {a: 'eingabe', o: 'afkmin', eid: 'optAfk', art: 'zahl', t: 'Erinnern nach Minuten', min: 1, max: 60, ist: () => AFK.c.min, setze: v => AFK.setze({min: v})}];
+      case 'vorflug': {
+        // Vorflugcheck: am Boden eine Zeile je Prüfpunkt mit Ampel. Die Regel steht in gemeinsam.js (VORFLUG), die Ansicht zeigt nur an.
+        const v = A.vorflug;
+        if (!v) return [];
+        const z = [
+          text('Am Boden zeigt der Vorflugcheck Zeile für Zeile, ob das Schiff startklar ist. Er zeigt nur an und löst nichts aus. Raketenvorrat und Munition meldet das Spiel nicht, Waffen und Täuschkörper nur an einem Platz mit Waffensteuerung.'),
+          {a: 'schalter', o: 'vorflug', id: 'an', t: 'Vorflugcheck am Boden', h: v.wo, ist: () => VORFLUG.an(), setze: an => { VORFLUG.schalte(an); v.neu('an'); }}];
+        if (!VORFLUG.an()) return z;
+        const SITZ = {PILOT: 'Pilotensitz', GUNNER: 'Schützensitz', CREW: 'Besatzung'}, soll = VORFLUG.liste();
+        z.push({a: 'schalter', o: 'vorflug', id: 'ab', t: 'Hinweis beim Abheben mit roter Zeile', h: 'nennt einmal, was beim Start noch rot war', ist: () => VORFLUG.ab(), setze: an => { VORFLUG.schalteAb(an); v.neu('an'); }},
+          titel('Zeilen des Vorflugchecks'),
+          ...VORFLUG.ZEILEN.map(([k, name]) => ({a: 'schalter', o: 'vfzeile', id: k, t: name, ist: () => VORFLUG.zeile(k), setze: an => { VORFLUG.setzeZeile(k, an); v.neu('zeile'); }})),
+          titel('Grenzen des Vorflugchecks'),
+          text('Ein Wert wird gelb, sobald er auf die erste Grenze fällt, und rot ab der zweiten. Bei Decoys und Noise zählt der Anteil am Soll: Mit 99 ist alles unter dem Soll gelb.'),
+          ...VORFLUG.SCHWELLEN.map(([k, name, einheit, , , max]) => ({a: 'zahlen', o: 'vfschwelle', id: 'vf_' + k, roh: true, t: T(name) + ' ' + T(einheit),
+            von: [['gelb', 'gelb ab'], ['rot', 'rot ab']].map(([id, t], i) => ({id, t, min: 0, max, ist: () => VORFLUG.schwelle(k)[i], setze: w => { VORFLUG.setze(k, i, w); v.neu('schwelle'); }}))})),
+          {a: 'knoepfe', von: [{o: 'vfschwellen0', t: 'Grenzen zurücksetzen', aus: VORFLUG.istVorgabe(), tu: () => { VORFLUG.zurueck(); v.neu('schwelle'); }}]},
+          titel('Gemerktes Soll'),
+          text('Was an Waffen, Decoys und Noise an Bord sein soll, merkst du je Schiff und Sitz mit „Soll merken“ am Vorflugcheck. Ohne eigenes Soll gilt für Decoys und Noise der Bestand ab Werk, die Waffen bleiben ohne Wertung.'));
+        if (!soll.length) z.push(text('Noch kein Soll gemerkt.', {eid: 'optVfLeer'}));
+        for (const e of soll) z.push(
+          text(Tf('Soll für {0}, {1}: {2} Waffen, {3} Decoys, {4} Noise, gemerkt am {5}', e.name, T(SITZ[e.sitz] || 'Pilotensitz'), e.waffen, e.d, e.n, e.tag ? DATUM(e.tag) : '–'), {roh: true, kl: 'vfsoll'}),
+          {a: 'knoepfe', von: [{o: 'vfsoll', id: e.key, t: 'Dieses Soll vergessen', frage: 'Wirklich vergessen?', tu: () => { VORFLUG.vergiss(e.key); v.neu('soll'); }}]});
+        return z;
+      }
       case 'flug':
         // Der Flugschreiber (flugschreiber.js) ist für alle Ansichten derselbe, seine Einstellungen gelten je Profil
         return [
@@ -202,12 +230,13 @@ const OPT = (() => {
           text('Die Aufzeichnung enthält nur deine eigenen Daten. Sie bleibt auf diesem Gerät im Sitzungsspeicher des Browsers, wird nirgendwohin gesendet und endet, wenn du den Browser-Tab mit dem Cockpit schließt. Auf die Festplatte kommt nur, was du im Flugschreiber selbst speicherst.'),
           {a: 'knoepfe', von: [{o: 'flug', id: 'leer', t: 'Aufzeichnung leeren', frage: 'Wirklich leeren?', tu: () => { FLUG.leere(); sage(T('Aufzeichnung geleert')); }}]}];
       case 'test': {
-        // Testfunktionen: neu, am echten Spiel noch nicht erprobt, ab Werk aus. Bisher eine: die reduzierte Kampfansicht.
+        // Testfunktionen: neu und am echten Spiel noch nicht erprobt. Bisher eine: die reduzierte Kampfansicht. Sie ist seit 5.19.0
+        // ab Werk an (Basti, 29.12.2026); ihr Schalter hier ist der Weg zurück zur gewohnten Fassung von Kampf und Turret.
         const g = A.gefecht;
         if (!g) return [];
         const z = [
-          text('Testfunktionen sind neu und am echten Spiel noch nicht erprobt. Sie sind ab Werk aus und können sich mit einer späteren Version ändern oder wieder entfallen.'),
-          {a: 'schalter', o: 'test', id: 'gefecht', t: 'Reduzierte Kampfansicht', h: 'Kampf und Turret zeigen das Schiff mit seinen Schilden groß in der Mitte, daneben wenige große Werte und klein den Raketenwarner',
+          text('Testfunktionen sind neu und am echten Spiel noch nicht erprobt. Sie können sich mit einer späteren Version ändern oder wieder entfallen.'),
+          {a: 'schalter', o: 'test', id: 'gefecht', t: 'Reduzierte Kampfansicht', h: 'Kampf und Turret zeigen das Schiff mit seinen Schilden groß in der Mitte, daneben wenige große Werte und klein den Raketenwarner. Ab Werk an: Ausgeschaltet zeigen beide wieder die gewohnte Ansicht.',
             ist: () => GEFECHT.an(), setze: an => { GEFECHT.schalte(an); g.neu('an'); }}];
         if (GEFECHT.an()) z.push(titel('Warnschwellen der reduzierten Kampfansicht'),
           text('Ein Wert wird gelb, sobald er auf die erste Grenze fällt, und rot ab der zweiten. Die Grenzen färben nur die reduzierte Kampfansicht, alle anderen Anzeigen bleiben, wie sie sind.'),

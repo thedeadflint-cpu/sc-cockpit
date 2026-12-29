@@ -1,4 +1,4 @@
-# SC Cockpit 5.17.0
+# SC Cockpit 5.20.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -232,6 +232,72 @@ are in an armistice zone, and there they almost always exist. This is an approxi
 “Open mobiGlas” opens the mobiGlas, where you book the service. “Later” closes the prompt
 until the next landing. The prompt appears in the pilot seat only.
 
+**Pre-flight check.** Since 5.20, on the ground all three views show line by line whether the ship is ready for
+takeoff, each line with a traffic light. The pre-flight check only displays: it sends nothing to the game and triggers
+nothing. It is on by default. Switch, limits and references belong to the profile and so apply in all three views.
+
+| Line | What it shows | Yellow | Red |
+|---|---|---|---|
+| Shields | level in percent | at 95 % or less | at 50 % or less, and when the shield generators are off |
+| Hull | level in percent | at 99 % or less | at 75 % or less |
+| Hydrogen | fill level in percent | at 90 % or less | at 25 % or less |
+| Quantum | fill level in percent | at 90 % or less | at 20 % or less |
+| Weapons | reported weapons against your reference, for example “6 / 6” | more weapons than in the reference | a weapon from the reference is missing |
+| Decoys and Noise | supply against the reference, for example “14 / 48” | below the reference | at a quarter of the reference or less |
+| Doors | “open” or “closed” | open | never |
+| Systems | “on”, or what is off: power plant, thrusters, cooling | one of them is off | never |
+| Warning lights | faults and notices on power, cooling, thrusters, weapons, shield generators, quantum drive and radar | never | a fault |
+
+- **Reference:** the game does not know what should be on board in weapons, decoys and noise. You save it yourself:
+  when the ship stands the way you want to take off, tap “Save reference”. It records the weapons by kind and number
+  and the number of decoys and noise. The reference applies per ship and seat, because a turret seat reports other
+  weapons than the pilot seat. When the state matches the reference, it reads “Reference saved”. An existing reference
+  is only replaced by a second tap within three and a half seconds (“Replace reference?”). A profile keeps 20
+  references; after that the oldest one goes.
+- **Without your own reference**, the stock supply from the ship data applies to decoys and noise (“Stock
+  reference”). The same holds if you tap “Save reference” with empty launchers. The weapons stay unrated (“6, no
+  ref.”). If SC Cockpit knows no stock supply for a ship, decoys and noise stay unrated as well.
+- **Unrated** means: the line is shown but does not count as open. That is the case for everything the game does not
+  report or that has no reference, and for a notice from the warning lights (“Notice: Weapons”). The game switches
+  notices on without a recognizable reason too, see “Weapon messages”. A fault is red. If there are more than fit into
+  the line, the rest is shown as a number: “Fault: Cooling, Thrusters, +2”. In Classic and Leitstand the mouse pointer
+  on the line names them all.
+- **Not by color alone:** in Classic and Leitstand green is a filled diamond, yellow an empty diamond, red a cross and
+  “unrated” a dash. In Typ-79-C the line starts with “+”, “!”, “X” or “?”.
+- **Classic:** on the ground the “Checklist” window shows the pre-flight check instead of the fixed list “Before
+  takeoff”: at the top “Pre-flight check: 2 open” or “Pre-flight check: all clear”, below it the lines, in the window
+  header the button “Save reference”. Next to it is what it compares against: “Reference from 2026-12-29”, “Stock
+  reference” or “no reference saved”. In a narrow window this note gives way to the button. The window is hidden in
+  the default arrangement. That is why the flight instruments have the new field “Pre-flight check” next to “Ground”,
+  with “all clear” or the number of open lines and their names, the red ones first. A tap on the field shows and hides
+  the checklist. The “Turret” tab does not have the window.
+- **Leitstand:** the “Checklist” field on the “Flight” sheet shows the pre-flight check. On the “Leitstand” sheet it
+  takes the place of the “Quantum” field while the ship is on the ground. The sheet switches one second after
+  touchdown and back one second after takeoff. Next to the button “Save reference” there is no room for the note
+  about the reference there.
+- **Typ-79-C:** on the ground the pre-flight check is the first page of the panel with the ship data (sheets
+  “Situation”, “Mining” and “Beam”); the ship data follows as the next page. At the top it reads “Pre-flight check”
+  and “2 open” or “all clear”, at the bottom the note about the reference. The line “Save reference, tap” saves the
+  reference. With “Lock controls” this line is locked too.
+- **Notice on takeoff:** if you take off in the pilot seat while a line is red, a notice names once which one. Classic
+  and Leitstand show the notice “Pre-flight check not clear”, Typ-79-C a yellow banner for seven seconds and the lines
+  on the teletype, plus the notice tone if sounds are on. What counts is the last state on the ground. The notice only
+  comes if the ship stood for five seconds before, at most once a minute, and not if the game was silent for more
+  than ten seconds in between. Yellow lines do not trigger it.
+- **Settings** (Options, “Pre-flight check”): switch the pre-flight check off altogether, switch off the notice on
+  takeoff, deselect single lines, set the limits “yellow at” and “red at” per value, and forget single references
+  again. “At” means: at this value or below; the whole number on the screen is compared. For decoys and noise the
+  value is the share of the reference in percent, rounded down: with the default 99, anything below the reference is
+  yellow. Red is never above yellow. “Reset limits” restores the defaults. The limits apply to the pre-flight check
+  only. Switched off, or with no line selected, the checklist shows “Before takeoff” again, the field in the flight
+  instruments is gone, the Leitstand keeps “Quantum”, and Typ-79-C shows the ship data right away.
+- **What the pre-flight check does not know:** the game reports neither missile stock nor ammunition. It reports
+  weapons, decoys and noise only at a seat with weapon control. At another seat these lines read “not reported”, and
+  “Save reference” is missing. It reports the doors as one state for the whole vehicle. Notices and faults of the
+  thrusters only count in SCM mode, see “Thruster messages”. The pre-flight check has not yet been tested with the
+  real game: whether the game reports all weapons on the ground and whether the default limits fit will only show in
+  flight.
+
 **Picture glitch on hits.** When the hull loses 2 % or more at once, the picture jolts briefly; in Typ-79-C the
 picture of the tube glitches briefly. This is a switch of its own, on by default, under Options, Animations. Since
 5.13 it has the same name in all views (it was “Shake on hits” in Classic and Leitstand). If your system asks for
@@ -255,7 +321,10 @@ a warning tone comes with the power plant case. Switch it off under Options, Not
 lasers and salvage heads depend on weapon power in the game, so the amber notice only states the fact and asks you to
 check.
 
-**Turret view.** In a gunner seat or turret, “Auto” switches to a view with the journey, shields, hull and weapons,
+**Turret view.** In a gunner seat or turret, “Auto” switches to the Turret view. Since 5.19 it shows the reduced
+combat view by default (see “Reduced combat view (test feature)”): ship and shields large, next to them hull, weapons
+and flight mode, below them the journey with “Arrival in”, the destination and “Distance left”. With the reduced
+combat view switched off, the familiar Turret view is back: the journey large, with shields, hull and weapons, and
 without countermeasures or component status. Two exceptions since 5.6.1: if you switch to mining or salvage mode at
 your seat, “Auto” shows Mining or Salvage even in a gunner seat. In the turret of a mining ship (MOLE, second seat of
 the ROC-DS) “Auto” always shows Mining. I do not know for certain which mode the game reports there, so the ship
@@ -391,19 +460,26 @@ game reports it, and an estimate beyond that:
 - The areas of the systems are placed schematically inside the outline, not where the components sit in the ship.
 
 **Reduced combat view (test feature).** Since 5.17 the tabs “Combat” and “Turret” have a second version with a few
-large values that can be read at a glance in a fight. It is off by default. You switch it on in the options under
-“Test features”. The switch belongs to the profile and therefore applies in all three views. Switched off, everything
-is as before.
+large values that can be read at a glance in a fight. Since 5.19 it is on by default, for existing profiles too. You
+switch back to the familiar view in the menu: Options, “Test features”, switch off “Reduced combat view”. The switch
+belongs to the profile and therefore applies in all three views. Switched off, everything is as it was before 5.17. If
+you already used the switch in 5.17 or 5.18, your choice stays.
 
 - **What it shows:** the ship stands large in the center inside its shield ring, with each shield face's level as a
   large number. Next to it are a few large values: the hull with its change over the last ten seconds (“−16% in 10 s”
   or “Stable”), the total shield (in Leitstand and Typ-79-C with the weakest side), “Weapons ready” (how many of the
-  reported weapons report ready), flight mode, decoys, noise and the boost as a bar. Added to that are the warning
-  lights the game currently reports as a caution or a fault. In the Leitstand they are in the alerts on the left as
-  always. The missile warner sits small beside it. The missile warning itself stays as it is. If the game is silent
-  for more than ten seconds, a missile warning is withdrawn (since 5.15.2). The display then gives no all-clear: the
-  missile warner says “No data” instead of “No threat”, and where there is no warning light to name, it also says
-  “No data”.
+  reported weapons report ready), flight mode, in Combat decoys and noise, in Turret the journey instead, and the
+  boost as a bar. Added to that are the warning lights the game currently reports as a caution or a fault. In the
+  Leitstand they are in the alerts on the left as always. The missile warner sits small beside it. The missile
+  warning itself stays as it is. If the game is silent for more than ten seconds, a missile warning is withdrawn
+  (since 5.15.2). The display then gives no all-clear: the missile warner says “No data” instead of “No threat”, and
+  where there is no warning light to name, it also says “No data”.
+- **Turret:** where Combat shows decoys and noise, Turret has shown the journey since 5.19: “Arrival in” with the
+  destination below it and “Distance left”, with the state of the drive below it while aligning and during the jump.
+  As in the familiar Turret view, everyone at a gun sees where the jump goes and how long it still takes. The game
+  reports arrival and distance only during the jump, and the destination while aligning and during the jump and only
+  if it has a name. Otherwise the fields show “—” and, without a jump, “no destination”. No limit colors these two
+  fields.
 - **Typ-79-C:** Combat and Turret then have an additional first sheet “Overview”. The familiar sheet (“Weapons” or
   “Turret”) stays as the second: a second tap on the tab or the sheet marker switches to it. While the overview is
   shown, the small missile warner stands in the window “Ship”, where the ship picture normally is. That way the ship
@@ -430,16 +506,16 @@ is as before.
   “At” means: at this value or below. What is compared is the whole number shown on the screen. Red is never above
   yellow: if you push one limit past the other, the other moves along. “Reset limits” restores the defaults. The limits
   only color the reduced combat view. All other windows and sheets keep their fixed limits. On the boost bar two marks
-  show where the limits are.
+  show where the limits are. Decoys and noise are shown in Combat only, so their limits have no effect in Turret.
 - **Not color alone:** a yellow field also has a small filled square in its corner, a red one a thicker frame and a
   square that blinks about once a second. The number itself stands still. At the shield faces the number then has a
   colored background in the Leitstand, in Typ-79-C a square stands next to the name of the side, and in Classic the
   ring shows the level in segments as usual.
 - **What no limit colors:** “Weapons ready”. How the game reports “ready” with heat or an empty capacitor has not been
   observed in the real game yet. The flight mode only turns yellow while NAV mode is still spooling.
-- **Why a test feature:** arrangement and default limits have not been tried in the real game yet. The feature may
-  change or be removed again in a later version. It brings no new sounds, and like every view it sends nothing to the
-  game by itself.
+- **Why a test feature:** arrangement and default limits have not been tried in the real game yet. That still holds
+  now that it is the default since 5.19. The feature may change or be removed again in a later version. It brings no
+  new sounds, and like every view it sends nothing to the game by itself.
 
 
 ## Flight recorder
@@ -549,8 +625,9 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Pre-flight check | “Pre-flight check on the ground” (on by default), “Notice on takeoff with a red line”, a switch per line, per value the limits “yellow at” and “red at” with “Reset limits”, plus the list “Saved references” with “Forget this reference”. See “Pre-flight check” |
 | Flight recorder | “Open flight recorder”, recording length (1, 5 or 10 minutes), “Show after death”, “Clear recording”, see “Flight recorder” |
-| Test features | new and not yet proven in the real game, off by default: “Reduced combat view” and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
+| Test features | new and not yet proven in the real game: “Reduced combat view” (on by default since 5.19; switched off, Combat and Turret show the familiar view) and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
 | Info | version, state of the game data, fonts and licenses |
@@ -619,12 +696,12 @@ largest field there instead.
 
 | Sheet | Fields |
 |---|---|
-| Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, tanks and destination |
-| Flight | instruments, flight control, doors and hatches, pilot, checklist |
-| Combat | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
+| Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, Quantum with drive and destination. On the ground the checklist with the pre-flight check takes the place of “Quantum” |
+| Flight | instruments, flight control, doors and hatches, pilot, checklist (on the ground the pre-flight check) |
+| Combat and Turret (default since 5.19: reduced combat view) | shield with a large top view of the ship in the ring of its shield faces, combat values (in Turret with arrival, destination and distance left instead of decoys and noise), missile defense, boost, state |
+| Combat, familiar view (reduced combat view off) | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
 | Interdiction or EMP (only on these ships) | device with stock values, range as a top view, manual timer, “Before triggering”, state |
-| Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
-| Combat and Turret with the test feature “Reduced combat view” | shield with a large top view of the ship in the ring of its shield faces, combat values, missile defense, boost, state |
+| Turret, familiar view (reduced combat view off) | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
 | Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
 | Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
 | Quantum | quantum drive, ship data, tanks, flight recorder, state |
@@ -692,7 +769,7 @@ directly.
 | Tab | Sheets |
 |---|---|
 | Auto | follows the mode in the game |
-| Flight | Situation: the flight instrument with compass ring, speed, altitude, climb rate, G load and boost; next to it assists and ship data |
+| Flight | Situation: the flight instrument with compass ring, speed, altitude, climb rate, G load and boost; next to it assists and ship data, on the ground with the pre-flight check as the first page |
 | Combat | Weapons: missile warner, ship weapons with stock values, firepower by range, missiles, countermeasures. On ships with a jamming device or EMP also Interdiction or EMP |
 | Turret | Turret: like Combat, with the turret's commands |
 | Scan | Scan |
@@ -704,8 +781,9 @@ directly.
 | Trading | Routes, Log, Finances |
 | Inventory | Blueprints, Ships |
 
-With the test feature “Reduced combat view” (Options, “Test features”) the sheet “Overview” comes first in Combat and
-Turret, see “Reduced combat view (test feature)”.
+Since 5.19 the sheet “Overview” of the reduced combat view comes first in Combat and Turret by default; the sheets
+of the table follow as the second. It can be switched off under Options, “Test features”, see “Reduced combat view
+(test feature)”.
 
 **What the graphics show and what they do not:**
 
@@ -872,10 +950,41 @@ plan”. When you buy the goods in game, the plan fills in by itself; when you s
 out profit, return and kaUEC/h, and the ledger records it. Trades without a plan are recorded too.
 
 - **Trade routes**: your location and last flown ship are preselected. Filter by quantity, budget,
-  systems, stock and demand; sort by profit, kaUEC/h, return, investment or distance. kaUEC/h
-  (thousand aUEC per hour) is an estimate for the round trip: flight time there and back plus 10 minutes for
-  loading and unloading, adjustable in the filters. Flight times are calculated
-  from the UEX distance and the speed and acceleration of the ship’s stock quantum drive, without takeoff, landing or jump points.
+  systems, stock and demand; sort by profit, kaUEC/h, return, investment or distance. “On board” shows the best places
+  to sell cargo you already carry.
+- **Round trip and return cargo**: every route is calculated as a round trip, out with the goods and back to the
+  purchase place. With “Return cargo” (button above the list, on by default) SC Cockpit looks at the destination for
+  the goods that earn most back at the purchase place. The list then shows the profit there and back and names the
+  return cargo with its share. It only counts if it raises the round trip's profit per hour, because loading and
+  unloading a second time costs time. The route's window lists both cargoes, and “Save as plan” can save both plans.
+  The money for the return cargo is what you have after selling the outbound cargo. The system filter applies to the
+  destination; the way back always leads to the purchase place.
+- **kaUEC/h** (thousand aUEC per hour) is an estimate for the whole round trip: profit there and back, divided by the
+  flight time there and back plus 10 minutes for loading and unloading per cargo run, adjustable in the filters. An
+  empty return counts as flight only. Flight times are calculated from the UEX distance and the speed and
+  acceleration of the ship’s stock quantum drive, without takeoff, landing or jump points.
+- **My routes, measured duration**: for every trade SC Cockpit detects in the `Game.log`, it measures the time from
+  the purchase to the last sale. This includes loading, takeoff, flight, jump points, landing, waiting and breaks; the
+  loading time alone cannot be derived from it. “My routes” (button next to the trade log) shows runs, typical time,
+  typical profit and kaUEC/h per route and ship. Typical means the median of the latest 20 runs, so a single
+  interruption barely shifts it. From three runs with the same ship, the trade routes use the measured duration on
+  that leg instead of the estimate, and the number of runs follows kaUEC/h, for example “(12×)”. The empty return of a
+  measured leg is estimated as the measured duration without the loading time from the filters. Measured legs usually
+  show less kaUEC/h than legs never flown: the measurement includes takeoff, landing and waiting, which the estimate
+  does not know. Only runs sold completely at one other place count; manual entries, runs with lost cargo and runs
+  shorter than a minute or longer than three hours do not, and two goods on the same trip are one run. Switch off:
+  filters, “Use the measured duration of my own routes”.
+- **Filters for places, money, prices and containers**: the “Filters” button shows how many are active. “Only places
+  with automatic loading and unloading” follows UEX (on 29.12.2026: all cities, most space stations, no outpost). “No
+  places on planets and moons” leaves space stations and Levski. “Exclude a place” removes a place as purchase and as
+  sale place from all routes, also for return cargo and cargo on board; one tap in a route's window does it, and the
+  filters allow it again. “Minimum reserve” stays in your account, purchases use only the rest. “Prices no older
+  than” drops prices reported longer ago than the chosen time (12 hours to 7 days). “Only containers of at least” 8,
+  16, 24 or 32 SCU: UEX reports the container sizes per commodity and terminal. A route's quantity is always made up
+  of containers both places trade (“Limited by: Container size” if cargo space stays free for that reason); with the
+  filter only containers of the chosen size or larger count, which shortens loading by hand, and routes without sizes
+  from UEX drop out. If the destination only takes smaller containers than the purchase place offers, the route's
+  window warns.
 - **Trade log**: planned, open, partly sold, completed or lost. “🐞 Bug” writes off vanished cargo as a
   loss at its purchase cost, and this can be undone.
 - **Finances**: the game only reports the balance. SC Cockpit matches each change to a trade or a
@@ -1043,6 +1152,9 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 - **Passphrase rejected or missing**: enter the passphrase from the game options under Options,
   “Connection and demo” (on the PC only).
 - **Keys are pale**: enable “Game Telemetry Actions” in the game.
+- **Combat and Turret look different since 5.19**: the reduced combat view is now on by default. For the familiar
+  view go to Options, “Test features” and switch off “Reduced combat view”. The choice applies to the profile in all
+  three views. In Classic your own arrangement of the windows comes back with it.
 - **The update reports something about the provenance attestation**: nothing was installed, the previous version keeps
   running. What the messages mean and how to update by hand is under “Updates”.
 - **Stutters or dropouts**: switch on “Measurement log” (Options, Program, on the PC), play, then “Save measurement
@@ -1119,6 +1231,75 @@ hand, it applies, and the program stores it encrypted shortly after startup.
 - **No all-clear without data:** if the game is silent for more than ten seconds, the window says “No data”. A
   missile warning does not silently vanish then.
 - **Tested only with the rebuilt game.** How the real game times hits, shields and death will only show in a flight.
+
+## New in 5.20.0
+
+New: the pre-flight check. On the ground, all three views show line by line, each with a traffic light, whether the
+ship is ready for takeoff. “Pre-flight check” above has the details.
+
+- **Ten lines with a traffic light:** shields, hull, hydrogen, quantum, weapons, decoys, noise, doors, systems and
+  warning lights, each green, yellow or red. The pre-flight check only displays and triggers nothing. It is on by
+  default and can be switched off in the options under “Pre-flight check”.
+- **Your own reference per ship and seat:** “Save reference” records which weapons and how many decoys and noise
+  should be on board. After that it reads, for example, “Weapons 6 / 6”, “Decoys 14 / 48”, “Noise 0 / 5”. Without
+  your own reference, the stock supply applies to decoys and noise, and the weapons stay unrated.
+- **Where it is:** in Classic in the “Checklist” window and in short in the new “Pre-flight check” field in the flight
+  instruments, in Leitstand in the “Checklist” field of the sheets “Leitstand” and “Flight”, in Typ-79-C as the first
+  page of the ship data.
+- **Adjustable:** every line can be deselected, and you set the limits for yellow and red per value yourself.
+- **Notice on takeoff:** if you take off with a red line, a notice names once what was red. Can be switched off.
+- **Changed:** on the ground the checklist of Classic and Leitstand shows the pre-flight check instead of the fixed
+  list “Before takeoff”. On the “Leitstand” sheet the “Checklist” field takes the place of the “Quantum” field while
+  on the ground. With the pre-flight check switched off, both are as before.
+- **What it does not know:** the game reports neither missile stock nor ammunition. It reports weapons, decoys and
+  noise only at a seat with weapon control. The pre-flight check has not yet been tested with the real game.
+
+## New in 5.19.0
+
+Combat and Turret show the reduced combat view by default. If you prefer the familiar view, switch back in the menu.
+
+- **Reduced combat view on by default**, in all three views and for existing profiles too. Back to the familiar view:
+  Options, “Test features”, switch off “Reduced combat view”. The switch belongs to the profile and therefore applies
+  in all three views. If you already used it in 5.17 or 5.18, your choice stays.
+- **Nothing is lost.** In Classic your own arrangement of Combat and Turret stays stored and comes back when you
+  switch off. In Typ-79-C the familiar sheet stays available as the second one.
+- **Turret with the journey.** In Turret the reduced view shows “Arrival in” with the destination and “Distance
+  left” instead of decoys and noise. As in the familiar Turret view, everyone at a gun sees where the jump goes and
+  how long it still takes. Combat still shows decoys and noise.
+- **Still a test feature.** It has not been tried in the real game and may still change. The warning thresholds and
+  their defaults stay, and sounds stay off by default. See “Reduced combat view (test feature)”.
+- **Release text.** On GitHub and in Discord the text of a version now lists everything that has been added since
+  the previous release. For 5.19.0 it therefore also contains 5.17.0, 5.16.0 and 5.15.2 in full: they were never
+  released on their own and have been part of the program since 5.18.0.
+
+## New in 5.18.0
+
+Trading calculates the whole round trip with return cargo, learns from your own runs how long a route takes, and has
+six new filters. “Trading” above has the details.
+
+- **Return cargo.** For every route, SC Cockpit looks at the destination for the goods that earn most back at the
+  purchase place. The list shows the profit there and back and names the return cargo with its share; kaUEC/h applies
+  to the whole round trip. Return cargo only counts if it raises the round trip's profit per hour. “Save as plan” can
+  save both plans. The “Return cargo” button above the list switches it off.
+- **My routes.** For every trade, SC Cockpit measures the time from purchase to sale from the `Game.log`. The table
+  “My routes” (next to the trade log) shows runs, typical time, typical profit and kaUEC/h per route and ship. Typical
+  means the median of the latest 20 runs, so a single interruption distorts little.
+- **Measured instead of estimated duration.** From three runs with the same ship, the trade routes use your measured
+  duration on that leg. The number of runs then follows kaUEC/h, for example “(12×)”. Measured legs usually show less
+  kaUEC/h than legs never flown: the measurement includes takeoff, landing and waiting, which the estimate does not
+  know.
+- **Six filters:** only places with automatic loading and unloading, no places on planets and moons, exclude single
+  places (also with one tap in a route's window), a minimum reserve in your account, a maximum age of prices, only
+  containers of at least 8, 16, 24 or 32 SCU. The “Filters” button shows how many are active.
+- **Container sizes.** A route's quantity can always be made up of containers that both the purchase and the sale
+  place trade according to UEX. If the destination only takes smaller containers than the purchase place offers, the
+  route's window warns.
+- **Changed:** the minutes for loading and unloading (10 by default) count per cargo run, previously once per round
+  trip. Without return cargo the figure stays the same. After the update SC Cockpit loads the prices once anew
+  because container sizes are added.
+- **Limits:** only what the `Game.log` reports is measured; without “Evaluate the game's Game.log” (options, off by
+  default) no run is added, and the table says so. Automatic loading, container sizes and prices are reported to UEX
+  by players and may be wrong or out of date. None of this has been tested with the real game yet.
 
 ## New in 5.17.0
 
@@ -2060,6 +2241,125 @@ side. In Classic the large version of “Shields and damage” lost against the 
 as “12 / 12” became needlessly small. The rule took a missing value as the limit 0 (not reachable through the input
 fields).
 
+5.18.0 (trading: round trip with return cargo, measured duration of your own routes, six filters), tested in the test
+browser against the running program, with the tests in the program and once against the real UEX prices. The new test
+tool `pruefwerkzeug/handel/rundreise.py`, 152 points, all passed, starts the program itself with invented prices and
+an invented ledger, without game and without internet, and checks Classic, Leitstand and Typ-79-C, each in German and
+English. The list: the round trip's profit, the return cargo line with its share, the number of your own runs behind
+kaUEC/h; the “Return cargo” button switches it off and on again for all routes, and “Filters” counts the active ones.
+The route's window: outbound and return cargo with prices, quantities and containers, the round trip time, for a
+measured leg the number of runs and the sentence about the estimated empty return, the warning when the destination
+only takes smaller containers, and “Exclude sale place”. The “Filters” window: all new lines, excluding and
+re-allowing places; filters set by hand take effect and are stored in the profile, “Defaults” resets everything. In
+addition every filter on its own through the page: return cargo off, automatic loading and unloading only, no places
+on planets and moons, a place excluded, prices no older than 24 hours, only containers of at least 16 SCU, minimum
+reserve, illegal goods also as return cargo, measured duration off. “Save as plan” creates two plans with the tick
+(there and back) and one without it. The “My routes” window: the table with the median of time and profit per route
+and ship, and the note when the `Game.log` is not being read. At 390 and 320 points width all three windows fit, and
+the table's values stand under the route with their names. Typ-79-C: the rows of the sheet, the keys “Return cargo”,
+“Filters” and “My routes”, both windows. In English no German word remains in list and windows, and the program loads
+nothing during the check. Six new tests in the program with 100 check points (`handel_routen_test.go`) cover reading
+and packing container sizes, every filter, reserve and budget, return cargo (when it counts, its money, illegal goods,
+the system filter), the round trip time (measured, estimated, only the opposite direction measured), which runs count,
+the median and the limit of 20 runs, the whole way from `Game.log` lines, and the cache of older versions. All tests
+of the program pass. Counter-check: 42 faults built into the calculation on purpose and 24 into the interface. Six of
+them went unnoticed at first: unknown container sizes with the container filter, the limit of the latest 20 runs, the
+sentence about the empty return, the container line in the route's window, the switch for the measured duration in the
+“Filters” window, and the “Return cargo” button in Classic and Leitstand. Tests and test tool were extended for them
+and now detect all 66. Once against the real UEX (29.12.2026): the program loaded 114 terminals and 2,597 prices into
+the new cache; almost every price names container sizes, 51 terminals load automatically. The calculation took 2 to 14
+milliseconds per request, also with “From anywhere” and a large freighter, and the filters reduced the hits plausibly.
+Found and fixed on the way: with small quantities the route's window wrongly warned about containers being too small,
+and the “My routes” table stuck out over the edge on phones. Long sessions (`stabil.py`, Classic and Leitstand): 65 of
+65 passed, run before the last small changes (version number, one dictionary entry, the demo's sample data). The
+operation test of Typ-79-C (`typ79/bedienung.cjs`), landscape and portrait, 213 of 213 each: the new keys can be hit
+as well. The Windows program builds. Looked at: list, route window, filters and “My routes” in all three views, and
+the phone width. On the combined state with 5.15.2, 5.16.0 and 5.17.0, once after merging: all tests of the program,
+the Windows build, `handel/rundreise.py` (152 of 152), the operation test of Typ-79-C (landscape and portrait, 246 of
+246 each, since 5.17.0 including the reduced combat view) and the stability of Classic and Leitstand (65 of 65), all
+without a finding. The tests of the three other versions (`gefecht/gefecht.cjs`, `gefecht/ansichten.py`,
+`stabil/warnung.py`, the provenance tests outside the program) ran on their state and were not repeated afterwards: in
+the source of the views, trading and the three versions only meet in the line with the version number, and new names,
+style rules and dictionary entries do not overlap. This was looked up. The preview pictures of Typ-79-C were generated
+anew with the new number. The other checks of the views (painting in pieces and quiet state of Typ-79-C, chooser at
+startup, figure, damage, setup) did not run: only the “Trading” tab and its windows changed.
+
+5.19.0 (reduced combat view on by default, journey display in the reduced Turret view, release text with the included
+versions), tested in the test browser without a graphics card, with the sample data of the demo and against the mock
+game. The rule without a browser (`gefecht/gefecht.cjs`, 141 points, 134 until then): an empty profile is on. Only a
+profile that says so explicitly is off, and only the switch writes that: setting and resetting limits never add it,
+and whoever switched it off stays with that. Cross-check: with the rule up to 5.18.0 the test objects in 15 places.
+The path from the game to the picture (`gefecht/ansichten.py`, 156 points, 132 until then, all passed; Classic,
+Leitstand and Typ-79-C at the same time against the mock game, each in its own profile): with an empty profile Combat
+and Turret show the reduced version, and the profile says nothing about it. Switched off with real clicks in the
+options, Combat looks as it used to and stays that way after a reload. The journey display in Turret: without a jump a
+dash and “no destination”, while aligning the destination, during the jump “3:04”, “ArcCorp” and “38.47 Gm” (Typ-79-C:
+“03:04” and the distance with one decimal place), a destination without a name with more than an hour left, after
+arrival the dash again. Every large value stays completely inside its field, and Combat keeps showing decoys and
+noise. Measured in addition, because those steps only see one screen size: the reduced Turret view during a jump on
+eleven screen sizes (Classic five from Full HD to a phone in portrait, Leitstand three, Typ-79-C three), in German and
+English, each with six pairs of values from 59 seconds and 999.9 km to 100 hours and more than 12,000 Gm, 132
+measurements in all. Three defects came out of this and are fixed: the Leitstand set time and distance with wide gaps
+(“3: 04”, “38, 47”), and the unit touched the edge of the field. In Classic a very long distance (“1,234.56 Gm”) stuck
+out of the field by 3 to 6 pixels at several sizes. In portrait Typ-79-C cut a long distance short with three dots;
+now a value is never shortened there, the type gets smaller instead. After that everything fits. Only a distance that
+does not exist in the game (12,345.67 Gm) ends 3 to 4 pixels before the edge of the field in the Leitstand instead of
+keeping the usual distance. Tools that test the familiar version now switch the reduced one off explicitly and ran
+that way: missile warning, weapon total and stale data (`stabil/warnung.py`, 54 of 54 in both languages) and damage on
+the ship picture (`schaden/ansichten.py`, 228 of 228). Typ-79-C: operation test in landscape and portrait, 246 of 246
+each (run before the journey display, which has no touchable spot). Color schemes 104 points, two of them new: the
+first sheet of Combat and Turret is the overview, and the profile ends up as it was before. Painting in pieces with
+the new scene `gefecht-turret-sprung`, in which a jump begins and ends in the middle of the run: all 24 scenes in
+landscape (791 checks, 2,304 texture comparisons), six scenes on Combat and Turret in portrait (192 and 576) and two
+at double pixel density (68 and 192), without a finding. Quiet state in landscape: all 47 cases and the frame rates
+without a finding. The English version across all 38 pictures: nothing untranslated, nothing half-translated, nothing
+shortened. All new visible texts are in the English dictionary (`texte_sammeln.py --fehlend`, compared with the state
+of 5.18.0). Release text: new test `quelltext/werkzeug/test_version.py` (five tests: which versions a section brings
+along, the headings, the error cases, the call and the step „Version prüfen“ against a simulated `gh`), plus
+`test_melden.py` with 22 tests now (three new ones on the follow-up messages and their order). Cross-check: 16
+deliberately built-in faults along this path were all noticed. The text for 5.19.0 lists 5.17.0, 5.16.0 and 5.15.2 in
+full. In Discord that makes four messages (text of 2,910, 4,800, 3,193 and 3,787 characters), all unshortened and each
+below the 6,000 characters Discord allows per message in total. The test of the approval
+(`.github/freigabe/test_pruefen.sh`, 94 check points) still passes. All tests of the program pass, and the Windows
+program can be built. The preview pictures of Typ-79-C were generated anew with the new number. Looked at: the Turret
+view during a jump in all three views in Full HD, on a tablet in portrait and on a phone, in German and English, also
+with very long values. Not run: the quiet state of Typ-79-C in portrait, the direct read path of the screen (in Combat
+it now reads the overview instead of the table), the stability of Classic and Leitstand, trading, the chooser at
+startup, resolution and graphics, the figure, the invented lines, the sounds and the setup: they do not touch Combat
+and Turret, or only through the sheet that happens to be shown. The older scripts with fixed paths have been adapted
+to the new default in text only (`up52.sh` switches the reduced version off in the profiles) and did not run.
+
+5.20.0 (pre-flight check on the ground in all three views, your own reference per ship and seat), tested in the test
+browser without a graphics card, with the demo's sample data and against the rebuilt game. The rule without a browser
+(new tool `vorflug/vorflug.cjs`, 313 points, with a clock set by hand): on by default, reading stores nothing, every
+limit exactly at the value, just above and below, unusable input and profiles, the reference per ship and seat, each
+of the ten lines, deselected lines and the notice on takeoff (pilot seat only, red lines only, only after five seconds
+on the ground, at most once a minute). Of 29 faults built in on purpose one went unnoticed at first (one noise less
+than in the reference still counted as “Reference saved”); the test was extended for it and now detects all of them.
+The path from the game to the picture (new tool `vorflug/ansichten.py`, 172 points each in German and English):
+Classic, Leitstand and Typ-79-C at the same time against the rebuilt game, each in its own profile. An F7A Mk II with
+a reference of 6 weapons, 48 decoys and 5 noise shows “14 / 48” in yellow and “0 / 5” in red everywhere when it has 14
+decoys and no noise. In addition “Save reference” with a real click, the question before replacing and its expiry, own
+limits from the input fields, deselecting single lines, a missing weapon, an open door, thrusters off, faults, takeoff
+with a red line (exactly one notice) and landing, a reference of its own at the gunner seat, a seat without weapon
+control, switching off and on, reloading. In every step no name and no value is cut off, and no page reports an error.
+Eight faults built in on purpose were all detected, and the test fails on the state before the fixes below. Typ-79-C
+with the new scenes on the ground: partial frame equals full frame in landscape, portrait and fine, 2367 checks, 2274
+intermediate frames and 6912 texture comparisons without a finding. Rest in the picture, 49 cases in landscape and
+portrait, two of them new: 9140 frames, 3139 of them skipped and compared, none would look different. The pointer test
+in landscape and portrait, 252 points each, six of them new: the line “Save reference” can be hit, with the lock a tap
+stores nothing, without it exactly one reference, and nothing goes to the game. Found and fixed on the way: in Classic
+the default window cut off long values in “Systems”, and the note about the reference was missing next to the button.
+Red and green were both a filled diamond, so only the color told them apart; red is now a cross. In English “no
+reference” was too long for the narrow lines (“no ref.”), and from three faults at once the line “Warning lights” did
+not fit. The rest is now shown as a number; all 254 possible lists were measured in the three views and both
+languages. The picture checks of Typ-79-C ran before this last change: there it only changes texts. Looked at in all
+three views, in German and English, Classic also on a screen turned to portrait. On the state merged with 5.19.0,
+everything without a finding: the program tests, the Windows build, both view tests (pre-flight check 172 points per
+language, reduced combat view 156), stability (65 points), the pointer test in landscape and six of the 25
+partial-frame scenes in landscape. Not repeated on that state: the other scenes, portrait, fine resolution and the
+rest in the picture.
+
 5.21.0 (the flight recorder as a window of its own in all three views: event list, curves, the recording up to the
 death, saving as a report and an image), tested in the test browser without a graphics card, with the sample data of
 the demo and against the rebuilt game. The rule without a browser (new tool `flugschreiber/flugschreiber.cjs`, 355
@@ -2117,48 +2417,61 @@ list is right then; whether data still arrives after a death (otherwise the wind
 seconds); what it reports for “Weapons ready” with heat or an empty capacitor (the line “Weapons: x of y not ready”
 comes from that); whether the window appears at the right time after the death scene and for how long the screen of
 Typ-79-C stays dark afterwards. Also real tablets and phones (window sizes were tested in the test browser) and saving
-in browsers other than Chrome. Also not tested: the reduced combat view (5.17) with the real game: whether the
-arrangement delivers in a fight what it promises, and whether the default limits fit (shield per side 40 and 15
-percent, hull 80 and 40, decoys 12 and 5, noise 2 and 0, boost 35 and 15). Also open is what the game reports for
-“Weapons ready” with heat or an empty
-capacitor, which is why no limit colors it. How much frame rate the new sheet of Typ-79-C costs or saves on the gaming
-PC has not been measured with a real graphics card (without one it saves on painting and uploading, not on the 3D
-chain). Also not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. The
-first update that is really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not
-check anything yet. Three things were not possible from my test machine, because my access signs every request to
-GitHub and blocks two servers: a request without signing in, the real storage GitHub will point to in future, and the
-comparison of the built-in trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub
-instead (see above). The program rejects attestations in the successor of the transparency log (Rekor v2); there is
-none for this repository yet that could show it. The new step in “Version veröffentlichen” runs for the first time
-with this version: that the version exists means it passed. Also not tested: the new features of 5.15 under real
-Windows: whether the data protection interface (DPAPI) protects and
-opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
-connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
-game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle
-of a session brings equipment and trading at once (it does with the rebuilt game). Also not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
+in browsers other than Chrome. Also not tested: the pre-flight check (5.20) with the real game: whether it reports all
+weapons on the ground and does so in every situation, what it really leaves out at a seat without weapon control,
+whether “landed” arrives reliably in hangars and on landing pads, and whether the default limits fit (shields 95 and
+50 percent, hull 99 and 75, hydrogen 90 and 25, quantum 90 and 20, decoys and noise 99 and 25 percent of the
+reference). Also not tested: trading from 5.18 with the real game: whether the measured duration from a real
+`Game.log` is right (I
+staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
+that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says about
+automatic loading and container sizes matches what the terminals in the game really offer. How well the estimated
+empty return of a measured leg fits will only show in practice. Also not tested: the reduced combat view (5.17, on by
+default since 5.19) with the real game: whether the arrangement delivers in a fight what it promises, and whether the
+default limits fit (shield per side 40 and 15 percent, hull 80 and 40, decoys 12 and 5, noise 2 and 0, boost 35 and
+15). Since 5.19 this includes the journey display in Turret: according to the interface the game reports the
+destination only while aligning and during the jump, and time and distance left only during the jump. Whether it
+reports this to a gunner the way it does to the pilot is open. Also open is what the game reports for “Weapons ready”
+with heat or an empty capacitor, which is why no limit colors it. How much frame rate the new sheet of Typ-79-C costs
+or saves on the gaming PC has not been measured with a real graphics card (without one it saves on painting and
+uploading, not on the 3D chain). Also not tested: the release text with the included versions in the real workflow
+(5.19): the step „Version prüfen“ will then ask GitHub for the last released version for the first time, and Discord
+will get follow-up messages for the first time. Both were tested against simulations, not for real. Also not tested:
+the provenance check when updating (5.16) under real Windows and the way it runs for you. The first update that is
+really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not check anything yet. Three
+things were not possible from my test machine, because my access signs every request to GitHub and blocks two servers:
+a request without signing in, the real storage GitHub will point to in future, and the comparison of the built-in
+trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub instead (see above). The program
+rejects attestations in the successor of the transparency log (Rekor v2); there is none for this repository yet that
+could show it. The new step in “Version veröffentlichen” runs for the first time with this version: that the version
+exists means it passed. Also not tested: the new features of 5.15 under real Windows: whether the data protection
+interface (DPAPI) protects and opens there as expected (under Wine it is only imitated), the update from a real 5.14.4
+with real credentials and a connected tablet, the “Network mode” entry in the tray menu, and taking over a real
+Discord sign-in. With the real game: whether everything else runs as usual without reading the `Game.log`, and whether
+switching it on in the middle of a session brings equipment and trading at once (it does with the rebuilt game). Also
+not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
 without lowering the shield (then the loss stays without a side), in which order it reports two and four shield faces
 (assumed: front, rear, left, right, as the shield ring has always shown them) and how many faces which ship has. Also
 not tested: whether the measurement log recognizes the game in front under real Windows; that part was only compiled
-for Windows, and under Linux the real game under Wine was not tried. Also
-not tested: the new features of 5.13 with a real graphics card and the real game: how much the rest in the picture
-saves there, how “Reduced” looks on a real screen, and whether the defense hint and “Landed. Service?” in Typ-79-C
-come at the right time with real values (the rules are the same as in Classic and Leitstand). Also not tested: the
-rebuild of Typ-79-C (5.12) with a real graphics card. How much more smoothly the picture runs there has not been
-measured, all figures come from the test browser, which computes the graphics on the processor. The new flight display
-has not seen the real game yet: whether the compass rose follows the heading calmly near a celestial body, and whether
-the game really reports no heading in open space (a dash stands there then). Also not tested: the figure under “On
-foot” (5.11) with the real game. I set up injuries and armor by hand instead of reading them from a real `Game.log`
-(how they are read has not changed), and how the hologram looks and runs on a real tablet or phone and with a graphics
-card only your own look will show. Also not tested: Typ 79 with the real game, on Windows and with a real graphics
-card. All that is known so far comes from a tester's pictures of 27 December 2026: Typ-79-C runs with the real game,
-and display and tabs are right. Still open: how smoothly the picture runs and how much performance it takes from the
-game. The commands take the same route as in the other views, but from Typ 79 I have only triggered them against the
-demo. The new sounds have only been measured, not heard. The new version of Typ-79-C (5.10) has not run with the real
-game or a real graphics card yet: how smoothly the picture runs in 4K (only the painting time without a graphics card
-is measured), whether the game delivers usable values for heading and climb rate in open space (without them the stars
-only pass straight ahead), whether the temperature rises when there is a fire on board, and whether the game reports
-the cabin's values while you are seated.
+for Windows, and under Linux the real game under Wine was not tried. Also not tested: the new features of 5.13 with a
+real graphics card and the real game: how much the rest in the picture saves there, how “Reduced” looks on a real
+screen, and whether the defense hint and “Landed. Service?” in Typ-79-C come at the right time with real values (the
+rules are the same as in Classic and Leitstand). Also not tested: the rebuild of Typ-79-C (5.12) with a real graphics
+card. How much more smoothly the picture runs there has not been measured, all figures come from the test browser,
+which computes the graphics on the processor. The new flight display has not seen the real game yet: whether the
+compass rose follows the heading calmly near a celestial body, and whether the game really reports no heading in open
+space (a dash stands there then). Also not tested: the figure under “On foot” (5.11) with the real game. I set up
+injuries and armor by hand instead of reading them from a real `Game.log` (how they are read has not changed), and how
+the hologram looks and runs on a real tablet or phone and with a graphics card only your own look will show. Also not
+tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from a
+tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still open:
+how smoothly the picture runs and how much performance it takes from the game. The commands take the same route as in
+the other views, but from Typ 79 I have only triggered them against the demo. The new sounds have only been measured,
+not heard. The new version of Typ-79-C (5.10) has not run with the real game or a real graphics card yet: how smoothly
+the picture runs in 4K (only the painting time without a graphics card is measured), whether the game delivers usable
+values for heading and climb rate in open space (without them the stars only pass straight ahead), whether the
+temperature rises when there is a fire on board, and whether the game reports the cabin's values while you are seated.
 
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines

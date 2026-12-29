@@ -451,11 +451,15 @@ const SCHADEN = {
 };
 
 // ---------------------------------------------------------------- Testfunktion: reduzierte Kampfansicht
-/* Reduzierte Kampfansicht mit einstellbaren Warnschwellen (seit 5.17.0, eine Testfunktion: ab Werk aus). Eingeschaltet zeigen
-   „Kampf“ und „Turret“ in jeder Ansicht wenige große Werte: das Schiff mit seinen Schildflächen groß in der Mitte, daneben Rumpf,
-   Schild, Waffen, Flugmodus, Täuschkörper und Boost, den Raketenwarner klein daneben. Hier steht, was für alle Ansichten gleich
-   ist: der Schalter, die Warnschwellen und die Veränderung des Rumpfs. Schalter und Schwellen gehören zum Profil (PROF.d.gefecht)
-   und gelten damit in allen Ansichten dieses Profils.
+/* Reduzierte Kampfansicht mit einstellbaren Warnschwellen (seit 5.17.0, eine Testfunktion; seit 5.19.0 ab Werk an). Eingeschaltet
+   zeigen „Kampf“ und „Turret“ in jeder Ansicht wenige große Werte: das Schiff mit seinen Schildflächen groß in der Mitte, daneben
+   Rumpf, Schild, Waffen, Flugmodus, Täuschkörper und Boost, den Raketenwarner klein daneben. Hier steht, was für alle Ansichten
+   gleich ist: der Schalter, die Warnschwellen und die Veränderung des Rumpfs. Schalter und Schwellen gehören zum Profil
+   (PROF.d.gefecht) und gelten damit in allen Ansichten dieses Profils.
+   Ab Werk an (Basti, 29.12.2026): Die reduzierte Fassung gilt, solange im Profil nicht ausdrücklich „aus“ steht (an: 0). Das
+   schreibt nur der Schalter in den Optionen, und nur dort kommt man zur gewohnten Fassung zurück. Ein Profil, das den Schalter
+   nie berührt hat, zeigt damit seit 5.19.0 die reduzierte Fassung. Wer ihn in 5.17 oder 5.18 ein- und wieder ausgeschaltet
+   hat, behält die gewohnte: Bei ihm steht „aus“ im Profil.
    Eine Schwelle hat zwei Grenzen: Ab „gelb“ (Wert gleich oder darunter) steht der Wert in der Farbe der Hinweise, ab „rot“ in
    der Farbe der Störungen. Rot liegt nie über Gelb. Die Schwellen färben nur die reduzierte Kampfansicht: Alle anderen Fenster
    behalten ihre festen Grenzen.
@@ -469,7 +473,7 @@ const GEFECHT = {
   SPANNE: 10000, // Veränderung des Rumpfs: über die letzten zehn Sekunden
   spur: [], cls: '',
   d() { const d = PROF.d.gefecht; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; },
-  an() { return this.d().an === 1; },
+  an() { return this.d().an !== 0; },
   schalte(an) { PROF.d.gefecht = Object.assign({}, this.d(), {an: an ? 1 : 0}); PROF.save(); },
   // Die zwei Grenzen einer Schwelle: [gelb ab, rot ab]. Fehlt eine im Profil oder ist sie unsinnig, gilt die Vorgabe.
   schwelle(k) {
@@ -743,6 +747,181 @@ const WARTUNG = {
     const cc = ABWEHR.bestand(w), cap = (sd && sd.cm) || [0, 0], wenig = (v, c) => v !== undefined && v !== null && (c ? v < c : v < 5);
     if (wenig(cc.d, cap[0]) || wenig(cc.n, cap[1])) aus.push(['Täuschkörper', 'Decoy ' + (cc.d ?? '—') + ', Noise ' + (cc.n ?? '—'), cc.d === 0 || cc.n === 0 ? 'r' : 'a']);
     return aus;
+  }
+};
+// ---------------------------------------------------------------- Vorflugcheck
+/* Vorflugcheck: Am Boden zeigt die Ansicht Zeile für Zeile, ob das Schiff startklar ist, jede Zeile mit Ampel. Eine Regel für
+   alle Ansichten. Sie zeigt nur an und löst nichts aus.
+   Stufe einer Zeile: 0 in Ordnung, 1 gelb, 2 rot, -1 ohne Wertung (das Spiel meldet nichts, oder es fehlt ein Soll).
+   Soll: Was an Waffen, Decoys und Noise an Bord sein soll, merkt sich der Spieler je Schiff und Sitz per Knopf („Soll merken“).
+   Ein Turmsitz meldet andere Waffen als der Pilotensitz, darum gehört der Sitz zum Schlüssel. Ohne eigenes Soll gilt für Decoys
+   und Noise der Bestand ab Werk, soweit bekannt, und die Waffen bleiben ohne Wertung.
+   Schwellen: [gelb ab, rot ab], gemeint ist „bei oder unter dem Wert“, verglichen wird die ganze Zahl, die auf dem Schirm steht.
+   Bei Decoys und Noise ist der Wert der Anteil am Soll in Prozent, abgerundet: Mit der Vorgabe 99 ist alles unter dem Soll gelb.
+   Warnleuchten: Eine Störung (MAJOR) ist rot. Ein Hinweis (MINOR) steht da, wie das Spiel ihn meldet, bleibt aber ohne Wertung:
+   Das Spiel schaltet Hinweise auch ohne erkennbaren Grund (Waffen im SCM-Modus).
+   Grenzen: Raketenvorrat und Munition meldet das Spiel nicht. Waffen und Täuschkörper meldet es nur an einem Platz mit
+   Waffensteuerung, die Türen als einen Zustand für das ganze Fahrzeug.
+   Im Profil (PROF.d.vorflug) steht nur, was der Spieler ändert: an, ab (Hinweis beim Abheben), z (abgewählte Zeilen),
+   s (Schwellen), soll. Lesen schreibt nie ins Profil. Die Texte stehen deutsch da, die Ansicht übersetzt sie beim Zeigen. */
+const VORFLUG = {
+  // Kennung und Name jeder Zeile, in der Reihenfolge der Anzeige
+  ZEILEN: [['schild', 'Schilde'], ['rumpf', 'Rumpf'], ['h2', 'Wasserstoff'], ['qt', 'Quantum'], ['waffen', 'Waffen'], ['decoy', 'Decoys'], ['noise', 'Noise'], ['tuer', 'Türen'], ['anlagen', 'Anlagen'], ['leuchten', 'Warnleuchten']],
+  // Kennung, Name, Einheit, gelb ab, rot ab (Vorgabe), größte Eingabe
+  SCHWELLEN: [['schild', 'Schilde', '%', 95, 50, 100], ['rumpf', 'Rumpf', '%', 99, 75, 100], ['h2', 'Wasserstoff', '%', 90, 25, 100], ['qt', 'Quantum', '%', 90, 20, 100], ['decoy', 'Decoys', '% vom Soll', 99, 25, 100], ['noise', 'Noise', '% vom Soll', 99, 25, 100]],
+  MEHR: 20,     // so viele gemerkte Soll-Zustände behält ein Profil, der älteste weicht
+  RUHE: 5000,   // so lange muss das Schiff gestanden haben, damit ein Abheben als Start zählt
+  PAUSE: 60000, // frühestens nach dieser Zeit kommt der nächste Hinweis beim Abheben
+  STILL: 10000, // schweigt das Spiel länger, zählt die Standzeit neu
+  BREIT: 32,    // so viele Zeichen hat eine Aufzählung höchstens, damit sie in das schmalste Feld passt (Leitstand, Checkliste)
+  seit: 0, letztes: null, zuletzt: 0, fahrzeug: '', t: 0,
+  d() { const d = PROF.d.vorflug; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; },
+  schreibe(o) { PROF.d.vorflug = Object.assign({}, this.d(), o); PROF.save(); },
+  // Ab Werk an: Der Check zeigt nur an. Fehlt der Eintrag im Profil, gilt die Vorgabe.
+  an() { return this.d().an !== 0; },
+  schalte(an) { this.schreibe({an: an ? 1 : 0}); },
+  // Hinweis beim Abheben mit roten Zeilen, ab Werk an
+  ab() { return this.d().ab !== 0; },
+  schalteAb(an) { this.schreibe({ab: an ? 1 : 0}); },
+  // Einzelne Zeilen lassen sich abwählen
+  zeile(k) { const z = this.d().z; return !(z && typeof z === 'object' && z[k] === 0); },
+  setzeZeile(k, an) { if (!this.ZEILEN.some(q => q[0] === k)) return; const z = Object.assign({}, this.d().z); if (an) delete z[k]; else z[k] = 0; this.schreibe({z}); },
+  // Ist überhaupt eine Zeile gewählt? Sind alle abgewählt, zeigt keine Ansicht den Check.
+  gewaehlt() { return this.ZEILEN.some(q => this.zeile(q[0])); },
+  // Die zwei Grenzen einer Schwelle: [gelb ab, rot ab]. Fehlt eine im Profil oder ist sie unsinnig, gilt die Vorgabe.
+  schwelle(k) {
+    const v = this.SCHWELLEN.find(q => q[0] === k); if (!v) return [-1, -1];
+    const s = this.d().s, e = s && Array.isArray(s[k]) ? s[k] : [], gut = (x, sonst) => typeof x === 'number' && isFinite(x) && x >= 0 && x <= v[5] ? Math.round(x) : sonst;
+    const gelb = gut(e[0], v[3]); return [gelb, Math.min(gut(e[1], v[4]), gelb)];
+  },
+  // Eine Grenze setzen (i: 0 gelb, 1 rot). Die andere rückt mit, damit Rot nie über Gelb liegt. Eine leere oder unlesbare Eingabe ändert nichts.
+  setze(k, i, wert) {
+    const v = this.SCHWELLEN.find(q => q[0] === k), n = typeof wert === 'number' || typeof wert === 'string' ? Math.round(+wert) : NaN;
+    if (!v || (i !== 0 && i !== 1) || String(wert).trim() === '' || !isFinite(n)) return;
+    const sw = this.schwelle(k); sw[i] = Math.max(0, Math.min(v[5], n));
+    if (sw[1] > sw[0]) sw[1 - i] = sw[i];
+    this.schreibe({s: Object.assign({}, this.d().s, {[k]: sw})});
+  },
+  // Alle Schwellen zurück auf die Vorgabe
+  zurueck() { const d = Object.assign({}, this.d()); delete d.s; PROF.d.vorflug = d; PROF.save(); },
+  istVorgabe() { return this.SCHWELLEN.every(v => { const s = this.schwelle(v[0]); return s[0] === v[3] && s[1] === v[4]; }); },
+  // Stufe eines Werts: 0 in Ordnung, 1 gelb, 2 rot
+  stufe(k, v) { if (typeof v !== 'number' || !isFinite(v)) return -1; const s = this.schwelle(k), r = Math.round(v); return r <= s[1] ? 2 : r <= s[0] ? 1 : 0; },
+  // Schlüssel eines Solls: Klasse des Schiffs und Sitz. Ohne gemeldete Rolle gilt der Pilotensitz (wie bei der Nachfrage nach der Landung).
+  schluessel(f) {
+    const vs = f && f.vehicle && f.vehicle.state || null, a = f && f.actor && f.actor.state || null;
+    const kl = vs ? String(vs.className || vs.name || '').trim().toLowerCase().slice(0, 80) : ''; if (!kl) return '';
+    const r = a && typeof a.crewRole === 'string' ? a.crewRole.replace(/^ACTOR_CREW_ROLE_/, '') : '';
+    return kl + '|' + (r === 'GUNNER' || r === 'CREW' ? r : 'PILOT');
+  },
+  // Meldet das Spiel an diesem Platz Waffen oder Täuschkörper? Ein leerer Waffenteil gilt als nicht gemeldet.
+  meldet(w) { return !!w && ((Array.isArray(w.weapons) && w.weapons.length > 0) || (Array.isArray(w.countermeasures) && w.countermeasures.length > 0)); },
+  // Die Waffen eines Datenpakets als sortierte Liste [Klasse, Anzahl]. Das Spiel meldet Klasse plus laufende Nummer
+  // (BEHR_LaserCannon_S4_834300373301): Die Nummer fällt weg, sie wechselt von Schiff zu Schiff.
+  waffen(w) {
+    const m = new Map();
+    for (const x of (w && Array.isArray(w.weapons) ? w.weapons : [])) { const k = String(x && x.name || '').replace(/_\d{5,}$/, '').toLowerCase().slice(0, 80); if (k) m.set(k, (m.get(k) || 0) + 1); }
+    return [...m].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0);
+  },
+  // Das gemerkte Soll zu einem Schlüssel, geprüft gelesen: {t, name, w, d, n} oder null
+  soll(key) {
+    const s = this.d().soll, e = key && s && typeof s === 'object' && !Array.isArray(s) && Object.prototype.hasOwnProperty.call(s, key) ? s[key] : null;
+    if (!e || typeof e !== 'object') return null;
+    const zahl = v => typeof v === 'number' && isFinite(v) && v >= 0 ? Math.round(v) : 0;
+    return {t: zahl(e.t), name: typeof e.name === 'string' ? e.name : '', d: zahl(e.d), n: zahl(e.n),
+      w: Array.isArray(e.w) ? e.w.filter(x => Array.isArray(x) && typeof x[0] === 'string' && x[0] && zahl(x[1]) > 0).map(x => [x[0], zahl(x[1])]) : []};
+  },
+  // Den jetzigen Zustand als Soll merken. Geht nur, wo das Spiel Waffen oder Täuschkörper meldet. Antwort: gemerkt oder nicht.
+  merke(f) {
+    const key = this.schluessel(f), w = f && f.weapons || null; if (!key || !this.meldet(w)) return false;
+    const vs = f.vehicle.state, cm = ABWEHR.bestand(w), alt = this.d().soll, alle = Object.assign({}, alt && typeof alt === 'object' && !Array.isArray(alt) ? alt : null);
+    alle[key] = {t: Date.now(), name: String(vs.name || vs.className || '').slice(0, 60), w: this.waffen(w), d: cm.d || 0, n: cm.n || 0};
+    const zeit = k => (alle[k] && typeof alle[k].t === 'number' ? alle[k].t : 0), ks = Object.keys(alle);
+    if (ks.length > this.MEHR) ks.sort((a, b) => zeit(a) - zeit(b)).slice(0, ks.length - this.MEHR).forEach(k => { delete alle[k]; });
+    this.schreibe({soll: alle}); return true;
+  },
+  vergiss(key) { const alt = this.d().soll; if (!alt || typeof alt !== 'object' || !Object.prototype.hasOwnProperty.call(alt, key)) return; const alle = Object.assign({}, alt); delete alle[key]; this.schreibe({soll: alle}); },
+  // Alle gemerkten Soll-Zustände für die Optionen: [{key, name, sitz, tag, waffen, d, n}], nach Namen sortiert
+  liste() {
+    const s = this.d().soll, aus = [];
+    for (const key of Object.keys(s && typeof s === 'object' && !Array.isArray(s) ? s : {})) {
+      const e = this.soll(key); if (!e) continue;
+      aus.push({key, name: e.name || key.split('|')[0], sitz: key.split('|')[1] || 'PILOT', tag: e.t ? this.tag(e.t) : '', waffen: e.w.reduce((a, x) => a + x[1], 0), d: e.d, n: e.n});
+    }
+    return aus.sort((a, b) => a.name.localeCompare(b.name) || a.sitz.localeCompare(b.sitz));
+  },
+  tag(t) { const d = new Date(t), zz = n => String(n).padStart(2, '0'); return zz(d.getDate()) + '.' + zz(d.getMonth() + 1) + '.' + d.getFullYear(); },
+  // Aufzählung hinter einem Kopf. Was nicht mehr passt, steht als Zahl dahinter: „Störung: Kühlung, Triebwerke, +2“. Ein Name steht immer da.
+  namen(kopf, l) { let i = l.length, s; do s = kopf + l.slice(0, i).join(', ') + (i < l.length ? ', +' + (l.length - i) : ''); while (s.length > this.BREIT && --i > 0); return s; },
+  /* Die Prüfung selbst, ohne Gedächtnis: f = Datenpaket, sd = Werksdaten des Schiffs (cm = Täuschkörper ab Werk).
+     Antwort: {da, gelandet, schluessel, zeilen: [{k, n, w, s}], zahl, offen, rot, soll, sollTag, kann, gleich}
+     zeilen: Kennung, Name, Wert als Text, Stufe, dazu voll, wenn der Wert eine gekürzte Aufzählung ist. zahl: gewertete Zeilen, offen: davon gelb oder rot, rot: davon rot.
+     soll: 'eigen' (gemerkt), 'werk' (nur Täuschkörper ab Werk) oder ''. kann: Hier lässt sich ein Soll merken.
+     gleich: Der jetzige Zustand entspricht dem gemerkten Soll. */
+  pruefe(f, sd) {
+    const vs = f && f.vehicle && f.vehicle.state || null;
+    if (!vs) return {da: false, gelandet: false, schluessel: '', zeilen: [], zahl: 0, offen: 0, rot: 0, soll: '', sollTag: '', kann: false, gleich: false};
+    const fl = vs.flight || null, ins = fl && fl.instruments || null, w = f.weapons || null, pw = vs.power || null, key = this.schluessel(f), eig = this.soll(key), meldet = this.meldet(w);
+    const Z = [], z = v => typeof v === 'number' && isFinite(v) ? v : undefined, pz = v => Math.round(Math.max(0, Math.min(1, v)) * 100);
+    const zu = (k, wert, s, mehr) => { if (this.zeile(k)) Z.push(Object.assign({k, n: this.ZEILEN.find(q => q[0] === k)[1], w: wert, s}, mehr)); };
+    const anteil = (k, v) => { if (v !== undefined) zu(k, pz(v) + ' %', this.stufe(k, pz(v))); };
+    // Schilde: nur, wenn das Schiff welche hat. Sind die Generatoren aus, ist das rot, gleich was der Füllstand sagt.
+    if (vs.shields) { if (pw && pw.shieldGenerators === false) zu('schild', 'aus', 2); else anteil('schild', z(vs.shields.level)); }
+    anteil('rumpf', z(vs.health)); anteil('h2', z(ins && ins.hydrogenFuel)); anteil('qt', z(ins && ins.quantumFuel));
+    // Waffen gegen das gemerkte Soll: Fehlt eine, ist das rot. Sind es nur mehr als gemerkt, gelb.
+    const ist = this.waffen(w), ges = ist.reduce((a, x) => a + x[1], 0);
+    if (!meldet) zu('waffen', 'nicht gemeldet', -1);
+    else if (!eig || !eig.w.length) zu('waffen', ges + ', kein Soll', -1);
+    else {
+      const hab = new Map(ist), will = eig.w.reduce((a, x) => a + x[1], 0), fehlt = []; let da = 0;
+      for (const [kl, n] of eig.w) { const h = Math.min(n, hab.get(kl) || 0); da += h; if (h < n) fehlt.push([kl, n - h]); }
+      zu('waffen', (da < will ? da : ges) + ' / ' + will, da < will ? 2 : ges > will ? 1 : 0, {fehlt});
+    }
+    // Decoys und Noise gegen das eigene Soll, sonst gegen den Bestand ab Werk
+    const cm = ABWEHR.bestand(w), werk = sd && Array.isArray(sd.cm) ? sd.cm : []; let abWerk = false;
+    [['decoy', 'd', 0], ['noise', 'n', 1]].forEach(([k, feld, i]) => {
+      const eigen = eig && eig[feld] > 0 ? eig[feld] : 0, fabrik = z(werk[i]) > 0 ? Math.round(werk[i]) : 0, soll = eigen || fabrik, hat = meldet ? cm[feld] || 0 : undefined;
+      if (soll && !eigen) abWerk = true;
+      if (!soll) { if (hat > 0) zu(k, hat + ', kein Soll', -1); }
+      else if (hat === undefined) zu(k, 'nicht gemeldet', -1);
+      else zu(k, hat + ' / ' + soll, this.stufe(k, Math.floor(hat * 100 / soll)));
+    });
+    // Türen: ein Zustand für das ganze Fahrzeug
+    const tu = vs.doors ? String(vs.doors.openState || '').replace(/^DOOR_OPEN_STATE_/, '') : '';
+    if (tu === 'OPENED') zu('tuer', 'offen', 1); else if (tu === 'CLOSED') zu('tuer', 'geschlossen', 0);
+    // Anlagen: Ist das Kraftwerk aus, steht nur das da, denn dann ist alles andere auch aus
+    if (pw) {
+      const aus = pw.powerplants === false ? ['Kraftwerk'] : [['engines', 'Triebwerke'], ['coolers', 'Kühlung']].filter(q => pw[q[0]] === false).map(q => q[1]);
+      zu('anlagen', aus.length ? 'aus: ' + aus.join(', ') : 'an', aus.length ? 1 : 0);
+    }
+    // Warnleuchten der Anlagen (ohne Nähe, Treffer und Rakete: Die gehören nicht zum Zustand des Schiffs)
+    const an = LEUCHTEN.meld(vs);
+    if (an) {
+      const von = rx => WARTUNG.TEILE.filter(([k]) => rx.test(String(an[k] || ''))).map(([, name]) => name()), st = von(/MAJOR/), hi = von(/MINOR/);
+      const kopf = st.length ? 'Störung: ' : 'Hinweis: ', l = st.length ? st : hi, kurz = this.namen(kopf, l), voll = kopf + l.join(', ');
+      zu('leuchten', l.length ? kurz : 'keine', st.length ? 2 : hi.length ? -1 : 0, kurz !== voll ? {voll} : null);
+    }
+    const gleich = !!eig && meldet && JSON.stringify(eig.w) === JSON.stringify(ist) && eig.d === (cm.d || 0) && eig.n === (cm.n || 0);
+    return {da: true, gelandet: !!(fl && fl.state && fl.state.isLanded), schluessel: key, zeilen: Z, zahl: Z.filter(x => x.s >= 0).length, offen: Z.filter(x => x.s > 0).length, rot: Z.filter(x => x.s === 2).length,
+      soll: eig ? 'eigen' : abWerk ? 'werk' : '', sollTag: eig && eig.t ? this.tag(eig.t) : '', kann: !!key && meldet, gleich};
+  },
+  // Zeilen in einem Satz, schon übersetzt: „Noise 0 / 5, Waffen 4 / 6“
+  kurz(zeilen) { return zeilen.map(x => T(x.n) + ' ' + T(x.w)).join(', '); },
+  /* Einmal je Datenpaket. Antwort: null oder, im Augenblick des Abhebens mit roten Zeilen, {zeilen} für einen Hinweis.
+     Gewertet wird der letzte Stand am Boden. Nur für den Piloten, nur wenn das Schiff vorher fünf Sekunden stand, und
+     höchstens einmal je Minute. Schwieg das Spiel zwischendurch länger als zehn Sekunden, weiß niemand, wann das Schiff
+     abgehoben hat: Dann kommt kein Hinweis. */
+  neu(f, sd) {
+    const vs = f && f.vehicle && f.vehicle.state || null, fl = vs && vs.flight || null, jetzt = performance.now(), key = this.schluessel(f), pause = this.t > 0 && jetzt - this.t > this.STILL;
+    this.t = jetzt;
+    if (pause) { this.seit = 0; this.letztes = null; }
+    if (!vs || !this.an() || !this.ab()) { this.seit = 0; this.letztes = null; this.fahrzeug = ''; return null; }
+    if (key !== this.fahrzeug) { this.fahrzeug = key; this.seit = 0; this.letztes = null; }
+    if (fl && fl.state && fl.state.isLanded) { if (!this.seit) this.seit = jetzt; this.letztes = [f, sd]; return null; }
+    const l = this.letztes, lang = this.seit > 0 && jetzt - this.seit >= this.RUHE; this.seit = 0; this.letztes = null;
+    if (!l || !lang || !/\|PILOT$/.test(key) || (this.zuletzt && jetzt - this.zuletzt < this.PAUSE)) return null;
+    const rot = this.pruefe(l[0], l[1]).zeilen.filter(x => x.s === 2); if (!rot.length) return null;
+    this.zuletzt = jetzt; return {zeilen: rot};
   }
 };
 // Warnton zum abgebrochenen Sprung: drei fallende Doppeltöne. Ob Töne an sind, entscheidet die Ansicht.

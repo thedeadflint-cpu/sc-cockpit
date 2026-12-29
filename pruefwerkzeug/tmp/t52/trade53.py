@@ -7,7 +7,7 @@ def ctl(d): open('/tmp/mock_ctl.json','w').write(json.dumps(d)); time.sleep(.5)
 def cache():
     n=int(time.time()*1000); Z=lambda i,o,s,**k: dict(id=i,id_orbit=o,id_star_system=s,is_available_live=1,**k)
     P=lambda w,t,**k: dict(id_commodity=w,id_terminal=t,date_modified=n//1000-7200,commodity_name={1:"Quartz",3:"Gold"}[w],**k)
-    json.dump({"PreiseT":n,"StammT":n,"WegeT":n,"Waren":[dict(id=1,uuid=Q,name="Quartz"),dict(id=3,name="Gold")],
+    json.dump({"V":2,"PreiseT":n,"StammT":n,"WegeT":n,"Waren":[dict(id=1,uuid=Q,name="Quartz"),dict(id=3,name="Gold")],
      "Terminals":[Z(10,100,1,name="Admin - Port Tressler",space_station_name="Port Tressler",star_system_name="Stanton",planet_name="microTech"),Z(11,101,1,name="TDD - Lorville",city_name="Lorville",star_system_name="Stanton",planet_name="Hurston"),Z(12,200,2,name="Levski",city_name="Levski",star_system_name="Nyx",planet_name="Delamar")],
      "Wege":[dict(id_orbit_origin=100,id_orbit_destination=101,distance=30),dict(id_orbit_origin=100,id_orbit_destination=200,distance=90)],
      "Preise":[P(1,10,price_buy=1000,scu_buy=30,status_buy=5),P(1,11,price_sell=1500,scu_sell=500,status_sell=2),P(1,12,price_sell=1800,scu_sell=10,status_sell=3),P(3,10,price_buy=5000,scu_buy=0,status_buy=1),P(3,11,price_sell=6000,scu_sell=0,status_sell=7)]}, open("/tmp/sc5run/uex-cache.json","w"))

@@ -94,7 +94,30 @@ function listeIfcs() {
       schalter('HUD +', W.mm === 'NAVIGATION' ? S.advancedHudEnabledNav : S.advancedHudEnabledScm, 'v_flight_advanced_hud_toggle'), schalter('Nachtsicht', S.flightLightAmplification, 'v_light_amplification_toggle'),
       { z: [U('G-Spitze'), U('zurücksetzen')], a: 'v_ifcs_reset_gmeter_max' }] };
 }
-function listeSchiff() {
+/* Vorflugcheck (Regel im gemeinsamen Teil der Seite: VORFLUG): Am Boden steht er als erste Seite an der Stelle der Schiffsdaten,
+   die Daten folgen als nächste Seite. Jede Zeile trägt vorn ein Zeichen, damit die Stufe nicht allein in der Farbe steht:
+   + in Ordnung, ! gelb, X rot, ? ohne Wertung. Eine Zeile merkt den jetzigen Zustand als Soll; ein vorhandenes, anderes Soll
+   ersetzt erst der zweite Tipp. Nach dem Abheben stehen wieder nur die Daten da. */
+const VF = { frage: 0 }, VF_MARKE = ['?', '+', '!', 'X'], VF_ART = ['matt', '', 'warn', 'rot'];
+const vorflugDa = () => typeof VORFLUG === 'object' && !!W.f && W.gelandet && VORFLUG.an();
+function zeilenVorflug(r) {
+  const frage = VF.frage > performance.now() && !r.gleich, z = r.zeilen.map(x => ({ z: [U(x.n), U(x.w)], art: VF_ART[x.s + 1], marke: VF_MARKE[x.s + 1] }));
+  if (r.kann && r.gleich) z.push({ z: [U('Soll'), U('gemerkt')], marke: '+' });
+  else if (r.kann) z.push({ z: [U(frage ? 'Soll ersetzen?' : 'Soll merken'), U(frage ? 'noch einmal tippen' : 'antippen')], an: frage, art: frage ? 'warn' : '',
+    klick: () => { const s = VORFLUG.pruefe(W.f, sd()); if (!s.kann || s.gleich) return; if (s.soll === 'eigen' && VF.frage < performance.now()) VF.frage = performance.now() + 3500; else { VF.frage = 0; VORFLUG.merke(W.f); } } });
+  return z;
+}
+const sollText = r => r.soll === 'eigen' ? (r.sollTag ? UF('Soll vom {0}', typeof DATUM === 'function' ? DATUM(r.sollTag) : r.sollTag) : U('Soll gemerkt')) : U(r.soll === 'werk' ? 'Soll ab Werk' : 'kein Soll gemerkt');
+function listeSchiff(R, zu) {
+  const daten = listeDaten(); if (!vorflugDa()) return daten;
+  // Erste Seite der Check, aufgefüllt auf volle Seiten, dann die Schiffsdaten. Wie viele Zeilen eine Seite fasst, steht nach dem ersten Malen fest.
+  const r = VORFLUG.pruefe(W.f, sd()); if (!r.zeilen.length) return daten;   // alle Zeilen abgewählt, oder das Spiel meldet zu keiner etwas
+  const z = zeilenVorflug(r), n = zu && zu.n > 0 ? zu.n : 0, voll = n ? Math.ceil(z.length / n) * n : 0, vorn = !n || (zu.ab | 0) < voll / n;
+  while (z.length < voll) z.push({ z: ['', ''] });
+  return { kopf: vorn ? U('Vorflugcheck') : daten.kopf, neben: vorn ? (r.offen ? UF('{0} offen', r.offen) : U('alles klar')) : daten.neben, fuss: vorn ? sollText(r) : daten.fuss, fussArt: vorn ? '' : daten.fussArt || '',
+    zeilen: n && daten.zeilen.length ? z.concat(daten.zeilen) : z, leer: daten.leer };
+}
+function listeDaten() {
   const S = sd();
   if (!S) return { kopf: W.schiff, zeilen: [], leer: UF('Für „{0}“ liegen keine Daten vor.', W.klasse || W.schiff), fuss: '' };
   const z = [['Rolle', S.role], ['Besatzung', S.crew], ['Länge × Breite', NF1.format(S.l) + ' × ' + NF1.format(S.w) + ' m'], ['Masse', gr(S.mass) + ' kg'], ['Fracht', S.cargo + ' SCU'], ['Tempo SCM / Boost / Max', S.scm + ' / ' + S.boost + ' / ' + S.max + ' m/s'],
@@ -157,9 +180,11 @@ function listeRouten(R, S) {
   const r = HD.r || {}, fr = (r.fracht || []).filter(x => x.ziele && x.ziele.length), bord = S.art === 'fracht' && fr.length > 0;
   const L = bord ? fr.flatMap(x => x.ziele.map(z => Object.assign({ an: x }, z))) : r.routen || [];
   return { kopf: sauber(HD.ortText() || U('Standort unbekannt')), neben: sauber((HD.schiffName() || U('Kein Schiff')) + ' · ' + HD.scu(r.raum || 0) + (r.mitGeld && !fr.length ? ' · ' + U('Budget') + ' ' + HD.kurz(r.budget) : '')),
-    zeilen: L.map(x => ({ z: [x.ware + ' ' + HD.scu(x.scu), HD.plus(x.gewinn)], art: x.gewinn < 0 ? 'rot' : x.illegal ? 'warn' : '',
-      u: sauber((bord ? '> ' : x.von + ' > ') + HD.mitSys(x.nach, x.nachSys)) + ' · ' + (bord ? '' : U('EK') + ' ' + HD.n0(x.kauf) + ' · ') + U('VK') + ' ' + HD.n0(x.verkauf),
-      ur: bord ? HD.alter(x.t) : (x.stunde != null ? HD.kah(x.stunde) + ' · ' : '') + HD.proz(x.rendite),
+    // Rechts oben der Gewinn der Rundreise. Fährt Rückfracht mit, nennt die zweite Zeile sie statt der Preise (die stehen im Fenster
+    // der Route). Hinter kaUEC/h steht in Klammern, aus wie vielen eigenen Durchgängen die Dauer der Strecke stammt.
+    zeilen: L.map(x => ({ z: [x.ware + ' ' + HD.scu(x.scu), HD.plus(bord || x.summe == null ? x.gewinn : x.summe)], art: x.gewinn < 0 ? 'rot' : x.illegal ? 'warn' : '',
+      u: sauber((bord ? '> ' : x.von + ' > ') + HD.mitSys(x.nach, x.nachSys)) + ' · ' + (!bord && x.rueck ? U('zurück mit') + ' ' + x.rueck.ware : (bord ? '' : U('EK') + ' ' + HD.n0(x.kauf) + ' · ') + U('VK') + ' ' + HD.n0(x.verkauf)),
+      ur: bord ? HD.alter(x.t) : (x.stunde != null ? HD.kah(x.stunde) + (x.hinN ? ' (' + x.hinN + '×)' : '') + ' · ' : '') + HD.proz(x.rendite),
       klick: () => { if (bord) { const v = HD.z && HD.z.vorgaenge.find(q => q.id === x.an.id); if (v) HD.vorgang(v); } else HD.route(x); } })),
     leer: U(HD.leer()), fuss: (HD.demo ? U('Beispieldaten') + ' · ' : HD.standText() ? HD.standText() + ' · ' : '') + U(bord ? 'Beste Verkaufsorte für offene Fracht' : (HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]) + (bord ? '' : ', ' + U('nach') + ' ' + hdSort()) };
 }
@@ -268,11 +293,12 @@ export const BLAETTER = {
   trading: [
     { id: 'routen', n: 'Routen', g: 'liste', zh: 2, hd: true, liste: listeRouten, kopf: () => U('Handelspotenzial'), werte: wHandel, balken: bAlle,
       tasten: [{ n: 'Sortierung', f: R => { R.S.ab = 0; HD.naechste('sort', HD.SORT); }, z: () => [hdSort(), 0] }, { n: 'Einkauf ab', f: R => { R.S.ab = 0; HD.naechste('ab', HD.AB); }, z: () => [U((HD.AB.find(x => x[0] === HD.f.ab) || HD.AB[0])[1]), 0] },
-        { n: 'Bestand egal', f: () => { const an = !(HD.f.lager && HD.f.bedarf); HD.setze({ lager: an, bedarf: an }); }, z: () => zust(!!(HD.f.lager && HD.f.bedarf), 'ja', 'nein') }, { n: 'Filter', f: () => HD.filter(), z: () => ['öffnen', 0] },
-        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? UF('{0} offen', n) : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } }, null, null, blaettern] },
+        { n: 'Bestand egal', f: () => { const an = !(HD.f.lager && HD.f.bedarf); HD.setze({ lager: an, bedarf: an }); }, z: () => zust(!!(HD.f.lager && HD.f.bedarf), 'ja', 'nein') }, { n: 'Filter', f: () => HD.filter(), z: () => { const n = HD.aktiv(); return [n ? UF('aktiv: {0}', n) : 'öffnen', n ? 1 : 0]; } },
+        { n: 'An Bord', f: R => { R.S.art = R.S.art === 'fracht' ? '' : 'fracht'; R.S.ab = 0; }, z: R => { const n = ((HD.r || {}).fracht || []).filter(x => x.ziele && x.ziele.length).length; return [n ? UF('{0} offen', n) : 'nichts', R.S.art === 'fracht' && n ? 1 : 0]; } },
+        { n: 'Rückfracht', f: R => { R.S.ab = 0; HD.setze({ rueck: !HD.f.rueck }); }, z: () => zust(!!HD.f.rueck, 'ja', 'nein') }, null, blaettern] },
     { id: 'log', n: 'Logbuch', g: 'liste', zh: 2, hd: true, liste: listeLog, kopf: () => U('Handelslog'), werte: wHandel, balken: bAlle,
       tasten: [{ n: 'Status', f: R => { const i = HD_FILTER.findIndex(x => x[0] === (R.S.art || '')); R.S.art = HD_FILTER[(i + 1) % HD_FILTER.length][0]; R.S.ab = 0; }, z: R => [U((HD_FILTER.find(x => x[0] === (R.S.art || '')) || HD_FILTER[0])[1]), R.S.art ? 1 : 0] },
-        { n: 'Einkauf eintragen', f: () => HD.kauf(), z: () => ['öffnen', 0] }, null, null, null, null, null, blaettern] },
+        { n: 'Einkauf eintragen', f: () => HD.kauf(), z: () => ['öffnen', 0] }, { n: 'Eigene Routen', f: () => HD.strecken(), z: () => { const n = (HD.z && HD.z.strecken || []).length; return [n ? String(n) : 'öffnen', 0]; } }, null, null, null, null, blaettern] },
     { id: 'finanzen', n: 'Finanzen', g: 'liste', zh: 2, hd: true, liste: listeFinanzen, kopf: () => U('Kassenbuch'), werte: wHandel, balken: bAlle,
       tasten: [{ n: 'Tage', f: () => HD.setze({ zeit: 'tag' }), z: () => zust(HD.f.zeit === 'tag', 'gewählt', '') }, { n: 'Wochen', f: () => HD.setze({ zeit: 'woche' }), z: () => zust(HD.f.zeit === 'woche', 'gewählt', '') }, { n: 'Monate', f: () => HD.setze({ zeit: 'monat' }), z: () => zust(HD.f.zeit === 'monat', 'gewählt', '') },
         { n: 'Buchung eintragen', f: () => HD.buchung(), z: () => ['öffnen', 0] }, { n: 'Auswertung', f: () => HD.auswertung(), z: () => ['öffnen', 0] }, null, null, blaettern] }
