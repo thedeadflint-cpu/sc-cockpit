@@ -24,14 +24,14 @@ Neu ist der Vorflugcheck: Am Boden zeigen alle drei Ansichten Zeile für Zeile m
   bei den Schiffsdaten.
 - Einstellbar: Jede Zeile lässt sich abwählen, und die Grenzen für Gelb und Rot stellst du je Wert selbst ein.
 - Hinweis beim Abheben: Hebst du mit einer roten Zeile ab, nennt eine Meldung einmal, was rot war. Abschaltbar.
+- Was er nicht weiß: Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise meldet es nur an
+  einem Platz mit Waffensteuerung. Mit dem echten Spiel ist der Vorflugcheck noch nicht geprüft.
 
 #### Geändert
 
 - Klassik und Leitstand: Die Checkliste zeigt am Boden den Vorflugcheck statt der festen Liste „Vor dem Start“. Mit
   ausgeschaltetem Vorflugcheck steht die alte Liste wieder da.
 - Leitstand: Im Blatt „Leitstand“ steht am Boden das Feld „Checkliste“ an der Stelle des Felds „Quantum“.
-- Grenzen: Raketenvorrat und Munition meldet das Spiel nicht. Waffen, Decoys und Noise meldet es nur an einem Platz
-  mit Waffensteuerung. Mit dem echten Spiel ist der Vorflugcheck noch nicht geprüft.
 
 ### English
 
@@ -51,14 +51,14 @@ ship is ready for takeoff.
   first page of the ship data.
 - Adjustable: every line can be deselected, and you set the limits for yellow and red per value yourself.
 - Notice on takeoff: if you take off with a red line, a notice names once what was red. Can be switched off.
+- What it does not know: the game reports neither missile stock nor ammunition. It reports weapons, decoys and noise
+  only at a seat with weapon control. The pre-flight check has not yet been tested with the real game.
 
 #### Changed
 
 - Classic and Leitstand: on the ground the checklist shows the pre-flight check instead of the fixed list “Before
   takeoff”. With the pre-flight check switched off, the old list is back.
 - Leitstand: on the ground, the sheet “Leitstand” shows the “Checklist” field in place of the “Quantum” field.
-- Limits: the game reports neither missile stock nor ammunition. It reports weapons, decoys and noise only at a seat
-  with weapon control. The pre-flight check has not yet been tested with the real game.
 
 ## 5.18.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
 

@@ -900,8 +900,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .ck i{flex:none;width:1.1rem;height:1.1rem;border:2px solid var(--amber);transform:rotate(45deg) scale(.8);transition:background .3s,border-color .3s}
 .ck.ok{color:var(--value)} .ck.ok i{background:var(--green);border-color:var(--green);box-shadow:0 0 .6rem var(--green)}
 .ck.bad i{border-color:var(--red);animation:blinkSoft 1s ease-in-out infinite}
-/* Vorflugcheck: Name links, Wert rechts. Die Stufe steht nie allein in der Farbe: gefüllte Raute in Ordnung, hohle Raute gelb,
-   blinkende gefüllte Raute rot, kurzer Strich ohne Wertung. */
+/* Vorflugcheck: Name links, Wert rechts, davor ein Zeichen für die Stufe */
 .ck.vf{gap:.6rem}
 .ck.vf span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ck.vf b{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-weight:600;color:var(--value)}
@@ -3354,7 +3353,7 @@ function renderChk(c){
   chkKnopf(vf);
   if (vf){
     setText("chkHead", vf.offen? `Vorflugcheck: ${vf.offen} offen` : "Vorflugcheck: alles klar"); $("chkHead").style.color= vf.rot? "var(--red)" : vf.offen? "var(--amber)":"var(--green)";
-    setHTML("chkList", vf.zeilen.map(z=>`<div class="ck vf ${["nv","ok","warn","bad"][z.s+1]}${z.k==="leuchten"?" breit":z.k==="anlagen"?" breit2":z.k==="tuer"?" nach":""}"><i></i><span>${esc(z.n)}</span><b title="${esc(z.w)}">${esc(z.w)}</b></div>`).join(""));
+    setHTML("chkList", vf.zeilen.map(z=>`<div class="ck vf ${["nv","ok","warn","bad"][z.s+1]}${z.k==="leuchten"?" breit":z.k==="anlagen"?" breit2":z.k==="tuer"?" nach":""}"><i></i><span>${esc(z.n)}</span><b title="${esc(z.voll||z.w)}">${esc(z.w)}</b></div>`).join(""));
     setText("chkNote", vf.soll==="eigen"? (vf.sollTag? Tf("Soll vom {0}", DATUM(vf.sollTag)) : "Soll gemerkt") : vf.soll==="werk"? "Soll ab Werk" : "kein Soll gemerkt");
     return;
   }

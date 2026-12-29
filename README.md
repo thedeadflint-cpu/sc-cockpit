@@ -259,7 +259,9 @@ nothing. It is on by default. Switch, limits and references belong to the profil
   ref.”). If SC Cockpit knows no stock supply for a ship, decoys and noise stay unrated as well.
 - **Unrated** means: the line is shown but does not count as open. That is the case for everything the game does not
   report or that has no reference, and for a notice from the warning lights (“Notice: Weapons”). The game switches
-  notices on without a recognizable reason too, see “Weapon messages”. A fault is red.
+  notices on without a recognizable reason too, see “Weapon messages”. A fault is red. If there are more than fit into
+  the line, the rest is shown as a number: “Fault: Cooling, Thrusters, +2”. In Classic and Leitstand the mouse pointer
+  on the line names them all.
 - **Not by color alone:** in Classic and Leitstand green is a filled diamond, yellow an empty diamond, red a cross and
   “unrated” a dash. In Typ-79-C the line starts with “+”, “!”, “X” or “?”.
 - **Classic:** on the ground the “Checklist” window shows the pre-flight check instead of the fixed list “Before
@@ -2137,7 +2139,38 @@ style rules and dictionary entries do not overlap. This was looked up. The previ
 anew with the new number. The other checks of the views (painting in pieces and quiet state of Typ-79-C, chooser at
 startup, figure, damage, setup) did not run: only the “Trading” tab and its windows changed.
 
-Not tested: trading from 5.18 with the real game: whether the measured duration from a real `Game.log` is right (I
+5.20.0 (pre-flight check on the ground in all three views, your own reference per ship and seat), tested in the test
+browser without a graphics card, with the demo's sample data and against the rebuilt game. The rule without a browser
+(new tool `vorflug/vorflug.cjs`, 313 points, with a clock set by hand): on by default, reading stores nothing, every
+limit exactly at the value, just above and below, unusable input and profiles, the reference per ship and seat, each
+of the ten lines, deselected lines and the notice on takeoff (pilot seat only, red lines only, only after five seconds
+on the ground, at most once a minute). Of 29 faults built in on purpose one went unnoticed at first (one noise less
+than in the reference still counted as “Reference saved”); the test was extended for it and now detects all of them.
+The path from the game to the picture (new tool `vorflug/ansichten.py`, 172 points each in German and English):
+Classic, Leitstand and Typ-79-C at the same time against the rebuilt game, each in its own profile. An F7A Mk II with
+a reference of 6 weapons, 48 decoys and 5 noise shows “14 / 48” in yellow and “0 / 5” in red everywhere when it has 14
+decoys and no noise. In addition “Save reference” with a real click, the question before replacing and its expiry, own
+limits from the input fields, deselecting single lines, a missing weapon, an open door, thrusters off, faults, takeoff
+with a red line (exactly one notice) and landing, a reference of its own at the gunner seat, a seat without weapon
+control, switching off and on, reloading. In every step no name and no value is cut off, and no page reports an error.
+Eight faults built in on purpose were all detected, and the test fails on the state before the fixes below. Typ-79-C
+with the new scenes on the ground: partial frame equals full frame in landscape, portrait and fine, 2367 checks, 2274
+intermediate frames and 6912 texture comparisons without a finding. Rest in the picture, 49 cases in landscape and
+portrait, two of them new: 9140 frames, 3139 of them skipped and compared, none would look different. The pointer test
+in landscape and portrait, 252 points each, six of them new: the line “Save reference” can be hit, with the lock a tap
+stores nothing, without it exactly one reference, and nothing goes to the game. Found and fixed on the way: in Classic
+the default window cut off long values in “Systems”, and the note about the reference was missing next to the button.
+Red and green were both a filled diamond, so only the color told them apart; red is now a cross. In English “no
+reference” was too long for the narrow lines (“no ref.”), and from three faults at once the line “Warning lights” did
+not fit. The rest is now shown as a number; all 254 possible lists were measured in the three views and both
+languages. The picture checks of Typ-79-C ran before this last change: there it only changes texts. Looked at in all
+three views, in German and English, Classic also on a screen turned to portrait.
+
+Not tested: the pre-flight check (5.20) with the real game: whether it reports all weapons on the ground and does so
+in every situation, what it really leaves out at a seat without weapon control, whether “landed” arrives reliably in
+hangars and on landing pads, and whether the default limits fit (shields 95 and 50 percent, hull 99 and 75, hydrogen
+90 and 25, quantum 90 and 20, decoys and noise 99 and 25 percent of the reference). Also not tested: trading from 5.18
+with the real game: whether the measured duration from a real `Game.log` is right (I
 staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
 that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says about
 automatic loading and container sizes matches what the terminals in the game really offer. How well the estimated

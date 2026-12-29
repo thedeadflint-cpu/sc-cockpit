@@ -241,8 +241,9 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Kampfansicht überschneiden: Das Menü baut alle Abschnitte zugleich. Kein Zustand hängt allein an der Farbe: gefüllte
   Raute, leere Raute, Kreuz und Strich, in Typ-79-C „+“, „!“, „X“ und „?“. Die englischen Texte stehen in
   `ui/i18n/en_vorflug.json`. Im Wert einer Zeile heißt „kein Soll“ dort kurz „no ref.“, weil die schmalen Felder die
-  lange Fassung abschneiden. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/vorflug/vorflug.cjs`, der Weg vom
-  Spiel bis ins Bild mit `vorflug/ansichten.py`.
+  lange Fassung abschneiden. Aufzählungen kürzt `VORFLUG.namen` auf höchstens 32 Zeichen (`BREIT`): so viele Namen,
+  wie passen, der Rest als Zahl, die ganze Liste steht in `voll`. Geprüft wird die Regel ohne Browser mit
+  `pruefwerkzeug/vorflug/vorflug.cjs`, der Weg vom Spiel bis ins Bild mit `vorflug/ansichten.py`.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere

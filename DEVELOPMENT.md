@@ -245,8 +245,10 @@ messages, the program's log, the names of files, fields and switches, and the wo
   called `optZ_vf_<id>_gelb` and `_rot` so that they do not collide with those of the reduced combat view: the menu
   builds all sections at once. No state depends on color alone: filled diamond, empty diamond, cross and dash, in
   Typ-79-C “+”, “!”, “X” and “?”. The English texts are in `ui/i18n/en_vorflug.json`. In a line's value “kein Soll”
-  is the short “no ref.” there, because the narrow fields cut off the long form. The rule is tested without a browser
-  with `pruefwerkzeug/vorflug/vorflug.cjs`, the path from the game to the picture with `vorflug/ansichten.py`.
+  is the short “no ref.” there, because the narrow fields cut off the long form. `VORFLUG.namen` shortens lists to 32
+  characters at most (`BREIT`): as many names as fit, the rest as a number; the whole list is in `voll`. The rule is
+  tested without a browser with `pruefwerkzeug/vorflug/vorflug.cjs`, the path from the game to the picture with
+  `vorflug/ansichten.py`.
 - Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
   those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
   reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves

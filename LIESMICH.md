@@ -369,7 +369,9 @@ Schalter, Grenzen und Soll gehören zum Profil und gelten damit in allen drei An
   Cockpit zu einem Schiff keinen Bestand ab Werk, bleiben auch Decoys und Noise ohne Wertung.
 - **Ohne Wertung** heißt: Die Zeile steht da, zählt aber nicht als offen. So steht es bei allem, was das Spiel nicht
   meldet oder wozu ein Soll fehlt, und bei einem Hinweis der Warnleuchten („Hinweis: Waffen“). Hinweise schaltet das
-  Spiel auch ohne erkennbaren Grund, siehe „Meldungen der Waffen“. Eine Störung ist rot.
+  Spiel auch ohne erkennbaren Grund, siehe „Meldungen der Waffen“. Eine Störung ist rot. Sind es mehr, als in die
+  Zeile passen, steht der Rest als Zahl da: „Störung: Kühlung, Triebwerke, +2“. In Klassik und Leitstand nennt der
+  Mauszeiger auf der Zeile alle.
 - **Nicht allein die Farbe:** In Klassik und Leitstand ist Grün eine gefüllte Raute, Gelb eine leere Raute, Rot ein
   Kreuz und „ohne Wertung“ ein Strich. In Typ-79-C steht vor der Zeile „+“, „!“, „X“ oder „?“.
 - **Klassik:** Das Fenster „Checkliste“ zeigt am Boden den Vorflugcheck statt der festen Liste „Vor dem Start“: oben
@@ -2532,9 +2534,42 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 
   Nicht gelaufen sind die übrigen Prüfungen der Ansichten (Malen in Stücken und Ruhe von Typ-79-C, Auswahl beim
   Start, Figur, Schaden, Einrichtung): Geändert haben sich nur der Reiter „Trading“ und seine Fenster.
+- **5.20.0** (Vorflugcheck am Boden in allen drei Ansichten, eigenes Soll je Schiff und Sitz): geprüft im Test-Browser
+  ohne Grafikkarte, mit den Beispieldaten der Demo und am nachgebauten Spiel.
+  - Die Regel ohne Browser (neues Werkzeug `vorflug/vorflug.cjs`, 313 Punkte, mit gestellter Uhr): ab Werk an, beim
+    Lesen wird nichts gespeichert, jede Grenze genau auf dem Wert, knapp darüber und darunter, unbrauchbare Eingaben
+    und Profile, das Soll je Schiff und Sitz, jede der zehn Zeilen, abgewählte Zeilen und der Hinweis beim Abheben
+    (nur Pilotensitz, nur rote Zeilen, erst nach fünf Sekunden am Boden, höchstens einmal je Minute). Von 29 absichtlich
+    eingebauten Fehlern fiel einer zunächst nicht auf (ein Noise weniger als im Soll galt noch als „Soll gemerkt“);
+    die Prüfung ist dafür ergänzt und erkennt jetzt alle.
+  - Der Weg vom Spiel bis ins Bild (neues Werkzeug `vorflug/ansichten.py`, auf Deutsch und auf Englisch je 172
+    Punkte): Klassik, Leitstand und Typ-79-C zugleich am nachgebauten Spiel, jede in ihrem Profil. Eine F7A Mk II mit
+    Soll 6 Waffen, 48 Decoys und 5 Noise zeigt mit 14 Decoys und ohne Noise überall „14 / 48“ gelb und „0 / 5“ rot.
+    Dazu „Soll merken“ mit echtem Klick, die Nachfrage vor dem Ersetzen und ihr Verfallen, eigene Grenzen aus den
+    Eingabefeldern, einzelne Zeilen abwählen, Waffe fehlt, Tür offen, Triebwerke aus, Störungen, Abheben mit roter
+    Zeile (genau ein Hinweis) und Landen, ein eigenes Soll am Schützensitz, ein Platz ohne Waffensteuerung, Aus- und
+    Einschalten, Neuladen. In jedem Schritt ist kein Name und kein Wert abgeschnitten, und keine Seite meldet einen
+    Fehler. Acht absichtlich eingebaute Fehler hat die Prüfung alle erkannt, und am Stand vor den Korrekturen unten
+    schlägt sie an.
+  - Typ-79-C mit den neuen Szenen am Boden: Teilbild gleich Vollbild quer, hochkant und fein, 2367 Prüfungen, 2274
+    Zwischenbilder und 6912 Vergleiche der Textur ohne Befund. Ruhe im Bild, 49 Fälle quer und hochkant, zwei davon
+    neu: 9140 Bilder, 3139 davon übersprungen und verglichen, keines sähe anders aus. Bedienprobe mit echtem Zeiger
+    quer und hochkant je 252 Punkte, sechs davon neu: Die Zeile „Soll merken“ ist zu treffen, mit Sperre merkt ein
+    Tipp nichts, ohne Sperre genau ein Soll, und ans Spiel geht dabei nichts.
+  - Dabei gefunden und behoben: In der Klassik schnitt das Fenster ab Werk lange Werte in „Anlagen“ ab, und neben dem
+    Knopf fehlte die Angabe zum Soll. Rot und Grün waren beide eine gefüllte Raute, unterschieden also nur an der
+    Farbe; Rot ist jetzt ein Kreuz. Im Englischen war „no reference“ für die schmalen Zeilen zu lang („no ref.“), und
+    ab drei Störungen zugleich passte die Zeile „Warnleuchten“ nicht. Der Rest steht jetzt als Zahl da; alle 254
+    möglichen Aufzählungen sind in den drei Ansichten und beiden Sprachen nachgemessen. Die Bildprüfungen von Typ-79-C
+    liefen vor dieser letzten Änderung: Sie ändert dort nur Texte.
+  - Angesehen in allen drei Ansichten, auf Deutsch und Englisch, Klassik auch auf einem hochkant gestellten Bildschirm.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- den Vorflugcheck (5.20) mit dem echten Spiel: ob es am Boden alle Waffen meldet und in jeder Lage gleich, was es an
+  einem Platz ohne Waffensteuerung wirklich weglässt, ob „gelandet“ in Hangars und auf Landeplätzen verlässlich kommt
+  und ob die Grenzen ab Werk passen (Schilde 95 und 50 Prozent, Rumpf 99 und 75, Wasserstoff 90 und 25, Quantum 90 und
+  20, Decoys und Noise 99 und 25 Prozent vom Soll),
 - Trading ab 5.18 mit dem echten Spiel: ob die gemessene Dauer aus einer echten `Game.log` stimmt (die Zeilen für
   Einkauf und Verkauf habe ich gestellt, gelesen werden sie wie bisher), ob das Spiel und UEX die Orte so schreiben,
   dass eine gemessene Strecke ihrem Handelsort zugeordnet wird (sonst bleibt es dort bei der Schätzung), und ob die

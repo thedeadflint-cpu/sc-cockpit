@@ -854,6 +854,7 @@ const VORFLUG = {
   RUHE: 5000,   // so lange muss das Schiff gestanden haben, damit ein Abheben als Start zählt
   PAUSE: 60000, // frühestens nach dieser Zeit kommt der nächste Hinweis beim Abheben
   STILL: 10000, // schweigt das Spiel länger, zählt die Standzeit neu
+  BREIT: 32,    // so viele Zeichen hat eine Aufzählung höchstens, damit sie in das schmalste Feld passt (Leitstand, Checkliste)
   seit: 0, letztes: null, zuletzt: 0, fahrzeug: '', t: 0,
   d() { const d = PROF.d.vorflug; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; },
   schreibe(o) { PROF.d.vorflug = Object.assign({}, this.d(), o); PROF.save(); },
@@ -931,9 +932,11 @@ const VORFLUG = {
     return aus.sort((a, b) => a.name.localeCompare(b.name) || a.sitz.localeCompare(b.sitz));
   },
   tag(t) { const d = new Date(t), zz = n => String(n).padStart(2, '0'); return zz(d.getDate()) + '.' + zz(d.getMonth() + 1) + '.' + d.getFullYear(); },
+  // Aufzählung hinter einem Kopf. Was nicht mehr passt, steht als Zahl dahinter: „Störung: Kühlung, Triebwerke, +2“. Ein Name steht immer da.
+  namen(kopf, l) { let i = l.length, s; do s = kopf + l.slice(0, i).join(', ') + (i < l.length ? ', +' + (l.length - i) : ''); while (s.length > this.BREIT && --i > 0); return s; },
   /* Die Prüfung selbst, ohne Gedächtnis: f = Datenpaket, sd = Werksdaten des Schiffs (cm = Täuschkörper ab Werk).
      Antwort: {da, gelandet, schluessel, zeilen: [{k, n, w, s}], zahl, offen, rot, soll, sollTag, kann, gleich}
-     zeilen: Kennung, Name, Wert als Text, Stufe. zahl: gewertete Zeilen, offen: davon gelb oder rot, rot: davon rot.
+     zeilen: Kennung, Name, Wert als Text, Stufe, dazu voll, wenn der Wert eine gekürzte Aufzählung ist. zahl: gewertete Zeilen, offen: davon gelb oder rot, rot: davon rot.
      soll: 'eigen' (gemerkt), 'werk' (nur Täuschkörper ab Werk) oder ''. kann: Hier lässt sich ein Soll merken.
      gleich: Der jetzige Zustand entspricht dem gemerkten Soll. */
   pruefe(f, sd) {
@@ -976,7 +979,8 @@ const VORFLUG = {
     const an = LEUCHTEN.meld(vs);
     if (an) {
       const von = rx => WARTUNG.TEILE.filter(([k]) => rx.test(String(an[k] || ''))).map(([, name]) => name()), st = von(/MAJOR/), hi = von(/MINOR/);
-      zu('leuchten', st.length ? 'Störung: ' + st.join(', ') : hi.length ? 'Hinweis: ' + hi.join(', ') : 'keine', st.length ? 2 : hi.length ? -1 : 0);
+      const kopf = st.length ? 'Störung: ' : 'Hinweis: ', l = st.length ? st : hi, kurz = this.namen(kopf, l), voll = kopf + l.join(', ');
+      zu('leuchten', l.length ? kurz : 'keine', st.length ? 2 : hi.length ? -1 : 0, kurz !== voll ? {voll} : null);
     }
     const gleich = !!eig && meldet && JSON.stringify(eig.w) === JSON.stringify(ist) && eig.d === (cm.d || 0) && eig.n === (cm.n || 0);
     return {da: true, gelandet: !!(fl && fl.state && fl.state.isLanded), schluessel: key, zeilen: Z, zahl: Z.filter(x => x.s >= 0).length, offen: Z.filter(x => x.s > 0).length, rot: Z.filter(x => x.s === 2).length,

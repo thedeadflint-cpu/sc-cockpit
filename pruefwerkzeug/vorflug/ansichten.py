@@ -51,6 +51,7 @@ EN = {"Schilde": "Shields", "Rumpf": "Hull", "Wasserstoff": "Hydrogen", "Quantum
       "kein Soll gemerkt": "no reference saved", "Soll ab Werk": "Stock reference", "Soll merken": "Save reference", "Soll gemerkt": "Reference saved", "Soll ersetzen?": "Replace reference?",
       "alles klar": "all clear", "Vorflugcheck": "Pre-flight check", "Vorflugcheck: alles klar": "Pre-flight check: all clear", "Vorflugcheck offen": "Pre-flight check not clear",
       "antippen": "tap", "noch einmal tippen": "tap again", "Soll": "Reference", "gemerkt": "saved", "aus: Triebwerke": "off: Thrusters", "Störung: Kühlung": "Fault: Cooling",
+      "Störung: Energie, Kühlung, +4": "Fault: Power, Cooling, +4",
       "Dieses Soll vergessen": "Forget this reference", "Wirklich vergessen?": "Really forget?", "Noch kein Soll gemerkt.": "No reference saved yet.",
       "Grenzen zurücksetzen": "Reset limits"}
 SPRACHE = "de"
@@ -558,12 +559,14 @@ async def lauf(sprache, arg, b):
                 await s.schalter("vfzeile", "noise")
             await schritt("17b alle wieder gewählt", OHNE)
 
-            # ---- 17c lange Werte: ein Schiff, zu dem es keinen Bestand ab Werk gibt, mit zwölf Waffen und dreistelligem Vorrat.
-            # Die Werte „12, kein Soll“ und „120, kein Soll“ sind die längsten ohne Wertung: Kein Feld darf sie abschneiden.
-            stand.spiel(cls="XXXX_Pruefstand_Mk9", name="Prüfstand Mk IX", wpn=[f"KLWE_LaserRepeater_S3_8343003735{i:02d}" for i in range(12)], decoy=120, noise=24)
-            LANG = Lage(grund(("12, kein Soll", -1), ("120, kein Soll", -1), ("24, kein Soll", -1)), "kein Soll gemerkt", "merken")
-            await schritt("17c Schiff ohne Bestand ab Werk, zwölf Waffen: „kein Soll“ steht überall ganz da", LANG)
-            stand.spiel(cls=F7A["cls"], name=F7A["name"], wpn=SECHS[:5], decoy=14, noise=0)
+            # ---- 17c lange Werte: ein Schiff, zu dem es keinen Bestand ab Werk gibt, mit zwölf Waffen und dreistelligem Vorrat, dazu
+            # Störungen an allen Anlagen (die der Triebwerke ruht im NAV-Modus). Kein Feld darf etwas davon abschneiden: Von sechs
+            # Störungen stehen zwei Namen da, der Rest als Zahl.
+            alle = {k: "MAJOR_ON" for k in ("pwr", "cool", "thr", "wpn", "shld", "qdrv", "radr")}
+            stand.spiel(cls="XXXX_Pruefstand_Mk9", name="Prüfstand Mk IX", wpn=[f"KLWE_LaserRepeater_S3_8343003735{i:02d}" for i in range(12)], decoy=120, noise=24, ann=alle)
+            LANG = Lage(grund(("12, kein Soll", -1), ("120, kein Soll", -1), ("24, kein Soll", -1), leuchten=("Störung: Energie, Kühlung, +4", 2)), "kein Soll gemerkt", "merken")
+            await schritt("17c Schiff ohne Bestand ab Werk, zwölf Waffen, sechs Störungen: jeder Wert steht überall ganz da", LANG)
+            stand.spiel(cls=F7A["cls"], name=F7A["name"], wpn=SECHS[:5], decoy=14, noise=0, ann=HEIL)
             await schritt("17d zurück im Beispielschiff", OHNE)
 
             # ---- 18 Leitstand, Blatt „Flug“
