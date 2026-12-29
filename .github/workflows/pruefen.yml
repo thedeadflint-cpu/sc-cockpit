@@ -24,3 +24,5 @@ jobs:
         run: GOOS=windows go vet ./... && GOOS=windows go build -o /dev/null .
       - name: Skript „Marke umsetzen“ besteht seine Probe
         run: bash .github/marke/test_umsetzen.sh
+      - name: Skript „Alte Versionen verbergen“ besteht seine Probe
+        run: bash .github/versionen/test_verbergen.sh

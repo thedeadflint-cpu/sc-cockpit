@@ -1,0 +1,43 @@
+name: Alte Versionen verbergen
+# Von Hand unter „Actions“ starten. Stellt alle veröffentlichten Versionen außer der neuesten auf Entwurf zurück: Ihre Seiten
+# und Pakete sieht dann nur noch, wer ins Repository schreiben darf. Marken, Quelltext und Verlauf bleiben öffentlich.
+# „zurueckholen“ macht verborgene Versionen wieder öffentlich (ENTWICKLUNG.md, „Alte Versionen verbergen“).
+on:
+  workflow_dispatch:
+    inputs:
+      aktion:
+        description: "verbergen: alte Versionen ausblenden. zurueckholen: verborgene wieder zeigen"
+        required: true
+        type: choice
+        options: [verbergen, zurueckholen]
+        default: verbergen
+      version:
+        description: "Nur diese Version, etwa v5.9.0. Leer lassen: alle außer der neuesten"
+        required: false
+        type: string
+      nur_pruefen:
+        description: "Nur nachsehen, nichts ändern"
+        required: false
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: version
+jobs:
+  versionen:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v7
+      - name: Versionen verbergen oder zurückholen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AKTION: ${{ inputs.aktion }}
+          VERSION: ${{ inputs.version }}
+          NUR_PRUEFEN: ${{ inputs.nur_pruefen }}
+        run: |
+          schalter=()
+          if [ "$NUR_PRUEFEN" = "true" ]; then schalter+=(--nur-pruefen); fi
+          schalter+=("$AKTION")
+          if [ -n "$VERSION" ]; then schalter+=("$VERSION"); fi
+          bash .github/versionen/verbergen.sh "${schalter[@]}"

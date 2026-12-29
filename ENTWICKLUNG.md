@@ -282,6 +282,22 @@ wie sie sind: Sie hängen am Namen der Marke, und die Update-Funktion fragt nur 
 Das Skript wird ohne Netz an einem nachgebauten Repository erprobt: `bash .github/marke/test_umsetzen.sh`. Die Probe
 läuft bei jedem Push mit (`pruefen.yml`).
 
+### Alte Versionen verbergen
+
+Unter Actions gibt es „Alte Versionen verbergen“ (`.github/workflows/versionen-verbergen.yml`, Skript
+`.github/versionen/verbergen.sh`), von Hand auf `main` zu starten. Es stellt alle veröffentlichten Versionen außer der
+neuesten auf Entwurf zurück. Ihre Seiten und Pakete sieht dann nur noch, wer ins Repository schreiben darf; Links
+dorthin, etwa aus alten Meldungen in Discord, führen ins Leere. Öffentlich bleiben die Marken mit ihrem Quelltext und
+der ganze Verlauf. Die neueste Version bleibt immer stehen, denn nur nach ihr fragt die Update-Funktion.
+
+Nach jeder neuen Version einmal starten, wenn die vorige nicht mehr ladbar sein soll. Mit „Nur nachsehen“ ändert es
+nichts und sagt, was geschähe. Die Aktion „zurueckholen“ macht verborgene Versionen wieder öffentlich, alle oder die
+eine im Feld „version“. Sie erklärt dabei keine zur neuesten und löst keine Meldung in Discord aus. Von Hand über
+„Publish release“ zurückgeholt, schlüge GitHub die alte Version als neueste vor und Discord meldete sie noch einmal.
+
+Das Skript wird ohne Netz an einem nachgebauten `gh` erprobt: `bash .github/versionen/test_verbergen.sh`. Die Probe
+läuft bei jedem Push mit (`pruefen.yml`).
+
 ## Frühere Stände
 
 | Version | Commit |
