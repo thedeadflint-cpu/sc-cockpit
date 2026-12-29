@@ -5,7 +5,7 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
-## 5.20.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+## 5.21.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
 
 ### Deutsch
 

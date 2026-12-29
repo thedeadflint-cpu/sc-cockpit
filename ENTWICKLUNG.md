@@ -212,7 +212,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild
   wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel
   bis ins Bild mit `gefecht/ansichten.py`. Eine weitere Testfunktion bekommt ihren Schalter im selben Abschnitt.
-- Flugschreiber (seit 5.20.0): `ui/flugschreiber.js`, im gemeinsamen Teil aller drei Ansichten (`build.py` hängt die
+- Flugschreiber (seit 5.21.0): `ui/flugschreiber.js`, im gemeinsamen Teil aller drei Ansichten (`build.py` hängt die
   Datei an das Bündel mit Trading, Inventar und Optionen). Zwei Bausteine: `FLUGSCHREIBER` ist die Regel ohne Fenster
   und ohne Profil (ein Messpunkt je Sekunde in der Reihenfolge von `FELDER`, Ereignisse als `{t, k, a, p}`, die
   Aufnahme bis zum Tod, der Sitzungsspeicher `sccFlug`), `FLUG` ist das Fenster über der Ansicht (`dialog#flug`),

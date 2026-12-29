@@ -444,7 +444,7 @@ is as before.
 
 ## Flight recorder
 
-Since 5.20 SC Cockpit keeps the last minutes of your own flight data: one reading per second, plus a list of events
+Since 5.21 SC Cockpit keeps the last minutes of your own flight data: one reading per second, plus a list of events
 with their time. After a death it shows what happened before. It works the same in all three views and always
 records, even while its window is closed.
 
@@ -525,7 +525,7 @@ itself stores none of it, and none of it goes to the network. Every device recor
 later starts anew. Demo data is not kept beyond a reload.
 
 **The small flight recorder** in the classic view (window “Flight recorder”) and in the Leitstand (sheet Quantum)
-still shows four curves: speed, altitude, G-load and hull, since 5.20 over the whole chosen length. A tap on it opens
+still shows four curves: speed, altitude, G-load and hull, since 5.21 over the whole chosen length. A tap on it opens
 the large window.
 
 The flight recorder has only been tested against the simulated game. How the real game times hits, shields and the
@@ -1098,7 +1098,7 @@ Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If 
 hand, it applies, and the program stores it encrypted shortly after startup.
 
 
-## New in 5.20.0
+## New in 5.21.0
 
 - **The flight recorder as a window of its own, in all three views.** The last minutes of your own flight data as 13
   curves, next to a list of events with their time: missiles, hits, shields, faults, quantum travel, landing and
@@ -2060,7 +2060,7 @@ side. In Classic the large version of “Shields and damage” lost against the 
 as “12 / 12” became needlessly small. The rule took a missing value as the limit 0 (not reachable through the input
 fields).
 
-5.20.0 (the flight recorder as a window of its own in all three views: event list, curves, the recording up to the
+5.21.0 (the flight recorder as a window of its own in all three views: event list, curves, the recording up to the
 death, saving as a report and an image), tested in the test browser without a graphics card, with the sample data of
 the demo and against the rebuilt game. The rule without a browser (new tool `flugschreiber/flugschreiber.cjs`, 355
 points, with a set clock): the first packet and the first after a gap only note the state, one reading per second also
@@ -2112,7 +2112,7 @@ tab, the Discord button and the new button at the same time; it now fits itself 
 the window were at first named as briefly as classes of the views themselves and got in each other's way; they now
 begin with `f-`.
 
-Not tested: the flight recorder (5.20) with the real game: how it times hits, shields and death and whether the event
+Not tested: the flight recorder (5.21) with the real game: how it times hits, shields and death and whether the event
 list is right then; whether data still arrives after a death (otherwise the window says “No data for … s” after ten
 seconds); what it reports for “Weapons ready” with heat or an empty capacitor (the line “Weapons: x of y not ready”
 comes from that); whether the window appears at the right time after the death scene and for how long the screen of
@@ -2198,7 +2198,7 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
   to choose the most recently played channel between LIVE and PTU. It does not open the file for that.
 - **Other players:** from the `Game.log`, SC Cockpit only evaluates what concerns you. It skips lines about other
   players' equipment without keeping anything (since 5.14.3).
-- **Flight recorder** (since 5.20): the recording of the last minutes contains only your own flight data and the events
+- **Flight recorder** (since 5.21): the recording of the last minutes contains only your own flight data and the events
   derived from it. Its purpose is to show you what happened before a hit or a death. It lives in the browser's session
   storage on the device that shows the view, not in the program and not in the profile. Anything older than the chosen
   length (1, 5 or 10 minutes) drops out continuously, the recording up to the last death is kept for one hour at most.

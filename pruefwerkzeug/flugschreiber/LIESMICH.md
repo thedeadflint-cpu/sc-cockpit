@@ -2,7 +2,7 @@
 
 English: [`README.md`](README.md) (kürzer gefasst)
 
-Seit 5.20.0 zeichnet SC Cockpit in allen drei Ansichten die letzten Minuten der eigenen Flugdaten auf und zeigt sie
+Seit 5.21.0 zeichnet SC Cockpit in allen drei Ansichten die letzten Minuten der eigenen Flugdaten auf und zeigt sie
 als Kurven mit einer Ereignisliste (`quelltext/ui/flugschreiber.js`, siehe `ENTWICKLUNG.md`). Zwei Werkzeuge prüfen
 das: eines die Regeln ohne Browser, eines den ganzen Weg vom Spiel bis ins Fenster. Ein drittes prüft die Prüfung der
 Regeln. Gedacht für jede Änderung am Flugschreiber, an den Warnleuchten, an der Auswertung des Quantensprungs und für

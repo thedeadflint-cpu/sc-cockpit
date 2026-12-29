@@ -217,7 +217,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
   zero, so that every picture stays repeatable. The rule is tested without a browser with
   `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
   test feature gets its switch in the same section.
-- Flight recorder (since 5.20.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
+- Flight recorder (since 5.21.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
   the file to the bundle with trading, inventory and options). Two building blocks: `FLUGSCHREIBER` is the rule
   without a window and without the profile (one reading per second in the order of `FELDER`, events as
   `{t, k, a, p}`, the recording up to the death, the session storage `sccFlug`), `FLUG` is the window above the view

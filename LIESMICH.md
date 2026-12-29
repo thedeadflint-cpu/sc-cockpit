@@ -530,7 +530,7 @@ Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
 
 ## Flugschreiber
 
-Seit 5.20 hält SC Cockpit die letzten Minuten deiner eigenen Flugdaten fest: je Sekunde einen Messpunkt, dazu eine
+Seit 5.21 hält SC Cockpit die letzten Minuten deiner eigenen Flugdaten fest: je Sekunde einen Messpunkt, dazu eine
 Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt er, was davor geschah. Er läuft in allen drei Ansichten gleich
 und zeichnet immer mit, auch wenn sein Fenster zu ist.
 
@@ -613,7 +613,7 @@ davon geht ins Netz. Jedes Gerät zeichnet für sich auf: Ein Tablet, das späte
 der Demo merkt er sich nicht über das Neuladen hinaus.
 
 **Der kleine Flugschreiber** in Klassik (Fenster „Flugschreiber“) und im Leitstand (Blatt Quantum) zeigt weiter vier
-Kurven: Tempo, Höhe, G-Last und Rumpf, seit 5.20 über die ganze gewählte Dauer. Ein Tipp darauf öffnet das große
+Kurven: Tempo, Höhe, G-Last und Rumpf, seit 5.21 über die ganze gewählte Dauer. Ein Tipp darauf öffnet das große
 Fenster.
 
 Geprüft ist der Flugschreiber nur mit dem nachgebauten Spiel. Wie das echte Spiel Treffer, Schilde und den Tod
@@ -1358,7 +1358,7 @@ durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwa
 führst du in allen Ansichten über die Optionen vor.
 
 
-## Neu in 5.20.0
+## Neu in 5.21.0
 
 - **Flugschreiber als eigenes Fenster, in allen drei Ansichten.** Die letzten Minuten deiner eigenen Flugdaten als 13
   Kurven, daneben eine Liste der Ereignisse mit Uhrzeit: Raketen, Treffer, Schilde, Störungen, Quantensprung, Landung
@@ -2441,7 +2441,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Schirm rot ist; jetzt steht ein kleines Feld neben dem Namen der Seite. In der Klassik verlor die große Fassung von
   „Schilde und Schäden“ in Turret gegen die Regeln dieses Reiters, und Werte wie „12 / 12“ wurden unnötig klein. Die
   Regel nahm einen fehlenden Wert als Grenze 0 an (über die Eingabefelder nicht erreichbar).
-- **5.20.0** (Flugschreiber als eigenes Fenster in allen drei Ansichten: Ereignisliste, Kurven, Aufnahme bis zum Tod,
+- **5.21.0** (Flugschreiber als eigenes Fenster in allen drei Ansichten: Ereignisliste, Kurven, Aufnahme bis zum Tod,
   Speichern als Bericht und Bild): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
   nachgebauten Spiel.
   - Die Regel ohne Browser (neues Werkzeug `flugschreiber/flugschreiber.cjs`, 355 Punkte, mit gestellter Uhr): Das
@@ -2507,7 +2507,7 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
-- den Flugschreiber (5.20) mit dem echten Spiel: wie es Treffer, Schilde und den Tod zeitlich meldet und ob die
+- den Flugschreiber (5.21) mit dem echten Spiel: wie es Treffer, Schilde und den Tod zeitlich meldet und ob die
   Ereignisliste dabei stimmt; ob nach dem Tod noch Daten kommen (sonst steht im Fenster nach zehn Sekunden „Keine
   Daten seit … s“); was es für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet (daraus entsteht die Zeile
   „Waffen: x von y nicht bereit“); ob das Einblenden zur rechten Zeit nach der Todesszene kommt und wie lange der
@@ -2632,7 +2632,7 @@ SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik.
   sie dafür nicht.
 - **Andere Spieler:** Aus der `Game.log` wertet SC Cockpit nur aus, was dich selbst betrifft. Zeilen über die Ausrüstung
   anderer Spieler übergeht es, ohne sich etwas zu merken (seit 5.14.3).
-- **Flugschreiber** (seit 5.20): Die Aufzeichnung der letzten Minuten enthält nur deine eigenen Flugdaten und die
+- **Flugschreiber** (seit 5.21): Die Aufzeichnung der letzten Minuten enthält nur deine eigenen Flugdaten und die
   Ereignisse daraus. Sie dient dazu, dir zu zeigen, was vor einem Treffer oder einem Tod geschah. Sie liegt im
   Sitzungsspeicher des Browsers auf dem Gerät, das die Ansicht zeigt, nicht im Programm und nicht im Profil. Was älter
   ist als die gewählte Dauer (1, 5 oder 10 Minuten), fällt laufend heraus, die Aufnahme bis zum letzten Tod bleibt

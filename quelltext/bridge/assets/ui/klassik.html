@@ -5615,7 +5615,7 @@ function startDemo(){
         presetIndex:0,presetName:"Alle Waffen",
         weapons:[{name:"CF-337 Panther Repeater",isPowered:D.wpn&&qtPhase==="IDLE",readyToFire:D.wpn&&qtPhase==="IDLE",containedInPreset:true},{name:"CF-337 Panther Repeater",isPowered:D.wpn&&qtPhase==="IDLE",readyToFire:D.wpn&&qtPhase==="IDLE",containedInPreset:true},
                  {name:"M5A Cannon",isPowered:D.wpn&&qtPhase==="IDLE",readyToFire:D.wpn&&qtPhase==="IDLE"&&!missile,containedInPreset:true},{name:"M5A Cannon",isPowered:D.wpn&&qtPhase==="IDLE",readyToFire:D.wpn&&qtPhase==="IDLE",containedInPreset:true}],
-        countermeasures:[{type:"COUNTERMEASURE_TYPE_DECOY",amount: missile||cyc>46? 4:24},{type:"COUNTERMEASURE_TYPE_NOISE",amount:8}]};
+        countermeasures:[{type:"COUNTERMEASURE_TYPE_DECOY",amount: missile||cyc>=46? 4:24},{type:"COUNTERMEASURE_TYPE_NOISE",amount:8}]};
     }
     if (lastCyc>=0 && lastCyc<150 && cyc>=150) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT"}],wall:Date.now()});
     if (lastCyc>cyc) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"}],wall:Date.now()});

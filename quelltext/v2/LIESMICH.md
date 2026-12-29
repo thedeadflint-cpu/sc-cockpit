@@ -358,7 +358,7 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   Schalten gilt in beiden Reitern wieder das erste Blatt. `teilbild.cjs` hat dafür die Szenen `gefecht-ruhig`,
   `gefecht-alarm` und `gefecht-turret`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`, `bedienung.cjs` einen
   eigenen Abschnitt.
-- Flugschreiber (seit 5.20.0, Bausteine `FLUGSCHREIBER` und `FLUG` in `ui/flugschreiber.js`, siehe `ENTWICKLUNG.md`):
+- Flugschreiber (seit 5.21.0, Bausteine `FLUGSCHREIBER` und `FLUG` in `ui/flugschreiber.js`, siehe `ENTWICKLUNG.md`):
   Die Regie füttert ihn je echtem Paket (`FLUG.neu` in `spur`, nach `QWARN.neu`) und je Ereignis des Spiels
   (`FLUG.ereignis` in `ereignisse`). Sein Knopf ist das erste der vier Felder im Fenster „Konto und Netz“ (`KNOEPFE`
   und `maleKonto` in `typ/c.js`, Stelle `knopf-flug`): Ein Tipp ruft über `vomGeraet('flug')` die Funktion `regie.flug`,
