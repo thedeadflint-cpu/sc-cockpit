@@ -431,7 +431,9 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
 2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen, seit 5.14.3 auch in der Überschrift
    von `LIESMICH.md` und `README.md`. Wird die Nummer dabei länger oder kürzer (5.9.1 zu 5.10.0), erzeugt das Skript die
    Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts. Einchecken, nach `main` bringen.
-3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Das prüft, baut beide Pakete und legt Marke und Release an.
+3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Der Lauf hält an und wartet auf die Freigabe: auf der
+   Seite des Laufs „Review deployments“, Haken bei `freigabe`, „Approve and deploy“. Danach prüft er, baut beide
+   Pakete, bescheinigt ihre Herkunft und legt Marke und Release an (siehe „Freigabe und Herkunftsnachweis“).
 
 Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselben Pakete zum Ausprobieren nach `dist/`.
 
@@ -441,6 +443,65 @@ Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update
 Das Skript für die Meldung in Discord wird ohne Netz an einem nachgebauten Discord erprobt:
 `python3 .github/discord/test_melden.py`. Die Probe prüft auch, ob der Abschnitt der laufenden Version in
 `CHANGELOG.md` beide Sprachen hat, und läuft seit 5.14.3 bei jedem Push mit (`pruefen.yml`).
+
+### Freigabe und Herkunftsnachweis
+
+Seit dem 29.12.2026 (nach 5.15.0) gibt „Version veröffentlichen“ nichts mehr heraus, ohne dass der Betreuer den Lauf
+auf GitHub freigibt, und bescheinigt die Herkunft beider Pakete.
+
+**Freigabe.** Der Job hängt an der Umgebung `freigabe` (`environment:` in `version.yml`). GitHub hält ihn an, bis ein
+dort eingetragener Prüfer ihn mit seinem Konto auf der Seite des Laufs freigibt. Über die Schnittstelle lässt sich
+ein Lauf weiter starten (`workflow_dispatch`), er wartet dann genauso. Auch „Alte
+Versionen verbergen“ hängt an der Umgebung, selbst mit „Nur nachsehen“: Sonst ließen sich verborgene Versionen ohne
+Freigabe zurückholen. „Marke umsetzen“ hängt nicht daran. Es gibt keine Version heraus, und die Regel für Marken im
+Repository lässt das Umsetzen seit dem 29.12.2026 ohnehin nicht mehr zu.
+
+Die Umgebung richtet der Besitzer des Repositorys einmal ein, unter Settings, Environments
+(`https://github.com/thedeadflint-cpu/sc-cockpit/settings/environments`):
+
+1. „New environment“, Name `freigabe` (genau so, klein), „Configure environment“.
+2. Haken bei „Required reviewers“, das eigene Konto eintragen. „Prevent self-review“ bleibt aus: Sonst kann niemand
+   einen Lauf freigeben, den er selbst gestartet hat, und bei einem einzigen Betreuer wäre das jeder Lauf.
+3. Haken bei „Allow administrators to bypass configured protection rules“ entfernen. Sonst bietet GitHub neben der
+   Freigabe den Knopf „Start all waiting jobs“ an.
+4. Unter „Deployment branches and tags“ „Selected branches and tags“ wählen und eine Regel für den Zweig `main`
+   anlegen.
+5. „Save protection rules“.
+
+Beruft sich ein Ablauf auf eine Umgebung, die es nicht gibt, legt GitHub sie von selbst an, ohne jeden Schutz, und der
+Lauf liefe ohne Freigabe durch. Darum ist der erste Schritt beider Abläufe `.github/freigabe/pruefen.sh`: Es fragt die
+Umgebung ab und bricht ab, wenn unter „Required reviewers“ niemand steht oder die Abfrage scheitert. Im Protokoll
+nennt es die Prüfer und, wer den Lauf freigegeben hat. Das Skript wird ohne Netz an einem nachgebauten `gh` erprobt:
+`bash .github/freigabe/test_pruefen.sh`. Die Probe sieht auch in den Abläufen nach: Wer Releases anlegt oder ändert,
+hängt an der Umgebung und ruft die Prüfung als ersten Befehl auf, und `version.yml` bescheinigt und prüft, bevor es
+veröffentlicht. Sie läuft bei jedem Push mit (`pruefen.yml`).
+
+Die Grenze: Wer in das Repository schreiben darf, kann einen Ablauf ändern oder einen eigenen anlegen, der nicht an
+der Umgebung hängt. Das Token eines Ablaufs darf Releases anlegen, sobald der Ablauf es verlangt, auch auf einem
+anderen Zweig. Die Freigabe verhindert also versehentliche und nicht freigegebene Läufe des vorgesehenen Wegs. Eine
+Sperre gegen jeden, der schreiben darf, ist sie nicht. So steht es auch in `SECURITY.md`.
+
+**Herkunftsnachweis.** Nach dem Bau erzeugt `actions/attest@v4` eine Bescheinigung für beide Dateien in `dist/`
+(Build Provenance nach SLSA, signiert über Sigstore, abgelegt im Repository unter Actions, „Attestations“). Der Job
+braucht dafür die Rechte `id-token: write` und `attestations: write`. Danach prüft der Lauf beide Pakete mit
+`gh attestation verify` in der strengen Form aus `SECURITY.md` (nur dieser Ablauf, nur vom Stand `main`), bis zu
+viermal im Abstand von 15 Sekunden. Scheitert die Bescheinigung oder die Prüfung, wird nichts veröffentlicht. Wer die
+Datei `version.yml` umbenennt, passt den Aufruf im Lauf und in `SECURITY.md` an.
+
+Nutzer prüfen ein geladenes Paket so (steht in `SECURITY.md`, `LIESMICH.md` und `README.md`):
+
+```
+gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit
+```
+
+Die Update-Funktion prüft weiter Größe und SHA-256-Prüfsumme und nicht die Bescheinigung. Zu unveränderlichen
+Versionen legt GitHub außerdem selbst eine Bescheinigung ab (zu sehen über die Schnittstelle unter
+`attestations/sha256:<Prüfsumme>`). Der zugehörige Aufruf `gh release verify-asset` fand sie am 29.12.2026 für
+v5.15.0 nicht („no attestations found for tag“, gh 2.89.0): Er sucht nach der Kennung des Commits als SHA-1, und
+dieses Repository zählt mit SHA-256. Darum nennt die Anleitung ihn nicht.
+
+Stand 29.12.2026: Die Probe des Skripts und die Prüfung der Abläufe mit `actionlint` sind bestanden. Der Schritt zur
+Bescheinigung und ihre Nachprüfung liefen noch nie auf GitHub, der erste echte Lauf ist die nächste Version.
 
 ### Marke umsetzen
 
@@ -462,7 +523,8 @@ läuft bei jedem Push mit (`pruefen.yml`).
 ### Alte Versionen verbergen
 
 Unter Actions gibt es „Alte Versionen verbergen“ (`.github/workflows/versionen-verbergen.yml`, Skript
-`.github/versionen/verbergen.sh`), von Hand auf `main` zu starten. Es stellt alle veröffentlichten Versionen außer der
+`.github/versionen/verbergen.sh`), von Hand auf `main` zu starten. Wie „Version veröffentlichen“ wartet der Lauf auf
+die Freigabe („Review deployments“, „Approve and deploy“). Es stellt alle veröffentlichten Versionen außer der
 neuesten auf Entwurf zurück. Ihre Texte und Pakete sieht dann nur noch, wer ins Repository schreiben darf. Wer einem
 alten Link folgt, etwa aus einer Meldung in Discord, sieht dort nur noch die Marke mit den zwei Quelltext-Archiven; die
 Pakete melden „nicht gefunden“. Öffentlich bleiben die Marken mit ihrem Quelltext und der ganze Verlauf. Die neueste

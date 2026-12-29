@@ -45,8 +45,9 @@ the real game. What has been tested how is listed under “State of testing”. 
 the AI speaking: it does not have the real game and therefore states what it could not test.
 
 **Security.** By default the dashboard can only be reached on your own PC. How the network mode for tablets is
-protected, where its limits are and how to report a vulnerability privately is described in `SECURITY.md` in the
-repository: https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
+protected, where its limits are, how to verify where a package comes from and how to report a vulnerability
+privately is described in `SECURITY.md` in the repository:
+https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
 
 **What is new** in each version is listed in the sections “New in …” further down, before “State of testing”, and in
 `CHANGELOG.md`.
@@ -94,6 +95,13 @@ does not start, the previous one comes back by itself; it also stays next to the
 The program asks `api.github.com` for the latest version at startup and once a day. It sends no data about you; like any
 website, GitHub sees your IP address. Switch it off under Updates. A new installation only asks once the setup is
 finished (since 5.15.0): that switch is offered there. Coming from 5.3 or older, replace the program by hand.
+
+**Where the packages come from.** The downloaded package must match the checksum GitHub states. A version is only
+published after the maintainer has approved the build on GitHub. For versions after 5.15.0, GitHub provides a signed
+provenance attestation for every package. With the GitHub command line tool `gh` you can check a downloaded package
+yourself: `gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`. This shows that it was
+built on GitHub from the public source code, not that it is free of faults. The update function still checks the
+checksum. Details and limits: `SECURITY.md` in the repository.
 
 **Going back from 5.15.0 to 5.14.4 or older.** To go back by hand, quit the program, delete `SC-Cockpit.exe` and
 rename `SC-Cockpit.exe.alt` to `SC-Cockpit.exe` (Linux: `sc-cockpit.alt` to `sc-cockpit`). Since 5.15.0 credentials

@@ -1,0 +1,176 @@
+#!/usr/bin/env bash
+# Probe für pruefen.sh ohne Netz: bash .github/freigabe/test_pruefen.sh
+# Ein nachgebautes gh liefert je Fall eine Antwort, wie GitHub sie für eine Umgebung gibt (Form der Antwort: GitHub-Doku,
+# „Get an environment“ und „Get the review history for a workflow run“). Danach sieht die Probe in den Abläufen nach:
+# Jeder Ablauf, der Inhalte schreiben darf und Versionen herausgibt oder zurückholt, hängt an der Umgebung und ruft die
+# Prüfung als Erstes auf. Braucht jq.
+set -euo pipefail
+hier="$(cd "$(dirname "$0")" && pwd)"
+skript="$hier/pruefen.sh"
+ordner=$(mktemp -d); trap 'rm -rf "$ordner"' EXIT
+mkdir "$ordner/bin"
+cat > "$ordner/bin/gh" <<'GH'
+#!/usr/bin/env bash
+# Nachbau von „gh api“ für die Probe. $UMGEBUNG: Datei mit der Antwort zur Umgebung, fehlt sie, gibt es 404.
+# $FREIGABEN: Datei mit der Antwort zu den Freigaben des Laufs, fehlt sie, gibt es 403.
+set -euo pipefail
+[ "$1" = api ] || { echo "gh-Nachbau: nur api" >&2; exit 64; }; shift
+echo "$*" >> "$AUFRUFE"
+case "$1" in
+  repos/x/y/environments/*)
+    [ "${1##*/}" = "${ERWARTET:-freigabe}" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
+    [ -f "$UMGEBUNG" ] || { echo "gh: Not Found (HTTP 404)" >&2; exit 1; }
+    cat "$UMGEBUNG" ;;
+  repos/x/y/actions/runs/77/approvals)
+    [ -f "$FREIGABEN" ] || { echo "gh: Resource not accessible by integration (HTTP 403)" >&2; exit 1; }
+    cat "$FREIGABEN" ;;
+  *) echo "gh-Nachbau: unbekannt: $*" >&2; exit 64 ;;
+esac
+GH
+chmod +x "$ordner/bin/gh"
+export PATH="$ordner/bin:$PATH" GITHUB_REPOSITORY=x/y UMGEBUNG="$ordner/umgebung.json" FREIGABEN="$ordner/freigaben.json" AUFRUFE="$ordner/aufrufe.log"
+unset GITHUB_ACTIONS GITHUB_RUN_ID ERWARTET
+punkte=0; schlecht=0
+pruefe() { punkte=$((punkte + 1)); if [ "$2" = "$3" ]; then :; else schlecht=$((schlecht + 1)); echo "FEHLER: $1"; echo "   ist:  $2"; echo "   soll: $3"; fi; }
+enthaelt() { punkte=$((punkte + 1)); if [[ $2 == *"$3"* ]]; then :; else schlecht=$((schlecht + 1)); echo "FEHLER: $1"; echo "   Ausgabe: $2"; echo "   erwartet darin: $3"; fi; }
+ohne() { punkte=$((punkte + 1)); if [[ $2 != *"$3"* ]]; then :; else schlecht=$((schlecht + 1)); echo "FEHLER: $1"; echo "   Ausgabe: $2"; echo "   darf nicht enthalten: $3"; fi; }
+lauf() { set +e; aus=$(bash "$skript" "$@" 2>&1); ende=$?; set -e; }
+umgebung() { rm -f "$UMGEBUNG" "$FREIGABEN" "$AUFRUFE"; : > "$AUFRUFE"; if [ $# -gt 0 ]; then printf '%s\n' "$1" > "$UMGEBUNG"; fi; }
+
+# So antwortet GitHub für eine eingerichtete Umgebung: ein Konto als Prüfer, nur main, Administratoren ohne Ausnahme.
+gut='{"id": 1, "name": "freigabe", "can_admins_bypass": false,
+  "protection_rules": [
+    {"id": 2, "type": "required_reviewers", "prevent_self_review": false,
+     "reviewers": [{"type": "User", "reviewer": {"login": "betreuer", "id": 3, "type": "User"}}]},
+    {"id": 4, "type": "branch_policy"}],
+  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}'
+
+# 1. Geschützt: weiter, und der Prüfer wird genannt.
+umgebung "$gut"; lauf
+pruefe "geschützt: Ende" "$ende" 0
+enthaelt "geschützt: nennt den Prüfer" "$aus" "Freigabe nötig durch betreuer."
+ohne "geschützt: kein Hinweis auf Administratoren" "$aus" "Administratoren"
+ohne "geschützt: kein Hinweis auf Zweige" "$aus" "jeden Zweig"
+ohne "geschützt: ohne Laufnummer keine Frage nach Freigaben" "$(cat "$AUFRUFE")" "approvals"
+pruefe "geschützt: genau eine Abfrage" "$(wc -l < "$AUFRUFE")" 1
+
+# 2. Von GitHub selbst angelegt (Ablauf lief, bevor die Umgebung eingerichtet war): keine Regeln. Abbruch.
+umgebung '{"id": 1, "name": "freigabe", "can_admins_bypass": true, "protection_rules": [], "deployment_branch_policy": null}'; lauf
+pruefe "ohne Regeln: Ende" "$ende" 1
+enthaelt "ohne Regeln: sagt, was fehlt" "$aus" "verlangt keine Freigabe"
+enthaelt "ohne Regeln: nennt die Einstellungen" "$aus" "https://github.com/x/y/settings/environments"
+
+# 3. Feld fehlt ganz. Abbruch.
+umgebung '{"id": 1, "name": "freigabe"}'; lauf
+pruefe "ohne Feld protection_rules: Ende" "$ende" 1
+
+# 4. Nur Wartezeit und Zweigregel, keine Prüfer. Abbruch.
+umgebung '{"id": 1, "name": "freigabe", "protection_rules": [{"id": 5, "type": "wait_timer", "wait_timer": 30}, {"id": 4, "type": "branch_policy"}],
+  "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}'; lauf
+pruefe "nur Wartezeit: Ende" "$ende" 1
+enthaelt "nur Wartezeit: sagt, was fehlt" "$aus" "verlangt keine Freigabe"
+
+# 5. Regel „Required reviewers“ ohne einen einzigen Prüfer. Abbruch.
+umgebung '{"id": 1, "name": "freigabe", "protection_rules": [{"id": 2, "type": "required_reviewers", "reviewers": []}]}'; lauf
+pruefe "Regel ohne Prüfer: Ende" "$ende" 1
+umgebung '{"id": 1, "name": "freigabe", "protection_rules": [{"id": 2, "type": "required_reviewers"}]}'; lauf
+pruefe "Regel ohne Feld reviewers: Ende" "$ende" 1
+
+# 6. Umgebung gibt es nicht oder GitHub antwortet nicht. Abbruch.
+umgebung; lauf
+pruefe "nicht abfragbar: Ende" "$ende" 1
+enthaelt "nicht abfragbar: sagt es" "$aus" "ließ sich nicht abfragen"
+
+# 7. Antwort ist kein JSON. Abbruch.
+umgebung 'Das ist keine Antwort von GitHub <html>'; lauf
+pruefe "kein JSON: Ende" "$ende" 1
+enthaelt "kein JSON: sagt es" "$aus" "ließ sich nicht lesen"
+umgebung '[]'; lauf
+pruefe "Liste statt Objekt: Ende" "$ende" 1
+umgebung 'null'; lauf
+pruefe "null: Ende" "$ende" 1
+
+# 8. Ein Team als Prüfer zählt, mehrere werden alle genannt.
+umgebung '{"id": 1, "name": "freigabe", "protection_rules": [{"id": 2, "type": "required_reviewers", "reviewers": [
+  {"type": "Team", "reviewer": {"id": 9, "name": "Betreuer", "slug": "betreuer-team"}},
+  {"type": "User", "reviewer": {"login": "anna", "id": 3}}]}],
+  "deployment_branch_policy": {"protected_branches": true, "custom_branch_policies": false}}'; lauf
+pruefe "Team und Konto: Ende" "$ende" 0
+enthaelt "Team und Konto: nennt beide" "$aus" "Freigabe nötig durch anna, betreuer-team."
+
+# 9. Hinweise: Administratoren dürfen überspringen, jeder Zweig erlaubt. Kein Abbruch.
+umgebung "$(jq '.can_admins_bypass = true | .deployment_branch_policy = null' <<< "$gut")"; lauf
+pruefe "Hinweise: Ende" "$ende" 0
+enthaelt "Hinweise: Administratoren" "$aus" "Administratoren dürfen die Freigabe überspringen"
+enthaelt "Hinweise: Zweige" "$aus" "lässt jeden Zweig zu"
+
+# 10. Im Lauf: nennt, wer freigegeben hat. Abgelehnte und fremde Einträge zählen nicht.
+umgebung "$gut"
+printf '%s\n' '[{"state": "rejected", "comment": "", "user": {"login": "nein"}, "environments": [{"name": "freigabe"}]},
+  {"state": "approved", "comment": "", "user": {"login": "betreuer"}, "environments": [{"name": "freigabe"}]}]' > "$FREIGABEN"
+GITHUB_RUN_ID=77 lauf
+pruefe "im Lauf: Ende" "$ende" 0
+enthaelt "im Lauf: nennt die Freigabe" "$aus" "Diesen Lauf freigegeben hat: betreuer."
+ohne "im Lauf: Ablehnung zählt nicht" "$aus" "nein"
+
+# 11. Im Lauf, aber die Freigaben sind nicht abfragbar, leer oder unlesbar: kein Fehler, die Freigabe selbst ist belegt.
+umgebung "$gut"; GITHUB_RUN_ID=77 lauf
+pruefe "Freigaben nicht abfragbar: Ende" "$ende" 0
+enthaelt "Freigaben nicht abfragbar: sagt es" "$aus" "ließ sich nicht abfragen"
+umgebung "$gut"; echo '[]' > "$FREIGABEN"; GITHUB_RUN_ID=77 lauf
+pruefe "Freigaben leer: Ende" "$ende" 0
+enthaelt "Freigaben leer: sagt es" "$aus" "ließ sich nicht abfragen"
+umgebung "$gut"; echo 'kaputt' > "$FREIGABEN"; GITHUB_RUN_ID=77 lauf
+pruefe "Freigaben unlesbar: Ende" "$ende" 0
+
+# 12. Unter Actions erscheint der Abbruch als Fehlermeldung des Laufs.
+umgebung '{"id": 1, "name": "freigabe", "protection_rules": []}'; GITHUB_ACTIONS=true lauf
+pruefe "unter Actions: Ende" "$ende" 1
+enthaelt "unter Actions: Fehlermeldung des Laufs" "$aus" "::error::Die Umgebung „freigabe“ verlangt keine Freigabe"
+
+# 13. Anderer Name, falscher Aufruf, fehlende Angabe zum Repository.
+umgebung "$(jq '.name = "probe"' <<< "$gut")"; ERWARTET=probe lauf probe
+pruefe "anderer Name: Ende" "$ende" 0
+enthaelt "anderer Name: fragt nach ihm" "$(cat "$AUFRUFE")" "repos/x/y/environments/probe"
+umgebung "$gut"; lauf "Frei Gabe"
+pruefe "Name mit Leerzeichen: Ende" "$ende" 2
+lauf "../../releases"
+pruefe "Name mit Pfad: Ende" "$ende" 2
+lauf freigabe zwei
+pruefe "zwei Angaben: Ende" "$ende" 2
+pruefe "falscher Aufruf: keine Abfrage" "$(wc -l < "$AUFRUFE")" 0
+set +e; aus=$(env -u GITHUB_REPOSITORY bash "$skript" 2>&1); ende=$?; set -e
+pruefe "ohne GITHUB_REPOSITORY: Ende ungleich 0" "$([ "$ende" -ne 0 ] && echo ja)" ja
+enthaelt "ohne GITHUB_REPOSITORY: sagt es" "$aus" "GITHUB_REPOSITORY fehlt"
+
+# 14. Die Abläufe: Wer Versionen herausgibt oder zurückholt, hängt an der Umgebung und prüft sie als Erstes.
+ablaeufe="$hier/../workflows"
+for datei in version.yml versionen-verbergen.yml; do
+  text=$(cat "$ablaeufe/$datei")
+  enthaelt "$datei: hängt an der Umgebung freigabe" "$text" "name: freigabe"
+  enthaelt "$datei: ruft die Prüfung auf" "$text" "run: bash .github/freigabe/pruefen.sh"
+  # Die Prüfung ist der erste Schritt mit einem Befehl, und davor steht nur das Auschecken.
+  erster=$(grep -n -E '^\s+(- )?run:' "$ablaeufe/$datei" | head -1)
+  enthaelt "$datei: die Prüfung ist der erste Befehl" "$erster" "bash .github/freigabe/pruefen.sh"
+  davor=$(sed -n "1,$(( ${erster%%:*} - 1 ))p" "$ablaeufe/$datei" | grep -E '^\s+(- )?uses:' || true)
+  pruefe "$datei: vor der Prüfung läuft nur das Auschecken" "$(sed -E 's/^\s+(- )?uses:\s*//; s/@.*//' <<< "$davor")" "actions/checkout"
+  pruefe "$datei: läuft nur auf main" "$(grep -c "if: github.ref == 'refs/heads/main'" "$ablaeufe/$datei")" 1
+done
+# Kein weiterer Ablauf legt Releases an oder ändert sie, ohne an der Umgebung zu hängen.
+for datei in "$ablaeufe"/*.yml; do
+  if grep -q -E 'gh release (create|edit|upload|delete)|versionen/verbergen\.sh' "$datei"; then
+    enthaelt "$(basename "$datei"): ändert Releases, hängt also an der Umgebung" "$(cat "$datei")" "name: freigabe"
+  fi
+done
+# „Version veröffentlichen“ bescheinigt die Pakete und prüft die Bescheinigung, bevor es veröffentlicht.
+v="$ablaeufe/version.yml"
+zeile() { grep -n -m1 -E "$1" "$v" | cut -d: -f1 || true; }
+bauen=$(zeile '\./paket\.sh'); bescheinigen=$(zeile 'uses: actions/attest@'); nachpruefen=$(zeile 'gh attestation verify'); raus=$(zeile 'gh release create')
+pruefe "version.yml: alle vier Schritte da" "$([ -n "$bauen" ] && [ -n "$bescheinigen" ] && [ -n "$nachpruefen" ] && [ -n "$raus" ] && echo ja)" ja
+pruefe "version.yml: Reihenfolge bauen, bescheinigen, nachprüfen, veröffentlichen" "$([ "${bauen:-0}" -lt "${bescheinigen:-0}" ] && [ "${bescheinigen:-0}" -lt "${nachpruefen:-0}" ] && [ "${nachpruefen:-0}" -lt "${raus:-0}" ] && echo ja)" ja
+for recht in "id-token: write" "attestations: write" "contents: write"; do
+  enthaelt "version.yml: Recht $recht" "$(cat "$v")" "$recht"
+done
+
+if [ "$schlecht" -gt 0 ]; then echo "$schlecht von $punkte Prüfpunkten fehlgeschlagen."; exit 1; fi
+echo "Probe bestanden: $punkte Prüfpunkte."
