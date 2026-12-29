@@ -1,4 +1,4 @@
-# SC Cockpit 5.16.0
+# SC Cockpit 5.17.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -390,6 +390,57 @@ game reports it, and an estimate beyond that:
   reports. “Off” leaves the ship outline neutral; numbers, shield ring and the list of systems stay.
 - The areas of the systems are placed schematically inside the outline, not where the components sit in the ship.
 
+**Reduced combat view (test feature).** Since 5.17 the tabs “Combat” and “Turret” have a second version with a few
+large values that can be read at a glance in a fight. It is off by default. You switch it on in the options under
+“Test features”. The switch belongs to the profile and therefore applies in all three views. Switched off, everything
+is as before.
+
+- **What it shows:** the ship stands large in the center inside its shield ring, with each shield face's level as a
+  large number. Next to it are a few large values: the hull with its change over the last ten seconds (“−16% in 10 s”
+  or “Stable”), the total shield (in Leitstand and Typ-79-C with the weakest side), “Weapons ready” (how many of the
+  reported weapons report ready), flight mode, decoys, noise and the boost as a bar. Added to that are the warning
+  lights the game currently reports as a caution or a fault. In the Leitstand they are in the alerts on the left as
+  always. The missile warner sits small beside it. The missile warning itself stays as it is. If the game is silent
+  for more than ten seconds, a missile warning is withdrawn (since 5.15.2). The display then gives no all-clear: the
+  missile warner says “No data” instead of “No threat”, and where there is no warning light to name, it also says
+  “No data”.
+- **Typ-79-C:** Combat and Turret then have an additional first sheet “Overview”. The familiar sheet (“Weapons” or
+  “Turret”) stays as the second: a second tap on the tab or the sheet marker switches to it. While the overview is
+  shown, the small missile warner stands in the window “Ship”, where the ship picture normally is. That way the ship
+  is on the screen only once. At the top of the sheet is a line with the stock armament. During a missile warning the
+  large banner lies on that line, so it covers none of the large values.
+- **Leitstand:** the system schematic stays on the left. On the right are the fields “Shield” with the large top
+  view, “Combat values”, “Missile defense” and “Boost”.
+- **Classic:** Combat and Turret then have an arrangement of their own: a large “Shields and damage”, next to it
+  “Missile defense” and the new window “Combat values”. All other windows start switched off there and can be shown in
+  the options under “Windows”. The profile remembers selection and arrangement separately from the familiar one, which
+  stays untouched. Messages appear in the free corner of the large window instead of over the middle of the screen. On
+  a small screen such as a phone the three windows are stacked, with “Shields and damage” at its usual size.
+- **Warning thresholds:** switched on, the options show five rows with two limits each. A value turns yellow once it
+  drops to the first limit and red from the second:
+
+  | Value | yellow at | red at |
+  |---|---|---|
+  | Shield per side, also “Shield total” | 40 % | 15 % |
+  | Hull | 80 % | 40 % |
+  | Decoys | 12 | 5 |
+  | Noise | 2 | 0 |
+  | Boost | 35 % | 15 % |
+
+  “At” means: at this value or below. What is compared is the whole number shown on the screen. Red is never above
+  yellow: if you push one limit past the other, the other moves along. “Reset limits” restores the defaults. The limits
+  only color the reduced combat view. All other windows and sheets keep their fixed limits. On the boost bar two marks
+  show where the limits are.
+- **Not color alone:** a yellow field also has a small filled square in its corner, a red one a thicker frame and a
+  square that blinks about once a second. The number itself stands still. At the shield faces the number then has a
+  colored background in the Leitstand, in Typ-79-C a square stands next to the name of the side, and in Classic the
+  ring shows the level in segments as usual.
+- **What no limit colors:** “Weapons ready”. How the game reports “ready” with heat or an empty capacitor has not been
+  observed in the real game yet. The flight mode only turns yellow while NAV mode is still spooling.
+- **Why a test feature:** arrangement and default limits have not been tried in the real game yet. The feature may
+  change or be removed again in a later version. It brings no new sounds, and like every view it sends nothing to the
+  game by itself.
+
 
 ## Options
 
@@ -408,6 +459,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Test features | new and not yet proven in the real game, off by default: “Reduced combat view” and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
 | Info | version, state of the game data, fonts and licenses |
@@ -481,6 +533,7 @@ largest field there instead.
 | Combat | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
 | Interdiction or EMP (only on these ships) | device with stock values, range as a top view, manual timer, “Before triggering”, state |
 | Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
+| Combat and Turret with the test feature “Reduced combat view” | shield with a large top view of the ship in the ring of its shield faces, combat values, missile defense, boost, state |
 | Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
 | Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
 | Quantum | quantum drive, ship data, tanks, flight recorder, state |
@@ -559,6 +612,9 @@ directly.
 | On foot | Body: the figure as a hologram with armor and injuries, next to it equipment and emotes; Environment |
 | Trading | Routes, Log, Finances |
 | Inventory | Blueprints, Ships |
+
+With the test feature “Reduced combat view” (Options, “Test features”) the sheet “Overview” comes first in Combat and
+Turret, see “Reduced combat view (test feature)”.
 
 **What the graphics show and what they do not:**
 
@@ -950,6 +1006,24 @@ and `browser-profil` (a browser profile used only for the dashboard). Since 5.15
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
 
+
+## New in 5.17.0
+
+- **Reduced combat view as a test feature, in all three views.** Combat and Turret now also come in a version with a
+  few large values: the ship large in the center inside its shield ring, next to it hull, shield, “Weapons ready”,
+  flight mode, decoys, noise and boost, and the missile warner small beside it. It is off by default and found in the
+  options under “Test features”. Typ-79-C gets a first sheet “Overview” for it, the Leitstand a sheet of its own next
+  to the system schematic, Classic an arrangement of its own with the new window “Combat values”.
+- **Adjustable warning thresholds.** At which value shield, hull, decoys, noise and boost turn yellow and at which
+  they turn red is yours to set in the options. The limits only color the reduced combat view. All other displays stay
+  as they are.
+- **The hull shows how fast it is dropping.** Next to the number it shows the change over the last ten seconds there.
+- **When the game is silent, Typ-79-C no longer gives an all-clear.** After ten seconds without data all views
+  withdraw a missile warning (since 5.15.2). The missile warner of Typ-79-C then said “No threat”. Now it says “No
+  data”, like the “Missile defense” window in Classic and Leitstand, until the game reports again.
+- **What stays:** switched off, everything looks as before. There are no new sounds, and sounds stay off by default.
+  The feature has not been tried in the real game yet, which is why it is called a test feature. See “Reduced combat
+  view (test feature)”.
 
 ## New in 5.16.0
 
@@ -1818,10 +1892,70 @@ all tests of the program, the Windows build and the test `pruefwerkzeug/stabil/w
 both languages, no page errors in any of the three views). The other checks of the views did not run: the “Updates”
 section gained one sentence and one status line, and both were looked at.
 
-Not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. The first
-update that is really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not check
-anything yet. Three things were not possible from my test machine, because my access signs every request to GitHub
-and blocks two servers: a request without signing in, the real storage GitHub will point to in future, and the
+5.17.0 (reduced combat view as a test feature in all three views, adjustable warning thresholds), tested in the test
+browser without a graphics card, with the sample data of the demo and against the rebuilt game. The rule without a
+browser (new tool `gefecht/gefecht.cjs`, 134 points, with a set clock): off by default, the switch, the defaults of
+the five warning thresholds, every limit exactly at the value, just above and just below including rounding, inputs
+(empty, text, negative, too large, red above yellow), unusable profiles, “Reset limits”, the change of the hull over
+ten seconds, another ship, no hull value. It detected all eleven faults built in on purpose. The path from the game to
+the picture (new tool `gefecht/ansichten.py`, 132 points): Classic, Leitstand and Typ-79-C at the same time against
+the rebuilt game, each in its own profile. Off by default, the switch with real clicks in the options, values exactly
+at the limits (yellow and red in the same places in all three views, including frame and small square), own limits
+from the input fields, “Reset limits”, the change of the hull and its way back to “Stable”, Turret, reloading the
+page, leaving and re-entering, a ship with two shield faces, switching off. In addition the missile warning in the
+reduced view: locked, inbound (state and advice stand completely inside the flat window), the game falls silent in the
+middle of the warning, reports again, all-clear. No page reports an error. Looked at on the picture: calm, missile
+incoming and hit in every view, landscape and portrait, Classic and Leitstand in English too. In addition in Classic
+and Leitstand: no vehicle, no shield, one and two shield faces, a ship without a drawing of its own, Stealth, missing
+values, Turret; in Classic a ship with a jamming device and window sizes from Full HD down to a phone. The options
+with all inputs in every view. Typ-79-C with the three new scenes: partial frame equals full frame in landscape and
+portrait, 1506 checks, 1456 intermediate frames and 4416 texture comparisons without a finding. Rest in the picture,
+47 cases in landscape and portrait, four of them new: 8780 frames, 3017 of them skipped and compared, none would look
+different. With “Reduce motion” 31 of 90 frames are computed on the new sheet, as on the familiar combat sheet, and 22
+during a missile warning (20 in portrait). The pointer test in landscape and portrait, 246 points each, 33 of them
+new: the switch with a real click in the options, two sheet markers, sixteen keys, one tap one action, the banner over
+the header line, Turret and the input fields of the limits. English: all 38 pictures of Typ-79-C without untranslated,
+half-translated or shortened text. The check first reported “IN 10 S” as untranslated: the text is the same in both
+languages and is now in its list of such texts. As before and without a finding: the chooser 696 points, the color
+schemes 102, damage on the ship outline 72 and 228 points, stability of Classic and Leitstand 65 points. The tests in
+the program pass, the Windows program builds. Load in Typ-79-C (`typ79/messen.cjs`, Full HD, level “High”, computing
+work per second of runtime, measured over two seconds, without a graphics card): the new sheet “Overview” needs 114 ms
+for painting instead of 172 ms on the familiar sheet “Weapons” and uploads 16.0 instead of 25.8 million pixels to the
+graphics (35 instead of 53 ms), during a missile warning 175 instead of 239 ms and 23.8 instead of 46.6 million (53
+instead of 109 ms). The 3D chain is the same on both sheets (11.2 and 11.4 seconds, 15.4 and 15.8 during the warning)
+and by far the largest part without a graphics card: in total both sheets lie within the variation of two runs. For
+this the tool measures longer on request (`--dauer`): during an alarm the housing is recomputed eleven times per
+second, in bursts once a second and the same on both sheets; its trigger, the pulsing glow of the screen and the lamp
+on the frame, is untouched by this version. The usual 0.3 seconds caught none or two of them by chance. On the
+combined state with 5.15.2 and 5.16.0, once after merging: all tests of the program, the Windows build, the rule
+(`gefecht/gefecht.cjs`), the path from the game to the picture (`gefecht/ansichten.py`), the test
+`pruefwerkzeug/stabil/warnung.py` from 5.15.2 (now 54 of 54 in both languages) and the stability of Classic and
+Leitstand (65 points), all without a finding. A defect came out of this and is fixed: when the game fell silent in the
+middle of a missile warning, Typ-79-C withdrew it after ten seconds (as since 5.15.2), and its missile warner then
+said “No threat”, on the familiar sheet as in the reduced view; there Typ-79-C and Classic also said “No warning light
+on”. Now it says “No data” during that time. Both tests check this too (hence 132 and 54 points) and ran once more
+afterwards; the new point in `warnung.py` fails on the state before. The rule and the stability test ran before the
+fix: it changes three labels that neither of them reads. The picture checks of Typ-79-C (partial frame, rest, pointer
+test, English), the chooser, the color schemes and damage ran before merging and were not repeated afterwards. 5.15.2
+changes what the views show when the game is silent (which does not occur in them), the total in Classic's weapons
+window and the advice on a lock; its English version is in the dictionary of the Typ-79-C page, which was looked up.
+5.16.0 adds one sentence and one line under “Updates” to the options. Resolution and graphics, the direct reading path
+of the screen, the figure, the invented lines, the sounds and the setup did not run: nothing about them has changed.
+These defects came out of testing and were fixed: in Typ-79-C the state of a shield side depended on color alone
+during a missile warning, because the whole screen is red there; now a small square stands next to the name of the
+side. In Classic the large version of “Shields and damage” lost against the rules of the Turret tab, and values such
+as “12 / 12” became needlessly small. The rule took a missing value as the limit 0 (not reachable through the input
+fields).
+
+Not tested: the reduced combat view (5.17) with the real game: whether the arrangement delivers in a fight what it
+promises, and whether the default limits fit (shield per side 40 and 15 percent, hull 80 and 40, decoys 12 and 5,
+noise 2 and 0, boost 35 and 15). Also open is what the game reports for “Weapons ready” with heat or an empty
+capacitor, which is why no limit colors it. How much frame rate the new sheet of Typ-79-C costs or saves on the gaming
+PC has not been measured with a real graphics card (without one it saves on painting and uploading, not on the 3D
+chain). Also not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. The
+first update that is really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not
+check anything yet. Three things were not possible from my test machine, because my access signs every request to
+GitHub and blocks two servers: a request without signing in, the real storage GitHub will point to in future, and the
 comparison of the built-in trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub
 instead (see above). The program rejects attestations in the successor of the transparency log (Rekor v2); there is
 none for this repository yet that could show it. The new step in “Version veröffentlichen” runs for the first time

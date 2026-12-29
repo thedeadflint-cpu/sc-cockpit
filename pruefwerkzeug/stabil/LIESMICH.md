@@ -30,8 +30,9 @@ Daneben liegt seit 5.15.2 `warnung.py` für Raketenwarnung, Waffensumme und alte
 Es prüft in Klassik, Leitstand und Typ-79-C, je Sprache mit einem eigenen Stand: Die Summe im Fenster „Waffen“ zählt
 alle gemeldeten Waffen, bei einer Aufschaltung heißt der Rat „bereithalten“ und erst im Anflug „auswerfen“, und
 schweigt das Spiel mitten in einer Warnung, endet der Warnton nach drei Sekunden und die Warnung nach zehn, der
-Hinweis nennt das Alter der letzten Daten, und danach beginnt die Warnung von vorn. 25 Punkte je Sprache, ein Lauf
-dauert rund zwei Minuten.
+Hinweis nennt das Alter der letzten Daten, und danach beginnt die Warnung von vorn. Seit 5.17.0 dazu: Solange das
+Spiel schweigt, sagt der Raketenwarner von Typ-79-C „Keine Daten“, und „Keine Bedrohung“ steht erst wieder da, wenn
+das Spiel keine Rakete mehr meldet. 27 Punkte je Sprache, ein Lauf dauert rund zwei Minuten.
 
 ## Was geprüft wird
 

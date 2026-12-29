@@ -271,7 +271,7 @@ export class Regie {
   demoZeige(was) {
     if (!W.demo) return;
     if (was === 'tod') { DEMO.sterbe(); this.demoLebt = this.e.zeit + 9; return; } // nach neun Sekunden meldet die Demo wieder Leben
-    this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : 'waffen';
+    this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : GEFECHT.an() ? 'gefecht' : 'waffen';
     DEMO.szene = ''; DEMO.stelle(this.demoFest || 'kampf'); if (was === 'rakete') DEMO.t0 = Date.now() - 9000; // die Warnung beginnt gleich
     DEMO.treffer = was === 'treffer' ? Date.now() : 0;
     this.merke(); this.paket(DEMO.paket()); this.stand();

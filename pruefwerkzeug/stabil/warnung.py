@@ -8,6 +8,8 @@ Je Sprache ein eigener Stand (Spiel und SC Cockpit, freie Ports). Geprüft wird:
 - Der Rat zur Abwehr: bei bloßer Aufschaltung „bereithalten“, erst im Anflug „auswerfen“ (Klassik, Leitstand, Typ-79-C).
 - Schweigt das Spiel mitten in einer Warnung: Der Warnton endet nach drei Sekunden, Banner und roter Schein nach zehn, der
   Hinweis nennt das Alter der letzten Daten. Meldet sich das Spiel wieder, beginnt die Warnung von vorn.
+- Typ-79-C (seit 5.17.0): Solange das Spiel schweigt, sagt der Raketenwarner „Keine Daten“. „Keine Bedrohung“ steht erst
+  wieder da, wenn das Spiel keine Rakete mehr meldet.
 """
 import argparse, re, sys, time
 from pathlib import Path
@@ -23,9 +25,9 @@ WAFFEN12 = [n[:-3] + f"{i:03d}" for i in range(3) for n in WAFFEN4]
 STUMM_S = 22  # so lange schweigt das Spiel
 TEXT = {
     "de": {"bereit": "bereit", "weitere": "… und 5 weitere", "halten": "Noch keine Rakete im Anflug: Täuschkörper bereithalten.", "werfen": "Decoys in kurzen Stößen auswerfen.",
-           "alter": r"Letzte Daten vom Spiel vor (\d+) s\.", "keine": "Keine Daten", "anflug": "Rakete im Anflug"},
+           "alter": r"Letzte Daten vom Spiel vor (\d+) s\.", "keine": "Keine Daten", "anflug": "Rakete im Anflug", "warner": "RAKETENWARNER", "ruhe": "KEINE BEDROHUNG"},
     "en": {"bereit": "ready", "weitere": "… and 5 more", "halten": "No missile inbound yet: keep countermeasures ready.", "werfen": "Drop Decoys in short bursts.",
-           "alter": r"Last data from the game (\d+) s ago\.", "keine": "No data", "anflug": "Missile inbound"},
+           "alter": r"Last data from the game (\d+) s ago\.", "keine": "No data", "anflug": "Missile inbound", "warner": "MISSILE WARNING SYSTEM", "ruhe": "NO THREAT"},
 }
 
 
@@ -43,6 +45,17 @@ class Bericht:
 
 def zahl(text):
     return int(re.sub(r"[^\d]", "", text) or 0)
+
+
+# Typ-79-C zeichnet auf eine Fläche: eine halbe Sekunde mitlesen, welche Texte das Gerät schreibt (es prüft alle Fenster zehnmal je Sekunde)
+T79_TEXTE = """() => new Promise(fertig => { const Z = TYP79.regie.akt.Z, alt = Z.text, t = []; Z.text = function (...a) { t.push(String(a[2])); return alt.apply(this, a); };
+  setTimeout(() => { Z.text = alt; fertig(t); }, 500); })"""
+
+
+def warner(pg, X):
+    """Was der Raketenwarner von Typ-79-C unter seinem Namen sagt („Keine Bedrohung“, „Erfasst“, „Im Anflug“, „Keine Daten“)."""
+    texte = pg.evaluate(T79_TEXTE)
+    return texte[texte.index(X["warner"]) + 1] if X["warner"] in texte[:-1] else ""
 
 
 def lauf(sprache, programm, bilder, b):
@@ -130,6 +143,8 @@ def lauf(sprache, programm, bilder, b):
         b.pruefe("Leitstand: nach 13 s kein roter Schein und keine Karte", ls.evaluate("() => !document.body.classList.contains('red') && TH.level === 0 && !document.getElementById('thrCard').classList.contains('show')"))
         b.pruefe("Leitstand: die Meldeliste nennt keine Rakete mehr", X["anflug"].lower() not in ls.locator("#lsMeld").inner_text().lower() if ls.locator("#lsMeld").count() else False)
         b.pruefe("Typ-79-C: nach 13 s kein Banner und kein Rotalarm", t79.evaluate("() => TYP79.W.leuchten.misl === 0 && TYP79.regie.bannerStand(TYP79.regie.uhr()) === null"))
+        sagt = warner(t79, X)
+        b.pruefe("Typ-79-C: der Raketenwarner sagt „Keine Daten“, keine Entwarnung", sagt == X["keine"].upper(), sagt)
         bild(kl, "klassik-stumm-13s")
         bild(ls, "leitstand-stumm-13s")
         bild(t79, "typ79c-stumm-13s")
@@ -142,6 +157,10 @@ def lauf(sprache, programm, bilder, b):
         b.pruefe("Typ-79-C: Das Spiel ist wieder da, das Banner steht wieder", t79.evaluate("() => { const B = TYP79.regie.bannerStand(TYP79.regie.uhr()); return !!B && B.art === 'rot'; }"))
         st.spiel(op="COMBAT", misl=0)
         kl.wait_for_function("() => TH.level === 0 && !TH.alarm", timeout=15000)
+        t79.wait_for_function("() => TYP79.W.leuchten.misl === 0", timeout=15000)
+        t79.wait_for_timeout(300)  # das Gerät zeichnet den Warner mit dem nächsten Bild neu
+        sagt = warner(t79, X)
+        b.pruefe("Typ-79-C: Entwarnung erst, wenn das Spiel keine Rakete mehr meldet", sagt == X["ruhe"], sagt)
         for name, pg in seiten.items():
             b.pruefe(f"{name}: keine Fehler in der Seite", not pg.fehler, "; ".join(pg.fehler[:3]))
         br.close()
