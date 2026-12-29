@@ -385,6 +385,8 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #opSeg .btn{font-size:.8rem;letter-spacing:.1em;min-height:2.4rem;padding:.25rem .5rem}
 #whead{display:flex;justify-content:space-between;align-items:baseline;gap:1.2rem;margin-bottom:.3rem}
 #preset{font-family:var(--disp);font-size:1.4rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#preset small{font-size:1.1rem;font-weight:600;letter-spacing:.08em;color:var(--label);margin-left:.9rem} #preset small.a{color:var(--amber)}
+.wrow.mehr{color:var(--label)}
 #cms{display:flex;gap:1.2rem;align-items:baseline;white-space:nowrap}
 #cms b{font-family:var(--num);font-stretch:70%;font-size:2.6rem;font-weight:600;margin-left:.4rem}
 #wlist{display:grid;gap:.05rem;font-size:1.3rem;line-height:1.3}
@@ -1840,7 +1842,8 @@ function render(){
   const inVeh=!!vs, gs=en(get(f,"game.state"),"GAME_STATE_"), vt=en(get(vs,"type"),"VEHICLE_TYPE_"), loco=en(get(a,"state.locomotion"),"ACTOR_LOCOMOTION_STATE_");
   if (inVeh){ setName(vs.name || vs.className || "Unbekanntes Fahrzeug"); setHTML("shipSub", parts([vs.manufacturer, TXT.vtype[vt], get(a,"state.playerName")])); }
   else { setName(get(a,"state.playerName") || "Kein Fahrzeug"); setHTML("shipSub", parts(gs==="IN_GAME" ? [TXT.loco[loco], get(f,"game.menuOpen")?"Menü offen":""] : [TXT.game[gs]])); }
-  const misl=en(get(vs,"annunciators.misl"),"ANNUNCIATOR_STATE_"), red = misl.startsWith("MAJOR");
+  thrRuhe();
+  const misl=en((LEUCHTEN.meld(vs)||{}).misl,"ANNUNCIATOR_STATE_"), red = misl.startsWith("MAJOR");
   $("missile").classList.toggle("show", red); document.body.classList.toggle("red", red); document.body.classList.toggle("mslOn", red);
   renderEnvMini(a);
   const c={f, a, vs, fl, ins, w:f.weapons, inVeh, gs, loco};
@@ -2388,6 +2391,8 @@ function renderConn(){
   else if (demo){}
   else if (st==="bridge_down"){ head="SC Cockpit nicht erreichbar"; body="Das Programm läuft nicht oder ist von diesem Gerät aus nicht erreichbar. Starte SC Cockpit, die Ansicht verbindet sich danach von selbst."; cls="err"; }
   else if (st!=="connected"){ head=txt; body=STATE_HELP[st]||conn.detail||""; cls= (st==="error"||st==="schema_mismatch")?"err":""; }
+  // Stehen noch alte Werte da, sagt der Hinweis, wie alt sie sind (seit 5.15.2). Die Sätze sind hier schon übersetzt, zusammen stünden sie nicht im Wörterbuch.
+  if (body && F && !demo && lastFrameAt && st!=="connected"){ const s=Math.round((performance.now()-lastFrameAt)/1000); body=T(body)+" "+Tf("Letzte Daten vom Spiel vor {0}.", s<90? s+" s" : Math.round(s/60)+" min"); }
   if (!head && (demo || st==="connected")){ const q=QWARN.navText(); if (q){ head=q[0]; body=q[1]; cls="err"; } } // der Flugmodus NAV wird nicht bereit: dezent, solange es anhält
   const n=$("notice"); if (head){ setText("noticeHead",head); setText("noticeTxt",body); n.className="show "+cls; } else n.className="";
   if (LS) LS.verbindung(st, txt, head, body, cls);
@@ -3040,7 +3045,7 @@ function watchV4(f){
   // Raketenwarnung: Zählen, Ton
   const s=en(get(vs,"annunciators.misl"),"ANNUNCIATOR_STATE_"), lvl= s.startsWith("MAJOR")?2: s.startsWith("MINOR")?1:0;
   if (lvl && !TH.level){ TH.count++; TH.since=now; }
-  if (lvl===2 && TH.level<2 && !TH.alarm){ const beep=()=>{ tone(920,.11,"square",.06); tone(690,.11,"square",.06,.14); }; beep(); TH.alarm=setInterval(beep,560); }
+  if (lvl===2 && !TH.alarm){ const beep=()=>{ tone(920,.11,"square",.06); tone(690,.11,"square",.06,.14); }; beep(); TH.alarm=setInterval(beep,560); }
   if (lvl<2 && TH.alarm){ clearInterval(TH.alarm); TH.alarm=null; }
   TH.level=lvl;
   // Rumpftreffer: Bild wackelt, Ton
@@ -3051,6 +3056,14 @@ function watchV4(f){
   const open = en(get(vs,"doors.openState"),"DOOR_OPEN_STATE_")==="OPENED", sp=num(get(ins,"speed"))||0, landed=!!get(vs,"flight.state.isLanded");
   if (open && sp>40 && !landed){ if(!doorWarned){ doorWarned=true; toast("Türen offen", `bei ${NF0.format(sp)} m/s`, "warn"); tone(440,.2,"triangle",.06); } } else if (!open || sp<10) doorWarned=false;
   anim.gun = num(get(f,"forceFeedback.gunfire"))||0; anim.g = Math.abs(num(get(ins,"gMeter.current"))||0);
+}
+/* Schweigt das Spiel mitten in einer Raketenwarnung, weiß die Ansicht nicht mehr, ob die Rakete noch kommt (seit 5.15.2). Der Warnton
+   endet nach drei Sekunden ohne Datenpaket (so lange gilt die Verbindung als „Live“), die Warnung selbst nach zehn (LEUCHTEN.alt im
+   gemeinsamen Teil). Meldet sich das Spiel wieder und die Rakete kommt noch, beginnt beides von vorn. Läuft einmal je Bild. */
+function thrRuhe(){
+  if (demo || !lastFrameAt) return;
+  if (TH.alarm && performance.now()-lastFrameAt>3000){ clearInterval(TH.alarm); TH.alarm=null; }
+  if (TH.level && LEUCHTEN.alt()) TH.level=0;
 }
 function evFx(k){
   if (k==="ACTOR_DEAD"||k==="ACTOR_DOWNED"){ const d=$("dead"); d.firstElementChild.textContent = T(k==="ACTOR_DEAD"? "SIGNAL VERLOREN":"KAMPFUNFÄHIG"); d.lastElementChild.textContent = T(k==="ACTOR_DEAD"? "Lebenszeichen erloschen":"Hilfe rufen oder warten");
@@ -3109,7 +3122,7 @@ function threatAdvice(level, cm){ return ABWEHR.rat(level, cm); }
 function renderThreat(c){
   const p=$("threat"), cm=cmCounts(c.w), cap=(shipRec&&shipRec.cm)||[0,0];
   p.classList.toggle("hot", TH.level===2); p.classList.toggle("warm", TH.level===1);
-  setText("thrState", !c.vs? "Kein Fahrzeug" : TH.level===2? "Rakete im Anflug" : TH.level===1? "Rakete erfasst uns" : "Keine Bedrohung");
+  setText("thrState", !c.vs? "Kein Fahrzeug" : !demo && LEUCHTEN.alt()? "Keine Daten" : TH.level===2? "Rakete im Anflug" : TH.level===1? "Rakete erfasst uns" : "Keine Bedrohung");
   setText("thrSub", TH.level? `seit ${fmtDur((performance.now()-TH.since)/1000)}, Lenkart unbekannt` : TH.count? `${TH.count} ${TH.count===1?"Warnung":"Warnungen"} in dieser Sitzung` : "keine Warnung in dieser Sitzung");
   const rowCm=(label,n,max)=>{ if(n===undefined) return `<div class="cmrow"><span class="lbl">${label}</span><span class="mut">nicht gemeldet</span><b>—</b></div>`;
     const top=Math.max(max||0,n,1), pips=Math.min(24,top), lit=Math.round(n/top*pips);
@@ -3142,12 +3155,16 @@ function renderWeaponsV4(c){
   const w=c.w, op=opMode(c);
   document.querySelectorAll("#opSeg [data-op]").forEach(b=>b.classList.toggle("on", b.dataset.op===op));
   if (w){
-    setText("preset", w.presetName || `Gruppe ${(num(w.presetIndex)||0)+1}`); $("preset").style.color="";
-    let al=0, dp=0, su=0, rng=Infinity, known=0, ready=0; const list=w.weapons||[];
-    const rows=list.slice(0,8).map(x=>{ const st=wstat(x.name||""), inp=x.containedInPreset!==false;
-      if (st && inp){ al+=st.a; dp+=st.d; su+=st.u; if(st.r) rng=Math.min(rng,st.r); known++; if(x.readyToFire) ready++; }
+    // Die Summe zählt alle Waffen der Gruppe, auch die, für die unten keine Zeile mehr Platz hat (bis 5.15.1 nur die ersten acht).
+    // Sie nennt, was die Waffen ab Werk leisten, unabhängig davon, ob sie gerade bereit sind: Das sagt „x / y bereit“ neben dem Namen der Gruppe.
+    let al=0, dp=0, su=0, rng=Infinity, known=0, ready=0, grp=0; const list=w.weapons||[], zeigt= list.length>8? list.slice(0,7) : list;
+    for (const x of list){ if (x.containedInPreset===false) continue; grp++; if (x.readyToFire) ready++;
+      const st=wstat(x.name||""); if (st){ al+=st.a; dp+=st.d; su+=st.u; if(st.r) rng=Math.min(rng,st.r); known++; } }
+    setHTML("preset", `<span>${esc(w.presetName || `Gruppe ${(num(w.presetIndex)||0)+1}`)}</span>${grp? `<small class="${ready<grp?"a":""}">${ready} / ${grp} ${T("bereit")}</small>` : ""}`); $("preset").style.color="";
+    const rows=zeigt.map(x=>{ const st=wstat(x.name||""), inp=x.containedInPreset!==false;
       const [cls,tag] = !x.isPowered? ["",'<span class="tag mut">ohne Strom</span>'] : x.readyToFire? ["g",'<span class="tag g">bereit</span>'] : ["a",'<span class="tag a">nicht bereit</span>'];
-      return `<div class="wrow${inp?"":" out"}"><i class="${cls}"></i><span>${esc(wname(x.name)||"Waffe")}</span><span class="ty">${st? "S"+st.s : ""}</span><span class="nr">${st? NF0.format(st.a):""}</span><span class="nr">${st? NF0.format(st.d):""}</span><span class="ex">${st&&st.r? NF0.format(st.r)+" m":""}</span><span class="ex">${st&&st.v? NF0.format(st.v)+" m/s":""}</span><span class="ex">${st&&st.f? NF0.format(st.f)+"/min":""}</span>${tag}</div>`; }).join("");
+      return `<div class="wrow${inp?"":" out"}"><i class="${cls}"></i><span>${esc(wname(x.name)||"Waffe")}</span><span class="ty">${st? "S"+st.s : ""}</span><span class="nr">${st? NF0.format(st.a):""}</span><span class="nr">${st? NF0.format(st.d):""}</span><span class="ex">${st&&st.r? NF0.format(st.r)+" m":""}</span><span class="ex">${st&&st.v? NF0.format(st.v)+" m/s":""}</span><span class="ex">${st&&st.f? NF0.format(st.f)+"/min":""}</span>${tag}</div>`; }).join("")
+      + (list.length>zeigt.length? `<div class="wrow mehr"><i style="background:none"></i><span>… und ${list.length-zeigt.length} weitere</span></div>` : "");
     setHTML("wlist", rows? `<div class="wrow wh"><i style="background:none"></i><span>Waffe</span><span></span><span style="text-align:right">${known?"Alpha":""}</span><span style="text-align:right">${known?"DPS":""}</span><span class="ex" style="font:inherit">${known?"Reichweite":""}</span><span class="ex" style="font:inherit">${known?"Projektil":""}</span><span class="ex" style="font:inherit">${known?"Kadenz":""}</span><span style="text-align:right">Status</span></div>${rows}` : '<div class="mut">Keine Waffen gemeldet</div>');
     setHTML("wtot", known? `<span>Alpha<b>${NF0.format(al)}</b></span><span>DPS<b>${NF0.format(dp)}</b><small>Dauerfeuer ${NF0.format(su)}</small></span><span>Reichweite<b>${rng<Infinity? NF0.format(rng)+" m":"—"}</b></span>`
       : `<span>${Object.keys(WK).length||Object.keys(WDB).length? "Für diese Waffen liegen keine Werte vor" : "Waffenwerte nicht geladen"}</span>`);
@@ -3155,7 +3172,7 @@ function renderWeaponsV4(c){
       return `<span><span class="lbl">${t==="DECOY"?"Decoys":t==="NOISE"?"Noise":"Gegenm."}</span><b style="color:${n===0?"var(--red)":n<5?"var(--amber)":"var(--value)"}">${n}</b></span>`;}).join(""));
     const ws=w.settings||{}; for (const [k] of WSET) setStateClass($("ws_"+k), ["act","ina","na"], ws[k]? "act":"ina");
     setText("wNote", known? `Erwartungswerte, Stand ${DSTAND}` : "");
-  } else { setText("preset","Keine Waffensteuerung"); $("preset").style.color="var(--dim)"; setHTML("wlist",""); setHTML("cms",""); setHTML("wtot",""); setText("wNote","");
+  } else { setHTML("preset","<span>Keine Waffensteuerung</span>"); $("preset").style.color="var(--dim)"; setHTML("wlist",""); setHTML("cms",""); setHTML("wtot",""); setText("wNote","");
     for (const [k] of WSET) setStateClass($("ws_"+k), ["act","ina","na"], "na"); }
   $("weap").classList.toggle("off", !w && !c.vs);
 }

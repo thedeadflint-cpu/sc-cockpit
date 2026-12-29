@@ -23,6 +23,16 @@ Gebraucht werden Go, Python 3 mit `playwright`, `grpcio`, `grpcio-tools`, `proto
 von UEX und wartet darauf bis zu 150 Sekunden. Ohne Internet, oder wenn UEX länger braucht, meldet die Prüfung das und
 prüft die Routen nicht mit.
 
+Daneben liegt seit 5.15.2 `warnung.py` für Raketenwarnung, Waffensumme und alte Daten, auf demselben Unterbau:
+
+    python3 pruefwerkzeug/stabil/warnung.py [--programm PFAD] [--bilder ORDNER] [--sprache de,en]
+
+Es prüft in Klassik, Leitstand und Typ-79-C, je Sprache mit einem eigenen Stand: Die Summe im Fenster „Waffen“ zählt
+alle gemeldeten Waffen, bei einer Aufschaltung heißt der Rat „bereithalten“ und erst im Anflug „auswerfen“, und
+schweigt das Spiel mitten in einer Warnung, endet der Warnton nach drei Sekunden und die Warnung nach zehn, der
+Hinweis nennt das Alter der letzten Daten, und danach beginnt die Warnung von vorn. 25 Punkte je Sprache, ein Lauf
+dauert rund zwei Minuten.
+
 ## Was geprüft wird
 
 **Sprung.** Das Schiff ist im Quantumsprung.

@@ -94,14 +94,33 @@ does not start, the previous one comes back by itself; it also stays next to the
 
 The program asks `api.github.com` for the latest version at startup and once a day. It sends no data about you; like any
 website, GitHub sees your IP address. Switch it off under Updates. A new installation only asks once the setup is
-finished (since 5.15.0): that switch is offered there. Coming from 5.3 or older, replace the program by hand.
+finished (since 5.15.0): that switch is offered there. When installing, it downloads the package from GitHub and, since
+5.16.0, also asks GitHub for the package's provenance attestation. If GitHub only names an address for it, the program
+downloads the attestation from there (a storage service of GitHub). It does not contact Sigstore's servers.
 
 **Where the packages come from.** The downloaded package must match the checksum GitHub states. A version is only
 published after the maintainer has approved the build on GitHub. Since 5.15.1, GitHub provides a signed
-provenance attestation for every package. With the GitHub command line tool `gh` you can check a downloaded package
-yourself: `gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`. This shows that it was
-built on GitHub from the public source code, not that it is free of faults. The update function still checks the
-checksum. Details and limits: `SECURITY.md` in the repository.
+provenance attestation for every package. Since 5.16.0 the update function checks it itself before it unpacks the
+package or starts anything from it: the package must provably come from the workflow “Version veröffentlichen” of this
+repository, built from `main`, in an approved run, and carry the name of the version on offer. If anything does not
+match, nothing is installed and the previous version keeps running. The attestation shows that a package was built on
+GitHub from the public source code, not that it is free of faults. The program is not signed. Details and limits:
+`SECURITY.md` in the repository.
+
+**If the update reports something about the provenance attestation**, nothing was installed:
+
+- “The provenance attestation of the new version could not be loaded”: GitHub could not be reached just then. Try
+  again later.
+- “There is no provenance attestation for this package” or “… could not be confirmed”: look at the page of the version
+  for a note. Either the package is not the genuine one. Or your SC Cockpit is older than the keys used for signing
+  today: it knows those from the day it was published and does not fetch new ones. In that case you get to the new
+  version by hand once (next paragraph). The exact reason is in `sc-cockpit.log` next to the program.
+
+**Updating by hand.** Download the new version from the releases page, quit the program and replace `SC-Cockpit.exe`
+(Linux: `sc-cockpit`) with the file from the package. Settings and profiles are kept. With the GitHub command line tool
+`gh` you can check the downloaded package yourself first:
+`gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`. If that fails as well, do not use
+the package and report it (see “Privacy and contact”). Coming from 5.3 or older, this is the only way.
 
 **Going back from 5.15.0 to 5.14.4 or older.** To go back by hand, quit the program, delete `SC-Cockpit.exe` and
 rename `SC-Cockpit.exe.alt` to `SC-Cockpit.exe` (Linux: `sc-cockpit.alt` to `sc-cockpit`). Since 5.15.0 credentials
@@ -188,7 +207,11 @@ stock of Decoy and Noise. In the Leitstand the warning is an alert in the alert 
 bottom right of the sheet. A mere lock gives an amber notice without the glow.
 
 The hint follows the countermeasures on board: it names Noise and Decoys only while some are left, otherwise it tells
-you to evade. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
+you to evade. On a mere lock it says, since 5.15.2, “keep countermeasures ready” and “prepare to evade”; dropping
+them comes only when the missile is inbound. If the game falls silent in the middle of a warning, the warning tone
+stops after three seconds without data, and after ten seconds all views withdraw banner, red glow and warning light:
+nobody knows any more whether the missile is still coming. When the game reports again and it is, the warning starts
+anew. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
 Bar and hint blink once a second. Switch it off under Options, Notices, “Defense hint on missile warning”; the banner
 of Typ-79-C then names only the stock.
 
@@ -926,6 +949,8 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 - **Passphrase rejected or missing**: enter the passphrase from the game options under Options,
   “Connection and demo” (on the PC only).
 - **Keys are pale**: enable “Game Telemetry Actions” in the game.
+- **The update reports something about the provenance attestation**: nothing was installed, the previous version keeps
+  running. What the messages mean and how to update by hand is under “Updates”.
 - **Stutters or dropouts**: switch on “Measurement log” (Options, Program, on the PC), play, then “Save measurement
   log”. A line is added every five seconds: data packets, gaps, computing time, frame sequence of the displays. Since
   5.14.0 it also says under which conditions it measured: per display, how long the page was visible and had the
@@ -938,6 +963,10 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Names, passphrase, balance,
   location and server are not in it. The files
   are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
+- **“No data” (Classic, Leitstand) or “GAME SILENT” (Typ 79)**: the game is not sending anything right now, for
+  example during a long quantum jump. The last values stay; SC Cockpit waits up to three minutes. Since 5.15.2 the
+  notice in Classic and Leitstand states the age of the last data (“Last data from the game 12 s ago.”); Typ-79-C
+  shows it as “Data silent 12 S”.
 - **Equipment, injuries, purchases or new blueprints are missing**: is “Evaluate the game's Game.log” switched on
   (Options, “Program”, on the PC)? Since 5.15.0 the switch is off by default. The views say so under “On foot”.
 - **The setup appears at every start**: it only counts as finished once you press “Done” in the last step. Until then
@@ -989,6 +1018,41 @@ hand, it applies, and the program stores it encrypted shortly after startup.
 - **What stays:** switched off, everything looks as before. There are no new sounds, and sounds stay off by default.
   The feature has not been tried in the real game yet, which is why it is called a test feature. See “Reduced combat
   view (test feature)”.
+
+## New in 5.16.0
+
+- **The update function checks the provenance attestation itself.** Until now it compared size and checksum with what
+  GitHub states. Now, before installing, it also fetches the signed attestation for the package and checks it: built by
+  the workflow “Version veröffentlichen” of this repository, from `main`, in an approved run, under the name of the
+  version on offer. Only then does it unpack and start the new version for a trial run. While it checks, the “Updates”
+  section shows “Checking where the package comes from…”.
+- **If the attestation does not match, everything stays as it is.** The message says whether it could not be loaded,
+  is missing or could not be confirmed. What to do then is under “Updates”.
+- **No new library, no further server.** The check is the project's own source code using Go's standard library. The
+  Sigstore keys it checks against come with the program as a fixed copy. Only GitHub is asked. Sigstore's official
+  library serves as a cross-check in the tests and is not part of the program.
+- **Takes effect from the update after this one.** You get to 5.16.0 through the update function of your current
+  version, which does not check the attestation. From 5.16.0 on, the program checks every further update.
+- **Before publishing**, two programs now check the new packages the way the update function does: the one just built
+  and the one of the latest version so far. If either rejects them, no version is published.
+- **What stays:** the program is still not signed, and the Windows warning on the first start remains. The attestation
+  says where a package comes from, not whether it is free of faults. An SC Cockpit that has not been updated for a
+  long time may at some point be unable to check newer attestations and then needs the manual way once. Limits of the
+  check: `SECURITY.md` in the repository.
+
+## New in 5.15.2
+
+- **The total in the “Weapons” window counts every weapon.** In Classic and Leitstand, alpha, DPS and range counted
+  only the first eight reported weapons. If the game reports more than eight, seven rows are now shown with “… and n
+  more”, and the total covers all of them. Next to the name of the group you now see how many of its weapons are
+  ready.
+- **On a mere lock the advice says “keep ready”.** Until now the detailed list gave the same steps as for an inbound
+  missile. Dropping countermeasures now comes only when the missile is inbound.
+- **If the game falls silent in the middle of a missile warning,** the warning tone stops after three seconds, and
+  after ten seconds all views withdraw the warning. Until now the tone in Classic and Leitstand kept sounding until
+  the game reported again.
+- **The “No data” notice states the age of the last data** (Classic and Leitstand).
+- Sounds are still off by default.
 
 ## New in 5.15.1
 
@@ -1767,6 +1831,61 @@ before this version. The workflow only publishes if both succeed: that this vers
 not run `gh attestation verify` myself from here. The checks of the views did not run: only the version number
 changed in the program.
 
+5.15.2 (weapon total, advice on a lock, silence during a missile warning, age of the last data). The new test
+`pruefwerkzeug/stabil/warnung.py` with the rebuilt game, in German and English, 50 of 50 points passed: twelve
+reported weapons give three times the total of four, seven rows and “… and 5 more”, “12 / 12 ready” and without
+weapon power “0 / 12”; on a lock Classic, Leitstand and Typ-79-C say “keep ready”, inbound they say “drop”; the game
+then stays silent for 22 seconds: after six seconds the tone is off and the notice states the age, after 13 seconds
+banner, red glow, card and alert are gone in all three views, and when the game returns the warning starts anew. Long
+sessions (`stabil.py`, Classic and Leitstand): 65 of 65 passed. The tests in the program pass. Looked at: the weapons
+window with twelve weapons, the notice with the age in Classic and Leitstand in both languages, Typ-79-C on a lock.
+Not run: the English overflow check of the windows (`pruefen_en.py`); the two new texts sit in places that already
+hold longer ones. Not tested with the real game: whether it reports a lock as an amber and an inbound missile as a
+red warning light the way the rebuilt game does, and how many weapons a seat really reports.
+
+5.16.0 (the update function checks the provenance attestation itself). The tests in the program (`herkunft_test.go`,
+`herkunft_laden_test.go`) all pass, under Linux and as a Windows program under Wine: the real attestation of 5.15.1
+for both packages; 114 attestations generated for the tests, of which exactly the 12 valid ones are accepted
+(rejected among others: another repository, a recreated repository of the same name, another workflow, another
+branch, another or no environment, a self-hosted runner, a foreign certificate authority, an expired certificate, a
+missing or wrong entry in one of the logs, a wrong signature, another checksum, the same file under another name);
+287 mutilations of the real attestation, none of which is accepted; 21 situations of the service (attestation in
+the answer, only as a packed file at an address, missing, failing, rate limited, unreadable, too large); the
+`-herkunft` call in 13 cases; and the installation: a package with matching size and checksum but without a valid
+attestation is neither unpacked nor started. Cross-check with Sigstore's official library (`sigstore-go` 1.4.2,
+`pruefwerkzeug/herkunft-orakel`): 112 cases went to both. In none does the program accept something the library
+rejects, and in 27 it is stricter. A real update against the real GitHub, from a program of this state numbered
+5.15.0 to the published 5.15.1. Under Linux: attestation confirmed (the log names the run, the source commit and the
+time of signing), program swapped, the new version runs and is byte for byte the program from the package. With the
+Windows program under Wine: attestation confirmed, program swapped and also identical to the one from the package.
+The restart afterwards does not happen under Wine, because the tray icon through which the program quits is missing
+there; started by hand, the swapped program reports 5.15.1. With a rebuilt GitHub, under Linux and with the Windows
+program under Wine: a working forged package with matching size and checksum (without an attestation: “There is no
+provenance attestation for this package”, with the real attestation of the real package: “could not be confirmed”),
+only a foreign attestation, a failing service (two attempts, then “could not be loaded”), and under Linux also a
+rate-limiting GitHub and an address that delivers nothing. After each of these runs the program file was unchanged,
+nothing new was in the folder, and the forged program had never been started (it would have left a trace). Also a
+successful update where the attestation only exists as a packed file at an address, the way GitHub will deliver it
+in future. The address never appears in the log with its signature. Looked at in Classic, Leitstand and Typ-79-C,
+in German and English: “Checking where the package comes from…” and the long rejection appear in full in the
+“Updates” section and in the notice of the view, and the buttons are locked meanwhile. Tests of the workflow
+scripts, all passed: `test_programm_prueft.sh` (98 points), `test_vorversion_prueft.sh` (79),
+`test_wurzel_pruefen.py` (14 tests), `.github/freigabe/test_pruefen.sh` (now 94). Of 20 faults built in on purpose
+the tests detected 19; the twentieth revealed a superfluous line, which was removed. Both scripts ran once against
+the real GitHub: the new program confirms both packages of 5.15.1 and rejects a copy extended by one byte, and the
+question to the previous version correctly ends with “Niemand zu fragen” (nobody to ask), because 5.15.1 does not
+check anything yet. The workflows were checked with `actionlint`, without findings. On GitHub, in the first run of
+“Prüfen” on 29.12.2026, on a GitHub-hosted runner and without my access: the program confirms both packages of
+5.15.1 in all three ways (attestation in the answer, loaded from the real storage and unpacked, from the network
+without signing in) and rejects the altered package. The cross-check with the library passes there as well, and the
+built-in trust data are at Sigstore's current state. All tests of the program pass,
+and the Windows program builds. A trial build of the packages: both carry the new license notes, and the programs
+from them (the Windows one under Wine) confirm a real package of 5.15.1 and reject an altered one. The preview
+pictures of Typ-79-C were regenerated with the new number. On the combined state with 5.15.2, once after merging:
+all tests of the program, the Windows build and the test `pruefwerkzeug/stabil/warnung.py` from 5.15.2 (50 of 50 in
+both languages, no page errors in any of the three views). The other checks of the views did not run: the “Updates”
+section gained one sentence and one status line, and both were looked at.
+
 5.17.0 (reduced combat view as a test feature in all three views, adjustable warning thresholds), tested in the test
 browser without a graphics card, with the sample data of the demo and against the rebuilt game. The rule without a
 browser (new tool `gefecht/gefecht.cjs`, 134 points, with a set clock): off by default, the switch, the defaults of
@@ -1812,8 +1931,15 @@ promises, and whether the default limits fit (shield per side 40 and 15 percent,
 noise 2 and 0, boost 35 and 15). Also open is what the game reports for “Weapons ready” with heat or an empty
 capacitor, which is why no limit colors it. How much frame rate the new sheet of Typ-79-C costs or saves on the gaming
 PC has not been measured with a real graphics card (without one it saves on painting and uploading, not on the 3D
-chain). Also not tested: the new features of 5.15 under real Windows: whether the data protection interface
-(DPAPI) protects and
+chain). Also not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. The
+first update that is really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not
+check anything yet. Three things were not possible from my test machine, because my access signs every request to
+GitHub and blocks two servers: a request without signing in, the real storage GitHub will point to in future, and the
+comparison of the built-in trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub
+instead (see above). The program rejects attestations in the successor of the transparency log (Rekor v2); there is
+none for this repository yet that could show it. The new step in “Version veröffentlichen” runs for the first time
+with this version: that the version exists means it passed. Also not tested: the new features of 5.15 under real
+Windows: whether the data protection interface (DPAPI) protects and
 opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
 connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
 game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle
@@ -1888,7 +2014,8 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
   This protects when the files fall into other hands, not against programs running under your own account. If a
   system offers no protection, they are stored in plain text as before, and the options say so under “Program”.
 - **Internet:** GitHub is asked for updates and UEX for prices. Both see your IP address, as any website does, and both
-  can be switched off, already in the setup on the first start. No game data is sent.
+  can be switched off, already in the setup on the first start. No game data is sent. When you install an update, the
+  program also asks GitHub for the package's provenance attestation (since 5.16.0), naming only the package's checksum.
 - **Discord** is contacted only if you set it up. Names from the voice channel are shown, not stored.
 
 Questions, problems and privacy: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Everything there is public, so do
@@ -1921,7 +2048,8 @@ SC Cockpit is a free hobby project. It is provided as is, and you use it at your
 See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612, B612 Mono,
 Orbitron and Saira, for Typ 79 also Michroma, Oxanium, Saira Stencil One, Share Tech Mono and the digit font SCSegment
 taken from DSEG7 (all SIL Open Font License), three.js for the graphics of Typ 79 (MIT), systray (Apache 2.0),
-go-qrcode (MIT), golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
+go-qrcode (MIT), golang.org/x/sys and Go (BSD), the Sigstore trust data for the provenance check (Apache 2.0,
+`SIGSTORE.txt`). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
 icons from the game are used. The top views of the ships are simplified drawings of my own without approval by
 Cloud Imperium (`UMRISSE.txt`). The figure under “On foot” is a drawing of my own: the combat suit is my own design,
 the body shape comes from the public-domain base mesh of the MakeHuman project (CC0 1.0, `FIGUR.txt`, in German).
