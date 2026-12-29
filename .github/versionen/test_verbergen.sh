@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Probe für verbergen.sh ohne Netz: bash .github/versionen/test_verbergen.sh
 # Ein nachgebautes gh führt die Releases in einer Datei und verhält sich wie GitHub: Entwürfe zählen nicht als neueste
-# Version, und ein Release, das ohne „make_latest=false“ veröffentlicht wird, gilt danach als neueste. Braucht jq.
+# Version, ein Release, das ohne „make_latest=false“ veröffentlicht wird, gilt danach als neueste, und ein unveränderliches
+# Release lässt sich nicht auf Entwurf zurückstellen (422, so am 29.12.2026 bei v5.14.2 erlebt). Braucht jq.
 set -euo pipefail
 skript="$(cd "$(dirname "$0")" && pwd)/verbergen.sh"
 ordner=$(mktemp -d); trap 'rm -rf "$ordner"' EXIT
@@ -33,6 +34,9 @@ case "$methode $pfad" in
   "PATCH repos/x/y/releases/"*)
     id="${pfad##*/}"
     if jq -e --argjson i "$id" '.ablehnen | index($i) != null' "$ZUSTAND" > /dev/null; then echo "gh: Validation Failed (HTTP 422)" >&2; exit 1; fi
+    if [ "${feld[draft]:-}" = true ] && jq -e --argjson i "$id" '.r[] | select(.id == $i) | .immutable == true' "$ZUSTAND" > /dev/null; then
+      echo "PATCH $id abgelehnt (unveränderlich)" >> "$ZUSTAND.log"; echo "gh: Validation Failed (HTTP 422)" >&2; exit 1
+    fi
     echo "PATCH $id draft=${feld[draft]:-} make_latest=${feld[make_latest]:-}" >> "$ZUSTAND.log"
     neu=$(jq --argjson i "$id" --argjson d "${feld[draft]}" --arg ml "${feld[make_latest]:-true}" '
       (.r[] | select(.id == $i) | .draft) = $d
@@ -126,5 +130,31 @@ lauf verbergen
 pruefe "Neueste ohne Versionsnamen: Ende 1" "$status" 1
 enthaelt "Neueste ohne Versionsnamen: Meldung" "$aus" "FEHLER: Die neueste Version ließ sich nicht bestimmen"
 pruefe "Neueste ohne Versionsnamen: keine Änderung verschickt" "$(cat "$ZUSTAND.log")" ""
+# 11 unveränderliche Versionen: ohne Versionsangabe übergangen und genannt, ausdrücklich verlangt ein Fehler
+frisch; neu=$(jq '.r[3].immutable = true | .r[4].immutable = true' "$ZUSTAND"); printf '%s\n' "$neu" > "$ZUSTAND"   # v1.3.0 und die neueste, v1.4.0
+lauf --nur-pruefen verbergen
+pruefe "Unveränderlich, nur nachsehen: Ende 0" "$status" 0
+enthaelt "Unveränderlich, nur nachsehen: genannt" "$aus" "v1.3.0: ist unveränderlich und bleibt öffentlich."
+lauf verbergen
+pruefe "Unveränderlich: Ende 0" "$status" 0
+enthaelt "Unveränderlich: genannt" "$aus" "v1.3.0: ist unveränderlich und bleibt öffentlich."
+enthaelt "Unveränderlich: Zahl" "$aus" "Geändert: 3."
+pruefe "Unveränderlich: die drei älteren sind verborgen, sie nicht" "$(stand)" "v1.0.0 v1.1.0 v1.2.0 v2.0.0"
+pruefe "Unveränderlich: GitHub wurde gar nicht erst gefragt" "$(grep -c '^PATCH 4 ' "$ZUSTAND.log" || true)" 0
+lauf verbergen
+pruefe "Unveränderlich, zweiter Lauf: Ende 0" "$status" 0
+enthaelt "Unveränderlich, zweiter Lauf: weiter genannt statt „Nichts zu tun“" "$aus" "v1.3.0: ist unveränderlich und bleibt öffentlich."
+lauf verbergen v1.3.0
+pruefe "Unveränderlich, ausdrücklich verlangt: Ende 1" "$status" 1
+enthaelt "Unveränderlich, ausdrücklich verlangt: Meldung" "$aus" "FEHLER v1.3.0: Diese Version ist unveränderlich."
+pruefe "Unveränderlich, ausdrücklich verlangt: GitHub wurde nicht gefragt" "$(grep -c '^PATCH 4 ' "$ZUSTAND.log" || true)" 0
+# 12 zurückholen warnt, wenn die neueste Version unveränderlich ist: Die zurückgeholte würde es auch
+lauf --nur-pruefen zurueckholen v1.0.0
+pruefe "Zurückholen mit Warnung: Ende 0" "$status" 0
+enthaelt "Zurückholen mit Warnung: Warnung" "$aus" "Achtung: Neue Versionen sind hier unveränderlich."
+enthaelt "Zurückholen mit Warnung: nennt die Version" "$aus" "v1.0.0: würde zurückgeholt."
+frisch; neu=$(jq '.r[0].draft = true' "$ZUSTAND"); printf '%s\n' "$neu" > "$ZUSTAND"
+lauf --nur-pruefen zurueckholen v1.0.0
+pruefe "Zurückholen ohne unveränderliche Versionen: keine Warnung" "$(grep -c 'Achtung' <<< "$aus" || true)" 0
 
 if [ "$schlecht" = 0 ]; then echo "verbergen.sh: $punkte Prüfpunkte, alles in Ordnung"; else echo "verbergen.sh: $schlecht von $punkte Prüfpunkten fehlgeschlagen"; exit 1; fi

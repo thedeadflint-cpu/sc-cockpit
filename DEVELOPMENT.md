@@ -346,11 +346,18 @@ follows an old link, for example from a message in Discord, only sees the tag wi
 the packages answer “not found”. The tags with their source code and the whole history stay public. The newest version
 always stays, because the update function only asks for it.
 
-Start it once after every new version if the previous one should no longer be downloadable. With “Nur nachsehen” it
-changes nothing and says what would happen. The action “zurueckholen” (bring back) makes hidden versions public again,
-all of them or the one in the field “version”. It does not declare any of them the newest and triggers no message in
-Discord. Brought back by hand via “Publish release”, GitHub would propose the old version as the newest and Discord
-would announce it once more.
+With “Nur nachsehen” (only look) it changes nothing and says what would happen. The action “zurueckholen” (bring back)
+makes hidden versions public again, all of them or the one in the field “version”. It does not declare any of them the
+newest and triggers no message in Discord. Brought back by hand via “Publish release”, GitHub would propose the old
+version as the newest and Discord would announce it once more.
+
+Only the versions up to 5.14.1 can be hidden. Since “Immutable releases” was switched on in the repository, that is
+from 5.14.2 on, every new version is immutable: packages and tag are protected against replacement, which the update
+function relies on, and GitHub refuses to set such a version back to draft (answer 422). The script skips these
+versions and names them. If one is asked for explicitly, it ends with an error. Only deleting them by hand under
+Releases makes them unavailable, and that is final. “zurueckholen” has been final since then, too: a version that is
+brought back becomes immutable when it is published and cannot be hidden again. The script warns about that. Switching
+the protection off again in the settings does not change this: what is immutable stays immutable.
 
 The script is tested without network against a rebuilt `gh`: `bash .github/versionen/test_verbergen.sh`. The test runs
 on every push (`pruefen.yml`).

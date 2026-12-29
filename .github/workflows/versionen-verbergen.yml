@@ -2,6 +2,7 @@ name: Alte Versionen verbergen
 # Von Hand unter „Actions“ starten. Stellt alle veröffentlichten Versionen außer der neuesten auf Entwurf zurück: Ihre Seiten
 # und Pakete sieht dann nur noch, wer ins Repository schreiben darf. Marken, Quelltext und Verlauf bleiben öffentlich.
 # „zurueckholen“ macht verborgene Versionen wieder öffentlich (ENTWICKLUNG.md, „Alte Versionen verbergen“).
+# Unveränderliche Versionen (ab 5.14.2) lässt GitHub nicht verbergen: Der Lauf übergeht sie und nennt sie in einer Warnung.
 on:
   workflow_dispatch:
     inputs:

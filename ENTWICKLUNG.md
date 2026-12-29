@@ -336,10 +336,18 @@ alten Link folgt, etwa aus einer Meldung in Discord, sieht dort nur noch die Mar
 Pakete melden „nicht gefunden“. Öffentlich bleiben die Marken mit ihrem Quelltext und der ganze Verlauf. Die neueste
 Version bleibt immer stehen, denn nur nach ihr fragt die Update-Funktion.
 
-Nach jeder neuen Version einmal starten, wenn die vorige nicht mehr ladbar sein soll. Mit „Nur nachsehen“ ändert es
-nichts und sagt, was geschähe. Die Aktion „zurueckholen“ macht verborgene Versionen wieder öffentlich, alle oder die
-eine im Feld „version“. Sie erklärt dabei keine zur neuesten und löst keine Meldung in Discord aus. Von Hand über
-„Publish release“ zurückgeholt, schlüge GitHub die alte Version als neueste vor und Discord meldete sie noch einmal.
+Mit „Nur nachsehen“ ändert es nichts und sagt, was geschähe. Die Aktion „zurueckholen“ macht verborgene Versionen
+wieder öffentlich, alle oder die eine im Feld „version“. Sie erklärt dabei keine zur neuesten und löst keine Meldung in
+Discord aus. Von Hand über „Publish release“ zurückgeholt, schlüge GitHub die alte Version als neueste vor und Discord
+meldete sie noch einmal.
+
+Verbergen lassen sich nur die Versionen bis 5.14.1. Seit im Repository „Immutable releases“ eingeschaltet ist, also ab
+5.14.2, ist jede neue Version unveränderlich: Pakete und Marke sind gegen Austausch geschützt, darauf stützt sich die
+Update-Funktion, und GitHub lehnt es ab, eine solche Version auf Entwurf zurückzustellen (Antwort 422). Das Skript
+übergeht diese Versionen und nennt sie. Verlangt man eine ausdrücklich, endet es mit einem Fehler. Unzugänglich macht sie
+nur das Löschen von Hand unter Releases, und das ist endgültig. Auch „zurueckholen“ ist seitdem endgültig: Eine
+zurückgeholte Version wird beim Veröffentlichen unveränderlich und lässt sich nicht wieder verbergen. Das Skript warnt
+davor. Wer den Schutz in den Einstellungen wieder abschaltet, ändert daran nichts: Was unveränderlich ist, bleibt es.
 
 Das Skript wird ohne Netz an einem nachgebauten `gh` erprobt: `bash .github/versionen/test_verbergen.sh`. Die Probe
 läuft bei jedem Push mit (`pruefen.yml`).
