@@ -13,6 +13,9 @@ MANIFEST = ("bridge/app.manifest", r'(<assemblyIdentity version=")(\d+\.\d+\.\d+
 STELLEN = [("bridge/main.go", r'(const version = ")(\d+\.\d+\.\d+)(")'), ("ui/klassik/klassik.html", r'(const VERSION = ")(\d+\.\d+\.\d+)(")'), MANIFEST]
 SYSO = Q / "bridge/rsrc_windows_amd64.syso"  # enthält das Manifest noch einmal, dazu das Symbol
 
+# Verlangt die Telemetrie-Lizenz (Abschnitt 3) bei jeder Veröffentlichung. Gleicher Wortlaut in .github/discord/melden.py.
+HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games."
+
 
 def lies():
     v = {}
@@ -57,7 +60,7 @@ def notizen(v):
     m = re.search(rf"^## (?:{re.escape(v)}|{re.escape(kurz)})(?![.\d]).*?\n(.*?)(?=^## |\Z)", text, re.S | re.M)
     if not m or not m[1].strip():
         sys.exit(f"CHANGELOG.md hat keinen Abschnitt „## {kurz}“")
-    return m[1].strip()
+    return m[1].strip() + "\n\n---\n\n" + HINWEIS
 
 
 if len(sys.argv) > 1 and sys.argv[1] != "--notizen":

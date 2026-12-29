@@ -10,4 +10,5 @@ Enthalten sind nur Namen und Zahlenwerte, keine Grafiken, Logos oder Symbole.
 
 Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der
 Cloud Imperium Rights LLC. SC Cockpit ist ein inoffizielles Fan-Werkzeug und
-steht in keiner Verbindung zu Cloud Imperium Games.
+steht in keiner Verbindung zu Cloud Imperium Games. Es wird von Roberts Space
+Industries und Cloud Imperium Games weder gebilligt noch unterstuetzt.

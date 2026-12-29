@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import pathlib
 import threading
 import unittest
 import urllib.parse
@@ -209,6 +210,12 @@ class Test(unittest.TestCase):
         self.assertEqual(m["embeds"][0]["fields"][0]["value"], "[SC-Cockpit.zip](https://e/z) (5,0 MB)")
         self.assertEqual(m["allowed_mentions"], {"parse": []})
         self.assertIn("Testversion", melden.meldung(release(prerelease=True))["embeds"][0]["title"])
+
+    def test_hinweis(self):
+        version = (pathlib.Path(__file__).parents[2] / "quelltext/werkzeug/version.py").read_text(encoding="utf-8")
+        self.assertIn(f'HINWEIS = "{melden.HINWEIS}"', version)
+        e = melden.meldung(release(body="- Neu\r\n\r\n---\r\n\r\n" + melden.HINWEIS))["embeds"][0]
+        self.assertEqual((e["description"], e["footer"]["text"]), ("- Neu", melden.HINWEIS))
 
     def test_senden(self):
         melden.sende(self.url, melden.meldung(release()))
