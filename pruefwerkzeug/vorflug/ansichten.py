@@ -216,9 +216,26 @@ def abweichung(ist, soll, pfad=""):
     return f"{pfad or 'alles'}: {ist!r} statt {soll!r}" if not callable(soll) else f"{pfad}: {ist!r}"
 
 
+def bedienung(was):
+    """Eine Bedienung der Seite. Scheitert sie (der Knopf fehlt, die Seite antwortet nicht), ist das ein Befund, und der Lauf geht weiter."""
+    def huelle(f):
+        async def neu(self, *a, **k):
+            try:
+                return await f(self, *a, **k)
+            except Exception as e:
+                self.b.pruefe(f"{self.name}: {was}", False, (str(e).splitlines() or [type(e).__name__])[0][:200])
+                try:
+                    await self.pg.evaluate("() => OPT.zu()")
+                except Exception:
+                    pass
+                return None
+        return neu
+    return huelle
+
+
 class Seite:
-    def __init__(self, name, pfad, art, profil):
-        self.name, self.pfad, self.art, self.profil = name, pfad, art, profil
+    def __init__(self, name, pfad, art, profil, b):
+        self.name, self.pfad, self.art, self.profil, self.b = name, pfad, art, profil, b
         self.fehler = []
 
     async def oeffne(self, browser, stand):
@@ -257,6 +274,7 @@ class Seite:
         except Exception:
             return None
 
+    @bedienung("„Soll merken“ drücken")
     async def soll_knopf(self):
         """„Soll merken“ drücken: in Klassik und Leitstand der Knopf im Kopf der Checkliste, in Typ-79-C die Zeile der Tafel."""
         if self.art == "typ79c":
@@ -272,10 +290,12 @@ class Seite:
         await self.pg.evaluate("() => OPT.zu()")
         return ergebnis
 
+    @bedienung("Schalter in den Optionen")
     async def schalter(self, o, kennung):
         """Ein Schalter des Abschnitts „Vorflugcheck“ mit einem echten Klick im Menü."""
         await self.menue(lambda: self.pg.locator(f'#optBody .orow[data-o="{o}"][data-id="{kennung}"]').click(timeout=5000))
 
+    @bedienung("Eingabefeld einer Grenze in den Optionen")
     async def schwelle(self, k, grenze, wert):
         """Eine Grenze ins Eingabefeld tippen, wie es ein Nutzer tut."""
         async def tun():
@@ -284,6 +304,7 @@ class Seite:
             await feld.dispatch_event("change")
         await self.menue(tun)
 
+    @bedienung("Knopf in den Optionen")
     async def knopf(self, o, mal=1):
         """Ein Knopf des Abschnitts, mal-mal gedrückt (Nachfrage). Antwort: die Beschriftung nach jedem Druck davor."""
         async def tun():
@@ -295,6 +316,18 @@ class Seite:
                 await self.pg.wait_for_timeout(250)
             return texte
         return await self.menue(tun)
+
+    @bedienung("Optionen lesen")
+    async def lies(self, js):
+        """Den Abschnitt „Vorflugcheck“ öffnen und mit js etwas daraus lesen."""
+        return await self.menue(lambda: self.pg.evaluate(js))
+
+    @bedienung("Tipp auf das Feld „Vorflugcheck“")
+    async def feld_tipp(self):
+        await self.pg.locator("#cVf").click(timeout=5000)
+        await self.pg.wait_for_timeout(500)
+        d = await self.bild()
+        return bool(d and d["fenster"]["da"])
 
 
 async def lauf(sprache, arg, b):
@@ -312,9 +345,9 @@ async def lauf(sprache, arg, b):
             stand.spiel(decoy=96, noise=10, **F7A)
             browser = await p.chromium.launch(executable_path=CHROME, args=["--no-proxy-server"])
             seiten = [await s.oeffne(browser, stand) for s in (
-                Seite("Klassik", "/klassik", "klassik", 1),
-                Seite("Leitstand", "/leitstand", "leitstand", 2),
-                Seite("Typ-79-C", "/typ79c", "typ79c", 3))]
+                Seite("Klassik", "/klassik", "klassik", 1, b),
+                Seite("Leitstand", "/leitstand", "leitstand", 2, b),
+                Seite("Typ-79-C", "/typ79c", "typ79c", 3, b))]
             for s in seiten:
                 await s.bereit(b)
             klassik, leitstand, typ79c = seiten
@@ -358,14 +391,10 @@ async def lauf(sprache, arg, b):
 
             # ---- 03 Klassik: das Feld blendet das Fenster ein und aus
             print("\n== 03 Klassik: ein Tipp auf das Feld „Vorflugcheck“ zeigt und verbirgt das Fenster „Checkliste“", flush=True)
-            folge = [anfangs_da]
-            for _ in range(2):
-                await klassik.pg.locator("#cVf").click(timeout=5000)
-                await klassik.pg.wait_for_timeout(500)
-                folge.append((await klassik.bild())["fenster"]["da"])
+            folge = [anfangs_da, await klassik.feld_tipp(), await klassik.feld_tipp()]
             b.pruefe("Klassik: Fenster wechselt mit jedem Tipp", folge == [anfangs_da, not anfangs_da, anfangs_da], folge)
             if not anfangs_da:   # für alles Weitere steht das Fenster da
-                await klassik.pg.locator("#cVf").click(timeout=5000)
+                await klassik.feld_tipp()
             await schritt("03b alle drei Ansichten zeigen dieselben Zeilen", L)
 
             # ---- 04 Soll merken
@@ -390,10 +419,9 @@ async def lauf(sprache, arg, b):
             await schritt("06 eigene Grenze „Decoys gelb ab 20“: 14 / 48 ist in Ordnung", L, regel={**gemerkt, "vorgabe": False, "s": {**VORGABE, "decoy": [20, 20]}})
             print("\n== 06b Eingabefelder: eigene Kennungen, auch neben der reduzierten Kampfansicht", flush=True)
             for s in seiten:
-                await s.pg.evaluate("() => { GEFECHT.schalte(true); OPT.auf('vorflug'); }")
-                await s.pg.wait_for_timeout(300)
-                doppelt = await s.pg.evaluate("""() => { const ids = [...document.querySelectorAll('#optBody [id]')].map(e => e.id), d = ids.filter((x, i) => ids.indexOf(x) !== i);
-                    const n = document.querySelectorAll('#optBody input[id^="optZ_"]').length; OPT.zu(); GEFECHT.schalte(false); return { doppelt: d, felder: n }; }""")
+                await s.pg.evaluate("() => GEFECHT.schalte(true)")
+                doppelt = await s.lies("""() => { const ids = [...document.querySelectorAll('#optBody [id]')].map(e => e.id), d = ids.filter((x, i) => ids.indexOf(x) !== i);
+                    const n = document.querySelectorAll('#optBody input[id^="optZ_"]').length; GEFECHT.schalte(false); return { doppelt: d, felder: n }; }""")
                 b.pruefe(f"{s.name}: keine Kennung doppelt, 22 Zahlenfelder (zehn der Kampfansicht, zwölf des Vorflugchecks)", doppelt == {"doppelt": [], "felder": 22}, doppelt)
             for s in seiten:
                 texte = await s.knopf("vfschwellen0")
@@ -467,7 +495,7 @@ async def lauf(sprache, arg, b):
             # ---- 12 gemerktes Soll in den Optionen, vergessen mit Nachfrage
             print("\n== 12 Optionen: das gemerkte Soll steht da und lässt sich mit Nachfrage vergessen", flush=True)
             for s in seiten:
-                zeile = await s.menue(lambda s=s: s.pg.evaluate("() => [...document.querySelectorAll('#optBody p.vfsoll')].map(p => p.textContent.trim())"))
+                zeile = await s.lies("() => [...document.querySelectorAll('#optBody p.vfsoll')].map(p => p.textContent.trim())")
                 soll_text = (f"Soll für Anvil F7A Hornet Mk II, Pilotensitz: 5 Waffen, 14 Decoys, 0 Noise, gemerkt am {heute}" if SPRACHE == "de"
                              else f"Reference for Anvil F7A Hornet Mk II, pilot seat: 5 weapons, 14 decoys, 0 noise, saved on {heute}")
                 b.pruefe(f"{s.name}: Zeile des gemerkten Solls", zeile == [soll_text], zeile)
@@ -476,7 +504,7 @@ async def lauf(sprache, arg, b):
                 r = await s.regel()
                 b.pruefe(f"{s.name}: ein einzelner Druck vergisst nichts", texte == [tx("Dieses Soll vergessen")] and r is not None and r["soll"] == ersetzt["soll"], [texte, r and r["soll"]])
                 texte = await s.knopf("vfsoll", 2)
-                leer = await s.menue(lambda s=s: s.pg.evaluate("() => { const e = document.getElementById('optVfLeer'); return e ? e.textContent.trim() : null; }"))
+                leer = await s.lies("() => { const e = document.getElementById('optVfLeer'); return e ? e.textContent.trim() : null; }")
                 b.pruefe(f"{s.name}: zweiter Druck nach „Wirklich vergessen?“ vergisst das Soll", texte == [tx("Dieses Soll vergessen"), tx("Wirklich vergessen?")] and leer == tx("Noch kein Soll gemerkt."), [texte, leer])
             OHNE = Lage(grund(("5, kein Soll", -1), ("14 / 96", 2), ("0 / 10", 2)), "Soll ab Werk", "merken")
             await schritt("12b ohne eigenes Soll: wieder gegen den Bestand ab Werk", OHNE, regel=ab_werk)
