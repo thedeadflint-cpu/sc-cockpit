@@ -1,0 +1,18 @@
+{
+"Klassisch": "Classic",
+"Beim Start nach der Ansicht fragen": "Ask for the view at startup",
+"Wähle deine Ansicht": "Choose your view",
+"Alle Ansichten zeigen dieselben Daten. Wechseln kannst du jederzeit in den Optionen unter „Ansicht“.": "All views show the same data. You can switch at any time in the options under “View”.",
+"Bewegliche Fenster, frei anzuordnen, mit Animationen in drei Stufen.": "Movable windows, freely arranged, with animations in three levels.",
+"Technisches Blatt mit Anlagenschema, Riss und Instrumenten, dazu alle Fenster im selben Stil.": "Technical sheet with system schematic, drawing and instruments, plus all windows in the same style.",
+"Flachschirm im Retro-Stil mit neun Fenstern und eigener 3D-Grafik, für große Bildschirme. Braucht WebGL 2.": "Retro-style flat panel with nine windows and its own 3D graphics, for large screens. Needs WebGL 2.",
+"Vorgabe": "Default",
+"Nicht mehr fragen": "Don’t ask again",
+"Die gewählte Ansicht startet künftig direkt. Die Frage lässt sich in den Optionen unter „Ansicht“ wieder einschalten.": "From now on the chosen view starts directly. You can switch the question back on in the options under “View”.",
+"Profil „{0}“": "Profile “{0}”",
+"Die Wahl ließ sich nicht speichern. Läuft SC Cockpit noch?": "The choice could not be saved. Is SC Cockpit still running?",
+"Die Ansicht {0} gibt es nicht mehr. Wähle eine andere.": "The view {0} no longer exists. Choose another one.",
+"Vorschau der klassischen Ansicht": "Preview of the classic view",
+"Vorschau des Leitstands": "Preview of the Leitstand",
+"Vorschau von Typ-79-C": "Preview of Typ-79-C"
+}

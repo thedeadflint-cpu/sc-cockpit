@@ -58,7 +58,7 @@ async def main():
             t=await x.evaluate("document.body.innerText"); check(n+": ETA laut UEX neben der eigenen Flugzeit", "ETA laut UEX" in t and "Flugzeit hin und zurück" in t); await x.screenshot(path=f"/tmp/shots/route_{n}.png"); await x.close()
         # Wahl MFD bleibt
         await g.evaluate("PROF.d.look='mfd';PROF.save();PROF.go()"); await g.wait_for_timeout(3000); check("wer MFD wählt, bekommt MFD unter /", await g.evaluate("!document.getElementById('canvas')"))
-        await g.evaluate("document.getElementById('blook').click()"); await g.wait_for_timeout(3000); check("und zurück auf Klassik", await g.evaluate("!!document.getElementById('canvas')"))
+        await g.evaluate("document.querySelector('#llist [data-l=klassik]').click()"); await g.wait_for_timeout(3000); check("und zurück auf Klassik", await g.evaluate("!!document.getElementById('canvas')"))
         check("keine Skriptfehler", not errs, errs); await b.close()
     print(ok,"ok",bad,"Fehler")
 asyncio.run(main())

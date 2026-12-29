@@ -3,30 +3,284 @@
 | Ordner | Inhalt |
 |---|---|
 | `quelltext/bridge` | Programm (Go), für Windows und Linux |
-| `quelltext/ui` | beide Ansichten, Wörterbuch `i18n`, Bauskript `build.py` |
+| `quelltext/ui` | Version 1 der Oberfläche (Klassik, Leitstand) und die Auswahl beim Start, Wörterbuch `i18n`, Bauskript `build.py` |
+| `quelltext/v2` | Version 2 der Oberfläche: das Gerät Typ-79-C auf eigener Grafik-Engine, siehe `quelltext/v2/LIESMICH.md` |
 | `quelltext/werkzeug` | Spieldaten erzeugen, fehlende Übersetzungen finden |
 | `pruefwerkzeug` | nachgebautes Spiel und Testskripte, siehe `pruefwerkzeug/LIESMICH.md` |
 | `lizenzen`, `*.md` | gehören ins fertige Paket |
 
 ## Ändern
 
-1. Nach Änderungen in `quelltext/ui` immer `python3 quelltext/ui/build.py`. Die beiden erzeugten Seiten in
-   `quelltext/bridge/assets/ui` werden mit eingecheckt; bei einem Konflikt dort einfach neu bauen.
+1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die vier erzeugten
+   Seiten in `quelltext/bridge/assets/ui` und die Module in `quelltext/bridge/assets/v2` werden mit eingecheckt; bei
+   einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...`
-3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`.
+3. Neue deutsche Texte brauchen einen Eintrag in `quelltext/ui/i18n`. Zwei Fallen: Einen Eintrag mit `{0#}` (nur
+   Zahlen) findet `T` am fertig zusammengesetzten Text, `Tf` an der Vorlage mit `{0}` findet ihn nicht. Und GROSS
+   geschriebene Texte erst übersetzen, dann groß schreiben: `T(text).toUpperCase()`.
+4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
+   Es prüft an Klassik und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
+   `pruefwerkzeug/stabil/LIESMICH.md`. Typ-79-C kennt es noch nicht; dafür gibt es `pruefwerkzeug/typ79`.
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
 
+## Die Ansichten
+
+| Ansicht | Quelle | Seite |
+|---|---|---|
+| Klassik | `ui/klassik/klassik.html` | `klassik.html` |
+| Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
+| Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
+| Auswahl beim Start | `ui/start/start.html` | `start.html` |
+
+### Version 2: Typ 79
+
+- Seit 5.9 gibt es neben Klassik und Leitstand (Version 1) die Version 2 mit dem Namen Typ 79, seit 5.10 als ein
+  Gerät: Typ-79-C, quer und hochkant. Es läuft im selben Programm, ist aber getrennt gebaut: eigene Seite, eigene
+  Module ohne Bündler, eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Leistung, Prüfwerkzeuge und was
+  Version 2 noch nicht kann, stehen in `quelltext/v2/LIESMICH.md`.
+- Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
+  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`), gelten damit auch für Typ 79.
+  Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
+- Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
+  (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
+- Die Auswahl beim Start zeigt drei Karten in einer Reihe. Das Programm kennt die Ansichten `klassik`, `leitstand`
+  und `typ79c` (`profile.go`, `web.go`); eine neue Ansicht braucht dort, in der Auswahl und in den Optionen aller
+  Ansichten einen Eintrag. Brechen die Texte öfter um als gedacht und fehlen ein paar Punkte Höhe, zeigt `passe()` in
+  `start.html` von den Bildern unten bis zu einem Viertel weniger. Als hochkant gilt ein Fenster ab 4:5: Dort zeigen
+  die Karten die hohen Vorschaubilder, auf dem Handy wird aus der Reihe eine Liste.
+- Die MFD-Ansicht und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.0. Ihre Adressen `/mfd`, `/typ79b`
+  und `/typ79a` leiten zur Auswahl beim Start (`/start?weg=mfd`), und ein Profil, das eine von ihnen gewählt hatte,
+  wird beim nächsten Start neu gefragt, auch mit „Nicht mehr fragen“ (`ansicht` in `profile.go`). Die Auswahl nennt in
+  beiden Fällen den Grund (`FORT` in `start.html`). Einstellungen der MFD-Ansicht bleiben ungenutzt im Profil stehen
+  (`mfd`). Die GROSS geschriebenen Einträge in `i18n/en.json` stammen aus der MFD-Ansicht und bleiben: Typ 79 greift
+  auf sie zurück (`U` in `v2/kern/zeichner.js`).
+- Was in allen Ansichten auf jedem Schirm steht, braucht in jeder einen festen Platz. Seit 5.10 gilt das für
+  Temperatur und Atemluft am Platz der Figur: in Klassik im Kopf, rechts in der Zeile unter dem Schiffsnamen
+  (`#envMini`, `renderEnvMini`), im Leitstand im Schriftfeld unten rechts (`#lsTemp`, `#lsLuft`), in Typ-79-C im
+  Fenster „Umgebung“. Die Schwellen sind überall dieselben wie in der Umgebungskachel von Klassik: gelb unter −20 und
+  über 40 °C und bei nicht atembarer Luft, kein Rot, ohne Daten ein Strich. In Klassik darf so eine Angabe dem
+  Schiffsnamen keinen Platz nehmen: Neben Statusmarke und Uhr kürzte sie ihn auf einem hochkant stehenden Monitor.
+  Wird es eng, kürzt sich jetzt die Zeile links von ihr, auf dem Handy steht sie in einer eigenen Zeile.
+
+### Version 1: Klassik und Leitstand
+
+- Der Leitstand entsteht aus der klassischen Quelle. `build.py` setzt dort `LOOK` auf `"leitstand"`, tauscht die Farben
+  nach `ui/leitstand/farben.json` und hängt `leitstand.css` und `leitstand.js` an.
+- Seit 5.6 ist im Leitstand jeder Reiter ein festes Blatt (`leitstand.js`, Tabelle `SEITEN`). Ein Blatt hat links die
+  Hauptanzeige (Kopf, Reiterleiste, Meldungen, Anlagenschema) und rechts Zeilen von Feldern. Ein Feld ist entweder
+  gezeichnet (`riss`, `lage`, `polar`, `inst`, `quant`, `zust`, `konto`, `auf`, `schrift`) oder ein Fenster der klassischen
+  Ansicht (`f:<Kennung>`). Fenster hängen in einer Hülle `.gw`, die so skaliert ist, dass ein rem des Fensters zehn Pixel
+  des Blatts misst (`REM`, `passe`). Die klassischen Zeichenroutinen füllen sie unverändert, sie stehen in `MOUNTED`.
+- Ein neues Fenster oder ein neuer Reiter der klassischen Ansicht (`VIEWS`, `TPL_H`, `TPL_Q`) erscheint im Leitstand nur
+  auf schmalen Geräten von selbst (unter 640 Punkten zeigt er die Fenster untereinander). Für das Blatt trägst du das
+  Fenster in `SEITEN` ein und prüfst, ob es in sein Feld passt (`leitstand55.py`, `pruefen_en.py`) und ob die
+  Reiterleiste noch reicht. Ohne Eintrag in `SEITEN` zeigt der Reiter auch auf breiten Geräten die Fenster.
+- Die Fenster „Fluginstrumente“, „Schilde und Schäden“, „Warnpanel und Energie“, „Ort und Gesetz“ und „Auftrag“ stehen
+  auf keinem Blatt: Ihre Werte und Tasten zeigen Kopf, Meldungen, Anlagenschema, Instrumente, Zustand, Konto, Auftrag und
+  die Tastenreihe. Die Karten „Gelandet. Wartung?“ und der Abwehrhinweis liegen über dem Blatt (`KARTEN`).
+- Regeln des Blatts in `leitstand.css` gelten nicht in den Fenstern: allgemeine Selektoren wie `#ls button` tragen
+  deshalb `:where(:not(.gw *))`. Was ein Fenster auf dem Blatt anders braucht, steht unter „Fenster als Felder des Blatts“.
+- Raketen gehören seit 5.6 zu Kampf. Klassik und Leitstand zeigen das Fenster „Raketen“ in der Ansicht Kampf. Die alte
+  Angabe `?view=missile` führt zu Kampf.
+- Was nur eine der beiden betrifft, hängt in der klassischen Quelle an `LOOK` oder am Objekt `LS`.
+- Gemeinsames gehört nach `ui/gemeinsam.js` (Profile, Sprache, Datenstrom, Warnung ohne Energie), damit Typ 79 es
+  mitbekommt.
+- Seit 5.6.1 stehen dort auch Regeln, die alle Ansichten teilen. `PLATZ.arbeit` sagt, ob ein Platz Bergbau
+  oder Bergung ist: Der Modus des Platzes geht vor der Rolle Schütze, und ein Turm auf einem Schiff mit `caps`
+  „mining“ zählt als Bergbau. `LEUCHTEN` gibt die Warnleuchten so zurück, wie die Ansichten sie zeigen: Hinweise und
+  Störungen der Triebwerke gelten im NAV-Modus und im Quantensprung als unauffällig, dazu drei Sekunden danach.
+  `LEUCHTEN.neu` läuft einmal je Datenpaket, `LEUCHTEN.meld` gibt die Warnleuchten zurück. Wer die Warnleuchten liest,
+  nimmt `LEUCHTEN.meld` und nicht `annunciators` direkt. Eine weitere Regel dieser Art gehört ebenfalls dorthin. Den
+  gelben Hinweis der Waffen schaltet das echte Spiel auch bei bereiten Waffen. Er bleibt trotzdem stehen, wie das
+  Spiel ihn meldet: So hat es Basti am 24.12.2026 entschieden.
+- Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
+  `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
+  stimmen nicht, sobald der Spieler etwas anderes einbaut.
+- Seit 5.7 zeigen die Schiffsansichten das geflogene Fahrzeug von oben. Das Spiel meldet nur den Klassennamen
+  (`vehicle.state.className`), die Form kommt aus `ui/umrisse.json`. `build.py` prüft die Tabelle und setzt sie in
+  `ui/umrisse.js` ein (Baustein `RISS`), der in allen Ansichten steckt. Wer ein Fahrzeug zeichnet, fragt
+  `RISS.form(klasse)` und `RISS.zeichnung(form, cx, cy, lang, breit, kreis)`: Ohne Eintrag kommt `null` zurück, dann
+  zeichnet jede Ansicht ihren allgemeinen Umriss wie bisher. Es zeichnen: `umriss`, `rissZeichne` und `lageZeichne` in
+  `leitstand.js` (Felder `riss` und `lage`), `defV4` und `renderDoors` in `klassik.html`, in Version 2
+  `v2/blatt/grafik.js` und `v2/kern/draht.js`.
+- Die Tabelle hat einen Eintrag je Baureihe. Schlüssel ist der Anfang des Klassennamens, klein geschrieben und bis zu
+  einem Unterstrich (`drak_cutlass` gilt für `DRAK_Cutlass_Black`, nicht für `drak_cutlassx`); der längste passende
+  gewinnt. Ein Text als Wert verweist auf einen anderen Schlüssel (`"orig_350r": "orig_300i"`), ein leerer Text nimmt
+  eine Variante aus, deren Form nicht zur Baureihe passt. Die Maße stehen im Kopf von `umrisse.js`: y von 0 (Bug) bis
+  1000 (Heck), x ab der Mittellinie; `r` rechte Hälfte, `l` linke nur bei ungleichen Hälften, `t` abgesetzte Teile,
+  `d` und `m` Linien. Die Zeichnung behält ihre eigenen Verhältnisse: Länge und Breite aus `schiffe.json` zählen teils
+  anders (eingeklappte Flügel, Fahrwerk) und verzerrten sie nur.
+- Ein neuer Umriss: eine Zeile in `umrisse.json`, dann `python3 quelltext/werkzeug/umrisse.py` (zählt, und meldet
+  Schlüssel, die kein Fahrzeug der Schiffsdaten erreichen), `python3 quelltext/werkzeug/umrisse.py blatt.svg` (alle
+  Zeichnungen auf einem Blatt zum Ansehen) und `pruefwerkzeug/home/claude/testing/umriss57.py`. Die Zeichnungen sind
+  eigene Arbeit nach Augenmaß. Bilder, Renderings oder Modelle aus dem Spiel oder von Dritten kommen nicht ins
+  Repository, auch nicht als Vorlage oder Zwischenstand, und nichts wird maschinell abgepaust (`lizenzen/UMRISSE.txt`).
+- Seit 5.11 zeigen alle Ansichten unter „Zu Fuß“ dieselbe Figur als Hologramm: ein flaches Bild von vorn, kein
+  3D-Körper, nichts dreht sich (Bastis Vorgabe vom 28.12.2026). Die Zeichnung steht in `ui/figur.json` (Linien, Flächen
+  der sechs Körperteile, Bezugspunkte der Beschriftung, ein kleines Graubild der Helligkeit). `build.py` prüft die
+  Tabelle und setzt sie in `ui/figur.js` ein (Baustein `FIGUR`), der in allen Ansichten steckt. `FIGUR` kennt keine
+  Farbe: Jede Ansicht reicht ihre Farben herein und bestimmt Größe und Ort. `FIGUR.bild` malt die Figur einmal in ein
+  eigenes Bild (Zeilen, Linien, Schein), `FIGUR.sockel` den Leuchtsockel, `FIGUR.band` legt das wandernde Lichtband
+  darüber, `FIGUR.punkt(name)` gibt die Bezugspunkte der Beschriftung. Es malen: `holoBaue` und `holoMale` in
+  `klassik.html` (Fläche `#dollHolo`, das schwer verletzte Körperteil blinkt in `#dollPuls`, die Beschriftung liegt als
+  SVG darüber), in Version 2 `hologramm` und `koerper` in `v2/blatt/grafik.js`. Das stehende Bild entsteht nur neu,
+  wenn sich Größe, Farbe, Verletzungen oder Rüstung ändern. In Klassik und Leitstand bewegt sich nur in der Stufe
+  „Voll“ etwas (das Lichtband), in Typ-79-C nichts mit „Bewegung reduzieren“. Das Lichtband rechnet und malt nur
+  den Streifen, in dem es gerade steht, und `holoMale` setzt beim nächsten Bild nur diesen Streifen zurück (in 4K
+  ohne Grafikkarte 1,7 statt 9,8 ms je Bild). Die Farbe einer Verletzung ist eine Aussage und bleibt rein: Ein
+  verletztes Körperteil bekommt keine Aufhellung von unten (`rein` in `FIGUR.bild`), und `holoBaue` nimmt das Licht
+  des Sockels hinter ihm weg (`FIGUR.form`). Ohne das stand ein rot verletztes Bein in Klassik unten blassrosa da.
+- Die Figur neu erzeugen: `quelltext/werkzeug/figur` (Ablauf und Adressen in der `LIESMICH.md` dort). Die Körperform
+  stammt aus dem gemeinfreien Grundkörper von MakeHuman (CC0 1.0), der Kampfanzug ist ein eigener Entwurf. Ins
+  Repository kommt nur die Zeichnung, nicht der Grundkörper (`lizenzen/FIGUR.txt`).
+- `RISS.zonen` legt die Bereiche der Anlagen für „Schilde und Schäden“ in den Umriss. Sie werden an der Kontur
+  beschnitten, deshalb richten sie sich nach der Strecke, auf der der Rumpf die Mittellinie deckt, und zwei von ihnen
+  (Radar, Waffen) nach der Fläche, die nach dem Beschneiden bleibt. `umriss57.py` misst das für jede Zeichnung nach.
+- Schaden am Schiffsbild (seit 5.14.0): Die Regel steht einmal in `ui/gemeinsam.js` (`SCHADEN`) und gilt für alle drei
+  Ansichten. Jede ruft `SCHADEN.neu(fahrzeug, demo)` einmal je Datenpaket, gleich nach `LEUCHTEN.neu`, und zeichnet,
+  was `SCHADEN.bild(stufe)` zurückgibt: die sieben Anlagen mit Stufe, „aus“ und „blinkt“ (aus `LEUCHTEN.meld` und
+  `power`), den Rumpf, und in der Stufe `voll` je Seite den verlorenen Anteil mit Stufe. `kenn` ändert sich genau dann,
+  wenn neu gezeichnet werden muss. Das Spiel meldet für den Rumpf nur `health` für das ganze Schiff. Die Seite ist
+  deshalb eine Schätzung aus den Schildflächen, und jede Ansicht schreibt „Trefferseite geschätzt“ dazu, solange eine
+  Seite schraffiert ist. Wie geschätzt wird, steht im Kopf des Bausteins; die Schwellen sind dort Konstanten
+  (`SPANNE`, `WARTE`, `FALL`, `LEER`, `HINWEIS`, `ROT`). Gemeldetes ist gefüllt, Geschätztes schraffiert: Diese
+  Trennung gilt auch für eine weitere Ansicht. Die Seiten stehen im Sitzungsspeicher des Browsers (`sccSchaden`, je
+  Klasse, nichts im Profil, nichts aus der Demo). `RISS.seiten(Z, n)` gibt die Keile für vier oder zwei Flächen zu
+  einer Zeichnung, `RISS.keile` dasselbe für ein Rechteck (allgemeiner Umriss der Klassik). Beschnitten wird an der
+  Kontur. Die Option heißt in allen Profilen `schaden` (`aus`, `anlagen`, `voll`; ohne Eintrag `voll`). Die Demo
+  führt unter „Treffer von der Seite“ einen Ablauf vor (Klassik und Leitstand: `demoZeige('treffer')` springt in die
+  Trefferszene der Demo; Typ-79-C: `DEMO.treffer`, für Prüfbilder `DEMO.trefferFest`). Geprüft wird die Regel ohne
+  Browser mit `pruefwerkzeug/schaden/schaden.cjs`, der Weg vom Spiel bis ins Bild mit `schaden/ansichten.py`.
+- Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
+  ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
+  aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
+  stehen. Werte ab Werk sind hier vertretbar, anders als beim Bergbau: Die Plätze sind fest verbaut. Nur die zwei EMP der
+  Sabre Raven lassen sich umrüsten (`fest: false`), die Anzeige sagt das dazu. Das Spiel meldet für diese Geräte nichts
+  und lässt sie nicht schalten: kein Feld der Telemetrie, keine auslösbare Aktion.
+- Die Logik steht in `ui/gemeinsam.js` und gilt für alle Ansichten. `GERAET.von(schiff)` gibt die Geräte des
+  besetzten Schiffs zurück oder `null`, dazu Namen, Werte ab Werk (`werte`), die Reichweiten für die Zeichnung, was das
+  Spiel rundherum meldet (`live`: Flugmodus, Quantumantrieb, Waffen-Energie, Waffenruhezone) und die Liste „Vor dem
+  Auslösen“ (`vorher`). `UHR` ist die eigene Uhr je Gerät: Der Spieler tippt an, wenn er im Spiel lädt, auslöst oder
+  abschaltet, die Uhr zählt Ladezeit, Entladen und Abklingen ab Werk herunter. Sie sendet nichts an das Spiel und
+  schreibt nichts ins Profil; ihr Stand liegt in `sessionStorage` und gilt für dieses Schiff und diese Sitzung des
+  Browsers. Was das Spiel nicht meldet, steht als „Selbst prüfen“ da und wird nicht geraten.
+- `QWARN` (ebenfalls `gemeinsam.js`) erkennt zwei Dinge am eigenen Quantumantrieb, für die das Spiel kein Signal hat.
+  Abbruch: Der Zustand verlässt `TRAVELING`, obwohl nach der letzten Meldung noch mindestens fünf Sekunden und 50 km
+  offen waren. Die Ursache ist nicht unterscheidbar (Snare, Hindernis, eigener Abbruch im Spiel), darum heißt der Banner
+  „Quantensprung abgebrochen“ mit dem Zusatz „Mögliche Interdiction“. NAV hängt: Der Flugmodus steht auf NAV, der
+  Antrieb ist an und frei, `masterMode.spooled` wird aber deutlich länger nicht wahr, als der Antrieb zum Spulen braucht
+  (`qspool` aus den Schiffsdaten); oder der Spieler hat von hier aus NAV gewählt und der Modus ändert sich nicht. Dass ein
+  Dampener den Modus so festhält, ist eine Annahme und am echten Spiel nicht geprüft. Jede Ansicht ruft `QWARN.neu`
+  einmal je echtem Datenpaket (nicht für fortgerechnete), meldet eigene Tasten mit `QWARN.gesendet` und `QWARN.wirkte`
+  (ein Abbruch kurz nach einer eigenen Taste bleibt ohne Warnung) und zeigt nur, was `QWARN` zurückgibt. Beide Warnungen
+  haben in allen Ansichten einen Schalter im Abschnitt „Hinweise“ und sind ab Werk an. Der Ton zum Banner
+  (`ALARMTON.sprung`) folgt dem Schalter für die Warntöne.
+- Wo die Anzeige steht. Klassik: Fenster `idev` in Kampf. In den Vorlagen steht dafür statt der 0 ein `"g"` (Fenster
+  nur auf Geräteschiffen, dort anfangs an) und bei den Raketen ein `"ng"` (anfangs an, nur auf Geräteschiffen anfangs
+  aus); `isVis` und `visWahl` werten das aus, eine eigene Wahl des Spielers geht vor. Leitstand: Reiter `inter` hinter
+  Kampf (`SEITEN.inter` mit den Feldern `geraet`, `ringe`, `uhr`, `check`). `LS.leiste` blendet ihn nur ein, solange man
+  in einem solchen Schiff sitzt, und benennt ihn nach dem Gerät („Interdiction“ oder „EMP“). „Auto“ wechselt nie
+  dorthin, weil das Spiel keinen Modus dafür meldet; eine gespeicherte Wahl gilt ohne Gerät als „Auto“ (`modus()`) und
+  wird dabei nicht überschrieben. Im Anlagenschema trägt der Abgang Q9 (`res`) das Gerät mit dem Stand der eigenen Uhr,
+  auf anderen Schiffen bleibt er Reserve.
+- Zum Ansehen ohne Spiel kennt die Demo von Klassik und Leitstand `?schiff=<Klassenname>` (etwa `rsi_mantis`),
+  `?abbruch` (der Sprung endet vorzeitig) und `?navsperre` (NAV wird nicht bereit). Der Leitstand öffnet den Reiter mit
+  `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
+- Die Optionen sind seit 5.13.0 ein gemeinsames Menü für alle drei Ansichten: der Baustein `OPT` in `ui/optionen.js`
+  (Leiste am rechten Rand, Sprungleiste, Abschnitte in fester Reihenfolge: Profil, Sprache, Ansicht, Fenster,
+  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Verbindung und Demo, Programm,
+  Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
+  ihre Werte gelesen und gesetzt werden: Klassik und Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in
+  `v2/optionen.js` (dort fehlen Fenster, Anordnung und Automatischer Wechsel). Ein Schalter, den alle haben sollen,
+  kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,
+  sagt jede Ansicht selbst (`sparsam`). Die Regeln für den Abwehrhinweis und für „Gelandet. Wartung?“ stehen einmal in
+  `ui/gemeinsam.js` (`ABWEHR`, `WARTUNG`) und gelten für alle drei.
+- Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
+  Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden von
+  Typ-79-C (quer und hochkant) `pruefwerkzeug/typ79/vorschau.py`.
+- Die festen Adressen `/klassik`, `/leitstand` und `/typ79c` merken ihre Ansicht im
+  Profil über `PROF.merkeAnsicht`, und nur wenn die Seite geöffnet wurde, nicht wenn sie neu lädt. Schriebe eine Seite
+  bei jedem Laden ins Profil, lüden sich zwei Geräte desselben Profils mit verschiedenen Ansichten endlos gegenseitig
+  neu (`pruefwerkzeug/stabil/stabil.py`, Teil `geraete`). Dasselbe gilt für alles andere, was eine Seite beim Laden von
+  sich aus ins Profil schreibt.
+- Keine Ansicht sendet von selbst einen Befehl an das Spiel: eine Aktion je Tipp, Gefährliches nur mit Halten.
+- Bedienprüfungen: `pruefwerkzeug/tmp/t52/leitstand55.py` (Leitstand), dazu die älteren für Klassik. Die Auswahl beim
+  Start und den Wechsel zwischen allen drei Ansichten prüft `pruefwerkzeug/typ79/start.cjs`, das Gerät Typ-79-C
+  `pruefwerkzeug/typ79/bedienung.cjs`. Welche es gibt, was sie brauchen und welche älteren Skripte noch Schritte für
+  die entfernte MFD-Ansicht enthalten, steht in `pruefwerkzeug/LIESMICH.md`.
+
+### Messprotokoll
+
+Das Messprotokoll (`bridge/messung.go`, Baustein `MESS` in `ui/gemeinsam.js`) schreibt Zeilen im Format JSONL in den
+Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
+
+- `start`: Version, System, Kerne, seit 5.14.0 `monitore` (Breite `b`, Höhe `h`, `haupt`), soweit das System sie nennt.
+- `takt`, alle fünf Sekunden vom Programm: Pakete des Spiels, größte Lücke, Rechenzeit, verbundene Anzeigen, Lage des
+  Spiels (`spiel_fps`, `gpu_ms` und weitere aus `game.debug`; das sind die zuletzt gemeldeten Werte, kein Mittel über
+  die Spanne, und seit 5.14.1 stehen sie nur da, wenn das Spiel sie in dieser Spanne gemeldet hat). Seit 5.14.0 `vorn` (`spiel`, `cockpit`, `anderes`) und
+  `spiel_vorn_s`, die Sekunden dieser Zeile mit dem Spiel im Vordergrund. Beides fehlt, wo es sich nicht feststellen
+  lässt (Wayland ohne X, andere Systeme). `cockpit` heißt nur das eigene App-Fenster; als Reiter eines normalen
+  Browsers zählt das Cockpit als `anderes`, dann sagt `fokus` der Anzeige, ob sie vorn war. Die Funktion `vordergrund`
+  steht je System in `sys_windows.go`, `x11_linux.go` und `sys_other.go`. Sie vergleicht nur und schreibt nie auf,
+  welches andere Programm vorn ist.
+- `strom_ende`: Die Verbindung zum Spiel endete oder kam nicht zustande, mit `grund`. Fehlt das Spiel, geschieht das
+  alle zwei Sekunden. Seit 5.14.1 steht derselbe Grund einmal da und erst wieder, wenn er sich ändert
+  (`messung.stromEnde`). Wie oft es geschah, zählt `versuche`: in jeder Zeile im Takt für ihre Spanne, in
+  `spiel_wieder_da` seit dem letzten Paket des Spiels.
+- `spiel_stumm` (eine Sekunde ohne Paket, mit der letzten Lage des Spiels) und `spiel_wieder_da` (`pause_s`,
+  `versuche`; seit 5.14.1 ohne die Lage, die noch die von vor der Pause wäre).
+- `anzeige`, alle zehn Sekunden je Browser: `pakete`, `bilder` (gezeichnete Pakete), `haenger`, `max_hang_ms`. Seit
+  5.14.0 `sek` (Länge der Spanne; viel mehr als 10 heißt, der Browser hatte die Seite eingefroren), `sichtbar_s`,
+  `fokus_s`, `fokus`, `breite`, `hoehe`, `dpr`, `schirm_b`, `schirm_h`, `vollbild` und `guete`.
+- `guete` kommt von der Ansicht: Sie setzt `MESS.lage` auf eine Funktion, die wenige kurze Werte zurückgibt. Klassik
+  und Leitstand: `anim`, `hz`, `ruhig`, `puls`, `schleife`, `takte`. Typ-79-C: `guete` (die laufende Stufe),
+  `guete_wahl`, `aufl`, `glatt`, `bildrate`, `ruhig`, `krissel`, `puls`, `bild_b`, `bild_h` (gerechnete Bildpunkte),
+  `takte` (Durchläufe der Bildschleife seit der letzten Meldung) und `bilder_3d` (davon gerechnete Bilder). Zähler
+  setzt die Funktion bei jedem Aufruf zurück. Das Programm siebt (`messGüte`): höchstens 16 Einträge, Namen aus
+  Kleinbuchstaben, Ziffern und Unterstrich, Werte nur Zahl, Ja/Nein oder ein Wort bis 16 Zeichen. Freier Text kommt so
+  nicht in die Datei. Eine neue Ansicht setzt `MESS.ansicht` und `MESS.lage`.
+- Hänger und Schlaf (seit 5.14.1): `MESS.tick` läuft alle 250 ms und misst, wie viel später als geplant. Als Hänger
+  zählt eine Verspätung nur, wenn die Seite seit dem vorigen Schritt durchgehend sichtbar war. War sie verdeckt oder
+  ist sie eben erst wieder sichtbar (`weg`), hat der Browser sie gebremst oder eingefroren: Verspätungen über zwei
+  Sekunden zählen dann zu `geschlafen_s`. Bis 5.14.0 stand die ganze Pause eines aufwachenden Fensters als Hänger in
+  der Datei; solche Zeilen erkennt man dort an `sek` weit über 10 und kleinem `sichtbar_s`.
+
 ## Neue Version veröffentlichen
 
-1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub.
-2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen. Einchecken, nach `main` bringen.
+1. In `CHANGELOG.md` oben einen Abschnitt für die neue Version anlegen, etwa `## 5.5`, und abschließen. Er wird zum Text der Version auf GitHub
+   und zur Meldung in Discord. Dort steht er nur bis 3000 Zeichen ganz, ein längerer wird gekürzt und verweist auf GitHub
+   (`TEXT_MAX` in `.github/discord/melden.py`). So lang wird die Meldung:
+
+   ```
+   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; print(len(melden.text(sys.stdin.read())))"
+   ```
+2. `python3 quelltext/werkzeug/version.py 5.5.0` setzt die Nummer an allen Stellen. Wird die Nummer dabei länger oder kürzer
+   (5.9.1 zu 5.10.0), erzeugt das Skript die Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts.
+   Einchecken, nach `main` bringen.
 3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Das prüft, baut beide Pakete und legt Marke und Release an.
 
 Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselben Pakete zum Ausprobieren nach `dist/`.
 
 Paketnamen, Ordnername darin und die Marke `v5.4.0` sind mit `quelltext/bridge/update.go` verabredet. Eine Version, die den
 Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update einspielen.
+
+### Marke umsetzen
+
+Pull Requests werden lokal mit git zusammengeführt, nicht über den Knopf auf GitHub: Der Knopf trägt die echte
+E-Mail-Adresse des Kontos in den Merge ein, solange dort „Keep my email addresses private“ aus ist. Passiert es doch und
+wird `main` danach durch einen inhaltsgleichen Commit ersetzt, zeigt die Marke einer inzwischen veröffentlichten Version
+weiter auf den ersetzten Commit. So war es bei `v5.9.0`.
+
+Dafür gibt es unter Actions „Marke umsetzen“ (`.github/workflows/marke-umsetzen.yml`, Skript
+`.github/marke/umsetzen.sh`), von Hand auf `main` zu starten. Ohne Angabe sieht es alle Versionsmarken durch; mit „Nur
+nachsehen“ ändert es nichts und sagt, was geschähe. Eine Marke, deren Commit auf `main` liegt, bleibt. Sonst sucht es auf
+`main` den Commit mit genau demselben Inhalt, bei mehreren den mit denselben Eltern, und setzt die Marke dorthin. Findet
+es keinen oder bleibt es mehrdeutig, ändert es nichts und endet mit einem Fehler. Das Release und seine Pakete bleiben,
+wie sie sind: Sie hängen am Namen der Marke, und die Update-Funktion fragt nur nach dem neuesten Release.
+
+Das Skript wird ohne Netz an einem nachgebauten Repository erprobt: `bash .github/marke/test_umsetzen.sh`. Die Probe
+läuft bei jedem Push mit (`pruefen.yml`).
 
 ## Frühere Stände
 
@@ -39,5 +293,5 @@ Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update
 
 ## Nie einchecken
 
-`sc-cockpit.json` (Passphrase, Netzschlüssel, Discord-Zugang), `discord-token.json`, `profile.json`, `handel.json`, Protokolle und echte `Game.log`-Dateien.
+`sc-cockpit.json` (Passphrase, Netzschlüssel, Discord-Zugang), `discord-token.json`, `profile.json`, `handel.json`, `inventar.json`, Protokolle und echte `Game.log`-Dateien.
 Die üblichen Namen sperrt `.gitignore`. Die Passphrase im Prüfwerkzeug gehört zum nachgebauten Spiel.

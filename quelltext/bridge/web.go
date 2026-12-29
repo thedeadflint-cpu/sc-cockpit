@@ -19,6 +19,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strconv"
 	"strings"
@@ -221,7 +222,8 @@ func (w *webServer) asset(rw http.ResponseWriter, r *http.Request, override, emb
 	rw.Header().Set("Content-Type", ctype)
 	rw.Header().Set("Cache-Control", cache)
 	rw.Header().Set("X-Content-Type-Options", "nosniff")
-	if !fromFile && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && !strings.HasPrefix(ctype, "font/") {
+	// Schriften (woff2) und Vorschaubilder (webp) sind schon gepackt
+	if !fromFile && strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") && !strings.HasPrefix(ctype, "font/") && ctype != "image/webp" {
 		w.mu.Lock()
 		z, ok := w.gz[embedded]
 		if !ok {
@@ -240,7 +242,35 @@ func (w *webServer) asset(rw http.ResponseWriter, r *http.Request, override, emb
 	rw.Write(data)
 }
 
+// v2Pfad: /v2/<Stand>/<Pfad zu einem Modul>. Erlaubt sind nur kleine Buchstaben, Ziffern, Punkt, Binde- und Unterstrich.
+var v2Pfad = regexp.MustCompile(`^[A-Za-z0-9._-]+/((?:[a-z0-9_-]+/)*[a-z0-9_-]+(?:\.[a-z0-9_-]+)*\.js)$`)
+
+// v2 liefert die Module der Version 2 (Typ 79, quelltext/v2). Der erste Teil des Pfads nennt den Stand. Ist das die
+// Version des Programms, darf der Browser die Datei behalten: Nach einem Update fragt die Seite unter der neuen
+// Version, und alle Module kommen frisch. Jeder andere Stand (etwa beim Entwickeln) wird nicht aufgehoben.
+func (w *webServer) v2(rw http.ResponseWriter, r *http.Request, rest string) {
+	m := v2Pfad.FindStringSubmatch(rest)
+	if m == nil {
+		deny(rw, 404, "nicht gefunden")
+		return
+	}
+	cache := "no-cache"
+	if strings.HasPrefix(rest, version+"/") {
+		cache = "public, max-age=31536000, immutable"
+	}
+	w.asset(rw, r, "", "assets/v2/"+m[1], "text/javascript; charset=utf-8", cache)
+}
+
 const csp = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+
+// seite liefert eine der Seiten: die Ansichten und die Auswahl beim Start. Typ-79-C ist das Gerät der Version 2.
+func (w *webServer) seite(rw http.ResponseWriter, r *http.Request, who caller, name string) {
+	datei := map[string]string{"leitstand": "leitstand.html", "start": "start.html", "typ79c": "typ79.html"}[name]
+	if datei == "" {
+		datei = "klassik.html"
+	}
+	w.page(rw, r, who, filepath.Join("ui", datei), "assets/ui/"+datei)
+}
 
 func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 	who, ok := w.guard(rw, r)
@@ -250,18 +280,35 @@ func (w *webServer) serve(rw http.ResponseWriter, r *http.Request) {
 	p := r.URL.Path
 	switch {
 	case p == "/" || p == "/index.html":
-		// Die Startadresse zeigt die Ansicht, die im Profil des Geräts steht. Mit ?mfd bleibt es bei der MFD-Ansicht.
-		if _, force := r.URL.Query()["mfd"]; !force && w.app.prof.look(w.app.prof.active(r, who.local)) == "klassik" {
-			w.page(rw, r, who, filepath.Join("ui", "klassik.html"), "assets/ui/klassik.html")
+		// Die Startadresse zeigt die Ansicht, die im Profil des Geräts steht. Solange das Profil es nicht abstellt,
+		// kommt davor die Auswahl mit allen Ansichten. Mit ?ansicht (so wechseln die Seiten untereinander)
+		// und ?demo entfällt die Frage.
+		q := r.URL.Query()
+		look, fragt := w.app.prof.ansicht(w.app.prof.active(r, who.local))
+		_, direkt := q["ansicht"]
+		_, demo := q["demo"]
+		if fragt && !direkt && !demo {
+			w.seite(rw, r, who, "start")
 		} else {
-			w.page(rw, r, who, filepath.Join("ui", "index.html"), "assets/ui/index.html")
+			w.seite(rw, r, who, look)
 		}
-	case p == "/klassik":
-		w.page(rw, r, who, filepath.Join("ui", "klassik.html"), "assets/ui/klassik.html")
+	case p == "/klassik" || p == "/leitstand" || p == "/start" || p == "/typ79c":
+		w.seite(rw, r, who, p[1:])
+	case p == "/mfd" || p == "/typ79b" || p == "/typ79a":
+		// Diese Ansichten gibt es nicht mehr (MFD und Typ-79-B seit 5.9.1, Typ-79-A seit 5.10.0). Ein altes Lesezeichen
+		// landet bei der Auswahl, die das dazusagt.
+		rw.Header().Set("Cache-Control", "no-store")
+		http.Redirect(rw, r, "/start?weg="+p[1:], http.StatusSeeOther)
+	case strings.HasPrefix(p, "/v2/"):
+		w.v2(rw, r, p[len("/v2/"):])
+	case strings.HasPrefix(p, "/v/") && !strings.Contains(p[3:], "/") && strings.HasSuffix(p, ".webp"):
+		w.asset(rw, r, "", "assets/ui/v/"+p[3:], "image/webp", "no-cache") // nach einem Update gleich die neuen Bilder
 	case p == "/api/profil":
 		w.profil(rw, r, who)
 	case p == "/api/handel" || p == "/api/handel/routen":
 		w.handel(rw, r, who)
+	case p == "/api/inventar":
+		w.inventar(rw, r, who)
 	case p == "/api/update":
 		w.update(rw, r, who)
 	case p == "/api/messung":

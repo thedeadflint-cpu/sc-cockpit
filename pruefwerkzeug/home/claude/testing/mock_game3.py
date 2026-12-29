@@ -1,7 +1,14 @@
 """Test-Spielserver v2: echtes Proto, Passphrase, Aktionsliste und Aktionen, die den Zustand ändern."""
-import json, math, sys, time, importlib, threading
+import json, math, os, sys, time, importlib, threading
 from concurrent import futures
 import grpc
+
+# Port und Steuerdatei lassen sich umlegen, damit mehrere Läufe nebeneinander gehen (siehe pruefwerkzeug/stabil).
+PORT = os.environ.get("MOCK_PORT", "2942")
+CTL = os.environ.get("MOCK_CTL", "/tmp/mock_ctl.json")
+# Steuerung „stall“: so viele Sekunden schweigt der Datenstrom. Mit „ganz“ antwortet das Spiel solange auf gar nichts,
+# wie in einem langen Quantensprung oder beim Laden.
+HALT = {"bis": 0.0, "ganz": False}
 
 sys.path.insert(0, sys.argv[1])
 PASS = sys.argv[2]
@@ -13,7 +20,7 @@ ACTS = json.load(open(ACTIONS_JSON))["actions"]
 
 S = {"gear": False, "lights": True, "coupled": True, "esp": True, "gsafe": True, "cruise": False, "limiter": True,
      "prox": True, "stab": True, "core": True, "wind": False, "cmd": False, "grav": True, "pwr_eng": True, "pwr_wpn": True,
-     "pwr_shd": True, "mm": "SCM", "doors": "CLOSED", "lock": "LOCKED", "gimbal_locked": False, "stagger": False, "lag": True,
+     "pwr_shd": True, "pwr": True, "mm": "SCM", "doors": "CLOSED", "lock": "LOCKED", "gimbal_locked": False, "stagger": False, "lag": True,
      "single": False, "fade": True, "prec": False, "mag": False, "landed": False, "vtol": False, "foot": False, "log": []}
 LOCK = threading.Lock()
 MAP = {"v_toggle_landing_system": "gear", "v_lights": "lights", "v_ifcs_vector_decoupling_toggle": "coupled",
@@ -21,7 +28,7 @@ MAP = {"v_toggle_landing_system": "gear", "v_lights": "lights", "v_ifcs_vector_d
        "v_ifcs_speed_limiter_toggle": "limiter", "v_ifcs_proximity_assist_toggle": "prox", "v_ifcs_stability_toggle": "stab",
        "v_ifcs_core_toggle": "core", "v_ifcs_wind_compensation_toggle": "wind", "v_ifcs_command_toggle": "cmd",
        "v_ifcs_gravity_compensation_toggle": "grav", "v_power_toggle_thrusters": "pwr_eng", "v_power_toggle_weapons": "pwr_wpn",
-       "v_power_toggle_shields": "pwr_shd", "v_weapon_gimbals_state_toggle": "gimbal_locked",
+       "v_power_toggle_shields": "pwr_shd", "v_power_toggle": "pwr", "v_weapon_gimbals_state_toggle": "gimbal_locked",
        "v_weapon_staggered_fire_toggle": "stagger", "v_weapon_pip_toggle_lead_lag": "lag",
        "v_weapon_pip_combination_type_toggle": "single", "v_weapon_pip_fade_toggle": "fade",
        "v_weapon_pip_prec_line_toggle": "prec", "v_weapon_ui_scale_toggle": "mag", "v_vtol_toggle": "vtol"}
@@ -31,8 +38,11 @@ def frame(seq, t):
     f = protos.TelemetryStreamResponse()
     f.header.sequence = seq
     f.header.game_time_unix_ms = int(time.time() * 1000)
-    f.game.state = types.GAME_STATE_IN_GAME
-    f.game.game_mode = "SC_Default"
+    gs = S.get("gs")  # etwa FRONT_END oder LOADING: dann meldet das Spiel weder Figur noch Schiff
+    f.game.state = getattr(types, "GAME_STATE_" + (gs or "IN_GAME"))
+    if gs:
+        return f
+    f.game.game_mode = S.get("mode", "SC_Default")  # "EA_FreeFlight" usw.: Arena Commander
     d = f.game.debug
     d.fps = 70 + 6 * math.sin(t / 3); d.frame_time_ms = 1000 / d.fps; d.main_thread_ms = 9.5; d.render_thread_ms = 8.1; d.gpu_ms = 11.9
     d.vram.used_mb = 14200; d.vram.budget_mb = 23800; d.network.ping_ms = 40 + 4 * math.sin(t / 2); d.network.packet_loss_percent = 0.2
@@ -49,13 +59,14 @@ def frame(seq, t):
     for lid, name in [("Stanton", "Stanton"), ("Stanton4", "microTech"), ("NB", "New Babbage")]:
         ln = s.location.hierarchy.add(); ln.id = lid; ln.display_name = name
     with LOCK:
-        arm = S.get("arm", True); loc = S.get("loc")
+        arm = S.get("arm", True); loc = S.get("loc"); jur = S.get("jur", "UEE")
     s.location.armistice_zone = bool(arm)
-    if loc:  # anderer Ort: Liste von Namen, außen zuerst
+    if loc is not None:  # anderer Ort: Liste von Namen, außen zuerst. Leere Liste: das Spiel nennt (noch) keinen Ort
         del s.location.hierarchy[:]
         for name in loc:
             ln = s.location.hierarchy.add(); ln.id = name.replace(" ", ""); ln.display_name = name
-    s.location.jurisdiction.id = "UEE"; s.location.jurisdiction.display_name = "UEE"; s.crime_stat = 0
+    if jur: s.location.jurisdiction.id = jur.replace(" ", ""); s.location.jurisdiction.display_name = jur  # "jur": "" lässt die Gerichtsbarkeit weg
+    s.crime_stat = 0
     a.environment.external_temperature = 21; a.environment.breathable_atmosphere = True
     with LOCK:
         st = dict(S)
@@ -72,7 +83,7 @@ def frame(seq, t):
     s.locomotion = types.ACTOR_LOCOMOTION_STATE_SEATED; s.crew_role = getattr(types, "ACTOR_CREW_ROLE_" + st.get("role", "PILOT")); s.seat_name = "pilot_seat" if st.get("role", "PILOT") == "PILOT" else "turret_seat"
     s.operator_mode = getattr(types, "ACTOR_OPERATOR_MODE_" + st.get("op","FLIGHT"))
     vs = f.vehicle.state
-    vs.name = st.get("name", "Drake Cutlass Black"); vs.manufacturer = "Drake Interplanetary"; vs.type = types.VEHICLE_TYPE_SPACESHIP
+    vs.name = st.get("name", "Drake Cutlass Black"); vs.manufacturer = "Drake Interplanetary"; vs.type = getattr(types, "VEHICLE_TYPE_" + st.get("vtyp", "SPACESHIP"))
     vs.class_name = st.get("cls", "DRAK_Cutlass_Black")
     f.force_feedback.gunfire = 0.7 if st.get("op") == "COMBAT" else 0.0
     if st.get("misl"): pass
@@ -84,6 +95,8 @@ def frame(seq, t):
         setattr(an, n, types.VehicleAnnunciator.ANNUNCIATOR_STATE_NOMINAL)
     an.thr = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MINOR_ON
     an.cool = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MAJOR_ON
+    for n, z in (st.get("ann") or {}).items():  # einzelne Warnleuchten setzen, etwa {"ann": {"thr": "MAJOR_ON", "cool": "NOMINAL"}}; {"ann": {}} stellt die Vorgabe wieder her
+        setattr(an, n, getattr(types.VehicleAnnunciator, "ANNUNCIATOR_STATE_" + z))
     if st.get("misl") == 2: an.misl = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MAJOR_FLASHING
     elif st.get("misl") == 1: an.misl = types.VehicleAnnunciator.ANNUNCIATOR_STATE_MINOR_ON
     fl = vs.flight
@@ -107,25 +120,33 @@ def frame(seq, t):
         ins.radar_altitude = 3.4028234663852886e38  # so meldet es das echte Spiel im freien Raum
         ins.atmospheric_density = 0.00001
     p = vs.power
-    p.powerplants = True; p.engines = st["pwr_eng"]; p.weapons = st["pwr_wpn"]; p.coolers = True; p.life_support = True
-    p.gravity_generators = True; p.sensors = True; p.shield_generators = st["pwr_shd"]; p.shield_emitters = st["pwr_shd"]
-    vs.shields.level = 0.7 if st["pwr_shd"] else 0
-    vs.shields.faces.extend([0.9, 0.4, 0.8, 0.7] if st["pwr_shd"] else [0, 0, 0, 0])
+    on = st["pwr"]  # Kraftwerk (v_power_toggle oder {"pwr": false} in /tmp/mock_ctl.json): ohne Strom ist alles Übrige aus
+    p.powerplants = on; p.engines = on and st["pwr_eng"]; p.weapons = on and st["pwr_wpn"]; p.coolers = on; p.life_support = on
+    p.gravity_generators = on; p.sensors = on; p.shield_generators = on and st["pwr_shd"]; p.shield_emitters = on and st["pwr_shd"]
+    vs.shields.level = 0.7 if p.shield_generators else 0
+    vs.shields.faces.extend(st.get("faces", [0.9, 0.4, 0.8, 0.7]) if p.shield_generators else [0, 0, 0, 0])
     vs.health = st.get("hull", 0.72)
-    vs.master_mode.mode = types.VEHICLE_MASTER_MODE_SCM if st["mm"] == "SCM" else types.VEHICLE_MASTER_MODE_NAVIGATION
-    vs.master_mode.spooled = True
+    if st["mm"]:  # "SCM", "STEALTH", alles andere ist NAV; {"mm": ""} lässt den Flugmodus weg, wie bei einem Fahrzeug ohne
+        vs.master_mode.mode = {"SCM": types.VEHICLE_MASTER_MODE_SCM, "STEALTH": types.VEHICLE_MASTER_MODE_STEALTH}.get(st["mm"], types.VEHICLE_MASTER_MODE_NAVIGATION)
+        vs.master_mode.spooled = bool(st.get("spool", True))  # {"spool": false}: der Flugmodus wird nicht bereit
     q = vs.quantum_travel; q.state = getattr(types, "QUANTUM_TRAVEL_STATE_" + st.get("qt", "IDLE")); q.spool_ratio = 1.0 if st.get("qt") else 0.0
     if st.get("qt") in ("ALIGNING", "TRAVELING"):
         q.calibration_ratio = 0.6 if st["qt"] == "ALIGNING" else 1.0; q.destination.id = "ArcCorp"; q.destination.display_name = "ArcCorp"
     if st.get("qt") == "TRAVELING":
-        q.eta_seconds = max(0, 184 - t % 184); q.remaining_distance_m = 3.9e10 * (1 - (t % 184) / 184)
+        # ohne Angabe laufen Restzeit und Reststrecke in 184 s herunter. "qeta" (s) und "qweg" (m) setzen feste Werte,
+        # eine negative Zahl lässt das Feld weg, null stellt den Ablauf wieder her
+        eta, weg = st.get("qeta"), st.get("qweg")
+        if eta is None: q.eta_seconds = max(0, 184 - t % 184)
+        elif eta >= 0: q.eta_seconds = eta
+        if weg is None: q.remaining_distance_m = 3.9e10 * (1 - (t % 184) / 184)
+        elif weg >= 0: q.remaining_distance_m = weg
     w = f.weapons
     w.preset_name = "Alle Waffen"
     ws_ = w.settings
     ws_.gimbals_locked = st["gimbal_locked"]; ws_.staggered_fire = st["stagger"]; ws_.use_lag_pips = st["lag"]
     ws_.use_single_pips = st["single"]; ws_.use_fading_pips = st["fade"]; ws_.precision_lines = st["prec"]; ws_.magnified_ui = st["mag"]
     for nm in st.get("wpn", ["KLWE_LaserRepeater_S3_834300373229", "KLWE_LaserRepeater_S3_834300373230", "BEHR_LaserCannon_S4_834300373301", "BEHR_LaserCannon_S4_834300373302"]):
-        x = w.weapons.add(); x.name = nm; x.is_powered = st["pwr_wpn"]; x.ready_to_fire = st["pwr_wpn"]; x.contained_in_preset = True
+        x = w.weapons.add(); x.name = nm; x.is_powered = on and st["pwr_wpn"]; x.ready_to_fire = on and st["pwr_wpn"]; x.contained_in_preset = True
     cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_DECOY; cm.amount = 20
     cm = w.countermeasures.add(); cm.type = types.Countermeasures.COUNTERMEASURE_TYPE_NOISE; cm.amount = 4
     return f
@@ -136,16 +157,24 @@ class Svc(services.GameTelemetryServiceServicer):
         if dict(ctx.invocation_metadata()).get("authorization") != f"Bearer {PASS}":
             ctx.abort(grpc.StatusCode.UNAUTHENTICATED, "wrong passphrase")
 
+    def _haengt(self, ctx):  # das ganze Spiel steht
+        while HALT["ganz"] and time.time() < HALT["bis"] and ctx.is_active():
+            time.sleep(0.05)
+
     def TelemetryStream(self, req, ctx):
         self._auth(ctx)
+        self._haengt(ctx)
         seq, t0 = 0, time.time()
         while ctx.is_active():
+            while time.time() < HALT["bis"] and ctx.is_active():
+                time.sleep(0.05)
             seq += 1
             yield frame(seq, time.time() - t0)
             time.sleep(0.05)
 
     def ListTriggerableActions(self, req, ctx):
         self._auth(ctx)
+        self._haengt(ctx)
         r = protos.ListTriggerableActionsResponse()
         for a in ACTS:
             x = r.actions.add(); x.action_name = a["action_name"]; x.category = a["category"]; x.holdable = bool(a.get("holdable"))
@@ -153,6 +182,7 @@ class Svc(services.GameTelemetryServiceServicer):
 
     def TriggerGameAction(self, req, ctx):
         self._auth(ctx)
+        self._haengt(ctx)
         r = protos.TriggerGameActionResponse()
         name = req.action_name
         names = {a["action_name"] for a in ACTS}
@@ -163,6 +193,7 @@ class Svc(services.GameTelemetryServiceServicer):
         with LOCK:
             S["log"].append(name)
             if name in MAP: S[MAP[name]] = not S[MAP[name]]
+            elif name.startswith("v_master_mode_") and S.get("mmfest"): pass  # {"mmfest": true}: angenommen, aber ohne Wirkung
             elif name == "v_master_mode_set_nav": S["mm"] = "NAV"
             elif name == "v_master_mode_set_scm": S["mm"] = "SCM"
             elif name == "v_toggle_all_doors": S["doors"] = "CLOSED" if S["doors"] == "OPENED" else "OPENED"
@@ -175,6 +206,10 @@ class Svc(services.GameTelemetryServiceServicer):
             elif name.startswith("v_operator_mode_cycle_"):
                 L = ["FLIGHT","COMBAT","MISSILE","SCANNING","MINING","SALVAGE","REFUEL","QUANTUM_NAVIGATION"]; i = L.index(S.get("op","FLIGHT"))
                 S["op"] = L[(i + (-1 if name.endswith("back") else 1)) % len(L)]
+            elif name.startswith("v_power_set_"):  # gezielt ein- oder ausschalten: v_power_set_on, v_power_set_weapons_off ...
+                teile = name[len("v_power_set_"):].split("_")
+                feld = {"": "pwr", "weapons": "pwr_wpn", "shields": "pwr_shd", "thrusters": "pwr_eng"}.get("_".join(teile[:-1]))
+                if feld and teile[-1] in ("on", "off"): S[feld] = teile[-1] == "on"
             elif name == "v_open_all_doors": S["doors"] = "OPENED"
             elif name == "v_close_all_doors": S["doors"] = "CLOSED"
             elif name == "v_lock_all_doors": S["lock"] = "LOCKED"
@@ -185,12 +220,13 @@ class Svc(services.GameTelemetryServiceServicer):
 
 
 def control():  # Steuerung per Datei, um Szenarien umzuschalten (landed/foot)
-    import os
     while True:
-        time.sleep(0.3)
-        if os.path.exists("/tmp/mock_ctl.json"):
+        time.sleep(0.1)
+        if os.path.exists(CTL):
             try:
-                cmd = json.load(open("/tmp/mock_ctl.json")); os.remove("/tmp/mock_ctl.json")
+                cmd = json.load(open(CTL)); os.remove(CTL)
+                if "stall" in cmd:
+                    HALT["ganz"] = bool(cmd.pop("ganz", False)); HALT["bis"] = time.time() + float(cmd.pop("stall"))
                 with LOCK: S.update(cmd)
                 print("CTL", cmd, flush=True)
             except Exception as e:
@@ -200,7 +236,7 @@ def control():  # Steuerung per Datei, um Szenarien umzuschalten (landed/foot)
 threading.Thread(target=control, daemon=True).start()
 server = grpc.server(futures.ThreadPoolExecutor(8))
 services.add_GameTelemetryServiceServicer_to_server(Svc(), server)
-server.add_insecure_port("127.0.0.1:2942")
+server.add_insecure_port("127.0.0.1:" + PORT)
 server.start()
-print("mock game v2 on 2942", flush=True)
+print("mock game v2 on " + PORT, flush=True)
 server.wait_for_termination()

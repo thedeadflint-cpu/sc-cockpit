@@ -22,3 +22,5 @@ jobs:
       - name: Windows-Programm lässt sich bauen
         working-directory: quelltext/bridge
         run: GOOS=windows go vet ./... && GOOS=windows go build -o /dev/null .
+      - name: Skript „Marke umsetzen“ besteht seine Probe
+        run: bash .github/marke/test_umsetzen.sh

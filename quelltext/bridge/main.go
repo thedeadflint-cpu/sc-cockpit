@@ -1,4 +1,4 @@
-// SC Cockpit 5 – Brücke zwischen der Star-Citizen-Telemetrie und dem MFD-Dashboard.
+// SC Cockpit 5 – Brücke zwischen der Star-Citizen-Telemetrie und den Ansichten im Browser.
 // Inoffizielles Community-Werkzeug, nicht von CIG/RSI unterstützt.
 package main
 
@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.4.0"
+const version = "5.14.1"
 
 //go:embed assets
 var assets embed.FS
@@ -70,6 +70,7 @@ type App struct {
 	meta   string
 	prof   *profilStore
 	handel *handel
+	inv    *inventar
 	upd    *updater
 	mess   *messung
 	aktNr  int // zählt die Abfragen der Aktionsliste, nur die jüngste läuft weiter
@@ -405,9 +406,9 @@ func (a *App) telemetryLoop() {
 		}
 		if pass == "" {
 			if len(rejected) > 0 {
-				a.hub.setStatus("auth_failed", "Das Spiel hat die Passphrase abgelehnt. Trage die aktuelle im Menü unter Verbindung ein.")
+				a.hub.setStatus("auth_failed", "Das Spiel hat die Passphrase abgelehnt. Trage die aktuelle in den Optionen unter Verbindung ein.")
 			} else {
-				a.hub.setStatus("need_passphrase", "Keine Passphrase gefunden. Trage sie im Menü unter Verbindung ein.")
+				a.hub.setStatus("need_passphrase", "Keine Passphrase gefunden. Trage sie in den Optionen unter Verbindung ein.")
 			}
 			a.sleep(4 * time.Second)
 			if len(a.passphrases()) > len(rejected) {
@@ -448,12 +449,16 @@ func (a *App) telemetryLoop() {
 			}
 			fehler = 0
 			a.handel.frame(m)
+			a.inv.frame(m)
 			a.mess.ausgewertet(m, time.Since(now))
 			a.hub.publishFrame(m)
 		})
 		var ge *grpcErr
 		var ne net.Error
-		a.mess.ereignis("strom_ende", map[string]any{"grund": fmt.Sprint(err)})
+		a.mess.stromEnde(fmt.Sprint(err))
+		if !(errors.Is(err, errStumm) && seit(&letztes) < maxStumm) {
+			a.inv.getrennt() // wirklich zu Ende, nicht bloß stumm: Im Inventar sitzt niemand mehr „an Bord“
+		}
 		switch {
 		case errors.Is(err, errStumm) && seit(&letztes) < maxStumm: // das Spiel ist da, schickt aber nichts: Anzeige stehen lassen, neu verbinden
 			a.sleep(500 * time.Millisecond)
@@ -713,9 +718,11 @@ func main() {
 	}
 	app.handel = newHandel(app, app.path("handel.json"))
 	app.handel.uex.fertig = app.handel.preiseNeu
+	app.inv = newInventar(app, app.path("inventar.json"))
 	app.glog = newGameLog(app)
 	app.mess = newMessung(app.path("messung"))
 	app.mess.clientsN = app.hub.zaehle
+	app.mess.vorn, app.mess.monitore = vordergrund, monitorList
 	if *diag {
 		rep := app.glog.Report(app.lang(nil))
 		os.WriteFile(app.path("gamelog-test.txt"), []byte(rep), 0o644)
@@ -760,11 +767,13 @@ func main() {
 	app.srv.close() // vor dem Sichern: danach kommt keine Änderung mehr herein
 	app.prof.flush()
 	app.handel.flush()
+	app.inv.flush()
 	app.mess.schalte(false)
 	log.Printf("beendet")
 	if neustart {
 		app.prof.stilllegen() // die Dateien gehören jetzt der neuen Version
 		app.handel.stilllegen()
+		app.inv.stilllegen()
 		var extra []string
 		if offen || *noWin { // offene Anzeigen verbinden sich von selbst neu und laden die neue Fassung
 			extra = append(extra, "-kein-fenster")
@@ -778,7 +787,7 @@ func main() {
 // entpackt, soll nicht von vorn anfangen. Die Vorlage bleibt liegen.
 func adoptFrom(alt, dir string) bool {
 	// Das Kassenbuch kommt auch dann mit, wenn der Ordner schon Einstellungen hat, aber noch kein eigenes Kassenbuch.
-	uebernehmeFehlende(alt, dir, "handel.json", "uex-cache.json")
+	uebernehmeFehlende(alt, dir, "handel.json", "uex-cache.json", "inventar.json")
 	names := []string{"sc-cockpit.json", "profile.json"}
 	for _, n := range names {
 		if _, err := os.Stat(filepath.Join(dir, n)); err == nil {

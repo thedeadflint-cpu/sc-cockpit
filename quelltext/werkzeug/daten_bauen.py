@@ -6,13 +6,21 @@ Quelle ist der Community-Datensatz https://github.com/StarCitizenWiki/scunpacked
 
     python daten_bauen.py <Ordner mit den Dateien> "<Stand>" [Zielordner]
 
+Mit --geraete entsteht nichts neu: Die vorhandene schiffe.json im Zielordner bekommt nur die Angaben zu EMP und
+Quantum-Störgerät je Schiff ("emp", "qig"), alles andere bleibt, wie es ist. Dafür genügen ships.json und ship-items.json.
+So lassen sich Tabellen ergänzen, die nach dem Bau von Hand angeglichen wurden (pruefwerkzeug/spieldaten-5.0).
+
+    python daten_bauen.py <Ordner mit den Dateien> "<Stand>" [Zielordner] --geraete
+
 Die Werte sind Erwartungswerte laut Spieldaten, keine Messung aus dem Spiel.
 """
 import json, re, sys
 from pathlib import Path
 
-SRC = Path(sys.argv[1]); STAND = sys.argv[2] if len(sys.argv) > 2 else "?"
-OUT = Path(sys.argv[3]) if len(sys.argv) > 3 else Path(__file__).resolve().parent.parent / "bridge" / "assets" / "daten"
+NUR_GERAETE = "--geraete" in sys.argv
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+SRC = Path(ARGS[0]); STAND = ARGS[1] if len(ARGS) > 1 else "?"
+OUT = Path(ARGS[2]) if len(ARGS) > 2 else Path(__file__).resolve().parent.parent / "bridge" / "assets" / "daten"
 OUT.mkdir(parents=True, exist_ok=True)
 load = lambda n: json.loads((SRC / n).read_text(encoding="utf-8"))
 norm = lambda s: re.sub(r"[^a-z0-9]+", "", (s or "").lower())
@@ -24,7 +32,8 @@ def kind(dmg):
     return {"Physical": "B", "Energy": "E", "Distortion": "D"}.get(max(d, key=d.get), "") if d else ""
 
 items = load("ship-items.json")
-guns, by_name, missiles, lasers, cms, qdrv = {}, {}, {}, {}, {}, {}
+guns, by_name, missiles, lasers, cms, qdrv, emps, qigs = {}, {}, {}, {}, {}, {}, {}, {}
+zahl = lambda v: num(v) if float(v or 0) == int(float(v or 0)) else num(v, 2)  # 20 bleibt 20, 1.5 bleibt 1.5
 for it in items:
     s = it.get("stdItem") or {}; cls = (s.get("ClassName") or "").lower(); name = s.get("Name"); typ = it.get("type")
     if cls and typ == "QuantumDrive":  # auch Antriebe ohne Namen, sie stecken in Schiffen
@@ -51,6 +60,21 @@ for it in items:
     elif typ == "WeaponDefensive":
         wd = s.get("WeaponDefensive") or {}
         cms[cls] = ("D" if wd.get("Type") == "Flare" else "N", int(wd.get("Capacity") or 0))
+    elif typ == "EMP":
+        # r: Radius in m, rmin: Radius ohne Abschwächung, lad/ausl/kuehl: Laden, Auslösen, Abklingen in s, dist: Distortion-Schaden
+        e = s.get("Emp") or {}
+        if num(e.get("EmpRadius")) > 0:
+            emps[cls] = {"n": name, "s": s.get("Size", 0), "r": num(e.get("EmpRadius")), "rmin": num(e.get("MinEmpRadius")), "lad": zahl(e.get("ChargeTime")),
+                         "ausl": zahl(e.get("UnleashTime")), "kuehl": zahl(e.get("CooldownTime")), "dist": num(e.get("DistortionDamage"))}
+    elif typ == "QuantumInterdictionGenerator":
+        # damp: Reichweite des Dampeners in m, snare: Radius der Snare in m (0 = das Gerät hat keine), lad/entl/kuehl/akt: Laden, Entladen,
+        # Abklingen und Anlauf der Snare in s, zs/zd: so nah an einer Sperrzone arbeiten Snare und Dampener nicht mehr (m)
+        q = s.get("QuantumInterdictionGenerator") or {}; jm = q.get("Jammer") or {}; pu = q.get("Pulse") or {}
+        sn = num(pu.get("RadiusMeters") or q.get("InterdictionRange"))
+        if num(jm.get("JammerRange") or q.get("JammingRange")) > 0:
+            qigs[cls] = {"n": name, "damp": num(jm.get("JammerRange") or q.get("JammingRange")), "snare": sn if sn > 100 else 0, "lad": zahl(pu.get("ChargeTimeSecs")),
+                         "entl": zahl(pu.get("DischargeTimeSecs")), "kuehl": zahl(pu.get("CooldownTimeSecs")), "akt": zahl(pu.get("ActivationPhaseDurationSeconds")),
+                         "zs": num(pu.get("GreenZoneCheckRange")), "zd": num(jm.get("GreenZoneCheckRange"))}
 
 DOOR = [("rear", "Heck"), ("back", "Heck"), ("ramp", "Rampe"), ("cargo", "Fracht"), ("left", "links"), ("right", "rechts"), ("front", "Bug"), ("nose", "Bug"),
         ("top", "oben"), ("bottom", "unten"), ("side", "Seite"), ("lift", "Lift"), ("elevator", "Lift"), ("ladder", "Leiter"), ("dock", "Andockring"), ("airlock", "Schleuse")]
@@ -69,7 +93,7 @@ for sh in load("ships.json"):
     cls = sh.get("ClassName"); name = sh.get("Name")
     if not cls or not real(name): continue
     ifcs = (sh.get("FlightCharacteristics") or {}).get("IFCS") or {}; prop = sh.get("Propulsion") or {}; qt = sh.get("QuantumTravel") or {}; wy = sh.get("Weaponry") or {}
-    msl, doors, lz, cm, caps, qacc = {}, [], [], [0, 0], set(), None
+    msl, doors, lz, cm, caps, qacc, emp, qig = {}, [], [], [0, 0], set(), None, None, None
     for p in walk(sh.get("Loadout")):
         t = p.get("Type") or ""; c = (p.get("ClassName") or "").lower()
         if t.startswith("Missile.") and c in missiles: msl[c] = msl.get(c, 0) + 1
@@ -83,6 +107,10 @@ for sh in load("ships.json"):
         elif t.startswith("MiningController"): caps.add("mining")
         elif t.startswith("SalvageHead"): caps.add("salvage")
         elif t.startswith("WeaponDefensive") and c in cms: cm[0 if cms[c][0] == "D" else 1] += cms[c][1]
+        elif t.startswith("EMP") and c in emps:  # anz: so viele gleiche Geräte; fest: der Platz lässt sich nicht umrüsten
+            if emp: emp["anz"] += 1
+            else: emp = {**emps[c], "anz": 1, "fest": not p.get("Editable")}
+        elif t.startswith("QuantumInterdictionGenerator") and c in qigs: qig = qig or dict(qigs[c])
         elif "refuel" in c or "Refuel" in t: caps.add("refuel")
     mf = sh.get("Manufacturer") if isinstance(sh.get("Manufacturer"), dict) else {}
     rec = {"n": name, "m": mf.get("Code", ""), "role": sh.get("Role") or "", "crew": sh.get("Crew") or 0, "l": num(sh.get("Length"), 1), "w": num(sh.get("Width"), 1),
@@ -94,7 +122,19 @@ for sh in load("ships.json"):
            "qspeed": num(float(qt.get("Speed") or 0) / 1000), "dps": num(wy.get("PilotDps")), "alpha": num(wy.get("PilotAlpha"))}
     if lz: rec["laser"] = lz[0]; rec["lasers"] = len(lz)
     if qacc and rec["qspeed"]: rec["qacc"] = qacc  # Beschleunigung des Quantumantriebs in km/s², Anfang und Ende
+    if emp: rec["emp"] = emp   # EMP ab Werk
+    if qig: rec["qig"] = qig   # Quantum-Störgerät ab Werk: Dampener, bei der Mantis auch Snare
     ships[cls.lower()] = rec
+
+if NUR_GERAETE:  # nur die Geräte in die vorhandene Tabelle eintragen
+    ziel = OUT / "schiffe.json"; alt = json.loads(ziel.read_text(encoding="utf-8")); n = 0
+    for k, r in alt["d"].items():
+        for f in ("emp", "qig"):
+            r.pop(f, None)
+            if f in ships.get(k, {}): r[f] = ships[k][f]; n += 1
+    ziel.write_text(json.dumps(alt, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("schiffe.json:", n, "Geräte in", sum(1 for r in alt["d"].values() if "emp" in r or "qig" in r), "Schiffen ergänzt")
+    sys.exit(0)
 
 ART = {"Char_Armor_Helmet": "helm", "Char_Armor_Torso": "torso", "Char_Armor_Arms": "arme", "Char_Armor_Legs": "beine", "Char_Armor_Undersuit": "unter", "Suit": "unter",
        "Char_Armor_Backpack": "ruck", "Char_Clothing_Backpack": "ruck", "WeaponPersonal": "waffe", "FPS_Consumable": "verb", "Grenade": "verb", "FPS_Deployable": "verb",

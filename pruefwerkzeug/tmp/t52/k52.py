@@ -19,7 +19,7 @@ async def main():
         b = await p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-proxy-server"])
         ctxA, A = await page(b)
         chk("Neues Profil: Startadresse zeigt die MFD-Ansicht", await A.evaluate("!!document.getElementById('modes') && !document.getElementById('canvas')"))
-        await A.click("#bmenu"); await A.wait_for_timeout(200); await A.click("#blook"); await A.wait_for_timeout(3200)
+        await A.click("#bmenu"); await A.wait_for_timeout(200); await A.click("#llist [data-l=klassik]"); await A.wait_for_timeout(3200)
         st = await A.evaluate("({kl:" + KL + ", url:location.pathname, look:PROF.d.look, n:PROF.n})")
         chk("„Zur klassischen Ansicht“: gleiche Adresse zeigt jetzt klassisch", st == {"kl": True, "url": "/", "look": "klassik", "n": 1}, st)
         # ---------- Ruckeln

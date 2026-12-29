@@ -27,7 +27,7 @@ if (LANG === 'en') for (const k in EN) {
   const p = {rx: new RegExp(rx + '$'), order, en: EN[k]}, sp = parts[0].search(/\s/);
   if (sp > 0) { const w = parts[0].slice(0, sp); if (!PATS.has(w)) PATS.set(w, []); PATS.get(w).push(p); } else PANY.push(p);
 }
-// Das genauere Muster zuerst: mehr fester Text gewinnt (sonst griffe „GRÖSSE {0}“ vor „GRÖSSE {0#}, {1#} KÖPFE“).
+// Das genauere Muster zuerst: mehr fester Text gewinnt (sonst griffe „Ansicht: {0}“ vor „Ansicht: {0} (aktuell)“).
 for (const l of [...PATS.values(), PANY]) l.sort((a, b) => b.rx.source.length - a.rx.source.length);
 const RX_WORD = /[A-Za-zÄÖÜäöüß]{2}/;
 // T übersetzt einen deutschen Text. Schlüssel ist der deutsche Text selbst; fehlt er, bleibt er stehen.
@@ -101,15 +101,26 @@ const PROF = {
     // rev nennt den Stand, auf dem die Änderung beruht. Ist er veraltet (409), hat ein anderes Gerät das Profil geändert: dessen Stand holen.
     return this.post({n: this.n, rev: this.rev, daten: this.d}, keep).finally(() => { this.busy--; }).then(j => { if (j && j.rev) this.rev = j.rev; }).catch(e => { if (e && e.status === 409) { this.reload(); return; } this.timer = setTimeout(() => this.flush(), 4000); });
   },
-  // go lädt die Startseite neu; das Programm liefert dort die Ansicht, die im Profil steht
-  go() { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => { location.href = '/'; }); },
-  select(n) { if (n === this.n) return; const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => this.post({waehle: n})).then(() => { location.href = '/'; }).catch(() => {}); },
+  // go lädt die Startseite neu; das Programm liefert dort die Ansicht, die im Profil steht.
+  // Mit ?ansicht kommt die Auswahl der Ansicht nicht noch einmal: Sie gehört zum Start, nicht zum Wechsel.
+  go() { const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => { location.href = '/?ansicht'; }); },
+  select(n) { if (n === this.n) return; const f = this.flush(); (f && f.then ? f : Promise.resolve()).then(() => this.post({waehle: n})).then(() => { location.href = '/?ansicht'; }).catch(() => {}); },
   rename(n, name) { return this.post({n, name}).then(j => { if (j && Array.isArray(j.namen)) SCC.namen = j.namen; }); },
   copy(von, nach) { return this.post({kopiere: [von, nach]}); },
   reset(n) { return this.post({leere: n}).then(() => { if (n === this.n) location.href = '/'; }); },
   setLang(s) { return fetch('/api/sprache', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({s})}).then(() => { location.reload(); }).catch(() => {}); },
   // reload holt den Stand des Programms; eine noch nicht gesendete Änderung von hier entfällt
   reload() { clearTimeout(this.timer); this.timer = 0; location.reload(); },
+  // Eine feste Adresse (/klassik, /leitstand, /typ79c) merkt ihre Ansicht im Profil, wenn jemand sie öffnet. Lädt die Seite nur neu,
+  // etwa weil ein anderes Gerät das Profil geändert hat, schreibt sie nicht noch einmal: Sonst laden sich zwei Geräte desselben
+  // Profils, die verschiedene Ansichten zeigen, endlos gegenseitig neu. Jedes behält dann seine Adresse und seine Ansicht,
+  // im Profil steht die zuletzt geöffnete.
+  merkeAnsicht(look) {
+    if (this.d.look === look || SCC.ohne) return;
+    const nav = performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null, alt = performance.navigation; // alt: ältere Browser (Safari vor 15)
+    if ((nav ? nav.type : alt ? ['navigate', 'reload', 'back_forward'][alt.type] : 'navigate') !== 'navigate') return;
+    this.d.look = look; this.save();
+  },
   // Meldungen des Programms: ein anderes Gerät hat dieses Profil geändert, oder die Sprache wurde umgestellt
   onProfil(m) {
     if (!m) return;
@@ -148,24 +159,21 @@ const UPD = {
   onMeldung(m, knopf) {
     if (!SCC.lokal || !m) return;
     knopf.classList.toggle('neu', !!m.neu);
-    if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: im Menü unter Updates', m.neu));
+    if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: in den Optionen unter Updates', m.neu));
     if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
     this.neu = m.neu || ''; this.fehler = m.fehler || '';
   }
 };
-// Einstellungen aus Version 5.1 (im Browser gespeichert) einmalig in das noch leere Profil dieses Geräts holen
+// Einstellungen der klassischen Ansicht aus Version 5.1 (im Browser gespeichert) einmalig in das noch leere Profil dieses Geräts holen.
+// PROF.d.mfd sind Einstellungen der MFD-Ansicht, die es bis 5.9.0 gab: Ein Profil, das sie trägt, ist nicht leer.
 (function () {
   if (PROF.d.mfd || PROF.d.klassik || PROF.d.look) return;
   try {
     const g = k => { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; };
-    const mfd = g('scc5'), cfg = g('scc_cfg'), vis = g('scc_vis'), cus = g('scc_cus'), look = localStorage.getItem('scc5look');
-    if (!mfd && !cfg && !vis && !cus && !look) return;
-    if (mfd) PROF.d.mfd = mfd;
-    if (cfg || vis || cus) {
-      PROF.d.klassik = {cfg: cfg || {}, vis: vis || {}, cus: cus || {}, lv: localStorage.getItem('scc_lv') || ''};
-      for (const k of ['view', 'lock']) { const v = localStorage.getItem('scc_' + k); if (v) PROF.d.klassik[k] = v; }
-    }
-    if (look === 'klassik' || look === 'mfd') PROF.d.look = look;
+    const cfg = g('scc_cfg'), vis = g('scc_vis'), cus = g('scc_cus');
+    if (!cfg && !vis && !cus) return;
+    PROF.d.klassik = {cfg: cfg || {}, vis: vis || {}, cus: cus || {}, lv: localStorage.getItem('scc_lv') || ''};
+    for (const k of ['view', 'lock']) { const v = localStorage.getItem('scc_' + k); if (v) PROF.d.klassik[k] = v; }
     PROF.d.aus51 = true;
     PROF.save();
   } catch (e) {}
@@ -174,27 +182,49 @@ addEventListener('pagehide', () => { PROF.flush(true); });
 
 // ---------------------------------------------------------------- Messprotokoll (ab Werk aus)
 // Zählt, wie flüssig diese Anzeige läuft, und meldet es alle zehn Sekunden an das Programm. Ausgeschaltet tut es nichts.
+// Seit 5.14.0 steht dabei, unter welchen Umständen gemessen wurde: wie lange die Seite sichtbar war und den Fokus hatte,
+// wie groß Fenster und Bildschirm sind, und was die Ansicht über ihre Güte-Einstellungen sagt (MESS.lage, eine Funktion der
+// Ansicht: wenige kurze Werte, das Programm lässt nur Zahlen, Ja/Nein und kurze Wörter durch).
+// Seit 5.14.1 zählt als Hänger nur, was die Seite aufhielt, während sie durchgehend sichtbar war. Eine verdeckte Seite bremst
+// der Browser, und nach einigen Minuten friert er sie ganz ein: Diese Zeit steht als geschlafen_s in der Meldung, auch wenn die
+// Seite beim Aufwachen schon wieder sichtbar ist (weg merkt sich, dass sie seit dem vorigen Schritt verdeckt war).
 const MESS = (() => {
-  const H = {an: false, ansicht: ''};
-  let timer = 0, soll = 0, seit = 0, z = {};
+  const H = {an: false, ansicht: '', lage: null};
+  let timer = 0, soll = 0, seit = 0, z = {}, zt = 0, sicht = false, fokus = false, zs = 0, zf = 0, weg = false, schlaf = 0;
+  const SCHLAF_AB = 2000; // ms: Gewöhnlich bremst der Browser eine verdeckte Seite auf einen Schritt je Sekunde, das zählt noch nicht als Schlaf
   const leer = () => { z = {pakete: 0, bilder: 0, haenger: 0, max_hang_ms: 0, max_bild_ms: 0, neu_verbunden: 0, fehler: ''}; };
+  // Zeit im Vordergrund: Die Spanne seit dem letzten Aufruf zählt zu dem Zustand, der bis dahin galt. Erst danach gilt der neue.
+  const stand = t => { const d = t - zt; zt = t; if (sicht) zs += d; if (fokus) zf += d; sicht = !document.hidden; fokus = sicht && document.hasFocus(); };
+  const guete = () => { try { return H.lage ? H.lage() : null; } catch (e) { return null; } };
+  const r1 = ms => Math.round(ms / 100) / 10;
   const tick = () => {
     const t = performance.now(), spaet = t - soll; soll = t + 250;
-    if (!document.hidden && spaet > 300) z.haenger++; // die Seite konnte so lange auf nichts reagieren
-    if (!document.hidden && spaet > z.max_hang_ms) z.max_hang_ms = Math.round(spaet);
+    if (!document.hidden && !weg) {
+      if (spaet > 300) z.haenger++; // die Seite konnte so lange auf nichts reagieren
+      if (spaet > z.max_hang_ms) z.max_hang_ms = Math.round(spaet);
+    } else if (spaet > SCHLAF_AB) schlaf += spaet; // verdeckt, oder eben erst wieder sichtbar: Der Browser hielt die Seite an
+    weg = document.hidden;
+    stand(t);
     if (t - seit < 10000) return;
-    seit = t;
-    const m = performance.memory, o = Object.assign({ansicht: H.ansicht, verdeckt: document.hidden, speicher_mb: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, knoten: document.getElementsByTagName('*').length}, z);
+    const m = performance.memory, g = guete(), o = Object.assign({ansicht: H.ansicht, verdeckt: document.hidden, fokus, sek: r1(t - seit), sichtbar_s: r1(zs), fokus_s: r1(zf), geschlafen_s: r1(schlaf),
+      breite: Math.round(innerWidth), hoehe: Math.round(innerHeight), dpr: Math.round((devicePixelRatio || 1) * 100) / 100, schirm_b: Math.round(screen.width), schirm_h: Math.round(screen.height),
+      vollbild: !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches,
+      speicher_mb: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, knoten: document.getElementsByTagName('*').length}, z);
+    if (g) o.guete = g;
+    seit = t; zs = zf = schlaf = 0;
     leer();
     fetch('/api/messung', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(o)}).catch(() => {});
   };
   leer();
-  H.schalte = an => { if (an === H.an) return; H.an = an; clearInterval(timer); if (an) { leer(); seit = performance.now(); soll = seit + 250; timer = setInterval(tick, 250); } };
+  // Beim Einschalten beginnen alle Zähler neu, auch die der Ansicht (darum der eine Aufruf von lage, dessen Ergebnis verfällt).
+  H.schalte = an => { if (an === H.an) return; H.an = an; clearInterval(timer); if (an) { leer(); guete(); seit = performance.now(); soll = seit + 250; zt = seit; zs = zf = schlaf = 0; sicht = fokus = false; weg = document.hidden; stand(seit); timer = setInterval(tick, 250); } };
   H.paket = () => { z.pakete++; };
   H.bild = ms => { z.bilder++; if (ms > z.max_bild_ms) z.max_bild_ms = Math.round(ms * 10) / 10; };
   H.neu = () => { z.neu_verbunden++; };
   H.fehler = e => { console.error(e); if (!z.fehler) z.fehler = String(e && e.stack || e).slice(0, 300); };
   addEventListener('error', e => { if (!z.fehler) z.fehler = String(e.message || '').slice(0, 300); });
+  const wechsel = () => { if (!H.an) return; if (document.hidden) weg = true; stand(performance.now()); };
+  document.addEventListener('visibilitychange', wechsel); addEventListener('focus', wechsel); addEventListener('blur', wechsel);
   return H;
 })();
 
@@ -216,10 +246,11 @@ const STROM = (() => {
     if (es) es.close();
     roh = null; zuletzt = performance.now();
     const q = es = new EventSource(url), da = f => e => { if (q !== es) return; zuletzt = performance.now(); f(e.data); };
-    for (const k of ['s', 'a', 'g', 'e', 'u', 'd']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
+    for (const k of ['s', 'a', 'g', 'e', 'u', 'd']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); INV.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
     q.addEventListener('f', da(d => { MESS.paket(); roh = d; plane(); }));
     q.addEventListener('p', da(d => PROF.onProfil(JSON.parse(d)))); // ein anderes Gerät hat dieses Profil geändert
     q.addEventListener('h', da(() => HD.meldung()));                 // neue Buchung, neue Preise, anderer Ort
+    q.addEventListener('i', da(() => INV.meldung()));                // Inventar: neuer Blueprint, Schiff an anderem Ort
     q.addEventListener('k', da(d => PROF.onKonf(JSON.parse(d))));    // Sprache umgestellt
     q.addEventListener('m', da(d => MESS.schalte(!!JSON.parse(d).an)));
     q.addEventListener('z', da(() => {}));                           // Lebenszeichen
@@ -243,5 +274,402 @@ const RESTZEIT = {
     const q = f.vehicle.state.quantumTravel, e = Math.max(0, this.eta - this.stumm());
     q.etaSeconds = e; if (typeof this.weg === 'number') q.remainingDistanceM = this.weg * e / this.eta;
     return true;
+  }
+};
+// Warnung „Bergbau oder Bergung gewählt, aber die Energie ist aus“, für alle Ansichten gleich. Sie zeigt nur an:
+// Geschaltet wird allein durch einen Tipp des Spielers auf den Knopf, den die Ansicht dazu anbietet.
+const ENERGIE = {
+  kopf: {pp: 'Energie aus', wp: 'Waffenenergie aus'},
+  knopf: {pp: 'Energie einschalten', wp: 'Waffenenergie einschalten'},
+  txt: {pp: {mine: 'Das Kraftwerk ist abgeschaltet. Ohne Strom arbeitet der Bergbaulaser nicht.', salv: 'Das Kraftwerk ist abgeschaltet. Ohne Strom arbeiten die Bergungsköpfe nicht.'},
+    wp: {mine: 'Die Waffenenergie ist abgeschaltet. Prüfe, ob der Bergbaulaser Strom hat.', salv: 'Die Waffenenergie ist abgeschaltet. Prüfe, ob die Bergungsköpfe Strom haben.'}},
+  art: op => op === 'MINING' ? 'mine' : op === 'SALVAGE' ? 'salv' : '', // Modus des Spielers, sonst leer
+  luecke(vs) { const p = vs && vs.power; return !p ? '' : !p.powerplants ? 'pp' : !p.weapons ? 'wp' : ''; }, // pp = Kraftwerk aus, wp = Waffenenergie aus
+  // Aktion zum Knopf: gezielt einschalten, wenn das Spiel das anbietet, sonst der Umschalter
+  akt(g, kann) { const [an, um] = g === 'pp' ? ['v_power_set_on', 'v_power_toggle'] : ['v_power_set_weapons_on', 'v_power_toggle_weapons']; return kann(an) ? an : um; }
+};
+// Welche Arbeit der Platz des Spielers verlangt: 'mine' für Bergbau, 'salv' für Bergung, sonst leer. Der Modus, den das Spiel
+// meldet, geht vor der Rolle: Wer im Turm einer MOLE sitzt, ist für das Spiel Schütze, bedient aber den Bergbaulaser.
+// Ein Turm auf einem Bergbauschiff (caps aus den Schiffsdaten) gilt deshalb als Bergbauplatz, auch solange das Spiel
+// dort noch keinen Bergbaumodus meldet. Alle Ansichten fragen hier, bevor sie die Turret-Ansicht wählen.
+const PLATZ = {
+  arbeit(op, rolle, schiff) {
+    if (op === 'MINING') return 'mine';
+    if (op === 'SALVAGE') return 'salv';
+    return (rolle === 'GUNNER' || op === 'TURRET') && schiff && (schiff.caps || []).includes('mining') ? 'mine' : '';
+  }
+};
+// Die Warnleuchten des Spiels, wie die Ansichten sie zeigen: wie gesendet, mit einer Regel aus dem echten Spiel (5.6.1).
+// Meldungen zu den Triebwerken zählen nur im SCM-Modus. Im NAV-Modus und im Quantensprung gelten sie als unauffällig,
+// auch noch drei Sekunden nach dem Wechsel zurück, damit ein Nachzügler des Spiels keine Meldung auslöst.
+// Ein Fahrzeug ohne Flugmodus zeigt sie immer. Abgeschaltete Triebwerke („aus“) sind keine Störung und bleiben sichtbar.
+// Alle anderen Leuchten bleiben, wie das Spiel sie meldet. Das gilt ausdrücklich auch für den gelben Hinweis der Waffen,
+// den das Spiel selbst bei bereiten Waffen schaltet: Er soll dastehen wie im Cockpit des Spiels.
+const LEUCHTEN = {
+  nach: 3000, bis: 0, schubRuht: false,
+  neu(vs) { // einmal je Datenpaket
+    const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
+    const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
+    if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
+    this.schubRuht = nav || jetzt < this.bis;
+  },
+  // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
+  meld(vs) { const a = vs && vs.annunciators; return a && this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
+};
+
+// ---------------------------------------------------------------- Schaden am Schiffsbild
+/* Was die Schiffsbilder aller Ansichten als Schaden zeigen (seit 5.14). Das Spiel meldet dazu dreierlei: den Rumpf als eine Zahl für
+   das ganze Schiff (health), die Schildflächen (eine, zwei oder vier) und die Warnleuchten der Anlagen. Welches Teil des Rumpfs
+   beschädigt ist, meldet es nicht, auch nicht die Richtung eines Treffers. Drei Stufen, in den Optionen jeder Ansicht gleich:
+     aus      Das Schiffsbild bleibt neutral.
+     anlagen  Nur, was das Spiel meldet: die sieben Anlagen in der Farbe ihrer Warnleuchte, der Rand in der Farbe des Rumpfs.
+     voll     Dazu die Seite, auf der der Rumpf Schaden nahm. Das ist eine Schätzung, und so heißt sie in jeder Ansicht.
+   Die Schätzung: Sinkt der Rumpf, zählt der Verlust zu den Schildflächen, die gerade fallen (mindestens 1 % in anderthalb Sekunden,
+   gewichtet nach der Größe des Falls) oder leer sind (höchstens 2 %). Meldet das Spiel den Fall des Schilds erst kurz nach dem
+   Rumpf, wartet der Verlust eine halbe Sekunde darauf. Gibt es keinen Hinweis (Schild unverändert, alle Flächen leer, Zusammenstoß)
+   oder hat das Schiff nur eine Schildfläche, bleibt der Verlust ohne Seite: Dann zeigt ihn nur der Rand des ganzen Schiffs.
+   Steigt der Rumpf wieder (Reparatur), schrumpfen alle Seiten im selben Verhältnis. Die Summe aller Seiten und des Rests ohne
+   Seite ist immer der gemeldete Verlust des Rumpfs.
+   Eine Seite steht für ihren Anteil am Rumpf (bei vier Flächen ein Viertel): Hat sie davon ein Zehntel verloren, gilt sie als
+   Hinweis (orange), ab der Hälfte als Störung (rot). Am echten Spiel ist die Zuordnung ungeprüft. Sie kann danebenliegen, etwa
+   wenn Geschosse den Schild durchschlagen, ohne ihn zu senken.
+   Die Seiten gehören zu diesem Gerät und dieser Sitzung des Browsers (sessionStorage, je Fahrzeugklasse, höchstens acht): Sie
+   überstehen das Neuladen der Seite und den Wechsel der Ansicht. In das Profil schreibt die Regel nichts, und in der Demo
+   merkt sie sich nichts über das Neuladen hinaus (neu(vs, true)).
+   Die Ansichten rufen neu() einmal je Datenpaket, nach LEUCHTEN.neu(), und zeichnen, was bild() zurückgibt. */
+const SCHADEN = {
+  STUFEN: [['aus', 'Aus'], ['anlagen', 'Nur Anlagen'], ['voll', 'Anlagen und Trefferseite']],
+  ANLAGEN: ['radr', 'shld', 'pwr', 'cool', 'wpn', 'qdrv', 'thr'],
+  STROM: {pwr: 'powerplants', cool: 'coolers', thr: 'engines', wpn: 'weapons', shld: 'shieldGenerators', radr: 'sensors'},
+  SPANNE: 1500, WARTE: 500, FALL: 0.01, LEER: 0.02, HINWEIS: 0.1, ROT: 0.5,
+  cls: '', hp: null, n: 0, d: {v: 0, h: 0, l: 0, r: 0, o: 0}, spur: [], offen: [], merk: new Map(), an: null,
+  geladen: false, fluechtig: false, kennung: '', zuletzt: 0, // Sitzungsspeicher: schon gelesen, Demo, zuletzt geschriebener Stand und wann
+  stufe(w) { return w === 'aus' || w === 'anlagen' ? w : 'voll'; },
+  leer() { this.cls = ''; this.hp = null; this.n = 0; this.d = {v: 0, h: 0, l: 0, r: 0, o: 0}; this.spur.length = 0; this.offen.length = 0; this.merk.clear(); this.an = null; this.kennung = ''; this.zuletzt = 0; },
+  lade() {
+    try {
+      const j = JSON.parse(sessionStorage.getItem('sccSchaden') || 'null'), gut = v => typeof v === 'number' && isFinite(v) && v >= 0 && v <= 1;
+      if (Array.isArray(j)) for (const e of j.slice(-8)) if (Array.isArray(e) && typeof e[0] === 'string' && e[0] && e[1] && gut(e[1].hp) && e[1].d && ['v', 'h', 'l', 'r', 'o'].every(k => gut(e[1].d[k])))
+        this.merk.set(e[0], {hp: e[1].hp, d: {v: e[1].d.v, h: e[1].d.h, l: e[1].d.l, r: e[1].d.r, o: e[1].d.o}});
+    } catch (e) {}
+  },
+  merke() {
+    if (this.fluechtig) return;
+    const m = new Map(this.merk); if (this.cls && this.hp !== null) { m.delete(this.cls); m.set(this.cls, {hp: this.hp, d: this.d}); }
+    try { sessionStorage.setItem('sccSchaden', JSON.stringify([...m].slice(-8))); } catch (e) {}
+  },
+  // Die Anlagen, wie die Warnleuchten sie melden: st 0 unauffällig, 1 Hinweis, 2 Störung; aus: abgeschaltet; blink: Die Leuchte blinkt.
+  lies(vs) {
+    if (!vs) return null;
+    const a = LEUCHTEN.meld(vs), p = vs.power || null, aus = {};
+    for (const k of this.ANLAGEN) {
+      const s = a ? String(a[k] || '') : '', f = this.STROM[k];
+      aus[k] = {st: /MAJOR/.test(s) ? 2 : /MINOR/.test(s) ? 1 : 0, aus: /_OFF$/.test(s) || !!(p && f && p[f] === false), blink: /FLASHING$/.test(s)};
+    }
+    return aus;
+  },
+  // Wer das Fahrzeug verlässt, findet seine Seiten beim Wiedereinsteigen vor (je Klasse, für diese Sitzung der Seite)
+  ablegen() { if (this.cls && this.hp !== null) { this.merk.delete(this.cls); this.merk.set(this.cls, {hp: this.hp, d: Object.assign({}, this.d)}); if (this.merk.size > 8) this.merk.delete(this.merk.keys().next().value); this.merke(); } this.cls = ''; this.hp = null; this.spur.length = 0; this.offen.length = 0; },
+  /* Gewichte der Flächen für einen Verlust, null ohne Hinweis. fl: Stand der Flächen, fall: ihr Fall in der Spanne. nurFall: nur
+     fallende Flächen zählen (für Verluste, die auf den Schild warten). */
+  gewichte(fl, fall, nurFall) {
+    const n = fl.length; if (n < 2) return null;
+    const top = Math.max(...fall), g = fl.map(() => 0); let sum = 0, lo = Infinity, hi = 0;
+    if (top >= this.FALL) fall.forEach((f, i) => { if (f >= this.FALL) g[i] = f / top; });
+    if (!nurFall) fl.forEach((v, i) => { if (v <= this.LEER && !g[i]) g[i] = top >= this.FALL ? .5 : 1; }); // eine leere Fläche zählt halb, solange eine andere gerade fällt
+    for (const x of g) { sum += x; lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    if (!(sum > 0) || (lo > 0 && hi - lo < .15 * hi)) return null; // nichts, oder alle Flächen gleich: kein Hinweis auf eine Seite
+    return g.map(x => x / sum);
+  },
+  verteile(m, g) { const D = this.d; 'vhlr'.slice(0, g.length).split('').forEach((k, i) => { D[k] += m * g[i]; }); },
+  neu(vs, fluechtig) { // einmal je Datenpaket; fluechtig: Demo-Daten, sie kommen nicht in den Sitzungsspeicher
+    const jetzt = performance.now(), zahl = v => typeof v === 'number' && isFinite(v);
+    if (!this.geladen || !!fluechtig !== this.fluechtig) { if (this.geladen) this.leer(); this.geladen = true; this.fluechtig = !!fluechtig; if (!fluechtig) this.lade(); } // Wechsel zwischen Demo und Spiel: von vorn
+    this.an = this.lies(vs);
+    const hp = vs && zahl(vs.health) ? Math.max(0, Math.min(1, vs.health)) : null, cls = vs ? String(vs.className || '') : '';
+    if (hp === null) { this.ablegen(); this.n = 0; return; } // kein Fahrzeug, oder das Spiel meldet für dieses keinen Rumpf
+    const roh = vs.shields && Array.isArray(vs.shields.faces) ? vs.shields.faces : [], n = roh.length >= 4 ? 4 : roh.length >= 2 ? 2 : roh.length ? 1 : 0;
+    const fl = roh.slice(0, n).map(v => zahl(+v) ? Math.max(0, Math.min(1, +v)) : 0), D0 = {v: 0, h: 0, l: 0, r: 0, o: 0};
+    if (cls !== this.cls || this.hp === null) { // eingestiegen: Was sich seit dem Aussteigen am Rumpf getan hat, hat keine Seite
+      this.ablegen(); const m = this.merk.get(cls);
+      this.cls = cls; this.d = m ? Object.assign(D0, m.d) : D0; this.hp = m ? m.hp : 1;
+      if (hp < this.hp) { this.d.o += this.hp - hp; this.hp = hp; }
+    }
+    this.n = n;
+    const S = this.spur, D = this.d; S.push([jetzt, fl]); while (S.length > 1 && jetzt - S[0][0] > this.SPANNE) S.shift();
+    const fall = fl.map((v, i) => { let m = v; for (const e of S) if (e[1].length === n && e[1][i] > m) m = e[1][i]; return m - v; });
+    const diff = this.hp - hp;
+    if (diff < -1e-6) { const k = this.hp < 1 ? (1 - hp) / (1 - this.hp) : 0; for (const s in D) D[s] *= k; this.offen.length = 0; } // repariert
+    else if (diff > 1e-6) { const g = this.gewichte(fl, fall, false); if (g) this.verteile(diff, g); else { D.o += diff; if (n > 1) this.offen.push([jetzt, diff]); } }
+    if (this.offen.length) { // Verluste, die auf den Schild warten
+      const g = this.gewichte(fl, fall, true);
+      for (let i = this.offen.length - 1; i >= 0; i--) {
+        if (g) { const m = Math.min(this.offen[i][1], D.o); D.o -= m; this.verteile(m, g); this.offen.splice(i, 1); }
+        else if (jetzt - this.offen[i][0] > this.WARTE) this.offen.splice(i, 1);
+      }
+    }
+    this.hp = hp;
+    let sum = 0; for (const s in D) sum += D[s];
+    if (sum > 1e-9) { const k = (1 - hp) / sum; for (const s in D) D[s] *= k; } else { for (const s in D) D[s] = 0; D.o = 1 - hp; }
+    // Sitzungsspeicher: nur, wenn sich etwas getan hat, und höchstens einmal je Sekunde (unter Dauerfeuer ändert sich der Rumpf mit jedem Paket)
+    const kennung = cls + '|' + hp.toFixed(4) + '|' + D.v.toFixed(4) + D.h.toFixed(4) + D.l.toFixed(4) + D.r.toFixed(4);
+    if (kennung !== this.kennung && (!this.zuletzt || jetzt - this.zuletzt >= 1000)) { this.kennung = kennung; this.zuletzt = jetzt; this.merke(); }
+  },
+  /* Was das Schiffsbild zeigt, null in der Stufe „aus“ und ohne Fahrzeug. an: die Anlagen (lies). rumpf: Zustand des Rumpfs 0 bis 1
+     oder null. seiten: nur in der Stufe „voll“ und ab zwei Schildflächen, je Seite {k: v, h, l oder r; w: verlorener Anteil dieser
+     Seite 0 bis 1; st: 0, 1 Hinweis, 2 Störung}. ohne: Verlust ohne Seite als Anteil des ganzen Rumpfs. kenn: ändert sich genau
+     dann, wenn das Bild neu gezeichnet werden muss. */
+  bild(stufe) {
+    const s = this.stufe(stufe); if (s === 'aus' || !this.an) return null;
+    const n = this.hp !== null && this.n > 1 ? this.n : 0, D = this.d, seiten = []; let kenn = s + n, da = false;
+    if (s === 'voll' && n) for (const k of n === 4 ? 'vhlr' : 'vh') { const w = Math.min(1, D[k] * n), st = w >= this.ROT ? 2 : w >= this.HINWEIS ? 1 : 0; seiten.push({k, w, st}); kenn += st; if (st) da = true; }
+    for (const k of this.ANLAGEN) { const a = this.an[k]; kenn += '' + a.st + (a.aus ? 'a' : '') + (a.blink ? 'b' : ''); }
+    return {voll: s === 'voll', an: this.an, rumpf: this.hp, n, seiten, da, ohne: this.hp === null ? 0 : n === 4 ? D.o : n === 2 ? D.o + D.l + D.r : 1 - this.hp, kenn};
+  }
+};
+
+// ---------------------------------------------------------------- Interdiction und EMP
+// Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP. Welche das sind und was ihre Geräte ab Werk leisten, steht in den
+// Schiffsdaten (schiffe.json, Felder qig und emp; werkzeug/daten_bauen.py). Die Plätze sind fest verbaut, nur die zwei EMP der
+// Sabre Raven lassen sich umrüsten (fest: false). Das Spiel meldet für diese Geräte nichts: weder ob sie laden noch ob sie
+// laufen, und schalten lassen sie sich von hier nicht. Die Ansichten zeigen darum die Werte ab Werk, was das Spiel rundherum
+// meldet, und eine eigene Uhr (UHR), die der Spieler antippt, wenn er im Spiel auslöst.
+const GERAET = {
+  cache: new WeakMap(),
+  NAME: {snare: 'Quantum Snare', damp: 'Quantum Dampener', emp: 'EMP'},
+  KURZ: {snare: 'Snare', damp: 'Dampener', emp: 'EMP'},
+  z0: new Intl.NumberFormat(LOC, {maximumFractionDigits: 2}),
+  // Strecke: ab zwei Kilometern in km, darunter in m. Zeit in Sekunden.
+  m(v) { return v >= 2000 ? this.z0.format(v / 1000) + ' km' : this.z0.format(v) + ' m'; },
+  s(v) { return this.z0.format(v) + ' s'; },
+  // von(sd): die Geräte des Schiffs aus seinen Daten, oder null. arten: 'snare', 'emp', 'damp' in der Reihenfolge der Anzeige.
+  von(sd) {
+    if (!sd || (!sd.qig && !sd.emp)) return null;
+    let g = this.cache.get(sd);
+    if (!g) {
+      const q = sd.qig || null, e = sd.emp || null, arten = [];
+      if (q && q.snare) arten.push('snare'); if (e) arten.push('emp'); if (q) arten.push('damp');
+      g = {qig: q, emp: e, arten, reiter: q ? 'Interdiction' : 'EMP', titel: q && e ? 'EMP und Dampener' : q ? (q.snare ? 'Quantum Enforcement' : 'Quantum Dampener') : 'EMP',
+        kurz: q && e ? 'EMP + Dampener' : q ? (q.snare ? 'Interdiction' : 'Dampener') : 'EMP'};
+      this.cache.set(sd, g);
+    }
+    return g;
+  },
+  // name: wie das Gerät heißt (aus dem Spiel, wird nicht übersetzt)
+  name(g, art) { const e = g.emp; return art === 'emp' ? (e.anz > 1 ? e.anz + ' × ' : '') + e.n : g.qig.n; },
+  // werte: was das Gerät ab Werk leistet. gross = [Bezeichnung, Strecke], zeilen = [[Bezeichnung, Wert]…]; die Texte sind deutsch.
+  werte(g, art) {
+    const q = g.qig, e = g.emp;
+    if (art === 'snare') return {gross: ['Radius', q.snare], zeilen: [['Ladezeit', this.s(q.lad)], ['Entladezeit', this.s(q.entl)], ['Abklingzeit', this.s(q.kuehl)], ['Waffenruhe-Abstand', this.m(q.zs)]]};
+    if (art === 'damp') return {gross: ['Reichweite', q.damp], zeilen: [['Einschalten', 'ohne Ladezeit'], ['Waffenruhe-Abstand', this.m(q.zd)]]};
+    return {gross: ['Radius', e.r], zeilen: [['Ladezeit', this.s(e.lad)], ['Auslösezeit', this.s(e.ausl)], ['Abklingzeit', this.s(e.kuehl)], [e.anz > 1 ? 'Distortion je Gerät' : 'Distortion-Schaden', this.z0.format(e.dist)]].concat(e.fest ? [] : [['Platz', 'umrüstbar']])};
+  },
+  // teile: eine Strecke als [Zahl, Einheit] für die große Anzeige; reichweite: die Strecke, die ein Gerät abdeckt
+  teile(v) { return v >= 2000 ? [this.z0.format(v / 1000), 'km'] : [this.z0.format(v), 'm']; },
+  reichweite(g, art) { return art === 'snare' ? g.qig.snare : art === 'damp' ? g.qig.damp : g.emp.r; },
+  MM: {NAVIGATION: 'NAV', SCM: 'SCM', STEALTH: 'Stealth'}, QT: {OFF: 'Aus', IDLE: 'Bereit', ALIGNING: 'Richtet aus', TRAVELING: 'Im Sprung', COOLDOWN: 'Kühlt ab'},
+  // live: was das Spiel rundherum meldet. [Bezeichnung, Wert, Stufe ('' oder 'w')], deutsch: Die Ansicht übersetzt.
+  // Gewertet wird nur die Waffenruhezone: Dort lassen sich die Geräte nicht einsetzen. Ob sie an der Waffen-Energie oder am
+  // Flugmodus hängen, ist nicht belegt, darum stehen diese Werte ohne Wertung da.
+  live(vs, ast) {
+    const pw = vs && vs.power, q = vs && vs.quantumTravel, mm = vs && vs.masterMode, ort = ast && ast.location, zone = ort ? !!ort.armisticeZone : null, kurz = (v, p) => String(v || '').replace(p, '');
+    return [['Waffen-Energie', pw ? (pw.weapons ? 'Ein' : 'Aus') : '—', ''],
+      ['Quantumantrieb', q ? this.QT[kurz(q.state, 'QUANTUM_TRAVEL_STATE_')] || '—' : '—', ''],
+      ['Waffenruhezone', zone === null ? '—' : zone ? 'Ja' : 'Nein', zone ? 'w' : ''],
+      ['Flugmodus', mm ? (this.MM[kurz(mm.mode, 'VEHICLE_MASTER_MODE_')] || '—') + (mm.spooled ? '' : ' spoolt') : '—', '']];
+  },
+  // vorher: was vor dem Auslösen zu prüfen ist. [Bezeichnung, Wert, Art, Stufe]; Art 'live' meldet das Spiel, 'selbst' muss der
+  // Spieler prüfen, 'hinweis' ist nur zu wissen. Der Abstand zur Waffenruhezone ist der Prüfradius des Geräts (GreenZoneCheckRange):
+  // Überschneidet er eine Waffenruhezone, lässt sich das Gerät nicht einsetzen.
+  vorher(g, vs, ast) {
+    const l = this.live(vs, ast), z = [[l[0][0], l[0][1], 'live', l[0][2]]];
+    if (g.qig) z.push([l[1][0], l[1][1], 'live', l[1][2]]);
+    z.push([l[2][0], l[2][1], 'live', l[2][2]]);
+    if (g.qig) z.push([Tf('Über {0} von jeder Waffenruhezone', this.m(g.qig.snare ? g.qig.zs : g.qig.zd)), 'Selbst prüfen', 'selbst', '']);
+    if (g.emp) z.push([Tf('Eigene Staffel außerhalb {0}', this.m(g.emp.r)), 'Selbst prüfen', 'selbst', '']);
+    if (g.qig && g.qig.snare) z.push(['Aktive Snare: hohe IR- und EM-Signatur', 'Hinweis', 'hinweis', '']);
+    return z;
+  }
+};
+// Die eigene Uhr: je Gerät eine Stoppuhr, die der Spieler weiterschaltet. Sie läuft in der Anzeige mit, nicht im Spiel, und löst
+// nichts aus. Ablauf je Gerät: Stufe -> [Wort, Dauer in s (aus den Gerätedaten) oder null, Stufe nach Ablauf, Knopf, Stufe nach dem Tipp].
+// Der Stand gehört zu diesem Gerät und dieser Sitzung des Browsers (sessionStorage): Er übersteht das Neuladen der Seite, nicht den
+// Wechsel des Schiffs. In das Profil schreibt die Uhr nichts.
+const UHR = {
+  ABLAUF: {
+    snare: {ruhe: ['Aus', null, '', 'Laden gestartet', 'lad'], lad: ['Lädt auf', g => g.qig.lad, 'bereit', 'Ausgelöst', 'aktiv'], bereit: ['Geladen', null, '', 'Ausgelöst', 'aktiv'],
+      aktiv: ['Aktiv', null, '', 'Abgeschaltet', 'entl'], entl: ['Entlädt', g => g.qig.entl + g.qig.kuehl, 'ruhe', '', '']},
+    emp: {ruhe: ['Aus', null, '', 'Laden gestartet', 'lad'], lad: ['Lädt auf', g => g.emp.lad, 'bereit', 'Ausgelöst', 'kuehl'], bereit: ['Geladen', null, '', 'Ausgelöst', 'kuehl'],
+      kuehl: ['Kühlt ab', g => g.emp.ausl + g.emp.kuehl, 'ruhe', '', '']},
+    damp: {ruhe: ['Aus', null, '', 'Eingeschaltet', 'aktiv'], aktiv: ['Aktiv', null, '', 'Ausgeschaltet', 'ruhe']}},
+  cls: null, g: null, z: {},
+  lade() { try { const j = JSON.parse(sessionStorage.getItem('sccUhr') || 'null'); if (j && typeof j.cls === 'string' && j.z && typeof j.z === 'object') { this.cls = j.cls; this.z = j.z; } } catch (e) {} },
+  merke() { try { sessionStorage.setItem('sccUhr', JSON.stringify({cls: this.cls, z: this.z})); } catch (e) {} },
+  // fuer: für welches Schiff die Uhr gerade läuft. Ein anderes Schiff beginnt bei null; ohne Fahrzeug bleibt der Stand stehen.
+  fuer(cls, g) {
+    if (!cls || !g) return;
+    cls = String(cls).toLowerCase(); this.g = g;
+    if (cls !== this.cls) { const neu = this.cls !== null || Object.keys(this.z).length; this.cls = cls; this.z = {}; if (neu) this.merke(); }
+  },
+  // stand: wo das Gerät laut Uhr steht. rest und dauer in Sekunden (null: die Stufe hat keine Frist), lauf: Sekunden in dieser Stufe.
+  stand(art) {
+    const A = this.ABLAUF[art], g = this.g, jetzt = Date.now(); let z = this.z[art], neu = false;
+    if (!z || !A[z.s] || !g) z = {s: 'ruhe', t: 0};
+    for (let i = 0; i < 4; i++) { const S = A[z.s], d = S[1] ? S[1](g) : 0; if (!d || jetzt - z.t < d * 1000) break; z = {s: S[2], t: z.t + d * 1000}; neu = true; }
+    if (neu) { if (z.s === 'ruhe') delete this.z[art]; else this.z[art] = z; this.merke(); }
+    const S = A[z.s], d = S[1] ? S[1](g) : null, lauf = z.t ? Math.max(0, (jetzt - z.t) / 1000) : 0, stufen = Object.keys(A);
+    return {s: z.s, wort: S[0], dauer: d, lauf, rest: d ? Math.max(0, d - lauf) : null, anteil: d ? Math.min(1, lauf / d) : z.s === 'ruhe' ? 0 : 1, knopf: S[3], stufen: stufen.map(k => A[k][0]), i: stufen.indexOf(z.s)};
+  },
+  tipp(art) { const z = this.z[art], S = this.ABLAUF[art][z ? z.s : 'ruhe']; if (!S || !S[4]) return; if (S[4] === 'ruhe') delete this.z[art]; else this.z[art] = {s: S[4], t: Date.now()}; this.merke(); },
+  zurueck(art) { if (art === '*') { if (Object.keys(this.z).length) { this.z = {}; this.merke(); } } else if (this.z[art]) { delete this.z[art]; this.merke(); } }, // '*': alle Uhren des Schiffs
+  // zeit: die Zahl der Uhr. Mit Frist läuft sie rückwärts (was noch bleibt), sonst vorwärts (seit wann); in Ruhe ein Strich.
+  // dazu: das Wort davor, „noch“ oder „seit“ (deutsch, die Ansicht übersetzt). von: die ganze Frist, wenn es eine gibt.
+  mmss(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); },
+  zeit(st) { return st.s === 'ruhe' ? '—' : this.mmss(st.rest !== null ? Math.ceil(st.rest) : st.lauf); },
+  dazu(st) { return st.s === 'ruhe' ? '' : st.rest !== null ? 'noch' : 'seit'; },
+  von(st) { return st.dauer ? this.mmss(st.dauer) : ''; },
+  // kurz: ein Wort für das Anlagenschema: das erste Gerät, das nicht ruht, sonst „Bereit“
+  kurz(g) { for (const a of g.arten) { const st = this.stand(a); if (st.s !== 'ruhe') return [GERAET.KURZ[a], st.wort, st.s]; } return ['', 'Aus', 'ruhe']; }
+};
+UHR.lade();
+
+// ---------------------------------------------------------------- Warnungen zum Quantumantrieb
+// Für beides hat das Spiel kein Signal: weder dafür, dass eine Snare den Sprung beendet, noch dafür, dass ein Dampener ihn sperrt.
+// Erkennbar ist nur die Folge am eigenen Antrieb.
+//   Abbruch: Der Sprung endet, obwohl laut letzter Meldung noch Zeit und Strecke offen waren. Die Ursache bleibt offen: Snare,
+//     ein Hindernis oder der eigene Abbruch im Spiel sehen gleich aus. Hat der Spieler gerade von hier aus etwas geschaltet,
+//     das den Sprung beendet, gilt es als eigener Abbruch und bleibt ohne Warnung.
+//   NAV hängt: Der Flugmodus steht auf NAV und der Quantumantrieb ist an und frei (IDLE), der Modus wird aber weit länger nicht
+//     bereit, als der Antrieb zum Spulen braucht. Oder der Spieler hat von hier aus NAV gewählt und der Modus hat sich nicht
+//     geändert. Am echten Spiel ist das ungeprüft: Ob ein Dampener den Modus im Spulen hält, ist eine Annahme.
+// Die Ansichten rufen neu() einmal je Datenpaket des Spiels (nicht für fortgerechnete Pakete) und zeigen, was hier steht.
+const QWARN = {
+  REST: 5, WEG: 50000, DAUER: 3000, // ab so viel offener Zeit (s) und Strecke (m) gilt das Ende als Abbruch; so lange steht der Banner (ms)
+  r: null, ab: null, eigen: 0, navSeit: 0, wunsch: 0, nav: null,
+  leer() { this.r = null; this.ab = null; this.navSeit = 0; this.wunsch = 0; this.nav = null; },
+  // gesendet: die Ansicht schickt gerade diese Aktion ans Spiel. wirkte: das Spiel hat sie angenommen (modus: Flugmodus vorher).
+  gesendet(name) { if (/qdrive|master_mode|^v_power_(toggle|set_off)$|^v_power_(toggle|set)_thrusters|eject|emergency_exit|flightready/.test(name)) this.eigen = performance.now() + 4000; },
+  wirkte(name, modus) { if (name === 'v_master_mode_set_nav' || (name === 'v_master_mode_cycle' && /SCM$/.test(String(modus || '')))) this.wunsch = performance.now(); },
+  // neu: ein Datenpaket auswerten. opt.ab und opt.nav schalten die beiden Warnungen (Optionen der Ansicht). Antwort: {ab, nav},
+  // wahr in dem Paket, in dem die Warnung beginnt.
+  neu(f, sd, opt) {
+    const vs = f && f.vehicle && f.vehicle.state || null, q = vs && vs.quantumTravel || null, st = q ? String(q.state || '') : '', jetzt = performance.now(), aus = {ab: false, nav: false};
+    if (/TRAVELING$/.test(st)) {
+      // r: der laufende Sprung. t: letztes Paket im Sprung, tw: letztes Paket, das Zeit oder Strecke trug. Das Spiel nimmt die Restzeit
+      // früh zurück, wenn ein Sprung vorzeitig endet (Schema: „clears early if the travel ends early“): Kommt ein Paket des Sprungs
+      // ohne beide Werte, gelten die letzten noch vier Sekunden weiter.
+      const cls = vs.className || '', zahl = v => typeof v === 'number' && isFinite(v) ? v : null, eta = zahl(q.etaSeconds), weg = zahl(q.remainingDistanceM), alt = this.r;
+      if (eta === null && weg === null && alt && alt.cls === cls && jetzt - alt.tw < 4000) alt.t = jetzt;
+      else this.r = {t: jetzt, tw: jetzt, eta, weg, ziel: q.destination ? String(q.destination.displayName || q.destination.id || '') : '', cls};
+    }
+    else if (this.r) {
+      const r = this.r, still = (jetzt - r.t) / 1000, weiter = (jetzt - r.tw) / 1000; this.r = null;
+      // offene Zeit und Strecke, fortgerechnet bis jetzt: Das Spiel schweigt in langen Sprüngen manchmal für Sekunden. Nach mehr
+      // als zehn Sekunden Stille (Verbindung weg, Spiel im Menü) ist offen, wann und wie der Sprung endete: keine Warnung.
+      const rest = r.eta === null ? null : r.eta - weiter, weg = r.weg === null ? null : r.eta > 0 ? r.weg * Math.max(0, rest) / r.eta : r.weg;
+      if (vs && q && (vs.className || '') === r.cls && still <= 10 && jetzt > this.eigen && (!opt || opt.ab !== false) && (rest !== null ? rest >= this.REST && (weg === null || weg >= this.WEG) : weg !== null && weiter < 3 && weg >= 1e7)) {
+        this.ab = {t: jetzt, rest, weg, ziel: r.ziel}; aus.ab = true; }
+    }
+    if (this.ab && jetzt - this.ab.t > this.DAUER) this.ab = null;
+    const mm = vs && vs.masterMode, nav = !!mm && /NAVIGATION$/.test(String(mm.mode || '')), an = !opt || opt.nav !== false, vor = this.nav ? this.nav.art : '';
+    if (nav && !mm.spooled && /IDLE$/.test(st)) { if (!this.navSeit) this.navSeit = jetzt; } else this.navSeit = 0; // ohne Antrieb (aus, nicht verbaut) spult nichts
+    const grenze = Math.max(15, 2 * (sd && sd.qspool || 5) + 5) * 1000;
+    if (this.wunsch && nav) this.wunsch = 0;
+    if (!vs || !mm) { this.wunsch = 0; this.nav = null; }
+    else if (an && this.navSeit && jetzt - this.navSeit > grenze) this.nav = {art: 'spult', seit: this.navSeit};
+    else if (an && this.wunsch && jetzt - this.wunsch > 6000) { this.wunsch = 0; this.nav = {art: 'kein', bis: jetzt + 8000}; }
+    else if (this.nav && (!an || (this.nav.art === 'spult' ? !this.navSeit : jetzt > this.nav.bis || nav))) this.nav = null;
+    aus.nav = !!this.nav && this.nav.art !== vor;
+    return aus;
+  },
+  // Texte des großen Banners: [Kopf, Zeile]. strecke bringt Meter in die Schreibweise der Ansicht.
+  bannerText(strecke) { const a = this.ab; return ['Quantensprung abgebrochen', !a || !a.weg ? T('Mögliche Interdiction') : a.ziel ? Tf('Mögliche Interdiction. Noch {0} bis {1}', strecke(a.weg), a.ziel) : Tf('Mögliche Interdiction. Noch {0} bis zum Ziel', strecke(a.weg))]; },
+  // Texte des dezenten Hinweises: [Kopf, Zeile] oder null. navKurz: derselbe Hinweis für schmale Listen.
+  navKurz() { const n = this.nav; return !n ? '' : n.art === 'spult' ? 'NAV nicht bereit' : 'NAV ohne Wirkung'; },
+  navText() { const n = this.nav; return !n ? null : n.art === 'spult' ? ['NAV-Modus nicht bereit', Tf('Der Antrieb spult seit {0} s. Mögliche Quantum-Sperre.', Math.round((performance.now() - n.seit) / 1000))] : ['NAV-Modus nicht erreicht', T('Der Wechsel blieb ohne Wirkung. Mögliche Quantum-Sperre.')]; }
+};
+// ---------------------------------------------------------------- Abwehrhinweis und Nachfrage nach der Landung
+/* Abwehrhinweis bei Raketenwarnung: was zu tun ist, je nachdem, welche Gegenmaßnahmen an Bord sind. Eine Regel für alle
+   Ansichten. stufe: 0 = keine Warnung, 1 = eine Rakete hat uns erfasst, 2 = Rakete im Anflug. cm = {d, n}: Bestand an Decoys
+   und Noise, undefined, wo das Spiel ihn nicht meldet (es meldet ihn nur an einem Platz mit Waffensteuerung). Die Lenkart der
+   Rakete meldet das Spiel nicht. Die Texte stehen deutsch da, die Ansicht übersetzt sie beim Zeigen. */
+const ABWEHR = {
+  // Bestand aus dem Waffenteil eines Datenpakets
+  bestand(w) {
+    let d, n;
+    for (const c of (w && w.countermeasures) || []) { const t = String(c.type || '').replace(/^COUNTERMEASURE_TYPE_/, ''), a = Number(c.amount) || 0; if (t === 'DECOY') d = (d || 0) + a; else if (t === 'NOISE') n = (n || 0) + a; }
+    return {d, n};
+  },
+  // Die Schritte als Liste
+  rat(stufe, cm) {
+    const A = [], hatD = cm.d > 0, hatN = cm.n > 0, bekannt = cm.d !== undefined || cm.n !== undefined;
+    if (stufe === 0) {
+      if (!bekannt) return ['Gegenmaßnahmen meldet das Spiel nur an einem Platz mit Waffensteuerung.'];
+      A.push(hatN && hatD ? 'Bei einer Warnung: erst Noise, dann Decoys in kurzen Stößen.' : hatD ? 'Bei einer Warnung: Decoys in kurzen Stößen und ausweichen.' : hatN ? 'Bei einer Warnung: Noise setzen und ausweichen.' : 'Keine Gegenmaßnahmen an Bord. Bei einer Warnung bleibt nur Ausweichen.');
+      if (cm.d !== undefined && cm.d < 8) A.push('Decoys gehen zur Neige. Nach der Landung aufmunitionieren.');
+      return A;
+    }
+    if (!hatD && !hatN) A.push(bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : 'Gegenmaßnahmen auswerfen, falls vorhanden.');
+    if (hatN) A.push('Noise setzen. Es stört die Zielerfassung jeder Lenkart.');
+    if (hatD) A.push('Decoys in kurzen Stößen auswerfen.');
+    A.push('Quer zur Rakete drehen und boosten, nicht geradeaus fliehen.');
+    return A;
+  },
+  // Dasselbe in einem Satz, für ein Banner
+  kurz(stufe, cm) {
+    const hatD = cm.d > 0, hatN = cm.n > 0, bekannt = cm.d !== undefined || cm.n !== undefined;
+    if (!hatD && !hatN) return bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : stufe === 2 ? 'Täuschkörper auswerfen und Kurs hart ändern.' : 'Täuschkörper bereithalten.';
+    if (stufe !== 2) return 'Täuschkörper bereithalten.';
+    return hatN && hatD ? 'Noise setzen, Decoys auswerfen, quer zur Rakete boosten.' : hatN ? 'Noise setzen und quer zur Rakete boosten.' : 'Decoys auswerfen und quer zur Rakete boosten.';
+  }
+};
+/* Nachfrage „Gelandet. Wartung?“: Nach der Landung zeigt die Ansicht, was dem Schiff fehlt. Eine Regel für alle Ansichten.
+   Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen (Stationen, Raumhäfen, Landezonen) sind die
+   beste Näherung. wahl: 'zone' = nur dort, 'immer', 'aus'. Gefragt wird, wenn das Schiff seit zwei Sekunden steht, etwas
+   fehlt, der Spieler nicht „Später“ gewählt hat und er Pilot ist (nicht als Schütze oder Besatzung; fehlt die Rolle, wird
+   gefragt). Nach drei Sekunden in der Luft beginnt alles von vorn. Die Ansicht ruft neu() einmal je Datenpaket und zeigt nur
+   an: Gewartet wird im Spiel. */
+const WARTUNG = {
+  seit: 0, luft: 0, weg: false,
+  TEILE: [['pwr', () => LX('Energie', 'Power')], ['cool', () => 'Kühlung'], ['thr', () => 'Triebwerke'], ['wpn', () => 'Waffen'], ['shld', () => 'Schildgeneratoren'], ['qdrv', () => 'Quantum-Antrieb'], ['radr', () => 'Radar']],
+  leer() { this.seit = 0; this.luft = 0; this.weg = false; },
+  spaeter() { this.weg = true; },
+  // Antwort: {gelandet, bedarf, zeigen}
+  neu(f, sd, wahl) {
+    const vs = f && f.vehicle && f.vehicle.state || null, fl = vs && vs.flight || null, ins = fl && fl.instruments || null, a = f && f.actor && f.actor.state || null, jetzt = performance.now();
+    const gelandet = !!(fl && fl.state && fl.state.isLanded) && (Number(ins && ins.speed) || 0) < 2;
+    if (gelandet) { if (!this.seit) this.seit = jetzt; this.luft = 0; }
+    else { if (!this.luft) this.luft = jetzt; if (jetzt - this.luft > 3000) { this.seit = 0; this.weg = false; } }
+    const bedarf = this.bedarf(vs, ins, f && f.weapons, sd), rolle = a && typeof a.crewRole === 'string' ? a.crewRole.replace(/^ACTOR_CREW_ROLE_/, '') : 'UNSPECIFIED';
+    const hier = wahl === 'immer' || (wahl !== 'aus' && !!(a && a.location && a.location.armisticeZone));
+    return {gelandet, bedarf, zeigen: hier && gelandet && jetzt - this.seit > 2000 && !this.weg && bedarf.length > 0 && (rolle === 'PILOT' || rolle === 'UNSPECIFIED')};
+  },
+  // Was dem Schiff fehlt: [Name, Wert, Stufe] mit Stufe 'r' (dringend), 'a' (auffällig) oder ''. sd: Werksdaten des Schiffs (cm = Täuschkörper ab Werk).
+  bedarf(vs, ins, w, sd) {
+    const aus = [], z = v => { if (v === undefined || v === null) return undefined; const n = Number(v); return Number.isFinite(n) ? n : undefined; }, pz = v => Math.round(Math.max(0, Math.min(1, v)) * 100) + ' %';
+    if (!vs) return aus;
+    const hp = z(vs.health); if (hp !== undefined && hp < 0.995) aus.push(['Rumpf', pz(hp), hp < 0.5 ? 'r' : 'a']);
+    const h2 = z(ins && ins.hydrogenFuel); if (h2 !== undefined && h2 < 0.9) aus.push(['Wasserstoff', pz(h2), h2 < 0.2 ? 'r' : '']);
+    const qf = z(ins && ins.quantumFuel); if (qf !== undefined && qf < 0.9) aus.push(['Quantum', pz(qf), qf < 0.15 ? 'r' : '']);
+    const an = LEUCHTEN.meld(vs);
+    if (an) { const schlecht = this.TEILE.filter(([k]) => /MINOR|MAJOR/.test(String(an[k] || ''))).map(([, name]) => name()); if (schlecht.length) aus.push(['Störungen', schlecht.join(', '), 'a']); }
+    // Täuschkörper: unter dem Bestand ab Werk (falls bekannt), sonst unter fünf Stück
+    const cc = ABWEHR.bestand(w), cap = (sd && sd.cm) || [0, 0], wenig = (v, c) => v !== undefined && v !== null && (c ? v < c : v < 5);
+    if (wenig(cc.d, cap[0]) || wenig(cc.n, cap[1])) aus.push(['Täuschkörper', 'Decoy ' + (cc.d ?? '—') + ', Noise ' + (cc.n ?? '—'), cc.d === 0 || cc.n === 0 ? 'r' : 'a']);
+    return aus;
+  }
+};
+// Warnton zum abgebrochenen Sprung: drei fallende Doppeltöne. Ob Töne an sind, entscheidet die Ansicht.
+// Solange die Seite nach dem Laden noch nie angetippt wurde, hält der Browser jeden Ton an. Dann wird die Tonausgabe erst geweckt;
+// gelingt das nicht gleich, bleibt es still: Ein Warnton, der Minuten später beim ersten Tipp nachkäme, wäre falsch.
+const ALARMTON = {
+  ac: null,
+  sprung() {
+    try {
+      const ac = this.ac = this.ac || new (window.AudioContext || window.webkitAudioContext)(), t0 = performance.now();
+      const spiel = () => { for (let i = 0; i < 3; i++) [[880, 0], [587, .16]].forEach(([hz, ab]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .42 + ab;
+        o.type = 'square'; o.frequency.value = hz; g.gain.setValueAtTime(.07, t); g.gain.exponentialRampToValueAtTime(.0001, t + .15); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .17); }); };
+      if (ac.state === 'suspended') ac.resume().then(() => { if (performance.now() - t0 < 1500) spiel(); }, () => {}); else spiel();
+    } catch (e) {}
   }
 };

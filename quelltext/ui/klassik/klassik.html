@@ -42,9 +42,9 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;bac
   background:linear-gradient(180deg,transparent,rgb(var(--hr) / .045) 70%,rgb(var(--hr) / .10) 98%,transparent);animation:sweep 11s linear infinite}
 @keyframes sweep{to{transform:translateY(140vh)}}
 #alertGlow{position:fixed;inset:0;pointer-events:none;z-index:48;opacity:0;box-shadow:inset 0 0 12rem 2rem rgba(255,40,60,.55)}
-body.red #alertGlow{animation:alertPulse .9s ease-in-out infinite}
+body.red #alertGlow{animation:alertPulse 1s steps(1) infinite} /* zwei feste Stufen im Takt des Banners: Der Schein über das ganze Bild wird nur zweimal je Sekunde neu zusammengesetzt statt in jedem Bild */
 body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein steht, statt zu pulsieren */
-@keyframes alertPulse{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes alertPulse{0%,100%{opacity:1}50%{opacity:.45}}
 #stash{display:none}
 
 /* ---------- Layout-Rahmen (vom Skript aufgebaut) ---------- */
@@ -87,8 +87,7 @@ body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein s
 .ph .t{font-family:var(--disp);font-weight:700;font-size:1.2rem;letter-spacing:.22em;text-transform:uppercase;color:var(--holo);white-space:nowrap;
   text-shadow:0 0 .9rem rgb(var(--hr) / .55);padding-left:1rem;position:relative}
 .ph .t::before{content:"";position:absolute;left:0;top:50%;width:.45rem;height:.45rem;margin-top:-.22rem;background:var(--holo);box-shadow:0 0 .6rem var(--holo)}
-.ph .ln{flex:1;height:.7rem;min-width:2rem;border-top:1px solid rgb(var(--hr) / .35);
-  background:repeating-linear-gradient(90deg,rgb(var(--hr) / .35) 0 1px,transparent 1px 1.2rem) top/100% .45rem no-repeat;
+.ph .ln{flex:1;height:.7rem;min-width:2rem;border-top:1px solid rgb(var(--hr) / .35);position:relative;overflow:hidden;
   -webkit-mask:linear-gradient(90deg,#000,transparent);mask:linear-gradient(90deg,#000,transparent)}
 .ph .n{font-size:1.35rem;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ph .acts{display:flex;gap:.5rem;flex:none}
@@ -111,13 +110,13 @@ body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein s
 .btn.na,[data-act].xa{opacity:.3;cursor:not-allowed;filter:saturate(.3)}
 .btn .hp{position:absolute;left:0;bottom:0;height:3px;width:0;background:currentColor;box-shadow:0 0 .6rem currentColor}
 [data-act]{cursor:pointer}
-[data-act].busy{animation:busy .45s ease-in-out infinite alternate}
+[data-act].busy{animation:busy .5s ease-in-out infinite alternate}
 @keyframes busy{to{filter:brightness(1.8)}}
 [data-act].ok{animation:okFlash .6s ease-out}
 [data-act].err{animation:errFlash .7s ease-out}
 @keyframes okFlash{0%{box-shadow:0 0 0 0 rgba(59,227,143,.9);filter:brightness(2)}100%{box-shadow:0 0 0 1.2rem rgba(59,227,143,0)}}
 @keyframes errFlash{0%,40%{box-shadow:inset 0 0 0 2px var(--red);filter:hue-rotate(140deg) brightness(1.4)}100%{box-shadow:none}}
-body.locked [data-act]{pointer-events:none;opacity:.55}
+body.locked [data-act],body.locked [data-uhr],body.locked [data-uhr0]{pointer-events:none;opacity:.55}
 body.noact [data-act]:not(.always){cursor:default}
 .seg{display:flex;gap:.3rem;flex-wrap:wrap}
 .seg .btn{flex:1 1 auto;min-width:0;padding-left:.6rem;padding-right:.6rem}
@@ -144,13 +143,19 @@ header{display:grid;grid-template-columns:1fr auto;align-items:end;gap:1rem;padd
 header::after{content:"";position:absolute;left:0;bottom:-2px;width:18rem;height:3px;background:var(--holo);box-shadow:0 0 1rem var(--holo)}
 #shipName{font-family:var(--disp);font-weight:800;font-size:3.9rem;line-height:1.05;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;
   text-shadow:0 0 1.6rem rgb(var(--hr) / .35)}
-#shipSub{font-family:var(--disp);font-size:1.2rem;letter-spacing:.2em;text-transform:uppercase;color:var(--label);margin-top:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#subRow{display:flex;align-items:baseline;gap:2rem;margin-top:.4rem}
+#shipSub{font-family:var(--disp);font-size:1.2rem;letter-spacing:.2em;text-transform:uppercase;color:var(--label);flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .parts span+span{margin-left:1.2rem;padding-left:1.2rem;border-left:1px solid rgb(var(--hr) / .35)}
 #hdrRight{display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
 #hdrTop{display:flex;gap:.6rem;align-items:center}
 #pill{display:inline-flex;align-items:center;gap:.8rem;font-family:var(--disp);font-weight:700;font-size:1.15rem;letter-spacing:.18em;text-transform:uppercase;
   padding:.45rem 1.2rem .45rem 1rem;color:var(--label);border:1px solid currentColor;clip-path:polygon(0 0,calc(100% - .8rem) 0,100% .8rem,100% 100%,.8rem 100%,0 calc(100% - .8rem))}
 #pill i{width:.9rem;height:.9rem;background:currentColor;display:block;box-shadow:0 0 .8rem currentColor;animation:blinkSoft 1.6s ease-in-out infinite}
+#hdrStat{display:flex;gap:1.2rem;align-items:center}
+/* Klein und auf jedem Schirm: Temperatur und Atemluft am Platz der Figur. Bernstein, wenn es kalt oder heiß wird oder die Luft nicht atembar ist.
+   Die Angabe steht rechts in der Zeile unter dem Schiffsnamen und nimmt ihm keinen Platz: Wird es eng, kürzt sich die Zeile links von ihr. */
+#envMini{font-family:var(--disp);font-size:1.05rem;letter-spacing:.16em;text-transform:uppercase;color:var(--label);white-space:nowrap;flex:none;margin-left:auto}
+#envMini .a{color:var(--amber)}
 #clock{display:flex;align-items:baseline;gap:.8rem}
 #clock small{font-family:var(--disp);font-size:1.05rem;letter-spacing:.2em;color:var(--label);text-transform:uppercase}
 #clockTxt{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:2.6rem}
@@ -160,6 +165,7 @@ header::after{content:"";position:absolute;left:0;bottom:-2px;width:18rem;height
 .L-mhoch header{grid-template-columns:1fr;gap:.6rem}
 .L-mhoch #hdrRight{align-items:stretch;flex-direction:column-reverse}
 .L-mhoch #hdrRight>div:last-child{justify-content:space-between}
+.L-mhoch #subRow{flex-wrap:wrap;gap:.3rem 2rem} .L-mhoch #envMini{flex:1 0 100%;margin-left:0}
 .L-mhoch #hdrTop{flex-wrap:wrap} .L-mhoch #viewSeg{flex:1 1 100%}
 @container (max-width:50rem){ .ph:has(.acts) .n{display:none} }
 
@@ -192,8 +198,8 @@ body.lowmotion #sweep,body.an1 #sweep,body.lowmotion #boot,body:not(.an2) #scanS
 /* „Dezent“: keine Dauerschleifen zur Zierde. Anlassbezogenes bleibt: Quantensprung, Raketenwarnung, Warnblinken, Übergänge.
    Balken, die sich mit jedem Datenpaket ändern, springen: ihr Nachgleiten wäre sonst eine Dauer-Animation durch die Hintertür. */
 body.an1 .bar>i,body.an1 #spdBarFill,body.an1 .tank>i,body.an1 .shseg,body.an1 .zone,body.an1 #hullBody,body.an1 #rtShip{transition:none}
-body.an1 #qt.travel #route .line{animation:none}
-body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.live i,body.an1 .ph .ln,body.an1 .ph .t::before,body.an1 #scanSweep,body.an1 .beam,body.an1 .rock,body.an1 .active .spark,body.an1 .tank.in>i::after,body.an1 .tank.out>i::after,body.an1 .active .impact{animation:none!important}
+body.an1 #qt.travel #route .line::before{animation:none}
+body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.live i,body.an1 .ph .ln::before,body.an1 .ph .t::before,body.an1 #scanSweep,body.an1 .beam,body.an1 .tank.in>i::after,body.an1 .tank.out>i::after{animation:none!important}
 #flightInst{transition:opacity .5s}
 #flightInst.dimmed{opacity:.14}
 .spin{transform-box:view-box;transform-origin:500px 250px;animation:spin var(--d,90s) linear infinite}
@@ -203,7 +209,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #heroMsg b{display:block;font-family:var(--disp);font-size:4.4rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--value);margin-bottom:.8rem;text-shadow:0 0 2rem rgb(var(--hr) / .5)}
 #missile{position:absolute;left:0;right:0;top:0;display:none;background:repeating-linear-gradient(135deg,var(--red) 0 2rem,#c8202f 2rem 4rem);color:#fff;text-align:center;
   font-family:var(--disp);font-weight:900;font-size:3rem;letter-spacing:.25em;padding:.6rem 0;text-shadow:0 0 1rem #000;z-index:4}
-#missile.show{display:block;animation:blink .5s steps(1) infinite}
+#missile.show{display:block;animation:blink 1s steps(1) infinite}
 #notice{display:none;position:absolute;left:0;right:0;bottom:.6rem;z-index:5;border-left:.5rem solid var(--amber);background:rgba(36,24,4,.92);padding:1.1rem 1.4rem;font-size:1.5rem;line-height:1.35}
 #notice.show{display:block}
 #notice.err{border-color:var(--red);background:rgba(40,6,10,.92)}
@@ -259,7 +265,11 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .zone.off{fill:none;stroke:#28404f;stroke-dasharray:3 3}
 .zone.minor{fill:rgba(255,177,59,.45);stroke:var(--amber)}
 .zone.major{fill:rgba(255,61,77,.55);stroke:var(--red)}
-.zone.flash{animation:blink .6s steps(1) infinite}
+.zone.flash{animation:blink 1s steps(1) infinite}
+/* Geschätzte Trefferseite (SCHADEN in gemeinsam.js): schraffiert, damit sie sich von den gemeldeten Anlagen abhebt */
+.seite{fill:none;stroke:none} .seite.s1{fill:url(#schrA)} .seite.s2{fill:url(#schrR)}
+#defSvg{grid-column:1;grid-row:1} #defInfo{grid-column:2;grid-row:1}
+#sdNote{grid-column:1;grid-row:1;align-self:end;justify-self:start;display:none;max-width:8.5rem;font-size:1.1rem;line-height:1.15;color:var(--label);pointer-events:none} #sdNote.show{display:block} /* in der freien Ecke unter dem Schildring */
 #hullBody{transition:stroke .3s}
 .shseg{fill:none;stroke-width:9;stroke-linecap:butt;transition:stroke .25s,opacity .25s}
 .facepct{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:17px}
@@ -273,9 +283,15 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #comps b{font-weight:600}
 #dmgLog{grid-column:1/-1;font-size:1.25rem;color:var(--label);display:grid;gap:.1rem;align-content:start;overflow:hidden}
 #dmgLog b{font-family:var(--num);font-stretch:70%;color:var(--holo);margin-right:.8rem}
-#hullWarn{display:none;grid-column:1/-1;background:rgba(255,61,77,.16);border-left:.4rem solid var(--red);padding:.3rem .8rem;font-size:1.35rem;color:#ffd0d4}
+#hullWarn{display:none;flex:0 0 100%;box-sizing:border-box;margin-top:.3rem;background:rgba(255,61,77,.16);border-left:.4rem solid var(--red);padding:.3rem .8rem;font-size:1.35rem;color:#ffd0d4} /* steht in der Zeile der Schilde (#defZ), darunter: Als eigene Zeile des Rasters bekam sie den Platz der Liste und stand als hoher roter Kasten da */
 #hullWarn.show{display:block;animation:blinkSoft 1.4s ease-in-out infinite}
-@container (max-width:60rem){ #def .body{grid-template-columns:18rem 1fr;gap:1.2rem} #defInfo .big{font-size:4.2rem} #comps{grid-template-columns:1fr} #dmgLog{display:none} }
+/* Schmal (Flug, Kampf, Interdiction): Schildzeile und Panzerung stehen fest untereinander und die Liste der Anlagen rückt enger,
+   damit alle sieben Zeilen im Fenster bleiben. Vorher brach die Zeile je nach Text um und schob die letzte Anlage aus dem Fenster.
+   Bei schwer beschädigtem Rumpf steht die Warnung einzeilig und mit dem ersten Satz an der Stelle der Panzerung. */
+@container (max-width:60rem){ #def .body{grid-template-columns:18rem 1fr;gap:1.2rem} #defInfo{row-gap:.3rem} #defInfo .big{font-size:4.2rem}
+  #defZ{display:block;line-height:1.15} #armor{line-height:inherit} #shRegen,#hullWarn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #defInfo.krit #armor{display:none} #hullWarn{margin-top:.1rem;padding:.1rem .8rem;line-height:1.15} #hullWarn .lang{display:none}
+  #comps{grid-template-columns:1fr;line-height:1.1;row-gap:0} #dmgLog{display:none} }
 
 /* ---------- Tanks ---------- */
 .bar{position:relative;height:1.3rem;background:rgb(var(--hr) / .08);overflow:hidden}
@@ -298,7 +314,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .cell.off{color:#1d2f3b;border-style:dashed;background:transparent}
 .cell.minor{background:var(--amber);color:#1a0f00;border-color:var(--amber);box-shadow:0 0 2rem rgba(255,177,59,.6)}
 .cell.major{background:var(--red);color:#fff;border-color:var(--red);box-shadow:0 0 2rem rgba(255,61,77,.7)}
-.cell.flash{animation:blink .6s steps(1) infinite}
+.cell.flash{animation:blink 1s steps(1) infinite}
 #pwr{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem .8rem;align-content:center}
 .pip{display:flex;align-items:center;gap:.6rem;font-size:1.35rem;color:var(--label);white-space:nowrap;padding:.2rem .3rem}
 .pip i{width:1.2rem;height:1.2rem;border:2px solid var(--dim);display:block;flex:none;transform:rotate(45deg) scale(.8)}
@@ -320,17 +336,23 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 @keyframes shimmer{from{background-position:-40% 0}to{background-position:140% 0}}
 #qtEta,#qtDist{font-size:3.3rem;text-align:right}
 #route{grid-column:1/-1;position:relative;height:3.6rem;margin-top:.5rem}
-#route .line{position:absolute;left:1rem;right:1rem;top:1.1rem;height:2px;background:repeating-linear-gradient(90deg,rgb(var(--hr) / .5) 0 .8rem,transparent .8rem 1.4rem)}
+/* Die gestrichelte Linie liegt als eigenes Bild in der Linie, eine Strichlänge breiter. Im Sprung wandert dieses Bild (transform), das macht die
+   Grafikkarte. Vorher wanderte der Hintergrund (background-position): Das malt der Browser selbst, in jedem Bild neu. */
+#route .line{position:absolute;left:1rem;right:1rem;top:1.1rem;height:2px;overflow:hidden}
+#route .line::before{content:"";position:absolute;top:0;bottom:0;left:-1.4rem;right:0;background:repeating-linear-gradient(90deg,rgb(var(--hr) / .5) 0 .8rem,transparent .8rem 1.4rem)}
 #route .done{position:absolute;left:1rem;top:1.1rem;height:2px;width:0;background:var(--violet);box-shadow:0 0 .8rem var(--violet)}
 #route .node{position:absolute;top:.55rem;width:1.2rem;height:1.2rem;border:2px solid var(--holo);transform:rotate(45deg);background:var(--void)}
 #route .node.a{left:.4rem}
 #route .node.b{right:.4rem;border-color:var(--violet)}
-#route .ship{position:absolute;top:.35rem;left:1rem;width:0;height:0;border-left:1.4rem solid var(--value);border-top:.8rem solid transparent;border-bottom:.8rem solid transparent;
-  margin-left:-.7rem;filter:drop-shadow(0 0 .6rem var(--violet));transition:left .4s linear}
+/* Das Schiff auf der Strecke: Die Schiene (.ship) reicht von Knoten zu Knoten und wird um den Fortschritt in Prozent ihrer Breite verschoben (transform).
+   Vorher wanderte left, und der Browser vermaß im Sprung das Fenster in jedem Bild neu. */
+#route .ship{position:absolute;top:.35rem;left:16px;right:16px;height:0;pointer-events:none;transition:transform .4s linear}
+#route .ship::before{content:"";position:absolute;left:0;top:0;width:0;height:0;border-left:1.4rem solid var(--value);border-top:.8rem solid transparent;border-bottom:.8rem solid transparent;
+  margin-left:-.7rem;filter:drop-shadow(0 0 .6rem var(--violet))}
 #route .la,#route .lb{position:absolute;top:1.9rem;font-size:1.3rem;line-height:1.3;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
 #route .la{left:0;color:var(--label)} #route .lb{right:0;color:var(--violet);text-align:right}
-#qt.travel #route .line{animation:dash .6s linear infinite}
-@keyframes dash{to{background-position:1.4rem 0}}
+#qt.travel #route .line::before{animation:dash .6s linear infinite}
+@keyframes dash{to{transform:translateX(1.4rem)}}
 @container (max-width:70rem){ #qt .body{grid-template-columns:1fr auto auto;row-gap:.6rem} .qb{grid-column:1/-1;grid-row:2;grid-template-columns:auto 1fr auto 1fr} #route{grid-row:3} }
 
 /* ---------- Flugsteuerung ---------- */
@@ -385,6 +407,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 .heart{width:1.5rem;height:1.5rem;background:var(--red);transform:rotate(45deg);display:inline-block;margin-left:.4rem;box-shadow:0 0 1.2rem var(--red);
   animation:beat var(--beat,.8s) ease-out infinite}
 @keyframes beat{0%{transform:rotate(45deg) scale(1);opacity:1}15%{transform:rotate(45deg) scale(1.35)}40%{transform:rotate(45deg) scale(.9);opacity:.6}100%{transform:rotate(45deg) scale(.9);opacity:.45}}
+body.ohnePuls .heart{animation:none} /* Optionen, „Puls-Animation“ aus: Das Herz steht still */
 #hrSpark{width:100%;height:3.6rem;display:block;margin-top:.2rem}
 .tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.7rem 1.2rem;align-content:start}
 .tiles div{min-width:0;padding-left:.9rem;border-left:2px solid rgb(var(--hr) / .22)}
@@ -396,9 +419,8 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #char .body{display:grid;grid-template-columns:38rem 1fr;grid-template-rows:1fr auto auto;gap:1.2rem 1.6rem}
 #charLeft{grid-column:1;grid-row:1} #doll{grid-column:2;grid-row:1} #slots{grid-column:1/-1;grid-row:2} #gearBox{grid-column:1/-1;grid-row:3;min-height:0}
 #gearBox>.lbl{margin-bottom:.5rem}
-#dollVisor{fill:var(--holo);opacity:.9} #dollCore{fill:#eaf8ff}
-body:not(.an2) #dollScan{display:none}
-.bp polygon{stroke-linejoin:round}
+#dollHolo,#dollPuls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none} /* die Figur als Hologramm, gemalt von holoMale() */
+#dollPuls{display:none} #dollPuls.hat{display:block;animation:blinkSoft 1s ease-in-out infinite} /* schwer verletzte Körperteile liegen noch einmal als Licht darüber, das einmal je Sekunde nachlässt */
 .ring{position:relative;width:100%;aspect-ratio:1;max-width:16rem;margin:0 auto}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring .rv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -413,14 +435,8 @@ body:not(.an2) #dollScan{display:none}
 #doll{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
 #dollSvg{position:absolute;inset:0;height:100%;width:100%;overflow:visible}
 #doll{position:relative}
-.bp{fill:rgb(var(--hr) / .07);stroke:rgb(var(--hr) / .75);stroke-width:2;transition:fill .3s}
-.bp.armored{fill:rgb(var(--hr) / .16)}
-.bp.inj-minor{fill:rgba(255,177,59,.55);stroke:var(--amber)}
-.bp.inj-moderate{fill:rgba(255,122,46,.6);stroke:var(--orange)}
-.bp.inj-severe{fill:rgba(255,61,77,.65);stroke:var(--red);animation:blinkSoft 1s ease-in-out infinite}
-.scan{fill:url(#scanGrad);opacity:.5}
 .co line,.co polyline{fill:none;stroke:rgb(var(--hr) / .55);stroke-width:1.3}
-.co circle{fill:#52d9ff}
+.co circle{fill:var(--holo)}
 .co .cl{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.16em;fill:var(--label)}
 .co .cs{font-family:var(--num);font-stretch:72%;font-weight:600;font-size:24px;fill:var(--dim)}
 .co.ok .cs{fill:#3be38f}
@@ -500,7 +516,7 @@ body:not(.an2) #dollScan{display:none}
 .L-mhoch #hero,.L-mquer #hero{padding-bottom:.8rem}
 .L-mhoch #char #doll,.L-mquer #char #doll{min-height:40rem}
 
-@keyframes blink{50%{opacity:.25}}
+@keyframes blink{50%{opacity:.25}} /* Warnungen blinken in allen Stufen höchstens einmal je Sekunde: Schutz lichtempfindlicher Menschen, nicht schneller stellen */
 @keyframes blinkSoft{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#boot,#sweep{display:none}}
 
@@ -545,7 +561,7 @@ body[data-view=turret] :is(#comps,#dmgLog,#cms,#opSeg,#shipZones .zone){display:
   clip-path:polygon(.7rem 0,100% 0,100% calc(100% - .7rem),calc(100% - .7rem) 100%,0 100%,0 .7rem);transition:background .2s,color .2s}
 .mt svg{width:1.7rem;height:1.7rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .mt span{font-family:var(--disp);font-weight:700;font-size:.92rem;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.L-hoch .mt{gap:.3rem}.L-hoch .mt svg{width:1.5rem;height:1.5rem}.L-hoch .mt span{letter-spacing:.02em;font-size:.82rem} /* zwölf Reiter auf 1080 Punkten */
+.L-hoch .mt{gap:.25rem}.L-hoch .mt svg{width:1.4rem;height:1.4rem}.L-hoch .mt span{letter-spacing:0;font-size:.76rem} /* dreizehn Reiter auf 1080 Punkten, der längste heißt „Inventory“ */
 .mt:hover{color:var(--value);background:linear-gradient(180deg,rgb(var(--hr) / .18),rgb(var(--hr) / .05))}
 .mt.on{color:#04131c;background:var(--holo);border-bottom-color:var(--holo);box-shadow:0 0 1.6rem rgb(var(--hr) / .55)}
 .mt.on::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:250% 100%;animation:tabShine .7s ease-out}
@@ -577,6 +593,11 @@ body[data-view=turret] :is(#comps,#dmgLog,#cms,#opSeg,#shipZones .zone){display:
 .trd1{display:block;width:100%;height:18rem;font-family:var(--num);--hdl:var(--label);--hdg:rgb(var(--hr) / .2);--hdr:var(--red)}
 .tra{font-size:1.25rem;color:var(--value);min-height:1.8rem;border-bottom:1px solid rgb(var(--hr) / .3);padding:.2rem 0 .5rem}
 
+/* ---------- Inventar: nutzt die Bausteine des Trading-Reiters ---------- */
+.trb input{font:inherit;font-size:1.25rem;color:var(--value);background:#04111a;border:1px solid rgb(var(--hr) / .45);padding:.4rem .6rem;min-height:2.4rem;flex:1 1 9rem;min-width:7rem;max-width:24rem;cursor:text;user-select:text;-webkit-user-select:text}
+.trb input::placeholder{color:var(--label)}.trb input:focus-visible{outline:2px solid var(--holo);outline-offset:-2px}
+.trr .w{grid-column:1 / -1}.trr .li{text-align:left}.trr .re{text-align:right}.trr .d{color:var(--label)}
+
 /* ---------- Moduswechsel-Einblendung ---------- */
 #modefx{position:fixed;left:0;right:0;top:38%;height:22vh;z-index:54;pointer-events:none;display:none;align-items:center;justify-content:center;gap:2.4rem;
   background:linear-gradient(180deg,transparent,rgb(var(--hr) / .16) 20%,rgba(1,4,9,.86) 50%,rgb(var(--hr) / .16) 80%,transparent);
@@ -601,11 +622,13 @@ body.shake #canvas{animation:shake .32s linear}
 .L-mhoch #ver,.L-mquer #ver{position:static;padding:.2rem 1.2rem 1rem;font-size:10px}
 
 /* Paneel-Details: wandernde Kopf-Linie, Datenpuls, Störbild bei Warnung */
-.ph .ln{animation:lnMove 14s linear infinite}
-@keyframes lnMove{to{background-position:12rem 0}}
+/* Die Striche der Kopflinie liegen als eigenes Bild in der Linie, zehn Strichabstände breiter. In „Voll“ wandert dieses Bild (transform), das
+   macht die Grafikkarte. Bis 5.12 wanderte der Hintergrund (background-position): Das malte der Browser in jedem Bild neu, für jedes Fenster. */
+.ph .ln::before{content:"";position:absolute;top:0;left:-12rem;right:0;height:.45rem;background:repeating-linear-gradient(90deg,rgb(var(--hr) / .35) 0 1px,transparent 1px 1.2rem);animation:lnMove 14s linear infinite}
+@keyframes lnMove{to{transform:translateX(12rem)}}
 .ph .t::before{animation:tPulse 2.6s ease-in-out infinite;animation-delay:calc(var(--i,0)*-.37s)}
 @keyframes tPulse{0%,70%,100%{opacity:1;transform:none}80%{opacity:.25;transform:scale(1.9)}}
-.pnl.warn .body{animation:pnlGlitch .45s steps(3) 2}
+.pnl.warn .body{animation:pnlGlitch .45s steps(3) 1}
 @keyframes pnlGlitch{0%{transform:none;filter:none}33%{transform:translateX(.35rem);filter:hue-rotate(-30deg) brightness(1.5)}66%{transform:translateX(-.3rem)}100%{transform:none;filter:none}}
 
 /* ---------- Layout bearbeiten ---------- */
@@ -626,38 +649,51 @@ body.edit #editbar{display:flex}
 #editbar span{font-size:1.4rem;color:var(--label);white-space:nowrap}
 #editbar .btn{min-height:2.8rem}
 
-/* ---------- Optionen ---------- */
-#opt{position:fixed;right:0;top:0;bottom:0;width:min(100vw,max(320px,44rem));z-index:58;display:none;flex-direction:column;cursor:default;
-  background:linear-gradient(180deg,rgba(4,20,32,.98),rgba(1,6,12,.98));border-left:1px solid var(--holo);box-shadow:-2rem 0 6rem rgba(0,0,0,.7);font-size:max(13px,1.45rem)}
-#opt.show{display:flex;animation:optIn .3s cubic-bezier(.2,.8,.2,1)}
+/* ---------- Optionen ----------
+   Gerüst und Inhalt der Leiste stehen im gemeinsamen Teil (ui/optionen.js), hier ihr Aussehen in der klassischen Ansicht. */
+#opt{width:min(100vw,max(320px,44rem));background:linear-gradient(180deg,rgba(4,20,32,.98),rgba(1,6,12,.98));border-left:1px solid var(--holo);box-shadow:-2rem 0 6rem rgba(0,0,0,.7);font-size:max(13px,1.45rem)}
+#opt.show{animation:optIn .3s cubic-bezier(.2,.8,.2,1)}
 @keyframes optIn{from{transform:translateX(100%)}to{transform:none}}
-#optHead{display:flex;align-items:center;justify-content:space-between;padding:1.2rem 1.6rem;border-bottom:1px solid rgb(var(--hr) / .3)}
+#optHead{padding:1.2rem 1.6rem;border-bottom:1px solid rgb(var(--hr) / .3)}
 #optHead b{font-family:var(--disp);font-weight:800;font-size:max(15px,1.8rem);letter-spacing:.2em;text-transform:uppercase;color:var(--holo)}
-#optBody{overflow-y:auto;padding:.6rem 1.6rem 2.4rem;scrollbar-width:thin;scrollbar-color:rgb(var(--hr) / .4) transparent}
-#opt h4{font-family:var(--disp);font-weight:700;font-size:max(11px,1.1rem);letter-spacing:.2em;text-transform:uppercase;color:var(--holo);margin:1.8rem 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid rgb(var(--hr) / .2)}
+#optNav{gap:.4rem;padding:.8rem 1.6rem;border-bottom:1px solid rgb(var(--hr) / .2)}
+#optNav button{font-family:var(--disp);font-weight:700;font-size:max(9px,.9rem);letter-spacing:.12em;text-transform:uppercase;color:var(--label);background:rgba(0,0,0,.3);border:1px solid rgb(var(--hr) / .25);padding:.3rem .7rem;min-height:max(24px,2.3rem)}
+#optNav button:hover{color:var(--holo);border-color:rgb(var(--hr) / .6)}
+#optNav button.on{color:#04131c;background:var(--holo);border-color:var(--holo)}
+#optBody{padding:0 1.6rem 2.4rem;scrollbar-width:thin;scrollbar-color:rgb(var(--hr) / .4) transparent}
+#opt section{padding-top:1.6rem}
+#opt h4{font-family:var(--disp);font-weight:700;font-size:max(11px,1.1rem);letter-spacing:.2em;text-transform:uppercase;color:var(--holo);margin:0 0 .7rem;padding-bottom:.4rem;border-bottom:1px solid rgb(var(--hr) / .2)}
+#opt h5{font-family:var(--disp);font-weight:700;font-size:max(10px,1rem);letter-spacing:.16em;text-transform:uppercase;color:var(--label);margin:1.2rem 0 .5rem}
 #opt p{color:var(--label);font-size:max(12px,1.3rem);line-height:1.4;margin:.4rem 0 .8rem}
+#opt p.ostat{color:var(--value)}
+#opt p.warn{color:var(--amber)}
+#optSag{padding:.9rem 1.6rem;color:var(--value);background:#04131c;border-top:1px solid var(--holo)}
+#optSag.warn{color:var(--amber);border-top-color:var(--amber)}
 #opt .btn{font-size:max(10px,1rem);min-height:max(32px,3rem)}
-#opt select{font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem;width:100%}
-.orow{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.45rem .2rem;border-bottom:1px solid rgb(var(--hr) / .08);cursor:pointer}
-.orow:hover{background:rgb(var(--hr) / .06)}
-.orow u{text-decoration:none;flex:none;width:max(34px,3.6rem);height:max(18px,1.8rem);border:1px solid var(--dim);position:relative;background:rgba(0,0,0,.3)}
-.orow u::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:40%;background:var(--dim);transition:left .2s,background .2s}
-.orow.on u{border-color:var(--green);background:rgba(59,227,143,.16)}
-.orow.on u::after{left:calc(60% - 2px);background:var(--green)}
-.orow small{color:var(--dim);margin-left:.6rem}
-.ochips{display:flex;flex-wrap:wrap;gap:.5rem}
-.ochip{font:inherit;font-size:max(11px,1.2rem);color:var(--value);background:rgba(0,0,0,.3);border:1px solid var(--dim);padding:.45rem .9rem;cursor:pointer;display:flex;align-items:center;gap:.6rem}
-.ochip i{width:1.2em;height:1.2em;display:block}
-.ochip.on{border-color:var(--holo);box-shadow:0 0 1rem rgb(var(--hr) / .4)}
-.obtns{display:flex;flex-wrap:wrap;gap:.6rem;margin:.5rem 0}
-.obtns label{align-self:center;font-size:1.4rem}
-#opt input:is([type=text],[type=number]){font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem;flex:1 1 12rem;min-width:0}
+#opt select{font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem}
+#opt .orow{gap:1rem;padding:.45rem .2rem;border-bottom:1px solid rgb(var(--hr) / .08)}
+#opt .orow:hover{background:rgb(var(--hr) / .06)}
+#opt .orow.fest{opacity:.55}
+#opt .orow.fest:hover{background:none}
+#opt .orow u{width:max(34px,3.6rem);height:max(18px,1.8rem);border:1px solid var(--dim);position:relative;background:rgba(0,0,0,.3)}
+#opt .orow u::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:40%;background:var(--dim);transition:left .2s,background .2s}
+#opt .orow.on u{border-color:var(--green);background:rgba(59,227,143,.16)}
+#opt .orow.on u::after{left:calc(60% - 2px);background:var(--green)}
+#opt .orow small{color:var(--dim);font-size:.88em;line-height:1.3}
+#opt .ochips{gap:.5rem}
+#opt .ochip{font:inherit;font-size:max(11px,1.2rem);color:var(--value);background:rgba(0,0,0,.3);border:1px solid var(--dim);padding:.45rem .9rem;gap:.6rem}
+#opt .ochip i{width:1.2em;height:1.2em}
+#opt .ochip.on{border-color:var(--holo);box-shadow:0 0 1rem rgb(var(--hr) / .4)}
+#opt .obtns{gap:.6rem;margin:.5rem 0}
+#opt label{color:var(--label);font-size:max(12px,1.3rem)}
+#opt .ofeld{margin-top:.8rem}
+#opt input:is([type=text],[type=number]){font:inherit;color:var(--value);background:#04131c;border:1px solid rgb(var(--hr) / .5);padding:.5rem .8rem}
 #opt input[type=text]::placeholder{color:var(--dim)}
-#opt .obtns select{width:auto;flex:1 1 12rem;min-width:0}
+#opt :focus-visible{outline:2px solid var(--value);outline-offset:1px}
 
 /* ---------- Hero-Zusätze ---------- */
 #spdBarFill{transition:width .2s linear}
-#stall{animation:blink .4s steps(1) infinite}
+#stall{animation:blink 1s steps(1) infinite}
 #thrCard{position:absolute;left:50%;top:1rem;transform:translateX(-50%);z-index:5;width:min(60rem,92%);display:none;padding:1rem 1.4rem 1.1rem;
   background:linear-gradient(180deg,rgba(48,6,12,.96),rgba(20,2,6,.96));border:1px solid var(--red);box-shadow:0 0 3rem rgba(255,61,77,.4);
   clip-path:polygon(1.2rem 0,100% 0,100% calc(100% - 1.2rem),calc(100% - 1.2rem) 100%,0 100%,0 1.2rem)}
@@ -666,7 +702,7 @@ body.edit #editbar{display:flex}
 #thrCard.warm{background:linear-gradient(180deg,rgba(46,30,4,.96),rgba(20,13,2,.96));border-color:var(--amber);box-shadow:0 0 3rem rgba(255,182,55,.3)}
 #thrCard.warm h3{color:var(--amber);animation:none!important;opacity:1!important}
 #thrCard.warm ol{color:#ffeccb} #thrCard.warm small{color:#cfae6e}
-#thrCard h3{font-family:var(--disp);font-size:1.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;animation:blink .5s steps(1) infinite}
+#thrCard h3{font-family:var(--disp);font-size:1.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--red);margin-bottom:.5rem;animation:blink 1s steps(1) infinite}
 #thrCard ol{margin:0 0 0 2rem;font-size:1.6rem;line-height:1.4;color:#ffe3e6}
 #thrCard small{display:block;margin-top:.5rem;font-size:1.2rem;color:#d79aa1}
 #missile.show~#thrCard.show{top:5.6rem}
@@ -698,7 +734,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #thrTop{display:grid;grid-template-columns:9rem 1fr;gap:1.2rem;align-items:center}
 #thrSvg{width:100%;display:block;overflow:visible}
 #thrState{font-family:var(--disp);font-weight:800;font-size:1.9rem;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;color:var(--green)}
-#threat.hot #thrState{color:var(--red);animation:blink .5s steps(1) infinite}
+#threat.hot #thrState{color:var(--red);animation:blink 1s steps(1) infinite}
 #threat.warm #thrState{color:var(--amber)}
 .thrRing{fill:none;stroke:rgb(var(--hr) / .35);stroke-width:1}
 #thrIn{fill:none;stroke:var(--red);stroke-width:2.5;opacity:0}
@@ -734,13 +770,16 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 /* ---------- Raketen ---------- */
 #mslHead{display:flex;gap:2.4rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:.6rem}
 #mslHead .big{font-size:4rem}
-.mrow{display:grid;grid-template-columns:3.6rem minmax(0,1fr) 6rem 4.4rem 7rem 10rem 8rem;white-space:nowrap;gap:.9rem;align-items:center;font-size:1.4rem;padding:.3rem 0;border-bottom:1px solid rgb(var(--hr) / .1)}
+.mrow{display:grid;grid-template-columns:3.9rem minmax(0,1fr) 6rem 4.4rem 7rem 10rem 8rem;white-space:nowrap;gap:.9rem;align-items:center;font-size:1.4rem;padding:.3rem 0;border-bottom:1px solid rgb(var(--hr) / .1)}
 .mrow.mh{font-family:var(--disp);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--label);border:0}
 .mrow b{font-family:var(--num);font-stretch:72%;font-weight:600;font-size:1.9rem;text-align:right}
 .mrow .cnt{font-size:2.4rem;color:var(--holo)}
+.mrow b.mio{font-size:1.5rem} /* siebenstelliger Schaden (Torpedo der Polaris): kleiner gesetzt, sonst passt er in keine der beiden Fassungen */
 .trk{font-family:var(--disp);font-weight:800;font-size:.9rem;letter-spacing:.1em;text-align:center;padding:.1rem .3rem;border:1px solid currentColor}
 .trk.IR{color:var(--orange)} .trk.EM{color:var(--violet)} .trk.CS{color:var(--holo)}
-@container (max-width:58rem){ .mrow{grid-template-columns:3rem minmax(0,1fr) 5.4rem 5.6rem 8.2rem} .mrow>:nth-child(4),.mrow>:nth-child(7){display:none} }
+/* schmale Fassung, sie steht in allen üblichen Layouts. Die Breiten sind ausgemessen (Leitstand braucht mehr als Klassik): „16×“ 3,73rem, „980.000“ 5,9rem, „Aufschalten“ mit enger Laufweite 7,42rem.
+   Feste Spalten und Lücken ergeben zusammen 25,8rem; wer eine Spalte verbreitert, nimmt es dem Namen der Rakete weg. */
+@container (max-width:58rem){ .mrow{grid-template-columns:3.9rem minmax(0,1fr) 5.4rem 6.1rem 7.6rem;gap:.7rem} .mrow>:nth-child(4),.mrow>:nth-child(7){display:none} .mrow.mh{letter-spacing:.04em} }
 
 /* ---------- Scanner ---------- */
 #scan .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
@@ -764,34 +803,43 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .L-mhoch #scan .body,.L-mquer #scan .body{grid-template-rows:auto auto} .L-mhoch #scanSvg,.L-mquer #scanSvg{height:auto;max-height:34rem}
 
 /* ---------- Bergbau, Bergung, Betankung ---------- */
-#mine .body,#salv .body,#refuel .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
-#mineLeft,#salvLeft,#refLeft{display:flex;flex-direction:column;gap:.8rem;min-height:0;min-width:0}
-#mineSvg,#salvSvg{width:100%;flex:1 1 0;min-height:10rem;display:block;overflow:visible}
-.beam{stroke:var(--amber);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--amber));stroke-dasharray:14 8;animation:beam .35s linear infinite;opacity:.15;transition:opacity .4s}
-.active .beam{opacity:1}
+#salv .body,#refuel .body{display:grid;grid-template-columns:minmax(0,1fr) 34rem;grid-template-rows:minmax(0,1fr);gap:2rem}
+#salvLeft,#refLeft{display:flex;flex-direction:column;gap:.8rem;min-height:0;min-width:0}
+#salvSvg{width:100%;flex:1 1 0;min-height:10rem;display:block;overflow:visible}
+/* Bergbau zeigt nur Tasten: Laser, Gestein und Ladung meldet das Spiel nicht. Zwölf Spalten: die Module zu dritt in einer Zeile,
+   darunter Laserart, Tempolimit und Abwurf. Auf dem Monitor wachsen die Tasten mit dem Fenster, bis sie bequem zu treffen sind;
+   im schmalen Fenster stehen Laserart, Tempolimit und Abwurf untereinander. */
+#mine .body{display:flex;flex-direction:column;gap:.8rem;padding-bottom:.3rem}
+#mine .modecall,#mine .srcNote{flex:none;margin-top:0}
+#mineCtl{grid-template-columns:repeat(12,1fr)}
+#mineCtl .btn{grid-column:span 4}
+#mineCtl .btn[data-hold]{grid-column:span 2}
+.L-hoch #mineCtl,.L-quer #mineCtl{flex:0 1 auto;min-height:0;grid-template-rows:auto minmax(3.4rem,8rem) auto minmax(3.4rem,8rem)}
+.L-hoch #mineCtl .btn,.L-quer #mineCtl .btn{min-height:0}
+@container (max-width:60rem){
+  #mineCtl .btn[data-hold]{grid-column:span 6}
+  #mineCtl .btn[data-act="v_toggle_mining_laser_type"],#mineCtl .btn.danger{grid-column:1/-1}
+  .L-hoch #mineCtl,.L-quer #mineCtl{grid-template-rows:auto minmax(3.4rem,8rem) auto repeat(3,minmax(3.4rem,8rem))}
+}
+.beam{stroke:var(--amber);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 6px var(--amber));stroke-dasharray:14 8;animation:beam .35s linear infinite;animation-play-state:paused;opacity:.15;transition:opacity .4s}
+.active .beam{opacity:1;animation-play-state:running} /* der Strich wandert nur, solange der Strahl an ist: Als Strich im Bild rechnet ihn der Browser in jedem Bild neu */
 @keyframes beam{to{stroke-dashoffset:-22}}
-.rock{fill:rgb(var(--hr) / .06);stroke:var(--label);stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:rock 60s linear infinite}
-@keyframes rock{to{transform:rotate(360deg)}}
-.spark{fill:var(--amber);opacity:0}
-.active .spark{animation:sparkFly .7s ease-out infinite}
-@keyframes sparkFly{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
-.used{animation:okFlash .6s ease-out}
 .tank{flex:1 1 0;min-height:8rem;position:relative;border:1px solid rgb(var(--hr) / .4);background:rgba(0,0,0,.3);overflow:hidden;
   clip-path:polygon(1rem 0,100% 0,100% calc(100% - 1rem),calc(100% - 1rem) 100%,0 100%,0 1rem)}
-.tank>i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,rgb(var(--hr) / .2),rgb(var(--hr) / .55));transition:width .5s}
+.tank>i{position:absolute;left:0;top:0;bottom:0;width:0;overflow:hidden;background:linear-gradient(90deg,rgb(var(--hr) / .2),rgb(var(--hr) / .55));transition:width .5s}
 .tank.q>i{background:linear-gradient(90deg,rgba(185,139,255,.2),rgba(185,139,255,.6))}
-.tank>i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(100deg,transparent 0 1.6rem,rgba(255,255,255,.14) 1.6rem 2.2rem);background-size:4.5rem 100%;opacity:0}
+.tank>i::after{content:"";position:absolute;inset:0 0 0 -4.5rem;background:repeating-linear-gradient(100deg,transparent 0 1.6rem,rgba(255,255,255,.14) 1.6rem 2.2rem);background-size:4.5rem 100%;opacity:0} /* eine Kachel breiter als der Füllstand: So kann das Bild wandern (flowIn) */
 .tank.in>i::after{opacity:1;animation:flowIn .6s linear infinite}
 .tank.out>i::after{opacity:1;animation:flowIn .6s linear infinite reverse}
-@keyframes flowIn{to{background-position:4.5rem 0}}
+@keyframes flowIn{to{transform:translateX(4.5rem)}}
 .tank .tl{position:absolute;left:1.4rem;top:.8rem;font-family:var(--disp);font-size:1rem;letter-spacing:.18em;text-transform:uppercase;color:var(--label)}
 .tank .tv{position:absolute;right:1.4rem;bottom:.6rem;text-align:right;line-height:1}
 .tank .tv b{font-family:var(--num);font-stretch:70%;font-weight:600;font-size:5rem}
 .tank .tv>span{display:block;font-size:1.3rem;color:var(--label);margin-top:.3rem}
 .tank .tf{position:absolute;left:1.4rem;bottom:.8rem;font-size:1.4rem}
-@container (max-width:70rem){ #mine .body,#salv .body,#refuel .body{grid-template-columns:1fr;grid-template-rows:minmax(12rem,1fr) auto} }
-.L-mhoch #mine .body,.L-mhoch #salv .body,.L-mhoch #refuel .body,.L-mquer #mine .body,.L-mquer #salv .body,.L-mquer #refuel .body{grid-template-rows:auto auto}
-.L-mhoch #mineSvg,.L-mhoch #salvSvg,.L-mquer #mineSvg,.L-mquer #salvSvg{flex:none;height:16rem} .L-mhoch .tank,.L-mquer .tank{flex:none;height:10rem}
+@container (max-width:70rem){ #salv .body,#refuel .body{grid-template-columns:1fr;grid-template-rows:minmax(12rem,1fr) auto} }
+.L-mhoch #salv .body,.L-mhoch #refuel .body,.L-mquer #salv .body,.L-mquer #refuel .body{grid-template-rows:auto auto}
+.L-mhoch #salvSvg,.L-mquer #salvSvg{flex:none;height:16rem} .L-mhoch .tank,.L-mquer .tank{flex:none;height:10rem}
 
 /* ---------- Schiffsdaten, Checkliste, Flugschreiber ---------- */
 #specTiles{grid-template-columns:repeat(4,1fr);gap:.5rem 1rem}
@@ -842,10 +890,6 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #salv .ctl .btn{min-height:3.2rem} #salv .ctl{gap:.45rem}
 #srvTiles b.mut{font-size:1.3rem;white-space:normal;line-height:1.1}
 #money{margin-top:.2rem} #money b{font-size:2.5rem} #law{margin-top:.4rem}
-.rock2{fill:none;stroke:var(--label);stroke-opacity:.5;stroke-width:1}
-.impact{opacity:0;transform-box:fill-box;transform-origin:center}
-.active .impact{animation:impact .5s ease-in-out infinite alternate}
-@keyframes impact{from{opacity:.35;transform:scale(.7)}to{opacity:.95;transform:scale(1.3)}}
 #pil #hrBig{font-size:4.2rem} #pil #hrSpark{height:2.4rem}
 #gearExtra span{color:var(--value)}
 .mrow>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
@@ -853,6 +897,54 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 
 .L-hoch #hdr,.L-quer #hdr{height:7.4rem}
 .abs{font-family:var(--num);font-stretch:80%;font-weight:500;font-size:1.3rem;color:var(--label);margin-left:.9rem;letter-spacing:0}
+.modecall.pw{border-left-color:var(--red);background:rgba(40,8,10,.75);color:#ffd9dc;flex-wrap:wrap}
+.modecall.pw>span{flex:1 1 18rem}
+.modecall.pw .btn{color:var(--red);border-color:var(--red)}
+.modecall.pw.mild{border-left-color:var(--amber);background:rgba(36,24,4,.7);color:#f3dfb8}
+.modecall.pw.mild .btn{color:var(--amber);border-color:var(--amber)}
+.modecall.pw b{font-weight:700;margin-right:.6rem}
+/* ---------- Interdiction und EMP: Werte ab Werk und die eigene Uhr ---------- */
+#idev .body{display:flex;flex-direction:column;gap:.5rem}
+#idvB{flex:1 1 0;min-height:0;display:flex;gap:1.6rem}
+.idv{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:.5rem}
+.idv+.idv{padding-left:1.6rem;border-left:1px solid rgb(var(--hr) / .25)}
+.idvH{display:flex;align-items:baseline;gap:.8rem;white-space:nowrap;min-width:0}
+.idvH b{font-family:var(--disp);font-weight:700;font-size:1.1rem;letter-spacing:.14em;text-transform:uppercase;color:var(--holo);flex:none}
+.idvH span{color:var(--label);font-size:1.3rem;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 0}
+.idvW{display:flex;gap:1.6rem;align-items:flex-start;min-height:0}
+.idvG{flex:none}
+.idvG .big{font-size:3.4rem;font-weight:600;white-space:nowrap;margin-top:.3rem}
+.idvZ{flex:1 1 0;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.1rem 1rem;font-size:1.3rem;line-height:1.3}
+.idvZ span{color:var(--label);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idvZ b{text-align:right;font-weight:600;white-space:nowrap}
+.idvU{margin-top:auto;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .8rem}
+.idvU>i{font-style:normal;font-family:var(--disp);font-weight:700;font-size:.95rem;letter-spacing:.14em;text-transform:uppercase;color:var(--label);border:1px solid currentColor;padding:.15rem .6rem;white-space:nowrap;flex:none}
+.idvBar{flex:1 1 0;min-width:2rem;height:.6rem;background:rgb(var(--hr) / .12);position:relative}
+.idvBar i{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--label)}
+.idvT{flex:none;white-space:nowrap;font-size:1.3rem;color:var(--label)}
+.idvT b{font-size:1.9rem;font-weight:600;color:var(--value);margin-left:.6rem}
+.idvK{flex:1 0 100%;display:flex;gap:.5rem;min-width:0}
+.idv.s-lad .idvU>i,.idv.s-lad .idvT b{color:var(--amber)}.idv.s-lad .idvBar i{background:var(--amber)}
+.idv.s-bereit .idvU>i,.idv.s-bereit .idvT b{color:var(--green)}.idv.s-bereit .idvBar i{background:var(--green)}
+.idv.s-aktiv .idvU>i,.idv.s-aktiv .idvT b{color:var(--holo)}.idv.s-aktiv .idvBar i{background:var(--holo)}
+.idv.s-ruhe .idvK [data-uhr0]{visibility:hidden}
+#idev .srcNote{flex:none;margin-top:0}
+/* schmal: die große Zahl über den Zeilen. Sehr schmal (hochkant neben den Waffen): die Geräte untereinander, dafür wieder Zahl neben Zeilen */
+@container (max-width:60rem) and (min-width:45rem){.idvW{flex-direction:column;gap:.2rem}.idvZ{width:100%;flex:none}.idvG{display:flex;align-items:baseline;gap:.8rem}.idvG .big{font-size:2.6rem;margin-top:0}.idv+.idv{padding-left:1.2rem}#idvB{gap:1.2rem}}
+@container (max-width:45rem){#idvB{flex-direction:column;gap:.8rem}.idv+.idv{padding-left:0;border-left:0;padding-top:.8rem;border-top:1px solid rgb(var(--hr) / .25)}.idvG .big{font-size:3rem}}
+/* Handy: Das Fenster wächst mit dem Inhalt (siehe „Mobil“ oben). Dort gibt es keine feste Höhe zu verteilen: Jedes Gerät nimmt sich die Höhe, die es braucht. */
+.L-mhoch #idvB,.L-mquer #idvB{flex:none}
+@container (max-width:45rem){.L-mhoch #idvB .idv,.L-mquer #idvB .idv{flex:none}}
+/* ---------- Abgebrochener Quantensprung: großer Hinweis in der Mitte, drei Sekunden ---------- */
+#qab{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:56;display:none;flex-direction:column;align-items:center;gap:1.2rem;pointer-events:none;
+  width:min(94vw,120rem);padding:3.6rem 3rem;text-align:center;border:2px solid var(--red);box-shadow:0 0 6rem rgba(255,61,77,.45);
+  background:repeating-linear-gradient(0deg,rgba(255,61,77,.10) 0 2px,transparent 2px 5px),rgba(40,6,10,.92)}
+#qab.show{display:flex}
+#qab b{font-family:var(--disp);font-weight:900;font-size:clamp(22px,5.2vw,6rem);letter-spacing:.14em;text-transform:uppercase;color:var(--red);text-shadow:0 0 3rem rgba(255,61,77,.9);line-height:1.1}
+#qab span{font-family:var(--disp);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffd0d4;font-size:clamp(12px,1.9vw,2.1rem)}
+#qab.show{animation:qabIn 3s ease both}
+@keyframes qabIn{0%{opacity:0}5%{opacity:1}17%{opacity:.55}33%{opacity:1}90%{opacity:1}100%{opacity:0}}
+/*LOOKCSS*/
 </style>
 </head>
 <body>
@@ -861,15 +953,14 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 <div id="toasts"></div>
 <div id="boot"><div class="bt">SC COCKPIT</div><div class="bs">Bordsysteme starten</div><div class="bb"><i></i></div></div>
 <div id="canvas"></div>
-<div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="ver"></div>
+<div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="qab" role="alert"><b></b><span></span></div><div id="ver"></div>
 <div id="editbar"><span id="editInfo">Fenster ziehen zum Verschieben, an der Ecke unten rechts die Größe ändern</span><button class="btn sm always" id="editWin" type="button">Fenster wählen</button><button class="btn sm always" id="editAuto" type="button">Automatisch</button><button class="btn sm always on" id="editDone" type="button">Fertig</button></div>
-<aside id="opt"><div id="optHead"><b>Optionen</b><button class="btn sm always" id="optClose" type="button">Schließen</button></div><div id="optBody"></div></aside>
 
 <div id="stash">
   <header id="hdr">
     <div style="min-width:0">
       <div id="shipName">Kein Fahrzeug</div>
-      <div id="shipSub" class="parts"><span>Warte auf Daten</span></div>
+      <div id="subRow"><div id="shipSub" class="parts"><span>Warte auf Daten</span></div><span id="envMini" class="parts" title="Temperatur und Atemluft am Platz deiner Figur, wie das Spiel sie meldet"><span id="envT">—</span><span id="envL">—</span></span></div>
     </div>
     <div id="hdrRight">
       <div id="hdrTop">
@@ -877,7 +968,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
         <button class="btn sm always" id="lockBtn" title="Bedienung sperren">Sperre</button>
         <button class="btn sm always" id="fsBtn">Vollbild</button>
       </div>
-      <div style="display:flex;gap:1.2rem;align-items:center">
+      <div id="hdrStat">
         <span id="pill"><i></i><span id="pillTxt">Starte</span></span>
         <div id="clock"><small>Ortszeit</small><span id="clockTxt">--:--:--</span></div>
       </div>
@@ -964,12 +1055,18 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
       <svg id="defSvg" viewBox="0 0 320 320" aria-label="Schadensbild">
         <defs>
           <pattern id="cracks" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M2 8 L14 14 L10 24 L22 30 M24 2 L30 12 L38 14 M6 34 L16 38" stroke="#ff3d4d" stroke-width="1.2" fill="none"/></pattern>
+          <clipPath id="hullClip"><path id="hullClipP" d=""/></clipPath>
+          <pattern id="schrA" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(255,177,59,.14)"/><rect width="7" height="2.4" fill="#ffb13b" fill-opacity=".8"/></pattern>
+          <pattern id="schrR" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="rgba(255,61,77,.2)"/><rect width="7" height="3" fill="#ff3d4d" fill-opacity=".85"/></pattern>
         </defs>
         <circle cx="160" cy="160" r="156" fill="none" stroke="var(--holo)" stroke-opacity=".18" stroke-dasharray="1 4"/>
         <g id="shSegs"></g>
         <g id="shipZones" transform="translate(160 162)">
           <path id="hullBody" d="M0 -98 L14 -70 L18 -36 L60 -8 L92 26 L92 44 L40 34 L26 62 L34 84 L12 80 L0 92 L-12 80 L-34 84 L-26 62 L-40 34 L-92 44 L-92 26 L-60 -8 L-18 -36 L-14 -70 Z" fill="rgb(var(--hr) / .04)" stroke="#7fa6bd" stroke-width="2" stroke-linejoin="round"/>
           <path id="hullCracks" d="M0 -98 L14 -70 L18 -36 L60 -8 L92 26 L92 44 L40 34 L26 62 L34 84 L12 80 L0 92 L-12 80 L-34 84 L-26 62 L-40 34 L-92 44 L-92 26 L-60 -8 L-18 -36 L-14 -70 Z" fill="url(#cracks)" opacity="0"/>
+          <path id="hullLines" d="" fill="none" stroke="#7fa6bd" stroke-opacity=".45" stroke-linejoin="round"/>
+          <g id="seitG" clip-path="url(#hullClip)"><path class="seite" id="sd_v" d=""/><path class="seite" id="sd_h" d=""/><path class="seite" id="sd_l" d=""/><path class="seite" id="sd_r" d=""/></g>
+          <g id="zoneG">
           <path class="zone" id="z_radr" d="M0 -92 L9 -72 L-9 -72 Z"/>
           <path class="zone" id="z_pwr" d="M-10 -20 L10 -20 L13 12 L-13 12 Z"/>
           <path class="zone" id="z_cool" d="M-30 -10 L-18 -18 L-16 14 L-32 18 Z M30 -10 L18 -18 L16 14 L32 18 Z"/>
@@ -977,14 +1074,15 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
           <path class="zone" id="z_shld" d="M-16 -58 L16 -58 L17 -40 L-17 -40 Z"/>
           <path class="zone" id="z_qdrv" d="M-11 22 L11 22 L10 46 L-10 46 Z"/>
           <path class="zone" id="z_thr" d="M-30 64 L-20 64 L-18 80 L-30 82 Z M30 64 L20 64 L18 80 L30 82 Z M-6 60 L6 60 L6 82 L-6 82 Z"/>
+          </g>
         </g>
         <g id="facePcts"></g>
       </svg>
+      <div id="sdNote">Trefferseite geschätzt</div>
       <div id="defInfo">
         <div><div class="lbl">Schilde gesamt</div><div class="big glow" id="shTot">—</div></div>
         <div><div class="lbl">Rumpf</div><div class="big glow" id="hull">—</div></div>
-        <div id="defZ"><div id="shRegen">&nbsp;</div><div id="armor" title="Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht."></div></div>
-        <div id="hullWarn">Rumpf schwer beschädigt. Lande und repariere über das mobiGlas.</div>
+        <div id="defZ"><div id="shRegen">&nbsp;</div><div id="armor" title="Werkswert aus den Spieldaten. Den aktuellen Zustand der Panzerung meldet das Spiel nicht."></div><div id="hullWarn"><span>Rumpf schwer beschädigt.</span><span class="lang"> Lande und repariere über das mobiGlas.</span></div></div>
         <div id="comps"></div>
         <div id="dmgLog"></div>
       </div>
@@ -1070,14 +1168,8 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
         <div><div class="lbl">Gemeldete Verletzungen</div><div id="injList"><div class="mut">Keine gemeldet</div></div><div class="srcNote" id="injNote"></div></div>
       </div>
       <div id="doll">
-        <svg id="dollSvg" viewBox="-168 0 636 640" aria-label="Körperstatus">
-          <defs><linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--holo)" stop-opacity="0"/><stop offset=".5" stop-color="var(--holo)" stop-opacity=".5"/><stop offset="1" stop-color="var(--holo)" stop-opacity="0"/></linearGradient></defs>
-          <ellipse cx="150" cy="620" rx="110" ry="14" fill="none" stroke="var(--holo)" stroke-opacity=".35"/>
-          <ellipse cx="150" cy="620" rx="70" ry="8" fill="none" stroke="var(--holo)" stroke-opacity=".5"/>
-          <g id="dollBack" fill="none" stroke="var(--holo)" stroke-opacity=".5" stroke-width="1.5"><polygon points="189.1,80.8 231.5,80.8 238.0,105.3 192.4,105.3"/><polygon points="110.9,80.8 68.5,80.8 62.0,105.3 107.6,105.3"/><path d="M223.3 80.8V58.0M76.7 80.8V58.0"/></g><g id="dollParts"><g class="bp" id="bp_Torso"><polygon points="79.9,108.5 220.1,108.5 231.5,136.2 225.0,194.9 203.8,242.2 96.2,242.2 75.0,194.9 68.5,136.2"/><polygon points="101.1,247.1 198.9,247.1 192.4,299.2 107.6,299.2"/><polygon points="97.8,304.1 202.2,304.1 211.9,336.7 88.1,336.7"/></g><g class="bp" id="bp_Head"><polygon points="125.5,14.0 174.4,14.0 185.9,31.9 187.5,66.2 176.1,92.2 123.9,92.2 112.5,66.2 114.1,31.9"/></g><g class="bp" id="bp_Left_arm"><polygon points="223.3,105.3 273.9,115.1 290.2,150.9 280.4,181.9 244.5,172.1 231.5,136.2"/><polygon points="249.4,177.0 278.8,185.1 283.7,255.2 255.9,260.1"/><polygon points="252.7,286.2 288.5,282.9 295.1,353.0 264.1,359.6"/><polygon points="265.7,364.4 295.1,359.6 300.0,390.5 283.7,406.8 267.4,397.0"/></g><g class="bp" id="bp_Right_arm"><polygon points="76.7,105.3 26.1,115.1 9.8,150.9 19.6,181.9 55.5,172.1 68.5,136.2"/><polygon points="50.6,177.0 21.2,185.1 16.3,255.2 44.1,260.1"/><polygon points="47.3,286.2 11.5,282.9 4.9,353.0 35.9,359.6"/><polygon points="34.3,364.4 4.9,359.6 0.0,390.5 16.3,406.8 32.6,397.0"/></g><g class="bp" id="bp_Left_leg"><polygon points="153.3,341.6 210.3,341.6 216.8,442.7 171.2,449.2"/><polygon points="169.6,454.1 218.5,447.6 223.3,485.1 174.4,491.6"/><polygon points="174.4,496.5 223.3,490.0 216.8,573.1 182.6,578.0"/><polygon points="181.0,582.9 218.5,578.0 236.4,602.4 236.4,613.8 177.7,613.8"/></g><g class="bp" id="bp_Right_leg"><polygon points="146.7,341.6 89.7,341.6 83.2,442.7 128.8,449.2"/><polygon points="130.4,454.1 81.5,447.6 76.7,485.1 125.5,491.6"/><polygon points="125.5,496.5 76.7,490.0 83.2,573.1 117.4,578.0"/><polygon points="119.0,582.9 81.5,578.0 63.6,602.4 63.6,613.8 122.3,613.8"/></g></g><g id="dollDetail" fill="none" stroke="var(--holo)" stroke-opacity=".45" stroke-width="1.2"><path d="M125.5 108.5L150.0 136.2L174.4 108.5M150.0 178.6V242.2M93.0 203.1L119.0 219.4M207.1 203.1L181.0 219.4M107.6 265.0H192.4M110.9 282.9H189.1M125.5 80.8H174.4M236.4 136.2L277.1 150.9M260.8 299.2L290.2 296.0M262.5 323.7L292.6 319.6M63.6 136.2L22.9 150.9M39.2 299.2L9.8 296.0M37.5 323.7L7.4 319.6M161.4 380.8L213.6 377.5M179.3 524.2L220.1 519.3M177.7 548.6L218.5 543.8M138.6 380.8L86.4 377.5M120.7 524.2L79.9 519.3M122.3 548.6L81.5 543.8"/></g><polygon id="dollVisor" points="120.7,43.3 179.3,43.3 182.6,58.0 166.3,72.7 133.7,72.7 117.4,58.0"/><polygon id="dollCore" points="150.0,149.3 161.4,155.8 161.4,168.8 150.0,175.4 138.6,168.8 138.6,155.8"/><g id="dollJoints" fill="#010409" stroke="var(--holo)" stroke-width="1.5"><rect x="138.6" y="92.2" width="22.8" height="16.3"/><circle cx="270.6" cy="273.2" r="5"/><circle cx="29.4" cy="273.2" r="5"/></g>
-          <g id="callouts"></g>
-          <rect class="scan" id="dollScan" x="-10" y="0" width="320" height="60"/>
-        </svg>
+        <canvas id="dollHolo" aria-hidden="true"></canvas><canvas id="dollPuls" aria-hidden="true"></canvas>
+        <svg id="dollSvg" viewBox="-168 0 636 640" aria-label="Körperstatus"><g id="callouts"></g></svg>
       </div>
       <div id="slots"></div>
       <div id="gearBox"><div class="lbl">Waffen und Werkzeug</div><div id="gearList"></div><div class="srcNote" id="gearNote"></div></div>
@@ -1132,6 +1224,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     <div class="body">
       <svg id="doorSvg" viewBox="0 0 200 220" aria-label="Türen">
         <path id="doorHull" d="M100 14 L114 42 L118 76 L150 100 L176 128 L176 144 L136 136 L124 164 L132 186 L112 182 L100 196 L88 182 L68 186 L76 164 L64 136 L24 144 L24 128 L50 100 L82 76 L86 42 Z" fill="rgb(var(--hr) / .04)" stroke="#7fa6bd" stroke-width="1.6" stroke-linejoin="round"/>
+        <path id="doorLines" d="" fill="none" stroke="#7fa6bd" stroke-opacity=".45" stroke-linejoin="round"/>
         <g id="doorMarks"></g>
       </svg>
       <div>
@@ -1163,6 +1256,11 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   <section class="pnl" id="msl">
     <div class="ph"><span class="t">Raketen</span><span class="ln"></span><span class="n" id="mslNote"></span><span class="acts"><button class="btn sm" data-act="v_operator_mode_cycle_back">Modus zurück</button><button class="btn sm" data-act="v_operator_mode_cycle_forward">Modus weiter</button></span></div>
     <div class="body"><div id="mslHead"></div><div id="mslList"></div><div class="srcNote" id="mslSrc"></div></div>
+  </section>
+
+  <section class="pnl" id="idev">
+    <div class="ph"><span class="t">Interdiction und EMP</span><span class="ln"></span><span class="n" id="idvNote"></span></div>
+    <div class="body"><div id="idvB"></div><div class="srcNote" id="idvSrc"></div></div>
   </section>
 
   <section class="pnl" id="scan">
@@ -1198,37 +1296,20 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   <section class="pnl" id="mine">
     <div class="ph"><span class="t">Bergbau</span><span class="ln"></span><span class="n" id="mineNote"></span></div>
     <div class="body">
-      <div id="mineLeft">
-        <svg id="mineSvg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet" aria-label="Bergbaulaser">
-          <defs><radialGradient id="rockGlow"><stop offset="0" stop-color="#ffb13b" stop-opacity=".5"/><stop offset="1" stop-color="#ffb13b" stop-opacity="0"/></radialGradient></defs>
-          <path d="M10 84 H58 L72 92 H88 L100 104 V116 L88 128 H72 L58 136 H10 Z" fill="rgb(var(--hr) / .08)" stroke="var(--holo)" stroke-width="2" stroke-linejoin="round"/>
-          <path d="M22 84 V136 M34 84 V136 M46 84 V136 M72 92 V128 M10 100 H58 M10 120 H58" stroke="var(--holo)" stroke-opacity=".45"/>
-          <path d="M10 70 H44 L52 84 M10 150 H44 L52 136" fill="none" stroke="var(--holo)" stroke-opacity=".6" stroke-width="1.5"/>
-          <circle cx="100" cy="110" r="6" fill="#ffb13b"/><circle cx="100" cy="110" r="11" fill="none" stroke="#ffb13b" stroke-opacity=".5"/>
-          <line class="beam" x1="108" y1="110" x2="452" y2="110"/>
-          <circle cx="470" cy="110" r="60" fill="url(#rockGlow)" class="impact"/>
-          <g class="rock"><path d="M470 52 L524 40 L572 78 L582 132 L544 176 L484 180 L446 142 L440 92 Z" style="fill:rgb(var(--hr) / .06);stroke:var(--label);stroke-width:1.6"/>
-            <path class="rock2" d="M470 52 L502 96 L572 78 M502 96 L544 176 M502 96 L446 142 M502 96 L440 92 M524 40 L502 96 M484 180 L502 96 L582 132"/></g>
-          <g transform="translate(452 110)"><circle class="spark" r="3" style="--dx:-26px;--dy:-30px"/><circle class="spark" r="2.5" style="--dx:-34px;--dy:18px;animation-delay:.2s"/><circle class="spark" r="2" style="--dx:-12px;--dy:38px;animation-delay:.4s"/><circle class="spark" r="2" style="--dx:-40px;--dy:-8px;animation-delay:.55s"/></g>
-          <g id="mineScale"></g>
-        </svg>
-        <div class="tiles" id="mineData" style="grid-template-columns:repeat(4,1fr)"></div>
-      </div>
-      <div class="ctl">
-        <div class="modecall" id="mineCall"><span>Das Schiff ist nicht im Bergbaumodus.</span><button class="btn" data-act="v_set_mining_mode">Bergbaumodus</button></div>
-        <div class="cap">Laser</div>
-        <button class="btn wide" data-act="v_toggle_mining_laser_type">Laserart wechseln: Brechen / Abbauen</button>
-        <div class="cap">Module <span class="mut" id="mineSlotTxt"></span><span class="stp"><button type="button" class="btn always" data-mod="-1" aria-label="Ein Modulplatz weniger">−</button><button type="button" class="btn always" data-mod="1" aria-label="Ein Modulplatz mehr">+</button></span></div>
-        <button class="btn" id="mm1" data-act="v_mining_use_consumable1" data-fx="used">Modul 1</button>
-        <button class="btn" id="mm2" data-act="v_mining_use_consumable2" data-fx="used">Modul 2</button>
-        <button class="btn" id="mm3" data-act="v_mining_use_consumable3" data-fx="used">Modul 3</button>
-        <div class="srcNote wide" id="mineSlotNote">Welcher Laser eingebaut ist, meldet das Spiel nicht. Mit − und + stellst du ein, wie viele Module er trägt.</div>
-        <div class="cap">Tempolimit und Fracht</div>
+      <div class="modecall pw" id="minePw"><span><b>Energie aus</b><span id="minePwTxt"></span></span><button class="btn" id="minePwBtn" data-act="v_power_toggle">Energie einschalten</button></div>
+      <div class="modecall" id="mineCall"><span>Das Schiff ist nicht im Bergbaumodus.</span><button class="btn" data-act="v_set_mining_mode">Bergbaumodus</button></div>
+      <div class="ctl" id="mineCtl">
+        <div class="cap">Module</div>
+        <button class="btn" data-act="v_mining_use_consumable1">Modul 1</button>
+        <button class="btn" data-act="v_mining_use_consumable2">Modul 2</button>
+        <button class="btn" data-act="v_mining_use_consumable3">Modul 3</button>
+        <div class="cap">Laser, Tempolimit und Fracht</div>
+        <button class="btn" data-act="v_toggle_mining_laser_type">Laserart wechseln: Brechen / Abbauen</button>
         <button class="btn" data-act="v_ifcs_speed_limiter_down" data-hold="1">Langsamer<i class="hp"></i></button>
         <button class="btn" data-act="v_ifcs_speed_limiter_up" data-hold="1">Schneller<i class="hp"></i></button>
-        <button class="btn danger wide" data-act="v_jettison_volatile_cargo" data-confirm="1500">Flüchtige Fracht abwerfen (halten)<i class="hp"></i></button>
-        <div class="srcNote wide">Gesteinswerte, Ladung und Laserleistung sendet das Spiel nicht. Die Laserdaten stammen aus der Werksausstattung.</div>
+        <button class="btn danger" data-act="v_jettison_volatile_cargo" data-confirm="1500">Flüchtige Fracht abwerfen (halten)<i class="hp"></i></button>
       </div>
+      <div class="srcNote">Laser, Gestein und Ladung meldet das Spiel nicht. Darum stehen hier nur Tasten.</div>
     </div>
   </section>
 
@@ -1236,6 +1317,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     <div class="ph"><span class="t">Bergung</span><span class="ln"></span><span class="n" id="salvNote"></span></div>
     <div class="body">
       <div id="salvLeft">
+        <div class="modecall pw" id="salvPw"><span><b>Energie aus</b><span id="salvPwTxt"></span></span><button class="btn" id="salvPwBtn" data-act="v_power_toggle">Energie einschalten</button></div>
         <svg id="salvSvg" viewBox="0 0 600 220" preserveAspectRatio="xMidYMid meet" aria-label="Bergungsstrahlen">
           <path d="M16 60 H64 L84 72 V84 L64 96 H16 Z M16 124 H64 L84 136 V148 L64 160 H16 Z" fill="rgb(var(--hr) / .08)" stroke="var(--holo)" stroke-width="2"/>
           <line class="beam" id="salvB1" x1="88" y1="78" x2="430" y2="96"/><line class="beam" id="salvB2" x1="88" y1="142" x2="430" y2="124"/>
@@ -1337,6 +1419,16 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     <div class="body" id="trfB"></div>
   </section>
 
+  <!-- ===== INVENTAR ===== -->
+  <section id="bpl" class="pnl trd" data-view="inv">
+    <div class="ph"><span class="t">Blueprints</span><span class="ln"></span><span class="n" id="bplN"></span></div>
+    <div class="body" id="bplB"></div>
+  </section>
+  <section id="flt" class="pnl trd" data-view="inv">
+    <div class="ph"><span class="t">Schiffe</span><span class="ln"></span><span class="n" id="fltN"></span></div>
+    <div class="body" id="fltB"></div>
+  </section>
+
 </div>
 
 <script>
@@ -1361,20 +1453,23 @@ const cel = id => CEL[id] || (CEL[id]=$(id));
 function setTextC(id, t){ const el=cel(id); if (el && el._tc!==t){ el._tc=t; el.textContent=T(t); } }
 function setAttrC(id, k, v){ const el=cel(id), kk="_a"+k; v=String(v); if (el && el[kk]!==v){ el[kk]=v; el.setAttribute(k,v); } }
 /* Gezeichnet wird nur, wenn neue Daten da sind. */
-let kicked=false, wantFull=true;
+let kicked=false, wantFull=true, neuDat=false; // neuDat: seit dem letzten Bild kam ein Datenpaket (für die Zeile mit der Bildrate)
 function kick(frame){ if (!frame) wantFull=true; if (kicked) return; kicked=true; setTimeout(flush,0); }
-function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); }catch(e){ console.error(e); } }
-/* Blinken ohne Animation: Warnungen wechseln zweieinhalbmal pro Sekunde die Helligkeit. */
-const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,.bp.inj-severe,.ck.bad i";
+function flush(){ kicked=false; if (document.hidden) return; try{ render(); loopCheck(); if (AN<2||!rafOn) snapAnim(); blinkTick(); if (neuDat){ neuDat=false; BILD.d.tick(performance.now()); } }catch(e){ console.error(e); } }
+/* Blinken ohne Animation (Stufe „Aus“): Warnungen wechseln alle halbe Sekunde die Helligkeit, blinken also einmal je Sekunde. */
+const BLINKSEL="#missile.show,.zone.flash,.cell.flash,#thrCard:not(.warm) h3,#threat.hot #thrState,#hullWarn.show,#dollPuls.hat,.ck.bad i";
 let blinkEls=[], blinkPh=-1;
 function blinkTick(){
   if (AN>0){ if (blinkEls.length){ for (const e of blinkEls) e.style.opacity=""; blinkEls=[]; } return; }
-  const ph=(Date.now()/400|0)&1; if (ph===blinkPh) return; blinkPh=ph;
+  const ph=(Date.now()/500|0)&1; if (ph===blinkPh) return; blinkPh=ph;
   const now=[...document.querySelectorAll(BLINKSEL)];
   for (const e of blinkEls) if (!now.includes(e)) e.style.opacity="";
   for (const e of now) e.style.opacity= ph? ".3" : "";
   blinkEls=now;
 }
+/* Trefferblitze (Schildfläche, Rumpf): je Stelle höchstens einer je Sekunde, auch unter Dauerfeuer. */
+const BLITZ={};
+function blitzFrei(k){ const t=performance.now(); if (t-(BLITZ[k]||-1e9)<1000) return false; BLITZ[k]=t; return true; }
 function setHTML(el, h){ if (typeof el==="string") el=$(el); if (el && el._h!==h){ el._h=h; el.innerHTML=trHTML(h); } }
 function setW(el, v){ if (typeof el==="string") el=$(el); const w=(clamp01(v)*100).toFixed(2)+"%"; if (el.style.width!==w) el.style.width=w; }
 function setAttr(el,k,v){ if (typeof el==="string") el=$(el); v=String(v); if(el.getAttribute(k)!==v) el.setAttribute(k,v); }
@@ -1392,7 +1487,9 @@ const params=new URLSearchParams(location.search);
 const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let AN = 0, LOW = true;
 /* Einstellungen gehören zum gewählten Profil und liegen im Programm, nicht im Browser. So überstehen sie jeden Neustart. */
-const KD = PROF.d.klassik = (PROF.d.klassik && typeof PROF.d.klassik==="object" && !Array.isArray(PROF.d.klassik)) ? PROF.d.klassik : {};
+const LOOK = "klassik"; // diese Quelle dient zwei Ansichten: build.py setzt für die Leitstand-Seite "leitstand" ein und fügt deren Teile bei LOOKCSS und LOOKJS an
+let LS = null;          // die Leitstand-Seite legt hier ihr Blatt ab
+const KD = PROF.d[LOOK] = (PROF.d[LOOK] && typeof PROF.d[LOOK]==="object" && !Array.isArray(PROF.d[LOOK])) ? PROF.d[LOOK] : {};
 const store = {
   get(k){ const v=KD[k]; return v==null? null : typeof v==="string"? v : JSON.stringify(v); },
   set(k,v){ let o=v; try{ o=JSON.parse(v); }catch{} KD[k]= (o && typeof o==="object")? o : String(v); PROF.save(); } };
@@ -1407,7 +1504,7 @@ const TXT = {
   qt:{OFF:"Aus",IDLE:"Bereit",ALIGNING:"Ausrichten",TRAVELING:"Im Sprung",COOLDOWN:"Abkühlen",UNSPECIFIED:"—"},
   dep:{RETRACTED:"eingefahren",DEPLOYING:"fährt aus",DEPLOYED:"ausgefahren",RETRACTING:"fährt ein",UNSPECIFIED:"—"},
   game:{FRONT_END:"Hauptmenü",LOADING:"Lädt",IN_GAME:"Im Spiel",UNSPECIFIED:"—"},
-  ev:{ACTOR_SPAWN:"Charakter erschienen",ACTOR_DEAD:"Gestorben",ACTOR_ENTER_SEAT:"Platz genommen",ACTOR_LEAVE_SEAT:"Sitz verlassen",ACTOR_RESPAWN:"Neu erschienen",ACTOR_DOWNED:"Kampfunfähig",UNSPECIFIED:"Ereignis"},
+  ev:{ACTOR_SPAWN:"Charakter erschienen",ACTOR_DEAD:"Gestorben",ACTOR_ENTER_SEAT:"Platz genommen",ACTOR_LEAVE_SEAT:"Sitz verlassen",ACTOR_RESPAWN:"Neu erschienen",ACTOR_DOWNED:"Kampfunfähig",QT_ABBRUCH:"Quantensprung abgebrochen",UNSPECIFIED:"Ereignis"},
   intox:["nüchtern","leicht berauscht","berauscht","Überdosis"],
   part:{"Head":"Kopf","Torso":"Torso","Left arm":"Linker Arm","Right arm":"Rechter Arm","Left leg":"Linkes Bein","Right leg":"Rechtes Bein"},
   sev:{Minor:"leicht",Moderate:"mittel",Severe:"schwer"},
@@ -1436,8 +1533,9 @@ const EMOTES = [["emote_wave","Winken"],["emote_salute","Salut"],["emote_agree",
                 ["emote_gasp","Staunen"],["emote_cry","Weinen"],["emote_angry","Wütend"],["emote_bored","Gelangweilt"],["emote_sleep","Schlafen"],["emote_blah","Bla bla"],
                 ["emote_burp","Rülpsen"],["emote_smell","Stinkt"],["emote_chicken","Huhn"],["emote_failure","Pech gehabt"],["emote_flirt","Flirten"],["emote_gloat","Schadenfroh"],
                 ["emote_taunt","Spotten"],["emote_threaten","Drohen"],["emote_rude","Unhöflich"],["emote_launch","Abflug"]];
-const CALLOUTS = [["Head","KOPF",188,55,1,40],["Torso","TORSO",72,161,-1,150],["Right arm","ARM R",13,226,-1,280],["Left arm","ARM L",287,226,1,280],
-                  ["Right leg","BEIN R",88,462,-1,470],["Left leg","BEIN L",212,462,1,470]];
+// Beschriftung der Figur: Körperteil, Text, Bezugspunkt an der Figur (figur.json, anker), Seite (-1 links, 1 rechts), Höhe der Zeile über (-) oder unter dem Bezugspunkt
+const CALLOUTS = [["Head","KOPF","kopf",1,-22],["Torso","TORSO","torso",-1,-22],["Right arm","ARM R","armR",-1,19],["Left arm","ARM L","armL",1,19],
+                  ["Right leg","BEIN R","beinR",-1,23],["Left leg","BEIN L","beinL",1,23]];
 const SLOTS = [["Armor_Helmet","Helm"],["Armor_Torso","Torso"],["Armor_Arms","Arme"],["Armor_Legs","Beine"],["Armor_Undersuit","Unteranzug"],["backpack","Rucksack"]];
 const MFR = {cds:"CDS",behr:"Behring",klwe:"Klaus & Werner",ksar:"Kastak Arms",crlf:"CureLife",rsi:"RSI",grin:"Greycat",apar:"Apocalypse Arms",gmni:"Gemini",
   hdtc:"Hedeby",lbco:"Lightning Bolt",sasu:"Sakura Sun",volt:"VOLT",kbar:"KnightBridge",doom:"Doomsday",qrt:"Quirinus",vgl:"Virgil",ccc:"CCC",syfb:"Syang"};
@@ -1469,7 +1567,7 @@ function buildStatic(){
   const vit=[["health","Gesundheit"],["oxygen","Blutsauerstoff"],["hunger","Nahrung"],["thirst","Wasser"],["bodyTemperature","Körpertemp."]];
   $("vitals").innerHTML = vit.map(([k,l])=>`<div class="vital"><span class="lbl">${l}</span><div class="bar seg"><i id="vb_${k}"></i></div><b id="vv_${k}">—</b></div>`).join("");
   $("charVitals").innerHTML = vit.slice(2).map(([k,l])=>`<div class="vital"><span class="lbl">${l}</span><div class="bar seg"><i id="cb_${k}"></i></div><b id="cv_${k}">—</b></div>`).join("")
-    + `<div class="vital"><span class="lbl">Rausch</span><span></span><b id="cv_intox">—</b></div>`;
+    + `<div class="vital"><span class="lbl">Rausch</span><b id="cv_intox" style="grid-column:2 / 4">—</b></div>`;   // ohne Balken: Das Wort darf dessen Spalte mitnutzen („leicht berauscht“)
   $("rHealth").innerHTML=ringSvg("#eaf8ff"); $("rOxy").innerHTML=ringSvg("var(--holo)");
   let h="";
   for(let d=0; d<360; d+=5){
@@ -1495,9 +1593,9 @@ function buildStatic(){
   $("shSegs").innerHTML=s;
   const lp=[[160,11,"middle"],[160,317,"middle"],[30,166,"start"],[290,166,"end"]];
   $("facePcts").innerHTML=lp.map(([x,y,a],i)=>`<text class="facepct" id="fp${i}" x="${x}" y="${y}" text-anchor="${a}" fill="#eaf8ff"></text>`).join("");
-  $("callouts").innerHTML=CALLOUTS.map(([p,l,ax,ay,side,ty])=>{ const ex= side<0? -40 : 340, tx= side<0? -48 : 348, an= side<0? "end":"start";
-    return `<g class="co" id="co_${p.replace(" ","_")}"><circle cx="${ax}" cy="${ay}" r="3.5"/><polyline points="${ax},${ay} ${ax+(side<0?-24:24)},${ty} ${ex},${ty}"/>`
-      + `<text class="cl" x="${tx}" y="${ty-6}" text-anchor="${an}">${l}</text><text class="cs" x="${tx}" y="${ty+20}" text-anchor="${an}">—</text></g>`; }).join("");
+  $("callouts").innerHTML=CALLOUTS.map(([p,l,,side])=>{ const tx= side<0? -48 : 348, an= side<0? "end":"start";
+    return `<g class="co" id="co_${p.replace(" ","_")}"><circle r="3.5"/><polyline points=""/><text class="cl" x="${tx}" text-anchor="${an}">${l}</text><text class="cs" x="${tx}" text-anchor="${an}">—</text></g>`; }).join("");
+  holoLinien(holoLage(0,0));
   $("comps").innerHTML=COMP.map(([k,l])=>`<div id="cp_${k}"><span>${l}</span><b>—</b></div>`).join("");
 }
 
@@ -1505,7 +1603,7 @@ function buildStatic(){
 let F=null, lastFrameAt=0, conn={state:"starting",detail:""}, wsOpen=false, demo=false;
 const hist = { hr:[], fps:[], h2:[], sh:[] };
 const sess = { start:Date.now(), dist:0, vmax:0, gmax:0, jumps:0, deaths:0, uec0:undefined, lastT:0, lastQt:"", events:[], lastPlace:"", jumpMax:0,
-  prevFaces:[], prevAnn:{}, prevHull:undefined, dmg:[], fuelWarned:{}, landedSince:0, airSince:0, svcDismissed:false, svcShown:false, qtArrWarned:false, ctWarned:false };
+  prevFaces:[], prevAnn:{}, prevHull:undefined, dmg:[], fuelWarned:{}, svcShown:false, qtArrWarned:false, ctWarned:false };
 const anim = { hdg:0, hdgT:0, spd:0, spdT:0, vsi:0, inVeh:false, qt:"", spool:0, warp:0, dHdg:0 };
 let GL = { ok:false };   // Game.log-Daten
 let ACTS = { list:[], names:new Set(), enabled:false, known:false };
@@ -1529,6 +1627,9 @@ function onFrame(f){
   anim.inVeh=!!ins; anim.qt=en(get(st,"quantumTravel.state"),"QUANTUM_TRAVEL_STATE_"); anim.spool=num(get(st,"quantumTravel.spoolRatio"))||0;
   const bal=num(get(f,"actor.state.uecBalance")); if (bal && sess.uec0===undefined) sess.uec0=bal;
   lastFrameAt=now;
+  LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
+  SCHADEN.neu(st, demo);  // Anlagen und geschätzte Trefferseite für das Schiffsbild
+  watchQuantum(f);
   watchComfort(f);
   watchV4(f);
   decideView();
@@ -1552,10 +1653,11 @@ function push(a,v){ a.push(v); if(a.length>120) a.shift(); }
 
 /* ---------- Komfort: Landeassistent und Warnungen ---------- */
 function watchComfort(f){
-  const vs=get(f,"vehicle.state"), fs=get(vs,"flight.state"), ins=get(vs,"flight.instruments"), now=performance.now();
+  const vs=get(f,"vehicle.state"), ins=get(vs,"flight.instruments"), now=performance.now();
   // Bauteil-Störungen (steigende Flanke)
-  const an=get(vs,"annunciators");
+  const an=LEUCHTEN.meld(vs);
   if (an) for (const [k,l] of COMP){
+    if (k==="thr" && LEUCHTEN.schubRuht) continue; // im NAV-Modus und im Sprung ohne Meldung; was vorher im SCM-Modus gemeldet war, gilt weiter als gemeldet
     const s=en(an[k],"ANNUNCIATOR_STATE_"), cls= s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor":"";
     const prev=sess.prevAnn["c_"+k]||"";
     if (cls && cls!==prev && (cls==="major" || prev==="")){ if (view!=="turret" && !(viewMode==="auto" && gameView()==="turret")) toast(`${cls==="major"?"Störung":"Hinweis"}: ${l}`, cls==="major"?"Bauteil prüfen, ggf. landen und reparieren":"", cls==="major"?"bad":"warn"); logDmg(`${l}: ${cls==="major"?"Störung":"Hinweis"}`); }
@@ -1567,7 +1669,7 @@ function watchComfort(f){
   else if (sess.prevHull===undefined || hp>sess.prevHull) sess.prevHull=hp;          // erster Wert oder repariert
   else if (sess.prevHull-hp>=0.02){                                                // kleine Verluste sammeln sich bis 2 %
     const d=Math.round((sess.prevHull-hp)*100); toast(`Rumpftreffer −${d} %`, `Rumpf jetzt ${pct(hp)} %`, hp<0.5?"bad":"warn"); logDmg(`Rumpf −${d} % (jetzt ${pct(hp)} %)`);
-    if (!LOW) $("hullBody").animate([{fill:"rgba(255,61,77,.75)"},{fill:"rgb(var(--hr) / .04)"}],{duration:800,easing:"ease-out"}); sess.prevHull=hp;
+    if (!LOW && blitzFrei("hull")) $("hullBody").animate([{fill:"rgba(255,61,77,.75)"},{fill:"rgb(var(--hr) / .04)"}],{duration:800,easing:"ease-out"}); sess.prevHull=hp;
   }
   // Treibstoff
   const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel"));
@@ -1580,14 +1682,8 @@ function watchComfort(f){
   const ends=num(get(f,"actor.state.trackedContract.details.endsAtUnixMs")), gnow=num(get(f,"header.gameTimeUnixMs"))||Date.now();
   if (ends && ends-gnow<5*60*1000 && ends>gnow && !sess.ctWarned){ sess.ctWarned=true; toast("Auftrag läuft in 5 Minuten ab", get(f,"actor.state.trackedContract.details.title")||"", "warn"); }
   if (ends && ends-gnow>6*60*1000) sess.ctWarned=false;
-  // Landeassistent
-  const landed = !!(fs && fs.isLanded) && (num(ins&&ins.speed)||0) < 2;
-  if (landed){ if(!sess.landedSince) sess.landedSince=now; sess.airSince=0; }
-  else { if(!sess.airSince) sess.airSince=now; if (now-sess.airSince>3000){ sess.landedSince=0; sess.svcDismissed=false; } }
-  const needs=serviceNeeds(vs, ins);
-  // Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen (Stationen, Raumhäfen, Landezonen) sind die beste Näherung.
-  const svcHere = CFG.svc==="immer" || (CFG.svc!=="aus" && !!get(f,"actor.state.location.armisticeZone"));
-  const showSvc = svcHere && landed && now-sess.landedSince>2000 && !sess.svcDismissed && needs.length>0 && ["PILOT","UNSPECIFIED"].includes(en(get(f,"actor.state.crewRole"),"ACTOR_CREW_ROLE_")); // nicht als Schütze oder Besatzung; fehlt die Rolle, wird gefragt
+  // Landeassistent: Die Regel steht im gemeinsamen Teil der Seite (WARTUNG), hier wird nur gezeigt
+  const wt=WARTUNG.neu(f, shipRec, CFG.svc), landed=wt.gelandet, needs=wt.bedarf, showSvc=wt.zeigen;
   const svc=$("svc");
   if (showSvc){
     setHTML("svcList", needs.map(([l,v,c])=>`<li>${esc(l)}<b class="${c}">${esc(v)}</b></li>`).join(""));
@@ -1601,20 +1697,9 @@ function watchComfort(f){
   if (v){ const ox=get(v,"oxygen"); const o= ox&&num(ox.max)? num(ox.current)/num(ox.max):undefined; fw("ox",o,0.3,"Blutsauerstoff niedrig");
     const he=get(v,"health"); const hh= he&&num(he.max)? num(he.current)/num(he.max):undefined; fw("hp",hh,0.3,"Gesundheit kritisch"); }
 }
-function serviceNeeds(vs, ins){
-  const out=[]; if(!vs) return out;
-  const hp=num(vs.health); if(hp!==undefined && hp<0.995) out.push(["Rumpf", pct(hp)+" %", hp<0.5?"r":"a"]);
-  const h2=num(get(ins,"hydrogenFuel")); if(h2!==undefined && h2<0.9) out.push(["Wasserstoff", pct(h2)+" %", h2<0.2?"r":""]);
-  const qf=num(get(ins,"quantumFuel")); if(qf!==undefined && qf<0.9) out.push(["Quantum", pct(qf)+" %", qf<0.15?"r":""]);
-  const an=vs.annunciators; if(an){ const bad=COMP.filter(([k])=>/MINOR|MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_"))).map(([,l])=>l); if(bad.length) out.push(["Störungen", bad.join(", "), "a"]); }
-  { // Täuschkörper: unter dem Bestand ab Werk (falls bekannt), sonst unter fünf Stück
-    const cc=cmCounts(get(F,"weapons")), cap=(shipRec&&shipRec.cm)||[0,0], lo=(v,c)=> v!==undefined && v!==null && (c? v<c : v<5);
-    if (lo(cc.d,cap[0]) || lo(cc.n,cap[1])) out.push(["Täuschkörper", `Decoy ${cc.d??"—"}, Noise ${cc.n??"—"}`, (cc.d===0||cc.n===0)?"r":"a"]);
-  }
-  return out;
-}
+function serviceNeeds(vs, ins){ return WARTUNG.bedarf(vs, ins, get(F,"weapons"), shipRec); }
 function logDmg(text){ sess.dmg.unshift({t:Date.now(), text}); sess.dmg.length=Math.min(sess.dmg.length,6); }
-$("svcLater").addEventListener("click",()=>{ sess.svcDismissed=true; $("svc").classList.remove("show"); });
+$("svcLater").addEventListener("click",()=>{ WARTUNG.spaeter(); $("svc").classList.remove("show"); });
 
 /* ---------- Aktionen ---------- */
 let actSeq=0; const pending=new Map(); let controlsLocked = store.get("lock")==="1";
@@ -1628,7 +1713,7 @@ function resolveAct(el){
 function sendAction(name, el, opts={}){
   if (controlsLocked || editMode) return;
   if (!actionAvailable(name)){ flash(el,"err"); toast("Nicht verfügbar", ACTS.known? TXT.act.unknown_action : "Aktionen noch nicht geladen", "warn"); return; }
-  const id=++actSeq; pending.set(id,{el,name,t:performance.now()});
+  const id=++actSeq; pending.set(id,{el,name,t:performance.now(),mm:get(F,"vehicle.state.masterMode.mode")}); QWARN.gesendet(name);
   el && el.classList.add("busy");
   const msg={t:"act",id,name}; if(opts.hold) msg.hold=opts.hold; if(opts.confirm) msg.confirm=true;
   if (demo){ setTimeout(()=>onActRes({t:"actRes",id,name,status:demoAction(name)}), 120); return; }
@@ -1639,7 +1724,7 @@ function sendAction(name, el, opts={}){
 function onActRes(m){
   const p=pending.get(m.id); pending.delete(m.id);
   const el=p&&p.el; if(el) el.classList.remove("busy");
-  if (m.status==="ok"){ flash(el,"ok"); actFx(el); return; }
+  if (m.status==="ok"){ flash(el,"ok"); actFx(el); if (p) QWARN.wirkte(p.name, p.mm); return; }
   flash(el,"err");
   toast(TXT.act[m.status] || ("Aktion fehlgeschlagen: "+m.status), m.message||"", m.status==="failed"?"bad":"warn");
   if (m.status==="failed"){ setText("actHint","Aktionen werden vom Spiel abgelehnt. Stelle im Spiel unter Optionen › Comms, FOIP, VR & Head Tracking ‚Game Telemetry Actions‘ auf ‚Ja‘."); $("actHint").classList.add("show"); }
@@ -1680,7 +1765,8 @@ document.addEventListener("click", e=>{
   if (el.classList.contains("xa")){ toast("Nicht verfügbar", !demo && !ACTS.enabled ? (ACTS.reason==="nur_anzeige"? TXT.act.disabled : "Das Spiel bietet diese Aktion gerade nicht an") : TXT.act.unknown_action, "warn"); return; }
   sendAction(resolveAct(el), el, el.dataset.holdms? {hold:Number(el.dataset.holdms)} : {});
 });
-$("lockBtn").addEventListener("click",()=>{ controlsLocked=!controlsLocked; store.set("lock",controlsLocked?"1":"0"); renderLock(); toast(controlsLocked? "Bedienung gesperrt":"Bedienung frei","",""); });
+function setLock(an){ controlsLocked=!!an; store.set("lock",controlsLocked?"1":"0"); renderLock(); OPT.neu(); } // der Knopf oben und der Schalter in den Optionen
+$("lockBtn").addEventListener("click",()=>{ setLock(!controlsLocked); toast(controlsLocked? "Bedienung gesperrt":"Bedienung frei","",""); });
 function renderLock(){ document.body.classList.toggle("locked",controlsLocked); $("lockBtn").classList.toggle("on",controlsLocked); setText("lockBtn", controlsLocked? "Gesperrt":"Sperre"); }
 $("fsBtn").addEventListener("click",()=>{ if(!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(()=>{}); else document.exitFullscreen?.(); wake(); });
 async function wake(){ try{ if(navigator.wakeLock) await navigator.wakeLock.request("screen"); }catch{} }
@@ -1691,14 +1777,17 @@ let clockSec=0;
 function render(){
   const nowS=Date.now()/1000|0; if (nowS!==clockSec){ clockSec=nowS; setTextC("clockTxt", TFS.format(new Date())); }
   renderConn();
-  if(!F) return;
+  if(!F){ if (LS){ LS.merke(null); if (blattAn) LS.zeige(null); } return; }
   const f=F, a=f.actor, vs=get(f,"vehicle.state"), fl=get(vs,"flight"), ins=get(fl,"instruments");
   const inVeh=!!vs, gs=en(get(f,"game.state"),"GAME_STATE_"), vt=en(get(vs,"type"),"VEHICLE_TYPE_"), loco=en(get(a,"state.locomotion"),"ACTOR_LOCOMOTION_STATE_");
   if (inVeh){ setName(vs.name || vs.className || "Unbekanntes Fahrzeug"); setHTML("shipSub", parts([vs.manufacturer, TXT.vtype[vt], get(a,"state.playerName")])); }
   else { setName(get(a,"state.playerName") || "Kein Fahrzeug"); setHTML("shipSub", parts(gs==="IN_GAME" ? [TXT.loco[loco], get(f,"game.menuOpen")?"Menü offen":""] : [TXT.game[gs]])); }
   const misl=en(get(vs,"annunciators.misl"),"ANNUNCIATOR_STATE_"), red = misl.startsWith("MAJOR");
   $("missile").classList.toggle("show", red); document.body.classList.toggle("red", red); document.body.classList.toggle("mslOn", red);
-  renderPanels({f, a, vs, fl, ins, w:f.weapons, inVeh, gs, loco});
+  renderEnvMini(a);
+  const c={f, a, vs, fl, ins, w:f.weapons, inVeh, gs, loco};
+  renderPanels(c); watchPower(c);
+  if (LS) try{ LS.merke(c); if (blattAn) LS.zeige(c); }catch(e){ MESS.fehler(e); }
 }
 function chip(id, txt, cls){ const el=$(id); setText(el.lastElementChild, txt); el.classList.toggle("on", cls==="on"); el.classList.toggle("warn", cls==="warn"); }
 function setName(n){ const el=$("shipName"); if(el._n===n) return; el._n=n; el.textContent=n; el.style.fontSize=""; let fs=3.9; while(el.scrollWidth>el.clientWidth+1 && fs>1.8){ fs-=.2; el.style.fontSize=fs+"rem"; } }
@@ -1815,7 +1904,7 @@ function renderDefense(vs){
     const col = vv===undefined? "#1b3444" : vv<=0.15?"#ff3d4d":vv<=0.4?"#ffb13b":"var(--holo)";
     for (let i=0;i<8;i++){ const el=$(`sg_${f}_${i}`); setAttr(el,"stroke", i<lit? col : "rgb(var(--hr) / .10)"); }
     const prev=sess.prevFaces[f];
-    if (vv!==undefined && prev!==undefined && prev-vv>0.03 && !LOW){ for(let i=0;i<8;i++) $(`sg_${f}_${i}`).animate([{stroke:"#ffffff",strokeWidth:14},{stroke:"#ff3d4d",strokeWidth:12},{}],{duration:650,easing:"ease-out"}); }
+    if (vv!==undefined && prev!==undefined && prev-vv>0.03 && !LOW && blitzFrei(f)){ for(let i=0;i<8;i++) $(`sg_${f}_${i}`).animate([{stroke:"#ffffff",strokeWidth:14},{stroke:"#ff3d4d",strokeWidth:12},{}],{duration:650,easing:"ease-out"}); }
     sess.prevFaces[f]=vv;
     const trend = trendOf(f, vv);
     setText("fp"+f, vv===undefined? "" : `${pct(vv)} %${trend}`); setAttr("fp"+f,"fill", vv===undefined?"#7fa6bd": vv<=0.15?"#ff3d4d":vv<=0.4?"#ffb13b":"#eaf8ff");
@@ -1829,15 +1918,19 @@ function renderDefense(vs){
   const hp=num(get(vs,"health"));
   setHTML("hull", hp===undefined? "—" : `${pct(hp)}<span class="unit">%</span>${absHp(hp,"hull")}`); $("hull").style.color = hp===undefined? "" : colorFor(hp*100,50,25);
   setText("armor", vs&&shipRec&&shipRec.armor? `Panzerung ab Werk ${NF0.format(shipRec.armor)} HP` : "");
-  setAttr("hullBody","stroke", hp===undefined? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
-  setAttr("hullCracks","opacity", hp===undefined? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
-  $("hullWarn").classList.toggle("show", hp!==undefined && hp<0.4);
-  const an=get(vs,"annunciators"), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
+  // Schaden am Schiffsbild in drei Stufen (SCHADEN in gemeinsam.js): aus, nur Gemeldetes, dazu die geschätzte Trefferseite
+  const sb=SCHADEN.bild(CFG.schaden);
+  setAttr("hullBody","stroke", hp===undefined||!sb? "#7fa6bd" : hp<0.25?"#ff3d4d": hp<0.5?"#ffb13b":"#7fa6bd");
+  setAttr("hullCracks","opacity", hp===undefined||!sb? 0 : Math.max(0,(0.85-hp)*1.4).toFixed(2));
+  for (const k of "vhlr"){ const q= sb? sb.seiten.find(x=>x.k===k) : null, z=$("sd_"+k), zc="seite"+(q&&q.st? " s"+q.st : ""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc); }
+  $("sdNote").classList.toggle("show", !!(sb&&sb.da));
+  { const krit = hp!==undefined && hp<0.4; $("hullWarn").classList.toggle("show", krit); $("defInfo").classList.toggle("krit", krit); }
+  const an=LEUCHTEN.meld(vs), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
   for (const [k] of COMP){
     const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
     const off = s==="OFF" || (pw && pwOf[k] && pw[pwOf[k]]===false);
     const cls = s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor": off?"off":"";
-    const z=$("z_"+k), zc="zone"+(cls?" "+cls:"")+(s.endsWith("FLASHING")?" flash":""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc);
+    const z=$("z_"+k), zc= !sb? "zone" : "zone"+(cls?" "+cls:"")+(s.endsWith("FLASHING")?" flash":""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc);
     const word = !an? "—" : cls==="major"? '<span class="r">Störung</span>' : cls==="minor"? '<span class="a">Hinweis</span>' : cls==="off"? '<span class="mut">aus</span>' : '<span class="g">in Ordnung</span>';
     setHTML($("cp_"+k).lastElementChild, word);
   }
@@ -1863,7 +1956,7 @@ function renderFuel(vs, ins){
   $("fuel").classList.toggle("off", !vs);
 }
 function renderAnn(vs){
-  const an=get(vs,"annunciators"); let worst=0, newMajor=false;
+  const an=LEUCHTEN.meld(vs); let worst=0, newMajor=false;
   for(const [k] of ANN){ const el=$("ann_"+k); const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
     const cls = s==="NOMINAL"?"nom": s==="OFF"?"off": s.startsWith("MINOR")?"minor": s.startsWith("MAJOR")?"major":"";
     const c="cell "+cls+(s.endsWith("FLASHING")?" flash":""); if(el.className!==c) el.className=c;
@@ -1886,7 +1979,7 @@ function renderQt(vs, a){
   const hier=(get(a,"state.location.hierarchy")||[]).map(x=>x.displayName||x.id).filter(Boolean), here=hier[hier.length-1]||"";
   if (s!=="TRAVELING" && s!=="ALIGNING" && here) sess.lastPlace=here;
   let prog=0; if (s==="TRAVELING" && rem!==undefined){ sess.jumpMax=Math.max(sess.jumpMax, rem); prog= sess.jumpMax? 1-rem/sess.jumpMax : 0; }
-  const pp=(clamp01(prog)*100).toFixed(1), rs=$("rtShip"); if (rs._p!==pp){ rs._p=pp; rs.style.left=`calc(16px + (100% - 32px) * ${pp/100})`; $("rtDone").style.width=`calc((100% - 32px) * ${pp/100})`; }
+  const pp=(clamp01(prog)*100).toFixed(1), rs=$("rtShip"); if (rs._p!==pp){ rs._p=pp; rs.style.transform=`translateX(${pp}%)`; $("rtDone").style.width=`calc((100% - 32px) * ${pp/100})`; }
   const rd=(s==="TRAVELING"||s==="ALIGNING")? "":"none"; if (rs._d!==rd){ rs._d=rd; rs.style.display=rd; }
   setText("rtFrom", (s==="TRAVELING"||s==="ALIGNING")? (sess.lastPlace||"Start") : (here||"—"));
   setText("rtTo", dest? (dest.displayName||dest.id) : s==="TRAVELING"? "Ziel" : "kein Ziel"); $("rtTo").style.color = dest||s==="TRAVELING"? "": "var(--dim)";
@@ -1932,6 +2025,13 @@ function envRows(a){
     ["Atemluft", !env? "—" : env.breathableAtmosphere? "atembar" : "nicht atembar", env&&env.breathableAtmosphere? "g":"a"],
     ["Rausch", v? TXT.intox[Math.max(0,Math.min(3,num(v.intoxicationLevel)||0))] : "—", (num(get(v,"intoxicationLevel"))||0)>=1?"a":""]];
 }
+// Kleine Angabe im Kopf, auf jedem Schirm: Temperatur und Atemluft am Platz der Figur. Schwellen wie in envRows.
+// Das Spiel meldet kein Feuer und kein Leck: Wird es heiß oder geht die Luft aus, ist das hier das einzige Zeichen dafür.
+function renderEnvMini(a){
+  const env=get(a,"environment"), ext=num(get(env,"externalTemperature")), t=$("envT"), l=$("envL");
+  setText(t, !env||ext===undefined? "—" : NF1.format(ext)+" °C"); t.classList.toggle("a", !!env && (ext<-20||ext>40));
+  setText(l, !env? "—" : env.breathableAtmosphere? "Luft atembar" : "Luft nicht atembar"); l.classList.toggle("a", !!env && !env.breathableAtmosphere);
+}
 function renderPilot(a){
   const v=get(a,"vitals"); vitalsInto(v,"vb_","vv_");
   const hr=num(get(v,"heartRate")); setText("hrVal", hr===undefined||!a? "—" : NF0.format(hr)); $("hrVal").style.color = hr>=160? "var(--red)": hr>=130? "var(--amber)":"";
@@ -1954,12 +2054,13 @@ function renderChar(a){
   setText("charNote", a? [TXT.loco[loco], get(st,"location.armisticeZone")?"Waffenruhezone":""].filter(Boolean).join(", ") : "");
   // Verletzungen aus Game.log
   const inj = GL.ok ? (GL.injuries||{}) : {};
-  for (const p of ["Head","Torso","Left arm","Right arm","Left leg","Right leg"]){
-    const el=$("bp_"+p.replace(" ","_")); const i=inj[p]; const armored = isArmored(p);
-    const c="bp"+(armored?" armored":"")+(i? " inj-"+i.sev.toLowerCase():""); if(el.getAttribute("class")!==c) el.setAttribute("class",c);
+  for (let n=1; n<HOLO_TEIL.length; n++){
+    const p=HOLO_TEIL[n], i=inj[p], armored = isArmored(p);
+    HOLO.wund[n]= !i? 0 : i.sev==="Severe"? 3 : i.sev==="Moderate"? 2 : 1; HOLO.matt[n]= GL.ok && !armored ? 1 : 0;
     const co=$("co_"+p.replace(" ","_")), cc="co "+(i? i.sev.toLowerCase() : GL.ok? "ok":""); if(co.getAttribute("class")!==cc) co.setAttribute("class",cc);
     setText(co.lastElementChild, i? `${TXT.sev[i.sev]||i.sev}, Stufe ${i.tier}` : GL.ok? (armored? "OK, gepanzert":"OK") : "—");
   }
+  if (AN<2 || !rafOn) holoMale(); // in „Voll“ malt die Schleife
   const keys=Object.keys(inj);
   setHTML("injList", keys.length? keys.map(p=>{ const i=inj[p]; const c=i.sev==="Severe"?"r":i.sev==="Moderate"?"o":"a";
       return `<div><span>${esc(TXT.part[p]||p)}</span><span class="${c}">${TXT.sev[i.sev]||i.sev}, Stufe ${i.tier}</span><span class="mut">${i.atMs?ago(i.atMs):""}</span></div>`; }).join("")
@@ -2018,7 +2119,7 @@ function renderSys(g){
 }
 function renderLog(){
   const ev=sess.events;
-  setHTML("evlog", ev.length? ev.slice(0,2).map(e=>`<div><b>${TF.format(new Date(e.t))}</b><span class="${e.k==="ACTOR_DEAD"||e.k==="ACTOR_DOWNED"?"r":""}">${TXT.ev[e.k]||e.k}</span></div>`).join("") : '<div class="mut">Ereignisse dieser Sitzung erscheinen hier.</div>');
+  setHTML("evlog", ev.length? ev.slice(0,2).map(e=>`<div><b>${TF.format(new Date(e.t))}</b><span class="${e.k==="ACTOR_DEAD"||e.k==="ACTOR_DOWNED"||e.k==="QT_ABBRUCH"?"r":""}">${TXT.ev[e.k]||e.k}</span></div>`).join("") : '<div class="mut">Ereignisse dieser Sitzung erscheinen hier.</div>');
   setHTML("sess", [["Sitzung",fmtDur((Date.now()-sess.start)/1000)],["Strecke",fmtDist(sess.dist)],["Spitze",NF0.format(sess.vmax)+" m/s"],["Max. G",NF1.format(sess.gmax)],["Sprünge",String(sess.jumps)],["Tode",String(sess.deaths)]]
     .map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join(""));
 }
@@ -2039,9 +2140,77 @@ function spark(cv, data, color, lo, hi){
   c.lineTo(xs(data.length-1),h); c.lineTo(xs(first),h); c.closePath(); c.fillStyle=grd; c.fill();
 }
 
-/* ---------- Animation (60 Hz): Kompass, Tempo, Sternenfeld, Körperscan ---------- */
-const stars=[]; let stCv, stCx, sW=0, sH=0, sDpr=1, lastA=0;
-const fpsParam = Number(params.get("fps")); const FPSCAP = fpsParam>0 ? Math.max(10, Math.min(144, fpsParam)) : 0;
+/* ---------- Figur als Hologramm ----------
+   Die Zeichnung und das Malen stehen in figur.js (FIGUR, dieselbe Figur in allen Ansichten): ein flaches Bild von vorn, nichts
+   dreht sich. Hier bekommt sie Farben, Größe und Ort. Klassisch leuchtet sie in der Farbe des Themas, mit Schein und Licht vom
+   Sockel. Im Leitstand ist sie eine helle Zeichnung ohne Schein. Verletzte Körperteile stehen in den Warnfarben, ein Körperteil
+   ohne Rüstung ist matter. Ein schwer verletztes Körperteil liegt als zweites Bild darüber (#dollPuls) und blinkt wie die anderen
+   Warnungen einmal je Sekunde. In der Stufe „Voll“ wandert außerdem ein Lichtband von unten nach oben durch die Figur. Sonst
+   steht das Bild still. */
+const HOLO={ sig:"", zeit:0, steht:false, band:null, wund:[0,0,0,0,0,0,0], matt:[0,0,0,0,0,0,0], fest:null, fig:null, x:0, y:0, vh:0 };
+/* Die Beschriftung liegt als SVG über der Figur. Ihr Maß (viewBox von #dollSvg) ist 636 breit und so hoch, wie das Feld es zulässt:
+   In einem hohen Feld wird die Figur größer, die Schrift bleibt gleich. x: Mitte der Figur, oben und unten: Rand über dem Scheitel
+   und unter den Sohlen (dort liegt der Sockel). */
+const HOLO_MASS={ x:150, oben:25, unten:40 };
+function holoLage(w, h){ const vh= w&&h? Math.max(640,Math.min(900,Math.round(636*h/w))) : 640; return { vh, y:vh-HOLO_MASS.unten, h:vh-HOLO_MASS.oben-HOLO_MASS.unten }; }
+// Bezugslinien und Texte der Beschriftung an die Figur setzen
+function holoLinien(L){
+  if (HOLO.vh===L.vh) return; HOLO.vh=L.vh; $("dollSvg").setAttribute("viewBox",`-168 0 636 ${L.vh}`);
+  for (const [p,,anker,side,dy] of CALLOUTS){
+    const k=$("co_"+p.replace(" ","_")).children, q=FIGUR.punkt(anker), ax=HOLO_MASS.x+q[0]*L.h, ay=L.y-q[1]*L.h, ty=Math.round(ay+dy);
+    k[0].setAttribute("cx",ax.toFixed(1)); k[0].setAttribute("cy",ay.toFixed(1));
+    k[1].setAttribute("points",`${ax.toFixed(1)},${ay.toFixed(1)} ${(ax+(side<0?-24:24)).toFixed(1)},${ty} ${side<0?-40:340},${ty}`);
+    k[2].setAttribute("y",ty-6); k[3].setAttribute("y",ty+20);
+  }
+}
+const HOLO_TEIL=["","Head","Torso","Left arm","Right arm","Left leg","Right leg"]; // Körperteil der Zeichnung (figur.js) und sein Schlüssel in den Verletzungen
+function holoFlaeche(name, b, h){ const f=HOLO[name]||(HOLO[name]=document.createElement("canvas")); if (f.width!==b||f.height!==h){ f.width=b; f.height=h; } return f; }
+/* Das stehende Bild neu aufbauen: Sockel und Figur in ihren Farben. Die Schleife legt in „Voll“ nur noch das Lichtband darüber. */
+function holoBaue(bw, bh, L){
+  const u=Math.min(bw/636,bh/L.vh), fx=(bw-636*u)/2+(168+HOLO_MASS.x)*u, fy=(bh-L.vh*u)/2+L.y*u, hoehe=L.h*u, LST= LOOK==="leitstand";
+  const WEISS=[255,255,255], grund=FIGUR.hex(THEME_HEX), flaeche= LST? FIGUR.hex("#7fa6bd") : grund, WUND=[null,FIGUR.hex("#ffb13b"),FIGUR.hex("#ff7a2e"),FIGUR.hex("#ff3d4d")];
+  const T=[null], schwer=[];
+  for (let n=1; n<HOLO_TEIL.length; n++){ const v=HOLO.wund[n]; if (v===3) schwer.push(n);
+    T[n]={ f: v? WUND[v] : flaeche, l: (LST? [.05,.09,.15] : [.165,.33,.55]).map(m=>FIGUR.misch(v? WUND[v] : grund, WEISS, m)), deck: (LST? .95 : 1)*(HOLO.matt[n]&&!v? .45 : 1), rein: !!v }; }
+  const klemm=(v,a,b)=>Math.max(a,Math.min(b,v));
+  const o= LST? { fuss:.12, luecke:.9 } : { unruhe:.6, fuss:.4, schein:klemm(hoehe/70,6,14), scheinA:.45, linienSchein:klemm(hoehe/250,2,5) };
+  const fig=HOLO.fig=FIGUR.bild(hoehe,T,o);
+  HOLO.x=Math.round(fx-FIGUR.breit*hoehe/2)-fig.x; HOLO.y=Math.round(fy-fig.boden)-fig.y; // die Mitte der Zeichnung liegt auf fx, auf einen ganzen Punkt gerundet
+  const pc=$("dollPuls"); pc.classList.toggle("hat",schwer.length>0);
+  if (schwer.length){ // nur die schwer verletzten Teile, ohne Schein: Das Bild hat darum einen schmaleren Rand als die Figur
+    const p=FIGUR.bild(hoehe,T,Object.assign({},o,{ nur:schwer, schein:0, linienSchein:0 })); pc.width=bw; pc.height=bh;
+    pc.getContext("2d").drawImage(p.c,HOLO.x+fig.x-p.x,HOLO.y+fig.y-p.y);
+  } else if (pc.width>1){ pc.width=1; pc.height=1; }
+  const fest=holoFlaeche("fest",bw,bh), c=fest.getContext("2d"); c.clearRect(0,0,bw,bh);
+  FIGUR.sockel(c,fx,fy,hoehe*.19,grund, LST? { art:"strich", kegel:.35, hoehe:hoehe*.98, strich:Math.max(1,u) } : { art:"licht", hoehe:hoehe*.98, hell:FIGUR.misch(grund,WEISS,.6), strich:Math.max(1,u) });
+  // Hinter einem verletzten Körperteil bleibt vom Licht des Sockels nur ein Rest: Sonst mischt es sich mit der Farbe der Verletzung, und ein rotes Bein steht unten blassrosa da
+  const wunde=[]; for (let n=1; n<HOLO_TEIL.length; n++) if (HOLO.wund[n]) wunde.push(n);
+  if (wunde.length){ c.globalCompositeOperation="destination-out"; c.globalAlpha=.85; c.drawImage(FIGUR.form(fig,wunde),HOLO.x,HOLO.y); c.globalAlpha=1; }
+  c.globalCompositeOperation="lighter"; c.drawImage(fig.c,HOLO.x,HOLO.y); c.globalCompositeOperation="source-over";
+}
+/* Die Figur malen. ts: Zeitstempel der Schleife in „Voll“ (dann bewegt sich das Licht), sonst leer. */
+function holoMale(ts){
+  const cv=$("dollHolo"); if (!cv || !MOUNTED.has("char") || !FIGUR.bereit(holoNeu)) return;
+  if (cv._g!==geoRev){ cv._g=geoRev; const r=cv.getBoundingClientRect(); cv._w=r.width; cv._h=r.height; } // die Größe am Bildschirm: Der Leitstand verkleinert sein Blatt, gemalt wird trotzdem Punkt für Punkt
+  const w=cv._w, h=cv._h; if (!w||!h){ cv._g=-1; return; }
+  const dpr=window.devicePixelRatio||1, bw=Math.round(w*dpr), bh=Math.round(h*dpr), lebt= AN===2 && ts!==undefined;
+  const sig=[bw,bh,THEME_HEX,HOLO.wund.join(""),HOLO.matt.join("")].join("|"), neu= sig!==HOLO.sig;
+  if (!neu && !lebt && HOLO.steht) return; // das stehende Bild ist schon gemalt
+  if (neu){ HOLO.sig=sig; if (cv.width!==bw||cv.height!==bh){ cv.width=bw; cv.height=bh; } const L=holoLage(w,h); holoLinien(L); holoBaue(bw,bh,L); }
+  const c=cv.getContext("2d"); c.setTransform(1,0,0,1,0,0);
+  if (neu || !lebt || HOLO.steht){ c.globalCompositeOperation="copy"; c.drawImage(HOLO.fest,0,0); c.globalCompositeOperation="source-over"; } // das stehende Bild
+  else if (HOLO.band){ const a=Math.max(0,HOLO.band[0]), n=Math.min(bh,HOLO.band[1])-a; if (n>0){ c.clearRect(0,a,bw,n); c.drawImage(HOLO.fest,0,a,bw,n,0,a,bw,n); } } // sonst nur den Streifen, in dem das Band zuletzt stand
+  HOLO.steht=!lebt; HOLO.band=null; if (!lebt) return;
+  // Lichtband: steigt in gut sieben Sekunden vom Sockel zum Scheitel, dann knapp zwei Sekunden Pause
+  const s=FIGUR.band(c,HOLO.fig,HOLO.x,HOLO.y,(ts/9000)%1*1.25,.16,2); if (s) HOLO.band=[HOLO.y+s[0],HOLO.y+s[1]];
+}
+function holoNeu(){ HOLO.sig=""; const cv=$("dollHolo"); if (cv) cv._g=-1; if (AN<2 || !rafOn) holoMale(); } // neu messen und malen: die Figur ist geladen, oder das Feld hat eine neue Größe
+function holoWacht(){ if (window.ResizeObserver) new ResizeObserver(holoNeu).observe($("doll")); }
+
+/* ---------- Animation (60 Hz): Kompass, Tempo, Sternenfeld, Figur ---------- */
+const stars=[]; let stCv, stCx, sW=0, sH=0, sDpr=1, lastA=0, lastR=0;
+// Obergrenze der Dauerschleife: ab Werk 60 Bilder je Sekunde. ?fps= setzt eine eigene (10 bis 144).
+const fpsParam = Number(params.get("fps")); const FPSCAP = fpsParam>0 ? Math.max(10, Math.min(144, fpsParam)) : 60;
 function initStars(){ stCv=$("stars"); stCx=stCv.getContext("2d"); for(let i=0;i<340;i++) stars.push(newStar(true)); }
 function newStar(any){ return {x:(Math.random()*2-1)*1.6, y:(Math.random()*2-1)*1.0, z: any? Math.random()*0.95+0.05 : 1, tw:Math.random()*6.28}; }
 let rafOn=false;
@@ -2058,20 +2227,25 @@ function heroDraw(){
   if (sp<10000){ s=NF0.format(sp); u="m/s"; } else { s=NF1.format(sp/1000); u="km/s"; if(sp>=1e7) s=NF0.format(sp/1000); }
   setTextC("spdTxt", s); setTextC("spdUnit", u); setAttrC("spdTxt","font-size", s.length>5?100: s.length>3?118:140);
 }
-/* Dauerschleife: läuft nur mit „Animationen: Voll“ */
+/* Dauerschleife: läuft nur mit „Animationen: Voll“, und nur, solange ein Fenster sie braucht: die Fluginstrumente (Zeiger und Sterne, jedes
+   Bild bis zur Obergrenze) oder die Figur (ihr Lichtband, zwanzig Bilder je Sekunde). Auf allen anderen Blättern steht sie: Sie hätte nichts
+   zu zeichnen, hielte aber den Browser bei 60 Bildern je Sekunde, und jede laufende CSS-Animation würde ebenso oft neu berechnet. */
 /* „Dezent“ zeigt im Quantensprung ein Standbild. Bis 5.3 liefen die Sterne dort mit, ausgerechnet dann, wenn das Spiel Prozessor und Grafikkarte am stärksten braucht. */
 let bremseBis=0, zaeh=0; // „Voll“ pausiert, wenn die Bilder nicht mehr nachkommen
-function loopWanted(){ return AN===2 && performance.now()>bremseBis; }
+function loopWanted(){ return AN===2 && performance.now()>bremseBis && (MOUNTED.has("hero") || MOUNTED.has("char")); }
 function loopCheck(){ // Schleife bei Bedarf starten: nur bei „Voll“
-  if (loopWanted() && !rafOn){ rafOn=true; lastA=0; document.body.classList.add("starsLive"); requestAnimationFrame(animate); }
+  if (loopWanted() && !rafOn){ rafOn=true; lastA=lastR=0; document.body.classList.add("starsLive"); requestAnimationFrame(animate); }
 }
 function animate(ts){
   if (!loopWanted()){ rafOn=false; document.body.classList.remove("starsLive"); stSig=""; kick(); return; }
-  requestAnimationFrame(animate);
-  const cap = FPSCAP;
+  if (MOUNTED.has("hero")) requestAnimationFrame(animate); else setTimeout(()=>requestAnimationFrame(animate), 40); // nur die Figur: rund zwanzig Bilder je Sekunde
+  rafN++;
+  const takt = ts-lastR; lastR = ts; // Abstand zweier Aufrufe: der Takt des Bildschirms
   if (lastA && !document.hidden){ const l=ts-lastA; if (l>150 && l<5000) zaeh+=l; else if (l<=150) zaeh=Math.max(0,zaeh-l/2); if (zaeh>2500){ zaeh=0; bremseBis=performance.now()+30000; } }
-  if (document.hidden || (cap && lastA && ts-lastA < 1000/cap - 1)) return;
-  const dt=Math.min(0.1,(ts-(lastA||ts))/1000); lastA=ts;
+  // Obergrenze: Ein schneller Bildschirm (120, 144, 240 Hz) zeichnet nur jedes zweite bis vierte Bild, gleichmäßig und nie öfter als 60-mal je Sekunde.
+  // Bis 80 Hz bleibt jedes Bild, denn bei 75 Hz bliebe sonst nur jedes zweite. Eine eigene Grenze aus ?fps= gilt immer.
+  if (document.hidden || (lastA && (fpsParam>0 || takt<12.5) && ts-lastA < 1000/FPSCAP - 1)) return;
+  const dt=Math.min(0.1,(ts-(lastA||ts))/1000); lastA=ts; BILD.s.tick(ts);
   animV4();
   if (MOUNTED.has("hero")){
     const dH=((anim.hdgT-anim.hdg+540)%360)-180; anim.hdg=(anim.hdg+dH*Math.min(1,dt*9)+360)%360;
@@ -2079,9 +2253,7 @@ function animate(ts){
     heroDraw();
     drawStars(dt);
   }
-  if (AN===2 && MOUNTED.has("char")){
-    const sc=$("dollScan"); const y=((ts/40)%720)-60; sc.setAttribute("y", y.toFixed(1));
-  }
+  if (MOUNTED.has("char") && ts-HOLO.zeit>=40){ HOLO.zeit=ts; holoMale(ts); } // die Figur: rund zwanzig Bilder je Sekunde
 }
 /* Ohne Dauerschleife springen Zeiger direkt auf den neuen Wert, die Sterne stehen still. */
 function snapAnim(){
@@ -2110,7 +2282,9 @@ function bakeStars(){ // Standbild samt weichem Rand, die Leinwand selbst bleibt
 }
 function drawStars(dt, still){
   if (document.hidden) return;
-  const r={width:stBox.w, height:stBox.h}, dpr=Math.min(window.devicePixelRatio||1,2);
+  // Die laufenden Sterne zeichnen in einfacher Punktdichte: Auf einem Bildschirm mit doppelter Dichte wäre es sonst die vierfache Fläche je Bild.
+  // Das Standbild (ohne Dauerschleife) bleibt fein, es entsteht nur einmal.
+  const r={width:stBox.w, height:stBox.h}, dpr= still ? Math.min(window.devicePixelRatio||1,2) : 1;
   if (!r.width || !r.height) return;
   if (r.width!==sW||r.height!==sH||dpr!==sDpr){ sW=r.width; sH=r.height; sDpr=dpr; stCv.width=Math.round(sW*dpr); stCv.height=Math.round(sH*dpr); }
   const c=stCx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,sW,sH);
@@ -2139,25 +2313,31 @@ function drawStars(dt, still){
 const STATES = { connected:["Live","var(--green)"], demo:["Demo","var(--violet)"], connecting:["Verbinde","var(--holo)"], starting:["Starte","var(--label)"],
   game_offline:["Kein Spiel","var(--amber)"], need_passphrase:["Passphrase nötig","var(--amber)"], auth_failed:["Passphrase abgelehnt","var(--amber)"],
   no_passphrase_yet:["Keine Passphrase","var(--amber)"], stalled:["Keine Daten","var(--amber)"], schema_mismatch:["Schema passt nicht","var(--red)"], error:["Fehler","var(--red)"], bridge_down:["Getrennt","var(--red)"] };
-const STATE_HELP = { game_offline:"Starte Star Citizen und stelle in den Optionen „Game Telemetry“ auf Ja.", need_passphrase:"Im Spielprofil steht keine Passphrase. Trage sie hier unter Optionen, Programm ein.",
-  auth_failed:"Das Spiel hat die Passphrase nicht angenommen. Trage die aktuelle unter Optionen, Programm ein.", no_passphrase_yet:"Das Spiel hat noch keine Passphrase erzeugt. Öffne im Spiel die Optionen (Comms, FOIP, VR & Head Tracking).",
+const STATE_HELP = { game_offline:"Starte Star Citizen und stelle in den Optionen „Game Telemetry“ auf Ja.", need_passphrase:"Im Spielprofil steht keine Passphrase. Trage sie hier unter Optionen, Verbindung und Demo ein.",
+  auth_failed:"Das Spiel hat die Passphrase nicht angenommen. Trage die aktuelle unter Optionen, Verbindung und Demo ein.", no_passphrase_yet:"Das Spiel hat noch keine Passphrase erzeugt. Öffne im Spiel die Optionen (Comms, FOIP, VR & Head Tracking).",
   schema_mismatch:"Die Daten passen nicht zur Spielversion. Ersetze die Dateien im Ordner proto durch die der aktuellen SDK.", stalled:"Die Verbindung steht, aber das Spiel sendet gerade nichts.", starting:"Verbinde mit dem Programm." };
+function connState(){ let st=conn.state; if(!demo && !wsOpen) st="bridge_down"; if(st==="connected" && performance.now()-lastFrameAt>3000) st="stalled"; return st; }
 function renderConn(){
-  let st=conn.state; if(!demo && !wsOpen) st="bridge_down"; if(st==="connected" && performance.now()-lastFrameAt>3000) st="stalled";
+  const st=connState();
   const [txt,col]=STATES[st]||[st,"var(--label)"]; setText("pillTxt", txt); $("pill").style.color=col;
   let head="", body="", cls="";
   if (demo && performance.now()-demoSince<12000){ head="Demomodus"; body= location.protocol==="file:"? "Diese Datei zeigt Beispieldaten. Für echte Daten starte SC Cockpit." : "Beispieldaten, keine Verbindung zum Spiel. Knöpfe wirken nur auf die Demo."; cls="info"; }
   else if (demo){}
   else if (st==="bridge_down"){ head="SC Cockpit nicht erreichbar"; body="Das Programm läuft nicht oder ist von diesem Gerät aus nicht erreichbar. Starte SC Cockpit, die Ansicht verbindet sich danach von selbst."; cls="err"; }
   else if (st!=="connected"){ head=txt; body=STATE_HELP[st]||conn.detail||""; cls= (st==="error"||st==="schema_mismatch")?"err":""; }
+  if (!head && (demo || st==="connected")){ const q=QWARN.navText(); if (q){ head=q[0]; body=q[1]; cls="err"; } } // der Flugmodus NAV wird nicht bereit: dezent, solange es anhält
   const n=$("notice"); if (head){ setText("noticeHead",head); setText("noticeTxt",body); n.className="show "+cls; } else n.className="";
+  if (LS) LS.verbindung(st, txt, head, body, cls);
   document.body.classList.toggle("stale", !!F && !demo && st!=="connected" && st!=="stalled"); document.body.classList.toggle("stumm", !!F && !demo && st==="stalled");
 }
 /* Verbindung zum Programm SC Cockpit: Datenstrom per Server-Sent Events, Aktionen per POST */
 let HZ=10;
 function mapGL(m){ const inj={}; for (const k in (m.verletzt||{})){ const v=m.verletzt[k]; inj[k]={sev:v.sev, tier:v.tier, atMs:v.at}; }
   return {ok:!!m.ok, slots:m.slots||{}, waffen:m.waffen||[], sonst:m.sonst||[], injuries:inj, known_player:!!m.spieler, namen:!!m.namen, stand:DATUM(m.stand||""), reason:m.grund||""}; }
-MESS.ansicht="klassik";
+MESS.ansicht=LOOK;
+// Messprotokoll: unter welchen Einstellungen gemessen wurde. schleife: Die Dauerschleife der Stufe „Voll“ läuft gerade. takte: ihre Durchläufe seit der letzten Meldung.
+let messTakt=0, rafN=0;
+MESS.lage=()=>{ const o={anim:["aus","dezent","voll"][AN], hz:HZ, ruhig:CALM, puls:CFG.puls!==0, schleife:rafOn, takte:rafN-messTakt}; messTakt=rafN; return o; };
 function connect(){
   STROM.oeffne("/events?hz="+HZ, {
     s:m=>{ wsOpen=true; conn={state:m.state, detail:m.detail||""}; bridgeVer=m.v||""; if(m.state==="demo") startDemo(); kick(); },
@@ -2166,16 +2346,16 @@ function connect(){
     e:m=>{ onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); },
     u:m=>UPD.onMeldung(m, $("optBtn")),
     d:m=>DC.meldung(m),
-    f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
+    f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); neuDat=true; if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
     weg:()=>{ wsOpen=false; kick(); } });
 }
 // Schweigt das Spiel (vor allem in langen Quantensprüngen), läuft wenigstens der Countdown weiter.
 setInterval(()=>{ if (!demo && F && conn.state==="connected" && RESTZEIT.stumm()>2.5 && RESTZEIT.weiter(F)) kick(); },1000);
 
 /* ---------- Demodaten (gleiches Format wie die Bridge, Knöpfe wirken auf die Demo) ---------- */
-let demoTimer=null, demoSince=0;
+let demoTimer=null, demoSince=0, demoT0=0, demoSprung=false; // demoT0: Beginn der Demo-Uhr. demoSprung: Die Uhr wurde gestellt (Vorführen aus den Optionen), das ist kein neuer Durchlauf.
 const D = { op: (params.get("op")||"").toUpperCase() || null, gear:false, lights:true, coupled:true, esp:true, gsafe:true, cruise:false, limiter:true, prox:true, stab:true, core:true, wind:false, cmd:false, grav:true,
-  eng:true, wpn:true, shd:true, mm:null, doors:"CLOSED", lock:"LOCKED", gimb:false, stag:false, lag:true, single:false, fade:true, prec:false, mag:false, hud:true, lamp:false };
+  pp:true, eng:true, wpn:true, shd:true, mm:null, schiff:(params.get("schiff")||"").toLowerCase(), ab:params.has("abbruch"), sperre:params.has("navsperre"), doors:"CLOSED", lock:"LOCKED", gimb:false, stag:false, lag:true, single:false, fade:true, prec:false, mag:false, hud:true, lamp:false };
 function demoAction(n){
   const tg={v_toggle_landing_system:"gear",v_lights:"lights",v_ifcs_vector_decoupling_toggle:"coupled",v_ifcs_toggle_esp:"esp",v_ifcs_toggle_gforce_safety:"gsafe",v_ifcs_throttle_swap_mode:"cruise",
     v_ifcs_speed_limiter_toggle:"limiter",v_ifcs_proximity_assist_toggle:"prox",v_ifcs_stability_toggle:"stab",v_ifcs_core_toggle:"core",v_ifcs_wind_compensation_toggle:"wind",v_ifcs_command_toggle:"cmd",
@@ -2187,7 +2367,8 @@ function demoAction(n){
   else if (n==="v_toggle_all_doors") D.doors= D.doors==="OPENED"?"CLOSED":"OPENED"; else if (n==="v_toggle_all_doorlocks") D.lock= D.lock==="LOCKED"?"UNLOCKED":"LOCKED";
   else if (n==="v_open_all_doors") D.doors="OPENED"; else if (n==="v_close_all_doors") D.doors="CLOSED"; else if (n==="v_lock_all_doors") D.lock="LOCKED"; else if (n==="v_unlock_all_doors") D.lock="UNLOCKED";
   else if (/^v_operator_mode_cycle_/.test(n)){ const L=["FLIGHT","COMBAT","MISSILE","SCANNING","MINING","SALVAGE","REFUEL","QUANTUM_NAVIGATION"], i=L.indexOf(D.op||"FLIGHT"); D.op=L[(i+(n.endsWith("back")?L.length-1:1))%L.length]; }
-  else if (n==="v_power_toggle"){ const on=!(D.eng&&D.wpn&&D.shd); D.eng=D.wpn=D.shd=on; }
+  else if (n==="v_power_toggle") D.pp=!D.pp; else if (n==="v_power_set_on") D.pp=true; else if (n==="v_power_set_off") D.pp=false;
+  else if (/^v_power_set_(weapons|shields|thrusters)_(on|off)$/.test(n)){ const m=n.split("_"); D[{weapons:"wpn",shields:"shd",thrusters:"eng"}[m[3]]]= m[4]==="on"; }
   else if (/^v_set_(\w+)_mode$/.test(n)) D.op={flight:"FLIGHT",guns:"COMBAT",scan:"SCANNING",mining:"MINING",salvage:"SALVAGE",quantum:"QUANTUM_NAVIGATION",refuel:"REFUEL"}[n.match(/^v_set_(\w+)_mode$/)[1]]||null;
   return "ok";
 }
@@ -2198,12 +2379,15 @@ function startDemo(){
       unter:{n:"Odyssey II Undersuit Black/Blue",c:"x"},ruck:{n:"Aril Backpack",c:"x"}},
     waffen:[{n:"Arclight Pistol",c:"x",ort:"Holster"},{n:"P4-AR Rifle",c:"x",ort:"Rücken 2"},{n:"Karna Rifle",c:"x",ort:"Rücken 3"},{n:"Pyro RYT Multi-Tool",c:"x",ort:"Werkzeug 1"}],
     sonst:[{n:"MedPen (Hemozal)",anz:2},{n:"OxyPen",anz:1},{n:"MK-4 Frag Grenade",anz:2}], injuries:{} };
-  const off=Number(params.get("demo"))||0, t0=performance.now()-off*1000; let seq=0, fuel=0.82, uec=1284550, lastCyc=-1;
+  if (!demoT0) demoT0=performance.now()-(Number(params.get("demo"))||0)*1000; // eine andere Bildrate startet den Takt neu, die Uhr läuft weiter
+  let seq=0, fuel=0.82, uec=1284550, lastCyc=-1;
   demoTimer=setInterval(()=>{
-    const t=(performance.now()-t0)/1000, cyc=t%180; seq++;
+    const t=(performance.now()-demoT0)/1000, cyc=t%180; seq++;
+    if (demoSprung){ demoSprung=false; lastCyc=cyc; }
     const foot = cyc>150;                                  // aussteigen und herumlaufen
     const landed = cyc>=128 && cyc<=150;                   // Landung mit Wartungsbedarf
-    const qtPhase = cyc>70&&cyc<118 ? (cyc<78?"ALIGNING": cyc<108?"TRAVELING":"COOLDOWN") : "IDLE";
+    const qtPhase = cyc>70&&cyc<118 ? (cyc<78?"ALIGNING": cyc<(D.ab?96:108)?"TRAVELING":"COOLDOWN") : "IDLE"; // ?abbruch: Der Sprung endet zwölf Sekunden zu früh
+    const sperre = D.sperre && cyc>8 && cyc<60, dsd = SDB[D.schiff];                                          // ?navsperre: NAV wird nicht bereit; ?schiff=<Klasse>: ein anderes Schiff
     const atmo = cyc<70 || cyc>=118;
     const spd = landed? 0 : qtPhase==="TRAVELING"? 2.1e7+4e6*Math.sin(t) : atmo? (cyc>=118? Math.max(0,140-(cyc-118)*14) : 168+70*Math.sin(t/5)+20*Math.sin(t*1.3)) : 95+40*Math.sin(t/3);
     fuel=Math.max(0.05, fuel-(qtPhase==="TRAVELING"||landed?0:0.00012)); if(cyc<lastCyc){ uec+=18500; fuel=0.82; }
@@ -2213,7 +2397,7 @@ function startDemo(){
       game:{state:"GAME_STATE_IN_GAME",menuOpen:false,gameMode:"SC_Default",
         debug:{fps:74+10*Math.sin(t/4)-(missile?18:0),frameTimeMs:13.2,mainThreadMs:9.6+Math.sin(t),renderThreadMs:8.2+Math.cos(t/2),gpuMs:11.8+2*Math.sin(t/5),
           vram:{usedMb:14310,budgetMb:23800},network:{pingMs:36+8*Math.abs(Math.sin(t/7)),packetLossPercent:0.2,bitsPerSecondIn:1850000,bitsPerSecondOut:240000},
-          server:{fps:28.4,minFrameTimeMs:30,maxFrameTimeMs:52,hitchCount:2},universeTimeUnixMs:String(Date.now()),shardName:"EUW1B-100",shardId:"pub_euw1b_100"}},
+          server:{fps:28.4,minFrameTimeMs:30,maxFrameTimeMs:52,hitchCount:2},universeTimeUnixMs:String(Date.now()+930*365.25*864e5),shardName:"EUW1B-100",shardId:"pub_euw1b_100"}},
       actor:{vitals:{health:{current: foot&&cyc>160? 78:87,max:100},oxygen:{current:0.98,max:1},hunger:{current:62,max:100},thirst:{current:38,max:100},
           bodyTemperature:{current:36.9,max:42},heartRate:(missile?128: foot? 96:84)+6*Math.sin(t*1.7),gravity: foot? 0.94 : atmo?0.36:0,pressure: foot? 0.98 : atmo?0.12:0,intoxicationLevel:0},
         state:{locomotion: foot?"ACTOR_LOCOMOTION_STATE_ON_FOOT":"ACTOR_LOCOMOTION_STATE_SEATED", crewRole: foot?"ACTOR_CREW_ROLE_UNSPECIFIED":"ACTOR_CREW_ROLE_PILOT",
@@ -2224,10 +2408,10 @@ function startDemo(){
             : {hierarchy:[{id:"Stanton",displayName:"Stanton"},{id:"Stanton2",displayName:"Crusader"},{id:"Stanton2b",displayName:"Daymar"}], jurisdiction:{id:"ci",displayName:"Crusader Industries"}, armisticeZone:false},
           trackedContract:{revision:3, details:{contractId:"c1",title:"Medizinische Fracht nach Port Tressler",giverName:"Covalex Shipping",
             currentObjective:{text:"Liefere die Kisten an das Frachtdeck von Port Tressler"},objectivesCompleted:2,objectivesTotal:5,endsAtUnixMs:String(Date.now()+ (2460-t)*1000)}}},
-        environment:{externalTemperature: foot||landed? 18.5 : atmo? -38.5 : -270.1, ambientRadiationRate: 0.02, breathableAtmosphere: foot||landed}} };
+        environment:{externalTemperature: foot||landed? 18.5 : 21.5, ambientRadiationRate: 0.02, breathableAtmosphere: true}} };   // im Sitz: die Kabine
     if(!foot){
-      const faces = !D.shd? [0,0,0,0] : hit? [0.81, cyc<44?0.5:0.12, 0.66, cyc<45?0.6:0.31] : cyc<75? [Math.min(0.98,0.3+(cyc-62)*0.05>0?0.3+(cyc-62)*0.05:0.98),Math.min(0.9,0.12+(cyc-62)*0.05>0?0.12+(cyc-62)*0.05:0.9),0.95,0.93] : [0.98,0.9,0.95,0.93];
-      f.vehicle={state:{name:"Drake Cutlass Black",className:"DRAK_Cutlass_Black",manufacturer:"Drake Interplanetary",type:"VEHICLE_TYPE_SPACESHIP",lightsEnabled:D.lights,
+      const faces = !D.shd? [0,0,0,0] : hit? [0.81, cyc<44?0.5: cyc<51?0.12:0, 0.66, cyc<45?0.6:0.31] : cyc<75? [Math.min(0.98,0.3+(cyc-62)*0.05>0?0.3+(cyc-62)*0.05:0.98),Math.min(0.9,0.12+(cyc-62)*0.05>0?0.12+(cyc-62)*0.05:0.9),0.95,0.93] : [0.98,0.9,0.95,0.93];
+      f.vehicle={state:{name:dsd? dsd.n:"Drake Cutlass Black",className:dsd? D.schiff.toUpperCase():"DRAK_Cutlass_Black",manufacturer:dsd? dsd.mn||"":"Drake Interplanetary",type:"VEHICLE_TYPE_SPACESHIP",lightsEnabled:D.lights,
         doors:{openState:"DOOR_OPEN_STATE_"+D.doors,lockState:"DOOR_LOCK_STATE_"+D.lock},
         annunciators:{pwr:ann("NOMINAL"),wpn:ann(D.wpn?"NOMINAL":"OFF"),thr: cyc>46? ann("MINOR_ON"):ann("NOMINAL"),shld: !D.shd? ann("OFF"): hit? ann("MINOR_ON"):ann("NOMINAL"),cool: cyc>50&&cyc<128? ann("MAJOR_ON"):ann("NOMINAL"),qdrv: qtPhase==="COOLDOWN"?ann("MINOR_FLASHING"):ann("NOMINAL"),
           radr:ann("NOMINAL"),prox: cyc<6||cyc>124&&cyc<128? ann("MINOR_ON"):ann("NOMINAL"),hit: cyc>44&&cyc<47?ann("MAJOR_FLASHING"):ann("NOMINAL"),misl: missile?ann("MAJOR_FLASHING"):ann("NOMINAL")},
@@ -2242,9 +2426,9 @@ function startDemo(){
             ...(atmo? {altitude: landed? 412 : cyc>=118? 412+Math.max(0,(128-cyc))*60 : 3200+1400*Math.sin(t/14)} : {}),
             radarAltitude: landed? 0.4 : cyc>=118? Math.max(0.4,(128-cyc)*60) : atmo? 1850+1400*Math.sin(t/14) : 3.4e7, verticalSpeedIndicator: landed? 0 : cyc>=118? -6 : atmo? 100*Math.cos(t/14) : 0,
             atmosphericDensity: atmo? (cyc>=118?1.18:0.071) : 0, heading:(t*4.2+ (missile? 40*Math.sin(t*2):0)+360)%360}},
-        power:{powerplants:true,engines:D.eng,weapons:D.wpn&&qtPhase==="IDLE",coolers:true,lifeSupport:true,gravityGenerators:true,sensors:true,shieldGenerators:D.shd,shieldEmitters:D.shd},
+        power:{powerplants:D.pp,engines:D.pp&&D.eng,weapons:D.pp&&D.wpn&&qtPhase==="IDLE",coolers:D.pp,lifeSupport:D.pp,gravityGenerators:D.pp,sensors:D.pp,shieldGenerators:D.pp&&D.shd,shieldEmitters:D.pp&&D.shd},
         shields:{level: faces.reduce((x,y)=>x+y,0)/4, faces},
-        health: cyc>45? (cyc>52? 0.71 : 0.81) : 0.97, masterMode:{mode: D.mm? "VEHICLE_MASTER_MODE_"+D.mm : qtPhase!=="IDLE"? "VEHICLE_MASTER_MODE_NAVIGATION":"VEHICLE_MASTER_MODE_SCM", spooled: !(cyc>68&&cyc<72)},
+        health: cyc>45? (cyc>52? 0.71 : 0.81) : 0.97, masterMode:{mode: D.mm? "VEHICLE_MASTER_MODE_"+D.mm : qtPhase!=="IDLE"||sperre? "VEHICLE_MASTER_MODE_NAVIGATION":"VEHICLE_MASTER_MODE_SCM", spooled: !(cyc>68&&cyc<72) && !sperre},
         quantumTravel:{state:"QUANTUM_TRAVEL_STATE_"+qtPhase, spoolRatio: qtPhase==="ALIGNING"? Math.min(1,(cyc-70)/5) : qtPhase==="TRAVELING"?1:0,
           calibrationRatio: qtPhase==="ALIGNING"? Math.min(1,(cyc-70)/7.5) : qtPhase==="TRAVELING"?1:0,
           ...(qtPhase==="ALIGNING"||qtPhase==="TRAVELING"? {destination:{id:"PortTressler",displayName:"Port Tressler"}}:{}),
@@ -2258,7 +2442,7 @@ function startDemo(){
     if (lastCyc>=0 && lastCyc<150 && cyc>=150) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT"}],wall:Date.now()});
     if (lastCyc>cyc) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"}],wall:Date.now()});
     lastCyc=cyc;
-    if (!document.hidden){ onFrame(f); kick(1); }
+    if (!document.hidden){ onFrame(f); neuDat=true; kick(1); }
   }, Math.round(1000/HZ));
   onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_SPAWN"}],wall:Date.now()-640000,replay:true});
   onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"}],wall:Date.now()-512000,replay:true});
@@ -2268,10 +2452,11 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.4.0";
+const VERSION = "5.14.1";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
-/* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus") */
-const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", auto:{}, mods:{}}, jget("cfg",{}));
+/* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
+   schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
+const CFG = Object.assign({theme:"cyan", anim:1, hz:10, sound:0, tabAct:0, thrCard:1, svc:"zone", schaden:"voll", auto:{}}, jget("cfg",{}));
 if (CFG.shake===undefined) CFG.shake = (CFG.anim|0)>0 ? 1 : 0; // bis 5.1 hing das Ruckeln an den Animationen
 function saveCfg(){ store.set("cfg", JSON.stringify(CFG)); }
 AN = CALM ? 0 : Math.max(0, Math.min(2, CFG.anim|0)); LOW = AN===0; HZ = [5,10,20].includes(+CFG.hz) ? +CFG.hz : 10;
@@ -2281,8 +2466,7 @@ const norm = s => String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"");
 const DEMO_W = {cf337pantherrepeater:{n:"CF-337 Panther Repeater",s:3,a:43.7,d:545.6,u:278.9,r:1924,v:1480,f:750,t:"E"}, m5acannon:{n:"M5A Cannon",s:3,a:410.2,d:683.6,u:415.8,r:2404,v:1184,f:100,t:"E"}};
 const DEMO_S = {drak_cutlass_black:{n:"Drake Cutlass Black",m:"DRAK",mn:"Drake Interplanetary",role:"Light Freight / Medium Fighter",size:3,crew:3,l:37.5,w:26.5,h:11.5,mass:253527,cargo:46,scm:217,boost:465,max:1150,pyr:[39,35,110],
   h2:7800,qf:4600,qrange:422,qspeed:238314,qspool:6.9,hull:29760,shield:7200,dps:2797.8,alpha:151.4,guns:[["CF-337 Panther Repeater",4],["Mantis GT-220 Gatling",2]],
-  msl:[["Tempest II Missile",8,"CS",2,1700,10000,1029],["Arrester III Missile",8,"CS",3,3200,25000,858]],cm:[48,5],doors:["rechts","links","Heck"],caps:["tractor"],gnd:false,
-  laser:[{n:"Arbor MH1 Mining Laser",s:1,opt:60,max:180,inst:-35,res:25,win:40,rate:0}]}};
+  msl:[["Tempest II Missile",8,"CS",2,1700,10000,1029],["Arrester III Missile",8,"CS",3,3200,25000,858]],cm:[48,5],doors:["rechts","links","Heck"],caps:["tractor"],gnd:false}};
 let WDB={}, SDB={}, SDB_NEU=false, DSTAND="", shipKey=null, shipRec=null, bridgeVer="";
 const wcache=new Map();
 /* Tabellen im Format von Version 5: Waffen nach Klassenname, Schiffe nach Klassenname */
@@ -2297,7 +2481,6 @@ function adaptShip(r){
   const o=Object.assign({mn:"", size:0, h:0, guns:[], gnd:false}, r, {_k:1});
   // Tabelle des Programms: [Name, Größe, Lenkart, Schaden, Erfassung, Anzahl, Tempo]; diese Ansicht rechnet mit [Name, Anzahl, Lenkart, Größe, Schaden, Erfassung, Tempo]
   if (SDB_NEU) o.msl=(r.msl||[]).map(m=>[m[0], m[5], m[2], m[1], m[3], m[4], m[6]||0]);
-  if (r.laser && !Array.isArray(r.laser)) o.laser=Array.from({length:Math.min(3, r.lasers||1)}, ()=>Object.assign({rate:0}, r.laser));
   return o;
 }
 function ship(){
@@ -2321,16 +2504,15 @@ function wname(name){ const r=wstat(name); if (r) return r.n; const c=wclass(nam
 function absHp(fr, key){ const s=shipRec; return s&&s[key]&&fr!==undefined ? `<span class="abs">${NF0.format(clamp01(fr)*s[key])} HP</span>` : ""; }
 
 /* ---------- Ansichten ---------- */
-const VIEWS = [["flight","Flug","Flugmodus"],["combat","Kampf","Kampfmodus"],["turret","Turret","Turret"],["missile","Raketen","Raketenmodus"],["scan","Scan","Scanmodus"],["mining","Bergbau","Bergbaumodus"],
-               ["salvage","Bergung","Bergungsmodus"],["refuel","Tanken","Betankung"],["nav","Quantum","Quantennavigation"],["foot","Zu Fuß","Zu Fuß"],["trade","Trading","Trading"]];
-const OP2VIEW = {COMBAT:"combat",TURRET:"turret",MISSILE:"missile",SCANNING:"scan",MINING:"mining",SALVAGE:"salvage",REFUEL:"refuel",QUANTUM_NAVIGATION:"nav"};
+const VIEWS = [["flight","Flug","Flugmodus"],["combat","Kampf","Kampfmodus"],["turret","Turret","Turret"],["scan","Scan","Scanmodus"],["mining","Bergbau","Bergbaumodus"],
+               ["salvage","Bergung","Bergungsmodus"],["refuel","Tanken","Betankung"],["nav","Quantum","Quantennavigation"],["foot","Zu Fuß","Zu Fuß"],["trade","Trading","Trading"],["inv","Inventar","Inventar"]];
+const OP2VIEW = {COMBAT:"combat",TURRET:"turret",MISSILE:"combat",SCANNING:"scan",MINING:"mining",SALVAGE:"salvage",REFUEL:"refuel",QUANTUM_NAVIGATION:"nav"};
 const VIEW_ACT = {flight:"v_set_flight_mode",combat:"v_set_guns_mode",scan:"v_set_scan_mode",mining:"v_set_mining_mode",salvage:"v_set_salvage_mode",refuel:"v_set_refuel_mode",nav:"v_set_quantum_mode"};
 const ICON = {
   auto:"M4 12a8 8 0 0 1 14-5M20 4v4h-4M20 12a8 8 0 0 1-14 5M4 20v-4h4",
   flight:"M12 3L14.5 10L21 14V16L14.5 14.5L13.5 19L15.5 20.5V21.5L12 20.5L8.5 21.5V20.5L10.5 19L9.5 14.5L3 16V14L9.5 10Z",
   combat:"M12 2v6M12 16v6M2 12h6M16 12h6M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10",
   turret:"M4 20H20M6 20V16H18V20M8 16A4 4 0 0 1 16 16M12 12L20 4M9.5 10.5L15 5",
-  missile:"M14 4C18 3 21 6 20 10L11 19L5 13ZM5 13L3 17M11 19L7 21M5 19L8 16M15 9h.01",
   scan:"M12 12L18.5 5.5M12 3a9 9 0 1 0 9 9M12 7.5a4.5 4.5 0 1 0 4.5 4.5",
   mining:"M6 3H18L21 9L12 21L3 9ZM3 9H21M9 3L7.5 9L12 21L16.5 9L15 3",
   salvage:"M4 20L10 14M14 10L20 4M13 5L19 11M5 13L11 19M9.5 9.5l5 5",
@@ -2338,45 +2520,60 @@ const ICON = {
   nav:"M3 12h4M17 12h4M12 3v4M12 17v4M12 8.5l3.5 3.5-3.5 3.5-3.5-3.5z",
   foot:"M12 2.5a2 2 0 1 0 0 4a2 2 0 1 0 0-4M8 21L10 14L8.5 11L9 8H15L15.5 11L14 14L16 21M9 8L6 12M15 8L18 12",
   trade:"M3 18l5-6 4 3 8-10M15 5h5v5M3 21h18",
+  inv:"M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8",
   gear:"M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" };
 const PN = {hero:"Fluginstrumente",def:"Schilde und Schäden",fuel:"Tanks",ann:"Warnpanel und Energie",qt:"Quantumantrieb",ifcs:"Flugsteuerung",weap:"Waffen",pil:"Pilot",doors:"Türen und Luken",
-  threat:"Raketenabwehr",msl:"Raketen",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
-  trp:"Handelspotenzial",trl:"Trading-Logs",trf:"Finanzen",act:"Aktionen",env:"Umgebung",loc:"Ort und Gesetz",ctr:"Auftrag",perf:"Leistung",srv:"Server",log:"Sitzung"};
+  threat:"Raketenabwehr",msl:"Raketen",idev:"Interdiction und EMP",scan:"Scanner",mine:"Bergbau",salv:"Bergung",refuel:"Betankung",spec:"Schiffsdaten",chk:"Checkliste",rec:"Flugschreiber",char:"Charakter und Ausrüstung",
+  trp:"Handelspotenzial",trl:"Trading-Logs",trf:"Finanzen",bpl:"Blueprints",flt:"Schiffe",act:"Aktionen",env:"Umgebung",loc:"Ort und Gesetz",ctr:"Auftrag",perf:"Leistung",srv:"Server",log:"Sitzung"};
 
 /* Vorlagen. Hochformat: Zeilen [Höhe, [Fenster, Breite, 0 = anfangs aus]…] auf 24 Spalten und 80 Zeilen.
-   Querformat: Spalten [Breite, [Fenster, Höhe]…] auf 48 Spalten und 42 Zeilen. "*" nimmt den Rest. */
+   Querformat: Spalten [Breite, [Fenster, Höhe]…] auf 48 Spalten und 42 Zeilen. "*" nimmt den Rest.
+   Statt der 0 kann "g" stehen: Das Fenster gibt es nur auf Schiffen mit Quantum-Störgerät oder EMP, dort ist es anfangs an.
+   "ng" heißt: anfangs an, nur auf diesen Schiffen anfangs aus. So nimmt „Interdiction und EMP“ dort den Platz der Raketen ein,
+   die ohnehin nur die Werksbestückung zeigen; wer beide will, blendet die Raketen in den Optionen wieder ein. */
 const TAIL=[[7,["loc",14],["ctr",10]],[7,["perf",13],["srv",11]],[3,["log",24]]];
 const EXTRA=[[9,["spec",14,0],["chk",10,0]],[8,["rec",24,0]]];
 const TPL_H = {
   flight:[["*",["hero",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["qt",24]],[13,["ifcs",15],["doors",9]],[15,["weap",14,0],["threat",10,0]],[7,["pil",24]],...EXTRA,...TAIL],
-  combat:[["*",["hero",24]],[17,["weap",24]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,...TAIL],
+  combat:[["*",["hero",24]],[18,["weap",14],["msl",10,"ng"],["idev",10,"g"]],[14,["threat",10],["def",14]],[6,["ann",24]],[13,["ifcs",15,0],["doors",9,0]],[7,["qt",24,0]],[7,["pil",24]],...EXTRA,[7,["loc",14],["ctr",10]],[7,["perf",13,0],["srv",11]],[3,["log",24]]], // seit 5.6 mit den Raketen; dafür ist „Leistung“ hier ab Werk ausgeblendet, sonst reicht im Querformat der Platz nicht
   turret:[["*",["qt",24]],[20,["def",24]],[23,["weap",24]],[8,["loc",14],["ctr",10]],[20,["hero",24,0]],[7,["pil",24,0]],[8,["fuel",24,0]],[7,["perf",13,0],["srv",11,0]],[3,["log",24,0]]],
-  missile:[["*",["hero",24]],[14,["msl",24]],[14,["threat",10],["def",14]],[16,["weap",24,0]],[6,["ann",24]],[7,["pil",24]],...EXTRA,...TAIL],
   scan:[["*",["hero",24]],[22,["scan",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
-  mining:[["*",["hero",24]],[22,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
+  mining:[["*",["hero",24]],[14,["mine",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL], // seit 5.6.1 nur noch Tasten und darum flacher; den Platz bekommen die Instrumente
   salvage:[["*",["hero",24]],[25,["salv",24]],[13,["def",16],["fuel",8]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   refuel:[["*",["hero",24]],[19,["refuel",24]],[13,["def",15],["doors",9]],[6,["ann",24]],[7,["pil",24,0]],...EXTRA,...TAIL],
   nav:[["*",["hero",24]],[8,["qt",24]],[13,["fuel",9],["spec",15]],[8,["rec",24]],[6,["ann",24]],[7,["pil",24]],[13,["ifcs",15,0],["doors",9,0]],[9,["chk",24,0]],...TAIL],
   foot:[["*",["char",24]],[5,["env",24]],[9,["act",24]],...TAIL],
-  trade:[["*",["trp",24]],[25,["trl",24]],[28,["trf",24]]] };
+  trade:[["*",["trp",24]],[25,["trl",24]],[28,["trf",24]]],
+  inv:[["*",["bpl",24]],[34,["flt",24]]] };
 const QM = (id,call)=>[[20,[id,"*"],["ann",10]],[15,["hero",22],["loc",7],["ctr",7],["log",6]],[13,["def",14],[call,call==="doors"?12:7],["pil",9],["perf",8],["srv",7],["spec",9],["chk",8],["rec",8]]];
 const TPL_Q = {
   flight:[[19,["hero","*"],["qt",8],["loc",7],["ctr",7],["rec",8]],[14,["def",13],["fuel",7],["ann",10],["pil","*"],["threat",14],["chk",8]],[15,["ifcs",14],["doors",11],["weap",14],["spec",9],["perf",7],["srv",6],["log",4]]],
-  combat:[[19,["hero","*"],["threat",14],["loc",7],["qt",8],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["weap","*"],["ifcs",14],["doors",11],["spec",9],["perf",8],["srv",6],["log",4]]],
+  combat:[[19,["hero","*"],["threat",14],["loc",7],["qt",8],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["weap","*"],["msl",12],["idev",14],["ifcs",14],["doors",11],["spec",9],["perf",8],["srv",6],["log",4]]],
   turret:[[24,["qt","*"],["loc",9],["ctr",9]],[24,["def",20],["weap","*"]]],
-  missile:[[19,["hero","*"],["threat",14],["loc",7],["rec",8]],[14,["def",13],["ann",10],["pil",12],["ctr",7],["chk",8]],[15,["msl","*"],["weap",14],["spec",9],["perf",8],["srv",6],["log",4]]],
-  scan:QM("scan","fuel"), mining:QM("mine","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
+  scan:QM("scan","fuel"), salvage:QM("salv","fuel"), refuel:QM("refuel","doors"),
+  mining:[[19,["hero","*"],["mine",13],["ann",10]],[15,["def",20],["loc",11],["ctr",11]],[14,["fuel",10],["perf",12],["srv",11],["log",9],["pil",9],["spec",13],["chk",8],["rec",8]]], // die Tasten stehen unter den Instrumenten
   nav:[[19,["hero","*"],["qt",8],["rec",8]],[14,["fuel",7],["spec",13],["ann",10],["pil","*"]],[15,["loc",7],["ctr",8],["chk",8],["ifcs",14],["doors",11],["perf",8],["srv",6],["log","*"]]],
   foot:[[24,["char","*"]],[12,["act","*"],["env",8],["log",4]],[12,["loc","*"],["ctr",9],["perf",10],["srv",9]]],
-  trade:[[16,["trp","*"]],[16,["trl","*"]],[16,["trf","*"]]] };
+  trade:[[16,["trp","*"]],[16,["trl","*"]],[16,["trf","*"]]],
+  inv:[[26,["bpl","*"]],[22,["flt","*"]]] };
 const GRID = {hoch:{C:24,R:80,mw:4,mh:3}, quer:{C:48,R:42,mw:7,mh:3}};
-let VIS=jget("vis",{}), CUS=jget("cus",{}), LAY={}, gridRows=80, MOUNTED=new Set(), editMode=false, layoutRev=0, layoutName="", builtKey="", drag=null;
+/* Leitstand: Die Übersicht ist dort eine eigene Ansicht ohne Fenster und steht vorn in der Leiste. Auch die übrigen Reiter sind dort
+   feste Blätter (leitstand.js); die Vorlagen unten gelten im Leitstand nur noch auf sehr schmalen Geräten. */
+if (LOOK==="leitstand"){ VIEWS.unshift(["sheet","Leitstand","Leitstand"]); ICON.sheet="M4 4H20V20H4ZM4 9H20M9 9V20M12.5 13H17M12.5 16.5H17"; TPL_H.sheet=[]; TPL_Q.sheet=[];
+  /* Der Reiter für Schiffe mit Quantum-Störgerät oder EMP: Er steht nur in der Leiste, solange man in einem solchen Schiff sitzt (geraet()).
+     Sein Name folgt dem Schiff („Interdiction“ oder „EMP“, GERAET.von). Das Blatt steht in leitstand.js, die Vorlage hier gilt auf schmalen Geräten. */
+  VIEWS.splice(VIEWS.findIndex(v=>v[0]==="combat")+1, 0, ["inter","Interdiction","Interdiction"]); ICON.inter="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7.5a4.5 4.5 0 1 0 0 9a4.5 4.5 0 1 0 0-9M12 1v4M12 19v4M1 12h4M19 12h4";
+  TPL_H.inter=[["*",["idev",24]],[18,["weap",14],["msl",10]],[14,["threat",10],["def",14]],[6,["ann",24]],[7,["qt",24]],...TAIL];
+  TPL_Q.inter=[[19,["idev","*"],["qt",8],["loc",7]],[14,["def",13],["ann",10],["threat",12],["ctr",7]],[15,["weap","*"],["msl",12],["perf",8],["srv",6],["log",4]]]; }
+let VIS=jget("vis",{}), CUS=jget("cus",{}), LAY={}, gridRows=80, MOUNTED=new Set(), editMode=false, layoutRev=0, layoutName="", builtKey="", drag=null, blattAn=false;
 /* Aus Version 4 gespeicherte Anordnungen bleiben gültig. Nur „Zu Fuß“ beginnt neu, weil Charakter und Ausrüstung dort jetzt ein Fenster sind. */
 if (store.get("lv")!=="51"){ let chg=false; for (const k of Object.keys(CUS)) if (/\/foot$/.test(k)){ delete CUS[k]; chg=true; } if (VIS.foot && "gear" in VIS.foot){ delete VIS.foot.gear; chg=true; }
   KD.lv="51"; if (chg){ store.set("cus",JSON.stringify(CUS)); store.set("vis",JSON.stringify(VIS)); } } // ein leeres Profil wird beim bloßen Öffnen nicht beschrieben
 
-const viewIds = v => TPL_H[v].flatMap(r=>r.slice(1));
-function isVis(v,id){ const o=(VIS[v]||{})[id]; if(o!==undefined) return !!o; const p=viewIds(v).find(p=>p[0]===id); return !!p && p[2]!==0; }
+const viewIds = v => (TPL_H[v]||[]).flatMap(r=>r.slice(1));
+/* visWahl: was der Nutzer gewählt hat oder was die Vorlage vorgibt. isVis: ob das Fenster jetzt zu sehen ist ("g" nur mit Gerät an Bord). */
+function visWahl(v,id){ const o=(VIS[v]||{})[id]; if(o!==undefined) return !!o; const p=viewIds(v).find(p=>p[0]===id); return !!p && (p[2]==="ng"? !geraet() : p[2]!==0); }
+function isVis(v,id){ const p=viewIds(v).find(p=>p[0]===id); return !(p && p[2]==="g" && !geraet()) && visWahl(v,id); }
 const visIds = v => viewIds(v).map(p=>p[0]).filter(id=>isVis(v,id));
 function spread(sizes,total){ const sum=sizes.reduce((a,b)=>a+b,0)||1; let acc=0, prev=0; return sizes.map(s=>{ acc+=s; const e=Math.round(acc/sum*total), r=e-prev; prev=e; return r; }); }
 function flexSizes(list,total,minFlex){ const fixed=list.filter(s=>s!=="*").reduce((a,b)=>a+b,0), nf=list.filter(s=>s==="*").length, f= nf? Math.max(minFlex,(total-fixed)/nf) : 0;
@@ -2425,14 +2622,17 @@ function place(){
   $("editInfo").style.color = gridRows>R? "var(--amber)" : "";
 }
 function applyLayout(viewChanged){
-  const L=chooseLayout(), key=L+"/"+view+"/"+layoutRev; if (key===builtKey) return; geoRev++;
+  const L=chooseLayout(), ga=!!geraet(), key=L+"/"+view+"/"+layoutRev+"/"+ga; gerAn=ga; if (key===builtKey) return; geoRev++;
   builtKey=key; layoutName=L; document.documentElement.className="L-"+L; document.body.dataset.view=view;
+  blattAn=!!(LS && LS.istBlatt(view)); document.body.classList.toggle("blatt",blattAn); // Leitstand: ein festes Blatt statt der Fenster
   const cv=$("canvas"), stash=$("stash");
-  for (const el of [...cv.querySelectorAll(".pnl,#hdr,#modebar")]){ el.removeAttribute("style"); stash.appendChild(el); }
+  for (const el of [...cv.querySelectorAll(".pnl,#hdr,#modebar,#ls")]){ el.removeAttribute("style"); stash.appendChild(el); }
   document.body.appendChild($("ver")); cv.innerHTML=""; cv.append($("hdr"),$("modebar"));
-  const ids=visIds(view); let i=0; MOUNTED=new Set(ids);
+  const ids= blattAn? LS.fenster(view) : visIds(view); let i=0; MOUNTED=new Set(ids);
   const put=(parent,id)=>{ const el=$(id); el.style.setProperty("--i",i++); parent.appendChild(el); };
-  if (GRID[L]){
+  if (LS && !blattAn) LS.zurueck(); // Leitstand ohne Blatt (schmales Gerät): Die Karten gehen an ihren Platz zurück, die Fenster stehen wie in der klassischen Ansicht
+  if (blattAn){ if (editMode) setEdit(false); LAY={}; LS.einbauen(cv,view); cv.appendChild($("ver")); }
+  else if (GRID[L]){
     const g=document.createElement("div"); g.id="grid"; cv.appendChild(g); LAY=currentLayout(L,view);
     Object.keys(LAY).sort((a,b)=>LAY[a][1]-LAY[b][1]||LAY[a][0]-LAY[b][0]).forEach(id=>put(g,id)); place(); document.body.appendChild($("ver"));
   } else {
@@ -2445,9 +2645,10 @@ function applyLayout(viewChanged){
   }
   if (editMode) addHandles();
   if (view==="trade"){ HD.zeigen(); renderTrade(); }
+  if (view==="inv"){ INV.zeigen(); renderInv(); }
   if (viewChanged && !LOW){ document.body.classList.remove("viewswap"); void document.body.offsetWidth; document.body.classList.add("viewswap"); setTimeout(()=>document.body.classList.remove("viewswap"),1400); modeFx(view); }
   if (viewChanged) tone(520,.08,"sine",.04), tone(780,.1,"sine",.04,.08);
-  $("shipName")._n=null; $("crumb")._k=null; sW=0; renderModebar(); if ($("opt").classList.contains("show")){ optView=view; renderOpt(); }
+  $("shipName")._n=null; $("crumb")._k=null; sW=0; renderModebar(); if (OPT.offen){ optView=view; OPT.neu(); }
 }
 let rsT; addEventListener("resize",()=>{ clearTimeout(rsT); rsT=setTimeout(()=>{ builtKey=""; applyLayout(false); bakeBg(); kick(); },150); });
 
@@ -2456,6 +2657,7 @@ function addHandles(){ for (const id of MOUNTED){ const el=$(id); if (!el.queryS
     d.innerHTML=`<span class="ehn">${esc(T(PN[id]||id))}<small></small></span><button class="ehx always" type="button">${esc(T("Ausblenden"))}</button><i class="rz"></i>`; el.appendChild(d); } } if(GRID[layoutName]) place(); }
 function setEdit(on){
   if (on && !GRID[layoutName]){ toast("Nur im Monitor-Layout","Auf dem Handy lassen sich Fenster ein- und ausblenden","warn"); return; }
+  if (on && blattAn){ toast("Die Blätter sind fest","Bewegliche Fenster hat die klassische Ansicht","warn"); return; }
   editMode=on; document.body.classList.toggle("edit",on); if (on){ addHandles(); closeOpt(); }
 }
 function saveCustom(){ CUS[layoutName+"/"+view]=LAY; store.set("cus",JSON.stringify(CUS)); }
@@ -2478,35 +2680,50 @@ addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDra
 
 /* ---------- Ansicht wählen: automatisch nach Spielmodus oder fest ---------- */
 let viewMode = store.get("view") || "auto", view = "flight", viewCand = "flight", viewCandSince = 0;
-{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",turret:"turret",raketen:"missile",missile:"missile",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade"}[params.get("view")];
-  if (pv) viewMode=pv; if (!VIEWS.some(v=>v[0]===viewMode) && viewMode!=="auto") viewMode="auto"; }
+{ const pv={fuss:"foot",foot:"foot",flug:"flight",flight:"flight",kampf:"combat",combat:"combat",turret:"turret",raketen:"combat",missile:"combat",scan:"scan",bergbau:"mining",mining:"mining",bergung:"salvage",salvage:"salvage",tanken:"refuel",refuel:"refuel",quantum:"nav",nav:"nav",trading:"trade",trade:"trade",handel:"trade",inventar:"inv",inventory:"inv",inv:"inv",leitstand:"sheet",blatt:"sheet",sheet:"sheet",interdiction:"inter",inter:"inter",emp:"inter"}[params.get("view")];
+  if (pv) viewMode=pv; if (viewMode==="missile") viewMode="combat"; // bis 5.5 eine eigene Ansicht, seitdem Teil von Kampf
+  if (!VIEWS.some(v=>v[0]===viewMode) && viewMode!=="auto") viewMode="auto"; }
 function gameView(){
   if (!F) return "flight";
   if (!get(F,"vehicle.state")) return F.actor? "foot":"flight";
-  if (en(get(F,"actor.state.crewRole"),"ACTOR_CREW_ROLE_")==="GUNNER") return "turret";
-  return OP2VIEW[en(get(F,"actor.state.operatorMode"),"ACTOR_OPERATOR_MODE_")] || "flight";
+  const op=en(get(F,"actor.state.operatorMode"),"ACTOR_OPERATOR_MODE_"), rolle=en(get(F,"actor.state.crewRole"),"ACTOR_CREW_ROLE_");
+  // Bergbau und Bergung gehen vor dem Turm: Im Turm einer MOLE sitzt man am Bergbaulaser, nicht an einem Geschütz (gemeinsam.js)
+  const arbeit=PLATZ.arbeit(op, rolle, ship()); if (arbeit) return arbeit==="mine"? "mining":"salvage";
+  if (rolle==="GUNNER") return "turret";
+  return OP2VIEW[op] || "flight";
 }
+/* Schiff mit Quantum-Störgerät oder EMP, solange man darin sitzt (gemeinsam.js: GERAET). Danach richten sich das Fenster „Interdiction und EMP“
+   in Kampf und im Leitstand der Reiter. modus(): Ist der Reiter gewählt und kein solches Schiff besetzt, gilt so lange „Auto“; die Wahl bleibt gespeichert. */
+let gerAn=false;
+function geraet(){ return get(F,"vehicle.state")? GERAET.von(ship()) : null; }
+const modus = () => viewMode==="inter" && !geraet()? "auto" : viewMode;
 function decideView(){
-  let want=viewMode;
-  if (want==="auto"){ want=gameView(); if (CFG.auto[want]===0) want="flight"; }
+  let want=modus();
+  if (want==="auto"){ want=gameView(); if (CFG.auto[want]===0) want="flight"; if (LS && want==="flight" && CFG.auto.sheet!==0 && LS.passt()) want="sheet"; }
   const now=performance.now();
   if (want!==viewCand){ viewCand=want; viewCandSince=now; }
   const wait = (want==="foot"||view==="foot")? 1200 : 350;
-  if (want!==view && (viewMode!=="auto" || now-viewCandSince>wait)){ view=want; applyLayout(true); }
+  if (want!==view && (modus()!=="auto" || now-viewCandSince>wait)){ view=want; applyLayout(true); }
+  else if (!!geraet()!==gerAn) applyLayout(false); // anderes Schiff: Das Fenster „Interdiction und EMP“ kommt oder geht
 }
 function buildModebar(){
   const tab=(v,l)=>`<button class="mt always" type="button" data-v="${v}" title="${l}"><svg viewBox="0 0 24 24"><path d="${ICON[v]}"/></svg><span>${l}</span><i></i></button>`;
   $("modebar").innerHTML = tab("auto","Auto") + VIEWS.map(([v,l])=>tab(v,l)).join("");
-  $("modebar").addEventListener("click", e=>{ const b=e.target.closest(".mt"); if(!b||editMode) return; const v=b.dataset.v;
-    viewMode=v; store.set("view",v); viewCandSince=0;
-    if (v!=="auto" && CFG.tabAct && VIEW_ACT[v] && get(F,"vehicle.state") && actionAvailable(VIEW_ACT[v]) && gameView()!==v) sendAction(VIEW_ACT[v], b);
-    decideView(); renderModebar(); });
+  $("modebar").addEventListener("click", e=>{ const b=e.target.closest(".mt"); if(!b||editMode) return; pickView(b.dataset.v, b); });
+}
+function pickView(v, b){
+  viewMode=v; store.set("view",v); viewCandSince=0;
+  if (v!=="auto" && CFG.tabAct && VIEW_ACT[v] && get(F,"vehicle.state") && actionAvailable(VIEW_ACT[v]) && gameView()!==v) sendAction(VIEW_ACT[v], b);
+  decideView(); renderModebar();
 }
 let mbKey="";
 function renderModebar(){
-  const gv=gameView(), k=view+"|"+viewMode+"|"+gv; if (k===mbKey) return; mbKey=k;
+  const gv=gameView(), g=geraet(), vm=modus(), k=view+"|"+vm+"|"+gv+"|"+(g? g.reiter:""); if (k===mbKey) return; mbKey=k;
+  { const r=VIEWS.find(x=>x[0]==="inter"); if (r && g) r[1]=r[2]=g.reiter; } // der Reiter heißt nach dem Gerät des Schiffs
+  if (LS) LS.leiste(gv, vm, g);
   document.querySelectorAll("#modebar .mt").forEach(b=>{ const v=b.dataset.v;
-    b.classList.toggle("on", v===view); b.classList.toggle("autoOn", v==="auto" && viewMode==="auto"); b.classList.toggle("live", v===gv && v!=="auto");
+    if (v==="inter"){ b.style.display= g? "":"none"; if (g){ setText(b.querySelector("span"), g.reiter); b.title=g.reiter; } }
+    b.classList.toggle("on", v===view); b.classList.toggle("autoOn", v==="auto" && vm==="auto"); b.classList.toggle("live", v===gv && v!=="auto");
     if (v===view && !GRID[layoutName]) b.scrollIntoView?.({block:"nearest",inline:"center"}); });
 }
 function modeFx(v){ const fx=$("modefx"), row=VIEWS.find(x=>x[0]===v); if(!row) return; fx.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICON[v]}"/></svg><b>${esc(T(row[2]))}</b>`;
@@ -2564,11 +2781,52 @@ document.addEventListener("change",e=>{ const a=e.target.dataset&&e.target.datas
 HD.hooks.push(renderTrade);
 setInterval(()=>{ if (view==="trade"&&!document.hidden) HD.zeigen(); },1000);
 
+/* ---------- Inventar: Blueprints und die eigene Schiffsliste, auch ohne Verbindung zum Spiel ---------- */
+function invTeil(e, h){ // ersetzt nur, was sich geändert hat: so bleiben Suchfeld, offene Auswahl und Rollstelle stehen
+  if (e._h===h) return; e._h=h;
+  const a=document.activeElement, war=a&&a.tagName==="INPUT"&&e.contains(a)? [a.value,a.selectionStart,a.selectionEnd]:null;
+  e.innerHTML=h;
+  if (war){ const i=e.querySelector("input"); if (i){ i.value=war[0]; i.focus(); try{ i.setSelectionRange(war[1],war[2]); }catch{} } } }
+function invRahmen(id, titel, leiste, liste, fuss=""){ // Aufbau wie trRahmen: Kopf, Liste zum Rollen, Fußzeile
+  const b=$(id); if (!b.firstChild) b.innerHTML='<div class="hdk"><div class="tro"></div><div class="trb"></div></div><div class="hdl"></div><div class="trz"></div>';
+  const k=b.children[0]; invTeil(k.children[0],titel); invTeil(k.children[1],leiste); invTeil(b.children[1],liste); invTeil(b.children[2],fuss);
+  return k.children[1]; }
+const invBtn=(a,l)=>`<button class="btn sm always" type="button" data-inv="${a}">${esc(T(l))}</button>`;
+const invSel=(a,l,liste,v)=>`<select data-invs="${a}" aria-label="${esc(T(l))}">${liste.map(o=>`<option value="${esc(o[0])}"${o[0]===v?" selected":""}>${esc(o[2]||T(o[1]))}</option>`).join("")}</select>`;
+function renderInv(){
+  if (view!=="inv") return;
+  const z=INV.z, demoT=HD.demo?T("Beispieldaten"):"";
+  if (MOUNTED.has("bpl")){
+    const L=INV.plaene(), n=INV.zahlen(); setText("bplN", demoT||(z?z.kanal:""));
+    // der Suchtext steht nicht im Aufbau der Leiste: beim Tippen bleibt das Feld unberührt
+    const leiste=`<input type="search" data-invs="such" placeholder="${esc(T("Suchen"))}" aria-label="${esc(T("Blueprints suchen"))}" maxlength="60" autocomplete="off" spellcheck="false">`
+      +invSel("art","Gruppe",INV.ARTEN.map(a=>[a[0],"",T(a[1])+" ("+(n[a[0]]||0)+")"]),INV.f.art)+invSel("sortP","Sortieren nach",INV.SORT_P,INV.f.sortP)+invBtn("planNeu","Eintragen")+invBtn("infoP","Info");
+    const feld=invRahmen("bplB",esc(INV.kopfP(L)||T("Blueprints")),leiste,!L.length? trLeer(INV.leerP()) : L.map((p,i)=>`<button type="button" class="trr" data-inv="plan" data-i="${i}"><b class="w">${esc(p.n)}</b><small class="li">${esc(T(INV.artName(p)))}</small><small class="re">${esc(INV.zeitP(p))}</small></button>`).join(""),esc(INV.scanText())).querySelector("input");
+    if (feld&&feld!==document.activeElement&&feld.value!==INV.such) feld.value=INV.such;
+    invRahmen._p=L;
+  }
+  if (MOUNTED.has("flt")){
+    const L=INV.schiffe(), hier=z&&z.hier||[]; setText("fltN", demoT||(z?z.kanal:""));
+    invRahmen("fltB",esc(INV.kopfS()||T("Schiffe")),invSel("sortS","Sortieren nach",INV.SORT_S,INV.f.sortS)+invBtn("schiffNeu","Eintragen")+invBtn("infoS","Info"),!L.length? trLeer(INV.leerS()) : L.map(s=>{ const st=INV.status(s);
+      return `<button type="button" class="trr" data-inv="schiff" data-i="${s.id}"><b>${esc(s.name)}</b><span class="${st[1]}">${esc(T(st[0]))}</span><span${s.ort&&s.ort.length?"":' class="d"'}>${esc(INV.ortText(s))}</span><small>${esc(INV.zeitS(s))}</small>${s.notiz? `<small class="w">${esc(s.notiz)}</small>`:""}</button>`; }).join(""),
+      hier.length? esc(T("Du bist hier:")+" "+hier.join(" › ")):"");
+  }
+}
+document.addEventListener("click",e=>{ const b=e.target.closest(".trd [data-inv]"); if (!b||editMode) return; const a=b.dataset.inv, i=+b.dataset.i;
+  if (a==="plan"){ const p=(invRahmen._p||[])[i]; if (p) INV.plan(p); } else if (a==="planNeu") INV.planNeu(); else if (a==="infoP") INV.infoPlaene();
+  else if (a==="schiff"){ const s=INV.z&&INV.z.schiffe.find(x=>x.id===i); if (s) INV.schiff(s); } else if (a==="schiffNeu") INV.schiffNeu(); else if (a==="infoS") INV.infoSchiffe(); });
+document.addEventListener("change",e=>{ const a=e.target.dataset&&e.target.dataset.invs; if (a&&a!=="such") INV.setze({[a]:e.target.value}); });
+document.addEventListener("input",e=>{ if (e.target.dataset&&e.target.dataset.invs==="such") INV.suche(e.target.value); });
+INV.hooks.push(renderInv);
+{ let minute=0; // Zeiten wie „vor 5 min“ laufen mit, ohne dass sich an den Daten etwas ändert
+  setInterval(()=>{ if (view!=="inv"||document.hidden) return; INV.zeigen(); const m=Math.floor(Date.now()/60000); if (m!==minute){ minute=m; renderInv(); } },1000); }
+
 /* ---------- Farben, Töne ---------- */
 const THEMES = {cyan:["Cyan","#52d9ff"],blau:["Blau","#6aa8ff"],tuerkis:["Türkis","#3fe0c5"],eis:["Eis","#d8ecff"],sand:["Sand","#e9d6a0"],magenta:["Magenta","#ff86dc"],auto:["Nach Hersteller",""]};
 const MFR_THEME = {DRAK:"sand",ARGO:"sand",TMBL:"sand",GRIN:"sand",ORIG:"eis",KRIG:"eis",GLSN:"eis",MISC:"tuerkis",CNOU:"tuerkis",AEGS:"blau",ANVL:"blau",CRUS:"blau",RSI:"cyan",MRAI:"magenta",ESPR:"magenta",BANU:"magenta",XNAA:"magenta",GAMA:"magenta",VNCL:"magenta"};
 let THEME_HEX="#52d9ff";
 function applyTheme(){
+  if (LS) return; // der Leitstand hat eine feste Farbpalette
   let t=CFG.theme; if (t==="auto") t=(shipRec&&MFR_THEME[shipRec.m])||"cyan";
   const hex=(THEMES[t]||THEMES.cyan)[1]||"#52d9ff"; if (hex===THEME_HEX) return; THEME_HEX=hex;
   const n=parseInt(hex.slice(1),16), r=document.documentElement.style; r.setProperty("--holo",hex); r.setProperty("--hr",`${n>>16} ${n>>8&255} ${n&255}`);
@@ -2580,96 +2838,104 @@ function tone(f,d=.12,type="square",v=.05,when=0){
     o.type=type; o.frequency.value=f; g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g).connect(AC.destination); o.start(t); o.stop(t+d+.02); }catch{}
 }
 
-/* ---------- Optionen ---------- */
+/* ---------- Optionen ----------
+   Das Menü steht im gemeinsamen Teil (ui/optionen.js) und ist in allen Ansichten dasselbe. Hier steht nur, wie Klassik und Leitstand
+   ihre Schalter lesen und setzen, und was nur sie haben: Fenster, Anordnung, automatischer Wechsel, Farbe, Stufe der Animationen. */
 let optView=null;
-let PINFO=null;
-const progPost=(url,body)=>fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(r=>r.json());
-function openOpt(){ optView=view; $("opt").classList.add("show"); renderOpt();
-  if (location.protocol!=="file:") fetch("/api/info").then(r=>r.json()).then(j=>{ PINFO=j; if (j.update) UPD.setze(j.update); if ($("opt").classList.contains("show")) renderOpt(); }).catch(()=>{}); }
-function closeOpt(){ $("opt").classList.remove("show"); }
-function renderOpt(){
-  const v=optView||view, cockpit=!!GRID[layoutName];
-  const row=(o,id,label,on,hint="")=>`<div class="orow${on?" on":""}" data-o="${o}" data-id="${id}"><span>${label}${hint?`<small>${hint}</small>`:""}</span><u></u></div>`;
-  const pn=[1,2,3].map(i=>PROF.name(i));
-  $("optBody").innerHTML = trHTML(
-    `<h4>Profil</h4><p>Ein Profil merkt sich die Ansicht (MFD oder klassisch), Fenster, Anordnung, Farbe und Schalter. Jede Änderung wird sofort im Programm gespeichert und übersteht den Neustart. Jedes Gerät merkt sich sein Profil.</p>
-     <div class="ochips">${pn.map((l,i)=>`<button type="button" class="ochip${PROF.n===i+1?" on":""}" data-o="prof" data-id="${i+1}">${esc(l)}</button>`).join("")}</div>
-     <div class="obtns"><input id="optPName" type="text" autocomplete="off" spellcheck="false" maxlength="24" value="${esc(SCC.namen[PROF.n-1]||"")}" placeholder="${esc(pn[PROF.n-1])}"><button class="btn always" type="button" data-o="pren">Umbenennen</button></div>
-     <div class="obtns"><select id="optPCopy">${[1,2,3].filter(i=>i!==PROF.n).map(i=>`<option value="${i}">Kopieren nach: ${esc(pn[i-1])}</option>`).join("")}</select><button class="btn always" type="button" data-o="pcopy">Kopieren</button><button class="btn always" type="button" data-o="preset">Dieses Profil zurücksetzen</button></div>
-     <h4>Sprache</h4><select data-o="lang"><option value="auto"${SCC.sprache==="auto"?" selected":""}>Automatisch (Sprache des Browsers)</option><option value="de"${SCC.sprache==="de"?" selected":""}>Deutsch</option><option value="en"${SCC.sprache==="en"?" selected":""}>English</option></select>
-     <h4>Fenster</h4><p>Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei.</p>
-     <select data-o="optview">${VIEWS.map(([id,l])=>`<option value="${id}"${id===v?" selected":""}>Ansicht: ${l}${id===view?" (aktuell)":""}</option>`).join("")}</select>
-     ${viewIds(v).map(([id])=>row("vis",id,PN[id],isVis(v,id))).join("")}
-     <h4>Anordnung</h4><p>${cockpit? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."}</p>
-     <div class="obtns"><button class="btn always" type="button" data-o="edit">Fenster verschieben</button><button class="btn always" type="button" data-o="autoarr">Automatisch anordnen</button><button class="btn always" type="button" data-o="reset">Alles zurücksetzen</button></div>
-     <h4>Automatischer Wechsel</h4><p>Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist.</p>
-     ${VIEWS.filter(x=>x[0]!=="flight"&&x[0]!=="trade").map(([id,l])=>row("auto",id,l,CFG.auto[id]!==0)).join("")}
-     ${row("cfg","tabAct","Tabs schalten auch das Schiff um",!!CFG.tabAct)}
-     <h4>Darstellung</h4><div class="ochips">${Object.entries(THEMES).map(([id,[l,hex]])=>`<button type="button" class="ochip${CFG.theme===id?" on":""}" data-o="theme" data-id="${id}"><i style="background:${hex||"conic-gradient(#e9d6a0,#3fe0c5,#6aa8ff,#ff86dc,#e9d6a0)"}"></i>${l}</button>`).join("")}</div>
-     ${row("cfg","sound","Töne",!!CFG.sound," Warnton bei Raketen, Treffern und Moduswechsel")}${row("cfg","thrCard","Abwehrhinweis über den Instrumenten",!!CFG.thrCard)}
-     ${row("cfg","shake","Ruckeln bei Treffern",!!CFG.shake && !CALM," das Bild ruckt kurz bei Rumpfschaden")}
-     <h4>Nachfrage „Gelandet. Wartung?“</h4><div class="ochips">${[["zone","Nur in Waffenruhezonen"],["immer","Überall nach der Landung"],["aus","Aus"]].map(([id,l])=>`<button type="button" class="ochip${CFG.svc===id?" on":""}" data-o="svc" data-id="${id}">${l}</button>`).join("")}</div>
-     <p>Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.</p>
-     <h4>AFK-Erinnerung</h4><p>Nur eine Erinnerung: Karte und Ton, wenn SC Cockpit länger keine Eingabe von dir erkennt. Von selbst drückt SC Cockpit nichts, denn Automatik verbieten die Regeln von RSI. Ob Winken oder Ping vor dem Kick schützt, ist nicht belegt. Sicher ist, dich selbst zu bewegen.</p>
-     ${row("afk","an","AFK-Erinnerung",AFK.c.an)}${row("afk","ton","Ton zur AFK-Erinnerung",AFK.c.ton)}
-     <div class="obtns"><label for="optAfk">Erinnern nach Minuten</label><input id="optAfk" data-o="afkmin" type="number" min="1" max="60" step="1" inputmode="numeric" value="${AFK.c.min}"></div>
-     <h4>Animationen</h4><div class="ochips">${[["Aus","nichts bewegt sich von selbst"],["Dezent","Warnungen, Übergänge"],["Voll","alles wie in Version 4"]].map(([l],i)=>`<button type="button" class="ochip${AN===i?" on":""}" data-o="anim" data-id="${i}">${l}</button>`).join("")}</div>
-     <p>${CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit. Kommt der PC nicht nach, pausieren die Sterne."][AN]}</p>
-     <h4>Bildrate</h4><div class="ochips">${[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]].map(([h,l])=>`<button type="button" class="ochip${HZ===h?" on":""}" data-o="hz" data-id="${h}">${l}</button>`).join("")}</div>
-     <h4>Optik</h4><p>Dies ist die klassische Ansicht aus Version 4. Die MFD-Ansicht ist noch etwas sparsamer.</p><div class="obtns"><button class="btn always" type="button" data-o="look">Zur MFD-Ansicht wechseln</button></div>
-     <h4>Demo</h4><p>${demo? "Gerade laufen Beispieldaten: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn." : "Beispieldaten ohne Spiel: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg."}</p><div class="obtns"><button class="btn always" type="button" data-o="demo">${demo? "Demo beenden":"Demo starten"}</button></div>
-     ${PINFO&&PINFO.lokal? `<h4>Programm</h4>${row("prog","netz","Netzmodus",!!PINFO.netz," für Tablet und Handy im Heimnetz")}${row("prog","vollbild","Im Vollbild öffnen",!!PINFO.vollbild)}${row("prog","aktionen","Tasten dürfen Spielaktionen auslösen",!!PINFO.aktionen)}
-       <select data-o="monitor"><option value="auto">Monitor: automatisch (hochkant bevorzugt)</option>${(PINFO.monitore||[]).map(m=>`<option value="${m.i}"${String(PINFO.monitor)===String(m.i)?" selected":""}>Monitor ${m.i}: ${m.w} × ${m.h}${m.haupt?", Hauptmonitor":""}</option>`).join("")}</select>
-       <div class="obtns"><input id="optPass" type="text" autocomplete="off" spellcheck="false" maxlength="128" placeholder="Passphrase aus dem Spiel (nur falls abgelehnt)"><button class="btn always" type="button" data-o="pass">Speichern</button></div>
-       <div class="obtns"><a class="btn always" href="/verbinden" target="_blank" rel="noopener">Tablet verbinden</a><a class="btn always" href="/api/diagnose" download>Diagnose speichern</a></div>
-       ${row("prog","messen","Messprotokoll",!!PINFO.messen," für die Suche nach Hängern")}<p>Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.</p>
-       <div class="obtns"><a class="btn always" href="/api/messung" download>Messprotokoll speichern</a></div>` : ""}
-     ${PINFO&&PINFO.lokal? `<h4>Discord</h4><p>Sprachkanal, Mikrofon und Bildschirm teilen im Cockpit bedienen.</p><div class="obtns"><button class="btn always" type="button" data-o="discord">Discord einrichten</button></div>` : ""}
-     ${UPD.st&&UPD.st.aktiv? `<h4>Updates</h4><p id="optUpd">${esc(UPD.text(UPD.st))}</p>
-       <div class="obtns">${UPD.st.neu? `<button class="btn always" type="button" data-o="updinst"${UPD.st.phase?" disabled":""}>Jetzt aktualisieren</button>`:""}<button class="btn always" type="button" data-o="updsuch"${UPD.st.phase?" disabled":""}>Nach Updates suchen</button>${UPD.st.seite? `<a class="btn always" href="${esc(UPD.st.seite)}" target="_blank" rel="noopener">Was ist neu?</a>`:""}</div>
-       ${row("updauto","auto","Beim Start und täglich nach Updates suchen",!!UPD.st.auto," Gefragt wird bei GitHub, Daten über dich werden nicht gesendet")}` : ""}
-     ${PINFO&&PINFO.temp? `<h4>Hinweis</h4><p>Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.</p>` : ""}
-     <h4>Info</h4><p>${Tf("SC Cockpit {0}, klassische Ansicht.", VERSION)} ${DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", esc(DSTAND)) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")} ${T("Inoffizielles Community-Tool, nicht von CIG oder RSI.")}</p>`);
+function openOpt(){ OPT.auf(); }
+function closeOpt(){ OPT.zu(); }
+/* Ein Schalter aus CFG. abWerkAn: gilt als an, solange nichts anderes gespeichert ist. */
+const cfgSchalter=(id,abWerkAn,h)=>({h, ist:()=> abWerkAn? CFG[id]!==0 : !!CFG[id], setze:an=>{ CFG[id]=an?1:0; saveCfg(); }});
+function setzeHz(n){ HZ=CFG.hz=n; saveCfg(); if (demo){ clearInterval(demoTimer); demoTimer=null; startDemo(); } else connect(); }
+function setzePuls(){ document.body.classList.toggle("ohnePuls", CFG.puls===0); }
+function allesZurueck(){ VIS={}; CUS={}; store.set("vis","{}"); store.set("cus","{}"); layoutRev++; applyLayout(false); toast("Alle Ansichten zurückgesetzt","","good"); }
+/* Wie oft gezeichnet wird, für die Zeile „Gerade: …“: Bilder mit neuen Daten (flush nach einem Datenpaket) und Bilder der
+   Dauerschleife (animate). Das eine Bild je Sekunde für Uhr und Laufzeiten zählt nicht mit: Sonst stünde bei gewählten zehn
+   Bildern je Sekunde elf da. Gemessen wird der Abstand von Bild zu Bild über rund eine Sekunde. Bilder je Abfrage zu zählen
+   wäre ungenau: Mal fielen zehn, mal elf in dasselbe Fenster. Gezeigt wird das Mittel der letzten zwei Sekunden, damit ein
+   einzelnes verspätetes Bild die Zahl nicht kippt. Das erste Bild nach dem Laden oder nach einer Pause kommt oft verspätet,
+   darum beginnt jede Messreihe mit dem zweiten. Ohne Bild seit anderthalb Sekunden gilt 0, vor dem ersten Messwert -1. */
+function bildZaehler(){ let ab=0, zu=0, n=0, hz=-1, vor=-1, erst=false;
+  return { tick(t){ if (!ab || t-zu>1500){ ab=zu=t; n=0; hz=vor=-1; erst=true; return; } if (erst){ erst=false; ab=zu=t; return; }
+      n++; zu=t; if (zu-ab>=950){ const neu=n*1000/(zu-ab); hz= vor<0? neu : (neu+vor)/2; vor=neu; ab=zu; n=0; } },
+    hz(now){ return !ab? (now<2500? -1 : 0) : now-zu>1500? 0 : hz<0? -1 : Math.round(hz); } }; }
+const BILD={d:bildZaehler(), s:bildZaehler()};
+function bildText(){
+  const now=performance.now(), hz=BILD.d.hz(now), ahz=BILD.s.hz(now);
+  if (hz<0) return "\u00a0"; // die erste Sekunde nach dem Laden: noch kein Messwert, die Zeile behält ihre Höhe
+  if (AN===2 && now<=bremseBis) return Tf("Gerade: {0} Bilder je Sekunde mit neuen Daten. Die Animationen pausieren, weil der PC nicht nachkam.", hz);
+  // Die Schleife läuft nur in „Voll“ und nur auf Blättern mit Fluginstrumenten oder Figur. Was sonst läuft, bewegt der Browser selbst.
+  return rafOn&&ahz>0? Tf("Gerade: {0} Bilder je Sekunde mit neuen Daten, Zeiger, Sterne und Figur mit {1} Bildern je Sekunde", hz, ahz) : hz? Tf("Gerade: {0} Bilder je Sekunde", hz) : T("Gerade: keine neuen Daten");
+}
+/* Zeilen, die nur Klassik und Leitstand haben (Abschnitte wie in ui/optionen.js) */
+function optEigen(a){
+  const txt=t=>({a:"text",t});
+  if (a==="fenster"){
+    if (LS&&LS.passt()) return [txt("Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.")];
+    const v= TPL_H[optView||view].length? (optView||view) : "flight";
+    return [txt("Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei."),
+      {a:"liste",o:"optview",eid:"optView",t:"Fenster dieser Ansicht",still:true,von:VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>[id,"Ansicht: "+l+(id===view?" (aktuell)":"")]),ist:()=>v,setze:x=>{ optView=x; }},
+      ...viewIds(v).map(([id,,art])=>({a:"schalter",o:"vis",id,t:PN[id],h: art==="g"? "nur auf Schiffen mit Quantum-Störgerät oder EMP":"",ist:()=>visWahl(v,id),setze:an=>setVis(v,id,an)}))];
+  }
+  if (a==="anordnung"){
+    if (LS) return [txt(LS.passt()? "Die Blätter sind fest: Jeder Wert hat seinen Platz, nichts lässt sich verschieben oder ausblenden. Bewegliche Fenster hat die klassische Ansicht." : "Auf diesem schmalen Gerät stehen die Fenster untereinander. Auf breiteren Bildschirmen zeigt der Leitstand feste Blätter."),
+      LS.passt()? null : {a:"knoepfe",von:[{o:"reset",t:"Alles zurücksetzen",tu:allesZurueck}]}];
+    const v= TPL_H[optView||view].length? (optView||view) : "flight";
+    return [txt(GRID[layoutName]? "Im Bearbeiten-Modus ziehst du Fenster an eine andere Stelle und änderst an der Ecke unten rechts ihre Größe. Die übrigen Fenster rücken nach." : "Verschieben und Größe ändern gibt es im Monitor-Layout. Auf diesem Gerät ordnen sich die Fenster untereinander an."),
+      {a:"knoepfe",von:[{o:"edit",t:"Fenster verschieben",tu:()=>{ setEdit(true); return false; }},
+        {o:"autoarr",t:"Automatisch anordnen",tu:()=>{ delete CUS[layoutName+"/"+v]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }},
+        {o:"reset",t:"Alles zurücksetzen",tu:allesZurueck}]}];
+  }
+  if (a==="auto") return [txt(LS? "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der Strich unter einem Reiter zeigt, in welchem Modus das Schiff gerade ist." : "Steht die Leiste auf „Auto“, folgt die Ansicht dem Modus im Spiel. Der grüne Punkt zeigt, in welchem Modus das Schiff gerade ist."),
+    ...VIEWS.filter(x=>!["flight","trade","inv","inter"].includes(x[0])).map(([id,l])=>({a:"schalter",o:"auto",id,t: id==="sheet"? "Im Flug die Übersicht zeigen" : l,h: id==="sheet"? "das Blatt „Leitstand“ statt des Blatts „Flug“":"",
+      ist:()=>CFG.auto[id]!==0,setze:an=>{ CFG.auto[id]=an?1:0; saveCfg(); }}))];
+  if (a==="darstellung") return LS? [txt("Der Leitstand hat eine feste Farbpalette: Bernstein steht für Vorsicht, Glutrot für Störung.")]
+    : [{a:"titel",t:"Farbe"},{a:"wahl",o:"theme",t:"Farbe",von:Object.entries(THEMES).map(([id,[l,hex]])=>[id,l,hex||"conic-gradient(#e9d6a0,#3fe0c5,#6aa8ff,#ff86dc,#e9d6a0)"]),ist:()=>CFG.theme,setze:id=>{ CFG.theme=id; saveCfg(); THEME_HEX=""; applyTheme(); }}];
+  if (a==="darstellung2") return LS? [{a:"schalter",o:"cfg",id:"blattGanz",t:"Blatt immer ganz zeigen",h:"auch wenn die Schrift dann klein wird, sonst rollt das Blatt auf kleinen Bildschirmen",ist:()=>!!CFG.blattGanz,setze:an=>{ CFG.blattGanz=an?1:0; saveCfg(); if (blattAn) LS.passe(); }}] : [];
+  if (a==="animationen") return [{a:"wahl",o:"anim",t:"Animationen",von:[[0,"Aus"],[1,"Dezent"],[2,"Voll"]],ist:()=>AN,setze:n=>{ CFG.anim=Number(n); saveCfg(); setAnim(CFG.anim); }},
+    txt(CALM? "Dein System verlangt reduzierte Bewegung, darum bleiben Animationen aus." : ["Aus: am sparsamsten. Zeiger springen, Sterne stehen still.","Dezent: bewegt wird nur aus Anlass, etwa bei einer Raketenwarnung. Sonst kostet es nicht mehr als Aus.","Voll: alle Effekte aus Version 4 laufen dauernd. Das kostet am meisten Rechenzeit. Kommt der PC nicht nach, pausieren die Sterne."][AN])];
+  if (a==="verbindung") return [txt(demo? "Gerade laufen Beispieldaten: drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn." : "Die Demo zeigt drei Minuten Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg, dann von vorn.")];
+  return [];
+}
+/* Stellt alles auf die sparsamste Fassung. Antwort: was sich geändert hat, und der Weg zurück. */
+function optSparsam(){
+  const alt={anim:CFG.anim,hz:HZ}, was=[];
+  if (AN!==0){ CFG.anim=0; saveCfg(); setAnim(0); was.push("Animationen aus"); }
+  if (HZ!==5){ setzeHz(5); was.push("Bildrate 5 pro Sekunde"); }
+  return {was, zurueck:()=>{ CFG.anim=alt.anim; saveCfg(); setAnim(Math.max(0,Math.min(2,CFG.anim|0))); if (HZ!==alt.hz) setzeHz(alt.hz); }};
+}
+/* Vorführen in der Demo (aus den Optionen): Tod, Raketenwarnung, Treffer, Schiff mit Interdiction */
+function demoZeige(was){
+  if (!demo) return;
+  if (was==="tod"){ onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_DEAD"}],wall:Date.now()}); kick(); return; }
+  D.schiff= was==="inter"&&SDB.rsi_mantis? "rsi_mantis" : (params.get("schiff")||"").toLowerCase();
+  demoT0=performance.now()-(was==="rakete"? 38 : was==="treffer"? 42 : 9)*1000; demoSprung=true; // die Raketenwarnung der Demo beginnt in ihrer vierzigsten Sekunde, die Treffer kurz danach
+  // Das Störgerät hat im Leitstand einen eigenen Reiter. In der Klassik ist es ein Fenster unter „Kampf“: Einen Reiter „inter“ gibt es dort nicht.
+  pickView(was==="inter"&&SDB.rsi_mantis&&VIEWS.some(v=>v[0]==="inter")? "inter":"combat");
 }
 function initOpt(){
   DC.start($("optBtn"));
-  let updBild=""; // beim Laden nur den Text erneuern, sonst sprängen Eingaben und Rollstand der Optionen
-  UPD.zeig=st=>{ if (!$("opt").classList.contains("show")) return; const b=[st.phase&&1,st.neu,st.auto,st.aktiv].join(); if (b!==updBild||!$("optUpd")){ updBild=b; renderOpt(); } else setText("optUpd",UPD.text(st)); };
   UPD.hinweis=(t,schlecht)=>toast("SC Cockpit",t,schlecht?"warn":"good");
-  $("optBtn").addEventListener("click", ()=> $("opt").classList.contains("show")? closeOpt() : openOpt());
-  $("optClose").addEventListener("click", closeOpt);
-  $("opt").addEventListener("change", e=>{ if (e.target.dataset.o==="optview"){ optView=e.target.value; renderOpt(); }
-    else if (e.target.dataset.o==="afkmin"){ AFK.setze({min:e.target.value}); e.target.value=AFK.c.min; }
-    else if (e.target.dataset.o==="lang"){ PROF.flush(); PROF.setLang(e.target.value); }
-    else if (e.target.dataset.o==="monitor") progPost("/api/einstellungen",{monitor:e.target.value}).then(j=>{ PINFO=j; }).catch(()=>{}); });
-  $("opt").addEventListener("click", e=>{ const el=e.target.closest("[data-o]"); if(!el||el.tagName==="SELECT"||el.tagName==="INPUT") return; const o=el.dataset.o, id=el.dataset.id, v=optView||view;
-    if (o==="afk") AFK.setze({[id]:!AFK.c[id]});
-    else if (o==="vis") setVis(v,id,!isVis(v,id));
-    else if (o==="anim"){ CFG.anim=Number(id); saveCfg(); setAnim(CFG.anim); }
-    else if (o==="hz"){ HZ=CFG.hz=Number(id); saveCfg(); if (demo){ clearInterval(demoTimer); demoTimer=null; startDemo(); } else connect(); }
-    else if (o==="look"){ if (SCC.ohne) return; PROF.d.look="mfd"; PROF.save(); PROF.go(); return; }
-    else if (o==="prof"){ PROF.select(Number(id)); return; }
-    else if (o==="pren"){ PROF.rename(PROF.n, $("optPName").value).then(()=>{ toast("Profil umbenannt","","good"); renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="pcopy"){ const z=Number($("optPCopy").value); PROF.flush().then(()=>PROF.copy(PROF.n, z)).then(()=>toast("Profil kopiert", "nach "+PROF.name(z), "good")).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="preset"){ if (!el._ask){ el._ask=1; el.textContent=T("Wirklich zurücksetzen?"); setTimeout(()=>{ el._ask=0; el.textContent=T("Dieses Profil zurücksetzen"); },3500); return; } clearTimeout(PROF.timer); PROF.timer=0; PROF.reset(PROF.n); return; }
-    else if (o==="svc"){ CFG.svc=id; saveCfg(); }
-    else if (o==="demo"){ if (location.protocol!=="file:") location.href= demo? "/klassik" : "/klassik?demo"; return; }
-    else if (o==="prog"){ progPost("/api/einstellungen",{[id]:!PINFO[id]}).then(j=>{ PINFO=j; renderOpt(); }).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="discord"){ closeOpt(); DC.oeffnen(); return; }
-    else if (o==="updinst"||o==="updsuch"){ UPD.hole({tu:o==="updinst"?"installieren":"suchen"}); return; }
-    else if (o==="updauto"){ UPD.hole({auto:!(UPD.st&&UPD.st.auto)}); return; }
-    else if (o==="pass"){ progPost("/api/passphrase",{p:$("optPass").value}).then(j=>toast(j.ok? "Passphrase gespeichert":"Nicht gespeichert", j.ok? "Verbinde neu":(j.grund||""), j.ok?"good":"warn")).catch(()=>toast("Nicht gespeichert","","warn")); return; }
-    else if (o==="auto"){ CFG.auto[id]= CFG.auto[id]===0? 1:0; saveCfg(); }
-    else if (o==="theme"){ CFG.theme=id; saveCfg(); THEME_HEX=""; applyTheme(); }
-    else if (o==="cfg"){ CFG[id]= CFG[id]? 0:1; saveCfg(); if (id==="sound"&&CFG.sound) tone(660,.1,"sine",.05); }
-    else if (o==="edit"){ setEdit(true); return; }
-    else if (o==="autoarr"){ delete CUS[layoutName+"/"+v]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); toast("Automatisch angeordnet","","good"); }
-    else if (o==="reset"){ VIS={}; CUS={}; store.set("vis","{}"); store.set("cus","{}"); layoutRev++; applyLayout(false); toast("Alle Ansichten zurückgesetzt","","good"); }
-    renderOpt(); });
+  setzePuls();
+  OPT.start({
+    look:LOOK, sage:(t,schlecht)=>toast(t,"",schlecht?"warn":"good"), zustand:connState, eigen:optEigen, sparsam:optSparsam,
+    offen:an=>{ if (an) optView=view; },
+    demo:{ist:()=>demo, fest:()=>location.protocol==="file:"||!localHost, setze:an=>{ OPT.merke(); location.href= an? "/"+LOOK+"?demo" : "/"+LOOK; return false; }, zeige:demoZeige},
+    bildrate:{von:[[5,"Sparsam, 5 pro Sekunde"],[10,"Normal, 10"],[20,"Flüssig, 20"]], ist:()=>HZ, setze:n=>setzeHz(Number(n)), gerade:bildText, h:"So oft holt die Ansicht neue Daten und zeichnet sie."},
+    ton:{h:"Warnton bei Raketen, Treffern, Moduswechsel und abgebrochenem Quantensprung", ist:()=>!!CFG.sound, setze:an=>{ CFG.sound=an?1:0; saveCfg(); if (an) tone(660,.1,"sine",.05); }},
+    puls:{h:"das Herz neben dem Puls schlägt im Takt, nur in der Stufe „Voll“", ist:()=>CFG.puls!==0, setze:an=>{ CFG.puls=an?1:0; saveCfg(); setzePuls(); }},
+    treffer:{h:CALM? "aus, weil dein System reduzierte Bewegung verlangt":"", ist:()=>!!CFG.shake&&!CALM, setze:an=>{ CFG.shake=an?1:0; saveCfg(); }, fest:CALM},
+    tab:cfgSchalter("tabAct"), sperre:{ist:()=>controlsLocked, setze:setLock},
+    abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true),
+    wartung:{ist:()=>CFG.svc, setze:v=>{ CFG.svc=v; saveCfg(); }},
+    schaden:{ist:()=>SCHADEN.stufe(CFG.schaden), setze:v=>{ CFG.schaden=v; saveCfg(); kick(); }},
+    vollbild:()=>$("fsBtn").click(),
+    ueber:()=>Tf(LS? "SC Cockpit {0}, Leitstand." : "SC Cockpit {0}, klassische Ansicht.", VERSION)+" "+(DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", DSTAND) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")),
+    schriften: LS? "Schriften: B612, B612 Mono (SIL Open Font License)." : "Schriften: Orbitron, Saira (SIL Open Font License)."});
+  $("optBtn").addEventListener("click", ()=>OPT.um());
   $("editDone").addEventListener("click", ()=>setEdit(false));
   $("editWin").addEventListener("click", openOpt);
   $("editAuto").addEventListener("click", ()=>{ delete CUS[layoutName+"/"+view]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); });
-  PROF.hooks.push(()=>{ if ($("opt").classList.contains("show")) renderOpt(); }); // ein anderes Gerät hat ein Profil umbenannt
 }
 
 /* ---------- Verlauf für Flugschreiber und Tankfluss ---------- */
@@ -2724,30 +2990,36 @@ function heroV4(c){
     const tx=(425+150*clamp01(sd.scm/top)).toFixed(1), tk=$("spdTick"); setAttr(tk,"x1",tx); setAttr(tk,"x2",tx); tk.style.display= navm? "none":"";
     setText("spdBarTxt", navm? `NAV bis ${NF0.format(sd.max)}` : `SCM ${sd.scm} · Boost ${sd.boost}`); }
   $("stall").style.display = (num(get(c.f,"forceFeedback.stickShaker"))||0)>0.25 && c.ins ? "" : "none";
+  thrKarte(c);
+}
+/* Abwehrhinweis: über den Instrumenten, im Leitstand über dem Blatt. Steht das Fenster „Raketenabwehr“ in der Ansicht, sagt es das selbst. */
+function thrKarte(c){
   const card=$("thrCard"), showCard = TH.level>0 && CFG.thrCard && !MOUNTED.has("threat");
   if (showCard){ const cm=cmCounts(c.w); setText("thrCardH", TH.level===2? "Rakete im Anflug":"Rakete erfasst uns"); setHTML("thrCardL", threatAdvice(TH.level,cm).map(x=>`<li>${x}</li>`).join(""));
     setText("thrCardS", `Decoys ${cm.d??"—"}, Noise ${cm.n??"—"}. Die Lenkart meldet das Spiel nicht.`); card.classList.toggle("warm", TH.level===1); }
   card.classList.toggle("show", !!showCard); document.body.classList.toggle("cardOn", !!showCard);
 }
+/* Umriss im Fenster „Schilde und Schäden“. Kennt die Tabelle der Umrisse (umrisse.js) das geflogene Fahrzeug, steht sein Umriss da,
+   und die Bereiche der Anlagen liegen schematisch darin, an der Kontur beschnitten. Sonst bleibt der allgemeine Umriss,
+   auf das Seitenverhältnis des Fahrzeugs gebracht. */
+let hullKey=null, HULL0=null;
 function defV4(){
-  const sd=shipRec; let sx=1, sy=1;
-  if (sd&&sd.l&&sd.w){ const r=(sd.l/sd.w)/1.03; if (r>1) sx=Math.max(.5,1/r); else sy=Math.max(.5,r); }
+  const sd=shipRec, vs=get(F,"vehicle.state"), Z=vs? RISS.zeichnung(RISS.form(vs.className), 0, 0, 190, 184, 126) : null, nf=SCHADEN.n, key=(Z? Z.F.key+"|"+Z.s.toFixed(4) : "")+"|"+nf;
+  if (key!==hullKey){
+    if (!HULL0){ HULL0={hull:$("hullBody").getAttribute("d")}; for (const [k] of COMP) HULL0[k]=$("z_"+k).getAttribute("d"); }
+    hullKey=key; const zo=Z? RISS.zonen(Z) : HULL0, d=Z? Z.kontur : HULL0.hull;
+    for (const id of ["hullBody","hullCracks","hullClipP"]) $(id).setAttribute("d", d);
+    $("hullLines").setAttribute("d", Z? Z.linien : ""); for (const [k] of COMP) $("z_"+k).setAttribute("d", zo[k]);
+    if (Z) $("zoneG").setAttribute("clip-path","url(#hullClip)"); else $("zoneG").removeAttribute("clip-path");
+    const se= Z? RISS.seiten(Z, nf) : RISS.keile(-96, -100, 96, 94, nf); for (const k of "vhlr") $("sd_"+k).setAttribute("d", se[k]||""); // Keile der geschätzten Trefferseite
+  }
+  let sx=1, sy=1;
+  if (!Z&&sd&&sd.l&&sd.w){ const r=(sd.l/sd.w)/1.03; if (r>1) sx=Math.max(.5,1/r); else sy=Math.max(.5,r); }
   setAttr("shipZones","transform",`translate(160 162) scale(${sx.toFixed(2)} ${sy.toFixed(2)})`);
 }
-function cmCounts(w){ let d,n; for (const c of (w&&w.countermeasures)||[]){ const t=en(c.type,"COUNTERMEASURE_TYPE_"), a=num(c.amount)||0; if(t==="DECOY") d=(d||0)+a; else if(t==="NOISE") n=(n||0)+a; } return {d,n}; }
-function threatAdvice(level, cm){
-  const A=[], hasD=cm.d>0, hasN=cm.n>0, known=cm.d!==undefined||cm.n!==undefined;
-  if (level===0){
-    if (!known) return ["Gegenmaßnahmen meldet das Spiel nur an einem Platz mit Waffensteuerung."];
-    A.push(hasN&&hasD? "Bei einer Warnung: erst Noise, dann Decoys in kurzen Stößen." : hasD? "Bei einer Warnung: Decoys in kurzen Stößen und ausweichen." : hasN? "Bei einer Warnung: Noise setzen und ausweichen." : "Keine Gegenmaßnahmen an Bord. Bei einer Warnung bleibt nur Ausweichen.");
-    if (cm.d!==undefined && cm.d<8) A.push("Decoys gehen zur Neige. Nach der Landung aufmunitionieren.");
-    return A; }
-  if (!hasD && !hasN) A.push(known? "Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen." : "Gegenmaßnahmen auswerfen, falls vorhanden.");
-  if (hasN) A.push("Noise setzen. Es stört die Zielerfassung jeder Lenkart.");
-  if (hasD) A.push("Decoys in kurzen Stößen auswerfen.");
-  A.push("Quer zur Rakete drehen und boosten, nicht geradeaus fliehen.");
-  return A;
-}
+// Bestand an Gegenmaßnahmen und Abwehrhinweis: die Regeln stehen im gemeinsamen Teil der Seite (ABWEHR)
+function cmCounts(w){ return ABWEHR.bestand(w); }
+function threatAdvice(level, cm){ return ABWEHR.rat(level, cm); }
 function renderThreat(c){
   const p=$("threat"), cm=cmCounts(c.w), cap=(shipRec&&shipRec.cm)||[0,0];
   p.classList.toggle("hot", TH.level===2); p.classList.toggle("warm", TH.level===1);
@@ -2788,9 +3060,44 @@ function renderMsl(c){
   setHTML("mslHead", `<div><div class="lbl">Raketen ab Werk</div><div class="big glow">${sd? cnt : "—"}</div></div><div><div class="lbl">Schaden gesamt</div><div class="big">${sd&&cnt? NF0.format(dmg):"—"}</div></div>
     <div style="flex:1;min-width:16rem;font-size:1.35rem;color:var(--label);line-height:1.35">${on? '<b class="g">Im Raketenmodus.</b> Aufschalten und Abfeuern geht nur im Spiel.' : "In den Raketenmodus kommst du über die Modus-Knöpfe oben oder die Taste im Spiel."}</div>`);
   setHTML("mslList", list.length? `<div class="mrow mh"><span></span><span>Rakete</span><span>Lenkung</span><span>Gr.</span><span style="text-align:right">Schaden</span><span style="text-align:right">Aufschalten</span><span style="text-align:right">Tempo</span></div>`
-    + list.map(m=>`<div class="mrow"><b class="cnt">${m[1]}×</b><span>${esc(m[0])}</span><span class="trk ${m[2]}">${m[2]}</span><span>S${m[3]}</span><b>${NF0.format(m[4])}</b><b>${NF1.format(m[5]/1000)} km</b><b>${m[6]? NF0.format(m[6])+" m/s" : "—"}</b></div>`).join("")
+    + list.map(m=>`<div class="mrow"><b class="cnt">${m[1]}×</b><span>${esc(m[0])}</span><span class="trk ${m[2]}">${m[2]}</span><span>S${m[3]}</span><b${m[4]>=1e6? ' class="mio"' : ""}>${NF0.format(m[4])}</b><b>${NF1.format(m[5]/1000)} km</b><b>${m[6]? NF0.format(m[6])+" m/s" : "—"}</b></div>`).join("")
     : `<div class="mut" style="font-size:1.4rem">${sd? "Dieses Schiff hat ab Werk keine Raketen." : c.vs? "Für dieses Fahrzeug liegen keine Schiffsdaten vor." : "Kein Fahrzeug."}</div>`);
   setText("mslSrc", "Werksbestückung laut Schiffsdaten. Deine tatsächliche Beladung, die Aufschaltung und den Raketenvorrat sendet das Spiel nicht.");
+}
+/* ---------- Interdiction und EMP ----------
+   Was die Geräte ab Werk leisten, und je Gerät eine eigene Uhr (gemeinsam.js: GERAET, UHR). Das Spiel meldet für diese Geräte nichts und nimmt
+   für sie keine Befehle an: Die Knöpfe hier schalten nur die Uhr weiter und senden nichts. Das Gerüst entsteht einmal je Schiff, danach ändern sich
+   nur Texte und der Balken, damit ein Tipp auf einen Knopf nicht ins Leere geht. */
+let idevKey=null;
+function renderIdev(c){
+  const g=geraet(), k= g? shipKey : c.vs? "-" : "";
+  if (g) UHR.fuer(c.vs.className||c.vs.name, g);
+  if (k!==idevKey){ idevKey=k;
+    setHTML("idvB", g? g.arten.map(a=>{ const w=GERAET.werte(g,a); return `<div class="idv" id="idv_${a}"><div class="idvH"><b>${GERAET.NAME[a]}</b><span>${esc(GERAET.name(g,a))}</span></div>
+      <div class="idvW"><div class="idvG"><div class="lbl">${w.gross[0]}</div><div class="big">${esc(GERAET.m(w.gross[1]))}</div></div><div class="idvZ">${w.zeilen.map(([l,v])=>`<span>${l}</span><b>${esc(T(v))}</b>`).join("")}</div></div>
+      <div class="idvU"><i id="idvS_${a}"></i><div class="idvBar"><i id="idvP_${a}"></i></div><div class="idvT"><span id="idvD_${a}"></span><b id="idvT_${a}"></b></div>
+        <div class="idvK"><button class="btn sm" type="button" data-uhr="${a}" id="idvK_${a}"></button><button class="btn sm" type="button" data-uhr0="${a}">Auf null</button></div></div></div>`; }).join("")
+      : `<div class="mut" style="font-size:1.4rem">${c.vs? "Dieses Fahrzeug hat ab Werk weder Quantum-Störgerät noch EMP." : "Kein Fahrzeug."}</div>`);
+    setText("idvSrc", g? "Die Uhr läuft nur hier: Tippe mit, wenn du im Spiel auslöst." : ""); }
+  if (!g){ setText("idvNote",""); return; }
+  const zone=get(c.a,"state.location.armisticeZone"); setText("idvNote", zone? "Waffenruhezone" : "Werte ab Werk"); $("idvNote").classList.toggle("a", !!zone);
+  for (const a of g.arten){ const st=UHR.stand(a), el=$("idv_"+a), kl="idv s-"+st.s; if (!el) continue; if (el.className!==kl) el.className=kl;
+    setText("idvS_"+a, st.wort); setText("idvT_"+a, UHR.zeit(st)); setText("idvD_"+a, UHR.dazu(st));
+    const b=$("idvP_"+a), w=(st.anteil*100).toFixed(1)+"%"; if (b.style.width!==w) b.style.width=w;
+    const kn=$("idvK_"+a); setText(kn, st.knopf||"Läuft ab"); if (kn.disabled!==!st.knopf) kn.disabled=!st.knopf; }
+}
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-uhr],[data-uhr0]"); if (!b||editMode||controlsLocked) return;
+  if (b.dataset.uhr) UHR.tipp(b.dataset.uhr); else UHR.zurueck(b.dataset.uhr0); kick(); });
+/* Warnungen zum Quantumantrieb (gemeinsam.js: QWARN): großer roter Hinweis, wenn ein Sprung vorzeitig endet, und ein dezenter Hinweis in den
+   Instrumenten, wenn der NAV-Modus nicht bereit wird. Der Ton zum Abbruch kommt nur, wenn die Töne an sind. */
+let qabT=0;
+function watchQuantum(f){
+  const w=QWARN.neu(f, ship(), {ab:CFG.qtAb!==0, nav:CFG.navH!==0});
+  if (w.ab){ const [kopf,zeile]=QWARN.bannerText(fmtDist), el=$("qab"); setText(el.firstElementChild, kopf); setText(el.lastElementChild, zeile);
+    el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); clearTimeout(qabT); qabT=setTimeout(()=>el.classList.remove("show"), QWARN.DAUER);
+    if (CFG.sound) ALARMTON.sprung();
+    sess.events.unshift({k:"QT_ABBRUCH", t:Date.now()}); sess.events.length=Math.min(sess.events.length,8); }
+  if (w.nav && !blattAn && !MOUNTED.has("hero")){ const t=QWARN.navText(); if (t) toast(t[0], t[1], "bad"); } // ohne das Fenster mit den Instrumenten als Meldung
 }
 function renderScan(c){
   const on=opMode(c)==="SCANNING"; $("scan").classList.toggle("active", on); callout("scanCall", !!c.vs && !on);
@@ -2803,23 +3110,27 @@ function renderScan(c){
   setHTML("scanTiles", tiles([["Radar", !c.vs? "—" : rs.startsWith("MAJOR")? "Störung" : rs.startsWith("MINOR")? "Hinweis" : rs==="OFF"? "aus":"in Ordnung", rs.startsWith("MAJOR")?"r":rs.startsWith("MINOR")?"a":"g"],
     ["Sensoren", get(c.vs,"power.sensors")===false? "ohne Strom":"an", get(c.vs,"power.sensors")===false?"a":""], ["Pings von hier", String(pingCount)], ["Tempo", c.ins? NF0.format(num(c.ins.speed)||0)+" m/s":"—"]]));
 }
-let mineKey="";
-function renderMine(c){
-  const on=opMode(c)==="MINING", sd=shipRec, lz=sd&&sd.laser&&sd.laser[0]; $("mineSvg").classList.toggle("active", on); callout("mineCall", !!c.vs && !on);
-  setText("mineNote", on? "Bergbaumodus aktiv" : c.vs? (sd && !sd.caps.includes("mining")? "ohne Bergbaulaser ab Werk":"Bergbaumodus aus") : "");
-  const k=(lz? lz.n:"")+on; if (k!==mineKey){ mineKey=k; let h="";
-    if (lz&&lz.max){ const x=v=>102+350*v/lz.max; h=`<rect x="102" y="186" width="350" height="5" fill="rgba(82,217,255,.15)"/><rect x="102" y="186" width="${(x(lz.opt)-102).toFixed(0)}" height="5" fill="#3be38f"/>
-      <line x1="${x(lz.opt).toFixed(0)}" x2="${x(lz.opt).toFixed(0)}" y1="150" y2="196" stroke="#3be38f" stroke-dasharray="3 3"/>
-      <text x="${x(lz.opt).toFixed(0)}" y="212" text-anchor="middle" class="svgNum" font-size="17" fill="#3be38f">optimal bis ${NF0.format(lz.opt)} m</text><text x="452" y="178" text-anchor="end" class="svgNum" font-size="17" fill="#7fa6bd">Reichweite ${NF0.format(lz.max)} m</text>`; }
-    $("mineScale").innerHTML=h; }
-  const sg=v=>(v>0?"+":"")+NF0.format(v)+" %";
-  setHTML("mineData", tiles([["Laser ab Werk", lz? (sd.lasers>1? sd.lasers+"× ":"")+lz.n.replace(/ Mining Laser$/,""):"—"], lz&&["Instabilität", sg(lz.inst), lz.inst<=0?"g":"a"], lz&&["Widerstand", sg(lz.res), lz.res<=0?"g":"a"], lz&&["Optimales Fenster", sg(lz.win), lz.win>=0?"g":"a"]]));
-  const n=modSlots(); setText("mineSlotTxt", n+" "+(n===1?"Platz":"Plätze")); for (let i=1;i<=3;i++){ const b=$("mm"+i), d= i<=n? "":"none"; if (b.style.display!==d) b.style.display=d; }
+/* Bergbau und Bergung ohne Strom: Das Spiel meldet je Gruppe nur an oder aus. Gewarnt wird, wenn das Kraftwerk aus ist,
+   und schwächer, wenn die Waffenenergie aus ist. Die Anzeige schaltet nichts: Die Taste in der Warnung drückt der Spieler selbst. */
+// Texte und Regeln der Energie-Warnung stehen in gemeinsam.js (ENERGIE), hier nur die Anzeige im Fenster und die Meldung.
+const powerGap = vs => ENERGIE.luecke(vs), powerAct = g => ENERGIE.akt(g, actionAvailable);
+function powerCall(id, art, c, on){
+  const g= on && CFG.pwWarn!==0 ? powerGap(c.vs) : "", el=$(id+"Pw"); el.classList.toggle("show", !!g); if (!g) return;
+  el.classList.toggle("mild", g==="wp"); setText(el.querySelector("b"), ENERGIE.kopf[g]); setText(id+"PwTxt", ENERGIE.txt[g][art]);
+  const b=$(id+"PwBtn"), a=powerAct(g); if (b.dataset.act!==a){ b.dataset.act=a; refreshActAvail(); } setText(b, ENERGIE.knopf[g]);
 }
-function modSlots(){ const k=(get(F,"vehicle.state.className")||"").toLowerCase(), c=CFG.mods&&CFG.mods[k], lz=shipRec&&shipRec.laser&&shipRec.laser[0]; return Number.isInteger(c)? c : lz&&Number.isInteger(lz.slots)? Math.max(0,Math.min(3,lz.slots)) : 2; }
-document.addEventListener("click", e=>{ const b=e.target.closest("[data-mod]"); if(!b) return; const k=(get(F,"vehicle.state.className")||"").toLowerCase(); CFG.mods=CFG.mods||{}; CFG.mods[k]=Math.max(0,Math.min(3,modSlots()+Number(b.dataset.mod))); saveCfg(); kick(); });
+let pwSeen="";
+function watchPower(c){ // einmal je Wechsel in den Modus melden, auch wenn das Fenster Bergbau oder Bergung gerade nicht zu sehen ist
+  const art=ENERGIE.art(opMode(c)), g= art && c.vs && CFG.pwWarn!==0 ? powerGap(c.vs) : "", k=art+g;
+  if (k===pwSeen) return; pwSeen=k; if (!g) return;
+  toast(ENERGIE.kopf[g], ENERGIE.txt[g][art], g==="pp"? "bad":"warn"); if (g==="pp"){ tone(440,.16,"square",.05); tone(330,.2,"square",.05,.2); }
+}
+function renderMine(c){ // nur Tasten und der Stand des Modus: Laser, Gestein und Ladung meldet das Spiel nicht
+  const on=opMode(c)==="MINING", sd=shipRec; callout("mineCall", !!c.vs && !on); powerCall("mine","mine",c,on);
+  setText("mineNote", on? "Bergbaumodus aktiv" : c.vs? (sd && !(sd.caps||[]).includes("mining")? "ohne Bergbaulaser ab Werk":"Bergbaumodus aus") : "");
+}
 function renderSalv(c){
-  const on=opMode(c)==="SALVAGE", sd=shipRec; $("salvSvg").classList.toggle("active", on); callout("salvCall", !!c.vs && !on);
+  const on=opMode(c)==="SALVAGE", sd=shipRec; $("salvSvg").classList.toggle("active", on); callout("salvCall", !!c.vs && !on); powerCall("salv","salv",c,on);
   setText("salvNote", on? "Bergungsmodus aktiv" : c.vs? (sd && !sd.caps.includes("salvage")? "ohne Bergungsköpfe ab Werk":"Bergungsmodus aus") : "");
   const d=salvSpacing*7; setAttr("salvB1","y2",96-d); setAttr("salvB2","y2",124+d);
   setHTML("salvData", tiles([["Frachtraum", sd? NF0.format(sd.cargo)+" SCU":"—"], ["Tempo", c.ins? NF0.format(num(c.ins.speed)||0)+" m/s":"—"], ["Strahlabstand", salvSpacing===0? "Mitte" : (salvSpacing>0?"+":"")+salvSpacing+" (hier gezählt)"]]));
@@ -2846,7 +3157,7 @@ function renderSpec(c){
     ["Länge × Breite", `${NF0.format(sd.l)} × ${NF0.format(sd.w)} m`], ["Masse", NF0.format(sd.mass/1000)+" t"], ["Decoy / Noise", `${sd.cm[0]} / ${sd.cm[1]}`], ["Spool", sd.qspool? NF1.format(sd.qspool)+" s":"—"]].filter(t=>t[1]!=="—")));
 }
 function renderChk(c){
-  const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=get(vs,"annunciators")||{}, dr=get(vs,"doors");
+  const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=LEUCHTEN.meld(vs)||{}, dr=get(vs,"doors");
   if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); return; }
   const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
   const gear=en(get(fs,"gear"),"VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), fault=COMP.some(([k])=>/MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_")));
@@ -2892,11 +3203,17 @@ function renderSrv(c){
 /* Aus „pub_euw1b_13459838_100“ wird „EUW1B-100“: Region und laufende Nummer genügen. */
 function shardShort(s){ if(!s) return "kein Shard"; const p=String(s).replace(/^pub_/i,"").split("_"); return (p.length>=3? p[0]+"-"+p[p.length-1] : p.join("-")).toUpperCase(); }
 const DOOR_POS = {Heck:[100,192,0],Rampe:[100,186,0],Fracht:[100,172,0],Bug:[100,30,0],links:[60,98,90],rechts:[140,98,90],oben:[100,84,0],unten:[100,134,0],Lift:[100,122,0],Schleuse:[74,150,90],Andockring:[100,62,0],Seite:[130,124,90],Kanzel:[100,46,0],Leiter:[84,60,90]};
+let DOOR0=null;
 function renderDoors(c){
   const dr=get(c.vs,"doors"), sd=shipRec, op=dr&&en(dr.openState,"DOOR_OPEN_STATE_"), lk=dr&&en(dr.lockState,"DOOR_LOCK_STATE_");
-  const names=(sd&&sd.doors||[]).filter(n=>!/rack|locker|storage|catwalk/i.test(n)), k=names.join("|")+"/"+!!dr+"/"+(c.vs? 1:0);
+  // Kennt die Tabelle der Umrisse (umrisse.js) das Fahrzeug, steht sein Umriss da. Die Marken sitzen dann an dessen Rand: seitliche Türen an der Bordwand in ihrer Höhe.
+  const Z=c.vs? RISS.zeichnung(RISS.form(c.vs.className), 100, 105, 182, 152) : null;
+  const names=(sd&&sd.doors||[]).filter(n=>!/rack|locker|storage|catwalk/i.test(n)), k=names.join("|")+"/"+!!dr+"/"+(c.vs? 1:0)+"/"+(Z? Z.F.key+"|"+Z.s.toFixed(4) : "");
   if (k!==doorKey){ doorKey=k; const used={}; const list=names.length? names : (dr? ["Heck"]:[]);
-    $("doorMarks").innerHTML=list.slice(0,10).map(n=>{ const key=Object.keys(DOOR_POS).find(x=>n.includes(x))||"Seite", [x,y,a]=DOOR_POS[key], i=used[key]=(used[key]||0)+1, off=(i-1)*13*(i%2?1:-1);
+    if (DOOR0===null) DOOR0=$("doorHull").getAttribute("d");
+    $("doorHull").setAttribute("d", Z? Z.kontur : DOOR0); $("doorLines").setAttribute("d", Z? Z.linien : "");
+    const ort=key=>{ let [x,y,a]=DOOR_POS[key]; if (Z){ const u=(y-105)/182*1000; y=Z.Y(u); if (a) x= x<100? 100-Z.wand(u,true) : 100+Z.wand(u,false); } return [x,y,a]; };
+    $("doorMarks").innerHTML=list.slice(0,10).map(n=>{ const key=Object.keys(DOOR_POS).find(x=>n.includes(x))||"Seite", [x,y,a]=ort(key), i=used[key]=(used[key]||0)+1, off=(i-1)*13*(i%2?1:-1);
       return `<g class="dm" transform="translate(${a? x:x+off} ${a? y+off:y}) rotate(${a})"><g transform="translate(-10 0)"><line class="leaf" x1="0" y1="0" x2="20" y2="0"/><circle class="hinge" r="2.4"/><path class="lockb" d="M6 -11h8v6h-8zM8 -11v-2.5a2 2 0 0 1 4 0v2.5"/></g></g>`; }).join("");
     setText("doorList", names.length? `${names.length} ${names.length===1?"Tür":"Türen"} laut Schiffsdaten: ${names.join(", ")}. Das Spiel schaltet sie nur gemeinsam, einzelne Luken sind über die Schnittstelle nicht ansteuerbar.`
       : c.vs? "Das Spiel schaltet alle Türen gemeinsam. Einzelne Luken sind über die Schnittstelle nicht ansteuerbar." : ""); }
@@ -2927,7 +3244,7 @@ const RENDER = {
     setText("heroMsgBig", !c.a? (TXT.game[c.gs]||"Warte") : c.inVeh? "Keine Flugdaten" : (TXT.loco[c.loco]||"Zu Fuß"));
     if (c.ins) renderFlight(c.ins, c.vs); else clearFlight(); renderChips(c.vs, c.fl); heroV4(c); },
   def:c=>{ renderDefense(c.vs); defV4(); }, fuel:c=>renderFuel(c.vs,c.ins), ann:c=>renderAnn(c.vs), qt:c=>renderQt(c.vs,c.a), ifcs:c=>renderIfcs(c.fl,c.a), weap:renderWeaponsV4, pil:c=>renderPilot(c.a),
-  doors:renderDoors, threat:renderThreat, msl:renderMsl, scan:renderScan, mine:renderMine, salv:renderSalv, refuel:renderRefuel, spec:renderSpec, chk:renderChk, rec:renderRec,
+  doors:renderDoors, threat:renderThreat, msl:renderMsl, idev:renderIdev, scan:renderScan, mine:renderMine, salv:renderSalv, refuel:renderRefuel, spec:renderSpec, chk:renderChk, rec:renderRec,
   char:c=>{ renderChar(c.a); renderGear(); }, env:c=>renderEnv(c.a), loc:c=>renderLoc(c.a), ctr:c=>{ if(!MOUNTED.has("loc")) renderLoc(c.a); }, perf:renderPerf, srv:renderSrv, log:renderLog };
 /* Instrumente, Schilde, Abwehr und Waffen folgen jedem Datenpaket. Alles andere ändert sich langsam und wird seltener neu geschrieben. */
 const FAST=new Set(["hero","def","threat","weap","msl"]);
@@ -2937,7 +3254,8 @@ function renderPanels(c){
   for (const id of MOUNTED){ if (!full && !FAST.has(id)) continue; const fn=RENDER[id]; if (fn) try{ fn(c); }catch(e){ MESS.fehler(e); } } // ein fehlerhaftes Fenster hält die anderen nicht an
   if (!full) return;
   renderModebar();
-  if (!MOUNTED.has("hero")){ $("thrCard").classList.remove("show"); document.body.classList.remove("cardOn"); }
+  if (blattAn) thrKarte(c); // die Blätter des Leitstands haben das Fenster mit den Instrumenten nicht, die Karte liegt dort über dem Blatt
+  else if (!MOUNTED.has("hero")){ $("thrCard").classList.remove("show"); document.body.classList.remove("cardOn"); }
   setText("ver", `SC Cockpit ${VERSION}${demo? ", Demo":""}`);
 }
 function animV4(){
@@ -2948,12 +3266,13 @@ function initV4(){
   buildModebar(); initOpt(); loadData(); applyTheme();
   let h=""; for (let d=0; d<360; d+=10){ const [x0,y0]=polar(200,200,190,d), [x1,y1]=polar(200,200,d%30?182:174,d); h+=`<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${x1.toFixed(1)}" y2="${y1.toFixed(1)}" stroke="var(--holo)" stroke-opacity=".6" stroke-width="${d%30?1:2}"/>`; }
   $("scanTicks").innerHTML=h;
-  document.addEventListener("keydown", e=>{ if (e.key==="Escape"){ if (editMode) setEdit(false); else closeOpt(); } });
+  document.addEventListener("keydown", e=>{ if (e.key==="Escape" && editMode && !e.defaultPrevented) setEdit(false); }); // die offenen Optionen schließt Esc zuerst (ui/optionen.js)
 }
 
 /* ---------- Start ---------- */
-if (PROF.d.look!=="klassik" && !SCC.ohne){ PROF.d.look="klassik"; PROF.save(); } // wer diese Seite geöffnet hat, sieht klassisch: so steht es dann auch im Profil
-buildStatic(); initStars(); initV4(); applyLayout(false); watchStars(); setAnim(AN);
+/*LOOKJS*/
+PROF.merkeAnsicht(LOOK); // wer diese Seite geöffnet hat, sieht diese Ansicht: so steht es dann auch im Profil (nicht bei bloßem Neuladen, siehe dort)
+buildStatic(); initStars(); initV4(); applyLayout(false); watchStars(); holoWacht(); setAnim(AN);
 trDom(document.body); // feste Texte der Seite in der gewählten Sprache, einmal beim Start
 document.fonts?.ready.then(()=>{ $("crumb")._k=null; $("shipName")._n=null; }); renderLock(); refreshActAvail();
 if (!LOW){ setTimeout(()=>document.body.classList.add("booted","booting"), 1350); setTimeout(()=>document.body.classList.remove("booting"), 3000); }
@@ -2971,6 +3290,7 @@ let bgUrl="", bgKey="";
 function bakeBg(){
   const cockpit=/L-(hoch|quer)/.test(document.documentElement.className), W=innerWidth, H=innerHeight, dpr=Math.min(window.devicePixelRatio||1,2), key=cockpit+":"+W+"x"+H+"@"+dpr;
   if (key===bgKey) return; bgKey=key;
+  if (LS) return; // der Leitstand zeichnet sein Punktraster per CSS
   if (!cockpit || !W || !H){ document.body.classList.remove("baked"); document.body.style.backgroundImage=""; return; }
   const c=document.createElement("canvas"); c.width=Math.round(W*dpr); c.height=Math.round(H*dpr);
   const x=c.getContext("2d"); x.scale(dpr,dpr); x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue("--void").trim()||"#02060b"; x.fillRect(0,0,W,H);

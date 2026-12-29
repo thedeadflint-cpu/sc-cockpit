@@ -1,5 +1,520 @@
 # SC Cockpit: Änderungen
 
+## 5.14.1 (29.12.2026), gegenüber 5.14.0
+
+Drei Korrekturen am Messprotokoll, gefunden an Protokollen von echtem Windows mit dem echten Spiel. An den Ansichten
+und an der Bedienung ändert sich nichts.
+
+### Behoben
+
+- Messprotokoll, falscher Hänger: Eine verdeckte Seite hält der Browser an, nach einigen Minuten friert er sie ganz
+  ein. Wachte sie auf, stand die ganze Schlafzeit als Hänger in der Datei, etwa „16 Minuten“. Jetzt zählt als Hänger
+  nur, was die Seite aufhielt, während sie durchgehend sichtbar war. Die Schlafzeit steht für sich im neuen Feld
+  `geschlafen_s`.
+- Messprotokoll, alte Spielwerte: Lief das Spiel nicht, wiederholte jede Zeile im Takt die letzten Werte von
+  Bildrate, Grafikkarte und Server, als liefe es noch. Jetzt stehen diese Werte nur in der Zeile, wenn das Spiel sie
+  in den fünf Sekunden gemeldet hat. `spiel_wieder_da` nennt die Länge der Pause und nicht mehr die Lage von davor.
+- Messprotokoll, wiederholte Zeilen: Fehlt das Spiel, versucht das Programm alle zwei Sekunden, sich zu verbinden,
+  und schrieb jedes Mal dieselbe Zeile `strom_ende`. Jetzt steht ein Grund einmal da und erst wieder, wenn er sich
+  ändert. Wie oft es versucht wurde, zählt das neue Feld `versuche` in den Zeilen im Takt und in `spiel_wieder_da`.
+
+### Geprüft
+
+- Die Erkennung des Fensters im Vordergrund aus 5.14.0 (Spiel, Cockpit-Fenster, anderes) ist an einem Protokoll von
+  echtem Windows bestätigt.
+
+## 5.14.0 (28.12.2026), gegenüber 5.13.0
+
+### Neu
+
+- Schaden am Schiffsbild, in allen drei Ansichten: Die Draufsicht deines Schiffs zeigt, welche Anlagen gestört sind
+  und auf welcher Seite der Rumpf Schaden nahm. Die sieben Anlagen (Radar, Schildgenerator, Kraftwerk, Kühlung,
+  Waffen, Quantum-Antrieb, Triebwerke) färben sich nach ihrer Warnleuchte im Spiel: orange bei einem Hinweis, rot bei
+  einer Störung, und sie blinken, wenn die Leuchte blinkt. Die Seite ist schraffiert, orange ab einem Zehntel, rot ab
+  der Hälfte ihres Anteils am Rumpf. Zu sehen in der Klassik in „Schilde und Schäden“, im Leitstand im Riss und im
+  Feld „Schild, Draufsicht“, in Typ-79-C im Fenster „Schiff“.
+- Die Trefferseite ist geschätzt, und so steht es dann auch am Bild („Trefferseite geschätzt“): Das Spiel meldet nur
+  einen Wert für den ganzen Rumpf, keine Bauteile und keine Richtung. Sinkt der Rumpf, zählt SC Cockpit den Verlust
+  zu der Schildfläche, die dabei fällt oder leer ist. Ohne solchen Hinweis (Zusammenstoß, Schild unverändert, alle
+  Flächen leer) und bei Schiffen mit nur einer Schildfläche bleibt der Verlust ohne Seite. Schiffe mit zwei Flächen
+  zeigen vorn und hinten. Eine Reparatur lässt alle Seiten im selben Verhältnis schrumpfen.
+- Option „Schaden am Schiffsbild“ (Optionen, Darstellung) in drei Stufen: „Aus“, „Nur Anlagen“ (nur was das Spiel
+  meldet: Anlagen und der Rand in der Farbe des Rumpfs) und „Anlagen und Trefferseite“ (ab Werk).
+- Demo: „Treffer von der Seite“ unter Vorführen zeigt den Ablauf in einer halben Minute.
+- Messprotokoll: Jede Zeile sagt jetzt, unter welchen Umständen gemessen wurde. Je Anzeige: wie lange die Seite
+  sichtbar war und den Fokus hatte, wie groß Fenster und Bildschirm sind, welche Güte-Einstellungen gelten und wie
+  viele Bilder sie rechnete. Am PC dazu, ob das Spiel, das Cockpit-Fenster oder etwas anderes vorn war (Windows und
+  Linux mit X11). Welches andere Programm vorn war, steht nicht darin.
+
+### Geändert
+
+- Leitstand und Typ-79-C zeigen die Bereiche der Anlagen jetzt wie die Klassik im Schiffsbild. In Typ-79-C färbt sich
+  dazu der Umriss, wenn der Rumpf unter 60 und unter 35 Prozent fällt.
+- Klassik: Die Farben im Schiffsbild von „Schilde und Schäden“ (Bereiche, Rand, Risse) folgen der neuen Option. Mit
+  „Aus“ bleibt das Bild neutral, die Liste der Anlagen daneben nennt den Zustand weiter.
+- Die Seiten gelten je Gerät und überstehen das Neuladen der Seite, den Wechsel der Ansicht und das Aus- und
+  Einsteigen. Ein Schaden, der dazwischen entstand, zählt ohne Seite.
+
+### Offen
+
+- Mit dem echten Spiel ist die Zuordnung der Seite nicht geprüft. Sie kann danebenliegen, etwa wenn Geschosse den
+  Schild durchschlagen, ohne ihn zu senken, oder wenn das Spiel Schild und Rumpf zeitlich weit auseinander meldet.
+  Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
+- Ob das Messprotokoll das Spiel im Vordergrund richtig erkennt, ist unter echtem Windows nicht geprüft.
+
+## 5.13.0 (28.12.2026), gegenüber 5.12.0
+
+### Neu
+
+- Ein Optionsmenü für alle drei Ansichten: Klassik, Leitstand und Typ-79-C zeigen dieselbe Leiste am rechten Rand,
+  mit denselben Abschnitten in derselben Reihenfolge und einer Sprungleiste oben. Was bisher nicht jede Ansicht
+  hatte, haben jetzt alle: die Schalter „Bedienung sperren“ und „Demo-Daten zeigen“, das Vorführen in der Demo
+  (Tod, Raketenwarnung, Schiff mit Interdiction), den Knopf „Vollbild umschalten“, die Erklärung zur Passphrase und
+  eigene Abschnitte für Animationen, Bedienung, Discord und Updates. In Typ-79-C öffnen und schließen die Taste
+  „Menü“ und M die Leiste.
+- Typ-79-C, „Krisseln des Bildschirms“ in drei Stufen (Optionen, Animationen): „An“ wie bisher, „Reduziert“ mit 40
+  Prozent des Rauschens und des Korns und ohne Flimmern, „Aus“ ganz ohne.
+- „Puls-Animation“ zum Abschalten (Optionen, Animationen), ab Werk an: in Typ-79-C die Herzlinie im Fenster Pilot,
+  in Klassik und Leitstand das schlagende Herz. Der Puls steht weiter als Zahl da.
+- Typ-79-C, Bildrate zur Wahl (Optionen, Darstellung): 30 Bilder je Sekunde wie bisher, 20 oder 15.
+- Knopf „Sparsam einstellen“ (Optionen, Darstellung) in allen drei Ansichten: stellt Darstellung und Animationen
+  auf die sparsamste Fassung, nennt, was sich geändert hat, und bietet „Rückgängig“ an.
+- Klassik und Leitstand zeigen unter der Bildrate, wie viele Bilder je Sekunde gerade wirklich entstehen.
+- Typ-79-C, Hinweise: Der Abwehrhinweis bei Raketenwarnung rät wie in der Klassik nach den Täuschkörpern an Bord.
+  Neu ist die Nachfrage „Gelandet. Wartung?“ als Banner und in der Laufschrift. Beides ist schaltbar.
+
+### Geändert
+
+- Typ-79-C rechnet ein Bild nur noch, wenn es anders aussähe als das letzte. Mit „Bewegung reduzieren“ entstehen so
+  10 statt 30 Bilder je Sekunde (im Test-Browser 70 Prozent weniger Rechenarbeit), ohne neue Daten rund 2. Ab Werk
+  bleibt es bei 30, weil Krisseln, Herzlinie und Nachleuchten jedes Bild verändern. Paketzähler und Bildrate im
+  Konto-Fenster stehen dafür in einem eigenen kleinen Feld, das einmal je Sekunde wechselt.
+- Klassik, Animationen „Voll“: Sterne und Zeiger entstehen höchstens 60-mal je Sekunde statt mit jedem Bild des
+  Monitors, und nur noch auf Blättern mit Fluginstrumenten oder Figur.
+- Leitstand, Animationen „Voll“: im Test-Browser 26 bis 83 Prozent weniger Rechenzeit auf sechs gemessenen
+  Blättern, bei gleichem Bild.
+- Klassik und Leitstand: Warnungen blinken höchstens einmal je Sekunde, wie schon in Typ-79-C (bisher bis zu
+  zweieinhalbmal).
+- Klassik, Kampf: Das Fenster „Schilde und Schäden“ lief bei einem Treffer über seinen Rand. Behoben.
+- Leitstand, Zu Fuß, Trading und Inventar: Ohne Fahrzeug ist die leere Tastenreihe des Schiffs ausgeblendet.
+- Typ-79-C hochkant: Unter der letzten Zeile der Laufschrift konnte ein Strich fehlen oder ein Rest stehen bleiben
+  (seit 5.12.0). Behoben.
+
+### Offen
+
+- Geprüft und gemessen ist das im Test-Browser mit Beispieldaten und ohne Grafikkarte, nicht mit dem echten Spiel.
+
+## 5.12.0 (28.12.2026), gegenüber 5.11.0
+
+### Neu
+
+- Typ-79-C, Flug: Das Blatt „Lage“ ist jetzt eine Fluganzeige, aufgebaut wie die der klassischen Ansicht und
+  gezeichnet im Stil und im Farbschema des Geräts. In der Mitte der Kompassring mit der Windrose, die mit dem Kurs
+  dreht, darin Kurs, Flugmodus, das Tempo groß in m/s und klein in km/h und der Balken mit der Marke für SCM. Im Ring
+  zwei Bögen: links die G-Last mit der Marke der Spitze, rechts die Reserve des Boosts. Links das Band der Höhe über
+  Grund, rechts das Band der Steigrate, unten vier Felder für G-Last, Radarhöhe, Luftdichte und Boost. Dahinter
+  ziehen matt die Sterne, so schnell wie das Schiff. Das flache Gitter gibt es nicht mehr: Es war die teuerste
+  Zeichnung des Geräts.
+- Typ-79-C, Option „Kantenglättung“ (Optionen, Darstellung), ab Werk aus: glättet die Kanten des Gehäuses. Sie wird
+  nur noch gerechnet, wenn sich am Gehäuse etwas ändert, und kostet darum Grafikspeicher, aber kaum Rechenzeit.
+
+### Geändert
+
+- Typ-79-C braucht viel weniger Leistung, und das Bild sieht aus wie bisher. Gemessen im Test-Browser ohne
+  Grafikkarte, Rechenarbeit je Sekunde Laufzeit auf sieben Blättern: in Full HD 83 bis 87 Prozent weniger als
+  5.10.2, in 4K 82 bis 85 Prozent. Dafür:
+  - Das Gerät rechnet 30 statt 60 Bilder je Sekunde. Der Inhalt des Schirms wechselte nie öfter.
+  - Das Gehäuse wird einmal gerechnet und dann nur noch kopiert, bis sich sein Licht ändert.
+  - Der Schirm liest sein Bild auf dem direkten Weg. Die verkleinerten Kopien des Bilds entstehen nur noch beim
+    Ein- und Ausschalten, wo sie gebraucht werden.
+  - Gemalt und zur Grafikkarte geladen wird nur noch, was sich geändert hat: einzelne Fenster statt des ganzen
+    Schirms.
+  - Das Überstrahlen beginnt bei einem Viertel der Auflösung.
+  - Die Kantenglättung des ganzen Bilds entfällt (siehe oben).
+- Typ-79-C, Flug: Entfallen sind mit dem Gitter die Marke für den Steigwinkel und die Angabe der Maschenweite. Die
+  Windrose dreht nur in der Nähe eines Himmelskörpers: Im freien Raum meldet das Spiel keinen Kurs.
+
+### Offen
+
+- Geprüft und gemessen ist das im Test-Browser mit Beispieldaten und ohne Grafikkarte. Wie viel es auf einer echten
+  Grafikkarte bringt, ist ungemessen.
+
+## 5.11.0 (28.12.2026), gegenüber 5.10.2
+
+### Neu
+
+- Zu Fuß, die Figur als Hologramm: Unter „Zu Fuß“ steht in allen drei Ansichten eine neue Figur, ein Mensch im
+  Kampfanzug von vorn, fein gezeichnet und als Hologramm gemalt: Licht in waagerechten Zeilen, durchscheinend, auf
+  einem runden Leuchtsockel. Die Figur ist flach, es dreht sich nichts. Jede Ansicht malt sie in ihren Farben:
+  Klassik leuchtend in der gewählten Farbe, Leitstand nüchtern mit hellen Linien, Typ-79-C im gewählten Farbschema.
+  Verletzungen und Rüstung zeigt sie wie bisher: Ein verletztes Körperteil färbt sich, ein schwer verletztes blinkt,
+  ein Platz ohne Rüstung ist matter. Mit der Animationsstufe „Voll“ (Klassik, Leitstand) wandert ein Lichtband durch
+  die Figur, in Typ-79-C immer, außer mit „Bewegung reduzieren“. Der Kampfanzug ist ein eigener Entwurf, die
+  Körperform stammt aus dem gemeinfreien Grundkörper von MakeHuman (CC0), siehe `lizenzen/FIGUR.txt`.
+
+### Geändert
+
+- Typ-79-C, Systemzeilen in der Laufschrift: Die erfundenen Zeilen kommen nur noch etwa einmal je Minute statt rund
+  viermal, und jedes Mal steht nur eine Meldung da. Dazu kommen 33 neue, die nach der Technik von Star Citizen
+  klingen, zusammen sind es 69: etwa „NAV · OM-TABELLE GELADEN · 6 MARKER“, „IFCS · TRÄGHEITSPLATTFORM ABGEGLICHEN“,
+  „MOBI · JOURNAL INDIZIERT · 48 EINTRÄGE“ oder „COMM · NORMZEIT SET · VERSATZ 3 MS“. Neue Kennungen: NAV, IFCS, AVI,
+  MFD, HUD, MOBI, COMM, REG, ATC, SIG und LOG. Auch die neuen Zeilen sind erfunden und reine Kulisse: Sie nennen nie
+  einen Zustand oder Wert von etwas, das die Anzeige echt zeigt. Über Kraftwerk, Schilde, Kühlung, Quantum-Antrieb,
+  Triebwerke und Radar steht nur, dass eine Messreihe abgelegt wurde, nie, wie es dem Bauteil geht. Zeilen über die
+  Technik eines Schiffs kommen nur, solange du in einem Fahrzeug sitzt.
+- Klassik und Leitstand, Zu Fuß: Die Punkte, an denen die Beschriftungen der Figur ansetzen, folgen jetzt der
+  gewählten Farbe.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel.
+
+## 5.10.2 (28.12.2026), gegenüber 5.10.1
+
+### Neu
+
+- Typ-79-C, Farbschemata: Unter Optionen, Darstellung, „Farbschema“ stehen neben Türkis zehn weitere Farben zur
+  Wahl: Klassik, Grün, Limette, Blau, Indigo, Violett, Magenta, Eis, Weiß und Sand. Türkis bleibt die Farbe ab Werk:
+  Wer nichts umstellt, sieht das Gerät wie bisher. „Klassik“ lehnt sich an die klassische Ansicht an, mit hellem
+  Blau für Schrift und Rahmen, fast weißen Werten und graublauer Beschriftung. Das Schema färbt den ganzen Schirm,
+  sein Restleuchten, den Schein auf dem Gehäuse und die Optionen. Jedes ist so hell und so gut lesbar abgestimmt wie
+  Türkis. Gelb und Rot bleiben in jedem Schema die Farben der Warnungen, darum gibt es kein gelbes, oranges oder
+  rotes Schema. Das Profil merkt sich die Wahl.
+
+### Geändert
+
+- Typ-79-C, Systemzeilen in der Laufschrift: Die erfundenen Zeilen kommen nur noch halb so oft, rund vier statt acht
+  je Minute. Die Zeilen zur Bildröhre (Kennung CRT) sind gestrichen. Es bleiben 36 verschiedene Zeilen mit den
+  Kennungen SYS, MEM, BUS, CLK, TTY, DBG und I/O.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel.
+
+## 5.10.1 (27.12.2026), gegenüber 5.10
+
+### Neu
+
+- Typ-79-C, Systemzeilen in der Laufschrift: Hat der Fernschreiber nichts zu melden, schreibt er matte Zeilen über
+  sich selbst, etwa „MEM · BANK 3 GEPRÜFT · 8192 WORTE · OK“ oder „DBG · PC 4F2A · OPCODE 3C“. Sie sind erfunden und
+  reine Kulisse: Sie handeln nur vom erdachten Gerät, nie von Schiff, Figur, Auftrag oder Verbindung, gehen immer gut
+  aus und stehen nie in Gelb oder Rot. Echte Meldungen räumen sie weg. Sie machen keinen Ton und kommen nicht beim
+  Einschalten, im Tod, unter einem Banner oder mit „Bewegung reduzieren“. Abschalten: Optionen, Darstellung,
+  „Systemzeilen in der Laufschrift“.
+
+### Geändert
+
+- Typ-79-C: Im Betrieb meldet das Bordsystem, nicht mehr „das Spiel“. Eine Störung lautet „Das Bordsystem meldet eine
+  Störung an diesem Bauteil.“, eine abgelehnte Aktion „Das System hat die Aktion abgelehnt“, und was nicht gemeldet
+  wird, heißt „nicht erfasst“ oder „unbekannt“. Texte zum Einrichten und zur Verbindung nennen das Spiel weiter, weil
+  du dort im Spiel etwas tun musst. Klassik und Leitstand bleiben, wie sie sind.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel.
+
+## 5.10 (27.12.2026), gegenüber 5.9.1
+
+### Neu
+
+- Typ-79-C hochkant: Die Ansicht läuft auch auf einem gedrehten Monitor. Wird das Fenster höher als breit, baut sich
+  das Gerät von selbst um.
+- Typ-79-C, Auflösung wählbar: Das Bild wird so fein gezeichnet, wie der Bildschirm es zeigen kann, bis 4K. Unter
+  Optionen, Darstellung stehen Automatisch, Full HD, WQHD und 4K.
+- Typ-79-C, Flug: ein flaches Gitter unter dem Schiff. Es zieht mit dem Tempo durch, dreht mit dem Kurs und zeigt die
+  Höhe über Grund. Im freien Raum ziehen Sterne vorbei und stehen, wenn das Schiff steht. Seitwärts, rückwärts,
+  Nicken und Rollen meldet das Spiel nicht.
+- Typ-79-C, Kampf: je Bordwaffe Alpha-Schaden, DPS, Dauer-DPS, Reichweite, Projektiltempo, Schussfolge und
+  Schadensart ab Werk, dazu die Summe, „Feuerkraft nach Entfernung“, Raketen und Täuschkörper.
+- Typ-79-C, Quantum: Bahn und Antrieb stehen auf einem Schirm. Im Sprung laufen Sternstreifen aus der Bildmitte.
+- Temperatur und Atemluft am Platz deiner Figur stehen klein auf jedem Schirm, in Klassik, Leitstand und Typ-79-C.
+  Die Angabe wird gelb unter −20 und über 40 °C und bei nicht atembarer Luft. Ein Feuer an Bord meldet das Spiel
+  nicht, die Angabe kann ein indirektes Zeichen dafür sein.
+
+### Geändert
+
+- Typ-79-C ist feiner und dichter gezeichnet: kleinere Schrift, neun Fenster statt acht, sechzehn Schnellbefehle
+  statt acht. Die Reiter von Flug bis Quantum stehen je auf einem Schirm, neben der Grafik die Assistenten zum
+  Antippen und die Daten des Schiffs.
+- Typ-79-C, Leistung: Gemessen ohne Grafikkarte braucht das Malen des Schirmbilds in Full HD 40 bis 70 Prozent
+  weniger Zeit als in 5.9.1, in WQHD 20 bis 60 Prozent weniger, in 4K je nach Blatt 40 Prozent weniger bis 40 Prozent
+  mehr. „Automatisch“ stellt weiter von selbst sparsamer, wenn das Bild zu langsam läuft.
+- Typ-79-C: Ein großes Warnbanner verdeckt nichts mehr, was sich antippen lässt. Mit „Bewegung reduzieren“ stehen
+  Gitter und Sterne still.
+- Auswahl beim Start: drei Karten, Tasten 1 bis 3. Auf kleinen Bildschirmen (Handy) verweist Typ-79-C auf Klassik
+  und Leitstand.
+
+### Entfernt
+
+- Typ-79-A gibt es nicht mehr. Es bleiben Klassik, Leitstand und Typ-79-C. Hattest du Typ-79-A gewählt oder öffnest
+  du das alte Lesezeichen (`/typ79a`), kommt die Auswahl beim Start und sagt das dazu. Alle anderen Einstellungen
+  bleiben.
+- Typ-79-C: Die einzelnen Türbefehle (öffnen, schließen, verriegeln, entriegeln) sind entfallen. Es bleiben die
+  Umschalter „Türen“ und „Schlösser“.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten und ohne Grafikkarte, nicht mit dem echten Spiel. Wie flüssig 4K
+  auf einer echten Grafikkarte läuft, ist nicht gemessen: Ruckelt es, hilft WQHD oder Full HD.
+- Ungeprüft ist, ob die Temperatur bei einem Brand an Bord steigt, ob das Spiel im Sitz die Werte der Kabine meldet
+  und ob es im freien Raum Kurs und Steigrate liefert. Fehlen die, ziehen die Sterne nur geradeaus.
+- Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen nicht.
+
+## 5.9.1 (27.12.2026), gegenüber 5.9
+
+### Entfernt
+
+- Die MFD-Ansicht und das Gerät Typ-79-B gibt es nicht mehr. Es bleiben vier Ansichten: Klassik, Leitstand, Typ-79-A
+  und Typ-79-C. Hattest du eine der beiden gewählt oder öffnest du ein altes Lesezeichen (`/mfd`, `/typ79b`), kommt
+  die Auswahl beim Start und sagt das dazu. Alle anderen Einstellungen bleiben.
+
+### Geändert
+
+- Typ 79, Quantum: Der Tunnel aus Quadraten erscheint erst, wenn der Sprung kommt. Beim Ausrichten fährt er auf, im
+  Sprung läuft er, danach schließt er sich. In Ruhe bleibt das Feld frei.
+- Typ-79-C: Kampf und Turret zeigen das Schiff nicht mehr ein zweites Mal neben dem festen Schiffsfenster, sondern
+  einen Raketenwarner mit Suchstrahl. Auch Scan, Bergbau und Bergung zeigen dort nur noch die eigene Position oder den
+  Strahlkopf.
+- Typ 79, Töne: neu gebaut, ruhiger und dunkler. Die Töne schwellen weich an und ab, nichts klickt oder piepst mehr.
+  Die Laufschrift schreibt mit einem dumpfen, tiefen Schlag je Wort. Beim Einschalten der Töne spielt eine kurze
+  Hörprobe. Töne bleiben ab Werk aus.
+- Typ 79: Das Bild kippt und neigt sich nicht mehr mit dem Mauszeiger, die Kamera steht fest.
+- Auswahl beim Start: vier Karten in zwei Gruppen, Tasten 1 bis 4. Auf niedrigen Bildschirmen (kleiner Laptop,
+  Tablet quer) stehen sie in einer Reihe, damit nichts rollt.
+
+### Offen
+
+- Geprüft ist das im Test-Browser mit Beispieldaten, nicht mit dem echten Spiel. Die neuen Töne sind nur ausgemessen
+  (Lautstärke, Tonhöhe, nichts klickt): Wie sie klingen, entscheidet das Ohr.
+- Die älteren Prüfungen von Klassik und Leitstand mit dem nachgebauten Spiel liefen nicht. An beiden hat sich nur
+  geändert, was die Optionen zur Ansicht sagen und anbieten.
+
+## 5.9 (27.12.2026), gegenüber 5.8
+
+### Neu
+
+- Version 2 der Oberfläche: drei neue Ansichten im Stil alter Bordrechner. Klassik, MFD und Leitstand bleiben, wie sie
+  sind; alle sechs zeigen dieselben Daten.
+  - Typ-79-A: eine grüne Bildröhre mit Ordnern, großer Vektorgrafik und Datenspalte, daneben Meldetafel, Vorrat und
+    acht beleuchtete Tasten.
+  - Typ-79-B: ein Brückenpult mit vier Bildröhren (Programm, Fernschreiber, Anlagen, Pilot), davor Meldetafel,
+    Programmtasten, Uhr und Schnellbefehle.
+  - Typ-79-C: ein Flachschirm mit acht Fenstern in Türkis, darunter der Bauplan des Schiffs, Anlagen, Pilot, Auftrag
+    und Konto.
+- Eigene 3D-Grafik: Die Schirme leuchten nach, haben Zeilenraster, gewölbtes Glas und Störungen, Gehäuse und Tasten sind
+  Körper. Drei Gütestufen; „Automatisch“ stellt sich sparsamer, wenn das Bild zu langsam läuft.
+- Alle zwölf Reiter von Auto bis Inventar, zusammen 24 Blätter, je Blatt acht Schnellbefehle. Trading und Inventar
+  zeigen dieselben Listen und Dialoge wie die anderen Ansichten.
+- Ein neuer Auftrag läuft als Laufschrift über den Fernschreiber. Rakete im Anflug, abgebrochener Quantensprung und
+  Störungen der Anlagen erscheinen als Banner. Stirbst du, läuft die Herzlinie flach, das Bild flackert rot (langsam,
+  höchstens zwei Einbrüche je Sekunde) und fällt zu einem Strich zusammen; lebst du wieder, schaltet sich das Gerät
+  neu ein.
+- Bedienung: Ein Tipp löst genau eine Aktion aus. Notausstieg, Schleudersitz und „Fracht abwerfen“ brauchen einen
+  gehaltenen Druck. Eine Sperre schützt vor versehentlichen Tipps. Töne sind ab Werk aus.
+- „Bewegung reduzieren“ (Schalter oder Einstellung des Betriebssystems): kein Flackern, kein Zusammenfallen des Bilds,
+  die Laufschrift steht sofort.
+- Auswahl beim Start: sechs Karten in zwei Gruppen, Version 1 und Version 2, Tasten 1 bis 6. In den Optionen jeder
+  Ansicht stehen alle sechs zur Wahl.
+- Alle drei Geräte gibt es auf Deutsch und Englisch.
+
+### Geändert
+
+- Auswahl beim Start: Auf kleinen Laptop-Bildschirmen (etwa 1366 × 768) zeigt die Seite die Vorschaubilder unten etwas
+  knapper, damit alle Karten ohne Rollen passen.
+- Optionen von Klassik, MFD und Leitstand, Abschnitte Profil und Ansicht: Die Texte zählen die Ansichten nicht mehr auf.
+
+### Offen
+
+- Typ 79 braucht das Querformat und einen Browser mit WebGL 2. Fehlt eines davon, sagt die Seite das und bietet die
+  anderen Ansichten an.
+- In Typ 79 fehlen noch: die Karte „Gelandet. Wartung?“, eine eigene Anordnung der Fenster und die Bedienung mit
+  Screenreader.
+- Geprüft im Test-Browser mit den Beispieldaten der Demo und ohne Grafikkarte. Nicht geprüft: das echte Spiel, Windows
+  und wie flüssig Typ 79 auf einer echten Grafikkarte läuft.
+- Teilen sich zwei Geräte ein Profil, gilt bei „Automatisch“ für beide die sparsamere Gütestufe. Abhilfe: die Stufe
+  fest wählen oder jedem Gerät ein eigenes Profil geben.
+- Das Programm ist durch die Grafikbibliothek rund 3 MB größer.
+
+## 5.8 (25.12.2026), gegenüber 5.7
+
+### Neu
+
+- Schiffe mit Quantum Snare, Quantum Dampener oder EMP haben eine eigene Anzeige, sobald du darin sitzt: Mantis,
+  Scorpius Antares, Cutlass Blue, Guardian QI, Sabre Raven und Raven EX, Avenger Warlock, Hawk, Vanguard Sentinel,
+  Cyclone AA. Auf allen anderen Schiffen bleibt sie verborgen. Leitstand: eigener Reiter hinter Kampf. Klassische
+  Ansicht: Fenster „Interdiction und EMP“ in Kampf. MFD: Seite INTERDICTION in Kampf.
+- Sie zeigt, was das Gerät ab Werk leistet (Reichweite, Laden, Entladen, Abklingen, Distortion-Schaden, Abstand zur
+  Waffenruhezone), was das Spiel rundherum meldet, und eine Liste „Vor dem Auslösen“.
+- Eigene Uhr: Du tippst an, wenn du im Spiel lädst, auslöst oder abschaltest, das Dashboard zählt Laden und Abklingen
+  herunter. Die Uhr sendet nichts ans Spiel.
+- Leitstand, Anlagenschema: Der Abgang Q9 („Reserve“) trägt auf diesen Schiffen das Gerät mit dem Stand der Uhr.
+- Warnung „Quantensprung abgebrochen“, auf jedem Schiff: Endet ein Sprung, obwohl noch Strecke offen war, steht drei
+  Sekunden ein großer roter Hinweis in der Mitte, mit Warnton, wenn die Töne an sind.
+- Hinweis „NAV-Modus nicht bereit“: Wird der NAV-Modus weit länger nicht bereit, als der Antrieb zum Spulen braucht,
+  steht dezent ein roter Hinweis da.
+- Beide Warnungen lassen sich unter Optionen, Hinweise abschalten.
+
+### Geändert
+
+- Klassische Ansicht, Kampf: Auf diesen Schiffen steht „Interdiction und EMP“ an der Stelle der Raketen. Die Raketen
+  blendest du unter Optionen, Fenster wieder ein.
+
+### Behoben
+
+- Raketenliste in Kampf (klassische Ansicht und Leitstand): Zweistellige Stückzahlen standen abgeschnitten da, etwa
+  „1…“ statt „16×“ bei der Scorpius Antares. Das betraf 78 Schiffe. Auch der Schaden der schwersten Torpedos und
+  Raketen (ab 100.000) ist jetzt ganz zu lesen.
+- Englischer Leitstand: Bei mehr als vier Meldungen blieb die Sammelzeile der Meldeliste deutsch („3 weitere“).
+
+### Offen
+
+- Für Snare, Dampener und EMP meldet das Spiel nichts und nimmt keine Befehle an. Das Dashboard weiß nicht, ob ein
+  Gerät lädt, läuft oder getroffen hat: Die Uhr zeigt nur, was du antippst.
+- Die Werte gelten ab Werk. Ein Gerät, das du selbst in ein anderes Schiff einbaust, erkennt das Dashboard nicht.
+- Warum ein Sprung endet, meldet das Spiel nicht. Snare, Hindernis und dein eigener Abbruch im Spiel sehen gleich aus,
+  darum heißt es „Mögliche Interdiction“.
+- Der NAV-Hinweis beruht auf der Annahme, dass ein Dampener den Flugmodus im Spulen festhält. Am echten Spiel ist das
+  nicht geprüft.
+- Geprüft mit der Demo und dem nachgebauten Spiel, nicht mit dem echten Spiel.
+
+## 5.7 (24.12.2026), gegenüber 5.6.1
+
+### Neu
+
+- Die Schiffsansichten zeigen das Schiff, das du fliegst, von oben: als eigenen, vereinfachten Umriss statt des
+  allgemeinen Schiffs. Leitstand: im Riss des Blatts „Leitstand“ und im neuen Feld „Schild, Draufsicht“ auf dem Blatt
+  Kampf. Klassische Ansicht: in „Schilde und Schäden“ und in „Türen und Luken“. MFD: auf der Seite SCHILD.
+- 69 Zeichnungen decken 232 der 343 Schiffe und Fahrzeuge ab, von Aurora, Avenger und Cutlass über Constellation und
+  Hercules bis Idris und Polaris. Eine Zeichnung gilt für die ganze Baureihe, etwa für alle Cutlass. Alle übrigen
+  Schiffe zeigen weiter den allgemeinen Umriss. Die Liste steht in der Anleitung unter „Draufsicht des Schiffs“.
+- Leitstand, Blatt Kampf: Statt des Polardiagramms steht das Schiff im Ring seiner Schildflächen. Jede Fläche ist ein
+  Bogen, der mit ihrer Ladung kürzer wird. Der Rand des Rumpfs wird unter 50 % gelb und unter 25 % rot.
+
+### Geändert
+
+- Klassische Ansicht, „Schilde und Schäden“: Die Bereiche der Anlagen (Radar, Schild, Kraftwerk, Kühler, Waffen,
+  Quantumantrieb, Triebwerke) liegen im Umriss des geflogenen Schiffs. Ihre Lage bleibt schematisch.
+- Klassische Ansicht, „Türen und Luken“: Die seitlichen Türmarken sitzen an der Bordwand des gezeichneten Schiffs.
+
+### Behoben
+
+- Leitstand auf dem Handy (unter 640 Punkten Breite): Die Reiter Flug bis Inventar zeigten seit 5.6 nur Kopf und
+  Reiterleiste. Die Fenster stehen wieder untereinander.
+
+### Offen
+
+- Die Umrisse sind von Hand nach Augenmaß gezeichnet, keine maßgenauen Risse. Varianten mit anderen Anbauten zeigen den
+  Umriss ihrer Baureihe, etwa alle Hornet Mk I den der F7C.
+- Das Spiel meldet nur den Namen der Schiffsklasse. Geprüft ist die Zuordnung mit dem nachgebauten Spiel und den Namen
+  aus den Spieldaten, nicht mit dem echten Spiel. Meldet es einen Namen, den die Tabelle nicht kennt, bleibt der
+  allgemeine Umriss.
+- Die Zeichnungen sind eine Fan-Arbeit ohne Freigabe von Cloud Imperium. Bilder oder Modelle aus dem Spiel sind nicht
+  enthalten, siehe `lizenzen/UMRISSE.txt`.
+
+## 5.6.1 (24.12.2026), gegenüber 5.6
+
+### Geändert
+
+- Bergbau zeigt in allen drei Ansichten nur noch Tasten: Modul 1 bis 3, Laserart wechseln, Tempolimit langsamer und
+  schneller, „Flüchtige Fracht abwerfen“ mit Halten. Laser, Gestein, Ladung und Module meldet das Spiel nicht. Die Werte
+  „Laser ab Werk“ stimmten deshalb nicht, sobald ein anderer Laser eingebaut war. Sie sind weg, mit ihnen das Bild des
+  Lasers und die Einstellung der Modulplätze. Es stehen immer drei Modultasten da.
+- Klassische Ansicht, Bergbau: Das Fenster ist kleiner und steht im Querformat unter den Fluginstrumenten. Im Leitstand
+  steht neben dem Feld Bergbau das Polardiagramm der Schilde. Die MFD-Seite BERGBAU zeigt die Tasten als Kacheln, neu
+  mit LIMIT − und LIMIT +.
+- Hinweise und Störungen der Triebwerke zählen nur noch im SCM-Modus. Im NAV-Modus und im Quantensprung bleiben
+  Warnleuchte, Meldung, Protokoll, Checkliste und die Nachfrage nach der Landung dazu still, auch noch drei Sekunden
+  nach dem Umschalten. „Triebwerke aus“ steht weiter immer da.
+
+### Behoben
+
+- Im Turm der MOLE zeigte „Auto“ die Ansicht Turret statt Bergbau. Der Bergbau- oder Bergungsmodus des Platzes geht
+  jetzt vor der Rolle Schütze. Im Turm eines Bergbauschiffs (MOLE, zweiter Sitz der ROC-DS) zeigt „Auto“ immer Bergbau,
+  auch wenn das Spiel dort keinen Bergbaumodus meldet.
+- Leitstand, englisch: Der Text am Kühlkreis ragte in das Feld des Kraftwerks. Er heißt jetzt „Coolant flowing“ und
+  „Coolant stopped“ und endet vor dem Feld.
+- Leitstand, englisch: Die letzte Meldung im Feld „Zustand“ stand deutsch da, zum Beispiel „Radar: Hinweis“.
+
+### Offen
+
+- Geprüft ist das mit dem nachgebauten Spiel, nicht mit dem echten. Welchen Modus das Spiel im Turm der MOLE meldet,
+  weiß ich nicht, deshalb entscheidet dort das Schiff. Ob das Spiel „Flüchtige Fracht abwerfen“ vom Turm aus annimmt,
+  ist offen: Die Taste steht an jedem Platz. Bei den Meldungen der Triebwerke zählt der Stealth-Modus wie SCM.
+- „Waffen prüfen“ kann auch im normalen Flug dastehen, obwohl alle Waffen bereit sind: Das Spiel schaltet seine
+  Leuchte WPN dann selbst gelb, und SC Cockpit zeigt sie so, wie das Spiel sie meldet. Den Grund meldet das Spiel
+  nicht, ebenso wenig für die Störung der Triebwerke im Quantensprung.
+
+## 5.6 (24.12.2026), gegenüber 5.5.1
+
+### Neu
+
+- Leitstand: Jeder Reiter ist jetzt ein festes Blatt im Stil des Blatts „Leitstand“, mit Rahmen, Passermarken an jedem
+  Feld, Punktraster und Schriftfeld. Links steht immer die Hauptanzeige mit Kopf, Meldungen und Anlagenschema, rechts
+  stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt. Im Hochformat steht die
+  Hauptanzeige oben.
+- Leitstand: neue Felder „Zustand“ (Rumpf, Panzerung, Schild, Tanks, letzter Schaden) und „Konto“ (Kontostand,
+  Gerichtsbarkeit, CrimeStat, Waffenruhe). Das Blatt Flug hat die Tasten Flugmodus und VTOL.
+- Leitstand: Die Nachfrage „Gelandet. Wartung?“ und der Abwehrhinweis bei einer Rakete liegen als Karten über dem Blatt.
+
+### Geändert
+
+- Raketen gehören zu Kampf, in allen drei Ansichten. Den Reiter „Raketen“ gibt es nicht mehr. Im Raketenmodus zeigt
+  „Auto“ die Ansicht Kampf. In der MFD-Ansicht rückt dann die Seite RAKETEN nach vorn.
+- Klassische Ansicht, Kampf: „Raketen“ steht neben „Waffen“. Das Fenster „Leistung“ ist dort ab Werk ausgeblendet,
+  in den Optionen blendest du es wieder ein.
+- Leitstand: Die Blätter sind fest, jeder Wert hat seinen Platz. Fenster verschieben und ausblenden gibt es in der
+  klassischen Ansicht. Auf dem Handy zeigt der Leitstand Flug bis Inventar weiter als Fenster untereinander.
+
+## 5.5.1 (23.12.2026), gegenüber 5.5
+
+### Behoben
+
+- Inventar, Schiffe: In langen Quantensprüngen schickt das Spiel eine Weile nichts. Nach 30 Sekunden fehlten dann
+  „An Bord“ und „Du bist hier“, bis sich Ort oder Stand änderten. Beide bleiben jetzt bis zu drei Minuten stehen, wie
+  die übrigen Anzeigen. Endet das Spiel oder gehst du ins Menü, verschwinden sie sofort.
+- Inventar, Schiffe: „Du bist hier“ folgt dem Standort auch zu Fuß sofort. Bisher konnte das bis zu fünf Minuten dauern.
+
+## 5.5 (23.12.2026), gegenüber 5.4
+
+### Neu
+
+- Dritte Ansicht „Leitstand“ neben Klassik und MFD: ein technisches Blatt mit Schiff, Schilden, Energie, Flugwerten,
+  Tanks, Meldungen und den wichtigsten Tasten auf einer Seite. Dazu alle Ansichten von Flug bis Inventar mit denselben
+  Fenstern und Funktionen wie in der klassischen Ansicht, im Stil des Leitstands. Hoch- und Querformat, auf dem Handy
+  als Fenster untereinander.
+- Auswahl beim Start: Das Dashboard zeigt die drei Ansichten mit Vorschaubild. Mit „Nicht mehr fragen“ startet künftig
+  gleich die gewählte. Die Frage gehört zum Profil und lässt sich in den Optionen unter „Ansicht“ wieder einschalten.
+- Warnung bei Bergbau und Bergung ohne Energie, in allen drei Ansichten: Ist im Bergbau- oder Bergungsmodus das
+  Kraftwerk oder die Waffenenergie aus, steht das groß da, mit einer Taste zum Einschalten und auf Wunsch mit Ton. Die
+  Warnung schaltet nichts von selbst. Abschaltbar unter Optionen, „Hinweise“.
+- Feste Adressen `/klassik`, `/mfd`, `/leitstand` und `/start` für die Auswahl. Zwei Geräte im selben Profil können damit
+  verschiedene Ansichten zeigen.
+- Reiter „Inventar“ in allen drei Ansichten, mit den Listen „Blueprints“ und „Schiffe“. Er kommt nie von selbst und
+  läuft auch ohne Spiel. Die Listen liegen in `inventar.json` neben dem Programm, getrennt für LIVE und PTU, und gehen
+  nicht ins Internet.
+- Blueprints: SC Cockpit liest mit, wenn das Spiel einen erhaltenen Blueprint meldet, und durchsucht einmal die alten
+  Protokolle. Eine Abfrage bietet das Spiel nicht, Fehlendes trägst du von Hand nach.
+- Schiffe: eine eigene Liste, weil sich die des Spiels nicht auslesen lässt. Was du selbst steuerst, steht dort mit
+  dem letzten bekannten Ort und einem Vermerk, wenn es laut `Game.log` zerstört wurde. Je Schiffstyp ein Eintrag,
+  Schiffe und Orte lassen sich auch von Hand eintragen.
+
+### Geändert
+
+- Die Optionen sind in allen drei Ansichten gleich aufgebaut, von „Profil“ bis „Info“ in derselben Reihenfolge. Jede
+  Ansicht behält ihren Stil und ihre Eigenheiten.
+- MFD-Ansicht: Das „Menü“ heißt jetzt „Optionen“ und öffnet sich als Leiste am Rand. Farbe, Bildrate und Nachfrage
+  wählst du mit Knöpfen statt aus Listen.
+- Klassische Ansicht: neuer Schalter „Dashboard beim Programmstart öffnen“, den es bisher nur im MFD gab.
+- Nach dem Update fragt jedes Profil beim Öffnen nach der Ansicht, bis du „Nicht mehr fragen“ ankreuzt. Deine bisherige
+  Ansicht ist als Vorgabe markiert, Einstellungen und Anordnungen bleiben.
+- Die Schrift B612 für den Leitstand liegt dem Programm bei, ihr Lizenztext im Ordner `lizenzen`.
+
+### Behoben
+
+- MFD, Seite HANDEL: Ein langer Weg läuft nicht mehr in den Stundenverdienst daneben.
+- MFD, Seitenwahl: Die unterste Reihe „STANDARD“ liegt nicht mehr über der Beschriftung der Tasten.
+- MFD, Seite SCHILD: Der Hinweis „Schildgeneratoren sind aus.“ liegt nicht mehr über dem Heckwert.
+
 ## 5.4 (23.12.2026), gegenüber 5.3
 
 ### Neu
