@@ -23,6 +23,15 @@ Needed: Go, Python 3 with `playwright`, `grpcio`, `grpcio-tools`, `protobuf` and
 prices from UEX once and waits up to 150 seconds for them. Without internet access the test says so and does not
 check the routes.
 
+Since 5.15.2 `warnung.py` sits next to it, for the missile warning, the weapon total and old data, on the same base:
+
+    python3 pruefwerkzeug/stabil/warnung.py [--programm PATH] [--bilder FOLDER] [--sprache de,en]
+
+It checks in Classic, Leitstand and Typ-79-C: the total in the “Weapons” window counts every reported weapon, the
+advice on a lock is “keep ready” and only inbound “drop”, and when the game falls silent during a warning the tone
+stops after three seconds and the warning after ten, the notice states the age of the last data, and afterwards the
+warning starts anew. 25 points per language, a run takes about two minutes.
+
 ## What is tested
 
 - **Jump** (the ship is in quantum travel): the measurement log can be switched on in the menu of every view. The
