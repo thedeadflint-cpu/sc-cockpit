@@ -1772,21 +1772,25 @@ scripts, all passed: `test_programm_prueft.sh` (98 points), `test_vorversion_pru
 the tests detected 19; the twentieth revealed a superfluous line, which was removed. Both scripts ran once against
 the real GitHub: the new program confirms both packages of 5.15.1 and rejects a copy extended by one byte, and the
 question to the previous version correctly ends with “Niemand zu fragen” (nobody to ask), because 5.15.1 does not
-check anything yet. The workflows were checked with `actionlint`, without findings. All tests of the program pass,
+check anything yet. The workflows were checked with `actionlint`, without findings. On GitHub, in the first run of
+“Prüfen” on 29.12.2026, on a GitHub-hosted runner and without my access: the program confirms both packages of
+5.15.1 in all three ways (attestation in the answer, loaded from the real storage and unpacked, from the network
+without signing in) and rejects the altered package. The cross-check with the library passes there as well, and the
+built-in trust data are at Sigstore's current state. All tests of the program pass,
 and the Windows program builds. A trial build of the packages: both carry the new license notes, and the programs
 from them (the Windows one under Wine) confirm a real package of 5.15.1 and reject an altered one. The preview
 pictures of Typ-79-C were regenerated with the new number. The checks of the views did not run: the “Updates”
 section gained one sentence and one status line, and both were looked at.
 
-Not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. Three things
-were not possible from my test machine: a request without signing in (my access signs every request to GitHub; that
-GitHub serves attestations of public repositories without signing in is stated in its documentation), the real
-storage GitHub will point to in future (blocked from here; I tested the unpacker against data I packed myself), and
-the comparison of the built-in trust data with what `gh attestation trusted-root` delivers (the copy matches the
-file in Sigstore's repository). The workflow “Prüfen” tries all three on every run on GitHub. The first update that
-is really checked is the one from 5.16.0 to the version after it: the published 5.15.1 does not check anything yet.
-The program rejects attestations in the successor of the transparency log (Rekor v2); there is none for this
-repository yet that could show it. Also not tested: the new features of 5.15 under real Windows: whether the data protection interface (DPAPI) protects and
+Not tested: the provenance check when updating (5.16) under real Windows and the way it runs for you. The first
+update that is really checked is the one from 5.16.0 to the version after it: the published 5.15.1 does not check
+anything yet. Three things were not possible from my test machine, because my access signs every request to GitHub
+and blocks two servers: a request without signing in, the real storage GitHub will point to in future, and the
+comparison of the built-in trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub
+instead (see above). The program rejects attestations in the successor of the transparency log (Rekor v2); there is
+none for this repository yet that could show it. The new step in “Version veröffentlichen” runs for the first time
+with this version: that the version exists means it passed. Also not tested: the new features of 5.15 under real
+Windows: whether the data protection interface (DPAPI) protects and
 opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
 connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
 game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle

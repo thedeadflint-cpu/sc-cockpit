@@ -2143,6 +2143,10 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     Zeile, die entfernt ist. Beide Skripte liefen einmal am echten GitHub: Das neue Programm bestätigt beide Pakete
     von 5.15.1 und lehnt eine um ein Byte verlängerte Kopie ab, und die Frage an die Vorversion endet richtig mit
     „Niemand zu fragen“, weil 5.15.1 noch nichts prüft. Die Abläufe mit `actionlint` durchgesehen, ohne Befund.
+  - Auf GitHub, erster Lauf von „Prüfen“ am 29.12.2026, auf einem Rechner von GitHub und ohne meinen Zugang: Das
+    Programm bestätigt beide Pakete von 5.15.1 auf allen drei Wegen (Nachweis in der Antwort, vom echten Speicher
+    geladen und ausgepackt, ohne Anmeldung aus dem Netz) und lehnt das veränderte Paket ab. Die Gegenprobe mit der
+    Bibliothek besteht dort ebenso, und die eingebauten Vertrauensdaten sind auf dem Stand von Sigstore.
   - Alle Tests des Programms laufen durch, das Windows-Programm baut. Paketbau zur Probe: Beide Pakete tragen die
     neuen Lizenzhinweise, und die Programme daraus (das für Windows unter Wine) bestätigen ein echtes Paket von 5.15.1
     und lehnen ein verändertes ab. Die Vorschaubilder von Typ-79-C sind mit der neuen Nummer neu erzeugt.
@@ -2152,15 +2156,14 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
-- den Herkunftsnachweis beim Update (5.16) unter echtem Windows und so, wie er bei dir läuft. Drei Dinge gingen von
-  meinem Testrechner aus nicht: eine Anfrage ohne Anmeldung (mein Zugang meldet jede Anfrage an GitHub an; dass
-  GitHub Bescheinigungen öffentlicher Repositorys auch ohne Anmeldung herausgibt, steht in seiner Hilfe), der echte
-  Speicher, auf den GitHub künftig verweist (von hier gesperrt; den Auspacker habe ich an selbst gepackten Daten
-  geprüft), und der Vergleich der eingebauten Vertrauensdaten mit dem, was `gh attestation trusted-root` liefert
-  (die Kopie stimmt mit der Datei in Sigstores Repository überein). Alle drei erprobt der Ablauf „Prüfen“ bei
-  jedem Lauf auf GitHub. Das erste Update, das wirklich geprüft wird, ist das von 5.16.0 auf die Version danach:
-  Die veröffentlichte 5.15.1 prüft noch nichts. Bescheinigungen im Nachfolger des Transparenzprotokolls (Rekor v2)
-  lehnt das Programm ab; für dieses Repository gibt es noch keine, an der sich das zeigen ließe,
+- den Herkunftsnachweis beim Update (5.16) unter echtem Windows und so, wie er bei dir läuft. Das erste Update, das
+  wirklich geprüft wird, ist das von 5.16.0 auf die Version danach: Die veröffentlichte 5.15.1 prüft noch nichts.
+  Drei Dinge gingen von meinem Testrechner aus nicht, weil mein Zugang jede Anfrage an GitHub anmeldet und zwei
+  Server sperrt: eine Anfrage ohne Anmeldung, der echte Speicher, auf den GitHub künftig verweist, und der Vergleich
+  der eingebauten Vertrauensdaten mit dem Stand von Sigstore. Sie laufen stattdessen im Ablauf „Prüfen“ auf GitHub
+  (siehe oben). Bescheinigungen im Nachfolger des Transparenzprotokolls (Rekor v2) lehnt das Programm ab; für dieses
+  Repository gibt es noch keine, an der sich das zeigen ließe. Der neue Schritt in „Version veröffentlichen“ läuft
+  zum ersten Mal mit dieser Version: Dass es sie gibt, heißt, dass er bestanden ist,
 - die Neuerungen von 5.15 unter echtem Windows: ob die Datenschutz-Schnittstelle (DPAPI) dort wie erwartet schützt
   und öffnet (unter Wine ist sie nur nachgebildet), das Update aus einer echten 5.14.4 mit echten Zugangsdaten und
   verbundenem Tablet, der Eintrag „Netzmodus“ im Menü am Symbol, und die Übernahme einer echten Anmeldung bei Discord.
