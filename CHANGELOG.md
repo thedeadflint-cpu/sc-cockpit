@@ -1,5 +1,28 @@
 # SC Cockpit: Änderungen
 
+## 5.14.1 (29.12.2026), gegenüber 5.14.0
+
+Drei Korrekturen am Messprotokoll, gefunden an Protokollen von echtem Windows mit dem echten Spiel. An den Ansichten
+und an der Bedienung ändert sich nichts.
+
+### Behoben
+
+- Messprotokoll, falscher Hänger: Eine verdeckte Seite hält der Browser an, nach einigen Minuten friert er sie ganz
+  ein. Wachte sie auf, stand die ganze Schlafzeit als Hänger in der Datei, etwa „16 Minuten“. Jetzt zählt als Hänger
+  nur, was die Seite aufhielt, während sie durchgehend sichtbar war. Die Schlafzeit steht für sich im neuen Feld
+  `geschlafen_s`.
+- Messprotokoll, alte Spielwerte: Lief das Spiel nicht, wiederholte jede Zeile im Takt die letzten Werte von
+  Bildrate, Grafikkarte und Server, als liefe es noch. Jetzt stehen diese Werte nur in der Zeile, wenn das Spiel sie
+  in den fünf Sekunden gemeldet hat. `spiel_wieder_da` nennt die Länge der Pause und nicht mehr die Lage von davor.
+- Messprotokoll, wiederholte Zeilen: Fehlt das Spiel, versucht das Programm alle zwei Sekunden, sich zu verbinden,
+  und schrieb jedes Mal dieselbe Zeile `strom_ende`. Jetzt steht ein Grund einmal da und erst wieder, wenn er sich
+  ändert. Wie oft es versucht wurde, zählt das neue Feld `versuche` in den Zeilen im Takt und in `spiel_wieder_da`.
+
+### Geprüft
+
+- Die Erkennung des Fensters im Vordergrund aus 5.14.0 (Spiel, Cockpit-Fenster, anderes) ist an einem Protokoll von
+  echtem Windows bestätigt.
+
 ## 5.14.0 (28.12.2026), gegenüber 5.13.0
 
 ### Neu

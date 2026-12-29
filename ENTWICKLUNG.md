@@ -217,12 +217,19 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
 
 - `start`: Version, System, Kerne, seit 5.14.0 `monitore` (Breite `b`, Höhe `h`, `haupt`), soweit das System sie nennt.
 - `takt`, alle fünf Sekunden vom Programm: Pakete des Spiels, größte Lücke, Rechenzeit, verbundene Anzeigen, Lage des
-  Spiels (`spiel_fps`, `gpu_ms` und weitere aus `game.debug`). Seit 5.14.0 `vorn` (`spiel`, `cockpit`, `anderes`) und
+  Spiels (`spiel_fps`, `gpu_ms` und weitere aus `game.debug`; das sind die zuletzt gemeldeten Werte, kein Mittel über
+  die Spanne, und seit 5.14.1 stehen sie nur da, wenn das Spiel sie in dieser Spanne gemeldet hat). Seit 5.14.0 `vorn` (`spiel`, `cockpit`, `anderes`) und
   `spiel_vorn_s`, die Sekunden dieser Zeile mit dem Spiel im Vordergrund. Beides fehlt, wo es sich nicht feststellen
   lässt (Wayland ohne X, andere Systeme). `cockpit` heißt nur das eigene App-Fenster; als Reiter eines normalen
   Browsers zählt das Cockpit als `anderes`, dann sagt `fokus` der Anzeige, ob sie vorn war. Die Funktion `vordergrund`
   steht je System in `sys_windows.go`, `x11_linux.go` und `sys_other.go`. Sie vergleicht nur und schreibt nie auf,
   welches andere Programm vorn ist.
+- `strom_ende`: Die Verbindung zum Spiel endete oder kam nicht zustande, mit `grund`. Fehlt das Spiel, geschieht das
+  alle zwei Sekunden. Seit 5.14.1 steht derselbe Grund einmal da und erst wieder, wenn er sich ändert
+  (`messung.stromEnde`). Wie oft es geschah, zählt `versuche`: in jeder Zeile im Takt für ihre Spanne, in
+  `spiel_wieder_da` seit dem letzten Paket des Spiels.
+- `spiel_stumm` (eine Sekunde ohne Paket, mit der letzten Lage des Spiels) und `spiel_wieder_da` (`pause_s`,
+  `versuche`; seit 5.14.1 ohne die Lage, die noch die von vor der Pause wäre).
 - `anzeige`, alle zehn Sekunden je Browser: `pakete`, `bilder` (gezeichnete Pakete), `haenger`, `max_hang_ms`. Seit
   5.14.0 `sek` (Länge der Spanne; viel mehr als 10 heißt, der Browser hatte die Seite eingefroren), `sichtbar_s`,
   `fokus_s`, `fokus`, `breite`, `hoehe`, `dpr`, `schirm_b`, `schirm_h`, `vollbild` und `guete`.
@@ -233,8 +240,11 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
   setzt die Funktion bei jedem Aufruf zurück. Das Programm siebt (`messGüte`): höchstens 16 Einträge, Namen aus
   Kleinbuchstaben, Ziffern und Unterstrich, Werte nur Zahl, Ja/Nein oder ein Wort bis 16 Zeichen. Freier Text kommt so
   nicht in die Datei. Eine neue Ansicht setzt `MESS.ansicht` und `MESS.lage`.
-- Bekannte Schwäche (nicht behoben): Wacht ein eingefrorener, verdeckter Reiter auf, zählt `MESS.tick` die ganze Pause
-  als Hänger. Solche Zeilen erkennt man an `sek` weit über 10 und kleinem `sichtbar_s`.
+- Hänger und Schlaf (seit 5.14.1): `MESS.tick` läuft alle 250 ms und misst, wie viel später als geplant. Als Hänger
+  zählt eine Verspätung nur, wenn die Seite seit dem vorigen Schritt durchgehend sichtbar war. War sie verdeckt oder
+  ist sie eben erst wieder sichtbar (`weg`), hat der Browser sie gebremst oder eingefroren: Verspätungen über zwei
+  Sekunden zählen dann zu `geschlafen_s`. Bis 5.14.0 stand die ganze Pause eines aufwachenden Fensters als Hänger in
+  der Datei; solche Zeilen erkennt man dort an `sek` weit über 10 und kleinem `sichtbar_s`.
 
 ## Neue Version veröffentlichen
 

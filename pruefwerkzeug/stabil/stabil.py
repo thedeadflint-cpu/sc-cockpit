@@ -39,6 +39,7 @@ LAST_MAX = 1.5   # Last im Sprung, gemessen an der klassischen Ansicht im Flug. 
 RUHE_S = 10      # so lange darf sich bei mehreren Geräten im selben Profil nichts mehr tun
 UEX_S = 150      # so lange darf das erste Laden der Handelspreise dauern. Braucht UEX länger, vergleicht der Teil „handel“ die Routen nicht
 VERDECKT_S = 3   # so lange gilt die Seite im Messprotokoll-Teil als verdeckt
+SCHLAF_S = 5     # so lange steht die verdeckte Seite still, als hätte der Browser sie eingefroren
 ALT_MAX = 2      # so viele Pakete von vor einem Hänger darf die Seite danach noch auswerten. Gemessen: 5.3 holte über 100 nach, 5.4 keines bis eines
 SAGT_ES = r"stumm|keine daten|sendet gerade nichts|schweigt|antwortet nicht|keine antwort"  # so nennt eine Ansicht ein Spiel, das nichts schickt
 
@@ -350,6 +351,21 @@ async def teil_sprung(p, programm, ansichten, b, bilder):
             b.pruefe(f"{s.name}: Messprotokoll zählt, wie lange die Seite sichtbar war", 9.5 <= sek <= 12 and abs(sek - sicht - VERDECKT_S) <= 0.6 and 0 <= fokus <= sicht + 0.01,
                      f"Meldung über {sek} s, davon {sicht} s sichtbar und {fokus} s im Fokus, verdeckt waren {VERDECKT_S} s")
 
+        # ---- Messprotokoll: Eine verdeckte Seite, die der Browser anhält, hat geschlafen und nicht gehangen (seit 5.14.1).
+        # Die Seite gilt als verdeckt, steht SCHLAF_S lang still und ist sichtbar, bevor ihr nächster Messschritt läuft: So wacht ein
+        # eingefrorenes Fenster auf. Vor 5.14.1 stand die ganze Zeit als Hänger in der Meldung.
+        ab = {s.name: len(s.meldungen) for s in seiten}
+        await neue_meldung(ab, 12)
+        ab = {s.name: len(s.meldungen) for s in seiten}
+        schlafe = "ms => { const v = %s; v(true); const ende = performance.now() + ms; while (performance.now() < ende); v(false); }" % verdecke
+        await asyncio.gather(*(s.pg.evaluate(schlafe, SCHLAF_S * 1000) for s in seiten))
+        await neue_meldung(ab, 14)
+        for s in seiten:
+            m = s.meldungen[ab[s.name]] if len(s.meldungen) > ab[s.name] else {}
+            schlaf, hang, n = m.get("geschlafen_s", -1), m.get("max_hang_ms", -1), m.get("haenger", -1)
+            b.pruefe(f"{s.name}: Messprotokoll zählt den Schlaf einer verdeckten Seite nicht als Hänger", n == 0 and 0 <= hang < 1000 and SCHLAF_S - 0.5 <= schlaf <= SCHLAF_S + 1,
+                     f"{n} Hänger, längster {hang} ms, geschlafen {schlaf} s, die Seite stand {SCHLAF_S} s still")
+
         # ---- Was im Messprotokoll steht
         await asyncio.sleep(1.5)
         for s in seiten:
@@ -365,7 +381,7 @@ async def teil_sprung(p, programm, ansichten, b, bilder):
             g = z[-1].get("guete", {}) if z else {}
             soll = {"guete", "guete_wahl", "aufl", "glatt", "bildrate", "ruhig", "krissel", "puls", "bild_b", "bild_h", "takte", "bilder_3d"} if "bild_b" in g else {"anim", "hz", "ruhig", "puls", "schleife", "takte"}
             fenster = bool(z) and all(x.get("breite") == 1080 and x.get("hoehe") == 1920 and x.get("schirm_b", 0) > 0 and x.get("schirm_h", 0) > 0 and x.get("dpr", 0) > 0 for x in z)
-            felder = bool(z) and all(isinstance(x.get(k), t) for x in z for k, t in (("fokus", bool), ("vollbild", bool), ("sek", (int, float)), ("sichtbar_s", (int, float)), ("fokus_s", (int, float))))
+            felder = bool(z) and all(isinstance(x.get(k), t) for x in z for k, t in (("fokus", bool), ("vollbild", bool), ("sek", (int, float)), ("sichtbar_s", (int, float)), ("fokus_s", (int, float)), ("geschlafen_s", (int, float))))
             b.pruefe(f"{s.name}: Messprotokoll nennt Fenstergröße, Sichtbarkeit und Güte-Einstellungen", fenster and felder and set(g) == soll,
                      f"{len(z)} Zeilen, Fenster {z[-1].get('breite')} x {z[-1].get('hoehe')}, Güte: {json.dumps(g, ensure_ascii=False)}" if z else "keine Zeile dieser Ansicht in der Datei")
             if "bilder_3d" in g:

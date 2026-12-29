@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.0
+# SC Cockpit 5.14.1
 
 **Linux:** see `README-LINUX.md` for starting, menu entry, firewall and differences. This guide is written for
 Windows; views, profiles, trading and tablets work the same on Linux.
@@ -20,6 +20,15 @@ removed in 5.9.1, Typ-79-A in 5.10.
 Unofficial fan tool, not by Cloud Imperium Games or Roberts Space Industries. For private,
 non-commercial use only. The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.14.1
+
+- **The measurement log no longer reports a false stutter.** The browser pauses a hidden page. When it woke up, the
+  whole sleep was written as a stutter. Now it is listed on its own as `geschlafen_s` (seconds asleep).
+- **No stale game values while the game is not running.** The lines every five seconds give frame rate, graphics
+  card and server only if the game reported them in those five seconds.
+- **One entry instead of many while the game is missing.** The same reason is written once, the attempts are counted
+  (`versuche`). Nothing changes in the views.
 
 ## New in 5.14.0
 
@@ -1045,7 +1054,11 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   focus, the size of window and screen, its quality settings (in Typ-79-C for example quality, resolution, frame rate,
   flicker) and how many frames it computed. On the PC the program records whether the game, its own cockpit window
   or something else was in front (under Windows and under Linux with X11, otherwise the entry is missing). It does
-  not read which other program was in front. Names, passphrase, balance, location and server are not in it. The files
+  not read which other program was in front. A stutter (`haenger`, `max_hang_ms`) only counts what held the page up
+  while it was visible. The browser pauses a hidden page on its own, after some minutes completely: since 5.14.1 that
+  is listed as `geschlafen_s` and is not a fault. While the game is not running, the lines give no game values, and
+  the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Names, passphrase, balance,
+  location and server are not in it. The files
   are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
 - **Settings are gone after a restart**: should no longer happen. Check that a `profile.json`
   appears next to `SC-Cockpit.exe`. If you start the program straight from the ZIP, it runs
@@ -1358,6 +1371,23 @@ about them has changed. These defects came out of testing and were fixed: in por
 teletype line lay exactly on the bound of its field, so it was missing or stayed as a remnant (since 5.12.0).
 Measuring a text width changed the font of the canvas, so every window was painted twice after new text. And the
 windows followed a data packet spread over several frames instead of in the same frame.
+
+5.14.1 (three corrections to the measurement log): prompted by three logs from real Windows with the real game
+(5.13.0 and 5.14.0, two computers, just under four hours in total). They showed no other fault: no dropout of the game
+above 0.2 seconds, no real stutter of a display, every visible display drew every data packet, Typ-79-C on the second device steady at 30
+frames per second, and after a restart of the game the program reconnected on its own. The detection of the window
+in front from 5.14.0 works under real Windows. The corrections are tested against the rebuilt game and in the test
+browser. Stability of Classic and Leitstand now has 65 points, all passed; new: a hidden page stands still for five
+seconds and is visible before its next measuring step runs, and the report gives no stutter and about five seconds of
+sleep, while a real stutter of twelve seconds with the page visible is still listed as a stutter. Typ-79-C at the
+running program: the same test with the same result (5.1 seconds of sleep, no stutter); a hidden page that the browser
+only slows to one step per second reports neither sleep nor stutter. New test in the program (`TestMessOhneSpiel`):
+the game breaks off, cannot be reached for 40 seconds, connects and stays silent, comes back; four reasons are
+written once each, the 23 attempts are counted, no line without packets gives game values, the pause is right to a
+tenth of a second. Also started the program without the game: one line `strom_ende`, then only lines every five
+seconds with `versuche`. The tests in the program pass, the Windows program builds. The preview pictures of Typ-79-C
+are retaken (they show the version number). The tests of the views themselves did not run: nothing changed in them.
+The three corrections have not yet run under real Windows.
 
 5.14.0 (damage on the ship outline in all three views, option in three levels), tested in the test browser without a
 graphics card, with the sample data of the demo and against the rebuilt game. The rule without a browser (new tool

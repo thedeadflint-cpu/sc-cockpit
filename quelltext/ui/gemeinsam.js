@@ -185,9 +185,13 @@ addEventListener('pagehide', () => { PROF.flush(true); });
 // Seit 5.14.0 steht dabei, unter welchen Umständen gemessen wurde: wie lange die Seite sichtbar war und den Fokus hatte,
 // wie groß Fenster und Bildschirm sind, und was die Ansicht über ihre Güte-Einstellungen sagt (MESS.lage, eine Funktion der
 // Ansicht: wenige kurze Werte, das Programm lässt nur Zahlen, Ja/Nein und kurze Wörter durch).
+// Seit 5.14.1 zählt als Hänger nur, was die Seite aufhielt, während sie durchgehend sichtbar war. Eine verdeckte Seite bremst
+// der Browser, und nach einigen Minuten friert er sie ganz ein: Diese Zeit steht als geschlafen_s in der Meldung, auch wenn die
+// Seite beim Aufwachen schon wieder sichtbar ist (weg merkt sich, dass sie seit dem vorigen Schritt verdeckt war).
 const MESS = (() => {
   const H = {an: false, ansicht: '', lage: null};
-  let timer = 0, soll = 0, seit = 0, z = {}, zt = 0, sicht = false, fokus = false, zs = 0, zf = 0;
+  let timer = 0, soll = 0, seit = 0, z = {}, zt = 0, sicht = false, fokus = false, zs = 0, zf = 0, weg = false, schlaf = 0;
+  const SCHLAF_AB = 2000; // ms: Gewöhnlich bremst der Browser eine verdeckte Seite auf einen Schritt je Sekunde, das zählt noch nicht als Schlaf
   const leer = () => { z = {pakete: 0, bilder: 0, haenger: 0, max_hang_ms: 0, max_bild_ms: 0, neu_verbunden: 0, fehler: ''}; };
   // Zeit im Vordergrund: Die Spanne seit dem letzten Aufruf zählt zu dem Zustand, der bis dahin galt. Erst danach gilt der neue.
   const stand = t => { const d = t - zt; zt = t; if (sicht) zs += d; if (fokus) zf += d; sicht = !document.hidden; fokus = sicht && document.hasFocus(); };
@@ -195,28 +199,31 @@ const MESS = (() => {
   const r1 = ms => Math.round(ms / 100) / 10;
   const tick = () => {
     const t = performance.now(), spaet = t - soll; soll = t + 250;
-    if (!document.hidden && spaet > 300) z.haenger++; // die Seite konnte so lange auf nichts reagieren
-    if (!document.hidden && spaet > z.max_hang_ms) z.max_hang_ms = Math.round(spaet);
+    if (!document.hidden && !weg) {
+      if (spaet > 300) z.haenger++; // die Seite konnte so lange auf nichts reagieren
+      if (spaet > z.max_hang_ms) z.max_hang_ms = Math.round(spaet);
+    } else if (spaet > SCHLAF_AB) schlaf += spaet; // verdeckt, oder eben erst wieder sichtbar: Der Browser hielt die Seite an
+    weg = document.hidden;
     stand(t);
     if (t - seit < 10000) return;
-    const m = performance.memory, g = guete(), o = Object.assign({ansicht: H.ansicht, verdeckt: document.hidden, fokus, sek: r1(t - seit), sichtbar_s: r1(zs), fokus_s: r1(zf),
+    const m = performance.memory, g = guete(), o = Object.assign({ansicht: H.ansicht, verdeckt: document.hidden, fokus, sek: r1(t - seit), sichtbar_s: r1(zs), fokus_s: r1(zf), geschlafen_s: r1(schlaf),
       breite: Math.round(innerWidth), hoehe: Math.round(innerHeight), dpr: Math.round((devicePixelRatio || 1) * 100) / 100, schirm_b: Math.round(screen.width), schirm_h: Math.round(screen.height),
       vollbild: !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches,
       speicher_mb: m ? Math.round(m.usedJSHeapSize / 1048576) : 0, knoten: document.getElementsByTagName('*').length}, z);
     if (g) o.guete = g;
-    seit = t; zs = zf = 0;
+    seit = t; zs = zf = schlaf = 0;
     leer();
     fetch('/api/messung', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(o)}).catch(() => {});
   };
   leer();
   // Beim Einschalten beginnen alle Zähler neu, auch die der Ansicht (darum der eine Aufruf von lage, dessen Ergebnis verfällt).
-  H.schalte = an => { if (an === H.an) return; H.an = an; clearInterval(timer); if (an) { leer(); guete(); seit = performance.now(); soll = seit + 250; zt = seit; zs = zf = 0; sicht = fokus = false; stand(seit); timer = setInterval(tick, 250); } };
+  H.schalte = an => { if (an === H.an) return; H.an = an; clearInterval(timer); if (an) { leer(); guete(); seit = performance.now(); soll = seit + 250; zt = seit; zs = zf = schlaf = 0; sicht = fokus = false; weg = document.hidden; stand(seit); timer = setInterval(tick, 250); } };
   H.paket = () => { z.pakete++; };
   H.bild = ms => { z.bilder++; if (ms > z.max_bild_ms) z.max_bild_ms = Math.round(ms * 10) / 10; };
   H.neu = () => { z.neu_verbunden++; };
   H.fehler = e => { console.error(e); if (!z.fehler) z.fehler = String(e && e.stack || e).slice(0, 300); };
   addEventListener('error', e => { if (!z.fehler) z.fehler = String(e.message || '').slice(0, 300); });
-  const wechsel = () => { if (H.an) stand(performance.now()); };
+  const wechsel = () => { if (!H.an) return; if (document.hidden) weg = true; stand(performance.now()); };
   document.addEventListener('visibilitychange', wechsel); addEventListener('focus', wechsel); addEventListener('blur', wechsel);
   return H;
 })();
