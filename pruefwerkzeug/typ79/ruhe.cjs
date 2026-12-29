@@ -164,6 +164,6 @@ const FAELLE = [
   }
   if (fehler.length) console.log('Meldungen der Seite:\n' + [...new Set(fehler)].slice(0, 12).join('\n'));
   console.log(befunde || fehler.length ? (befunde + fehler.length) + ' Befunde' : 'ohne Befund');
-  await p.evaluate(() => { P.R.setze({ krissel: 'voll', puls: true, ruhig: false, bildrate: 30, farbe: 'tuerkis' }); if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); } }); await p.waitForTimeout(2600);   // das Profil des Prüfstands steht wieder wie ab Werk
+  await p.evaluate(() => { P.R.setze({ krissel: 'voll', puls: true, ruhig: false, bildrate: 30, farbe: 'tuerkis' }); if (PROF.d.gefecht !== undefined) { delete PROF.d.gefecht; PROF.save(); } }); await p.waitForTimeout(2600);   // das Profil des Prüfstands steht wieder wie ab Werk (reduzierte Kampfansicht seit 5.19.0: an, also ohne Eintrag)
   await b.close(); process.exit(befunde || fehler.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

@@ -31,6 +31,8 @@ jobs:
         run: bash .github/versionen/test_verbergen.sh
       - name: Skript „Freigabe ist eingerichtet“ besteht seine Probe, die Abläufe hängen an der Freigabe
         run: bash .github/freigabe/test_pruefen.sh
+      - name: Text der nächsten Version entsteht vollständig, der Schritt „Version prüfen“ besteht seine Probe
+        run: python3 quelltext/werkzeug/test_version.py
       - name: Skript „Discord-Meldung“ besteht seine Probe
         run: python3 .github/discord/test_melden.py
       - name: Vorschaubild der Discord-Meldung lässt sich erzeugen

@@ -49,7 +49,9 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
           const s = E.schwebt; if (!s || !s.id) continue; let m = M.get(s.id); if (!m) M.set(s.id, m = { n: 0, x: 0, y: 0 }); m.n++; m.x += x; m.y += y; }
         c.dispatchEvent(new PointerEvent('pointerleave', {}));
         return Object.fromEntries([...M].map(([id, m]) => [id, { x: m.x / m.n, y: m.y / m.n, n: m.n }])); };` });
-    // Die Testfunktion „Reduzierte Kampfansicht“ gehört zum Profil: Hat ein abgebrochener Lauf sie an gelassen, steht sie hier wieder aus
+    // Die Testfunktion „Reduzierte Kampfansicht“ gehört zum Profil und ist seit 5.19.0 ab Werk an. Die Abschnitte 1 bis 12 prüfen die
+    // gewohnte Ansicht, darum steht sie hier aus, mit den Schwellen der Vorgabe. Abschnitt 13 schaltet sie mit einem echten Klick
+    // ein und wieder aus. Am Ende steht das Profil des Prüfstands wieder wie ab Werk (ohne Eintrag, also an).
     await p.evaluate(() => { if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); window.TYP79.regie.stand(); } });
     let jetzt = 0;
     const weiter = async sek => { await p.evaluate(async ({ von, bis }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + 0.1; t < bis - 1e-9; t += 0.1) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von: jetzt, bis: jetzt + sek }); jetzt += sek; };
@@ -292,7 +294,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     pruefe(s.felder.length === 14, 'Mit Banner hat die Tafel „Assistenten“ ' + s.felder.length + ' Felder statt 14');
     for (let i = 0; i < s.felder.length; i++) pruefe(!!ort[N.feld(i)], 'Mit Banner ist Feld ' + (i + 1) + ' der Assistenten nicht zu treffen');
     for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Mit Banner ist Schnellbefehl ' + (i + 1) + ' nicht zu treffen');
-    // 13 Reduzierte Kampfansicht (Testfunktion, seit 5.17.0): Kampf und Turret bekommen ein erstes Blatt „Übersicht“. Der Schalter
+    // 13 Reduzierte Kampfansicht (Testfunktion, seit 5.17.0, seit 5.19.0 ab Werk an): Kampf und Turret bekommen ein erstes Blatt „Übersicht“. Der Schalter
     //    sitzt in den Optionen und wird dort mit einem echten Klick gestellt. Das Blatt hat dieselben sechzehn Schnellbefehle wie
     //    die Tabelle, ein Tipp löst genau eine Aktion aus, die Blattmarken wählen direkt, und das große Banner liegt über der
     //    Kopfzeile des Blatts: ganz im Fenster, über keiner berührbaren Stelle, und nichts rückt.
@@ -341,6 +343,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     await fuehre("zeige('auto')");
     console.log('Typ-79-C ' + lage[0] + ': ' + punkte + ' Prüfpunkte, ' + (fehler.length ? fehler.length + ' Fehler\n  ' + fehler.join('\n  ') : 'alles in Ordnung') + ' · gesendet in der Probe: ' + s.n);
     schlecht += fehler.length;
+    await p.evaluate(async () => { if (PROF.d.gefecht !== undefined) { delete PROF.d.gefecht; PROF.save(); await PROF.flush(); } });   // wieder wie ab Werk
     await k.close();
   }
   await b.close();

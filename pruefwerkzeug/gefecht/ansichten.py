@@ -6,13 +6,15 @@ Die Regeln selbst (Schalter, Warnschwellen, Stufe eines Werts, Veränderung des 
 gestellter Uhr. Hier geht es um den Weg vom Spiel bis ins Bild: Das Test-Spiel meldet Rumpf, Schildflächen, Täuschkörper und
 Boost, das Programm reicht sie durch, und Klassik, Leitstand und Typ-79-C zeigen dasselbe, jede Ansicht in ihrem eigenen Profil:
 
-- ab Werk aus: Kampf sieht aus wie immer
-- der Schalter unter Optionen, Testfunktionen, mit echten Klicks: Kampf zeigt die reduzierte Ansicht, alle Werte unauffällig
+- ab Werk an (seit 5.19.0): Kampf zeigt die reduzierte Ansicht, alle Werte unauffällig, im Profil steht dazu nichts
+- der Schalter unter Optionen, Testfunktionen, mit echten Klicks: Ausgeschaltet sieht Kampf aus wie gewohnt, und das bleibt
+  nach dem Neuladen so (im Profil steht „aus“). Wieder eingeschaltet kommt die reduzierte Ansicht zurück
 - Werte genau auf den Vorgaben der Schwellen: gelb und rot an denselben Stellen in allen drei Ansichten, samt der Zeichen,
   die nicht an der Farbe hängen (Rahmen, kleines Feld)
 - eigene Schwellen aus den Eingabefeldern färben sofort um, „Grenzen zurücksetzen“ stellt die Vorgaben wieder her
 - der Rumpf verliert: Die Veränderung über zehn Sekunden steht da und geht danach auf „Stabil“ zurück
-- Turret zeigt dieselbe Ansicht, andere Reiter bleiben, wie sie sind
+- Turret zeigt dieselbe Ansicht, unten aber die Reise statt der Gegenmaßnahmen: Ziel, Ankunft und Reststrecke beim Ausrichten,
+  im Sprung und danach. Andere Reiter bleiben, wie sie sind
 - die Seite neu laden, aussteigen und wieder einsteigen, ein Schiff mit zwei Schildflächen
 - eine Rakete erfasst das Schiff und fliegt an: Raketenabwehr, kleiner Warner und die Zeile „Warnleuchten“ sagen es, der Rat
   hat im flachen Fenster Platz, die großen Werte bleiben lesbar
@@ -37,7 +39,9 @@ HEIL = {"ann": {"thr": "NOMINAL", "cool": "NOMINAL"}}
 VORGABE = {"schild": [40, 15], "rumpf": [80, 40], "decoy": [12, 5], "noise": [2, 0], "boost": [35, 15]}
 
 # Schalter und Schwellen, wie die Seite sie kennt (in jeder Ansicht derselbe Baustein GEFECHT)
-REGEL = "() => ({ an: GEFECHT.an(), s: Object.fromEntries(GEFECHT.SCHWELLEN.map(v => [v[0], GEFECHT.schwelle(v[0])])), vorgabe: GEFECHT.istVorgabe() })"
+# roh: was dazu im Profil steht (null: kein Eintrag, es gilt die Vorgabe „an“; 0: ausdrücklich aus; 1: ausdrücklich an)
+REGEL = ("() => { const g = PROF.d.gefecht; return { an: GEFECHT.an(), s: Object.fromEntries(GEFECHT.SCHWELLEN.map(v => [v[0], GEFECHT.schwelle(v[0])])), vorgabe: GEFECHT.istVorgabe(), "
+         "roh: g && typeof g === 'object' && 'an' in g ? g.an : null }; }")
 
 # Raketenabwehr in Klassik und Leitstand: Stufe, Banner, Zustand, Rat, und ob Zustand und Rat ganz im Fenster stehen
 WARN = """(() => { const $ = id => document.getElementById(id), F = $('threat'), zu = $('thrState'), sl = $('gefSl'), rat = [...document.querySelectorAll('#thrAdv li')], ks = F ? [F, F.querySelector('.body') || F].map(e => e.getBoundingClientRect()) : [];
@@ -45,6 +49,9 @@ WARN = """(() => { const $ = id => document.getElementById(id), F = $('threat'),
   return { stufe: TH.level, banner: $('missile').classList.contains('show'), rot: document.body.classList.contains('red'), karte: !!$('thrCard') && $('thrCard').classList.contains('show'), zustand: zu ? zu.textContent.trim() : '',
     rat: rat.map(e => e.textContent.trim()), passt: !!F && !!zu && [zu, ...rat].every(drin), leuchten: sl ? [...sl.querySelectorAll('span')].map(e => e.textContent.trim()) : [],
     ohne: sl && sl.querySelector('em') ? sl.querySelector('em').textContent.trim() : '' }; })()"""
+
+# Steht ein großer Wert ganz in seiner Kachel? Gemessen wird der Text samt Einheit, nicht sein Kasten.
+GANZ = "((K, w) => { const g = document.createRange(), q = K.getBoundingClientRect(); g.selectNodeContents(w); const r = g.getBoundingClientRect(); return r.width > 0 && r.left >= q.left && r.right <= q.right && r.top >= q.top - 1 && r.bottom <= q.bottom + 1; })"
 
 KLASSIK = """() => { const $ = id => document.getElementById(id), farbe = f => f === '#ff3d4d' ? 2 : f === '#ffb13b' ? 1 : 0;
   const stil = e => { const c = e.style.color; return c.includes('--red') ? 2 : c.includes('--amber') ? 1 : 0; }, kl = e => e.classList.contains('x') ? 2 : e.classList.contains('w') ? 1 : 0;
@@ -54,7 +61,8 @@ KLASSIK = """() => { const $ = id => document.getElementById(id), farbe = f => f
     seiten: [0, 1, 2, 3].map(i => $('fp' + i).textContent.trim() ? farbe($('fp' + i).getAttribute('fill')) : null),
     kacheln: { rumpf: stil($('hull')), schild: stil($('shTot')), waffen: kl($('gk_w')), modus: kl($('gk_m')), decoy: kl($('gk_d')), noise: kl($('gk_n')) }, boost: kl($('gefB')),
     text: { rumpf: $('hull').textContent.trim(), waffen: wert('gk_w'), modus: wert('gk_m'), decoy: wert('gk_d'), noise: wert('gk_n'), boost: $('gefBv').textContent.trim() },
-    gang: $('hullGang').textContent.trim(), marken: [1, 2].map(i => $('gefB' + i).hidden ? null : $('gefB' + i).style.left), warn: __WARN__ }; }""".replace("__WARN__", WARN)
+    unten: ['gk_d', 'gk_n'].map(i => [0, 1, 2].map(n => $(i).children[n].textContent.trim())), ganz: ['gk_w', 'gk_m', 'gk_d', 'gk_n'].every(i => __GANZ__($(i), $(i).children[1])),
+    gang: $('hullGang').textContent.trim(), marken: [1, 2].map(i => $('gefB' + i).hidden ? null : $('gefB' + i).style.left), warn: __WARN__ }; }""".replace("__WARN__", WARN).replace("__GANZ__", GANZ)
 
 LEITSTAND = """() => { const $ = id => document.getElementById(id), kl = e => e.classList.contains('x') ? 2 : e.classList.contains('w') ? 1 : 0, da = e => !!e && !!e.getClientRects().length;
   const B = $('lsB'), g = !!B && B.hasAttribute('data-g'), aus = { ansicht: view, gefecht: g, lage: da($('lsLage')), sichtbar: da($('lsRkBild')), schema: da(document.querySelector('#lsB [id^="lsSch"], #lsB #lsRiss, #lsB svg')) };
@@ -64,7 +72,8 @@ LEITSTAND = """() => { const $ = id => document.getElementById(id), kl = e => e.
     seiten: [0, 1, 2, 3].map(i => $('lsRkf' + i).hasAttribute('hidden') || !zahl('lsRkv' + i) ? null : kl($('lsRkv' + i))),
     kacheln: { rumpf: kl($('lsRkk0')), schild: kl($('lsRkk1')), waffen: kl($('lsRkk2')), modus: kl($('lsRkk3')), decoy: kl($('lsRkk4')), noise: kl($('lsRkk5')) }, boost: kl($('lsRkB')),
     text: { rumpf: zahl('lsRkw0'), waffen: zahl('lsRkw2'), modus: zahl('lsRkw3'), decoy: zahl('lsRkw4'), noise: zahl('lsRkw5'), boost: zahl('lsRkBv') },
-    gang: zahl('lsRks0'), marken: [1, 2].map(i => $('lsRkB' + i).hasAttribute('hidden') ? null : $('lsRkB' + i).style.left), warn: __WARN__ }); }""".replace("__WARN__", WARN)
+    unten: [4, 5].map(i => ['lsRkl', 'lsRkw', 'lsRks'].map(n => zahl(n + i))), ganz: [0, 1, 2, 3, 4, 5].every(i => __GANZ__($('lsRkk' + i), $('lsRkw' + i))),
+    gang: zahl('lsRks0'), marken: [1, 2].map(i => $('lsRkB' + i).hasAttribute('hidden') ? null : $('lsRkB' + i).style.left), warn: __WARN__ }); }""".replace("__WARN__", WARN).replace("__GANZ__", GANZ)
 
 # Typ-79-C: mitlesen, was das Blatt zeichnet. Jede Prüfung des Bilds zeichnet es in eine Spur, auch wenn sich nichts geändert hat.
 # Dazu die Texte des kleinen Raketenwarners im Fenster „Schiff“ (warner) und die inversen Felder des Blatts (inv: Warnleuchten).
@@ -77,8 +86,8 @@ T79C = """() => { const r = TYP79.regie, V = r.V, L = r.akt.__gef, B = r.bannerS
   aus.warn = { stufe: TYP79.W.leuchten.misl || 0, laeuft: r.akt.warnerLaeuft(), banner: B ? B.art : null, titel: B ? B.titel : '', rot: TYP79.W.leuchten.misl === 2, warner: L ? L.warner : [], lampen: [] };
   if (!L || !L.fertig || L.g !== 'gefecht' || !aus.gefecht) return aus;
   const P = L.P, st = f => f === P.rot ? 2 : f === P.warn ? 1 : 0, ops = L.fertig, txt = i => ops[i] && ops[i][0] === 'text';
-  const NAMEN = { 'RUMPF': 'rumpf', 'SCHILD GESAMT': 'schild', 'WAFFEN BEREIT': 'waffen', 'FLUGMODUS': 'modus', 'DECOY': 'decoy', 'NOISE': 'noise' }, SEITEN = { 'VORN': 0, 'HECK': 1, 'LINKS': 2, 'RECHTS': 3 };
-  Object.assign(aus, { seiten: [null, null, null, null], kacheln: {}, text: {}, form: {}, marke: [null, null, null, null], gang: '', boost: null, leer: false, ruhebild: false, alle: [] });
+  const NAMEN = { 'RUMPF': 'rumpf', 'SCHILD GESAMT': 'schild', 'WAFFEN BEREIT': 'waffen', 'FLUGMODUS': 'modus', 'DECOY': 'decoy', 'NOISE': 'noise', 'ANKUNFT IN': 'ankunft', 'RESTSTRECKE': 'weg' }, SEITEN = { 'VORN': 0, 'HECK': 1, 'LINKS': 2, 'RECHTS': 3 };
+  Object.assign(aus, { seiten: [null, null, null, null], kacheln: {}, text: {}, form: {}, marke: [null, null, null, null], gang: '', boost: null, leer: false, ruhebild: false, alle: [], unten: [] });
   const vor = i => { for (let j = i - 1; j >= 0; j--) if (txt(j)) return j; return -1; }, nach = i => { for (let j = i + 1; j < ops.length; j++) if (txt(j)) return j; return -1; };
   for (let i = 0; i < ops.length; i++) { const o = ops[i];
     if (o[0] === 'text') { const s = String(o[3]); aus.alle.push(s);
@@ -86,7 +95,9 @@ T79C = """() => { const r = TYP79.regie, V = r.V, L = r.akt.__gef, B = r.bannerS
       if (s === 'BOOST') { let n = nach(i); if (n >= 0 && String(ops[n][3]) === 'AKTIV') n = nach(n); if (n >= 0) { aus.boost = st(ops[n][4].farbe); aus.text.boost = String(ops[n][3]); } }
       if (/ IN 10 S$/.test(s) || s === 'STABIL') aus.gang = s; }
     if (o[0] === 'kasten' && txt(i + 1) && NAMEN[ops[i + 1][3]]) { const k = NAMEN[ops[i + 1][3]]; let j = i + 2, marke = null; while (ops[j] && !txt(j)) { marke = ops[j][0]; j++; }
-      if (ops[j]) { aus.kacheln[k] = st(ops[j][4].farbe); aus.text[k] = String(ops[j][3]); aus.form[k] = { rahmen: st(o[5]), dick: o[6] || 1, marke }; } } }
+      if (ops[j]) { aus.kacheln[k] = st(ops[j][4].farbe); aus.text[k] = String(ops[j][3]); aus.form[k] = { rahmen: st(o[5]), dick: o[6] || 1, marke };
+        // die zwei unteren Felder: Name, Wert mit Einheit (gleiche Grundlinie), Zusatzzeile darunter
+        if (['decoy', 'noise', 'ankunft', 'weg'].includes(k)) { let wert = String(ops[j][3]), sub = ''; for (let n = j + 1; txt(n) && ops[n][3] !== 'BOOST'; n++) if (ops[n][2] === ops[j][2]) wert += ' ' + ops[n][3]; else sub += ops[n][3]; aus.unten.push([String(ops[i + 1][3]), wert, sub]); } } } }
   aus.leer = aus.text.decoy === '--'; aus.ruhebild = !Object.keys(aus.kacheln).length;   // ohne Fahrzeug zeichnet das Gerät sein Ruhebild statt des Blatts
   const wl = aus.alle.indexOf('WARNLEUCHTEN'); aus.warn.lampen = [...(L.inv || []), ...(wl < 0 ? [] : aus.alle.slice(wl + 1))];   // die Zeile „Warnleuchten“ steht am Ende des Blatts
   return aus; }"""
@@ -191,6 +202,10 @@ def passt(d, soll):
         elif k == "text":
             if any(((d.get("text") or {}).get(n) or "").upper() != t.upper() for n, t in v.items()):
                 return False
+        elif k == "unten":   # die zwei unteren Kacheln: [[Name, Wert, Zusatzzeile], …], ohne Leerzeichen und Groß- und Kleinschreibung verglichen
+            glatt = lambda q: [[re.sub(r"\s", "", t).upper().replace("--", "—") for t in z] for z in q or []]
+            if glatt(d.get("unten")) != glatt(v):
+                return False
         elif k == "gang":
             if (d.get("gang") or "").upper().replace(" ", "") != v.upper().replace(" ", ""):
                 return False
@@ -254,12 +269,23 @@ async def main():
                   "typ79c": {"gefecht": True, "blatt": "gefecht", "blaetter": 2}}
             ruhig = {"rumpf": 0, "schild": 0, "waffen": 0, "modus": 0, "decoy": 0, "noise": 0}
 
-            await schritt("01 ab Werk aus: Kampf wie immer", {}, regel={"an": False, "s": VORGABE, "vorgabe": True}, je=AUS)
+            # Seit 5.19.0 ab Werk an (Basti, 29.12.2026): Ein Profil, das den Schalter nie berührt hat, zeigt die reduzierte Ansicht.
+            # Zur gewohnten kommt man nur über den Schalter im Menü; dann steht „aus“ im Profil und bleibt auch nach dem Neuladen.
+            heil = {"seiten": [0, 0, 0, 0], "kacheln": ruhig, "boost": 0, "zahl": {"rumpf": 100, "decoy": 20, "noise": 4, "boost": 80}, "text": {"waffen": "4 / 4", "modus": "SCM"}, "gang": "Stabil"}
+            await schritt("01 ab Werk an: reduzierte Ansicht, alles unauffällig, im Profil steht nichts", heil, regel={"an": True, "s": VORGABE, "vorgabe": True, "roh": None}, je=AN)
 
             for s in seiten:
                 await s.schalter()
-            await schritt("02 eingeschaltet: reduzierte Ansicht, alles unauffällig", {"seiten": [0, 0, 0, 0], "kacheln": ruhig, "boost": 0, "zahl": {"rumpf": 100, "decoy": 20, "noise": 4, "boost": 80},
-                                                                                     "text": {"waffen": "4 / 4", "modus": "SCM"}, "gang": "Stabil"}, regel={"an": True, "s": VORGABE, "vorgabe": True}, je=AN)
+            await schritt("02 im Menü ausgeschaltet: Kampf wie gewohnt", {}, regel={"an": False, "s": VORGABE, "vorgabe": True, "roh": 0}, je=AUS)
+
+            for s in seiten:
+                await s.pg.reload()
+                await s.bereit(b)
+            await schritt("03 Seite neu geladen: bleibt bei der gewohnten Ansicht", {}, regel={"an": False, "s": VORGABE, "vorgabe": True, "roh": 0}, je=AUS)
+
+            for s in seiten:
+                await s.schalter()
+            await schritt("04 wieder eingeschaltet: reduzierte Ansicht, alles unauffällig", heil, regel={"an": True, "s": VORGABE, "vorgabe": True, "roh": 1}, je=AN)
 
             def form(s, d):
                 if s.art == "typ79c":
@@ -271,7 +297,7 @@ async def main():
                     b.pruefe(f"{s.name}: Marken der Boost-Schwellen bei 35 % und 15 %", d["marken"] == ["35%", "15%"], d["marken"])
             stand.spiel(faces=[0.4, 0.15, 0.41, 0.16], hull=0.8, decoy=12, noise=0, boost=0.15)
             grenze = {"seiten": [1, 2, 0, 1], "kacheln": {"rumpf": 1, "schild": 0, "waffen": 0, "modus": 0, "decoy": 1, "noise": 2}, "boost": 2, "zahl": {"rumpf": 80, "decoy": 12, "noise": 0, "boost": 15}}
-            await schritt("03 Werte genau auf den Vorgaben: gelb und rot an denselben Stellen", grenze, extra=form)
+            await schritt("05 Werte genau auf den Vorgaben: gelb und rot an denselben Stellen", grenze, extra=form)
 
             for s in seiten:
                 await s.schwelle("rumpf", "gelb", 70)
@@ -279,46 +305,65 @@ async def main():
                 await s.schwelle("schild", "gelb", 50)
                 await s.schwelle("boost", "rot", 10)
             eigen = {"schild": [50, 15], "rumpf": [70, 40], "decoy": [12, 12], "noise": [2, 0], "boost": [35, 10]}
-            await schritt("04 eigene Schwellen färben sofort um", {"seiten": [1, 2, 1, 1], "kacheln": {"rumpf": 0, "decoy": 2, "noise": 2}, "boost": 1}, regel={"an": True, "s": eigen, "vorgabe": False},
+            await schritt("06 eigene Schwellen färben sofort um", {"seiten": [1, 2, 1, 1], "kacheln": {"rumpf": 0, "decoy": 2, "noise": 2}, "boost": 1}, regel={"an": True, "s": eigen, "vorgabe": False},
                           extra=lambda s, d: b.pruefe(f"{s.name}: Marken der Boost-Schwellen bei 35 % und 10 %", d["marken"] == ["35%", "10%"], d["marken"]) if s.art != "typ79c" else None)
 
             for s in seiten:
                 await s.zurueck()
-            await schritt("05 Grenzen zurücksetzen: wie zuvor", grenze, regel={"an": True, "s": VORGABE, "vorgabe": True})
+            await schritt("07 Grenzen zurücksetzen: wie zuvor", grenze, regel={"an": True, "s": VORGABE, "vorgabe": True})
 
-            await schritt("06 Rumpf steht seit über zehn Sekunden: stabil", {"gang": "Stabil"}, warte=14.0)
+            await schritt("08 Rumpf steht seit über zehn Sekunden: stabil", {"gang": "Stabil"}, warte=14.0)
             stand.spiel(hull=0.6)
-            await schritt("07 Rumpf fällt auf 60 %: Veränderung steht da", {"gang": "−20 % in 10 s", "zahl": {"rumpf": 60}, "kacheln": {"rumpf": 1}})
+            await schritt("09 Rumpf fällt auf 60 %: Veränderung steht da", {"gang": "−20 % in 10 s", "zahl": {"rumpf": 60}, "kacheln": {"rumpf": 1}})
             stand.spiel(hull=0.4)
-            await schritt("08 Rumpf fällt auf 40 %: rot", {"gang": "−40 % in 10 s", "zahl": {"rumpf": 40}, "kacheln": {"rumpf": 2}})
+            await schritt("10 Rumpf fällt auf 40 %: rot", {"gang": "−40 % in 10 s", "zahl": {"rumpf": 40}, "kacheln": {"rumpf": 2}})
 
+            # Turret: dieselbe Ansicht. Statt Decoys und Noise steht dort die Reise (Bastis Wunsch vom 22.12.2026: Turret mit Reiseanzeige, ohne Gegenmaßnahmen).
+            # Das Spiel meldet Ziel, Restzeit und Reststrecke nur beim Ausrichten und im Sprung, ein Ziel ohne Namen gar nicht.
+            TURM = {"klassik": {**AN["klassik"], "ansicht": "turret", "ganz": True}, "leitstand": {**AN["leitstand"], "ansicht": "turret", "ganz": True}, "typ79c": {"gefecht": True, "blatt": "gefechtTurm", "ansicht": "turret"}}
+
+            def reise(klassik, leitstand=None, typ79c=None):
+                """Soll je Ansicht: aufgebaut wie Kampf, unten (Ankunft, Ziel, Reststrecke, Zustand des Antriebs). Ohne Angabe gilt, was für Klassik gilt."""
+                werte = {"klassik": klassik, "leitstand": leitstand or klassik, "typ79c": typ79c or leitstand or klassik}
+                return {art: {**TURM[art], "unten": [["Ankunft in", an, ziel], ["Reststrecke", weg, antrieb]]} for art, (an, ziel, weg, antrieb) in werte.items()}
             for s in seiten:
                 await s.reiter("turret")
-            await schritt("09 Turret zeigt dieselbe Ansicht", {"kacheln": {"rumpf": 2, "decoy": 1, "noise": 2}, "seiten": [1, 2, 0, 1]},
-                          je={"klassik": {**AN["klassik"], "ansicht": "turret"}, "leitstand": {**AN["leitstand"], "ansicht": "turret"}, "typ79c": {"gefecht": True, "blatt": "gefechtTurm", "ansicht": "turret"}})
+            await schritt("11 Turret zeigt dieselbe Ansicht, unten die Reise", {"kacheln": {"rumpf": 2, "waffen": 0}, "seiten": [1, 2, 0, 1]}, je=reise(("—", "kein Ziel", "—", "")))
+            stand.spiel(qt="ALIGNING")
+            await schritt("11a der Antrieb richtet aus: Ziel, noch keine Zeit", {}, je=reise(("—", "ArcCorp", "—", "Ausrichten"), ("—", "ArcCorp", "—", "Richtet aus")))
+            stand.spiel(qt="TRAVELING", qeta=184, qweg=3.847e10)
+            await schritt("11b im Sprung: Ankunft, Ziel und Reststrecke", {"kacheln": {"rumpf": 2}},
+                          je=reise(("3:04", "ArcCorp", "38,47 Gm", "Im Sprung"), typ79c=("03:04", "ArcCorp", "38,5 Mio. km", "Im Sprung")))
+            stand.spiel(qziel="", qeta=4000, qweg=9.5e8)
+            await schritt("11c Ziel ohne Namen, noch über eine Stunde: kein falsches „kein Ziel“", {}, je=reise(("1:06:40", "", "950,00 Mm", "Im Sprung"), typ79c=("1:06:40", "", "950,0 Tsd. km", "Im Sprung")))
+            stand.spiel(qziel="ArcCorp", qeta=0, qweg=0)   # angekommen, damit das Ende des Sprungs nicht als Abbruch gilt
+            await asyncio.sleep(1.5)
+            stand.spiel(qt="IDLE", qeta=None, qweg=None)
+            await schritt("11d angekommen: wieder ohne Werte", {}, je=reise(("—", "kein Ziel", "—", "")))
             for s in seiten:
                 await s.reiter("flug")
-            await schritt("10 Flug bleibt, wie er ist", {"gefecht": False}, je={"klassik": {"ansicht": "flight", "sichtbar": False}, "leitstand": {"ansicht": "flight", "sichtbar": False}, "typ79c": {"ansicht": "flug"}})
+            await schritt("12 Flug bleibt, wie er ist", {"gefecht": False}, je={"klassik": {"ansicht": "flight", "sichtbar": False}, "leitstand": {"ansicht": "flight", "sichtbar": False}, "typ79c": {"ansicht": "flug"}})
             for s in seiten:
                 await s.reiter("kampf")
-            await schritt("11 zurück in Kampf, nach über zehn Sekunden wieder stabil", {"gang": "Stabil", "kacheln": {"rumpf": 2}}, je=AN, warte=14.0)
+            await schritt("13 zurück in Kampf, nach über zehn Sekunden wieder stabil, unten wieder die Gegenmaßnahmen", {"gang": "Stabil", "kacheln": {"rumpf": 2, "decoy": 1, "noise": 2}}, warte=14.0,
+                          je={art: {**AN[art], "unten": [["Decoy" if art == "typ79c" else "Decoys", "12", ""], ["Noise", "0", ""]]} for art in AN})
 
             for s in seiten:
                 await s.pg.reload()
                 await s.bereit(b)
-            await schritt("12 Seite neu geladen: Schalter und Ansicht bleiben", {"seiten": [1, 2, 0, 1], "kacheln": {"rumpf": 2, "decoy": 1, "noise": 2}, "boost": 2}, regel={"an": True, "s": VORGABE}, je=AN)
+            await schritt("14 Seite neu geladen: Schalter und Ansicht bleiben", {"seiten": [1, 2, 0, 1], "kacheln": {"rumpf": 2, "decoy": 1, "noise": 2}, "boost": 2}, regel={"an": True, "s": VORGABE}, je=AN)
 
             stand.spiel(foot=True)
-            await schritt("13 ausgestiegen: keine Werte", {}, je={"klassik": {"gefecht": True, "leer": True}, "leitstand": {"gefecht": True, "leer": True}, "typ79c": {"gefecht": True, "ruhebild": True}})
+            await schritt("15 ausgestiegen: keine Werte", {}, je={"klassik": {"gefecht": True, "leer": True}, "leitstand": {"gefecht": True, "leer": True}, "typ79c": {"gefecht": True, "ruhebild": True}})
             await asyncio.sleep(1.0)
             stand.spiel(foot=False, hull=1.0, faces=[0.1, 0.9], decoy=5, noise=3, boost=0.36, mm="NAV", spool=False)
             for s in seiten:
                 await s.reiter("kampf")
-            await schritt("14 wieder eingestiegen, zwei Schildflächen, NAV spult", {"kacheln": {"rumpf": 0, "modus": 1, "decoy": 2, "noise": 0}, "boost": 0, "zahl": {"decoy": 5, "noise": 3, "boost": 36}, "text": {"modus": "NAV"}},
+            await schritt("16 wieder eingestiegen, zwei Schildflächen, NAV spult", {"kacheln": {"rumpf": 0, "modus": 1, "decoy": 2, "noise": 0}, "boost": 0, "zahl": {"decoy": 5, "noise": 3, "boost": 36}, "text": {"modus": "NAV"}},
                           je={"klassik": {"seiten": [2, 0, None, None]}, "leitstand": {"seiten": [2, 0, None, None]}, "typ79c": {"seiten": [2, 0, None, None]}})
 
             stand.spiel(hull=0.6, faces=[1, 1, 1, 1], decoy=20, noise=4, boost=0.8, mm="SCM", spool=True)
-            await schritt("15 vier Flächen, Rumpf 60 %: gelb nach der Schwelle", {"seiten": [0, 0, 0, 0], "kacheln": {"rumpf": 1, "modus": 0, "decoy": 0}, "zahl": {"rumpf": 60}})
+            await schritt("17 vier Flächen, Rumpf 60 %: gelb nach der Schwelle", {"seiten": [0, 0, 0, 0], "kacheln": {"rumpf": 1, "modus": 0, "decoy": 0}, "zahl": {"rumpf": 60}})
 
             # ---------------------------------------------------------------- Raketenwarnung in der reduzierten Ansicht
             # Zusammen mit der Regel aus 5.15.2: Verstummt das Spiel mitten in der Warnung, ist sie nach zehn Sekunden zurückgenommen
@@ -351,7 +396,7 @@ async def main():
                     if s.art == "klassik":
                         b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete", w["leuchten"] == ["Rakete"], w)
             stand.spiel(misl=1)
-            await schritt("16 Rakete erfasst uns: Warnung ohne Alarm", {"gefecht": True, "warn": {"stufe": 1}, **werte}, je=t79(1, "RAKETE ERFASST UNS"), extra=erfasst)
+            await schritt("18 Rakete erfasst uns: Warnung ohne Alarm", {"gefecht": True, "warn": {"stufe": 1}, **werte}, je=t79(1, "RAKETE ERFASST UNS"), extra=erfasst)
 
             def anflug(s, d):
                 w = d["warn"]
@@ -366,7 +411,7 @@ async def main():
                     if s.art == "klassik":
                         b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete", w["leuchten"] == ["Rakete"], w)
             stand.spiel(misl=2)
-            await schritt("17 Rakete im Anflug: Alarm, die großen Werte stehen weiter da", {"gefecht": True, "warn": {"stufe": 2}, **werte}, je=t79(2, "RAKETE IM ANFLUG"), extra=anflug)
+            await schritt("19 Rakete im Anflug: Alarm, die großen Werte stehen weiter da", {"gefecht": True, "warn": {"stufe": 2}, **werte}, je=t79(2, "RAKETE IM ANFLUG"), extra=anflug)
 
             def stumm(s, d):
                 w = d["warn"]
@@ -381,7 +426,7 @@ async def main():
                         b.pruefe(f"{s.name}: Zeile „Warnleuchten“ sagt „Keine Daten“", w["leuchten"] == [] and w["ohne"] == "Keine Daten", w)
             stand.spiel(stall=STUMM_S)
             t0 = time.time()
-            await schritt("18 das Spiel verstummt mitten in der Warnung: nach zehn Sekunden weder Warnung noch Entwarnung", {"gefecht": True, "warn": {"stufe": 0}, **werte}, je=t79(0, "KEINE DATEN"), extra=stumm, warte=16.0)
+            await schritt("20 das Spiel verstummt mitten in der Warnung: nach zehn Sekunden weder Warnung noch Entwarnung", {"gefecht": True, "warn": {"stufe": 0}, **werte}, je=t79(0, "KEINE DATEN"), extra=stumm, warte=16.0)
 
             def wieder(s, d):
                 w = d["warn"]
@@ -391,7 +436,7 @@ async def main():
                     b.pruefe(f"{s.name}: Raketenabwehr sagt wieder „Rakete im Anflug“, roter Schein", gleich(w["zustand"], "Rakete im Anflug") and w["rot"], w)
                     if s.art == "klassik":
                         b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete wieder", w["leuchten"] == ["Rakete"], w)
-            await schritt("19 das Spiel meldet sich wieder, die Rakete kommt noch: Die Warnung beginnt von vorn", {"gefecht": True, "warn": {"stufe": 2}, **werte}, je=t79(2, "RAKETE IM ANFLUG", laeuft=True), extra=wieder,
+            await schritt("21 das Spiel meldet sich wieder, die Rakete kommt noch: Die Warnung beginnt von vorn", {"gefecht": True, "warn": {"stufe": 2}, **werte}, je=t79(2, "RAKETE IM ANFLUG", laeuft=True), extra=wieder,
                           warte=max(8.0, STUMM_S - (time.time() - t0) + 12.0))
 
             def entwarnt(s, d):
@@ -404,7 +449,7 @@ async def main():
                     if s.art == "klassik":
                         b.pruefe(f"{s.name}: Zeile „Warnleuchten“ sagt „Keine Warnleuchte an“", w["leuchten"] == [] and w["ohne"] == "Keine Warnleuchte an", w)
             stand.spiel(misl=0)
-            await schritt("20 das Spiel meldet keine Rakete mehr: Entwarnung", {"gefecht": True, "warn": {"stufe": 0}, **werte}, je=t79(0, "KEINE BEDROHUNG"), extra=entwarnt)
+            await schritt("22 das Spiel meldet keine Rakete mehr: Entwarnung", {"gefecht": True, "warn": {"stufe": 0}, **werte}, je=t79(0, "KEINE BEDROHUNG"), extra=entwarnt)
 
             for s in seiten:
                 await s.schalter()
@@ -412,10 +457,10 @@ async def main():
             def fest(s, d):
                 if s.art == "klassik":
                     b.pruefe(f"{s.name}: Rumpf 60 % nach den festen Grenzen unauffällig", d["kacheln"]["rumpf"] == 0, d["kacheln"])
-            await schritt("21 ausgeschaltet: Kampf wie immer, feste Grenzen", {}, regel={"an": False, "s": VORGABE, "vorgabe": True}, je=AUS, extra=fest)
+            await schritt("23 ausgeschaltet: Kampf wie immer, feste Grenzen", {}, regel={"an": False, "s": VORGABE, "vorgabe": True}, je=AUS, extra=fest)
             for s in seiten:
                 await s.reiter("turret")
-            await schritt("22 ausgeschaltet: Turret wie immer", {"gefecht": False}, je={"klassik": {"ansicht": "turret", "sichtbar": False}, "leitstand": {"ansicht": "turret", "sichtbar": False}, "typ79c": {"ansicht": "turret", "blatt": "turm"}})
+            await schritt("24 ausgeschaltet: Turret wie immer", {"gefecht": False}, je={"klassik": {"ansicht": "turret", "sichtbar": False}, "leitstand": {"ansicht": "turret", "sichtbar": False}, "typ79c": {"ansicht": "turret", "blatt": "turm"}})
 
             print("\n== Meldungen der Seiten", flush=True)
             for s in seiten:
