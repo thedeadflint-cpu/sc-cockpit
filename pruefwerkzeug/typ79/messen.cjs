@@ -4,12 +4,15 @@
 // Grafik, der Rest ist die 3D-Kette. Dazu: wie oft gemalt und geladen wurde, wie viele Punkte, wie oft das Gehäuse neu entstand.
 //
 //   node messen.cjs [--adresse=http://127.0.0.1:8942] [--fps=30] [--b=1920 --h=1080] [--szenen=a,b] [--glatt] [--name=neu] [--profil=3]
-//                   [--setze='{"ruhig":true}']
+//                   [--setze='{"ruhig":true}'] [--dauer=0.3]
 //
 // --fps: der Takt der Fassung (seit 5.12.0 immer 30, bis 5.11.0 in den Stufen hoch und mittel 60). --glatt: mit Kantenglättung.
 // --setze: Einstellungen aus den Optionen für diesen Lauf, als JSON (ruhig, und seit 5.13.0 krissel 'voll' | 'halb' | 'aus', puls,
 // bildrate). Seit 5.13.0 rechnet das Gerät ein Bild nicht neu, das dem vorigen gliche: Mit „Bewegung reduzieren“ zeigt sich das hier
 // an der Kette. Am Ende stehen die Einstellungen wieder wie vorher.
+// --dauer (seit 5.17.0): gemessene Laufzeit in Sekunden, Vorgabe 0,3. Bei einem Alarm blinkt die Leuchte am Rahmen im Sekundentakt und
+// der Schein des Schirms pulsiert, das Gehäuse entsteht dabei in Schüben neu: Wer zwei Alarm-Szenen vergleicht, misst ganze Sekunden
+// (--dauer=2), sonst entscheidet der Zufall, welchen Teil des Takts das Fenster trifft.
 // Ohne Grafikkarte rechnet der Test-Browser die Grafik in Software: Die Zahlen taugen zum Vergleich zweier Fassungen, nicht als
 // Aussage über eine echte Grafikkarte. Zwei Läufe schwanken um rund zehn Prozent.
 const { chromium } = require('playwright');
@@ -40,6 +43,9 @@ const SEITE = `window.LM = (() => {
 const SZENEN = {
   'flug-boden': `LM.zeige('flug', 'lage'); LM.D.D.raum = false;`, 'flug-raum': `LM.zeige('flug', 'lage'); LM.D.D.raum = true;`,
   'kampf-ruhig': `LM.zeige('kampf', 'waffen'); LM.D.rakFest = 0;`, 'kampf-alarm': `LM.zeige('kampf', 'waffen'); LM.D.rakFest = 2;`,
+  // Reduzierte Kampfansicht (Testfunktion, seit 5.17.0): das Blatt „Übersicht“ gegen das gewohnte Blatt „Waffen“. Der Schalter geht hier an,
+  // vor jeder Szene und am Ende wieder aus. Gegen eine Fassung ohne die Testfunktion mit --szenen ohne diese beiden aufrufen.
+  'gefecht-ruhig': `GEFECHT.schalte(true); LM.zeige('kampf', 'gefecht'); LM.D.rakFest = 0;`, 'gefecht-alarm': `GEFECHT.schalte(true); LM.zeige('kampf', 'gefecht'); LM.D.rakFest = 2;`,
   'quantum-sprung': `LM.zeige('quantum', 'bahn'); LM.D.D.qt = 'TRAVELING';`, 'fuss': `LM.zeige('fuss', 'koerper');`, 'trading': `LM.zeige('trading', 'routen');`,
 };
 (async () => {
@@ -52,12 +58,12 @@ const SZENEN = {
   await p.evaluate(SEITE.replace('__FPS__', String(+fps)));
   await p.evaluate(s => { LM.R.setze({ ruhig: false, farbe: 'tuerkis' }); if (s) { LM.vorher = Object.fromEntries(Object.keys(s).map(k => [k, LM.R.E[k]])); LM.R.setze(s); } LM.flink(180); window.SCHNELL = false; LM.flink(60); LM.g().r.ein(true); for (let i = 0; i < 6; i++) LM.bild(); }, setze);
   console.log(wer, JSON.stringify(await p.evaluate(() => LM.info())) + (setze ? ' mit ' + JSON.stringify(setze) : ''));
-  const n = Math.round(+fps * 0.3), namen = arg.szenen ? String(arg.szenen).split(',') : Object.keys(SZENEN);
+  const n = Math.max(1, Math.round(+fps * (+arg.dauer > 0 ? +arg.dauer : 0.3))), namen = arg.szenen ? String(arg.szenen).split(',') : Object.keys(SZENEN);
   for (const name of namen) {
-    await p.evaluate(new Function(`LM.D.rakFest = 0; LM.D.lebe(); LM.R.kul.an = false; ${SZENEN[name]}`));
+    await p.evaluate(new Function(`LM.D.rakFest = 0; LM.D.lebe(); LM.R.kul.an = false; if (typeof GEFECHT === 'object' && GEFECHT.an()) { GEFECHT.schalte(false); LM.R.stand(); } ${SZENEN[name]}`));
     await p.evaluate(f => LM.flink(f * 2), +fps);
     const e = await p.evaluate(n => LM.messe(n), n);
     console.log(`${wer} ${name.padEnd(15)} gesamt ${e.gesamt.toFixed(0).padStart(7)} ms/s · malen ${e.malen.toFixed(0).padStart(5)} · laden ${e.laden.toFixed(0).padStart(5)} · kette ${e.kette.toFixed(0).padStart(7)} · je Bild ${e.jeBild.toFixed(0).padStart(5)} ms · gemalt ${e.gemalt.toFixed(0).padStart(3)}/s · Uploads ${e.uploads.toFixed(0).padStart(4)}/s · ${e.mpx.toFixed(1).padStart(6)} Mio. Punkte/s${e.haus === null ? '' : ' · Gehäuse neu ' + e.haus.toFixed(0) + '/s'} · Mipmaps ${e.mips.toFixed(0)}/s · ${e.zuege.toFixed(1)} Zeichenaufrufe je Bild${e.anim ? ' · ANIMATION LÄUFT' : ''}`);
   }
-  await p.evaluate(() => { LM.R.setze({ ...(LM.vorher || {}), ruhig: false, farbe: 'tuerkis' }); }); await p.waitForTimeout(2600); await b.close();
+  await p.evaluate(() => { if (typeof GEFECHT === 'object' && GEFECHT.an()) { GEFECHT.schalte(false); LM.R.stand(); } LM.R.setze({ ...(LM.vorher || {}), ruhig: false, farbe: 'tuerkis' }); }); await p.waitForTimeout(2600); await b.close();
 })().catch(e => { console.error(e); process.exit(1); });

@@ -82,6 +82,8 @@ export function starteOptionen(regie, engine, look) {
     abwehr: feld('abwehr'), energie: feld('pw'), qab: feld('qab'), navh: feld('navh'),
     wartung: { ist: () => r.wartung(), setze: v => r.setze({ wartung: v }) },
     schaden: { ist: () => SCHADEN.stufe(E.schaden), setze: v => r.setze({ schaden: v }) },
+    // Testfunktion „Reduzierte Kampfansicht“ (GEFECHT): Schalter und Warnschwellen setzt die Leiste selbst. Eingeschaltet steht ihr Blatt vorn.
+    gefecht: { neu: was => { if (was === 'an') { delete r.blattWahl.kampf; delete r.blattWahl.turret; } r.stand(); } },
     ueber: () => Tf('SC Cockpit {0}. Schiffs-, Waffen- und Gegenstandsdaten: Stand {1}, aus {2}.', SCC.v, DATEN.stand || T('unbekannt'), DATEN.quelle || T('unbekannt')),
     schriften: 'Schriften: Michroma, Share Tech Mono, Saira Stencil One, Oxanium (SIL Open Font License). Grafik: three.js (MIT-Lizenz).'
   });

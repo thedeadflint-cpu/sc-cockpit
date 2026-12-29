@@ -46,7 +46,7 @@ export class Typ extends Geraet {
   // Grafik des Blatts in das Feld R malen. eigen: {flug, quantum} sind die Bilder, die das Gerät selbst zeichnet. Meldet, ob ein Bild steht (sonst das Ruhebild).
   maleGrafik(c, Z, R, P, t, eigen) {
     const V = this.V, def = V.def, info = ruhebild(def, W);
-    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, ruhig: RUHIG.matches, oben: this.bannerPlatz(), fl: id => this.gedrueckt('feld-' + id) };
+    const k = { c, Z, R, P, W, t: RUHIG.matches ? 0 : t, blink: RUHIG.matches || (t % 1) < 0.5, def, S: V.zu, L: V.L, ruhig: RUHIG.matches, oben: this.bannerPlatz(), schaden: V.schaden, fl: id => this.gedrueckt('feld-' + id) };
     if (info) { ruhe(k, info); return false; }
     if (eigen && eigen[def.g]) { eigen[def.g](k); return true; }
     (GRAFIK[def.g] || GRAFIK.liste)(k); return true;

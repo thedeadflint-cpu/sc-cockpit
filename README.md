@@ -94,14 +94,33 @@ does not start, the previous one comes back by itself; it also stays next to the
 
 The program asks `api.github.com` for the latest version at startup and once a day. It sends no data about you; like any
 website, GitHub sees your IP address. Switch it off under Updates. A new installation only asks once the setup is
-finished (since 5.15.0): that switch is offered there. Coming from 5.3 or older, replace the program by hand.
+finished (since 5.15.0): that switch is offered there. When installing, it downloads the package from GitHub and, since
+5.16.0, also asks GitHub for the package's provenance attestation. If GitHub only names an address for it, the program
+downloads the attestation from there (a storage service of GitHub). It does not contact Sigstore's servers.
 
 **Where the packages come from.** The downloaded package must match the checksum GitHub states. A version is only
 published after the maintainer has approved the build on GitHub. Since 5.15.1, GitHub provides a signed
-provenance attestation for every package. With the GitHub command line tool `gh` you can check a downloaded package
-yourself: `gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`. This shows that it was
-built on GitHub from the public source code, not that it is free of faults. The update function still checks the
-checksum. Details and limits: `SECURITY.md` in the repository.
+provenance attestation for every package. Since 5.16.0 the update function checks it itself before it unpacks the
+package or starts anything from it: the package must provably come from the workflow “Version veröffentlichen” of this
+repository, built from `main`, in an approved run, and carry the name of the version on offer. If anything does not
+match, nothing is installed and the previous version keeps running. The attestation shows that a package was built on
+GitHub from the public source code, not that it is free of faults. The program is not signed. Details and limits:
+`SECURITY.md` in the repository.
+
+**If the update reports something about the provenance attestation**, nothing was installed:
+
+- “The provenance attestation of the new version could not be loaded”: GitHub could not be reached just then. Try
+  again later.
+- “There is no provenance attestation for this package” or “… could not be confirmed”: look at the page of the version
+  for a note. Either the package is not the genuine one. Or your SC Cockpit is older than the keys used for signing
+  today: it knows those from the day it was published and does not fetch new ones. In that case you get to the new
+  version by hand once (next paragraph). The exact reason is in `sc-cockpit.log` next to the program.
+
+**Updating by hand.** Download the new version from the releases page, quit the program and replace `SC-Cockpit.exe`
+(Linux: `sc-cockpit`) with the file from the package. Settings and profiles are kept. With the GitHub command line tool
+`gh` you can check the downloaded package yourself first:
+`gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`. If that fails as well, do not use
+the package and report it (see “Privacy and contact”). Coming from 5.3 or older, this is the only way.
 
 **Going back from 5.15.0 to 5.14.4 or older.** To go back by hand, quit the program, delete `SC-Cockpit.exe` and
 rename `SC-Cockpit.exe.alt` to `SC-Cockpit.exe` (Linux: `sc-cockpit.alt` to `sc-cockpit`). Since 5.15.0 credentials
@@ -188,7 +207,11 @@ stock of Decoy and Noise. In the Leitstand the warning is an alert in the alert 
 bottom right of the sheet. A mere lock gives an amber notice without the glow.
 
 The hint follows the countermeasures on board: it names Noise and Decoys only while some are left, otherwise it tells
-you to evade. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
+you to evade. On a mere lock it says, since 5.15.2, “keep countermeasures ready” and “prepare to evade”; dropping
+them comes only when the missile is inbound. If the game falls silent in the middle of a warning, the warning tone
+stops after three seconds without data, and after ten seconds all views withdraw banner, red glow and warning light:
+nobody knows any more whether the missile is still coming. When the game reports again and it is, the warning starts
+anew. Typ-79-C shows the hint in the banner and writes the steps on the teletype, at most every 20 seconds.
 Bar and hint blink once a second. Switch it off under Options, Notices, “Defense hint on missile warning”; the banner
 of Typ-79-C then names only the stock.
 
@@ -367,6 +390,57 @@ game reports it, and an estimate beyond that:
   reports. “Off” leaves the ship outline neutral; numbers, shield ring and the list of systems stay.
 - The areas of the systems are placed schematically inside the outline, not where the components sit in the ship.
 
+**Reduced combat view (test feature).** Since 5.17 the tabs “Combat” and “Turret” have a second version with a few
+large values that can be read at a glance in a fight. It is off by default. You switch it on in the options under
+“Test features”. The switch belongs to the profile and therefore applies in all three views. Switched off, everything
+is as before.
+
+- **What it shows:** the ship stands large in the center inside its shield ring, with each shield face's level as a
+  large number. Next to it are a few large values: the hull with its change over the last ten seconds (“−16% in 10 s”
+  or “Stable”), the total shield (in Leitstand and Typ-79-C with the weakest side), “Weapons ready” (how many of the
+  reported weapons report ready), flight mode, decoys, noise and the boost as a bar. Added to that are the warning
+  lights the game currently reports as a caution or a fault. In the Leitstand they are in the alerts on the left as
+  always. The missile warner sits small beside it. The missile warning itself stays as it is. If the game is silent
+  for more than ten seconds, a missile warning is withdrawn (since 5.15.2). The display then gives no all-clear: the
+  missile warner says “No data” instead of “No threat”, and where there is no warning light to name, it also says
+  “No data”.
+- **Typ-79-C:** Combat and Turret then have an additional first sheet “Overview”. The familiar sheet (“Weapons” or
+  “Turret”) stays as the second: a second tap on the tab or the sheet marker switches to it. While the overview is
+  shown, the small missile warner stands in the window “Ship”, where the ship picture normally is. That way the ship
+  is on the screen only once. At the top of the sheet is a line with the stock armament. During a missile warning the
+  large banner lies on that line, so it covers none of the large values.
+- **Leitstand:** the system schematic stays on the left. On the right are the fields “Shield” with the large top
+  view, “Combat values”, “Missile defense” and “Boost”.
+- **Classic:** Combat and Turret then have an arrangement of their own: a large “Shields and damage”, next to it
+  “Missile defense” and the new window “Combat values”. All other windows start switched off there and can be shown in
+  the options under “Windows”. The profile remembers selection and arrangement separately from the familiar one, which
+  stays untouched. Messages appear in the free corner of the large window instead of over the middle of the screen. On
+  a small screen such as a phone the three windows are stacked, with “Shields and damage” at its usual size.
+- **Warning thresholds:** switched on, the options show five rows with two limits each. A value turns yellow once it
+  drops to the first limit and red from the second:
+
+  | Value | yellow at | red at |
+  |---|---|---|
+  | Shield per side, also “Shield total” | 40 % | 15 % |
+  | Hull | 80 % | 40 % |
+  | Decoys | 12 | 5 |
+  | Noise | 2 | 0 |
+  | Boost | 35 % | 15 % |
+
+  “At” means: at this value or below. What is compared is the whole number shown on the screen. Red is never above
+  yellow: if you push one limit past the other, the other moves along. “Reset limits” restores the defaults. The limits
+  only color the reduced combat view. All other windows and sheets keep their fixed limits. On the boost bar two marks
+  show where the limits are.
+- **Not color alone:** a yellow field also has a small filled square in its corner, a red one a thicker frame and a
+  square that blinks about once a second. The number itself stands still. At the shield faces the number then has a
+  colored background in the Leitstand, in Typ-79-C a square stands next to the name of the side, and in Classic the
+  ring shows the level in segments as usual.
+- **What no limit colors:** “Weapons ready”. How the game reports “ready” with heat or an empty capacitor has not been
+  observed in the real game yet. The flight mode only turns yellow while NAV mode is still spooling.
+- **Why a test feature:** arrangement and default limits have not been tried in the real game yet. The feature may
+  change or be removed again in a later version. It brings no new sounds, and like every view it sends nothing to the
+  game by itself.
+
 
 ## Options
 
@@ -385,6 +459,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Test features | new and not yet proven in the real game, off by default: “Reduced combat view” and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
 | Info | version, state of the game data, fonts and licenses |
@@ -458,6 +533,7 @@ largest field there instead.
 | Combat | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
 | Interdiction or EMP (only on these ships) | device with stock values, range as a top view, manual timer, “Before triggering”, state |
 | Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
+| Combat and Turret with the test feature “Reduced combat view” | shield with a large top view of the ship in the ring of its shield faces, combat values, missile defense, boost, state |
 | Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
 | Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
 | Quantum | quantum drive, ship data, tanks, flight recorder, state |
@@ -536,6 +612,9 @@ directly.
 | On foot | Body: the figure as a hologram with armor and injuries, next to it equipment and emotes; Environment |
 | Trading | Routes, Log, Finances |
 | Inventory | Blueprints, Ships |
+
+With the test feature “Reduced combat view” (Options, “Test features”) the sheet “Overview” comes first in Combat and
+Turret, see “Reduced combat view (test feature)”.
 
 **What the graphics show and what they do not:**
 
@@ -904,6 +983,8 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 - **Passphrase rejected or missing**: enter the passphrase from the game options under Options,
   “Connection and demo” (on the PC only).
 - **Keys are pale**: enable “Game Telemetry Actions” in the game.
+- **The update reports something about the provenance attestation**: nothing was installed, the previous version keeps
+  running. What the messages mean and how to update by hand is under “Updates”.
 - **Stutters or dropouts**: switch on “Measurement log” (Options, Program, on the PC), play, then “Save measurement
   log”. A line is added every five seconds: data packets, gaps, computing time, frame sequence of the displays. Since
   5.14.0 it also says under which conditions it measured: per display, how long the page was visible and had the
@@ -916,6 +997,10 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Names, passphrase, balance,
   location and server are not in it. The files
   are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
+- **“No data” (Classic, Leitstand) or “GAME SILENT” (Typ 79)**: the game is not sending anything right now, for
+  example during a long quantum jump. The last values stay; SC Cockpit waits up to three minutes. Since 5.15.2 the
+  notice in Classic and Leitstand states the age of the last data (“Last data from the game 12 s ago.”); Typ-79-C
+  shows it as “Data silent 12 S”.
 - **Equipment, injuries, purchases or new blueprints are missing**: is “Evaluate the game's Game.log” switched on
   (Options, “Program”, on the PC)? Since 5.15.0 the switch is off by default. The views say so under “On foot”.
 - **The setup appears at every start**: it only counts as finished once you press “Done” in the last step. Until then
@@ -981,6 +1066,59 @@ six new filters. “Trading” above has the details.
 - **Limits:** only what the `Game.log` reports is measured; without “Evaluate the game's Game.log” (options, off by
   default) no run is added, and the table says so. Automatic loading, container sizes and prices are reported to UEX
   by players and may be wrong or out of date. None of this has been tested with the real game yet.
+
+## New in 5.17.0
+
+- **Reduced combat view as a test feature, in all three views.** Combat and Turret now also come in a version with a
+  few large values: the ship large in the center inside its shield ring, next to it hull, shield, “Weapons ready”,
+  flight mode, decoys, noise and boost, and the missile warner small beside it. It is off by default and found in the
+  options under “Test features”. Typ-79-C gets a first sheet “Overview” for it, the Leitstand a sheet of its own next
+  to the system schematic, Classic an arrangement of its own with the new window “Combat values”.
+- **Adjustable warning thresholds.** At which value shield, hull, decoys, noise and boost turn yellow and at which
+  they turn red is yours to set in the options. The limits only color the reduced combat view. All other displays stay
+  as they are.
+- **The hull shows how fast it is dropping.** Next to the number it shows the change over the last ten seconds there.
+- **When the game is silent, Typ-79-C no longer gives an all-clear.** After ten seconds without data all views
+  withdraw a missile warning (since 5.15.2). The missile warner of Typ-79-C then said “No threat”. Now it says “No
+  data”, like the “Missile defense” window in Classic and Leitstand, until the game reports again.
+- **What stays:** switched off, everything looks as before. There are no new sounds, and sounds stay off by default.
+  The feature has not been tried in the real game yet, which is why it is called a test feature. See “Reduced combat
+  view (test feature)”.
+
+## New in 5.16.0
+
+- **The update function checks the provenance attestation itself.** Until now it compared size and checksum with what
+  GitHub states. Now, before installing, it also fetches the signed attestation for the package and checks it: built by
+  the workflow “Version veröffentlichen” of this repository, from `main`, in an approved run, under the name of the
+  version on offer. Only then does it unpack and start the new version for a trial run. While it checks, the “Updates”
+  section shows “Checking where the package comes from…”.
+- **If the attestation does not match, everything stays as it is.** The message says whether it could not be loaded,
+  is missing or could not be confirmed. What to do then is under “Updates”.
+- **No new library, no further server.** The check is the project's own source code using Go's standard library. The
+  Sigstore keys it checks against come with the program as a fixed copy. Only GitHub is asked. Sigstore's official
+  library serves as a cross-check in the tests and is not part of the program.
+- **Takes effect from the update after this one.** You get to 5.16.0 through the update function of your current
+  version, which does not check the attestation. From 5.16.0 on, the program checks every further update.
+- **Before publishing**, two programs now check the new packages the way the update function does: the one just built
+  and the one of the latest version so far. If either rejects them, no version is published.
+- **What stays:** the program is still not signed, and the Windows warning on the first start remains. The attestation
+  says where a package comes from, not whether it is free of faults. An SC Cockpit that has not been updated for a
+  long time may at some point be unable to check newer attestations and then needs the manual way once. Limits of the
+  check: `SECURITY.md` in the repository.
+
+## New in 5.15.2
+
+- **The total in the “Weapons” window counts every weapon.** In Classic and Leitstand, alpha, DPS and range counted
+  only the first eight reported weapons. If the game reports more than eight, seven rows are now shown with “… and n
+  more”, and the total covers all of them. Next to the name of the group you now see how many of its weapons are
+  ready.
+- **On a mere lock the advice says “keep ready”.** Until now the detailed list gave the same steps as for an inbound
+  missile. Dropping countermeasures now comes only when the missile is inbound.
+- **If the game falls silent in the middle of a missile warning,** the warning tone stops after three seconds, and
+  after ten seconds all views withdraw the warning. Until now the tone in Classic and Leitstand kept sounding until
+  the game reported again.
+- **The “No data” notice states the age of the last data** (Classic and Leitstand).
+- Sounds are still off by default.
 
 ## New in 5.15.1
 
@@ -1759,6 +1897,116 @@ before this version. The workflow only publishes if both succeed: that this vers
 not run `gh attestation verify` myself from here. The checks of the views did not run: only the version number
 changed in the program.
 
+5.15.2 (weapon total, advice on a lock, silence during a missile warning, age of the last data). The new test
+`pruefwerkzeug/stabil/warnung.py` with the rebuilt game, in German and English, 50 of 50 points passed: twelve
+reported weapons give three times the total of four, seven rows and “… and 5 more”, “12 / 12 ready” and without
+weapon power “0 / 12”; on a lock Classic, Leitstand and Typ-79-C say “keep ready”, inbound they say “drop”; the game
+then stays silent for 22 seconds: after six seconds the tone is off and the notice states the age, after 13 seconds
+banner, red glow, card and alert are gone in all three views, and when the game returns the warning starts anew. Long
+sessions (`stabil.py`, Classic and Leitstand): 65 of 65 passed. The tests in the program pass. Looked at: the weapons
+window with twelve weapons, the notice with the age in Classic and Leitstand in both languages, Typ-79-C on a lock.
+Not run: the English overflow check of the windows (`pruefen_en.py`); the two new texts sit in places that already
+hold longer ones. Not tested with the real game: whether it reports a lock as an amber and an inbound missile as a
+red warning light the way the rebuilt game does, and how many weapons a seat really reports.
+
+5.16.0 (the update function checks the provenance attestation itself). The tests in the program (`herkunft_test.go`,
+`herkunft_laden_test.go`) all pass, under Linux and as a Windows program under Wine: the real attestation of 5.15.1
+for both packages; 114 attestations generated for the tests, of which exactly the 12 valid ones are accepted
+(rejected among others: another repository, a recreated repository of the same name, another workflow, another
+branch, another or no environment, a self-hosted runner, a foreign certificate authority, an expired certificate, a
+missing or wrong entry in one of the logs, a wrong signature, another checksum, the same file under another name);
+287 mutilations of the real attestation, none of which is accepted; 21 situations of the service (attestation in
+the answer, only as a packed file at an address, missing, failing, rate limited, unreadable, too large); the
+`-herkunft` call in 13 cases; and the installation: a package with matching size and checksum but without a valid
+attestation is neither unpacked nor started. Cross-check with Sigstore's official library (`sigstore-go` 1.4.2,
+`pruefwerkzeug/herkunft-orakel`): 112 cases went to both. In none does the program accept something the library
+rejects, and in 27 it is stricter. A real update against the real GitHub, from a program of this state numbered
+5.15.0 to the published 5.15.1. Under Linux: attestation confirmed (the log names the run, the source commit and the
+time of signing), program swapped, the new version runs and is byte for byte the program from the package. With the
+Windows program under Wine: attestation confirmed, program swapped and also identical to the one from the package.
+The restart afterwards does not happen under Wine, because the tray icon through which the program quits is missing
+there; started by hand, the swapped program reports 5.15.1. With a rebuilt GitHub, under Linux and with the Windows
+program under Wine: a working forged package with matching size and checksum (without an attestation: “There is no
+provenance attestation for this package”, with the real attestation of the real package: “could not be confirmed”),
+only a foreign attestation, a failing service (two attempts, then “could not be loaded”), and under Linux also a
+rate-limiting GitHub and an address that delivers nothing. After each of these runs the program file was unchanged,
+nothing new was in the folder, and the forged program had never been started (it would have left a trace). Also a
+successful update where the attestation only exists as a packed file at an address, the way GitHub will deliver it
+in future. The address never appears in the log with its signature. Looked at in Classic, Leitstand and Typ-79-C,
+in German and English: “Checking where the package comes from…” and the long rejection appear in full in the
+“Updates” section and in the notice of the view, and the buttons are locked meanwhile. Tests of the workflow
+scripts, all passed: `test_programm_prueft.sh` (98 points), `test_vorversion_prueft.sh` (79),
+`test_wurzel_pruefen.py` (14 tests), `.github/freigabe/test_pruefen.sh` (now 94). Of 20 faults built in on purpose
+the tests detected 19; the twentieth revealed a superfluous line, which was removed. Both scripts ran once against
+the real GitHub: the new program confirms both packages of 5.15.1 and rejects a copy extended by one byte, and the
+question to the previous version correctly ends with “Niemand zu fragen” (nobody to ask), because 5.15.1 does not
+check anything yet. The workflows were checked with `actionlint`, without findings. On GitHub, in the first run of
+“Prüfen” on 29.12.2026, on a GitHub-hosted runner and without my access: the program confirms both packages of
+5.15.1 in all three ways (attestation in the answer, loaded from the real storage and unpacked, from the network
+without signing in) and rejects the altered package. The cross-check with the library passes there as well, and the
+built-in trust data are at Sigstore's current state. All tests of the program pass,
+and the Windows program builds. A trial build of the packages: both carry the new license notes, and the programs
+from them (the Windows one under Wine) confirm a real package of 5.15.1 and reject an altered one. The preview
+pictures of Typ-79-C were regenerated with the new number. On the combined state with 5.15.2, once after merging:
+all tests of the program, the Windows build and the test `pruefwerkzeug/stabil/warnung.py` from 5.15.2 (50 of 50 in
+both languages, no page errors in any of the three views). The other checks of the views did not run: the “Updates”
+section gained one sentence and one status line, and both were looked at.
+
+5.17.0 (reduced combat view as a test feature in all three views, adjustable warning thresholds), tested in the test
+browser without a graphics card, with the sample data of the demo and against the rebuilt game. The rule without a
+browser (new tool `gefecht/gefecht.cjs`, 134 points, with a set clock): off by default, the switch, the defaults of
+the five warning thresholds, every limit exactly at the value, just above and just below including rounding, inputs
+(empty, text, negative, too large, red above yellow), unusable profiles, “Reset limits”, the change of the hull over
+ten seconds, another ship, no hull value. It detected all eleven faults built in on purpose. The path from the game to
+the picture (new tool `gefecht/ansichten.py`, 132 points): Classic, Leitstand and Typ-79-C at the same time against
+the rebuilt game, each in its own profile. Off by default, the switch with real clicks in the options, values exactly
+at the limits (yellow and red in the same places in all three views, including frame and small square), own limits
+from the input fields, “Reset limits”, the change of the hull and its way back to “Stable”, Turret, reloading the
+page, leaving and re-entering, a ship with two shield faces, switching off. In addition the missile warning in the
+reduced view: locked, inbound (state and advice stand completely inside the flat window), the game falls silent in the
+middle of the warning, reports again, all-clear. No page reports an error. Looked at on the picture: calm, missile
+incoming and hit in every view, landscape and portrait, Classic and Leitstand in English too. In addition in Classic
+and Leitstand: no vehicle, no shield, one and two shield faces, a ship without a drawing of its own, Stealth, missing
+values, Turret; in Classic a ship with a jamming device and window sizes from Full HD down to a phone. The options
+with all inputs in every view. Typ-79-C with the three new scenes: partial frame equals full frame in landscape and
+portrait, 1506 checks, 1456 intermediate frames and 4416 texture comparisons without a finding. Rest in the picture,
+47 cases in landscape and portrait, four of them new: 8780 frames, 3017 of them skipped and compared, none would look
+different. With “Reduce motion” 31 of 90 frames are computed on the new sheet, as on the familiar combat sheet, and 22
+during a missile warning (20 in portrait). The pointer test in landscape and portrait, 246 points each, 33 of them
+new: the switch with a real click in the options, two sheet markers, sixteen keys, one tap one action, the banner over
+the header line, Turret and the input fields of the limits. English: all 38 pictures of Typ-79-C without untranslated,
+half-translated or shortened text. The check first reported “IN 10 S” as untranslated: the text is the same in both
+languages and is now in its list of such texts. As before and without a finding: the chooser 696 points, the color
+schemes 102, damage on the ship outline 72 and 228 points, stability of Classic and Leitstand 65 points. The tests in
+the program pass, the Windows program builds. Load in Typ-79-C (`typ79/messen.cjs`, Full HD, level “High”, computing
+work per second of runtime, measured over two seconds, without a graphics card): the new sheet “Overview” needs 114 ms
+for painting instead of 172 ms on the familiar sheet “Weapons” and uploads 16.0 instead of 25.8 million pixels to the
+graphics (35 instead of 53 ms), during a missile warning 175 instead of 239 ms and 23.8 instead of 46.6 million (53
+instead of 109 ms). The 3D chain is the same on both sheets (11.2 and 11.4 seconds, 15.4 and 15.8 during the warning)
+and by far the largest part without a graphics card: in total both sheets lie within the variation of two runs. For
+this the tool measures longer on request (`--dauer`): during an alarm the housing is recomputed eleven times per
+second, in bursts once a second and the same on both sheets; its trigger, the pulsing glow of the screen and the lamp
+on the frame, is untouched by this version. The usual 0.3 seconds caught none or two of them by chance. On the
+combined state with 5.15.2 and 5.16.0, once after merging: all tests of the program, the Windows build, the rule
+(`gefecht/gefecht.cjs`), the path from the game to the picture (`gefecht/ansichten.py`), the test
+`pruefwerkzeug/stabil/warnung.py` from 5.15.2 (now 54 of 54 in both languages) and the stability of Classic and
+Leitstand (65 points), all without a finding. A defect came out of this and is fixed: when the game fell silent in the
+middle of a missile warning, Typ-79-C withdrew it after ten seconds (as since 5.15.2), and its missile warner then
+said “No threat”, on the familiar sheet as in the reduced view; there Typ-79-C and Classic also said “No warning light
+on”. Now it says “No data” during that time. Both tests check this too (hence 132 and 54 points) and ran once more
+afterwards; the new point in `warnung.py` fails on the state before. The rule and the stability test ran before the
+fix: it changes three labels that neither of them reads. The picture checks of Typ-79-C (partial frame, rest, pointer
+test, English), the chooser, the color schemes and damage ran before merging and were not repeated afterwards. 5.15.2
+changes what the views show when the game is silent (which does not occur in them), the total in Classic's weapons
+window and the advice on a lock; its English version is in the dictionary of the Typ-79-C page, which was looked up.
+5.16.0 adds one sentence and one line under “Updates” to the options. Resolution and graphics, the direct reading path
+of the screen, the figure, the invented lines, the sounds and the setup did not run: nothing about them has changed.
+These defects came out of testing and were fixed: in Typ-79-C the state of a shield side depended on color alone
+during a missile warning, because the whole screen is red there; now a small square stands next to the name of the
+side. In Classic the large version of “Shields and damage” lost against the rules of the Turret tab, and values such
+as “12 / 12” became needlessly small. The rule took a missing value as the limit 0 (not reachable through the input
+fields).
+
 5.18.0 (trading: round trip with return cargo, measured duration of your own routes, six filters), tested in the test
 browser against the running program, with the tests in the program and once against the real UEX prices. The new test
 tool `pruefwerkzeug/handel/rundreise.py`, 152 points, all passed, starts the program itself with invented prices and
@@ -1775,33 +2023,52 @@ reserve, illegal goods also as return cargo, measured duration off. “Save as p
 (there and back) and one without it. The “My routes” window: the table with the median of time and profit per route
 and ship, and the note when the `Game.log` is not being read. At 390 and 320 points width all three windows fit, and
 the table's values stand under the route with their names. Typ-79-C: the rows of the sheet, the keys “Return cargo”,
-“Filters” and “My routes”, both windows. In English no German word remains in list and windows, and the program
-loads nothing during the check. Six new tests in the program with 100 check points (`handel_routen_test.go`) cover
-reading and packing container sizes, every filter, reserve and budget, return cargo (when it counts, its money,
-illegal goods, the system filter), the round trip time (measured, estimated, only the opposite direction measured),
-which runs count, the median and the limit of 20 runs, the whole way from `Game.log` lines, and the cache of older
-versions. All tests of the program pass. Counter-check: 42 faults built into the calculation on purpose and 24 into
-the interface. Six of them went unnoticed at first: unknown container sizes with the container filter, the limit of
-the latest 20 runs, the sentence about the empty return, the container line in the route's window, the switch for
-the measured duration in the “Filters” window, and the “Return cargo” button in Classic and Leitstand. Tests and
-test tool were extended for them and now detect all 66. Once against the real UEX (29.12.2026): the program loaded
-114 terminals and 2,597 prices into the new cache; almost every price names container sizes, 51 terminals load
-automatically. The calculation took 2 to 14 milliseconds per request, also with “From anywhere” and a large freighter,
-and the filters reduced the hits plausibly. Found and fixed on the way: with small quantities the route's window
-wrongly warned about containers being too small, and the “My routes” table stuck out over the edge on phones. Long
-sessions (`stabil.py`, Classic and Leitstand): 65 of 65 passed, run before the last small changes (version number,
-one dictionary entry, the demo's sample data). The operation test of Typ-79-C (`typ79/bedienung.cjs`), landscape and
-portrait, 213 of 213 each: the new keys can be hit as well. The Windows program builds. Looked at: list, route
-window, filters and “My routes” in all three views, and the phone width. The other checks of the views (painting in
-pieces and quiet state of Typ-79-C, chooser at startup, figure, damage, setup) did not run: only the “Trading” tab
-and its windows changed.
+“Filters” and “My routes”, both windows. In English no German word remains in list and windows, and the program loads
+nothing during the check. Six new tests in the program with 100 check points (`handel_routen_test.go`) cover reading
+and packing container sizes, every filter, reserve and budget, return cargo (when it counts, its money, illegal goods,
+the system filter), the round trip time (measured, estimated, only the opposite direction measured), which runs count,
+the median and the limit of 20 runs, the whole way from `Game.log` lines, and the cache of older versions. All tests
+of the program pass. Counter-check: 42 faults built into the calculation on purpose and 24 into the interface. Six of
+them went unnoticed at first: unknown container sizes with the container filter, the limit of the latest 20 runs, the
+sentence about the empty return, the container line in the route's window, the switch for the measured duration in the
+“Filters” window, and the “Return cargo” button in Classic and Leitstand. Tests and test tool were extended for them
+and now detect all 66. Once against the real UEX (29.12.2026): the program loaded 114 terminals and 2,597 prices into
+the new cache; almost every price names container sizes, 51 terminals load automatically. The calculation took 2 to 14
+milliseconds per request, also with “From anywhere” and a large freighter, and the filters reduced the hits plausibly.
+Found and fixed on the way: with small quantities the route's window wrongly warned about containers being too small,
+and the “My routes” table stuck out over the edge on phones. Long sessions (`stabil.py`, Classic and Leitstand): 65 of
+65 passed, run before the last small changes (version number, one dictionary entry, the demo's sample data). The
+operation test of Typ-79-C (`typ79/bedienung.cjs`), landscape and portrait, 213 of 213 each: the new keys can be hit
+as well. The Windows program builds. Looked at: list, route window, filters and “My routes” in all three views, and
+the phone width. On the combined state with 5.15.2, 5.16.0 and 5.17.0, once after merging: all tests of the program,
+the Windows build, `handel/rundreise.py` (152 of 152), the operation test of Typ-79-C (landscape and portrait, 246 of
+246 each, since 5.17.0 including the reduced combat view) and the stability of Classic and Leitstand (65 of 65), all
+without a finding. The tests of the three other versions (`gefecht/gefecht.cjs`, `gefecht/ansichten.py`,
+`stabil/warnung.py`, the provenance tests outside the program) ran on their state and were not repeated afterwards: in
+the source of the views, trading and the three versions only meet in the line with the version number, and new names,
+style rules and dictionary entries do not overlap. This was looked up. The preview pictures of Typ-79-C were generated
+anew with the new number. The other checks of the views (painting in pieces and quiet state of Typ-79-C, chooser at
+startup, figure, damage, setup) did not run: only the “Trading” tab and its windows changed.
 
 Not tested: trading from 5.18 with the real game: whether the measured duration from a real `Game.log` is right (I
 staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
-that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says
-about automatic loading and container sizes matches what the terminals in the game really offer. How well the
-estimated empty return of a measured leg fits will only show in practice. Also not tested: the new features of 5.15
-under real Windows: whether the data protection interface (DPAPI) protects and
+that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says about
+automatic loading and container sizes matches what the terminals in the game really offer. How well the estimated
+empty return of a measured leg fits will only show in practice. Also not tested: the reduced combat view (5.17) with
+the real game: whether the arrangement delivers in a fight what it promises, and whether the default limits fit
+(shield per side 40 and 15 percent, hull 80 and 40, decoys 12 and 5, noise 2 and 0, boost 35 and 15). Also open is
+what the game reports for “Weapons ready” with heat or an empty capacitor, which is why no limit colors it. How much
+frame rate the new sheet of Typ-79-C costs or saves on the gaming PC has not been measured with a real graphics card
+(without one it saves on painting and uploading, not on the 3D chain). Also not tested: the provenance check when
+updating (5.16) under real Windows and the way it runs for you. The first update that is really checked is the one
+from 5.16.0 to the version after it: versions before 5.16.0 do not check anything yet. Three things were not possible
+from my test machine, because my access signs every request to GitHub and blocks two servers: a request without
+signing in, the real storage GitHub will point to in future, and the comparison of the built-in trust data with
+Sigstore's current state. They run in the workflow “Prüfen” on GitHub instead (see above). The program rejects
+attestations in the successor of the transparency log (Rekor v2); there is none for this repository yet that could
+show it. The new step in “Version veröffentlichen” runs for the first time with this version: that the version exists
+means it passed. Also not tested: the new features of 5.15 under real Windows: whether the data protection interface
+(DPAPI) protects and
 opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
 connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
 game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle
@@ -1876,7 +2143,8 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
   This protects when the files fall into other hands, not against programs running under your own account. If a
   system offers no protection, they are stored in plain text as before, and the options say so under “Program”.
 - **Internet:** GitHub is asked for updates and UEX for prices. Both see your IP address, as any website does, and both
-  can be switched off, already in the setup on the first start. No game data is sent.
+  can be switched off, already in the setup on the first start. No game data is sent. When you install an update, the
+  program also asks GitHub for the package's provenance attestation (since 5.16.0), naming only the package's checksum.
 - **Discord** is contacted only if you set it up. Names from the voice channel are shown, not stored.
 
 Questions, problems and privacy: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Everything there is public, so do
@@ -1909,7 +2177,8 @@ SC Cockpit is a free hobby project. It is provided as is, and you use it at your
 See the `lizenzen` folder: telemetry interface (Cloud Imperium, SDK license), fonts B612, B612 Mono,
 Orbitron and Saira, for Typ 79 also Michroma, Oxanium, Saira Stencil One, Share Tech Mono and the digit font SCSegment
 taken from DSEG7 (all SIL Open Font License), three.js for the graphics of Typ 79 (MIT), systray (Apache 2.0),
-go-qrcode (MIT), golang.org/x/sys and Go (BSD). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
+go-qrcode (MIT), golang.org/x/sys and Go (BSD), the Sigstore trust data for the provenance check (Apache 2.0,
+`SIGSTORE.txt`). Reading trade lines follows StarCargoTracker (MIT). Prices: UEX. The program icon is drawn by myself. No graphics, logos or
 icons from the game are used. The top views of the ships are simplified drawings of my own without approval by
 Cloud Imperium (`UMRISSE.txt`). The figure under “On foot” is a drawing of my own: the combat suit is my own design,
 the body shape comes from the public-domain base mesh of the MakeHuman project (CC0 1.0, `FIGUR.txt`, in German).

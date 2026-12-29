@@ -24,8 +24,12 @@ source code, file names, switches and the workflows under Actions are German and
    CAPITALS first, then capitalise: `T(text).toUpperCase()`.
 4. After changes to the data stream, to trading or to a view: `python3 pruefwerkzeug/stabil/stabil.py`. It checks on
    Classic and Leitstand what has applied to long sessions since 5.4, see `pruefwerkzeug/stabil/README.md`. It does
-   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`.
-5. After changes to the trade routes, their filters or the windows of the trading tab, also run
+   not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`. After changes to the missile warning, the
+   “Weapons” window or the connection notice also run `python3 pruefwerkzeug/stabil/warnung.py` (all three views,
+   German and English).
+5. After changes to `herkunft.go`, `herkunft_laden.go`, to `version.yml` or to the environment `freigabe`: read “The
+   program checks the provenance attestation” first. It says what locks every program from 5.16.0 on out of updates.
+6. After changes to the trade routes, their filters or the windows of the trading tab, also run
    `python3 pruefwerkzeug/handel/rundreise.py` (all three views, German and English, without game and without internet).
 
 Patches against a package apply in the main folder with `git apply -p1`.
@@ -189,6 +193,32 @@ messages, the program's log, the names of files, fields and switches, and the wo
   sequence under “Hit from the side” (Classic and Leitstand: `demoZeige('treffer')` jumps to the hit scene of the
   demo; Typ-79-C: `DEMO.treffer`, for test pictures `DEMO.trefferFest`). The rule is tested without a browser with
   `pruefwerkzeug/schaden/schaden.cjs`, the path from the game to the picture with `schaden/ansichten.py`.
+- Reduced combat view (since 5.17.0, a test feature, off by default): the switch, the warning thresholds and the
+  change of the hull exist once in `ui/gemeinsam.js` (`GEFECHT`) and apply to all three views. The profile holds
+  `gefecht = {an: 0|1, s: {id: [yellow, red]}}`; if a limit is missing or makes no sense, the default from
+  `GEFECHT.SCHWELLEN` applies. Each view calls `GEFECHT.neu(fahrzeug)` once per data packet and, when drawing, asks
+  `GEFECHT.stufe(id, value)` (0 inconspicuous, 1 yellow, 2 red; what is compared is the rounded number shown on the
+  screen) and `GEFECHT.rumpfGang()` (percentage points over the last ten seconds). The thresholds only colour the
+  reduced view; all other windows keep their fixed limits. No threshold colours “Weapons ready”: what `readyToFire`
+  reports with heat or an empty capacitor has not been observed in the real game. No state depends on colour alone: a
+  conspicuous field gets a marker that blinks at most once a second when red, in Typ-79-C every shield side does too
+  (during a missile warning the whole screen is red there). Where the views show it: Classic has templates of its own
+  for Combat and Turret (`TPL_H` and `TPL_Q`, `combatG` and `turretG`; `vk(view)` gives the key under which selection
+  and arrangement are also stored in the profile), the window `gef` (“Combat values”, `renderGef`) and the large
+  version of “Shields and damage” (`#def.gross`, set by `gefOrt()` as long as the window is large enough for it; then
+  the messages also appear in its free corner). The Leitstand shows the sheet `GEF` instead of the sheets Combat and
+  Turret (`blattVon`, fields `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret
+  `gefechtTurm`) before the familiar one, drawn by `GRAFIK.gefecht`; while it is shown, the window “Ship” holds the
+  small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
+  (`GEFECHT_KOPF`). If the game is silent for more than ten seconds (`LEUCHTEN.alt()`, since 5.15.2), no display gives
+  an all-clear: where “No threat” or “No warning light on” would otherwise stand, it says “No data” (Classic and
+  Leitstand in `renderThreat` and `renderGef`, Typ-79-C through `datenAlt()` in `daten/modell.js`, also in the missile
+  warner of the familiar sheet). The options (`ui/optionen.js`, section “Test features”) set the switch and the
+  thresholds themselves and then call the view's `gefecht.neu('an')` or `gefecht.neu('schwelle')`. The English texts
+  are in `ui/i18n/en_gefecht.json`. In the test tools (`window.PROBE`) `rumpfGang()` is fixed, to `PROBE.gang` or to
+  zero, so that every picture stays repeatable. The rule is tested without a browser with
+  `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
+  test feature gets its switch in the same section.
 - Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
   those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
   reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves
@@ -226,7 +256,8 @@ messages, the program's log, the names of files, fields and switches, and the wo
   the tab with `?view=inter`. This is tested with `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Since 5.13.0 the options are one shared menu for all three views: the building block `OPT` in `ui/optionen.js` (bar
   at the right edge, jump bar, sections in a fixed order: Profile, Language, View, Windows, Arrangement, Automatic
-  switching, Appearance, Animations, Controls, Notices, Connection and demo, Program, Discord, Updates, Info). Each
+  switching, Appearance, Animations, Controls, Notices, Test features, Connection and demo, Program, Discord, Updates,
+  Info). Each
   view registers with `OPT.start` and supplies only what it has itself and how its values are read and set: Classic
   and Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in `v2/optionen.js` (Windows, Arrangement and
   Automatic switching are missing there). A switch that all should have goes into `ui/optionen.js`, its English texts
@@ -474,7 +505,8 @@ into the folder `messung`. Times are local time of the PC without a zone.
    to `main`.
 3. On GitHub under Actions, start “Version veröffentlichen”. The run stops and waits for the approval: on the page of
    the run “Review deployments”, tick `freigabe`, “Approve and deploy”. After that it tests, builds both packages,
-   attests their provenance and creates tag and release (see “Approval and provenance”).
+   attests their provenance, has the new program and the one of the latest version so far check the packages, and
+   creates tag and release (see “Approval and provenance” and “The program checks the provenance attestation”).
 
 From then on, every SC Cockpit from 5.4 offers the version. `./paket.sh` builds the same packages into `dist/` for
 trying out.
@@ -530,7 +562,8 @@ provenance, signed through Sigstore, stored in the repository under Actions, “
 the permissions `id-token: write` and `attestations: write`. The run then verifies both packages with
 `gh attestation verify` in the strict form from `SECURITY.md` (only this workflow, only from `main`), up to four times
 15 seconds apart. If the attestation or the verification fails, nothing is published. Whoever renames the file
-`version.yml` adjusts the call in the run and in `SECURITY.md`.
+`version.yml` adjusts the call in the run and in `SECURITY.md`, and locks every program from 5.16.0 on out of updates
+(next section).
 
 Users check a downloaded package like this (stated in `SECURITY.md`, `LIESMICH.md` and `README.md`):
 
@@ -538,8 +571,9 @@ Users check a downloaded package like this (stated in `SECURITY.md`, `LIESMICH.m
 gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit
 ```
 
-The update function still checks size and SHA-256 checksum, not the attestation. For immutable versions GitHub also
-stores an attestation of its own (visible through the API under `attestations/sha256:<checksum>`). The matching
+Since 5.16.0 the update function checks the attestation as well, with the project's own source code (next section).
+For immutable versions GitHub also stores an attestation of its own (visible through the API under
+`attestations/sha256:<checksum>`; the program asks for provenance statements only and does not see it). The matching
 command `gh release verify-asset` did not find it for v5.15.0 on 29.12.2026 (“no attestations found for tag”,
 gh 2.89.0): it looks for the commit ID as SHA-1, and this repository counts with SHA-256. That is why the guide does
 not mention it.
@@ -547,6 +581,131 @@ not mention it.
 State 29.12.2026: the test of the script and the check of the workflows with `actionlint` have passed. The approval
 has been tried on the real GitHub (“Alte Versionen verbergen” with “Nur nachsehen”: the run waited, and the log names
 reviewer and approval). The attestation step and its verification run on GitHub for the first time with 5.15.1.
+
+### The program checks the provenance attestation (since 5.16.0)
+
+Since 5.16.0 the update function installs a package only if its provenance attestation is valid (`einbauen` in
+`update.go`): after downloading, before unpacking and before the trial run. What users see of this is in `README.md`
+under “Updates”; what is checked and where the limits are is in `SECURITY.md`.
+
+**How it is built.**
+
+- `herkunft_laden.go` asks GitHub for the attestations for the checksum of the downloaded package
+  (`/repos/<repository>/attestations/sha256:<checksum>?per_page=30&predicate_type=provenance`), without signing in and
+  without naming an API version: without one, GitHub answers with the oldest version it still supports, and it
+  rejects a pinned version once that version has ended (410). Up to version 2022-11-28 the attestation is in the
+  answer (`bundle`); from 2026-03-10 on there is only an address (`bundle_url`) where it is stored packed with Snappy.
+  The program handles both and carries its own unpacker for that.
+- `herkunft.go` checks without network and with Go's standard library only. The header of the file describes every
+  step and where the check is stricter than Sigstore's library: form of the attestation (Sigstore bundle 0.3, DSSE,
+  in-toto Statement v1, SLSA Provenance v1), certificate against the certificate authority, entry in the certificate
+  transparency log, entry in the transparency log (Rekor v1: signed time and proof against a signed state of the
+  log), signature, statements in the certificate, name and checksum of the package.
+- `herkunft/trusted_root.json` is the copy of Sigstore's trust data. It is embedded in the program
+  (`lizenzen/SIGSTORE.txt`).
+- The four messages for users are at the top of `herkunft_laden.go`, their translation in
+  `quelltext/ui/i18n/en_update.json`. On purpose they do not name the reason more precisely. That is in the log.
+- No library in the program: `sigstore-go` would bring about 65 modules and roughly 11 MB. It is only in the test
+  tool `pruefwerkzeug/herkunft-orakel`.
+
+**What is fixed.** The program accepts only what is signed exactly like this (`herkunftVorgabe` in `herkunft.go`):
+
+| Statement in the certificate | Value | follows from |
+|---|---|---|
+| Issuer of the identity | `https://token.actions.githubusercontent.com` | GitHub Actions |
+| Workflow that signs, and workflow that was started | `.github/workflows/version.yml` of this repository at `refs/heads/main` | name and place of the file |
+| Repository | `https://github.com/thedeadflint-cpu/sc-cockpit`, number `1507864780` | name and fixed number at GitHub |
+| Branch | `refs/heads/main` | `if:` on the job |
+| Runner | `github-hosted` | `runs-on: ubuntu-latest` |
+| Environment | `freigabe` | `environment:` on the job |
+
+Other fields in the certificate do not count. The fields the certificate authority (Fulcio) knew on 29.12.2026
+(numbers 8 to 24, `fulcioBekannt` in `herkunft.go`) must be readable. Whatever it adds later is skipped by the
+program, whatever its form: this way a new field does not lock older programs out.
+
+These values are inside every program from 5.16.0 on and can no longer be changed there. Whoever renames the
+workflow, moves the attestation into another workflow or a job without the environment, renames the environment,
+switches to self-hosted runners, or renames, transfers or recreates the repository locks all of these programs out
+of updating by click: they report “could not be confirmed” and need the manual way once. The test
+`TestHerkunftFestgelegt` keeps these values and `version.yml` together and turns red otherwise. Whoever continues
+the repository under their own name and publishes their own versions points `updateRepo` (`update.go`) and these
+values at themselves.
+
+**Refreshing the trust data.** The step “Vertrauensdaten für den Herkunftsnachweis sind auf dem Stand von Sigstore”
+in `pruefen.yml` turns red as soon as Sigstore changes its data, and names what is new or gone
+(`.github/herkunft/wurzel_pruefen.py`). Then:
+
+1. Get the new file: `targets/trusted_root.json` from https://github.com/sigstore/root-signing. Compare it with a
+   second source that verifies Sigstore's signatures: the first line of `gh attestation trusted-root` must have the
+   same content.
+2. Look at what has changed. A key with an end date or a new entry is the usual case. If the key of
+   `rekor.sigstore.dev` or the certificate authority is suddenly missing, find out why first.
+3. Replace `quelltext/bridge/herkunft/trusted_root.json` unmodified. Enter the checksum in `wurzelSumme`
+   (`herkunft_test.go`) and in `lizenzen/SIGSTORE.txt`, there also the date. If `TestHerkunftWurzel` counts other
+   logs or authorities than before, adjust the numbers there.
+4. `go test ./...` and the cross-check (below). `TestHerkunftEcht` must still pass: then the real attestation of
+   5.15.1 is valid with the new data too.
+5. Publish soon. The new copy only helps programs that already have it when the first attestation with a new key is
+   created. How much time lies in between is up to Sigstore.
+
+**Tests.** In `quelltext/bridge`: `herkunft_test.go` (the real attestation of 5.15.1 and its falsifications, plus a
+rebuilt certificate authority with its own logs for everything that cannot be staged on the real attestation) and
+`herkunft_laden_test.go` (answers from GitHub, unpacker, the call `-herkunft`, integration into the update). The test
+data are in `testdata/herkunft`. The cross-check presents the same cases to the library `sigstore-go` and fails if
+the program accepts something the library rejects:
+
+```
+(cd pruefwerkzeug/herkunft-orakel && go build -o /tmp/herkunft-orakel .)
+cd quelltext/bridge && SCC_ORAKEL=/tmp/herkunft-orakel go test -count=1 -run '^TestHerkunftOrakel$' -v .
+```
+
+Without `SCC_ORAKEL` the test skips itself. The oracle is a Go module of its own and downloads the library when it
+is built (about 65 modules). It is not part of the program and is not in any package.
+
+**Checking by hand.** `sc-cockpit -herkunft <package file>` checks a file the way the update would and exits with 0
+(confirmed), 1 (not confirmed) or 2 (cannot be checked, for example because something could not be loaded). With
+`-nachweis <file>` the answer from GitHub comes from a file. On Windows the program shows nothing while doing so (it
+has no console); only the exit code counts.
+
+**Workflows.** `pruefen.yml` has four steps for this: the tests of the three scripts in `.github/herkunft`, the
+cross-check with the library, the program from this state against the packages of the latest published version on
+the real GitHub (`programm_prueft.sh --neueste`: with the attestation in the answer, from the address named, and
+without signing in, plus a modified package that must be rejected), and the comparison of the trust data.
+`version.yml` calls two scripts after attesting and before publishing:
+
+- `programm_prueft.sh --mild`: the program from the new package checks both new packages.
+- `vorversion_prueft.sh`: the program from the latest version so far checks them as well. Before that, the new
+  program confirms where that version comes from; otherwise its program is not run. A published version before
+  5.16.0 does not check anything yet, so the question does not arise.
+
+If either program rejects, nothing is published. This way, something is noticed before publishing that otherwise
+only the users would notice: a version that cannot be installed by click.
+
+**If “Update-Funktion erkennt den Nachweis an” fails.** Nothing has been published then, and a new run needs a new
+approval. The log of the step names the reason the program found.
+
+- The workflow or the environment was changed: undo it (see “What is fixed”).
+- `actions/attest` issues something in a new release that the program does not know, for example an entry in the
+  successor of the transparency log (Rekor v2). Then pin the step in `version.yml` to the state that attested
+  5.15.1: `uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6`. Extend the check in a later version, and
+  only lift the pin once that version has spread.
+- Sigstore signs with a key the copy does not know: refresh the trust data. That helps the new program, not the
+  programs users already have.
+- Only the latest version so far rejects, and there is no other way: enter the number of the new version in
+  `.github/herkunft/bruch`. The run then publishes anyway and warns. The changelog and “Updates” in the guides must
+  say that older versions have to download the new one by hand once. The entry applies to this one number only, and
+  the test tolerates no other number there.
+
+**Open.** The program knows only Rekor v1 and does not read timestamps from a timestamp authority. The trust data
+already name the successor (Rekor v2); on 29.12.2026 GitHub did not use it for its attestations yet. Before GitHub
+switches, the check needs both, and the version with it must have spread beforehand. Fetching the trust data
+themselves through TUF, as `gh` does, would be the way to prepare old programs for new keys. That is not built: it
+would need more source code for TUF and a connection to one more server.
+
+State 29.12.2026: the tests and the cross-check pass (114 cases, 112 of them also went to the library; in 27 the
+program is stricter, in none more lenient). A real update from a program of this state to the published 5.15.1 ran
+under Linux and with the Windows program under Wine, plus forged packages and failing services against a rebuilt
+GitHub. What remained open is listed in `README.md` under “State of testing”.
 
 ### Moving a tag (“Marke umsetzen”)
 

@@ -162,6 +162,7 @@ const UPD = {
   text(st) {
     if (st.phase === 'suchen') return T('Suche nach Updates …');
     if (st.phase === 'laden') return Tf('Update wird geladen: {0} %', st.prozent || 0);
+    if (st.phase === 'pruefen') return T('Herkunft des Pakets wird geprüft …');
     if (st.phase === 'neustart') return T('SC Cockpit startet neu …');
     const f = st.fehler ? T(st.fehler) + ' ' : '';
     if (st.neu) return f + Tf('Version {0} ist da, installiert ist {1}.', st.neu, SCC.v);
@@ -317,16 +318,25 @@ const PLATZ = {
 // Ein Fahrzeug ohne Flugmodus zeigt sie immer. Abgeschaltete Triebwerke („aus“) sind keine Störung und bleiben sichtbar.
 // Alle anderen Leuchten bleiben, wie das Spiel sie meldet. Das gilt ausdrücklich auch für den gelben Hinweis der Waffen,
 // den das Spiel selbst bei bereiten Waffen schaltet: Er soll dastehen wie im Cockpit des Spiels.
+// Seit 5.15.2 gilt eine zweite Regel: Die Raketenwarnung zählt nur, solange das Spiel sendet. Zehn Sekunden nach dem letzten
+// Datenpaket weiß niemand mehr, ob die Rakete noch kommt, und die Leuchte gilt als unauffällig, bis das Spiel sich wieder meldet.
 const LEUCHTEN = {
-  nach: 3000, bis: 0, schubRuht: false,
+  nach: 3000, bis: 0, schubRuht: false, t: 0, STILL: 10000,
+  alt() { return this.t > 0 && performance.now() - this.t > this.STILL; }, // das letzte Datenpaket ist älter als zehn Sekunden
   neu(vs) { // einmal je Datenpaket
     const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
+    this.t = jetzt;
     const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
     if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
     this.schubRuht = nav || jetzt < this.bis;
   },
   // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
-  meld(vs) { const a = vs && vs.annunciators; return a && this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')) ? Object.assign({}, a, {thr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a || null; }
+  // und „misl“, sobald das Spiel zehn Sekunden schweigt
+  meld(vs) {
+    const a = vs && vs.annunciators; if (!a) return null;
+    const thr = this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')), msl = /MINOR|MAJOR/.test(String(a.misl || '')) && this.alt();
+    return thr || msl ? Object.assign({}, a, thr ? {thr: 'ANNUNCIATOR_STATE_NOMINAL'} : null, msl ? {misl: 'ANNUNCIATOR_STATE_NOMINAL'} : null) : a;
+  }
 };
 
 // ---------------------------------------------------------------- Schaden am Schiffsbild
@@ -437,6 +447,63 @@ const SCHADEN = {
     if (s === 'voll' && n) for (const k of n === 4 ? 'vhlr' : 'vh') { const w = Math.min(1, D[k] * n), st = w >= this.ROT ? 2 : w >= this.HINWEIS ? 1 : 0; seiten.push({k, w, st}); kenn += st; if (st) da = true; }
     for (const k of this.ANLAGEN) { const a = this.an[k]; kenn += '' + a.st + (a.aus ? 'a' : '') + (a.blink ? 'b' : ''); }
     return {voll: s === 'voll', an: this.an, rumpf: this.hp, n, seiten, da, ohne: this.hp === null ? 0 : n === 4 ? D.o : n === 2 ? D.o + D.l + D.r : 1 - this.hp, kenn};
+  }
+};
+
+// ---------------------------------------------------------------- Testfunktion: reduzierte Kampfansicht
+/* Reduzierte Kampfansicht mit einstellbaren Warnschwellen (seit 5.17.0, eine Testfunktion: ab Werk aus). Eingeschaltet zeigen
+   „Kampf“ und „Turret“ in jeder Ansicht wenige große Werte: das Schiff mit seinen Schildflächen groß in der Mitte, daneben Rumpf,
+   Schild, Waffen, Flugmodus, Täuschkörper und Boost, den Raketenwarner klein daneben. Hier steht, was für alle Ansichten gleich
+   ist: der Schalter, die Warnschwellen und die Veränderung des Rumpfs. Schalter und Schwellen gehören zum Profil (PROF.d.gefecht)
+   und gelten damit in allen Ansichten dieses Profils.
+   Eine Schwelle hat zwei Grenzen: Ab „gelb“ (Wert gleich oder darunter) steht der Wert in der Farbe der Hinweise, ab „rot“ in
+   der Farbe der Störungen. Rot liegt nie über Gelb. Die Schwellen färben nur die reduzierte Kampfansicht: Alle anderen Fenster
+   behalten ihre festen Grenzen.
+   Ob Waffen bereit sind, färbt keine Schwelle. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am echten
+   Spiel noch nicht beobachtet, und den gelben Hinweis der Waffen schaltet es selbst bei bereiten Waffen (siehe LEUCHTEN).
+   Die Ansichten rufen neu() einmal je Datenpaket und fragen beim Zeichnen stufe() und rumpfGang().
+   Geprüft wird die Regel ohne Browser mit pruefwerkzeug/gefecht/gefecht.cjs, der Weg vom Spiel bis ins Bild mit gefecht/ansichten.py. */
+const GEFECHT = {
+  // Kennung, Name, Einheit, gelb ab, rot ab (Vorgabe), größte Eingabe
+  SCHWELLEN: [['schild', 'Schild je Seite', '%', 40, 15, 100], ['rumpf', 'Rumpf', '%', 80, 40, 100], ['decoy', 'Decoys', '', 12, 5, 999], ['noise', 'Noise', '', 2, 0, 999], ['boost', 'Boost', '%', 35, 15, 100]],
+  SPANNE: 10000, // Veränderung des Rumpfs: über die letzten zehn Sekunden
+  spur: [], cls: '',
+  d() { const d = PROF.d.gefecht; return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; },
+  an() { return this.d().an === 1; },
+  schalte(an) { PROF.d.gefecht = Object.assign({}, this.d(), {an: an ? 1 : 0}); PROF.save(); },
+  // Die zwei Grenzen einer Schwelle: [gelb ab, rot ab]. Fehlt eine im Profil oder ist sie unsinnig, gilt die Vorgabe.
+  schwelle(k) {
+    const v = this.SCHWELLEN.find(q => q[0] === k); if (!v) return [-1, -1];
+    const s = this.d().s, e = s && Array.isArray(s[k]) ? s[k] : [], gut = (x, sonst) => typeof x === 'number' && isFinite(x) && x >= 0 && x <= v[5] ? Math.round(x) : sonst;
+    const gelb = gut(e[0], v[3]); return [gelb, Math.min(gut(e[1], v[4]), gelb)];
+  },
+  // Eine Grenze setzen (i: 0 gelb, 1 rot). Die andere rückt mit, damit Rot nie über Gelb liegt. Eine leere oder unlesbare Eingabe ändert nichts.
+  setze(k, i, wert) {
+    const v = this.SCHWELLEN.find(q => q[0] === k), n = typeof wert === 'number' || typeof wert === 'string' ? Math.round(+wert) : NaN;
+    if (!v || (i !== 0 && i !== 1) || String(wert).trim() === '' || !isFinite(n)) return;
+    const d = this.d(), sw = this.schwelle(k); sw[i] = Math.max(0, Math.min(v[5], n));
+    if (sw[1] > sw[0]) sw[1 - i] = sw[i];
+    PROF.d.gefecht = Object.assign({}, d, {s: Object.assign({}, d.s, {[k]: sw})}); PROF.save();
+  },
+  // Alle Schwellen zurück auf die Vorgabe
+  zurueck() { const d = Object.assign({}, this.d()); delete d.s; PROF.d.gefecht = d; PROF.save(); },
+  istVorgabe() { return this.SCHWELLEN.every(v => { const s = this.schwelle(v[0]); return s[0] === v[3] && s[1] === v[4]; }); },
+  // Stufe eines Werts: 0 unauffällig, 1 gelb, 2 rot. Was das Spiel nicht meldet, bleibt unauffällig. Verglichen wird die ganze Zahl,
+  // die auch auf dem Schirm steht: Zeigt die Anzeige „15“, gilt die Grenze 15 als erreicht.
+  stufe(k, v) { if (typeof v !== 'number' || !isFinite(v)) return 0; const s = this.schwelle(k), r = Math.round(v); return r <= s[1] ? 2 : r <= s[0] ? 1 : 0; },
+  // Einmal je Datenpaket, mit dem Zustand des Fahrzeugs: merkt sich den Rumpf der letzten zehn Sekunden
+  neu(vs) {
+    const hp = vs && typeof vs.health === 'number' && isFinite(vs.health) ? Math.max(0, Math.min(1, vs.health)) * 100 : null, cls = vs ? String(vs.className || '') : '', jetzt = performance.now(), S = this.spur;
+    if (hp === null || cls !== this.cls) { S.length = 0; this.cls = cls; if (hp === null) return; }
+    S.push([jetzt, hp]); while (S.length > 1 && jetzt - S[0][0] > this.SPANNE) S.shift();
+  },
+  // Veränderung des Rumpfs in ganzen Prozentpunkten über die letzten zehn Sekunden (negativ: Verlust). null ohne Fahrzeug.
+  // In den Prüfwerkzeugen (window.PROBE) steht sie fest, auf PROBE.gang oder auf null Punkten: Sie hängt an der echten Uhr,
+  // und jedes Bild dort soll wiederholbar bleiben.
+  rumpfGang() {
+    const S = this.spur; if (!S.length) return null;
+    const probe = typeof window === 'object' && window ? window.PROBE : null;
+    return probe ? Math.round(+probe.gang || 0) : Math.round(S[S.length - 1][1] - S[0][1]);
   }
 };
 
@@ -619,6 +686,12 @@ const ABWEHR = {
       if (!bekannt) return ['Gegenmaßnahmen meldet das Spiel nur an einem Platz mit Waffensteuerung.'];
       A.push(hatN && hatD ? 'Bei einer Warnung: erst Noise, dann Decoys in kurzen Stößen.' : hatD ? 'Bei einer Warnung: Decoys in kurzen Stößen und ausweichen.' : hatN ? 'Bei einer Warnung: Noise setzen und ausweichen.' : 'Keine Gegenmaßnahmen an Bord. Bei einer Warnung bleibt nur Ausweichen.');
       if (cm.d !== undefined && cm.d < 8) A.push('Decoys gehen zur Neige. Nach der Landung aufmunitionieren.');
+      return A;
+    }
+    // Nur aufgeschaltet (Stufe 1): bereithalten statt auswerfen, damit kein Täuschkörper verschwendet wird (seit 5.15.2; vorher dieselben Schritte wie im Anflug)
+    if (stufe === 1) {
+      A.push(hatD || hatN ? 'Noch keine Rakete im Anflug: Täuschkörper bereithalten.' : bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : 'Täuschkörper bereithalten.');
+      if (hatD || hatN || !bekannt) A.push('Auf Ausweichen vorbereiten.');
       return A;
     }
     if (!hatD && !hatN) A.push(bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : 'Gegenmaßnahmen auswerfen, falls vorhanden.');

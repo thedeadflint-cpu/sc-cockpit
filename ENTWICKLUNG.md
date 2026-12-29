@@ -24,7 +24,11 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
 4. Nach Änderungen am Datenstrom, am Trading oder an einer Ansicht: `python3 pruefwerkzeug/stabil/stabil.py`.
    Es prüft an Klassik und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
    `pruefwerkzeug/stabil/LIESMICH.md`. Typ-79-C kennt es noch nicht; dafür gibt es `pruefwerkzeug/typ79`.
-5. Nach Änderungen am Handelspotenzial, an seinen Filtern oder an den Fenstern des Trading-Reiters zusätzlich
+   Nach Änderungen an der Raketenwarnung, am Fenster „Waffen“ oder am Hinweis zur Verbindung dazu
+   `python3 pruefwerkzeug/stabil/warnung.py` (alle drei Ansichten, Deutsch und Englisch).
+5. Nach Änderungen an `herkunft.go`, `herkunft_laden.go`, an `version.yml` oder an der Umgebung `freigabe`: erst
+   „Das Programm prüft den Herkunftsnachweis“ lesen. Dort steht, was alle Programme ab 5.16.0 von Updates aussperrt.
+6. Nach Änderungen am Handelspotenzial, an seinen Filtern oder an den Fenstern des Trading-Reiters zusätzlich
    `python3 pruefwerkzeug/handel/rundreise.py` (alle drei Ansichten, Deutsch und Englisch, ohne Spiel und ohne Internet).
 
 Patches gegen ein Paket passen im Hauptordner mit `git apply -p1`.
@@ -184,6 +188,32 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   führt unter „Treffer von der Seite“ einen Ablauf vor (Klassik und Leitstand: `demoZeige('treffer')` springt in die
   Trefferszene der Demo; Typ-79-C: `DEMO.treffer`, für Prüfbilder `DEMO.trefferFest`). Geprüft wird die Regel ohne
   Browser mit `pruefwerkzeug/schaden/schaden.cjs`, der Weg vom Spiel bis ins Bild mit `schaden/ansichten.py`.
+- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion, ab Werk aus): Schalter, Warnschwellen und die Veränderung
+  des Rumpfs stehen einmal in `ui/gemeinsam.js` (`GEFECHT`) und gelten für alle drei Ansichten. Im Profil steht
+  `gefecht = {an: 0|1, s: {kennung: [gelb, rot]}}`; fehlt eine Grenze oder ist sie unsinnig, gilt die Vorgabe aus
+  `GEFECHT.SCHWELLEN`. Jede Ansicht ruft `GEFECHT.neu(fahrzeug)` einmal je Datenpaket und fragt beim Zeichnen
+  `GEFECHT.stufe(kennung, wert)` (0 unauffällig, 1 gelb, 2 rot; verglichen wird die gerundete Zahl, die auf dem Schirm
+  steht) und `GEFECHT.rumpfGang()` (Prozentpunkte über die letzten zehn Sekunden). Die Schwellen färben nur die
+  reduzierte Ansicht, alle anderen Fenster behalten ihre festen Grenzen. „Waffen bereit“ färbt keine Schwelle: Was
+  `readyToFire` bei Hitze oder leerem Kondensator meldet, ist am echten Spiel nicht beobachtet. Kein Zustand hängt
+  allein an der Farbe: Ein auffälliges Feld bekommt eine Marke, die bei Rot höchstens einmal je Sekunde blinkt, in
+  Typ-79-C auch jede Schildseite (unter einer Raketenwarnung ist dort der ganze Schirm rot). Wo die Ansichten sie
+  zeigen: Die Klassik hat für Kampf und Turret eigene Vorlagen (`TPL_H` und `TPL_Q`, `combatG` und `turretG`;
+  `vk(view)` nennt den Schlüssel, unter dem auch Auswahl und Anordnung im Profil stehen), das Fenster `gef`
+  („Kampfwerte“, `renderGef`) und die große Fassung von „Schilde und Schäden“ (`#def.gross`, gesetzt von `gefOrt()`,
+  solange das Fenster dafür groß genug ist; dann stehen auch die Meldungen in seiner freien Ecke). Der Leitstand zeigt
+  statt der Blätter Kampf und Turret das Blatt `GEF` (`blattVon`, Felder `rklage`, `rkwerte`, `rkboost`). Typ-79-C hat
+  das Blatt `gefecht` („Übersicht“, in Turret `gefechtTurm`) vor dem gewohnten, gezeichnet von `GRAFIK.gefecht`;
+  solange es gezeigt wird, steht im Fenster „Schiff“ der kleine Raketenwarner (`tausch()` in `typ/c.js`), und der
+  große Banner liegt über der Kopfzeile des Blatts (`GEFECHT_KOPF`). Schweigt das Spiel länger als zehn Sekunden
+  (`LEUCHTEN.alt()`, seit 5.15.2), gibt keine Anzeige Entwarnung: Wo sonst „Keine Bedrohung“ oder „Keine Warnleuchte
+  an“ stünde, steht „Keine Daten“ (Klassik und Leitstand in `renderThreat` und `renderGef`, Typ-79-C über `datenAlt()`
+  in `daten/modell.js`, auch im Raketenwarner des gewohnten Blatts). Die Optionen (`ui/optionen.js`, Abschnitt
+  „Testfunktionen“) setzen Schalter und Schwellen selbst und rufen danach `gefecht.neu('an')` oder
+  `gefecht.neu('schwelle')` der Ansicht. Die englischen Texte stehen in `ui/i18n/en_gefecht.json`. In den
+  Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild
+  wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel
+  bis ins Bild mit `gefecht/ansichten.py`. Eine weitere Testfunktion bekommt ihren Schalter im selben Abschnitt.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
@@ -221,8 +251,8 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Die Optionen sind seit 5.13.0 ein gemeinsames Menü für alle drei Ansichten: der Baustein `OPT` in `ui/optionen.js`
   (Leiste am rechten Rand, Sprungleiste, Abschnitte in fester Reihenfolge: Profil, Sprache, Ansicht, Fenster,
-  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Verbindung und Demo, Programm,
-  Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
+  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Testfunktionen, Verbindung und Demo,
+  Programm, Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
   ihre Werte gelesen und gesetzt werden: Klassik und Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in
   `v2/optionen.js` (dort fehlen Fenster, Anordnung und Automatischer Wechsel). Ein Schalter, den alle haben sollen,
   kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,
@@ -471,7 +501,9 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
    Windows-Ressource neu und braucht dafür das Werkzeug `rsrc`, siehe Kopf des Skripts. Einchecken, nach `main` bringen.
 3. Auf GitHub unter Actions „Version veröffentlichen“ starten. Der Lauf hält an und wartet auf die Freigabe: auf der
    Seite des Laufs „Review deployments“, Haken bei `freigabe`, „Approve and deploy“. Danach prüft er, baut beide
-   Pakete, bescheinigt ihre Herkunft und legt Marke und Release an (siehe „Freigabe und Herkunftsnachweis“).
+   Pakete, bescheinigt ihre Herkunft, lässt das neue Programm und das der bisher neuesten Version die Pakete prüfen
+   und legt Marke und Release an (siehe „Freigabe und Herkunftsnachweis“ und „Das Programm prüft den
+   Herkunftsnachweis“).
 
 Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselben Pakete zum Ausprobieren nach `dist/`.
 
@@ -527,7 +559,8 @@ Sperre gegen jeden, der schreiben darf, ist sie nicht. So steht es auch in `SECU
 braucht dafür die Rechte `id-token: write` und `attestations: write`. Danach prüft der Lauf beide Pakete mit
 `gh attestation verify` in der strengen Form aus `SECURITY.md` (nur dieser Ablauf, nur vom Stand `main`), bis zu
 viermal im Abstand von 15 Sekunden. Scheitert die Bescheinigung oder die Prüfung, wird nichts veröffentlicht. Wer die
-Datei `version.yml` umbenennt, passt den Aufruf im Lauf und in `SECURITY.md` an.
+Datei `version.yml` umbenennt, passt den Aufruf im Lauf und in `SECURITY.md` an und sperrt alle Programme ab 5.16.0
+von Updates aus (nächster Abschnitt).
 
 Nutzer prüfen ein geladenes Paket so (steht in `SECURITY.md`, `LIESMICH.md` und `README.md`):
 
@@ -535,15 +568,140 @@ Nutzer prüfen ein geladenes Paket so (steht in `SECURITY.md`, `LIESMICH.md` und
 gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit
 ```
 
-Die Update-Funktion prüft weiter Größe und SHA-256-Prüfsumme und nicht die Bescheinigung. Zu unveränderlichen
-Versionen legt GitHub außerdem selbst eine Bescheinigung ab (zu sehen über die Schnittstelle unter
-`attestations/sha256:<Prüfsumme>`). Der zugehörige Aufruf `gh release verify-asset` fand sie am 29.12.2026 für
+Seit 5.16.0 prüft auch die Update-Funktion die Bescheinigung, mit eigenem Quelltext (nächster Abschnitt). Zu
+unveränderlichen Versionen legt GitHub außerdem selbst eine Bescheinigung ab (zu sehen über die Schnittstelle unter
+`attestations/sha256:<Prüfsumme>`; das Programm fragt nur nach Herkunftsangaben und sieht sie nicht). Der zugehörige Aufruf `gh release verify-asset` fand sie am 29.12.2026 für
 v5.15.0 nicht („no attestations found for tag“, gh 2.89.0): Er sucht nach der Kennung des Commits als SHA-1, und
 dieses Repository zählt mit SHA-256. Darum nennt die Anleitung ihn nicht.
 
 Stand 29.12.2026: Die Probe des Skripts und die Prüfung der Abläufe mit `actionlint` sind bestanden. Die Freigabe ist
 am echten GitHub erprobt („Alte Versionen verbergen“ mit „Nur nachsehen“: Der Lauf wartete, und das Protokoll nennt
 Prüfer und Freigabe). Der Schritt zur Bescheinigung und ihre Nachprüfung laufen mit 5.15.1 zum ersten Mal auf GitHub.
+
+### Das Programm prüft den Herkunftsnachweis (seit 5.16.0)
+
+Seit 5.16.0 baut die Update-Funktion ein Paket nur ein, wenn sein Herkunftsnachweis gilt (`einbauen` in `update.go`):
+nach dem Laden, vor dem Auspacken und vor dem Probelauf. Was Nutzer davon sehen, steht in `LIESMICH.md` unter
+„Updates“, was geprüft wird und wo die Grenzen liegen, in `SECURITY.md`.
+
+**Bauweise.**
+
+- `herkunft_laden.go` fragt GitHub nach den Bescheinigungen zur Prüfsumme des geladenen Pakets
+  (`/repos/<Repository>/attestations/sha256:<Prüfsumme>?per_page=30&predicate_type=provenance`), ohne Anmeldung und
+  ohne Angabe einer Schnittstellenversion: Ohne Angabe antwortet GitHub mit der ältesten Version, die es noch führt,
+  eine fest genannte lehnt es nach ihrem Ende ab (410). Bis zur Version 2022-11-28 steht die Bescheinigung in der
+  Antwort (`bundle`), ab 2026-03-10 nur noch eine Adresse (`bundle_url`), unter der sie mit Snappy gepackt liegt. Das
+  Programm kann beides und bringt dafür einen eigenen Auspacker mit.
+- `herkunft.go` prüft ohne Netz und nur mit der Standardbibliothek von Go. Der Kopf der Datei beschreibt jeden
+  Schritt und wo die Prüfung strenger ist als die Bibliothek von Sigstore: Form der Bescheinigung (Sigstore-Bündel
+  0.3, DSSE, in-toto Statement v1, SLSA Provenance v1), Zertifikat gegen die Ausgabestelle, Eintrag im
+  Zertifikatsprotokoll, Eintrag im Transparenzprotokoll (Rekor v1: signierte Zeit und Beleg gegen einen signierten
+  Stand des Protokolls), Signatur, Angaben im Zertifikat, Name und Prüfsumme des Pakets.
+- `herkunft/trusted_root.json` ist die Kopie der Vertrauensdaten von Sigstore. Sie ist ins Programm eingebettet
+  (`lizenzen/SIGSTORE.txt`).
+- Die vier Meldungen für Nutzer stehen oben in `herkunft_laden.go`, ihre Übersetzung in
+  `quelltext/ui/i18n/en_update.json`. Sie nennen den Grund mit Absicht nicht genauer. Der steht im Protokoll.
+- Keine Bibliothek im Programm: `sigstore-go` brächte rund 65 Module und etwa 11 MB mit. Sie steckt nur im
+  Prüfwerkzeug `pruefwerkzeug/herkunft-orakel`.
+
+**Was festliegt.** Das Programm nimmt nur an, was genau so signiert ist (`herkunftVorgabe` in `herkunft.go`):
+
+| Angabe im Zertifikat | Wert | folgt aus |
+|---|---|---|
+| Aussteller der Kennung | `https://token.actions.githubusercontent.com` | GitHub Actions |
+| Ablauf, der signiert, und Ablauf, der gestartet wurde | `.github/workflows/version.yml` dieses Repositorys am Stand `refs/heads/main` | Name und Ort der Datei |
+| Repository | `https://github.com/thedeadflint-cpu/sc-cockpit`, Nummer `1507864780` | Name und feste Nummer bei GitHub |
+| Zweig | `refs/heads/main` | `if:` am Job |
+| Rechner | `github-hosted` | `runs-on: ubuntu-latest` |
+| Umgebung | `freigabe` | `environment:` am Job |
+
+Andere Angaben im Zertifikat zählen nicht. Lesbar sein müssen die Angaben, die die Ausgabestelle (Fulcio) am
+29.12.2026 kannte (Nummern 8 bis 24, `fulcioBekannt` in `herkunft.go`). Was sie später dazuschreibt, übergeht das
+Programm, gleich in welcher Form: So sperrt eine neue Angabe ältere Programme nicht aus.
+
+Diese Angaben stecken in jedem Programm ab 5.16.0 und lassen sich dort nicht mehr ändern. Wer den Ablauf umbenennt,
+das Bescheinigen in einen anderen Ablauf oder einen Job ohne die Umgebung verlegt, die Umgebung umbenennt, auf
+eigene Rechner wechselt oder das Repository umbenennt, überträgt oder neu anlegt, sperrt alle diese Programme vom
+Update per Klick aus: Sie melden „ließ sich nicht bestätigen“ und brauchen einmal den Weg von Hand. Der Test
+`TestHerkunftFestgelegt` hält die Vorgabe und `version.yml` zusammen und wird sonst rot. Wer das Repository unter
+eigenem Namen weiterführt und eigene Versionen herausgibt, setzt `updateRepo` (`update.go`) und die Vorgabe auf sich.
+
+**Vertrauensdaten auffrischen.** Der Schritt „Vertrauensdaten für den Herkunftsnachweis sind auf dem Stand von
+Sigstore“ in `pruefen.yml` wird rot, sobald Sigstore seine Daten ändert, und nennt, was neu ist oder wegfällt
+(`.github/herkunft/wurzel_pruefen.py`). Dann:
+
+1. Die neue Datei holen: `targets/trusted_root.json` aus https://github.com/sigstore/root-signing. Mit einer zweiten
+   Quelle vergleichen, die die Signaturen von Sigstore prüft: Die erste Zeile von `gh attestation trusted-root` muss
+   denselben Inhalt haben.
+2. Ansehen, was sich geändert hat. Ein Schlüssel mit Enddatum oder ein neuer Eintrag ist der übliche Fall. Fehlt
+   plötzlich der Schlüssel von `rekor.sigstore.dev` oder die Ausgabestelle, erst klären, warum.
+3. `quelltext/bridge/herkunft/trusted_root.json` unverändert ersetzen. Die Prüfsumme in `wurzelSumme`
+   (`herkunft_test.go`) und in `lizenzen/SIGSTORE.txt` eintragen, dort auch das Datum. Zählt `TestHerkunftWurzel`
+   andere Protokolle oder Stellen als bisher, die Zahlen dort anpassen.
+4. `go test ./...` und die Gegenprobe (unten). `TestHerkunftEcht` muss weiter bestehen: Dann gilt der echte Nachweis
+   von 5.15.1 auch mit den neuen Daten.
+5. Bald veröffentlichen. Die neue Kopie hilft nur Programmen, die sie schon haben, wenn die erste Bescheinigung mit
+   einem neuen Schlüssel entsteht. Wie viel Zeit dazwischen liegt, bestimmt Sigstore.
+
+**Tests.** In `quelltext/bridge`: `herkunft_test.go` (der echte Nachweis von 5.15.1 und seine Verfälschungen, dazu
+eine nachgebaute Ausgabestelle mit eigenen Protokollen für alles, was sich am echten Nachweis nicht stellen lässt)
+und `herkunft_laden_test.go` (Antworten von GitHub, Auspacker, Aufruf `-herkunft`, Einbau in das Update). Die
+Testdaten liegen in `testdata/herkunft`. Die Gegenprobe legt dieselben Fälle der Bibliothek `sigstore-go` vor und
+scheitert, wenn das Programm etwas annimmt, das sie ablehnt:
+
+```
+(cd pruefwerkzeug/herkunft-orakel && go build -o /tmp/herkunft-orakel .)
+cd quelltext/bridge && SCC_ORAKEL=/tmp/herkunft-orakel go test -count=1 -run '^TestHerkunftOrakel$' -v .
+```
+
+Ohne `SCC_ORAKEL` überspringt sich der Test. Das Orakel ist ein eigenes Go-Modul und lädt beim Bauen die Bibliothek
+(rund 65 Module). Es gehört nicht zum Programm und steht in keinem Paket.
+
+**Von Hand prüfen.** `sc-cockpit -herkunft <Paketdatei>` prüft eine Datei, wie es das Update täte, und endet mit 0
+(bestätigt), 1 (nicht bestätigt) oder 2 (nicht prüfbar, etwa weil sich etwas nicht laden ließ). Mit
+`-nachweis <Datei>` kommt die Antwort von GitHub aus einer Datei. Unter Windows zeigt das Programm dabei nichts an
+(es hat keine Konsole), nur das Ende zählt.
+
+**Abläufe.** `pruefen.yml` hat dafür vier Schritte: die Proben der drei Skripte in `.github/herkunft`, die
+Gegenprobe mit der Bibliothek, das Programm von diesem Stand gegen die Pakete der neuesten veröffentlichten Version
+am echten GitHub (`programm_prueft.sh --neueste`: mit der Bescheinigung in der Antwort, von der genannten Adresse und
+ohne Anmeldung, dazu ein verändertes Paket, das abgelehnt werden muss) und der Vergleich der Vertrauensdaten.
+`version.yml` ruft nach dem Bescheinigen und vor dem Veröffentlichen zwei Skripte auf:
+
+- `programm_prueft.sh --mild`: Das Programm aus dem neuen Paket prüft beide neuen Pakete.
+- `vorversion_prueft.sh`: Das Programm aus der bisher neuesten Version prüft sie auch. Vorher bestätigt das neue
+  Programm deren Herkunft, sonst wird ihr Programm nicht ausgeführt. Eine veröffentlichte Version vor 5.16.0
+  prüft noch nichts, dann entfällt die Frage.
+
+Lehnt eines der beiden Programme ab, wird nichts veröffentlicht. So fällt vor dem Veröffentlichen auf, was sonst
+erst die Nutzer merken: eine Version, die sich nicht per Klick einbauen lässt.
+
+**Wenn „Update-Funktion erkennt den Nachweis an“ scheitert.** Es ist dann nichts veröffentlicht, und ein neuer Lauf
+braucht eine neue Freigabe. Das Protokoll des Schritts nennt den Grund, den das Programm gefunden hat.
+
+- Der Ablauf oder die Umgebung wurde geändert: zurücknehmen (siehe „Was festliegt“).
+- `actions/attest` stellt in einer neuen Fassung etwas aus, das das Programm nicht kennt, etwa einen Eintrag im
+  Nachfolger des Transparenzprotokolls (Rekor v2). Dann den Schritt in `version.yml` auf den Stand festlegen, der
+  5.15.1 bescheinigt hat: `uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6`. Die Prüfung in einer
+  späteren Version erweitern, und die Festlegung erst lösen, wenn diese Version verbreitet ist.
+- Sigstore signiert mit einem Schlüssel, den die Kopie nicht kennt: Vertrauensdaten auffrischen. Das hilft dem neuen
+  Programm, nicht den Programmen bei den Nutzern.
+- Nur die bisher neueste Version lehnt ab, und es geht nicht anders: die Nummer der neuen Version in
+  `.github/herkunft/bruch` eintragen. Dann veröffentlicht der Lauf trotzdem und warnt. In die Änderungsliste und
+  nach „Updates“ in den Anleitungen gehört, dass ältere Versionen die neue einmal von Hand laden müssen. Der Eintrag
+  gilt nur für diese eine Nummer, und die Probe duldet dort keine andere.
+
+**Offen.** Das Programm kennt nur Rekor v1 und liest keine Zeitstempel eines Zeitstempeldienstes. Die
+Vertrauensdaten nennen den Nachfolger (Rekor v2) schon, GitHub nutzte ihn am 29.12.2026 für seine Bescheinigungen
+noch nicht. Bevor GitHub umstellt, braucht die Prüfung beides, und die Version damit muss vorher verbreitet sein.
+Die Vertrauensdaten selbst über TUF nachzuladen, wie es `gh` tut, wäre der Weg, alte Programme gegen neue Schlüssel
+zu wappnen. Das ist nicht gebaut: Es bräuchte weiteren Quelltext für TUF und eine Verbindung zu einem weiteren
+Server.
+
+Stand 29.12.2026: Tests und Gegenprobe bestehen (114 Fälle, 112 davon gingen auch an die Bibliothek, in 27 ist das
+Programm strenger, in keinem nachgiebiger). Ein echtes Update von einem Programm dieses Stands auf die veröffentlichte
+5.15.1 lief unter Linux und mit dem Windows-Programm unter Wine, dazu gefälschte Pakete und gestörte Dienste an einem
+nachgebauten GitHub. Was offen blieb, steht in `LIESMICH.md` unter „Stand der Prüfung“.
 
 ### Marke umsetzen
 
