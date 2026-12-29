@@ -62,6 +62,10 @@ There is no bundler. The browser loads the modules one by one (ES modules), thre
   `ui/i18n/en_typ79.json`, see `ui/i18n/README.md`.
 - Everything that blinks does so at most once per second, and the flicker on death dips at most twice per second.
   The limit protects photosensitive people.
+- The flight recorder (since 5.18.0, `ui/flugschreiber.js`, see `DEVELOPMENT.md`) is fed by the director per real
+  packet and per game event. Its button is the first of the four fields in the window “Account and network”
+  (`knopf-flug`); it only displays and therefore also works with the lock on. Its window is a `dialog` of the page
+  above the picture, styled in `typ79.css`.
 
 The complete rules, the way a frame is produced (painting in pieces, uploading only changed areas, skipping frames
 that would be identical) and the measured performance are in the German guide.
@@ -74,7 +78,8 @@ are listed in `pruefwerkzeug/README.md`. In addition `bridge/typ79_test.go` test
 modules including their imports, fonts, preview pictures and the profile.
 
 For test scripts the page exposes `window.TYP79` (`engine`, `regie`, `W`, `DEMO`, `bereit`). `window.FILM` stops the
-clock: `engine.einzelbild(t)` draws exactly one frame at time `t`.
+clock: `engine.einzelbild(t)` draws exactly one frame at time `t`. Under `window.PROBE` the flight recorder does not
+appear by itself after a death, so that pictures stay repeatable; `PROBE.flug = true` allows it.
 
 ## What version 2 does not have
 

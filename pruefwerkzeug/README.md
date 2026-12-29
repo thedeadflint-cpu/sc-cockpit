@@ -7,9 +7,10 @@ Scripts and test data used to test SC Cockpit. They are not needed to use the pr
 
 ## Two generations of tools
 
-**Tools without fixed paths** (current): `stabil/`, `typ79/`, `figur/` and `schaden/`. They either start the program
-themselves in a folder of their own with free ports (`stabil/`, `schaden/ansichten.py`), or they run against a running
-program with demo data, for example:
+**Tools without fixed paths** (current): `stabil/`, `typ79/`, `figur/`, `schaden/`, `einrichtung/` and
+`flugschreiber/`. They either start the program themselves in a folder of their own with free ports (`stabil/`,
+`schaden/ansichten.py`, `einrichtung/`, `flugschreiber/fenster.py`), or they run against a running program with demo
+data, for example:
 
     sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc
 
@@ -39,7 +40,7 @@ the tests inside the program.
 | `home/claude/testing/mock_game3.py` | the rebuilt game (telemetry on port 2942). It is controlled through `/tmp/mock_ctl.json`; the keys are listed in the German guide. Port and control file can be moved with `MOCK_PORT` and `MOCK_CTL` |
 | `typ79/bild.cjs` | Typ-79-C: stills with a clock set by hand, one by one or as a sequence (`blaetter.json`, `ereignisse.json`), with switches for screen size, language, quality level, “Reduce motion” and colour scheme |
 | `typ79/englisch.py` | English version of Typ-79-C across all pictures: reports untranslated, half-translated and shortened texts |
-| `typ79/bedienung.cjs` | operating test of Typ-79-C with a real pointer, landscape and portrait: one tap sends exactly one action, dangerous actions only after holding, nothing is sent while locked |
+| `typ79/bedienung.cjs` | operating test of Typ-79-C with a real pointer, landscape and portrait: one tap sends exactly one action, dangerous actions only after holding, nothing is sent while locked. Since 5.18.0 also the flight recorder's button: it opens its window even while locked and sends nothing |
 | `typ79/aufloesung.cjs`, `start.cjs` | options “Resolution” and “Graphics”; selection at start in 15 screen sizes with the order of its cards (since 5.14.4: Typ-79-C, Leitstand, Classic), switching between the views, removed views |
 | `typ79/kulisse.cjs`, `farben.cjs`, `ton.cjs` | the invented system lines of the teletype, the eleven colour schemes, the sounds |
 | `typ79/teilbild.cjs`, `schirmbild.cjs`, `ruhe.cjs`, `messen.cjs` | partial painting equals full painting, the screen's direct read path, frames that need no recomputation, performance |
@@ -48,6 +49,7 @@ the tests inside the program.
 | `figur/figur.cjs` | the figure under “On foot” as a hologram in all three views |
 | `schaden/schaden.cjs`, `schaden/ansichten.py` | the rule “damage on the ship picture” without browser and game, and the path from the game to the picture in all three views |
 | `einrichtung/einrichtung.cjs` | 5.15.0, 480 check points: setup on the first start, network mode warning, the switch for the `Game.log` and the protected storage of credentials, in the test browser against the running program. The tool starts the program itself in empty folders of its own, stops exactly those programs at the end and needs no game: `node einrichtung.cjs --programm=<sc-cockpit> [--vorher=<sc-cockpit 5.14.4>] [--teil=neu,optionen,verbinden,bestand,fremd]`. Parts: new installation; options in all three views in German and English; the “Connect tablet” page; settings as left by 5.14.4 (plain text during the first 40 seconds, encrypted afterwards, with `--vorher` also the update that is taken back and the old version with the new file); values that cannot be opened here, as after copying the folder to another PC. With a private address on the machine it also asks the way a tablet would |
+| `flugschreiber/flugschreiber.cjs`, `flugschreiber/gegenprobe.cjs`, `flugschreiber/fenster.py` | 5.18.0: the rule of the flight recorder without browser and game (320 check points), its counter-check (71 faults built in on purpose, each has to turn the test red), and the path from the rebuilt game to the window in all three views, in German and English (243 check points). See `flugschreiber/README.md` |
 | `home/claude/testing/*.py`, `tmp/t52/*.py` | older operating tests (5.2 to 5.8): views, Leitstand, trading, inventory, mining, outlines, interdiction and EMP, English against German |
 | `home/claude/testing/qwarn58.js` | evaluation of the end of a jump and of the flight mode (`QWARN`) with a clock set by hand, without browser |
 | `tmp/fakesc4` | rebuilt game folder with the passphrase `pilot-vanguard-missile` and a Game.log. The passphrase belongs to the rebuilt game |

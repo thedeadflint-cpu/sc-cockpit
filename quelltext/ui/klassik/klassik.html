@@ -534,8 +534,18 @@ body.lowmotion #grid>.pnl{transition:none}
 
 /* ---------- Kopf rechts ---------- */
 #hdrTop .btn{min-height:2.6rem;padding:.35rem .9rem;font-size:.85rem}
-#optBtn.neu::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.5em;border-radius:50%;background:var(--amber)}
-#optBtn svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2}
+#optBtn.neu::after,#recBtn.neu::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.5em;border-radius:50%;background:var(--amber)}
+#optBtn svg,#recBtn svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2}
+#recBtn svg{stroke-linecap:round;stroke-linejoin:round}
+/* Kleines Fenster im Querformat (Tablet, Handy quer, kleines Browserfenster) und Hochformat auf großem Schirm: Dort teilen sich
+   Schiffsname, die Zeile darunter (Hersteller, Art, Name der Figur) und die Knöpfe die Breite. Der Flugschreiber zeigt dann nur
+   sein Symbol, der Name steht weiter im Hinweis des Knopfs. Beschriftet nähme er der Zeile im Querformat bis zu 165 Punkte, und
+   im Hochformat fiele der Name der Figur heraus (gemessen gegen 5.15.1 in 33 Fenstergrößen). */
+.L-mquer #recBtn span,.L-hoch #recBtn span{display:none} .L-mquer #recBtn.neu::after,.L-hoch #recBtn.neu::after{margin-left:.3em}
+/* Flugschreiber (flugschreiber.js): Das Fenster bringt sein Gerüst mit und nimmt die Farben der Ansicht (--holo, --value, --label,
+   --red, --amber). Hier bekommt es ihren Grund und ihre Titelschrift. Kurven und gespeicherte Bilder lesen die Farben aus --f-… */
+body #flug{--f-bg:#02060b;box-shadow:0 0 3rem rgb(var(--hr) / .16)}
+body #flug h2{font-family:var(--disp);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 
 /* ---------- Turret: Reise groß, ohne Täuschkörper, Moduswahl und Komponenten ---------- */
 body[data-view=turret] :is(#comps,#dmgLog,#cms,#opSeg,#shipZones .zone){display:none}
@@ -964,6 +974,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     </div>
     <div id="hdrRight">
       <div id="hdrTop">
+        <button class="btn sm always" id="recBtn" type="button" title="Flugschreiber: die letzten Minuten als Kurven und Ereignisliste"><svg viewBox="0 0 24 24"><path d="M3 16l5-6 4 3 5-8 4 5M3 21h18"/></svg><span>Flugschreiber</span></button>
         <button class="btn sm always" id="optBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Optionen</button>
         <button class="btn sm always" id="lockBtn" title="Bedienung sperren">Sperre</button>
         <button class="btn sm always" id="fsBtn">Vollbild</button>
@@ -1375,7 +1386,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   </section>
 
   <section class="pnl" id="rec">
-    <div class="ph"><span class="t">Flugschreiber</span><span class="ln"></span><span class="n">letzte 5 Minuten</span></div>
+    <div class="ph"><span class="t">Flugschreiber</span><span class="ln"></span><span class="n" id="recNote">letzte 5 Minuten</span></div>
     <div class="body"><div id="recGrid"></div></div>
   </section>
 
@@ -1630,6 +1641,7 @@ function onFrame(f){
   LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
   SCHADEN.neu(st, demo);  // Anlagen und geschätzte Trefferseite für das Schiffsbild
   watchQuantum(f);
+  FLUG.neu(f, demo); // Flugschreiber (flugschreiber.js): nach LEUCHTEN und QWARN, die er liest
   watchComfort(f);
   watchV4(f);
   decideView();
@@ -1637,7 +1649,7 @@ function onFrame(f){
 function onEvents(msg){
   for (const e of msg.events||[]){
     const k=en(e.type,"GAME_EVENT_TYPE_");
-    if (!msg.replay){ if(k==="ACTOR_DEAD") sess.deaths++; evFx(k); toast(TXT.ev[k]||k, "", k==="ACTOR_DEAD"||k==="ACTOR_DOWNED"? "bad":""); }
+    if (!msg.replay){ if(k==="ACTOR_DEAD") sess.deaths++; evFx(k); toast(TXT.ev[k]||k, "", k==="ACTOR_DEAD"||k==="ACTOR_DOWNED"? "bad":""); FLUG.ereignis(k, demo); }
     sess.events.unshift({k, t: num(msg.gameTimeUnixMs) || msg.wall || Date.now()});
   }
   sess.events.length=Math.min(sess.events.length,8);
@@ -2125,9 +2137,9 @@ function renderLog(){
     .map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join(""));
 }
 let geoRev=0; // zählt hoch, wenn sich Fenstergrößen ändern: nur dann wird neu gemessen
-function spark(cv, data, color, lo, hi){
+function spark(cv, data, color, lo, hi, stand){
   if (!cv) return;
-  const sig=data.length+":"+data[0]+":"+data[data.length-1]+":"+color+":"+geoRev; if (cv._sig===sig) return; cv._sig=sig; // nur zeichnen, wenn sich die Kurve geändert hat
+  const sig=data.length+":"+data[0]+":"+data[data.length-1]+":"+color+":"+geoRev+":"+stand; if (cv._sig===sig) return; cv._sig=sig; // nur zeichnen, wenn sich die Kurve geändert hat (stand: Zähler der Quelle, wo es einen gibt)
   if (cv._g!==geoRev){ cv._g=geoRev; cv._w=cv.clientWidth; cv._h=cv.clientHeight; }
   const dpr=window.devicePixelRatio||1, w=cv._w, h=cv._h; if(!w||!h){ cv._sig=""; cv._g=-1; return; }
   if(cv.width!==Math.round(w*dpr)){ cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); }
@@ -2940,7 +2952,7 @@ function initOpt(){
 }
 
 /* ---------- Verlauf für Flugschreiber und Tankfluss ---------- */
-const REC = {t:0, spd:[], alt:[], g:[], sh:[], hull:[], qf:[], h2:[], sfps:[]};
+const REC = {t:0, qf:[], h2:[], sfps:[]}; // Tanks und Server-FPS für Tankfluss und Serverfenster. Den Flugschreiber führt flugschreiber.js.
 const push5 = (a,v) => { a.push(v); if (a.length>300) a.shift(); };
 const TH = {level:0, count:0, since:0, alarm:null};
 let prevHullV4, scanFocus=2, pingCount=0, doorWarned=false, doorKey="", salvSpacing=0;
@@ -2948,10 +2960,7 @@ let prevHullV4, scanFocus=2, pingCount=0, doorWarned=false, doorKey="", salvSpac
 function watchV4(f){
   const vs=get(f,"vehicle.state"), ins=get(vs,"flight.instruments"), now=performance.now();
   ship();
-  if (now-REC.t>=1000){ REC.t=now; const a=num(get(ins,"altitude"));
-    push5(REC.spd, ins? num(ins.speed):undefined); push5(REC.alt, a!==undefined&&Math.abs(a)<1e6? a : (ins? num(ins.radarAltitude)<1e6? num(ins.radarAltitude):undefined : undefined));
-    push5(REC.g, num(get(ins,"gMeter.current"))); push5(REC.sh, vs&&vs.shields? num(vs.shields.level)*100:undefined); push5(REC.hull, vs? (num(vs.health)??NaN)*100 : undefined);
-    push5(REC.h2, num(get(ins,"hydrogenFuel"))); push5(REC.qf, num(get(ins,"quantumFuel"))); push5(REC.sfps, num(get(f,"game.debug.server.fps"))); }
+  if (now-REC.t>=1000){ REC.t=now; push5(REC.h2, num(get(ins,"hydrogenFuel"))); push5(REC.qf, num(get(ins,"quantumFuel"))); push5(REC.sfps, num(get(f,"game.debug.server.fps"))); }
   // Raketenwarnung: Zählen, Ton
   const s=en(get(vs,"annunciators.misl"),"ANNUNCIATOR_STATE_"), lvl= s.startsWith("MAJOR")?2: s.startsWith("MINOR")?1:0;
   if (lvl && !TH.level){ TH.count++; TH.since=now; }
@@ -3175,9 +3184,11 @@ function renderChk(c){
 const RECS=[["spd","Tempo","m/s",0],["alt","Höhe","m",0],["g","G-Last","G",1],["hull","Rumpf","%",0]];
 function renderRec(){
   const g=$("recGrid"); if (!g._b){ g._b=1; g.innerHTML=RECS.map(([k,l])=>`<div class="rc"><div><span>${esc(T(l))}</span><b id="rc_${k}">—</b></div><canvas id="rcc_${k}"></canvas><small id="rcm_${k}"></small></div>`).join(""); }
-  for (const [k,,u,d] of RECS){ const a=REC[k], pts=a.filter(v=>v!==undefined&&!Number.isNaN(v)), last=a[a.length-1], f=d? NF1:NF0;
-    setText("rc_"+k, last===undefined||Number.isNaN(last)? "—" : f.format(last)+" "+u); setText("rcm_"+k, pts.length? `min ${f.format(Math.min(...pts))} · max ${f.format(Math.max(...pts))}`:"");
-    spark($("rcc_"+k), a.slice(-120).map(v=>Number.isNaN(v)?undefined:v), THEME_HEX, k==="hull"?0:null, k==="hull"?100:null); }
+  // Vier Kurven aus dem Flugschreiber über seine ganze Dauer, auf 120 Punkte verteilt. Alle Kurven und die Ereignisse zeigt sein Fenster.
+  for (const [k,,u,d] of RECS){ const r=FLUGSCHREIBER.reihe(k,120), f=d? NF1:NF0;
+    setText("rc_"+k, r.letzt===null? "—" : f.format(r.letzt)+" "+u); setText("rcm_"+k, r.min===null? "" : `min ${f.format(r.min)} · max ${f.format(r.max)}`);
+    spark($("rcc_"+k), r.a, THEME_HEX, k==="hull"?0:null, k==="hull"?100:null, FLUGSCHREIBER.rev); }
+  setText("recNote", FLUG.c.dauer===60? "letzte Minute" : FLUG.c.dauer===600? "letzte 10 Minuten" : "letzte 5 Minuten");
 }
 function renderPerf(c){
   const g=c.f.game, d=get(g,"debug");
@@ -3283,6 +3294,12 @@ document.addEventListener("dblclick",e=>{ if(e.target.closest("[data-act],button
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && document.fullscreenElement) wake(); });
 const localHost=/^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/.test(location.host) || /^(\d{1,3}\.){3}\d{1,3}(:\d+)?$/.test(location.host);
 if (location.protocol==="file:" || params.has("demo") || !localHost) startDemo(); else connect();
+// Flugschreiber: Knopf in der Kopfzeile (im Leitstand dazu der in der Reiterleiste), das kleine Fenster öffnet ihn auch.
+// Nach dem Tod blendet er sich erst ein, wenn die Todesszene vorbei ist (fünf Sekunden, ohne Animationen keine).
+function recMarke(an){ for (const id of ["recBtn","lsRec"]){ const b=$(id); if (b) b.classList.toggle("neu", !!an); } }
+$("recBtn").addEventListener("click", ()=>FLUG.um());
+$("rec").addEventListener("click", e=>{ if (editMode || e.target.closest(".eh,button")) return; FLUG.auf("live"); });
+FLUG.start({verzug:()=>LOW? 1500:5200, knopf:recMarke});
 AFK.start({daten:()=>F&&F.actor&&!["FRONT_END","LOADING"].includes(en(get(F,"game.state"),"GAME_STATE_"))&&(demo||conn.state==="connected")? F:null, zuFuss:()=>!get(F,"vehicle.state"), kann:n=>!controlsLocked&&actionAvailable(n), act:n=>sendAction(n,null)});
 setInterval(kick, 1000); // Uhr, Laufzeiten und Wartebilder auch ohne Daten
 /* Hintergrund (Verläufe, Wabenmuster, Rasterlinien) einmal als Bild berechnen. Sonst zeichnet der Browser ihn bei jeder

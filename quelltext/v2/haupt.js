@@ -44,6 +44,13 @@ export async function start() {
   });
   // Optionen: die Leiste am rechten Rand (ui/optionen.js). Die Taste „Menü“ des Geräts und die Taste M öffnen und schließen sie.
   starteOptionen(regie, engine, look); regie.menue = () => OPT.um();
+  /* Flugschreiber (ui/flugschreiber.js): Der Knopf „Flug Schreiber“ im Fenster „Konto und Netz“ öffnet und schließt ihn. Nach dem Tod
+     blendet er sich ein, wenn die Todesszene vorbei ist (regie.sterbe: mit Bewegung rund 6,7 Sekunden bis zum dunklen Schirm, ohne
+     Bewegung steht das Todesbild 6,3 Sekunden). Die Füllung des Knopfs setzt die Regie aus FLUG.wartet (stand), darum kein knopf().
+     In den Prüfwerkzeugen (window.PROBE) blendet er sich nicht von selbst ein, damit jedes Bild wiederholbar bleibt: Dort stellt
+     die Probe die Uhr des Geräts, das Einblenden läuft aber nach der Wanduhr. PROBE.flug = true lässt es dort zu. */
+  regie.flug = () => FLUG.um();
+  FLUG.start({ verzug: () => window.SCHNELL ? 300 : RUHIG.matches ? 6600 : 7200, selbst: () => !window.PROBE || !!window.PROBE.flug });
   el('updk').onclick = () => OPT.auf('updates');
   DC.start(el('dcanker'));
   // Trading und Inventar melden neue Daten: Die Liste baut sich beim nächsten Takt neu auf

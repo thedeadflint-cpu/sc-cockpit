@@ -557,7 +557,7 @@ UHR.lade();
 // Die Ansichten rufen neu() einmal je Datenpaket des Spiels (nicht für fortgerechnete Pakete) und zeigen, was hier steht.
 const QWARN = {
   REST: 5, WEG: 50000, DAUER: 3000, // ab so viel offener Zeit (s) und Strecke (m) gilt das Ende als Abbruch; so lange steht der Banner (ms)
-  r: null, ab: null, eigen: 0, navSeit: 0, wunsch: 0, nav: null,
+  r: null, ab: null, abZahl: 0, eigen: 0, navSeit: 0, wunsch: 0, nav: null, // abZahl zählt jeden erkannten Abbruch, auch bei abgeschalteter Warnung (für den Flugschreiber)
   leer() { this.r = null; this.ab = null; this.navSeit = 0; this.wunsch = 0; this.nav = null; },
   // gesendet: die Ansicht schickt gerade diese Aktion ans Spiel. wirkte: das Spiel hat sie angenommen (modus: Flugmodus vorher).
   gesendet(name) { if (/qdrive|master_mode|^v_power_(toggle|set_off)$|^v_power_(toggle|set)_thrusters|eject|emergency_exit|flightready/.test(name)) this.eigen = performance.now() + 4000; },
@@ -579,8 +579,9 @@ const QWARN = {
       // offene Zeit und Strecke, fortgerechnet bis jetzt: Das Spiel schweigt in langen Sprüngen manchmal für Sekunden. Nach mehr
       // als zehn Sekunden Stille (Verbindung weg, Spiel im Menü) ist offen, wann und wie der Sprung endete: keine Warnung.
       const rest = r.eta === null ? null : r.eta - weiter, weg = r.weg === null ? null : r.eta > 0 ? r.weg * Math.max(0, rest) / r.eta : r.weg;
-      if (vs && q && (vs.className || '') === r.cls && still <= 10 && jetzt > this.eigen && (!opt || opt.ab !== false) && (rest !== null ? rest >= this.REST && (weg === null || weg >= this.WEG) : weg !== null && weiter < 3 && weg >= 1e7)) {
-        this.ab = {t: jetzt, rest, weg, ziel: r.ziel}; aus.ab = true; }
+      if (vs && q && (vs.className || '') === r.cls && still <= 10 && jetzt > this.eigen && (rest !== null ? rest >= this.REST && (weg === null || weg >= this.WEG) : weg !== null && weiter < 3 && weg >= 1e7)) {
+        this.abZahl++;
+        if (!opt || opt.ab !== false) { this.ab = {t: jetzt, rest, weg, ziel: r.ziel}; aus.ab = true; } }
     }
     if (this.ab && jetzt - this.ab.t > this.DAUER) this.ab = null;
     const mm = vs && vs.masterMode, nav = !!mm && /NAVIGATION$/.test(String(mm.mode || '')), an = !opt || opt.nav !== false, vor = this.nav ? this.nav.art : '';

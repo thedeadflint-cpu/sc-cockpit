@@ -5,6 +5,80 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.18.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
+
+### Deutsch
+
+Der Flugschreiber ist jetzt ein eigenes Fenster in allen drei Ansichten: die letzten Minuten deiner eigenen Flugdaten
+als Kurven, daneben eine Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt er, was davor geschah.
+
+#### Neu
+
+- Fenster „Flugschreiber“ in Klassik, Leitstand und Typ-79-C: 13 Kurven (Tempo, Boost, G-Last, Höhe, Rumpf, Schild,
+  eigenes Feuer, Waffen bereit, Gegenmaßnahmen, Anlagen mit Strom, Gesundheit, Server-FPS, Ping) und eine
+  Ereignisliste, etwa „Rakete im Anflug“, „Rumpftreffer: −12 %, Rumpf bei 60 %“, „Schild links unter 30 %“,
+  „Quantensprung abgebrochen“. Ein Tipp auf ein Ereignis zeigt die Werte dieses Augenblicks.
+- Der Knopf steht in jeder Ansicht an derselben Stelle, bei Optionen und Sperre: in Klassik in der Kopfzeile, im
+  Leitstand rechts in der Reiterleiste, in Typ-79-C im Fenster „Konto und Netz“. Er zeigt nur an und sendet nichts an
+  das Spiel, darum geht er auch mit Sperre.
+- Nach dem Tod bleibt der Stand bis zum Tod als eigene Aufnahme liegen, und das Fenster blendet sich nach der
+  Todesszene von selbst damit ein. Abschalten: „Nach dem Tod einblenden“ im Fenster oder in den Optionen. Dann
+  erinnert nur eine Marke am Knopf.
+- Dauer wählbar: Optionen, „Flugschreiber“: 1, 5 oder 10 Minuten (ab Werk 5).
+- Speichern: „Bericht speichern“ legt eine HTML-Datei mit Kurven, Ereignissen und Messwerten ab, „Bild speichern“
+  ein PNG. Beides läuft über den Download des Browsers. Der Name deiner Figur steht nicht darin.
+- Die Aufzeichnung übersteht das Neuladen und den Wechsel der Ansicht.
+
+#### Geändert
+
+- Der kleine Flugschreiber in Klassik und im Leitstand zeigt jetzt die ganze gewählte Dauer. Bisher stand „letzte 5
+  Minuten“ darüber, gezeichnet waren aber nur die letzten zwei. Ein Tipp darauf öffnet das große Fenster.
+
+#### Gut zu wissen
+
+- Aufgezeichnet wird nur, was das Spiel über dein eigenes Schiff und deine eigene Figur meldet. Die Aufzeichnung
+  bleibt im Browser auf deinem Gerät, endet mit dem Schließen des Tabs und lässt sich in den Optionen sofort leeren.
+  Das Programm speichert nichts davon, und nichts davon geht ins Netz. Gespeicherte Dateien lassen sich im Cockpit
+  nicht wieder öffnen.
+- Von den Warnleuchten der Anlagen stehen nur rote Störungen in der Liste, keine gelben Hinweise.
+- Geprüft nur mit dem nachgebauten Spiel. Wie das echte Spiel Treffer, Schilde und den Tod zeitlich meldet, zeigt
+  erst ein Flug.
+
+### English
+
+The flight recorder is now a window of its own in all three views: the last minutes of your own flight data as
+curves, next to a list of events with their time. After a death it shows what happened before.
+
+#### New
+
+- Window “Flight recorder” in Classic, Leitstand and Typ-79-C: 13 curves (speed, boost, G-load, altitude, hull,
+  shield, gunfire, weapons ready, countermeasures, powered systems, health, server FPS, ping) and an event list, for
+  example “Missile incoming”, “Hull hit: −12%, hull at 60%”, “Left shield below 30%”, “Quantum travel aborted”. A tap
+  on an event shows the values of that moment.
+- The button is in the same place in every view, next to options and lock: in Classic in the header, in the
+  Leitstand on the right of the tab bar, in Typ-79-C in the window “Account and network”. It only displays and sends
+  nothing to the game, so it also works with the lock on.
+- After a death, the state up to the death is kept as a recording of its own, and the window appears with it by
+  itself after the death scene. To switch this off: “Show after death” in the window or in the options. Then only a
+  mark on the button reminds you.
+- Selectable length: options, “Flight recorder”: 1, 5 or 10 minutes (5 by default).
+- Saving: “Save report” stores an HTML file with curves, events and readings, “Save image” a PNG. Both go through the
+  browser's download. Your character's name is not in them.
+- The recording survives a reload and a change of view.
+
+#### Changed
+
+- The small flight recorder in Classic and in the Leitstand now shows the whole chosen length. Until now it was
+  labelled “last 5 minutes” but only drew the last two. A tap on it opens the large window.
+
+#### Good to know
+
+- Only what the game reports about your own ship and your own character is recorded. The recording stays in the
+  browser on your device, ends when the tab is closed and can be cleared at once in the options. The program stores
+  none of it, and none of it goes to the network. Saved files cannot be opened again in the cockpit.
+- Of the systems' warning lights, only red faults are in the list, no yellow notices.
+- Tested only with the rebuilt game. How the real game times hits, shields and death will only show in a flight.
+
 ## 5.15.1 (29.12.2026), gegenüber 5.15.0 / compared with 5.15.0
 
 ### Deutsch

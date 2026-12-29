@@ -155,6 +155,7 @@ export class Regie {
   }
   ereignisse(e) {
     for (const k of e.k || []) {
+      FLUG.ereignis(k, W.demo);   // Flugschreiber: Tod, Sitz, Erscheinen kommen in seine Ereignisliste
       if (k === 'ACTOR_DEAD') { this.setzeTot(true); continue; }
       if (k === 'ACTOR_RESPAWN' || k === 'ACTOR_SPAWN') this.setzeTot(false);
       if (this.bereit && !this.totLauf) this.melde(U(EREIGNIS[k] || k), k === 'ACTOR_DOWNED' ? 'rot' : '');
@@ -185,6 +186,7 @@ export class Regie {
     W.pilot.tot = this.tot || this.totLauf;
     // Abgebrochener Quantensprung und NAV-Hinweis (die Regel steht im gemeinsamen Teil der Seite)
     const w = QWARN.neu(f, W.sd, { ab: E.qab !== false, nav: E.navh !== false }), still = !this.bereit || this.totLauf;
+    FLUG.neu(f, W.demo);   // Flugschreiber (ui/flugschreiber.js): nach LEUCHTEN (leite) und QWARN, die er liest
     const wt = WARTUNG.neu(f, W.sd, this.wartung());   // Nachfrage nach der Landung (die Regel steht im gemeinsamen Teil der Seite)
     if (fz && W.klasse !== M.klasse) { M.klasse = W.klasse; M.leuchten = {}; M.gelandet = null; M.rumpf = null; M.misl = W.leuchten.misl; for (const [k] of BAUTEILE) M.leuchten[k] = W.leuchten[k]; }
     if (!still) {
@@ -341,7 +343,7 @@ export class Regie {
     // Kopf, Uhr, Schalter
     V.marke = stumm > 2.5 ? G('Daten stumm') + ' ' + Math.round(stumm) + ' S' : statusMarke();
     V.uhr = zwei(d.getHours()) + ':' + zwei(d.getMinutes()) + ':' + zwei(d.getSeconds()); V.datum = DATUM_F.format(d);
-    V.sperre = !!E.sperre; V.ton = TON.an; V.sitz = W.ok ? G(sitzText()) : ''; // ohne Daten kein Platz: „Zu Fuß“ wäre geraten
+    V.sperre = !!E.sperre; V.ton = TON.an; V.flug = FLUG.wartet; V.sitz = W.ok ? G(sitzText()) : ''; // ohne Daten kein Platz: „Zu Fuß“ wäre geraten
     const a = W.auftrag; V.auftragKopf = !W.ok ? '' : a.da ? GF('Ziele {0} von {1}', a.erledigt, a.gesamt) + (zahl(a.rest) ? ' · ' + LX('Rest', 'Time left').toUpperCase() + ' ' + dauer(a.rest) : '') : G('Kein Auftrag');
     V.meldung = this.meldung && jetzt < this.meldung.bis ? this.meldung : null;
     // Das Blatt hat gewechselt: berührbare Stellen neu legen, das Bild zuckt kurz
@@ -382,6 +384,7 @@ export class Regie {
       case 'sperre': return this.setze({ sperre: !this.E.sperre }), TON.druck(true), this.melde(U(this.E.sperre ? 'Bedienung gesperrt.' : 'Bedienung frei.'));
       case 'ton': return this.setze({ ton: !TON.an });
       case 'menue': return this.menue && this.menue();
+      case 'flug': return this.flug && this.flug();   // Flugschreiber: Das Fenster zeigt nur an, darum auch bei gesperrter Bedienung
       case 'schreiber': if (this.bereit && !this.totLauf && !this.akt.fs.beschaeftigt) this.melde(this.auftragZeilen('')); return;
     }
   }
