@@ -3,6 +3,8 @@ name: Alte Versionen verbergen
 # und Pakete sieht dann nur noch, wer ins Repository schreiben darf. Marken, Quelltext und Verlauf bleiben öffentlich.
 # „zurueckholen“ macht verborgene Versionen wieder öffentlich (ENTWICKLUNG.md, „Alte Versionen verbergen“).
 # Unveränderliche Versionen (ab 5.14.2) lässt GitHub nicht verbergen: Der Lauf übergeht sie und nennt sie in einer Warnung.
+# Wie „Version veröffentlichen“ wartet der Lauf auf die Freigabe des Betreuers („Review deployments“, „Approve and deploy“),
+# auch mit „Nur nachsehen“: Sonst ließen sich verborgene Versionen ohne Freigabe wieder herausgeben.
 on:
   workflow_dispatch:
     inputs:
@@ -21,15 +23,24 @@ on:
         required: false
         type: boolean
         default: false
-permissions:
-  contents: write
+# Rechte stehen am Job. Ohne Angabe hat ein Job keine.
+permissions: {}
 concurrency: version
 jobs:
   versionen:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    environment:
+      name: freigabe
+    permissions:
+      contents: write   # Releases auf Entwurf stellen oder wieder veröffentlichen
+      actions: read     # Umgebung und Freigabe des Laufs nachlesen
     steps:
       - uses: actions/checkout@v7
+      - name: Freigabe ist eingerichtet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/freigabe/pruefen.sh
       - name: Versionen verbergen oder zurückholen
         env:
           GH_TOKEN: ${{ github.token }}

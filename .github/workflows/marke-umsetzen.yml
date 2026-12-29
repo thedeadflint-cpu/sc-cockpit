@@ -2,6 +2,8 @@ name: Marke umsetzen
 # Von Hand unter „Actions“ starten. Setzt die Marke einer veröffentlichten Version auf den Commit von main mit demselben
 # Inhalt. Nötig nur, wenn main nach dem Veröffentlichen durch einen inhaltsgleichen Commit ersetzt wurde
 # (ENTWICKLUNG.md, „Marke umsetzen“). Release und Pakete bleiben unberührt.
+# Wie „Version veröffentlichen“ wartet der Lauf auf die Freigabe des Betreuers („Review deployments“, „Approve and deploy“):
+# Schreibrechte hat in diesem Repository nur ein Job, der hinter der Freigabe liegt.
 on:
   workflow_dispatch:
     inputs:
@@ -14,17 +16,26 @@ on:
         required: false
         type: boolean
         default: false
-permissions:
-  contents: write
+# Rechte stehen am Job. Ohne Angabe hat ein Job keine.
+permissions: {}
 concurrency: version
 jobs:
   marke:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    environment:
+      name: freigabe
+    permissions:
+      contents: write   # Marke umsetzen
+      actions: read     # Umgebung und Freigabe des Laufs nachlesen
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - name: Freigabe ist eingerichtet
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/freigabe/pruefen.sh
       - name: Marke umsetzen
         env:
           MARKE: ${{ inputs.marke }}

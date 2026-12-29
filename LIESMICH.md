@@ -45,8 +45,9 @@ Was wie geprüft ist, steht unter „Stand der Prüfung“. Wo diese Anleitung �
 hat das echte Spiel nicht und nennt darum, was sie nicht prüfen konnte.
 
 **Sicherheit.** Ab Werk ist das Dashboard nur an deinem eigenen PC erreichbar. Wie der Netzmodus für Tablets
-geschützt ist, wo seine Grenzen liegen und wie du eine Sicherheitslücke vertraulich meldest, steht in `SECURITY.md`
-im Repository: https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
+geschützt ist, wo seine Grenzen liegen, wie du nachprüfst, woher ein Paket stammt, und wie du eine Sicherheitslücke
+vertraulich meldest, steht in `SECURITY.md` im Repository:
+https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
 
 **Was neu ist**, steht je Version in den Abschnitten „Neu in …“ weiter unten, vor „Stand der Prüfung“, und in
 `CHANGELOG.md`.
@@ -178,6 +179,12 @@ und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg
   Updates suchen“. Eine neue Installation fragt erst, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort
   steht dieser Schalter zur Wahl.
 - **Sicherheit**: Das geladene Paket muss zur Prüfsumme passen, die GitHub nennt. Das Programm ist nicht signiert.
+- **Herkunft der Pakete**: Eine Version erscheint erst, wenn der Betreuer den Bau auf GitHub freigegeben hat. Für
+  Versionen nach 5.15.0 gibt es zu jedem Paket einen signierten Herkunftsnachweis von GitHub. Mit dem GitHub-Werkzeug
+  `gh` prüfst du ein geladenes Paket selbst:
+  `gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit`. Das zeigt, dass es auf GitHub
+  aus dem öffentlichen Quelltext gebaut wurde, nicht, dass es fehlerfrei ist. Die Update-Funktion prüft weiter die
+  Prüfsumme. Einzelheiten und Grenzen: `SECURITY.md` im Repository.
 - Von 5.3 und älter kommst du nur von Hand hierher: neue Version laden, Programm beenden, Datei ersetzen.
 
 Alle Versionen: https://github.com/thedeadflint-cpu/sc-cockpit/releases

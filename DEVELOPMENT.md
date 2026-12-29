@@ -435,8 +435,9 @@ into the folder `messung`. Times are local time of the PC without a zone.
    `LIESMICH.md` and `README.md`. If the number gets longer or shorter in the process (5.9.1 to 5.10.0), the script
    regenerates the Windows resource and needs the tool `rsrc` for that, see the header of the script. Check in, bring
    to `main`.
-3. On GitHub under Actions, start “Version veröffentlichen”. It tests, builds both packages and creates tag and
-   release.
+3. On GitHub under Actions, start “Version veröffentlichen”. The run stops and waits for the approval: on the page of
+   the run “Review deployments”, tick `freigabe`, “Approve and deploy”. After that it tests, builds both packages,
+   attests their provenance and creates tag and release (see “Approval and provenance”).
 
 From then on, every SC Cockpit from 5.4 offers the version. `./paket.sh` builds the same packages into `dist/` for
 trying out.
@@ -448,6 +449,67 @@ The script for the message in Discord is tested without network against a rebuil
 `python3 .github/discord/test_melden.py`. The test also checks whether the section of the current version in
 `CHANGELOG.md` has both languages, and since 5.14.3 it runs on every push (`pruefen.yml`).
 
+### Approval and provenance
+
+Since 29.12.2026 (after 5.15.0), “Version veröffentlichen” publishes nothing unless the maintainer approves the run on
+GitHub, and it attests the provenance of both packages.
+
+**Approval.** The job is bound to the environment `freigabe` (`environment:` in `version.yml`). GitHub holds it until
+a reviewer entered there approves it with their account on the page of the run. A run can still be started through
+the API (`workflow_dispatch`); it then waits just the same. “Alte Versionen verbergen” is bound to the environment as
+well, even with “Nur nachsehen” (look only): otherwise hidden versions could be brought back without approval.
+“Marke umsetzen” is bound to it too, although since 29.12.2026 the rule for tags in the repository no longer allows
+moving a tag anyway. So the rule is: only a job behind the approval has write permissions. In every workflow the
+permissions are set on the job; above the jobs there is `permissions: {}` or read only. “Prüfen” and
+“Discord-Meldung” may only read on GitHub.
+
+The owner of the repository sets the environment up once, under Settings, Environments
+(`https://github.com/thedeadflint-cpu/sc-cockpit/settings/environments`):
+
+1. “New environment”, name `freigabe` (exactly like this, lower case), “Configure environment”.
+2. Tick “Required reviewers” and enter your own account. “Prevent self-review” stays off: otherwise nobody can approve
+   a run they started themselves, and with a single maintainer that would be every run.
+3. Untick “Allow administrators to bypass configured protection rules”. Otherwise GitHub offers the button “Start all
+   waiting jobs” next to the approval.
+4. Under “Deployment branches and tags” choose “Selected branches and tags” and add a rule for the branch `main`.
+5. “Save protection rules”.
+
+If a workflow refers to an environment that does not exist, GitHub creates it by itself, without any protection, and
+the run would go through without approval. That is why the first step of all three workflows is
+`.github/freigabe/pruefen.sh`: it queries the environment and aborts if nobody is listed under “Required reviewers” or
+the query fails. In the log it names the reviewers and who approved the run. The script is tested without network
+against a rebuilt `gh`: `bash .github/freigabe/test_pruefen.sh`. The test also looks into the workflows: every job
+with a write permission is bound to the environment, runs on `main` only and calls the check as its first command,
+there is no write permission above the jobs, and `version.yml` attests and verifies before it publishes. It runs on
+every push (`pruefen.yml`). A new workflow with a write permission and no approval turns it red.
+
+The limit: whoever may write to the repository can change a workflow or add one of their own that is not bound to the
+environment. The token of a workflow may create releases as soon as the workflow asks for it, on another branch too.
+So the approval prevents accidental and unapproved runs of the intended path. It is not a lock against everyone who
+may write. `SECURITY.md` says the same.
+
+**Provenance.** After the build, `actions/attest@v4` creates an attestation for both files in `dist/` (SLSA build
+provenance, signed through Sigstore, stored in the repository under Actions, “Attestations”). For this the job needs
+the permissions `id-token: write` and `attestations: write`. The run then verifies both packages with
+`gh attestation verify` in the strict form from `SECURITY.md` (only this workflow, only from `main`), up to four times
+15 seconds apart. If the attestation or the verification fails, nothing is published. Whoever renames the file
+`version.yml` adjusts the call in the run and in `SECURITY.md`.
+
+Users check a downloaded package like this (stated in `SECURITY.md`, `LIESMICH.md` and `README.md`):
+
+```
+gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit
+```
+
+The update function still checks size and SHA-256 checksum, not the attestation. For immutable versions GitHub also
+stores an attestation of its own (visible through the API under `attestations/sha256:<checksum>`). The matching
+command `gh release verify-asset` did not find it for v5.15.0 on 29.12.2026 (“no attestations found for tag”,
+gh 2.89.0): it looks for the commit ID as SHA-1, and this repository counts with SHA-256. That is why the guide does
+not mention it.
+
+State 29.12.2026: the test of the script and the check of the workflows with `actionlint` have passed. The
+attestation step and its verification have never run on GitHub; the first real run is the next version.
+
 ### Moving a tag (“Marke umsetzen”)
 
 Pull requests are merged locally with git, not with the button on GitHub: the button writes the real e-mail address of
@@ -456,7 +518,8 @@ is then replaced by a commit with identical content, the tag of a version publis
 the replaced commit. That is what happened with `v5.9.0`.
 
 For this there is “Marke umsetzen” under Actions (`.github/workflows/marke-umsetzen.yml`, script
-`.github/marke/umsetzen.sh`), to be started by hand on `main`. Without input it goes through all version tags; with
+`.github/marke/umsetzen.sh`), to be started by hand on `main`. The run waits for the approval (“Review deployments”,
+“Approve and deploy”). Without input it goes through all version tags; with
 “Nur nachsehen” (look only) it changes nothing and says what would happen. A tag whose commit is on `main` stays.
 Otherwise it looks on `main` for the commit with exactly the same content, among several for the one with the same
 parents, and moves the tag there. If it finds none or it remains ambiguous, it changes nothing and ends with an error.
@@ -469,8 +532,9 @@ runs on every push (`pruefen.yml`).
 ### Hiding old versions (“Alte Versionen verbergen”)
 
 Under Actions there is “Alte Versionen verbergen” (`.github/workflows/versionen-verbergen.yml`, script
-`.github/versionen/verbergen.sh`), to be started by hand on `main`. It sets all published versions except the newest
-back to draft. Their texts and packages are then only visible to those who may write to the repository. Whoever
+`.github/versionen/verbergen.sh`), to be started by hand on `main`. Like “Version veröffentlichen”, the run waits for
+the approval (“Review deployments”, “Approve and deploy”). It sets all published versions except the newest back to
+draft. Their texts and packages are then only visible to those who may write to the repository. Whoever
 follows an old link, for example from a message in Discord, only sees the tag with the two source code archives there;
 the packages answer “not found”. The tags with their source code and the whole history stay public. The newest version
 always stays, because the update function only asks for it.

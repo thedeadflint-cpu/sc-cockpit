@@ -26,6 +26,8 @@ jobs:
         run: bash .github/marke/test_umsetzen.sh
       - name: Skript „Alte Versionen verbergen“ besteht seine Probe
         run: bash .github/versionen/test_verbergen.sh
+      - name: Skript „Freigabe ist eingerichtet“ besteht seine Probe, die Abläufe hängen an der Freigabe
+        run: bash .github/freigabe/test_pruefen.sh
       - name: Skript „Discord-Meldung“ besteht seine Probe
         run: python3 .github/discord/test_melden.py
       - name: Vorschaubild der Discord-Meldung lässt sich erzeugen

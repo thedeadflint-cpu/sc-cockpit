@@ -77,8 +77,26 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   HTTPS. Es installiert erst auf deinen Klick und nur, wenn Größe und SHA-256-Prüfsumme zu dem passen, was GitHub für
   die Version nennt. Seit 5.14.2 sind veröffentlichte Versionen auf GitHub unveränderlich (Immutable Releases): Ihre
   Dateien und ihre Marke lassen sich nachträglich nicht austauschen.
-- **Pakete entstehen auf GitHub.** Den Bau übernimmt der Ablauf „Version veröffentlichen“ (GitHub Actions) aus dem
-  öffentlichen Quelltext. Der vollständige Quelltext liegt jedem Paket im Ordner `quelltext` bei.
+- **Pakete entstehen auf GitHub, erst nach einer Freigabe.** Den Bau übernimmt der Ablauf „Version veröffentlichen“
+  (GitHub Actions) aus dem öffentlichen Quelltext. Nach dem Start hält er an, bis der Betreuer ihn auf GitHub mit
+  seinem angemeldeten Konto freigibt (Umgebung `freigabe` mit „Required reviewers“). Ist diese Freigabe im
+  Repository nicht eingerichtet, bricht der Ablauf ab, bevor er etwas baut. Der vollständige Quelltext liegt jedem
+  Paket im Ordner `quelltext` bei.
+- **Herkunftsnachweis für die Pakete (Versionen nach 5.15.0).** Für das Windows- und das Linux-Paket erzeugt der
+  Ablauf eine signierte Bescheinigung (GitHub Artifact Attestations: Build Provenance nach SLSA, signiert über
+  Sigstore). Darin stehen die SHA-256-Prüfsumme des Pakets, das Repository, der Commit und der Lauf, der es gebaut
+  hat. Damit lässt sich nachprüfen, dass ein Paket auf GitHub aus diesem Quelltext gebaut und nicht von Hand
+  hochgeladen oder ausgetauscht wurde. Du brauchst das GitHub-Werkzeug `gh` (https://cli.github.com) und meldest
+  dich darin einmal an (`gh auth login`). Dann im Ordner mit dem geladenen Paket:
+  - Windows-Paket: `gh attestation verify SC-Cockpit-<Version>.zip --repo thedeadflint-cpu/sc-cockpit`
+  - Linux-Paket: `gh attestation verify SC-Cockpit-<Version>-Linux.tar.gz --repo thedeadflint-cpu/sc-cockpit`
+  - Strenger, mit zwei Angaben mehr am Ende:
+    `--signer-workflow thedeadflint-cpu/sc-cockpit/.github/workflows/version.yml --source-ref refs/heads/main`.
+    Dann gilt nur ein Paket, das der Ablauf „Version veröffentlichen“ vom Stand `main` gebaut hat. In dieser Form
+    prüft der Ablauf beide Pakete selbst, bevor er sie veröffentlicht. Scheitert das, erscheint keine Version.
+
+  Stimmt alles, meldet `gh` „Verification succeeded!“. Alle Bescheinigungen des Repositorys:
+  https://github.com/thedeadflint-cpu/sc-cockpit/attestations
 - **Kein eigener Server.** SC Cockpit hat keinen eigenen Server und keine Nutzungsstatistik. Wohin das Programm sich
   verbindet, steht in `LIESMICH.md` unter „Datenschutz und Kontakt“. Eine neue Installation fragt GitHub erst nach
   Updates, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort lässt sich die Suche abschalten.
@@ -98,6 +116,17 @@ Nur die jeweils neueste veröffentlichte Version: https://github.com/thedeadflin
   Seite der Version neben der Datei anzeigt:
   - Windows: `certutil -hashfile SC-Cockpit-<Version>.zip SHA256`
   - Linux: `sha256sum SC-Cockpit-<Version>-Linux.tar.gz`
+
+  Der Herkunftsnachweis (oben) ändert an der Warnung nichts: Er ist keine Code-Signatur, Windows kennt ihn nicht.
+- **Der Herkunftsnachweis sagt, woher ein Paket stammt, nicht, ob es fehlerfrei ist.** Er belegt den Bau auf GitHub
+  aus einem bestimmten Commit dieses Repositorys. Ob der Quelltext an diesem Commit sicher ist, sagt er nicht.
+  Versionen bis 5.15.0 haben keinen. Die Update-Funktion prüft weiterhin Größe und Prüfsumme, nicht die
+  Bescheinigung.
+- **Die Freigabe schützt den Ablauf, nicht das Konto und nicht das Repository.** Wer das GitHub-Konto des Betreuers
+  übernimmt, kann auch freigeben. Und wer in das Repository schreiben darf, kann Abläufe ändern oder eigene anlegen
+  und die Freigabe so umgehen. Jede solche Änderung stünde öffentlich im Verlauf, und die Bescheinigung nennt
+  Commit, Zweig und Ablauf, aus denen ein Paket stammt: Die strenge Form der Prüfung (oben) lehnt ein Paket ab, das
+  ein anderer Ablauf oder ein anderer Zweig gebaut hat.
 - **Die Update-Funktion vertraut GitHub.** Die Prüfsumme schützt vor beschädigten oder unterwegs veränderten Dateien,
   nicht vor einem übernommenen GitHub-Konto.
 - **Der Schutz der Zugangsdaten hat Grenzen.** Er hilft, wenn `sc-cockpit.json` oder `discord-token.json` den PC
@@ -192,8 +221,26 @@ not patched.
   HTTPS. It installs only when you click, and only if size and SHA-256 checksum match what GitHub states for the
   version. Since 5.14.2, published versions are immutable on GitHub (immutable releases): their files and their tag
   cannot be replaced afterwards.
-- **Packages are built on GitHub.** The workflow “Version veröffentlichen” (GitHub Actions) builds them from the
-  public source code. Every package contains the complete source code in the `quelltext` folder.
+- **Packages are built on GitHub, and only after an approval.** The workflow “Version veröffentlichen” (GitHub
+  Actions) builds them from the public source code. After it is started it stops and waits until the maintainer
+  approves it on GitHub with their signed-in account (environment `freigabe` with “Required reviewers”). If this
+  approval is not set up in the repository, the workflow aborts before it builds anything. Every package contains
+  the complete source code in the `quelltext` folder.
+- **Provenance for the packages (versions after 5.15.0).** For the Windows and the Linux package the workflow creates
+  a signed attestation (GitHub Artifact Attestations: SLSA build provenance, signed through Sigstore). It states the
+  SHA-256 checksum of the package, the repository, the commit and the workflow run that built it. This lets you
+  verify that a package was built on GitHub from this source code and was not uploaded by hand or replaced. You need
+  the GitHub command line tool `gh` (https://cli.github.com) and sign in to it once (`gh auth login`). Then, in the
+  folder with the downloaded package:
+  - Windows package: `gh attestation verify SC-Cockpit-<version>.zip --repo thedeadflint-cpu/sc-cockpit`
+  - Linux package: `gh attestation verify SC-Cockpit-<version>-Linux.tar.gz --repo thedeadflint-cpu/sc-cockpit`
+  - Stricter, with two more arguments at the end:
+    `--signer-workflow thedeadflint-cpu/sc-cockpit/.github/workflows/version.yml --source-ref refs/heads/main`.
+    Then only a package counts that the workflow “Version veröffentlichen” built from `main`. The workflow itself
+    verifies both packages in this form before it publishes them. If that fails, no version is published.
+
+  If everything matches, `gh` reports “Verification succeeded!”. All attestations of the repository:
+  https://github.com/thedeadflint-cpu/sc-cockpit/attestations
 - **No server of its own.** SC Cockpit has no server of its own and no usage statistics. Where the program connects to
   is listed in `README.md` under “Privacy and contact”. A new installation only asks GitHub for updates once the setup
   is finished (since 5.15.0): the check can be switched off there.
@@ -213,6 +260,16 @@ not patched.
   of the version:
   - Windows: `certutil -hashfile SC-Cockpit-<version>.zip SHA256`
   - Linux: `sha256sum SC-Cockpit-<version>-Linux.tar.gz`
+
+  The provenance (above) does not change the warning: it is not a code signature, and Windows does not know it.
+- **Provenance says where a package comes from, not whether it is free of faults.** It proves the build on GitHub
+  from a specific commit of this repository. It does not say whether the source code at that commit is secure.
+  Versions up to 5.15.0 have none. The update function still checks size and checksum, not the attestation.
+- **The approval protects the workflow, not the account and not the repository.** Whoever takes over the
+  maintainer's GitHub account can approve as well. And whoever may write to the repository can change workflows or
+  add their own and so get around the approval. Any such change would be public in the history, and the attestation
+  names the commit, the branch and the workflow a package comes from: the strict form of the check (above) rejects
+  a package built by another workflow or from another branch.
 - **The update function trusts GitHub.** The checksum protects against damaged files and files changed in transit,
   not against a GitHub account that has been taken over.
 - **The protection of the credentials has limits.** It helps when `sc-cockpit.json` or `discord-token.json` leave the
