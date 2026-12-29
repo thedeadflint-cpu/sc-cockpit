@@ -11,7 +11,7 @@ import { klemme } from '../kern/engine.js';
 import { U, UF, G, NF0, NF1, zahl, sauber } from '../kern/zeichner.js';
 import { schiffsForm } from '../kern/draht.js';
 import { standVon } from '../kern/spur.js';
-import { STATUS_TEXT, DATEN, LAMPEN } from '../daten/modell.js';
+import { STATUS_TEXT, DATEN, LAMPEN, datenAlt } from '../daten/modell.js';
 import { INJ, sitzText, raketenAbWerk, ohneLog } from './blaetter.js';
 
 const D = Math.PI / 180;
@@ -296,7 +296,8 @@ function kampf(k) {
   // Raketenwarner: füllt das linke Feld über den Täuschkörpern, die Bedrohung steht als Kasten in seiner unteren Hälfte
   const ty = A.y + A.h - 84 * sk, oben = A.y + 46 * sk, frei = ty - 24 * sk - oben, r = Math.min(A.w / 2 - 30 * sk, frei / 2 - 14 * sk), cx = A.x + A.w / 2, cy = oben + frei / 2;
   warner(k, cx, cy, r, m);
-  marke(k, A, G('Raketenwarner'), G(m === 2 ? 'Im Anflug' : m === 1 ? 'Erfasst' : 'Keine Bedrohung'), m === 2 ? P.rot : m === 1 ? P.warn : P.klar);
+  const still = !m && datenAlt();   // das Spiel schweigt seit über zehn Sekunden: „Keine Daten“ statt Entwarnung, wie im Fenster „Raketenabwehr“ von Klassik und Leitstand
+  marke(k, A, G('Raketenwarner'), G(m === 2 ? 'Im Anflug' : m === 1 ? 'Erfasst' : still ? 'Keine Daten' : 'Keine Bedrohung'), m === 2 ? P.rot : m === 1 ? P.warn : still ? P.mittel : P.klar);
   const bw = Math.min(r * 1.5, 250 * sk), bx = cx - bw / 2, by = cy + r * 0.42, bm = cx;
   if (m) { c.fillStyle = '#000'; c.fillRect(bx - 3, by - 3, bw + 6, 20 * sk + 6); }
   if (m === 2) { if (blink) Z.invers(bx, by, bw, 20 * sk, G('Rakete im Anflug'), tt(P, 10.5, { flaeche: P.rot, tinte: P.rotTinte, aus: 'm', sperr: 2 })); else { Z.kasten(bx, by, bw, 20 * sk, P.rot, 2); Z.text(bm, by + 14 * sk, G('Rakete im Anflug'), tt(P, 10.5, { farbe: P.rot, aus: 'm', sperr: 2, max: bw - 10 })); } }
@@ -459,7 +460,7 @@ function gefecht(k) {
   // Warnleuchten: nur die, die das Spiel gerade als Hinweis oder Störung meldet
   const ly = oy + 66 * sk, an = LAMPEN.filter(q => W.leuchten[q[0]] > 0);
   Z.text(bx, ly + 12 * sk, G('Warnleuchten'), st(P, 10.5, { farbe: P.mittel, sperr: 1.6 }));
-  if (!an.length) Z.text(bx, ly + 38 * sk, G('Keine Warnleuchte an'), st(P, 12, { farbe: P.matt, sperr: 0.8, max: bw }));
+  if (!an.length) Z.text(bx, ly + 38 * sk, G(datenAlt() ? 'Keine Daten' : 'Keine Warnleuchte an'), st(P, 12, { farbe: P.matt, sperr: 0.8, max: bw }));   // schweigt das Spiel, weiß niemand, was leuchtet
   else {
     const cw = Math.min(118 * sk, (bw - (an.length - 1) * 6 * sk) / an.length);
     an.forEach(([key, kurz, name], i) => {

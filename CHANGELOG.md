@@ -29,6 +29,11 @@ Warnschwellen, in allen drei Ansichten. Sie ist eine Testfunktion: ab Werk aus u
   färben nur die reduzierte Kampfansicht.
 - Der Rumpf zeigt dort seine Veränderung über die letzten zehn Sekunden, zum Beispiel „−16 % in 10 s“.
 
+#### Behoben
+
+- Typ-79-C: Schweigt das Spiel länger als zehn Sekunden, sagt der Raketenwarner „Keine Daten“ statt „Keine
+  Bedrohung“, wie das Fenster „Raketenabwehr“ in Klassik und Leitstand seit 5.15.2.
+
 #### Unverändert
 
 - Ausgeschaltet sieht alles aus wie zuvor. Es gibt keine neuen Töne, und die Töne bleiben ab Werk aus. Keine Ansicht
@@ -64,6 +69,11 @@ all three views. It is a test feature: off by default and not yet tried in the r
   0) and boost (35 and 15 %) you set at which value the display turns yellow and at which it turns red. The limits
   only color the reduced combat view.
 - The hull shows its change over the last ten seconds there, for example “−16% in 10 s”.
+
+#### Fixed
+
+- Typ-79-C: when the game has been silent for more than ten seconds, the missile warner says “No data” instead of
+  “No threat”, like the “Missile defense” window in Classic and Leitstand since 5.15.2.
 
 #### Unchanged
 

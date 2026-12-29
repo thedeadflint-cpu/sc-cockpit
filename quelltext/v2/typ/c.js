@@ -18,7 +18,7 @@ import { blendeGeo, stelle, stoffe } from '../kern/bauteile.js';
 import { Zeichner, Fernschreiber, Herzlinie, G, UF, NF0, NF1, NF3, zahl, dauer, zwei, strecke } from '../kern/zeichner.js';
 import { Spur, spiele } from '../kern/spur.js';
 import { Sternflug, Sprungsterne } from '../kern/draht.js';
-import { W, LAMPEN, ANLAGEN, QT_WORT } from '../daten/modell.js';
+import { W, LAMPEN, ANLAGEN, QT_WORT, datenAlt } from '../daten/modell.js';
 import { REITER } from '../blatt/blaetter.js';
 import { schiffsBild, schildRing, stand, ruhebild, umbruch, warner, BEWEGT } from '../blatt/grafik.js';
 import { Typ, kurs3, pzt, ganz, serverText, sitzung, paket, anlagenStand, anlagenEin } from './basis.js';
@@ -372,14 +372,15 @@ export class TypC extends Typ {
   /* Reduzierte Kampfansicht (Testfunktion): Zeigt das Blatt das Schiff groß, steht im Fenster „Schiff“ an dessen Stelle der
      Raketenwarner. Beide tauschen also den Platz, und das Schiff steht nur einmal auf dem Schirm. Ohne Warnung steht der
      Warner still. Erst wenn eine Rakete erfasst hat oder anfliegt, bewegt er sich, und nur dann entsteht das Fenster mit jedem
-     Bild neu (maleSchnell). */
+     Bild neu (maleSchnell). Schweigt das Spiel länger als zehn Sekunden, steht unter ihm „Keine Daten“ statt „Keine Bedrohung“
+     (datenAlt im Modell): Die Regie hat die Warnung dann zurückgenommen, Entwarnung gibt aber nur das Spiel. */
   tausch() { const def = this.V.def; return !!def && def.g === 'gefecht' && W.ok && !W.zuFuss; }
   warnerLaeuft() { return this.tausch() && W.leuchten.misl > 0 && !RUHIG.matches; }
   maleWarner(Z, c, R, sx, sy, blink, t) {
-    const m = W.leuchten.misl || 0, Rr = 86, farbe = m === 2 ? C.rot : m === 1 ? C.warn : C.klar, by = sy + Rr + 18, bw = Math.min(R.w - 40, 250), bx = sx - bw / 2;
+    const m = W.leuchten.misl || 0, still = !m && datenAlt(), Rr = 86, farbe = m === 2 ? C.rot : m === 1 ? C.warn : still ? C.mittel : C.klar, by = sy + Rr + 18, bw = Math.min(R.w - 40, 250), bx = sx - bw / 2;
     this.t(R.x + R.w - 10, R.y + 36, G('Raketenwarner'), 9.5, C.mittel, { aus: 'r', sperr: 1.4, max: 120 });
     warner({ c, Z, P: C, W, t: RUHIG.matches ? 0 : t, ruhig: RUHIG.matches || !m }, sx, sy, Rr, m);
-    const text = G(m === 2 ? 'Rakete im Anflug' : m === 1 ? 'Rakete erfasst uns' : 'Keine Bedrohung'), ts = { f: 'film', px: 10.5, sperr: 2, aus: 'm' };
+    const text = G(m === 2 ? 'Rakete im Anflug' : m === 1 ? 'Rakete erfasst uns' : still ? 'Keine Daten' : 'Keine Bedrohung'), ts = { f: 'film', px: 10.5, sperr: 2, aus: 'm' };   // schweigt das Spiel länger als zehn Sekunden: keine Entwarnung
     if (m === 2 && blink) Z.invers(bx, by, bw, 20, text, { ...ts, flaeche: C.rot, tinte: C.rotTinte });
     else { if (m) Z.kasten(bx, by, bw, 20, farbe, m === 2 ? 2 : 1); Z.text(sx, by + 14, text, { ...ts, farbe, max: bw - 10 }); }
     this.t(sx, by + 34, G('Schema') + ' · ' + G('Richtung unbekannt'), 9, C.matt, { aus: 'm', sperr: 0.8, max: R.w - 20 });

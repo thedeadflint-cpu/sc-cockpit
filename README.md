@@ -400,7 +400,10 @@ is as before.
   or “Stable”), the total shield (in Leitstand and Typ-79-C with the weakest side), “Weapons ready” (how many of the
   reported weapons report ready), flight mode, decoys, noise and the boost as a bar. Added to that are the warning
   lights the game currently reports as a caution or a fault. In the Leitstand they are in the alerts on the left as
-  always. The missile warner sits small beside it. The missile warning itself stays as it is.
+  always. The missile warner sits small beside it. The missile warning itself stays as it is. If the game is silent
+  for more than ten seconds, a missile warning is withdrawn (since 5.15.2). The display then gives no all-clear: the
+  missile warner says “No data” instead of “No threat”, and where there is no warning light to name, it also says
+  “No data”.
 - **Typ-79-C:** Combat and Turret then have an additional first sheet “Overview”. The familiar sheet (“Weapons” or
   “Turret”) stays as the second: a second tap on the tab or the sheet marker switches to it. While the overview is
   shown, the small missile warner stands in the window “Ship”, where the ship picture normally is. That way the ship
@@ -1015,6 +1018,9 @@ hand, it applies, and the program stores it encrypted shortly after startup.
   they turn red is yours to set in the options. The limits only color the reduced combat view. All other displays stay
   as they are.
 - **The hull shows how fast it is dropping.** Next to the number it shows the change over the last ten seconds there.
+- **When the game is silent, Typ-79-C no longer gives an all-clear.** After ten seconds without data all views
+  withdraw a missile warning (since 5.15.2). The missile warner of Typ-79-C then said “No threat”. Now it says “No
+  data”, like the “Missile defense” window in Classic and Leitstand, until the game reports again.
 - **What stays:** switched off, everything looks as before. There are no new sounds, and sounds stay off by default.
   The feature has not been tried in the real game yet, which is why it is called a test feature. See “Reduced combat
   view (test feature)”.
@@ -1892,39 +1898,54 @@ browser (new tool `gefecht/gefecht.cjs`, 134 points, with a set clock): off by d
 the five warning thresholds, every limit exactly at the value, just above and just below including rounding, inputs
 (empty, text, negative, too large, red above yellow), unusable profiles, “Reset limits”, the change of the hull over
 ten seconds, another ship, no hull value. It detected all eleven faults built in on purpose. The path from the game to
-the picture (new tool `gefecht/ansichten.py`, 80 points): Classic, Leitstand and Typ-79-C at the same time against the
-rebuilt game, each in its own profile. Off by default, the switch with real clicks in the options, values exactly at
-the limits (yellow and red in the same places in all three views, including frame and small square), own limits from
-the input fields, “Reset limits”, the change of the hull and its way back to “Stable”, Turret, reloading the page,
-leaving and re-entering, a ship with two shield faces, switching off. No page reports an error. Looked at on the
-picture: calm, missile incoming and hit in every view, landscape and portrait, Classic and Leitstand in English too.
-In addition in Classic and Leitstand: no vehicle, no shield, one and two shield faces, a ship without a drawing of its
-own, Stealth, missing values, Turret; in Classic a ship with a jamming device and window sizes from Full HD down to a
-phone. The options with all inputs in every view. Typ-79-C with the three new scenes: partial frame equals full frame
-in landscape and portrait, 1506 checks, 1456 intermediate frames and 4416 texture comparisons without a finding. Rest
-in the picture, 47 cases in landscape and portrait, four of them new: 8780 frames, 3017 of them skipped and compared,
-none would look different. With “Reduce motion” 31 of 90 frames are computed on the new sheet, as on the familiar
-combat sheet, and 22 during a missile warning (20 in portrait). The pointer test in landscape and portrait, 246 points
-each, 33 of them new: the switch with a real click in the options, two sheet markers, sixteen keys, one tap one
-action, the banner over the header line, Turret and the input fields of the limits. English: all 38 pictures of
-Typ-79-C without untranslated, half-translated or shortened text. The check first reported “IN 10 S” as untranslated:
-the text is the same in both languages and is now in its list of such texts. As before and without a finding: the
-chooser 696 points, the color schemes 102, damage on the ship outline 72 and 228 points, stability of Classic and
-Leitstand 65 points. The tests in the program pass, the Windows program builds. Load in Typ-79-C (`typ79/messen.cjs`,
-Full HD, level “High”, computing work per second of runtime, measured over two seconds, without a graphics card): the
-new sheet “Overview” needs 114 ms for painting instead of 172 ms on the familiar sheet “Weapons” and uploads 16.0
-instead of 25.8 million pixels to the graphics (35 instead of 53 ms), during a missile warning 175 instead of 239 ms
-and 23.8 instead of 46.6 million (53 instead of 109 ms). The 3D chain is the same on both sheets (11.2 and 11.4
-seconds, 15.4 and 15.8 during the warning) and by far the largest part without a graphics card: in total both sheets
-lie within the variation of two runs. For this the tool measures longer on request (`--dauer`): during an alarm the
-housing is recomputed eleven times per second, in bursts once a second and the same on both sheets; its trigger, the
-pulsing glow of the screen and the lamp on the frame, is untouched by this version. The usual 0.3 seconds caught none
-or two of them by chance. Resolution and graphics, the direct reading path of the screen, the figure, the invented
-lines, the sounds and the setup did not run: nothing about them has changed. These defects came out of testing and
-were fixed: in Typ-79-C the state of a shield side depended on color alone during a missile warning, because the whole
-screen is red there; now a small square stands next to the name of the side. In Classic the large version of “Shields
-and damage” lost against the rules of the Turret tab, and values such as “12 / 12” became needlessly small. The rule
-took a missing value as the limit 0 (not reachable through the input fields).
+the picture (new tool `gefecht/ansichten.py`, 132 points): Classic, Leitstand and Typ-79-C at the same time against
+the rebuilt game, each in its own profile. Off by default, the switch with real clicks in the options, values exactly
+at the limits (yellow and red in the same places in all three views, including frame and small square), own limits
+from the input fields, “Reset limits”, the change of the hull and its way back to “Stable”, Turret, reloading the
+page, leaving and re-entering, a ship with two shield faces, switching off. In addition the missile warning in the
+reduced view: locked, inbound (state and advice stand completely inside the flat window), the game falls silent in the
+middle of the warning, reports again, all-clear. No page reports an error. Looked at on the picture: calm, missile
+incoming and hit in every view, landscape and portrait, Classic and Leitstand in English too. In addition in Classic
+and Leitstand: no vehicle, no shield, one and two shield faces, a ship without a drawing of its own, Stealth, missing
+values, Turret; in Classic a ship with a jamming device and window sizes from Full HD down to a phone. The options
+with all inputs in every view. Typ-79-C with the three new scenes: partial frame equals full frame in landscape and
+portrait, 1506 checks, 1456 intermediate frames and 4416 texture comparisons without a finding. Rest in the picture,
+47 cases in landscape and portrait, four of them new: 8780 frames, 3017 of them skipped and compared, none would look
+different. With “Reduce motion” 31 of 90 frames are computed on the new sheet, as on the familiar combat sheet, and 22
+during a missile warning (20 in portrait). The pointer test in landscape and portrait, 246 points each, 33 of them
+new: the switch with a real click in the options, two sheet markers, sixteen keys, one tap one action, the banner over
+the header line, Turret and the input fields of the limits. English: all 38 pictures of Typ-79-C without untranslated,
+half-translated or shortened text. The check first reported “IN 10 S” as untranslated: the text is the same in both
+languages and is now in its list of such texts. As before and without a finding: the chooser 696 points, the color
+schemes 102, damage on the ship outline 72 and 228 points, stability of Classic and Leitstand 65 points. The tests in
+the program pass, the Windows program builds. Load in Typ-79-C (`typ79/messen.cjs`, Full HD, level “High”, computing
+work per second of runtime, measured over two seconds, without a graphics card): the new sheet “Overview” needs 114 ms
+for painting instead of 172 ms on the familiar sheet “Weapons” and uploads 16.0 instead of 25.8 million pixels to the
+graphics (35 instead of 53 ms), during a missile warning 175 instead of 239 ms and 23.8 instead of 46.6 million (53
+instead of 109 ms). The 3D chain is the same on both sheets (11.2 and 11.4 seconds, 15.4 and 15.8 during the warning)
+and by far the largest part without a graphics card: in total both sheets lie within the variation of two runs. For
+this the tool measures longer on request (`--dauer`): during an alarm the housing is recomputed eleven times per
+second, in bursts once a second and the same on both sheets; its trigger, the pulsing glow of the screen and the lamp
+on the frame, is untouched by this version. The usual 0.3 seconds caught none or two of them by chance. On the
+combined state with 5.15.2 and 5.16.0, once after merging: all tests of the program, the Windows build, the rule
+(`gefecht/gefecht.cjs`), the path from the game to the picture (`gefecht/ansichten.py`), the test
+`pruefwerkzeug/stabil/warnung.py` from 5.15.2 (now 54 of 54 in both languages) and the stability of Classic and
+Leitstand (65 points), all without a finding. A defect came out of this and is fixed: when the game fell silent in the
+middle of a missile warning, Typ-79-C withdrew it after ten seconds (as since 5.15.2), and its missile warner then
+said “No threat”, on the familiar sheet as in the reduced view; there Typ-79-C and Classic also said “No warning light
+on”. Now it says “No data” during that time. Both tests check this too (hence 132 and 54 points) and ran once more
+afterwards; the new point in `warnung.py` fails on the state before. The rule and the stability test ran before the
+fix: it changes three labels that neither of them reads. The picture checks of Typ-79-C (partial frame, rest, pointer
+test, English), the chooser, the color schemes and damage ran before merging and were not repeated afterwards. 5.15.2
+changes what the views show when the game is silent (which does not occur in them), the total in Classic's weapons
+window and the advice on a lock; its English version is in the dictionary of the Typ-79-C page, which was looked up.
+5.16.0 adds one sentence and one line under “Updates” to the options. Resolution and graphics, the direct reading path
+of the screen, the figure, the invented lines, the sounds and the setup did not run: nothing about them has changed.
+These defects came out of testing and were fixed: in Typ-79-C the state of a shield side depended on color alone
+during a missile warning, because the whole screen is red there; now a small square stands next to the name of the
+side. In Classic the large version of “Shields and damage” lost against the rules of the Turret tab, and values such
+as “12 / 12” became needlessly small. The rule took a missing value as the limit 0 (not reachable through the input
+fields).
 
 Not tested: the reduced combat view (5.17) with the real game: whether the arrangement delivers in a fight what it
 promises, and whether the default limits fit (shield per side 40 and 15 percent, hull 80 and 40, decoys 12 and 5,

@@ -14,14 +14,19 @@ Boost, das Programm reicht sie durch, und Klassik, Leitstand und Typ-79-C zeigen
 - der Rumpf verliert: Die Veränderung über zehn Sekunden steht da und geht danach auf „Stabil“ zurück
 - Turret zeigt dieselbe Ansicht, andere Reiter bleiben, wie sie sind
 - die Seite neu laden, aussteigen und wieder einsteigen, ein Schiff mit zwei Schildflächen
+- eine Rakete erfasst das Schiff und fliegt an: Raketenabwehr, kleiner Warner und die Zeile „Warnleuchten“ sagen es, der Rat
+  hat im flachen Fenster Platz, die großen Werte bleiben lesbar
+- das Spiel verstummt mitten in der Warnung (Regel seit 5.15.2): Nach zehn Sekunden ist die Warnung zurückgenommen, und statt
+  „Keine Bedrohung“ oder „Keine Warnleuchte an“ steht „Keine Daten“. Meldet es sich wieder, beginnt die Warnung von vorn;
+  Entwarnung steht erst da, wenn das Spiel sie meldet
 - ausschalten: Kampf sieht wieder aus wie immer, die festen Grenzen gelten
 
 Typ-79-C zeichnet auf eine Fläche: Dort liest die Prüfung mit, was das Blatt zuletzt gezeichnet hat (Texte, Rahmen, Felder mit
 ihren Farben).
 
 Aufbau und Voraussetzungen wie stabil/stabil.py (Go, Python mit playwright, grpcio, grpcio-tools, protobuf, Pillow; der
-Browser aus der Umgebungsvariable CHROME). Ein Lauf dauert rund zwei Minuten. Rückgabewert 1 bei einem Befund."""
-import argparse, asyncio, os, re, sys
+Browser aus der Umgebungsvariable CHROME). Ein Lauf dauert rund drei Minuten. Rückgabewert 1 bei einem Befund."""
+import argparse, asyncio, os, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stabil"))
@@ -34,6 +39,13 @@ VORGABE = {"schild": [40, 15], "rumpf": [80, 40], "decoy": [12, 5], "noise": [2,
 # Schalter und Schwellen, wie die Seite sie kennt (in jeder Ansicht derselbe Baustein GEFECHT)
 REGEL = "() => ({ an: GEFECHT.an(), s: Object.fromEntries(GEFECHT.SCHWELLEN.map(v => [v[0], GEFECHT.schwelle(v[0])])), vorgabe: GEFECHT.istVorgabe() })"
 
+# Raketenabwehr in Klassik und Leitstand: Stufe, Banner, Zustand, Rat, und ob Zustand und Rat ganz im Fenster stehen
+WARN = """(() => { const $ = id => document.getElementById(id), F = $('threat'), zu = $('thrState'), sl = $('gefSl'), rat = [...document.querySelectorAll('#thrAdv li')], ks = F ? [F, F.querySelector('.body') || F].map(e => e.getBoundingClientRect()) : [];
+  const drin = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && ks.every(q => r.left >= q.left - 1 && r.right <= q.right + 1 && r.top >= q.top - 1 && r.bottom <= q.bottom + 1); };
+  return { stufe: TH.level, banner: $('missile').classList.contains('show'), rot: document.body.classList.contains('red'), karte: !!$('thrCard') && $('thrCard').classList.contains('show'), zustand: zu ? zu.textContent.trim() : '',
+    rat: rat.map(e => e.textContent.trim()), passt: !!F && !!zu && [zu, ...rat].every(drin), leuchten: sl ? [...sl.querySelectorAll('span')].map(e => e.textContent.trim()) : [],
+    ohne: sl && sl.querySelector('em') ? sl.querySelector('em').textContent.trim() : '' }; })()"""
+
 KLASSIK = """() => { const $ = id => document.getElementById(id), farbe = f => f === '#ff3d4d' ? 2 : f === '#ffb13b' ? 1 : 0;
   const stil = e => { const c = e.style.color; return c.includes('--red') ? 2 : c.includes('--amber') ? 1 : 0; }, kl = e => e.classList.contains('x') ? 2 : e.classList.contains('w') ? 1 : 0;
   const wert = id => $(id).children[1].textContent.trim();
@@ -42,7 +54,7 @@ KLASSIK = """() => { const $ = id => document.getElementById(id), farbe = f => f
     seiten: [0, 1, 2, 3].map(i => $('fp' + i).textContent.trim() ? farbe($('fp' + i).getAttribute('fill')) : null),
     kacheln: { rumpf: stil($('hull')), schild: stil($('shTot')), waffen: kl($('gk_w')), modus: kl($('gk_m')), decoy: kl($('gk_d')), noise: kl($('gk_n')) }, boost: kl($('gefB')),
     text: { rumpf: $('hull').textContent.trim(), waffen: wert('gk_w'), modus: wert('gk_m'), decoy: wert('gk_d'), noise: wert('gk_n'), boost: $('gefBv').textContent.trim() },
-    gang: $('hullGang').textContent.trim(), marken: [1, 2].map(i => $('gefB' + i).hidden ? null : $('gefB' + i).style.left) }; }"""
+    gang: $('hullGang').textContent.trim(), marken: [1, 2].map(i => $('gefB' + i).hidden ? null : $('gefB' + i).style.left), warn: __WARN__ }; }""".replace("__WARN__", WARN)
 
 LEITSTAND = """() => { const $ = id => document.getElementById(id), kl = e => e.classList.contains('x') ? 2 : e.classList.contains('w') ? 1 : 0, da = e => !!e && !!e.getClientRects().length;
   const B = $('lsB'), g = !!B && B.hasAttribute('data-g'), aus = { ansicht: view, gefecht: g, lage: da($('lsLage')), sichtbar: da($('lsRkBild')), schema: da(document.querySelector('#lsB [id^="lsSch"], #lsB #lsRiss, #lsB svg')) };
@@ -52,13 +64,17 @@ LEITSTAND = """() => { const $ = id => document.getElementById(id), kl = e => e.
     seiten: [0, 1, 2, 3].map(i => $('lsRkf' + i).hasAttribute('hidden') || !zahl('lsRkv' + i) ? null : kl($('lsRkv' + i))),
     kacheln: { rumpf: kl($('lsRkk0')), schild: kl($('lsRkk1')), waffen: kl($('lsRkk2')), modus: kl($('lsRkk3')), decoy: kl($('lsRkk4')), noise: kl($('lsRkk5')) }, boost: kl($('lsRkB')),
     text: { rumpf: zahl('lsRkw0'), waffen: zahl('lsRkw2'), modus: zahl('lsRkw3'), decoy: zahl('lsRkw4'), noise: zahl('lsRkw5'), boost: zahl('lsRkBv') },
-    gang: zahl('lsRks0'), marken: [1, 2].map(i => $('lsRkB' + i).hasAttribute('hidden') ? null : $('lsRkB' + i).style.left) }); }"""
+    gang: zahl('lsRks0'), marken: [1, 2].map(i => $('lsRkB' + i).hasAttribute('hidden') ? null : $('lsRkB' + i).style.left), warn: __WARN__ }); }""".replace("__WARN__", WARN)
 
 # Typ-79-C: mitlesen, was das Blatt zeichnet. Jede Prüfung des Bilds zeichnet es in eine Spur, auch wenn sich nichts geändert hat.
-T79_HAKEN = """() => { const A = TYP79.regie.akt; if (A.__gef) return; const L = A.__gef = { fertig: null, P: null, g: '' }, Z = A.Z; let lauf = null;
-  for (const k of ['text', 'kasten', 'flaeche', 'kreis']) { const alt = Z[k]; Z[k] = function (...a) { if (lauf) lauf.push([k, ...a]); return alt.apply(this, a); }; }
-  const alt = A.maleGrafik; A.maleGrafik = function (c, Z2, R, P, t, eigen) { lauf = []; try { return alt.call(this, c, Z2, R, P, t, eigen); } finally { L.fertig = lauf; L.P = P; L.g = this.V.def ? this.V.def.g : ''; lauf = null; } }; }"""
-T79C = """() => { const r = TYP79.regie, V = r.V, L = r.akt.__gef, aus = { ansicht: V.seite, blatt: V.def ? V.def.id : '', gefecht: !!V.def && V.def.g === 'gefecht', blaetter: (V.blaetter || []).length };
+# Dazu die Texte des kleinen Raketenwarners im Fenster „Schiff“ (warner) und die inversen Felder des Blatts (inv: Warnleuchten).
+T79_HAKEN = """() => { const A = TYP79.regie.akt; if (A.__gef) return; const L = A.__gef = { fertig: null, P: null, g: '', warner: [], inv: [] }, Z = A.Z; let lauf = null, inv = null, wt = null;
+  for (const k of ['text', 'kasten', 'flaeche', 'kreis']) { const alt = Z[k]; Z[k] = function (...a) { if (lauf) lauf.push([k, ...a]); if (wt && k === 'text') wt.push(String(a[2])); return alt.apply(this, a); }; }
+  const altInv = Z.invers; Z.invers = function (...a) { if (inv) inv.push(String(a[4])); if (wt) wt.push(String(a[4])); return altInv.apply(this, a); };
+  const altW = A.maleWarner; A.maleWarner = function (...a) { wt = []; try { return altW.apply(this, a); } finally { L.warner = wt; wt = null; } };
+  const alt = A.maleGrafik; A.maleGrafik = function (c, Z2, R, P, t, eigen) { lauf = []; inv = []; try { return alt.call(this, c, Z2, R, P, t, eigen); } finally { L.fertig = lauf; L.inv = inv; L.P = P; L.g = this.V.def ? this.V.def.g : ''; lauf = null; inv = null; } }; }"""
+T79C = """() => { const r = TYP79.regie, V = r.V, L = r.akt.__gef, B = r.bannerStand(r.uhr()), aus = { ansicht: V.seite, blatt: V.def ? V.def.id : '', gefecht: !!V.def && V.def.g === 'gefecht', blaetter: (V.blaetter || []).length };
+  aus.warn = { stufe: TYP79.W.leuchten.misl || 0, laeuft: r.akt.warnerLaeuft(), banner: B ? B.art : null, titel: B ? B.titel : '', rot: TYP79.W.leuchten.misl === 2, warner: L ? L.warner : [], lampen: [] };
   if (!L || !L.fertig || L.g !== 'gefecht' || !aus.gefecht) return aus;
   const P = L.P, st = f => f === P.rot ? 2 : f === P.warn ? 1 : 0, ops = L.fertig, txt = i => ops[i] && ops[i][0] === 'text';
   const NAMEN = { 'RUMPF': 'rumpf', 'SCHILD GESAMT': 'schild', 'WAFFEN BEREIT': 'waffen', 'FLUGMODUS': 'modus', 'DECOY': 'decoy', 'NOISE': 'noise' }, SEITEN = { 'VORN': 0, 'HECK': 1, 'LINKS': 2, 'RECHTS': 3 };
@@ -72,6 +88,7 @@ T79C = """() => { const r = TYP79.regie, V = r.V, L = r.akt.__gef, aus = { ansic
     if (o[0] === 'kasten' && txt(i + 1) && NAMEN[ops[i + 1][3]]) { const k = NAMEN[ops[i + 1][3]]; let j = i + 2, marke = null; while (ops[j] && !txt(j)) { marke = ops[j][0]; j++; }
       if (ops[j]) { aus.kacheln[k] = st(ops[j][4].farbe); aus.text[k] = String(ops[j][3]); aus.form[k] = { rahmen: st(o[5]), dick: o[6] || 1, marke }; } } }
   aus.leer = aus.text.decoy === '--'; aus.ruhebild = !Object.keys(aus.kacheln).length;   // ohne Fahrzeug zeichnet das Gerät sein Ruhebild statt des Blatts
+  const wl = aus.alle.indexOf('WARNLEUCHTEN'); aus.warn.lampen = [...(L.inv || []), ...(wl < 0 ? [] : aus.alle.slice(wl + 1))];   // die Zeile „Warnleuchten“ steht am Ende des Blatts
   return aus; }"""
 
 
@@ -176,6 +193,10 @@ def passt(d, soll):
                 return False
         elif k == "gang":
             if (d.get("gang") or "").upper().replace(" ", "") != v.upper().replace(" ", ""):
+                return False
+        elif k == "warn":   # ein Wert oder eine Probe (Funktion) je Schlüssel
+            ist = d.get("warn") or {}
+            if any(not w(ist.get(n)) if callable(w) else ist.get(n) != w for n, w in v.items()):
                 return False
         elif d.get(k) != v:
             return False
@@ -299,16 +320,102 @@ async def main():
             stand.spiel(hull=0.6, faces=[1, 1, 1, 1], decoy=20, noise=4, boost=0.8, mm="SCM", spool=True)
             await schritt("15 vier Flächen, Rumpf 60 %: gelb nach der Schwelle", {"seiten": [0, 0, 0, 0], "kacheln": {"rumpf": 1, "modus": 0, "decoy": 0}, "zahl": {"rumpf": 60}})
 
+            # ---------------------------------------------------------------- Raketenwarnung in der reduzierten Ansicht
+            # Zusammen mit der Regel aus 5.15.2: Verstummt das Spiel mitten in der Warnung, ist sie nach zehn Sekunden zurückgenommen
+            # (LEUCHTEN.alt). Dann steht „Keine Daten“ da und keine Entwarnung: Die gibt nur das Spiel.
+            HALTEN, WERFEN, STUMM_S = "Noch keine Rakete im Anflug: Täuschkörper bereithalten.", "Decoys in kurzen Stößen auswerfen.", 26
+            werte = {"zahl": {"rumpf": 60, "decoy": 20, "noise": 4, "boost": 80}}   # die großen Werte stehen in jeder Lage weiter da
+
+            def hat(text):
+                return lambda liste: text in (liste or [])
+
+            def gleich(ist, soll):
+                return (ist or "").strip().lower() == soll.lower()
+
+            def misl(w):
+                return any(t.startswith("MISL") for t in w["lampen"])
+
+            def t79(stufe, text, **mehr):   # Typ-79-C zeichnet den Warner erst mit dem nächsten Bild neu: auf seinen Text mit warten
+                return {"typ79c": {"warn": {"stufe": stufe, "warner": hat(text), **mehr}}}
+
+            def erfasst(s, d):
+                w = d["warn"]
+                if s.art == "typ79c":
+                    b.pruefe(f"{s.name}: kleiner Warner sagt „Rakete erfasst uns“ und bewegt sich", w["laeuft"], w)
+                    b.pruefe(f"{s.name}: schmale Warnzeile, kein Rotalarm", w["banner"] == "warn" and not w["rot"], w)
+                    b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete", misl(w), w["lampen"])
+                else:
+                    b.pruefe(f"{s.name}: Raketenabwehr sagt „Rakete erfasst uns“ und rät zum Bereithalten", gleich(w["zustand"], "Rakete erfasst uns") and HALTEN in w["rat"] and WERFEN not in w["rat"], w)
+                    b.pruefe(f"{s.name}: Zustand und Rat stehen ganz im Fenster", w["passt"], w)
+                    b.pruefe(f"{s.name}: kein Banner, kein roter Schein", not w["banner"] and not w["rot"], w)
+                    if s.art == "klassik":
+                        b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete", w["leuchten"] == ["Rakete"], w)
+            stand.spiel(misl=1)
+            await schritt("16 Rakete erfasst uns: Warnung ohne Alarm", {"gefecht": True, "warn": {"stufe": 1}, **werte}, je=t79(1, "RAKETE ERFASST UNS"), extra=erfasst)
+
+            def anflug(s, d):
+                w = d["warn"]
+                if s.art == "typ79c":
+                    b.pruefe(f"{s.name}: kleiner Warner sagt „Rakete im Anflug“ und bewegt sich", w["laeuft"], w)
+                    b.pruefe(f"{s.name}: rotes Banner und Rotalarm", w["banner"] == "rot" and w["rot"], w)
+                    b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete", misl(w), w["lampen"])
+                else:
+                    b.pruefe(f"{s.name}: Raketenabwehr sagt „Rakete im Anflug“ und rät zum Auswerfen", gleich(w["zustand"], "Rakete im Anflug") and WERFEN in w["rat"] and HALTEN not in w["rat"], w)
+                    b.pruefe(f"{s.name}: Zustand und Rat stehen ganz im Fenster", w["passt"], w)
+                    b.pruefe(f"{s.name}: roter Schein" + (" und Banner" if s.art == "klassik" else ""), w["rot"] and (w["banner"] or s.art != "klassik"), w)
+                    if s.art == "klassik":
+                        b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete", w["leuchten"] == ["Rakete"], w)
+            stand.spiel(misl=2)
+            await schritt("17 Rakete im Anflug: Alarm, die großen Werte stehen weiter da", {"gefecht": True, "warn": {"stufe": 2}, **werte}, je=t79(2, "RAKETE IM ANFLUG"), extra=anflug)
+
+            def stumm(s, d):
+                w = d["warn"]
+                if s.art == "typ79c":
+                    b.pruefe(f"{s.name}: kleiner Warner sagt „Keine Daten“ statt „Keine Bedrohung“ und steht still", "KEINE BEDROHUNG" not in w["warner"] and not w["laeuft"], w)
+                    b.pruefe(f"{s.name}: kein Banner zur Rakete, kein Rotalarm", "RAKETE" not in w["titel"].upper() and not w["rot"], w)
+                    b.pruefe(f"{s.name}: Zeile „Warnleuchten“ sagt „Keine Daten“", "KEINE DATEN" in w["lampen"] and "KEINE WARNLEUCHTE AN" not in w["lampen"] and not misl(w), w["lampen"])
+                else:
+                    b.pruefe(f"{s.name}: Raketenabwehr sagt „Keine Daten“", gleich(w["zustand"], "Keine Daten"), w)
+                    b.pruefe(f"{s.name}: kein Banner, kein roter Schein", not w["banner"] and not w["rot"], w)
+                    if s.art == "klassik":
+                        b.pruefe(f"{s.name}: Zeile „Warnleuchten“ sagt „Keine Daten“", w["leuchten"] == [] and w["ohne"] == "Keine Daten", w)
+            stand.spiel(stall=STUMM_S)
+            t0 = time.time()
+            await schritt("18 das Spiel verstummt mitten in der Warnung: nach zehn Sekunden weder Warnung noch Entwarnung", {"gefecht": True, "warn": {"stufe": 0}, **werte}, je=t79(0, "KEINE DATEN"), extra=stumm, warte=16.0)
+
+            def wieder(s, d):
+                w = d["warn"]
+                if s.art == "typ79c":
+                    b.pruefe(f"{s.name}: Banner, Rotalarm und Leuchte sind wieder da", w["banner"] == "rot" and w["rot"] and misl(w), w)
+                else:
+                    b.pruefe(f"{s.name}: Raketenabwehr sagt wieder „Rakete im Anflug“, roter Schein", gleich(w["zustand"], "Rakete im Anflug") and w["rot"], w)
+                    if s.art == "klassik":
+                        b.pruefe(f"{s.name}: Zeile „Warnleuchten“ nennt die Rakete wieder", w["leuchten"] == ["Rakete"], w)
+            await schritt("19 das Spiel meldet sich wieder, die Rakete kommt noch: Die Warnung beginnt von vorn", {"gefecht": True, "warn": {"stufe": 2}, **werte}, je=t79(2, "RAKETE IM ANFLUG", laeuft=True), extra=wieder,
+                          warte=max(8.0, STUMM_S - (time.time() - t0) + 12.0))
+
+            def entwarnt(s, d):
+                w = d["warn"]
+                if s.art == "typ79c":
+                    b.pruefe(f"{s.name}: kleiner Warner sagt „Keine Bedrohung“ und steht still, kein Banner zur Rakete", not w["laeuft"] and "RAKETE" not in w["titel"].upper() and not w["rot"], w)
+                    b.pruefe(f"{s.name}: Zeile „Warnleuchten“ sagt „Keine Warnleuchte an“", "KEINE WARNLEUCHTE AN" in w["lampen"] and "KEINE DATEN" not in w["lampen"] and not misl(w), w["lampen"])
+                else:
+                    b.pruefe(f"{s.name}: Raketenabwehr sagt „Keine Bedrohung“, kein roter Schein", gleich(w["zustand"], "Keine Bedrohung") and not w["rot"] and not w["banner"], w)
+                    if s.art == "klassik":
+                        b.pruefe(f"{s.name}: Zeile „Warnleuchten“ sagt „Keine Warnleuchte an“", w["leuchten"] == [] and w["ohne"] == "Keine Warnleuchte an", w)
+            stand.spiel(misl=0)
+            await schritt("20 das Spiel meldet keine Rakete mehr: Entwarnung", {"gefecht": True, "warn": {"stufe": 0}, **werte}, je=t79(0, "KEINE BEDROHUNG"), extra=entwarnt)
+
             for s in seiten:
                 await s.schalter()
 
             def fest(s, d):
                 if s.art == "klassik":
                     b.pruefe(f"{s.name}: Rumpf 60 % nach den festen Grenzen unauffällig", d["kacheln"]["rumpf"] == 0, d["kacheln"])
-            await schritt("16 ausgeschaltet: Kampf wie immer, feste Grenzen", {}, regel={"an": False, "s": VORGABE, "vorgabe": True}, je=AUS, extra=fest)
+            await schritt("21 ausgeschaltet: Kampf wie immer, feste Grenzen", {}, regel={"an": False, "s": VORGABE, "vorgabe": True}, je=AUS, extra=fest)
             for s in seiten:
                 await s.reiter("turret")
-            await schritt("17 ausgeschaltet: Turret wie immer", {"gefecht": False}, je={"klassik": {"ansicht": "turret", "sichtbar": False}, "leitstand": {"ansicht": "turret", "sichtbar": False}, "typ79c": {"ansicht": "turret", "blatt": "turm"}})
+            await schritt("22 ausgeschaltet: Turret wie immer", {"gefecht": False}, je={"klassik": {"ansicht": "turret", "sichtbar": False}, "leitstand": {"ansicht": "turret", "sichtbar": False}, "typ79c": {"ansicht": "turret", "blatt": "turm"}})
 
             print("\n== Meldungen der Seiten", flush=True)
             for s in seiten:

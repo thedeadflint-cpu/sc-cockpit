@@ -66,6 +66,9 @@ There is no bundler. The browser loads the modules one by one (ES modules), thre
   The limit protects photosensitive people.
 - No state depends on colour alone. In the reduced combat view every conspicuous field and shield side carries a
   marker, because during a missile warning the whole screen is red.
+- No all-clear without data. If the game has been silent for more than ten seconds (`datenAlt()` in
+  `daten/modell.js`), the missile warner and the warning-light line say “No data” instead of “No threat” and “No
+  warning light on”.
 
 The complete rules, the way a frame is produced (painting in pieces, uploading only changed areas, skipping frames
 that would be identical) and the measured performance are in the German guide.

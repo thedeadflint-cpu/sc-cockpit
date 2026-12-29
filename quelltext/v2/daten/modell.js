@@ -200,4 +200,8 @@ export const STATUS_TEXT = {
   bridge_offline: ['Keine Verbindung', 'Das Programm SC Cockpit läuft nicht oder ist von diesem Gerät aus nicht erreichbar.'],
   connected: ['Verbunden', 'Datenverbindung steht.'], demo: ['Demo', 'Demo-Daten aktiv.']
 };
+/* Das letzte Datenpaket des Spiels ist älter als zehn Sekunden (LEUCHTEN.alt im gemeinsamen Teil der Seite, seit 5.15.2). Die Regie nimmt
+   dann die Raketenwarnung zurück, weil offen ist, ob die Rakete noch kommt. Eine Anzeige, die sonst „Keine Bedrohung“ oder „Keine
+   Warnleuchte an“ schriebe, schreibt in dieser Zeit „Keine Daten“: Entwarnung gibt nur das Spiel. Die Demo kennt keine alten Daten. */
+export const datenAlt = () => !W.demo && typeof LEUCHTEN === 'object' && LEUCHTEN.alt();
 export const statusMarke = () => W.demo ? 'DEMO' : W.status === 'connected' && !W.ok ? (W.spiel === 'LOADING' ? U('LADEN') : W.spiel === 'FRONT_END' ? U('MENÜ') : U('WARTE')) : U(STATUS_KURZ[W.status] || 'WARTE');

@@ -347,14 +347,17 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   `gefecht` („Übersicht“, in Turret `gefechtTurm`; `BLATT_GEFECHT` in `blatt/blaetter.js`, sichtbar über `da`) vor dem
   gewohnten. `GRAFIK.gefecht` zeichnet es: oben eine Kopfzeile mit der Bewaffnung ab Werk, links das Schiff im breiten
   Schildring mit dem Stand jeder Fläche, rechts sechs Felder mit großen Zahlen, darunter der Boost mit den Marken
-  seiner zwei Grenzen und die Warnleuchten, die das Spiel gerade meldet. Auf dem Blatt bewegt sich nichts: Es
-  entsteht nur neu, wenn sich ein Wert ändert, und zweimal je Sekunde, solange ein rotes Feld blinkt. Solange es
-  gezeigt wird, steht der Raketenwarner klein im Fenster „Schiff“ (`tausch()` in `typ/c.js`), das Schiff also nur
-  einmal auf dem Schirm. Gelb und Rot kommen aus `GEFECHT.stufe`, und jedes auffällige Feld und jede auffällige
-  Schildseite trägt eine Marke: Unter einer Raketenwarnung ist der ganze Schirm rot, die Farbe allein sagte dort
-  nichts. Die Optionen setzen Schalter und Schwellen (`gefecht.neu` in `optionen.js`); nach dem Schalten gilt in
-  beiden Reitern wieder das erste Blatt. `teilbild.cjs` hat dafür die Szenen `gefecht-ruhig`, `gefecht-alarm` und
-  `gefecht-turret`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`, `bedienung.cjs` einen eigenen Abschnitt.
+  seiner zwei Grenzen und die Warnleuchten, die das Spiel gerade meldet. Auf dem Blatt bewegt sich nichts: Es entsteht
+  nur neu, wenn sich ein Wert ändert, und zweimal je Sekunde, solange ein rotes Feld blinkt. Solange es gezeigt wird,
+  steht der Raketenwarner klein im Fenster „Schiff“ (`tausch()` in `typ/c.js`), das Schiff also nur einmal auf dem
+  Schirm. Schweigt das Spiel länger als zehn Sekunden (`datenAlt()` in `daten/modell.js`), sagen der Warner und die
+  Zeile der Warnleuchten „Keine Daten“ statt „Keine Bedrohung“ und „Keine Warnleuchte an“, ebenso der große Warner des
+  gewohnten Blatts: Entwarnung gibt nur das Spiel. Gelb und Rot kommen aus `GEFECHT.stufe`, und jedes auffällige Feld
+  und jede auffällige Schildseite trägt eine Marke: Unter einer Raketenwarnung ist der ganze Schirm rot, die Farbe
+  allein sagte dort nichts. Die Optionen setzen Schalter und Schwellen (`gefecht.neu` in `optionen.js`); nach dem
+  Schalten gilt in beiden Reitern wieder das erste Blatt. `teilbild.cjs` hat dafür die Szenen `gefecht-ruhig`,
+  `gefecht-alarm` und `gefecht-turret`, `ruhe.cjs` die Fälle `gefecht` und `gefecht-alarm`, `bedienung.cjs` einen
+  eigenen Abschnitt.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel. Gesendet wird nur in `Regie.sende`, und nur aus einem Tipp
   des Spielers: eine Aktion je Tipp. Notausstieg, Schleudersitz und „Fracht abwerfen“ lösen erst aus, wenn die Taste
   gehalten wurde (`halten` am Blatt, die Dauer misst das Gerät auf der Uhr der Engine).

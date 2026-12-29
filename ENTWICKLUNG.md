@@ -190,8 +190,8 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   des Rumpfs stehen einmal in `ui/gemeinsam.js` (`GEFECHT`) und gelten für alle drei Ansichten. Im Profil steht
   `gefecht = {an: 0|1, s: {kennung: [gelb, rot]}}`; fehlt eine Grenze oder ist sie unsinnig, gilt die Vorgabe aus
   `GEFECHT.SCHWELLEN`. Jede Ansicht ruft `GEFECHT.neu(fahrzeug)` einmal je Datenpaket und fragt beim Zeichnen
-  `GEFECHT.stufe(kennung, wert)` (0 unauffällig, 1 gelb, 2 rot; verglichen wird die gerundete Zahl, die auf dem
-  Schirm steht) und `GEFECHT.rumpfGang()` (Prozentpunkte über die letzten zehn Sekunden). Die Schwellen färben nur die
+  `GEFECHT.stufe(kennung, wert)` (0 unauffällig, 1 gelb, 2 rot; verglichen wird die gerundete Zahl, die auf dem Schirm
+  steht) und `GEFECHT.rumpfGang()` (Prozentpunkte über die letzten zehn Sekunden). Die Schwellen färben nur die
   reduzierte Ansicht, alle anderen Fenster behalten ihre festen Grenzen. „Waffen bereit“ färbt keine Schwelle: Was
   `readyToFire` bei Hitze oder leerem Kondensator meldet, ist am echten Spiel nicht beobachtet. Kein Zustand hängt
   allein an der Farbe: Ein auffälliges Feld bekommt eine Marke, die bei Rot höchstens einmal je Sekunde blinkt, in
@@ -202,8 +202,11 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   solange das Fenster dafür groß genug ist; dann stehen auch die Meldungen in seiner freien Ecke). Der Leitstand zeigt
   statt der Blätter Kampf und Turret das Blatt `GEF` (`blattVon`, Felder `rklage`, `rkwerte`, `rkboost`). Typ-79-C hat
   das Blatt `gefecht` („Übersicht“, in Turret `gefechtTurm`) vor dem gewohnten, gezeichnet von `GRAFIK.gefecht`;
-  solange es gezeigt wird, steht im Fenster „Schiff“ der kleine Raketenwarner (`tausch()` in `typ/c.js`), und der große
-  Banner liegt über der Kopfzeile des Blatts (`GEFECHT_KOPF`). Die Optionen (`ui/optionen.js`, Abschnitt
+  solange es gezeigt wird, steht im Fenster „Schiff“ der kleine Raketenwarner (`tausch()` in `typ/c.js`), und der
+  große Banner liegt über der Kopfzeile des Blatts (`GEFECHT_KOPF`). Schweigt das Spiel länger als zehn Sekunden
+  (`LEUCHTEN.alt()`, seit 5.15.2), gibt keine Anzeige Entwarnung: Wo sonst „Keine Bedrohung“ oder „Keine Warnleuchte
+  an“ stünde, steht „Keine Daten“ (Klassik und Leitstand in `renderThreat` und `renderGef`, Typ-79-C über `datenAlt()`
+  in `daten/modell.js`, auch im Raketenwarner des gewohnten Blatts). Die Optionen (`ui/optionen.js`, Abschnitt
   „Testfunktionen“) setzen Schalter und Schwellen selbst und rufen danach `gefecht.neu('an')` oder
   `gefecht.neu('schwelle')` der Ansicht. Die englischen Texte stehen in `ui/i18n/en_gefecht.json`. In den
   Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild

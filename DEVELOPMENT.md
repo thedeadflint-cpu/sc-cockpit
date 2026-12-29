@@ -208,12 +208,15 @@ messages, the program's log, the names of files, fields and switches, and the wo
   Turret (`blattVon`, fields `rklage`, `rkwerte`, `rkboost`). Typ-79-C has the sheet `gefecht` (“Overview”, in Turret
   `gefechtTurm`) before the familiar one, drawn by `GRAFIK.gefecht`; while it is shown, the window “Ship” holds the
   small missile warner (`tausch()` in `typ/c.js`), and the large banner lies over the sheet's header line
-  (`GEFECHT_KOPF`). The options (`ui/optionen.js`, section “Test features”) set the switch and the thresholds
-  themselves and then call the view's `gefecht.neu('an')` or `gefecht.neu('schwelle')`. The English texts are in
-  `ui/i18n/en_gefecht.json`. In the test tools (`window.PROBE`) `rumpfGang()` is fixed, to `PROBE.gang` or to zero, so
-  that every picture stays repeatable. The rule is tested without a browser with `pruefwerkzeug/gefecht/gefecht.cjs`,
-  the path from the game to the picture with `gefecht/ansichten.py`. A further test feature gets its switch in the
-  same section.
+  (`GEFECHT_KOPF`). If the game is silent for more than ten seconds (`LEUCHTEN.alt()`, since 5.15.2), no display gives
+  an all-clear: where “No threat” or “No warning light on” would otherwise stand, it says “No data” (Classic and
+  Leitstand in `renderThreat` and `renderGef`, Typ-79-C through `datenAlt()` in `daten/modell.js`, also in the missile
+  warner of the familiar sheet). The options (`ui/optionen.js`, section “Test features”) set the switch and the
+  thresholds themselves and then call the view's `gefecht.neu('an')` or `gefecht.neu('schwelle')`. The English texts
+  are in `ui/i18n/en_gefecht.json`. In the test tools (`window.PROBE`) `rumpfGang()` is fixed, to `PROBE.gang` or to
+  zero, so that every picture stays repeatable. The rule is tested without a browser with
+  `pruefwerkzeug/gefecht/gefecht.cjs`, the path from the game to the picture with `gefecht/ansichten.py`. A further
+  test feature gets its switch in the same section.
 - Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
   those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
   reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves

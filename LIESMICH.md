@@ -487,6 +487,9 @@ Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
   bereit“ (wie viele der gemeldeten Waffen bereit melden), Flugmodus, Decoys, Noise und der Boost als Balken. Dazu
   kommen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet. Im Leitstand stehen sie wie immer
   links in der Meldung. Der Raketenwarner steht klein daneben. Die Raketenwarnung selbst bleibt, wie sie ist.
+  Schweigt das Spiel länger als zehn Sekunden, ist eine Raketenwarnung zurückgenommen (seit 5.15.2). Entwarnung gibt
+  die Anzeige dann nicht: Der Raketenwarner sagt „Keine Daten“ statt „Keine Bedrohung“, und wo keine Warnleuchte zu
+  nennen ist, steht ebenfalls „Keine Daten“.
 - **Typ-79-C:** Kampf und Turret haben dann ein zusätzliches erstes Blatt „Übersicht“. Das gewohnte Blatt („Waffen“
   oder „Turm“) bleibt als zweites: Ein zweiter Tipp auf den Reiter oder die Blattmarke wechselt dorthin. Solange die
   Übersicht gezeigt wird, steht der kleine Raketenwarner im Fenster „Schiff“, wo sonst das Schiffsbild steht. Das
@@ -1273,6 +1276,9 @@ führst du in allen Ansichten über die Optionen vor.
   werden, stellst du in den Optionen selbst ein. Die Grenzen färben nur die reduzierte Kampfansicht. Alle anderen
   Anzeigen bleiben, wie sie sind.
 - **Der Rumpf zeigt, wie schnell er fällt.** Neben der Zahl steht dort die Veränderung über die letzten zehn Sekunden.
+- **Schweigt das Spiel, gibt Typ-79-C keine Entwarnung mehr.** Nach zehn Sekunden ohne Daten nehmen alle Ansichten
+  eine Raketenwarnung zurück (seit 5.15.2). Der Raketenwarner von Typ-79-C sagte dann „Keine Bedrohung“. Jetzt sagt er
+  „Keine Daten“, wie das Fenster „Raketenabwehr“ in Klassik und Leitstand, bis das Spiel sich wieder meldet.
 - **Was bleibt:** Ausgeschaltet sieht alles aus wie zuvor. Es gibt keine neuen Töne, und die Töne bleiben ab Werk aus.
   Am echten Spiel ist die Funktion noch nicht erprobt, darum heißt sie Testfunktion. Siehe „Reduzierte Kampfansicht
   (Testfunktion)“.
@@ -2265,12 +2271,14 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     Rundung, Eingaben (leer, Text, negativ, zu groß, Rot über Gelb), unbrauchbare Profile, „Grenzen zurücksetzen“, die
     Veränderung des Rumpfs über zehn Sekunden, anderes Schiff, kein Rumpfwert. Elf absichtlich eingebaute Fehler hat
     die Prüfung alle erkannt.
-  - Der Weg vom Spiel bis ins Bild (neues Werkzeug `gefecht/ansichten.py`, 80 Punkte): Klassik, Leitstand und Typ-79-C
-    zugleich am nachgebauten Spiel, jede in ihrem Profil. Ab Werk aus, der Schalter mit echten Klicks in den Optionen,
-    Werte genau auf den Grenzen (gelb und rot an denselben Stellen in allen drei Ansichten, samt Rahmen und kleinem
-    Feld), eigene Grenzen aus den Eingabefeldern, „Grenzen zurücksetzen“, die Veränderung des Rumpfs und ihr Rückweg
-    zu „Stabil“, Turret, Neuladen der Seite, Aus- und Einsteigen, ein Schiff mit zwei Schildflächen, Ausschalten.
-    Keine Seite meldet einen Fehler.
+  - Der Weg vom Spiel bis ins Bild (neues Werkzeug `gefecht/ansichten.py`, 132 Punkte): Klassik, Leitstand und
+    Typ-79-C zugleich am nachgebauten Spiel, jede in ihrem Profil. Ab Werk aus, der Schalter mit echten Klicks in den
+    Optionen, Werte genau auf den Grenzen (gelb und rot an denselben Stellen in allen drei Ansichten, samt Rahmen und
+    kleinem Feld), eigene Grenzen aus den Eingabefeldern, „Grenzen zurücksetzen“, die Veränderung des Rumpfs und ihr
+    Rückweg zu „Stabil“, Turret, Neuladen der Seite, Aus- und Einsteigen, ein Schiff mit zwei Schildflächen,
+    Ausschalten. Dazu die Raketenwarnung in der reduzierten Ansicht: erfasst, im Anflug (Zustand und Rat stehen ganz
+    im flachen Fenster), das Spiel verstummt mitten in der Warnung, meldet sich wieder, Entwarnung. Keine Seite meldet
+    einen Fehler.
   - Am Bild angesehen: Ruhe, Rakete im Anflug und Treffer in jeder Ansicht, quer und hochkant, Klassik und Leitstand
     auch auf Englisch. Dazu in Klassik und Leitstand: kein Fahrzeug, kein Schild, eine und zwei Schildflächen, ein
     Schiff ohne eigene Zeichnung, Stealth, fehlende Werte, Turret; in der Klassik ein Schiff mit Störgerät und
@@ -2296,6 +2304,20 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     länger (`--dauer`): Unter einem Alarm entsteht das Gehäuse elfmal je Sekunde neu, in Schüben im Sekundentakt und
     auf beiden Blättern gleich; der Auslöser, der pulsierende Schein des Schirms und die Leuchte am Rahmen, ist von
     dieser Version unberührt. Die üblichen 0,3 Sekunden trafen davon je nach Zufall keinen oder zwei.
+  - Am gemeinsamen Stand mit 5.15.2 und 5.16.0, einmal nach dem Zusammenführen: alle Tests des Programms, der Bau für
+    Windows, die Regel (`gefecht/gefecht.cjs`), der Weg vom Spiel bis ins Bild (`gefecht/ansichten.py`), die Probe
+    `pruefwerkzeug/stabil/warnung.py` aus 5.15.2 (jetzt 54 von 54 in beiden Sprachen) und die Stabilität von Klassik
+    und Leitstand (65 Punkte), alles ohne Befund. Dabei kam ein Mangel heraus, der behoben ist: Verstummte das Spiel
+    mitten in einer Raketenwarnung, nahm Typ-79-C sie nach zehn Sekunden zurück (so seit 5.15.2), und sein
+    Raketenwarner sagte dann „Keine Bedrohung“, im gewohnten Blatt wie in der reduzierten Ansicht; dort hieß es in
+    Typ-79-C und Klassik außerdem „Keine Warnleuchte an“. Jetzt steht in dieser Zeit „Keine Daten“ da. Beide Proben
+    prüfen das mit (darum 132 und 54 Punkte) und liefen danach noch einmal; die neue Stelle in `warnung.py` schlägt am
+    Stand davor an. Regel und Stabilität liefen vor der Behebung: Sie ändert drei Beschriftungen, die beide nicht
+    lesen. Die Bildprüfungen von Typ-79-C (Teilbild, Ruhe, Bedienprobe, Englisch), Start, Farbschemata und Schaden
+    liefen vor dem Zusammenführen und sind danach nicht wiederholt. 5.15.2 ändert, was die Ansichten zeigen, wenn das
+    Spiel schweigt (das kommt in ihnen nicht vor), die Summe im Waffenfenster der Klassik und den Rat bei einer
+    Aufschaltung; dessen englische Fassung steht im Wörterbuch der Seite von Typ-79-C, das ist nachgesehen. 5.16.0
+    fügt den Optionen einen Satz und eine Zeile unter „Updates“ hinzu.
 
   Nicht gelaufen sind Auflösung und Grafik, der direkte Leseweg des Schirms, Figur, erfundene Zeilen, Töne und die
   Einrichtung: An ihnen hat sich nichts geändert. Diese Mängel kamen bei der Prüfung heraus und sind behoben: In

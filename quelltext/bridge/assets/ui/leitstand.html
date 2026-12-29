@@ -6010,7 +6010,9 @@ function renderThreat(c){
 }
 /* Kampfwerte: das Fenster der reduzierten Kampfansicht (Testfunktion, GEFECHT in gemeinsam.js). Wenige große Werte; Gelb und Rot folgen den
    Warnschwellen aus den Optionen. Ob Waffen bereit sind, färbt keine Schwelle: Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator
-   meldet, ist am echten Spiel nicht beobachtet. Unten stehen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet. */
+   meldet, ist am echten Spiel nicht beobachtet. Unten stehen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet.
+   Schweigt das Spiel länger als zehn Sekunden (LEUCHTEN.alt, seit 5.15.2), ist die Raketenleuchte zurückgenommen, und niemand weiß,
+   was gerade leuchtet: Ist dann keine Leuchte zu nennen, steht dort „Keine Daten“ statt „Keine Warnleuchte an“. */
 function renderGef(c){
   const vs=c.vs, kach=(id,wert,st,sub)=>{ const e=$(id), k="gk"+(wert==="—"? " n" : st===2? " x" : st===1? " w" : "")+(wert.length>7? " l" : ""); if (e.className!==k) e.className=k; setText(e.children[1], wert); setText(e.children[2], sub||""); };
   const list= vs&&c.w? (c.w.weapons||[]) : [], ohne=list.filter(x=>!x.isPowered).length;
@@ -6025,7 +6027,7 @@ function renderGef(c){
   setText("gefBv", res===undefined? "—" : pct(res)+" %"); setText("gefBs", !bo? "" : bo.critical? "Kritisch" : bo.engaged? "Aktiv" : "Bereit"); setW("gefBb", res===undefined? 0 : res);
   GEFECHT.schwelle("boost").forEach((g,i)=>{ const e=$("gefB"+(i+1)), l=g+"%", weg=!(g>0&&g<100); if (e.style.left!==l) e.style.left=l; if (e.hidden!==weg) e.hidden=weg; });
   const an=LEUCHTEN.meld(vs), da= an? ANN.map(([k,l])=>[k,l,en(an[k],"ANNUNCIATOR_STATE_")]).filter(x=>/^(MINOR|MAJOR)/.test(x[2])) : [];
-  setHTML("gefSl", da.length? da.map(([k,l,s])=>`<span class="${s.startsWith("MAJOR")?"x":""}${s.endsWith("FLASHING")?" fl":""}">${l}</span>`).join("") : `<em>${vs? "Keine Warnleuchte an" : "—"}</em>`);
+  setHTML("gefSl", da.length? da.map(([k,l,s])=>`<span class="${s.startsWith("MAJOR")?"x":""}${s.endsWith("FLASHING")?" fl":""}">${l}</span>`).join("") : `<em>${!vs? "—" : !demo && LEUCHTEN.alt()? "Keine Daten" : "Keine Warnleuchte an"}</em>`);
   $("gef").classList.toggle("off", !vs);
 }
 function renderWeaponsV4(c){
