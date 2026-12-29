@@ -155,17 +155,24 @@ func (u *updater) beginne(phase string, still bool) bool {
 	return true
 }
 
+// updateErst: so lange nach dem Start beginnt die erste Suche. Prüfläufe kürzen das ab.
+var updateErst = 15 * time.Second
+
 // schleife sucht kurz nach dem Start und dann einmal am Tag.
 func (u *updater) schleife() {
 	if !u.stand().Aktiv {
 		return
 	}
-	warte := 15 * time.Second
+	warte := updateErst
 	for {
 		select {
 		case <-time.After(warte):
 		case <-u.app.quit:
 			return
+		}
+		if u.app.wartetAufEinrichtung() { // neue Installation: erst suchen, wenn die Einrichtung den Schalter dazu gezeigt hat
+			warte = updateErst
+			continue
 		}
 		warte = 24 * time.Hour
 		if u.app.conf().UpdateSuche && u.stand().Neu == "" {

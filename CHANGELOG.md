@@ -5,6 +5,115 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.15.0 (29.12.2026), gegenüber 5.14.4 / compared with 5.14.4
+
+### Deutsch
+
+Zugangsdaten liegen verschlüsselt in den Einstellungen. Der Netzmodus lässt sich nur noch mit bestätigter Warnung
+einschalten. Das Mitlesen der `Game.log` hat einen sichtbaren Schalter und ist bei einer neuen Installation aus. Beim
+ersten Start führt eine Einrichtung durch die Schalter, die Spielregeln, Sicherheit oder deine Daten berühren. Wer
+aktualisiert, behält seine Einstellungen und muss nichts neu eintragen.
+
+#### Neu
+
+- Einrichtung beim ersten Start: Am PC führt SC Cockpit einmal durch fünf Schalter: Tasten für Spielaktionen,
+  `Game.log`, Netzmodus, Preise von UEX und Suche nach Updates. Jeder Schritt sagt, was der Schalter tut, was du dazu
+  wissen solltest und wo es nachzulesen ist. Jede Änderung gilt sofort, danach folgt wie bisher die Auswahl der
+  Ansicht. Wieder aufrufen: Optionen, „Programm“, „Einrichtung öffnen“. Tablets und Handys sehen sie nicht.
+- Zugangsdaten verschlüsselt: Netzschlüssel, eine von Hand eingetragene Passphrase, Client Secret und Anmeldung für
+  Discord stehen nicht mehr im Klartext in `sc-cockpit.json` und `discord-token.json`. Unter Windows schützt sie die
+  Datenschutz-Schnittstelle des Systems (DPAPI), gebunden an dein Windows-Konto. Unter Linux verschlüsselt SC Cockpit
+  mit einem Schlüssel aus der Kennung des Geräts und deinem Benutzerkonto, und die Dateien sind nur für dein Konto
+  lesbar. Vorhandene Werte stellt das Programm von selbst um, etwa 40 Sekunden nach dem Start. Die Optionen zeigen
+  unter „Programm“, wie die Zugangsdaten abgelegt sind.
+- Schalter „Game.log des Spiels auswerten“ in den Optionen unter „Programm“. Er wirkt sofort, ohne Neustart.
+
+#### Geändert
+
+- `Game.log`: Bei einer neuen Installation ist das Mitlesen aus. RSI hat die Datei nicht ausdrücklich als
+  Schnittstelle für Werkzeuge freigegeben, darum entscheidest du selbst. Ausgeschaltet öffnet SC Cockpit weder die
+  `Game.log` noch die älteren Protokolle des Spiels, auch nicht für „Diagnose speichern“. Ausrüstung und Verletzungen
+  unter „Zu Fuß“ bleiben dann leer, Blueprints trägst du von Hand ein, das Kassenbuch kennt nur den Kontostand, und
+  zerstörte Schiffe werden nicht erkannt. Die Ansichten sagen das an Ort und Stelle.
+- Netzmodus: Vor dem Einschalten steht die Warnung, dass er unverschlüsselt überträgt und wer mitlesen kann. Erst
+  „Verstanden, einschalten“ schaltet ein: in den Optionen aller drei Ansichten, auf der Seite „Tablet verbinden“ und
+  in der Einrichtung. Ohne die Bestätigung schaltet auch das Programm nicht ein. Das Menü am Symbol im Infobereich
+  schaltet nur noch aus und öffnet sonst „Tablet verbinden“.
+- Eine neue Installation fragt GitHub erst nach Updates, wenn die Einrichtung abgeschlossen ist.
+- Anleitungen und `SECURITY.md` beschreiben die neuen Schalter, was das Programm auf dem PC liest und wo die Grenzen
+  des Schutzes liegen.
+
+#### Unverändert
+
+- Nach dem Update bleibt alles, wie du es eingestellt hast: Das Mitlesen der `Game.log` bleibt an, ein
+  eingeschalteter Netzmodus bleibt an, verbundene Tablets kommen weiter herein, Discord bleibt eingerichtet. Die
+  Einrichtung erscheint einmal mit deinen heutigen Werten und ändert nichts von sich aus.
+- Die Übertragung im Netzmodus bleibt unverschlüsselt (HTTP im Heimnetz).
+
+#### Zu beachten
+
+- Der Schutz der Zugangsdaten hilft, wenn die Dateien in andere Hände geraten, etwa über eine Sicherung, eine Cloud
+  oder eine weitergegebene Datei. Gegen Programme, die unter deinem eigenen Konto laufen, hilft er nicht.
+- Auf einem anderen PC oder unter einem anderen Konto sind die Zugangsdaten nicht lesbar. SC Cockpit erzeugt dann
+  einen neuen Netzschlüssel und sagt es in den Optionen: Tablets neu verbinden. Die Passphrase liest es wieder aus
+  dem Spielprofil, Discord richtest du neu ein.
+- Zurück auf 5.14.4 oder älter von Hand: Die ältere Version kann die verschlüsselten Werte nicht lesen. Was dann neu
+  einzutragen ist, steht in der Anleitung unter „Updates“. Kommt die bisherige Version von selbst zurück, weil die
+  neue nicht startet, geht nichts verloren.
+
+### English
+
+Credentials are stored encrypted in the settings. Network mode can only be switched on after confirming a warning.
+Reading the `Game.log` has a visible switch and is off on a new installation. On the first start, a setup takes you
+through the switches that touch the rules of the game, your security or your data. If you update, you keep your
+settings and do not have to enter anything again.
+
+#### New
+
+- Setup on the first start: on the PC, SC Cockpit takes you once through five switches: keys for game actions,
+  `Game.log`, network mode, prices from UEX and checking for updates. Each step says what the switch does, what you
+  should know about it and where to read more. Every change applies at once; after that the view chooser follows as
+  before. To open it again: Options, “Program”, “Open setup”. Tablets and phones do not see it.
+- Credentials encrypted: the network key, a passphrase entered by hand, the client secret and the sign-in for Discord
+  are no longer stored in plain text in `sc-cockpit.json` and `discord-token.json`. On Windows they are protected by
+  the system's data protection interface (DPAPI), bound to your Windows account. On Linux, SC Cockpit encrypts them
+  with a key made from the device's ID and your user account, and the files are readable for your account only. The
+  program converts existing values by itself, about 40 seconds after startup. The options show under “Program” how
+  the credentials are stored.
+- Switch “Evaluate the game's Game.log” in the options under “Program”. It takes effect at once, without a restart.
+
+#### Changed
+
+- `Game.log`: on a new installation, reading it is off. RSI has not expressly designated the file as an interface for
+  tools, so you decide for yourself. Switched off, SC Cockpit opens neither the `Game.log` nor the game's older logs,
+  not even for “Save diagnostics”. Equipment and injuries under “On foot” then stay empty, you add blueprints by
+  hand, the ledger only knows your balance, and destroyed ships are not detected. The views say so where it matters.
+- Network mode: before it is switched on, a warning says that it is not encrypted and who can listen in. Only
+  “Understood, switch on” switches it on: in the options of all three views, on the “Connect tablet” page and in the
+  setup. Without the confirmation the program itself does not switch it on either. The tray menu now only switches it
+  off and otherwise opens “Connect tablet”.
+- A new installation only asks GitHub for updates once the setup is finished.
+- The manuals and `SECURITY.md` describe the new switches, what the program reads on the PC and where the limits of
+  the protection are.
+
+#### Unchanged
+
+- After the update everything stays the way you set it: reading the `Game.log` stays on, network mode that is on
+  stays on, connected tablets still get in, Discord stays set up. The setup appears once with your current values and
+  changes nothing by itself.
+- The transmission in network mode is still unencrypted (HTTP in the home network).
+
+#### Good to know
+
+- The protection of the credentials helps when the files fall into other hands, for example through a backup, a cloud
+  or a file passed on. It does not help against programs running under your own account.
+- On another PC or in another account the credentials cannot be read. SC Cockpit then creates a new network key and
+  says so in the options: connect tablets again. It reads the passphrase from the game profile again, and you set up
+  Discord again.
+- Going back to 5.14.4 or older by hand: the older version cannot read the encrypted values. The manual says under
+  “Updates” what has to be entered again. If the previous version comes back by itself because the new one does not
+  start, nothing is lost.
+
 ## 5.14.4 (29.12.2026), gegenüber 5.14.3 / compared with 5.14.3
 
 ### Deutsch

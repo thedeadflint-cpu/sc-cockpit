@@ -15,7 +15,7 @@ source code, file names, switches and the workflows under Actions are German and
 
 ## Making changes
 
-1. After changes in `quelltext/ui` or `quelltext/v2`, always run `python3 quelltext/ui/build.py`. The four generated
+1. After changes in `quelltext/ui` or `quelltext/v2`, always run `python3 quelltext/ui/build.py`. The five generated
    pages in `quelltext/bridge/assets/ui` and the modules in `quelltext/bridge/assets/v2` are checked in; on a conflict
    there, simply rebuild.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...` (Go 1.26 or newer)
@@ -58,6 +58,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
 | Leitstand | `ui/klassik/klassik.html` and `ui/leitstand` | `leitstand.html` |
 | Typ-79-C | `v2` | `typ79.html`, plus the modules in `bridge/assets/v2` |
 | Selection at start | `ui/start/start.html` | `start.html` |
+| Setup on the first start | `ui/einrichtung/einrichtung.html` | `einrichtung.html` |
 
 ### Version 2: Typ 79
 
@@ -272,6 +273,103 @@ lines and, without a running game, takes the name from the login line of the fil
 line follows the same rule. Tests: `TestFremdeAusruestungBleibtDraussen` and `TestAusruestungErstMitEigenemNamen` in
 `stabil_test.go`.
 
+### Game.log: the switch (since 5.15.0)
+
+The program reads the `Game.log` only while `gamelog` in `sc-cockpit.json` is on. The default is off (`loadConfig` in
+`bridge/main.go`). Whoever comes from an older version keeps on: every version writes all values to the file at
+startup, so it contains `"gamelog": true`.
+
+- `gamelogLauf` (`bridge/gamelog.go`) ties the reading to the switch. It starts and stops at once when the switch is
+  flipped (`gamelogWecken`), without a restart. When switching off, it waits until the running reader has really
+  ended and then tells trading and inventory (`logAus`).
+- Off means off: “Save diagnostics” (`/api/diagnose`), starting with `-gamelog-test` and re-reading the older logs for
+  the inventory do not open a file then either. Whoever builds a new place that opens the `Game.log` or the older logs
+  asks `conf().GameLog` first (as `logAn` does in `handel.go` and `inventar.go`).
+- The only exception is `find.go`: it looks at when the `Game.log` was last changed, to choose the most recently
+  played channel between LIVE and PTU. It does not open the file. The manuals say the same.
+- The views learn the state from the data stream (`g.aus`) and show a note under “On foot” instead of empty fields
+  (`GL.aus` in `ui/klassik/klassik.html`, `ohneLog` in `v2/blatt/blaetter.js`). The options on the PC read `gamelog`
+  from `/api/info`.
+- Tests in `einrichtung_test.go`: `TestGameLogAbWerkAus`, `TestGameLogSchalterWirktSofort`, `TestDiagnoseOhneGameLog`.
+
+### Setup on the first start (since 5.15.0)
+
+The page `ui/einrichtung/einrichtung.html` takes the user on the PC once through the switches that touch the rules of
+the game, security or data: keys for game actions, `Game.log`, network mode, prices from UEX, checking for updates.
+Pure display options do not belong there.
+
+- **When it appears:** `einrichtungFaellig` (`bridge/main.go`). On the PC the start address shows it before the view
+  chooser as long as `eingerichtet` in `sc-cockpit.json` is lower than `einrichtungStand`. Not with `-demo`, not with
+  `/?ansicht` or `/?demo`, not under the fixed addresses `/klassik`, `/leitstand`, `/typ79c`, and never for tablets
+  and phones (`/einrichtung` answers them with 404). “Done” in the last step sets `eingerichtet`.
+- **For whom:** `einrichtungArt` says `neu` (no settings file found), `bestand` (settings of an earlier version) or
+  `fertig` (opened again from the options). The page always shows the current values, and every switch takes effect
+  at once through the same calls as the options. It changes nothing by itself.
+- **A new switch everybody should see once:** add a step to the page and raise `einrichtungStand`. The setup then
+  appears once more for everybody after the update.
+- **Internet:** a new installation only asks GitHub for updates once the setup is finished (`wartetAufEinrichtung`,
+  used in `update.go`). Existing installations check as before.
+- **References:** the page links RSI's terms, which the program ships itself (`/lizenz-cig.txt`), the providers'
+  pages and sections of the manuals on GitHub (`data-anl="<German section>|<English section>"`).
+  `TestEinrichtungVerweise` requires these sections to exist in `LIESMICH.md` and `README.md`. Whoever renames a
+  heading there that the setup points to changes the reference as well.
+- **By hand:** writing `"eingerichtet": 1` into the file skips the setup. The test tools do that
+  (`pruefwerkzeug/stabil/aufbau.py`); otherwise they would get the setup instead of the view at the start address.
+- Tests: `TestEinrichtungZuerst`, `TestEinrichtungNachUpdate`, `TestEinrichtungVerweise`,
+  `TestUpdateSucheWartetAufEinrichtung`. In the test browser: `pruefwerkzeug/einrichtung/einrichtung.cjs`.
+
+### Network mode: warning with confirmation (since 5.15.0)
+
+Network mode is not encrypted. It can only be switched on with a confirmed warning, and the program checks that, not
+the page: `/api/einstellungen` rejects `"netz": true` without `"bestaetigt": true` with 409 (`netzOhneJa` in
+`bridge/web.go`). If network mode is already on, no second confirmation is needed. Switching off always works.
+
+- The warning appears in three places: in the options of all views (`ui/optionen.js`, `#optNetzWarn`), in the setup
+  and on the “Connect tablet” page (`connectPage` in `web.go`, generated by the program). The tray menu only switches
+  off (`netzAus`) and otherwise opens “Connect tablet”.
+- The wording exists twice, because the “Connect tablet” page works without the user interface: `netzWarnung` in
+  `web.go` (English in `txEN`, `bridge/profile.go`) and `NETZWARNUNG` in `ui/gemeinsam.js` (English in
+  `ui/i18n/en_einrichtung.json`). `TestNetzWarnungGleich` requires the two German and the two English versions to
+  match. Whoever changes the text changes all four and rebuilds the user interface.
+- By hand: writing `"netzmodus": true` into the file switches it on without a warning. That is accepted; the file
+  belongs to the user.
+- Tests: `TestNetzNurMitBestaetigung`, `TestNetzAusOhneFrage`, `TestVerbindenSeiteWarnt`, `TestNetzWarnungGleich`.
+
+### Credentials: protected storage (since 5.15.0)
+
+Four values are credentials: the network key, a telemetry passphrase entered by hand, the client secret of the user's
+own Discord application (all in `sc-cockpit.json`) and the sign-in for Discord (`discord-token.json`). They are stored
+encrypted in the file; in memory they stay as they are. They are converted only when reading and writing
+(`bridge/schutz.go`; the whole design is described at the top of that file).
+
+| System | File | Method |
+|---|---|---|
+| Windows | `schutz_windows.go` | the system's data protection interface (DPAPI), bound to the Windows account, never prompting |
+| Linux | `schutz_unix.go` | AES-256-GCM, key from `/etc/machine-id` and the number of the user account (HKDF-SHA256), file mode 0600 |
+
+- **In the file:** the former fields `schluessel`, `passphrase` and `discord_geheim` stay empty; the values are under
+  `geschuetzt`, each prefixed with the name of the method (`dpapi:…` or `geraet:…`). If one of the former fields holds
+  plain text (older version or entered by hand), it applies and is stored protected.
+- **Nobody locks themselves out:** a value that cannot be opened counts as absent and stays in the file until a new one
+  replaces it (`verwahrt`). If a value cannot be protected, it is written in plain text as before. And plain text from
+  an older version stays plain text for `schutzFrist` (40 seconds) after startup: that is how long the previous
+  version waits after an update to see whether the new one comes up (`update.go`, 30 seconds), and it could not read
+  the protected values. Whoever changes one of the two times keeps the grace period longer than the wait.
+- **A new secret value:** add it to `geheimFelder` (`schutz.go`); it then goes through the same storage. Files with
+  credentials are written only by `schreibeVertraulich` (write next to it, then rename, 0600).
+- **For the user interface:** `schutz` in `/api/info` (on the PC only) gives `art`, `stand` (`geschuetzt`, `frist`,
+  `offen`) and `unlesbar`. `SCHUTZTEXT` in `ui/gemeinsam.js` turns that into a sentence.
+- **For test tools:** the network key is no longer readable in the file. On the PC, `adressen` in `/api/info` contains
+  it. A test file may still carry the values in plain text; after the grace period the program rewrites them.
+- **Limits** are described in `SECURITY.md`: the protection helps when the files leave the PC, not against programs
+  under the same account. The desktop keyring (Secret Service) and `systemd-creds` would be stronger on Linux but do
+  not suit every machine: the keyring is missing on some systems and asks for a password when the user logs in
+  automatically, and `systemd-creds` can encrypt for individual accounts only from systemd 256 on.
+- Tests: `schutz_test.go` (both systems, with a simulated foreign account), `schutz_unix_test.go`,
+  `schutz_windows_test.go` (runs only on Windows or Wine). In the test browser,
+  `pruefwerkzeug/einrichtung/einrichtung.cjs` plays through the update from 5.14.4, the update that is taken back and
+  the folder on another PC.
+
 ### Measurement log
 
 The measurement log (`bridge/messung.go`, building block `MESS` in `ui/gemeinsam.js`) writes lines in JSONL format
@@ -405,5 +503,6 @@ on every push (`pruefen.yml`).
 ## Never check in
 
 `sc-cockpit.json` (passphrase, network key, Discord access), `discord-token.json`, `profile.json`, `handel.json`,
-`inventar.json`, logs and real `Game.log` files. `.gitignore` blocks the usual names. The passphrase in the test tools
-belongs to the rebuilt game.
+`inventar.json`, logs and real `Game.log` files. This still holds since 5.15.0, although the credentials in them are
+encrypted: the protection has limits, see `SECURITY.md`. `.gitignore` blocks the usual names, including the temporary
+files `sc-cockpit.json.neu` and `discord-token.json.neu`. The passphrase in the test tools belongs to the rebuilt game.

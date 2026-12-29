@@ -16,6 +16,7 @@ func testApp(t *testing.T, netz bool) *App {
 	a := &App{hub: newHub(), wake: make(chan struct{}, 1), quit: make(chan struct{}), dir: t.TempDir()}
 	a.loadConfig()
 	a.cfg.Netz, a.cfg.Schluessel, a.cfg.SCOrdner = netz, "geheim123", t.TempDir()
+	a.cfg.Eingerichtet = einrichtungStand // die Einrichtung beim ersten Start hat ihre eigenen Tests
 	a.loadItems()
 	a.prof = newProfilStore(a.path("profile.json"))
 	a.srv = newWebServer(a)
@@ -134,8 +135,14 @@ func TestPassphraseEingabe(t *testing.T) {
 	if body := call(a, "POST", "/api/passphrase", "127.0.0.1:5", "127.0.0.1:8942", hdr, `{"p":" pilot-vanguard-missile "}`).Body.String(); !strings.Contains(body, `"ok":true`) || a.conf().Passphrase != "pilot-vanguard-missile" {
 		t.Errorf("Passphrase nicht übernommen: %s", body)
 	}
-	if b, _ := os.ReadFile(a.path("sc-cockpit.json")); !strings.Contains(string(b), "pilot-vanguard-missile") {
-		t.Error("Passphrase nicht gespeichert")
+	// gespeichert ist sie, aber nicht im Klartext (schutz.go); ein Neustart im selben Ordner liest sie wieder
+	if b, _ := os.ReadFile(a.path("sc-cockpit.json")); schutzGeht() && strings.Contains(string(b), "pilot-vanguard-missile") {
+		t.Error("Passphrase steht im Klartext in der Datei")
+	}
+	neu := &App{dir: a.dir}
+	neu.loadConfig()
+	if neu.cfg.Passphrase != "pilot-vanguard-missile" {
+		t.Errorf("Passphrase nicht gespeichert: nach dem Neustart %q", neu.cfg.Passphrase)
 	}
 }
 

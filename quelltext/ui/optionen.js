@@ -23,7 +23,8 @@
 //
 // Eine Zeile ist ein Objekt, a nennt ihre Art. Texte stehen deutsch darin und werden beim Zeichnen übersetzt; mit roh bleiben sie,
 // wie sie sind (Namen von Profilen, fertige Sätze). o und id stehen als data-o und data-id am Element (für Prüfskripte).
-//   {a: 'text', t}                 Absatz. live: Funktion, die den Text jede Sekunde neu liefert; kl: Klasse (ostat, warn)
+//   {a: 'text', t}                 Absatz. live: Funktion, die den Text jede Sekunde neu liefert; kl: Klasse (ostat, warn);
+//                                  alarm: Vorleseprogramme sagen ihn an, sobald er erscheint
 //   {a: 'titel', t}                Zwischenüberschrift
 //   {a: 'schalter', o, id, t, h, ist, setze, fest}    Schalter mit Hinweis h; fest: zeigt nur an
 //   {a: 'wahl', o, t, von: [[wert, name, farbe]], ist, setze}    eine Auswahl aus Knöpfen; t nennt sie für Vorleseprogramme
@@ -83,6 +84,7 @@ const OPT = (() => {
   let wieder = null;        // nach dem Neuladen: dieselbe Stelle wieder zeigen
   let festBis = 0;          // nach einem Sprung bleibt dessen Knopf markiert, bis von Hand gerollt wird
   let ziel = '';            // Abschnitt, mit dem die Leiste aufgehen soll (er kann erst mit der Antwort des Programms entstehen)
+  let netzFrage = false;    // der Schalter „Netzmodus“ wurde angetippt: Die Warnung steht da und wartet auf die Bestätigung
 
   const offen = () => !!el && el.classList.contains('show');
   const eigen = t => (A.eigen && A.eigen(t)) || [];
@@ -109,6 +111,8 @@ const OPT = (() => {
     }
     return t;
   }
+  // Zugangsdaten, die an ein anderes Konto oder Gerät gebunden und hier nicht lesbar sind (Programm, schutz.go)
+  const unlesbar = was => !!(info && info.schutz && (info.schutz.unlesbar || []).indexOf(was) >= 0);
   function sparsam() {
     const r = A.sparsam() || {was: []};
     spar = r.was.length ? {text: Tf('Geändert: {0}.', r.was.map(T).join(', ')), zurueck: r.zurueck} : {text: T('Alles steht schon auf der sparsamsten Fassung.')};
@@ -184,6 +188,8 @@ const OPT = (() => {
       case 'verbindung': {
         const z = [{a: 'text', eid: 'optConn', kl: 'ostat', status: true, live: statusText}], d = A.demo;
         if (info && info.temp) z.push(text('Das Programm läuft aus einem temporären Ordner, vermutlich direkt aus dem Archiv. Entpacke es in einen eigenen Ordner und starte es von dort.', {kl: 'warn'}));
+        if (lokal && unlesbar('passphrase') && ['need_passphrase', 'auth_failed'].indexOf(A.zustand()) >= 0)
+          z.push(text('Die gespeicherte Passphrase stammt von einem anderen Benutzerkonto oder Gerät und ist hier nicht lesbar. Trage sie neu ein.', {kl: 'warn', eid: 'optPassWeg'}));
         if (lokal) z.push(
           {a: 'eingabe', o: 'pass', eid: 'optPass', t: 'Telemetrie-Passphrase aus dem Spiel', platz: 'wort-wort-wort', max: 128, ist: () => '',
             knopf: {t: 'Speichern', tu: v => post('/api/passphrase', {p: v}).then(j => { sage(T(j.ok ? 'Passphrase gespeichert, verbinde neu' : j.grund || 'Nicht gespeichert'), !j.ok); if (j.ok) holeInfo(); return !!j.ok; }, () => { sage(T('Nicht gespeichert'), 1); return false; })}},
@@ -199,19 +205,35 @@ const OPT = (() => {
       }
       case 'programm': {
         if (!lokal) return [];
-        const stelle = b => post('/api/einstellungen', b).then(j => { info = j; }, () => sage(T('Einstellung nicht gespeichert'), 1));
+        // Die Antwort ist der neue Stand des Programms. Lehnt es ab (Netzmodus ohne Bestätigung), nennt es den Grund.
+        const stelle = b => post('/api/einstellungen', b).then(j => { if (j && j.app) info = j; else sage(T((j && j.grund) || 'Einstellung nicht gespeichert'), 1); }, () => sage(T('Einstellung nicht gespeichert'), 1));
         const prog = (id, t, h) => ({a: 'schalter', o: 'prog', id, t, h, ist: () => !!info[id], setze: an => stelle({[id]: an})});
-        return [
-          prog('netz', 'Netzmodus', 'für Tablet und Handy im Heimnetz'), prog('vollbild', 'Im Vollbild öffnen'),
+        const z = [
+          // Einschalten nur mit bestätigter Warnung: Der Tipp auf den Schalter zeigt sie, erst „Verstanden, einschalten“ schaltet
+          {a: 'schalter', o: 'prog', id: 'netz', t: 'Netzmodus', h: 'für Tablet und Handy im Heimnetz', ist: () => !!info.netz,
+            setze: an => { netzFrage = an; if (!an) return stelle({netz: false}); }}];
+        if (netzFrage && !info.netz) z.push({a: 'text', eid: 'optNetzWarn', kl: 'warn', alarm: true, t: NETZWARNUNG},
+          {a: 'knoepfe', von: [{o: 'netzja', t: 'Verstanden, einschalten', tu: () => { netzFrage = false; return stelle({netz: true, bestaetigt: true}); }}, {o: 'netznein', t: 'Nicht einschalten', tu: () => { netzFrage = false; }}]});
+        if (unlesbar('schluessel') && info.netz) z.push(text('Der gespeicherte Netzschlüssel stammt von einem anderen Benutzerkonto oder Gerät und war hier nicht lesbar. Es gibt einen neuen: Verbinde Tablets und Handys neu.', {kl: 'warn', eid: 'optKeyNeu'}));
+        z.push(
+          prog('vollbild', 'Im Vollbild öffnen'),
           {a: 'schalter', o: 'oeffnen', id: 'oeffnen', t: 'Dashboard beim Programmstart öffnen', ist: () => info.oeffnen !== 'nein', setze: an => stelle({oeffnen: an ? 'app' : 'nein'})},
           prog('aktionen', 'Tasten dürfen Spielaktionen auslösen'),
+          prog('gamelog', 'Game.log des Spiels auswerten', 'für Ausrüstung, Verletzungen, Handel und Blueprints'),
+          text('Die Game.log ist das Protokoll, das das Spiel auf deinem PC schreibt. SC Cockpit liest daraus nur, was deine eigene Figur betrifft. RSI hat die Datei nicht ausdrücklich als Schnittstelle für Werkzeuge freigegeben, darum ist der Schalter ab Werk aus. Ausgeschaltet öffnet SC Cockpit sie nicht.'),
           {a: 'liste', o: 'monitor', eid: 'optMon', t: 'Monitor für das Dashboard', roh: true, ist: () => String(info.monitor || 'auto'), setze: v => stelle({monitor: v}),
             von: [['auto', T('Automatisch (hochkant bevorzugt)')], ...(info.monitore || []).map(m => [String(m.i), 'Monitor ' + m.i + ': ' + m.w + ' × ' + m.h + (m.haupt ? ', ' + T('Hauptmonitor') : '')])]},
           {a: 'knoepfe', von: [{t: 'Tablet verbinden', href: '/verbinden', neu: true}, {t: 'Diagnose speichern', href: '/api/diagnose', laden: true}]},
           text('Die Diagnose zeigt, was aus der Game.log erkannt wurde. Sie enthält keine Passphrase und keine Spielernamen.'),
           prog('messen', 'Messprotokoll', 'für die Suche nach Hängern'),
           text('Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.'),
-          {a: 'knoepfe', von: [{t: 'Messprotokoll speichern', href: '/api/messung', laden: true}]}];
+          {a: 'knoepfe', von: [{t: 'Messprotokoll speichern', href: '/api/messung', laden: true}]},
+          titel('Zugangsdaten'),
+          {a: 'text', eid: 'optSchutz', kl: info.schutz && info.schutz.stand === 'offen' ? 'warn' : 'ostat', t: SCHUTZTEXT(info.schutz), roh: true},
+          titel('Einrichtung'),
+          text('Führt noch einmal durch die Schalter, die die Regeln des Spiels, deine Sicherheit oder deine Daten berühren.'),
+          {a: 'knoepfe', von: [{o: 'einr', t: 'Einrichtung öffnen', tu: () => { const f = PROF.flush(); (f && f.then ? f : Promise.resolve()).then(() => { location.href = '/einrichtung'; }); return false; }}]});
+        return z;
       }
       case 'discord':
         return lokal ? [text('Sprachkanal, Mikrofon und Bildschirm teilen im Cockpit bedienen.'), {a: 'knoepfe', von: [{o: 'discord', t: 'Discord einrichten', tu: () => { zu(); DC.oeffnen(); return false; }}]}] : [];
@@ -239,7 +261,7 @@ const OPT = (() => {
     const d = ' data-z="' + i + '"' + (z.o ? ' data-o="' + esc(z.o) + '"' : ''), f = (z.o || 'z' + i) + '/', tx = t => esc(z.roh ? t : T(t));
     switch (z.a) {
       case 'titel': return '<h5>' + tx(z.t) + '</h5>';
-      case 'text': return '<p' + (z.eid ? ' id="' + z.eid + '"' : '') + (z.kl ? ' class="' + z.kl + '"' : '') + (z.live ? ' data-live="' + i + '"' + (z.status ? ' role="status"' : '') : '') + '>' + (z.live ? '' : tx(z.t)) + '</p>';
+      case 'text': return '<p' + (z.eid ? ' id="' + z.eid + '"' : '') + (z.kl ? ' class="' + z.kl + '"' : '') + (z.alarm ? ' role="alert"' : '') + (z.live ? ' data-live="' + i + '"' + (z.status ? ' role="status"' : '') : '') + '>' + (z.live ? '' : tx(z.t)) + '</p>';
       case 'schalter': {
         const an = !!z.ist();
         return '<button type="button" class="orow' + (an ? ' on' : '') + (z.fest ? ' fest' : '') + '" role="switch" aria-checked="' + an + '"' + (z.fest ? ' aria-disabled="true"' : '') + d + ' data-id="' + esc(z.id) + '" data-f="' + esc(f + z.id) + '"><span>'
@@ -403,7 +425,7 @@ const OPT = (() => {
     if (!offen()) {
       vonWo = document.activeElement;
       if (A.offen) A.offen(true);
-      el.classList.add('show'); bild = ''; frage = '';
+      el.classList.add('show'); bild = ''; frage = ''; netzFrage = false;
       zeichne();
       clearInterval(uhr); uhr = setInterval(zeichne, 1000);
       ziel = abschn || '';
@@ -415,7 +437,7 @@ const OPT = (() => {
   function zu() {
     if (!offen()) return;
     const drin = el.contains(document.activeElement);
-    el.classList.remove('show'); clearInterval(uhr); uhr = 0; wieder = null;
+    el.classList.remove('show'); clearInterval(uhr); uhr = 0; wieder = null; netzFrage = false;
     if (drin) { if (vonWo && vonWo !== document.body && document.contains(vonWo) && vonWo.focus) vonWo.focus({preventScroll: true}); else document.activeElement.blur(); }
     vonWo = null;
     if (A.offen) A.offen(false);

@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.4
+# SC Cockpit 5.15.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -65,7 +65,17 @@ im Repository: https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
 Das Programm erscheint als Symbol im Infobereich der Taskleiste (neben der Uhr) und öffnet das
 Dashboard als eigenes Fenster. Bei mehreren Monitoren nimmt es den, der hochkant steht, sonst
 den Zweitmonitor, und geht dort ins Vollbild. Eine Passphrase musst du nicht eintippen: das
-Programm liest sie aus dem Spielprofil. Als Erstes wählst du die Ansicht: Typ-79-C, Leitstand oder Klassik.
+Programm liest sie aus dem Spielprofil.
+
+Beim ersten Start zeigt das Dashboard zuerst die **Einrichtung** (seit 5.15.0): sieben kurze Schritte durch die fünf
+Schalter, die die Regeln des Spiels, deine Sicherheit oder deine Daten berühren. Das sind die Tasten für
+Spielaktionen, die `Game.log` des Spiels, der Netzmodus, die Preise von UEX und die Suche nach Updates. Zu jedem
+steht, was er tut und was du dazu wissen solltest. Mit „Fertig“ ist sie abgeschlossen. Danach wählst du die Ansicht:
+Typ-79-C, Leitstand oder Klassik.
+
+Ausrüstung, Verletzungen, Käufe und Verkäufe und neue Blueprints liest SC Cockpit aus der `Game.log` des Spiels. Das
+ist ab Werk aus (seit 5.15.0), weil RSI diese Datei nicht ausdrücklich für Werkzeuge freigegeben hat. Du schaltest es
+in der Einrichtung ein oder später unter Optionen, „Programm“, „Game.log des Spiels auswerten“.
 
 Beim allerersten Start warnt Windows vermutlich („Der Computer wurde durch Windows geschützt“),
 weil das Programm nicht signiert ist. Über „Weitere Informationen“ und „Trotzdem ausführen“
@@ -156,9 +166,17 @@ und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg
 - **Startet die neue Version nicht**, läuft nach höchstens einer halben Minute wieder die bisherige.
 - **Zurück zur vorigen Version**: Programm beenden, `SC-Cockpit.exe` löschen und `SC-Cockpit.exe.alt` in
   `SC-Cockpit.exe` umbenennen (Linux: `sc-cockpit.alt` in `sc-cockpit`).
+- **Zurück von 5.15.0 auf 5.14.4 oder älter**: Seit 5.15.0 liegen Zugangsdaten verschlüsselt in den Einstellungen,
+  und ältere Versionen können sie nicht lesen. Gehst du von Hand zurück, liest die alte Version die Passphrase wieder
+  aus dem Spielprofil. Tablets kommen im Netzmodus erst wieder herein, wenn du auf der Seite „Tablet verbinden“ einen
+  neuen Schlüssel erzeugst und sie neu verbindest. Discord richtest du neu ein. Speichert die alte Version ihre
+  Einstellungen, verwirft sie die verschlüsselten Werte. Kommt nach einem Update von selbst die bisherige Version
+  zurück, weil die neue nicht startet, passiert das nicht: In den ersten 40 Sekunden lässt die neue Version die
+  Zugangsdaten so stehen, wie die alte sie braucht.
 - **Internet**: Beim Start und einmal am Tag fragt SC Cockpit bei `api.github.com` nach der neuesten Version. Daten über
   dich sendet es nicht; GitHub sieht wie jede Webseite deine IP-Adresse. Abschalten: „Beim Start und täglich nach
-  Updates suchen“.
+  Updates suchen“. Eine neue Installation fragt erst, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort
+  steht dieser Schalter zur Wahl.
 - **Sicherheit**: Das geladene Paket muss zur Prüfsumme passen, die GitHub nennt. Das Programm ist nicht signiert.
 - Von 5.3 und älter kommst du nur von Hand hierher: neue Version laden, Programm beenden, Datei ersetzen.
 
@@ -450,7 +468,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
 | Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
-| Programm, Discord, Updates | nur am PC: Netzmodus, Vollbild, Dashboard beim Programmstart öffnen, Aktionen, Monitor, Tablet verbinden, Diagnose, Messprotokoll, dazu „Discord einrichten“ und die Updates |
+| Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
 | Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
 
 Gut zu wissen:
@@ -469,6 +487,16 @@ Gut zu wissen:
   Seite und auf dem Schirm von Typ-79-C gibt es weiter.
 - **„Demo-Daten zeigen“** lädt in Klassik und Leitstand die Seite neu, in Typ-79-C nicht. Läuft das Programm selbst im
   Demo-Modus, steht der Schalter fest auf an.
+- **„Netzmodus“** (seit 5.15.0 mit Warnung): Ein Tipp auf den Schalter zeigt zuerst die Warnung, dass der Netzmodus
+  unverschlüsselt überträgt. Eingeschaltet wird erst mit „Verstanden, einschalten“. Ausschalten geht ohne Frage.
+  Siehe „Tablet und Handy“.
+- **„Game.log des Spiels auswerten“** (seit 5.15.0, ab Werk aus): Eingeschaltet liest SC Cockpit das Protokoll des
+  Spiels mit, für Ausrüstung und Verletzungen unter „Zu Fuß“, Käufe und Verkäufe im Kassenbuch, neue Blueprints und
+  zerstörte Schiffe. Ausgeschaltet öffnet es weder die `Game.log` noch die älteren Protokolle des Spiels, auch nicht
+  für „Diagnose speichern“. Der Schalter wirkt sofort, ohne Neustart. Wer von einer älteren Version kommt, behält
+  seine Einstellung: Dort war das Mitlesen an.
+- **„Einrichtung öffnen“** zeigt die Einrichtung vom ersten Start noch einmal, mit deinen jetzigen Einstellungen.
+  „Schließen“ führt zurück in die Ansicht.
 
 
 ## Bedienung: klassische Ansicht
@@ -481,7 +509,8 @@ oben rechts schaltet alle Knöpfe ab. Doppelklick auf eine freie Stelle schaltet
 auf einem runden Leuchtsockel. Sie ist ein flaches Bild und dreht sich nicht. Die Beschriftungen zeigen auf Kopf, Torso,
 Arme und Beine. Ein verletztes Körperteil färbt sich gelb (leicht), orange (mittel) oder rot (schwer), ein schwer
 verletztes blinkt dazu. Ein Körperteil ohne Rüstung ist matter gezeichnet. Verletzungen und Rüstung liest SC Cockpit
-aus der `Game.log`. Mit der Animationsstufe „Voll“ wandert ein Lichtband durch die Figur, sonst steht sie still. Der
+aus der `Game.log`, wenn „Game.log des Spiels auswerten“ eingeschaltet ist (Optionen, „Programm“; seit 5.15.0 ab Werk
+aus). Sonst sagt das Feld, dass das Mitlesen ausgeschaltet ist. Mit der Animationsstufe „Voll“ wandert ein Lichtband durch die Figur, sonst steht sie still. Der
 Leitstand zeigt dieselbe Figur in seinen Farben, Typ-79-C im gewählten Farbschema. Woher die Zeichnung stammt, steht
 unter „Lizenzen“.
 
@@ -806,6 +835,12 @@ Bei mehreren Käufen derselben Ware wird der älteste zuerst verkauft. „🐞 B
 verschwundene Fracht aus; der Einkaufswert zählt dann als Verlust. Das lässt sich zurücknehmen.
 Was SC Cockpit verpasst, trägst du von Hand nach.
 
+**Ohne `Game.log`.** Welche Ware du wo zu welchem Preis kaufst und verkaufst, steht nur in der `Game.log` des Spiels.
+Ist „Game.log des Spiels auswerten“ ausgeschaltet (seit 5.15.0 ab Werk, siehe „Optionen“), erkennt SC Cockpit Käufe
+und Verkäufe nicht von selbst: Das Kassenbuch bucht dann nur, was sich an deinem Kontostand ändert, immer im Buch der
+offiziellen Version des Spiels, und Vorgänge im Trading-Log trägst du von Hand ein. Routen und Preise von UEX gibt es
+weiterhin.
+
 **Finanzen.** Das Spiel meldet nur den Kontostand. SC Cockpit ordnet jede Änderung einem Kauf,
 Verkauf oder beendeten Auftrag zu. Unsichere Zuordnungen tragen ein „?“, Missionen nicht. Was übrig bleibt, etwa
 eine Reparatur, steht als „Sonstige Ausgaben“ da: antippen, Kategorie wählen. Die offizielle und die Testversion des Spiels
@@ -834,7 +869,8 @@ Er zeigt zwei Listen: deine Blueprints und deine Schiffe.
 
 **Blueprints.** Das Spiel bietet keine Abfrage, welche Blueprints du besitzt. Es schreibt nur in dem Moment eine
 Meldung in die `Game.log`, in dem du einen erhältst. SC Cockpit liest diese Meldungen mit und durchsucht einmal die
-alten Protokolle im Ordner `logbackups`. Die Liste lässt sich durchsuchen, nach Gruppe filtern (Rüstung, Kleidung,
+alten Protokolle im Ordner `logbackups`, beides nur, solange „Game.log des Spiels auswerten“ eingeschaltet ist (seit
+5.15.0 ab Werk aus, siehe „Optionen“). Sonst trägst du Blueprints von Hand ein. Die Liste lässt sich durchsuchen, nach Gruppe filtern (Rüstung, Kleidung,
 Handwaffen, Bordwaffen, Zubehör, Sonstiges) und nach Name, Datum oder Gruppe sortieren. Die Gruppe richtet sich nach
 dem Namen; was SC Cockpit nicht zuordnen kann, etwa Komponenten, steht unter „Sonstiges“.
 
@@ -847,7 +883,7 @@ Französisch, Italienisch, Portugiesisch und Koreanisch, dazu in der Sprache der
 
 **Schiffe.** Die Schiffsliste des Spiels lässt sich nicht auslesen. SC Cockpit führt deshalb eine eigene: Jedes
 Schiff, das du selbst steuerst, steht dort mit dem Ort, an dem du zuletzt darin gesessen hast, und ob es dabei
-gelandet war. Die `Game.log` ergänzt, ob es seither zerstört wurde. Schiffe, in denen du nur mitfliegst oder am
+gelandet war. Die `Game.log` ergänzt, ob es seither zerstört wurde, wenn SC Cockpit sie auswerten darf. Schiffe, in denen du nur mitfliegst oder am
 Geschütz sitzt, zählen nicht, Flüge im Arena Commander auch nicht. Abrufen, Einlagern, Versichern und Verkaufen
 meldet das Spiel nicht: Der Ort kann also veraltet sein, und ein ersetztes Schiff bleibt als zerstört vermerkt, bis
 du es wieder steuerst oder den Vermerk abhakst.
@@ -897,9 +933,12 @@ herausnimmst und speicherst, oder mit „Zugang löschen“.
 **Mikro.** Endet SC Cockpit, setzt Discord Einstellungen zurück, die ein anderes Programm geändert hat. Ein hier
 ausgeschaltetes Mikro kann dann wieder an sein.
 
-**Daten.** An Discord gehen nur Anmeldung und Befehle, nichts aus dem Spiel. Client Secret und Anmeldung liegen
-unverschlüsselt in `sc-cockpit.json` und `discord-token.json` neben dem Programm: gib diese Dateien nicht weiter.
-„Zugang löschen“ entfernt beides. Die Namen im Sprachkanal sehen auch verbundene Geräte im Heimnetz.
+**Daten.** An Discord gehen nur Anmeldung und Befehle, nichts aus dem Spiel. Client Secret und Anmeldung liegen in
+`sc-cockpit.json` und `discord-token.json` neben dem Programm, seit 5.15.0 verschlüsselt und an dein Benutzerkonto
+gebunden (siehe „Datenschutz und Kontakt“). Gib diese Dateien trotzdem nicht weiter. Auf einem anderen PC oder in
+einem anderen Konto sind sie nicht lesbar: Dort trägst du das Client Secret neu ein und bestätigst die Anfrage in
+Discord noch einmal. „Zugang löschen“ entfernt beides. Die Namen im Sprachkanal sehen auch verbundene Geräte im
+Heimnetz.
 
 
 ## Animationen und Leistung
@@ -1018,7 +1057,8 @@ Ansichten. Ist das Fenster verdeckt, zeichnet der Browser nichts.
 
 ## Tablet und Handy
 
-1. Rechtsklick auf das Symbol, „Tablet verbinden“. Netzmodus einschalten.
+1. Rechtsklick auf das Symbol, „Tablet verbinden“. Dort „Netzmodus einschalten“ wählen, die Warnung lesen und mit
+   „Verstanden, einschalten“ bestätigen.
 2. Windows fragt einmal, ob SC Cockpit im privaten Netz erreichbar sein darf: erlauben.
 3. QR-Code mit dem Tablet scannen.
 
@@ -1028,9 +1068,15 @@ Einstellungen des Programms (Netzmodus, Monitor, Aktionen) lassen sich nur am PC
 Tablet aus änderbar sind Profile und Sprache, also nur, was die Anzeige betrifft. Ohne
 Netzmodus ist das Programm von anderen Geräten aus gar nicht erreichbar.
 
-Der Netzmodus spricht im Heimnetz unverschlüsseltes HTTP. Nutze ihn nur in einem Netz, dem du vertraust, nicht in
-einem Gäste- oder öffentlichen WLAN, und leite den Port nie ins Internet weiter. „Neuen Schlüssel erzeugen“ auf der
-Seite „Tablet verbinden“ sperrt alle bisher verbundenen Geräte aus. Einzelheiten: `SECURITY.md` im Repository.
+Der Netzmodus spricht im Heimnetz unverschlüsseltes HTTP: Die Anzeige, deine Tastendrücke und der Schlüssel gehen im
+Klartext über das Netz. Nutze ihn nur in einem Netz, dem du vertraust, nicht in einem Gäste- oder öffentlichen WLAN,
+und leite den Port nie ins Internet weiter. „Neuen Schlüssel erzeugen“ auf der Seite „Tablet verbinden“ sperrt alle
+bisher verbundenen Geräte aus. Einzelheiten: `SECURITY.md` im Repository.
+
+Seit 5.15.0 sagt SC Cockpit das vor dem Einschalten selbst: Die Warnung erscheint in den Optionen jeder Ansicht, auf
+der Seite „Tablet verbinden“ und in der Einrichtung, und ohne „Verstanden, einschalten“ bleibt der Netzmodus aus. Der
+Eintrag „Netzmodus“ im Menü des Symbols schaltet nur noch aus. Ist der Netzmodus aus, öffnet er „Tablet verbinden“
+mit der Warnung. War der Netzmodus vor dem Update schon an, bleibt er an, ohne Frage.
 
 Ein Tablet beginnt im Profil „Tablet“ und merkt sich danach sein Profil selbst. So behalten
 Monitor und Tablet ihre eigene Ansicht und Anordnung, und beide stehen nach dem Neustart
@@ -1047,7 +1093,7 @@ Schiffs (gemeldet wird nur der Name seiner Klasse, siehe „Draufsicht des Schif
 Quantum Snare, Quantum Dampener und EMP, Punktverteidigung (PDC), und ob dich jemand aus dem Sprung holt oder
 deinen Antrieb sperrt (siehe „Abgebrochener Quantensprung“ und „Interdiction und EMP“).
 Rüstung und Waffen zu Fuß stehen ebenfalls nicht in der Telemetrie: sie werden aus der
-`Game.log` gelesen. Welche Blueprints und welche Schiffe du besitzt, meldet das Spiel gar nicht; was
+`Game.log` gelesen, wenn du das einschaltest (siehe „Optionen“). Welche Blueprints und welche Schiffe du besitzt, meldet das Spiel gar nicht; was
 SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und Gegenstandswerte stammen aus dem Datenstand
 5.0 LIVE (Build 13468618) und gelten ab Werk.
 
@@ -1074,9 +1120,21 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
   einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
-- **Rüstung bleibt leer**: „Diagnose speichern“ (Optionen, Programm), am besten bei laufendem Spiel. Die Datei zeigt
-  die Ausrüstungszeilen deines eigenen Spielers aus der `Game.log` mit Platz und Gegenstand, ohne Passphrase und ohne
-  Spielernamen. Schick sie mir, dann passe ich die Erkennung an.
+- **Ausrüstung, Verletzungen, Käufe oder neue Blueprints fehlen**: Ist „Game.log des Spiels auswerten“ eingeschaltet
+  (Optionen, „Programm“, am PC)? Seit 5.15.0 ist der Schalter ab Werk aus. Die Ansichten sagen es unter „Zu Fuß“ dazu.
+- **Rüstung bleibt leer, obwohl der Schalter an ist**: „Diagnose speichern“ (Optionen, Programm), am besten bei
+  laufendem Spiel. Die Datei zeigt die Ausrüstungszeilen deines eigenen Spielers aus der `Game.log` mit Platz und
+  Gegenstand, ohne Passphrase und ohne Spielernamen. Schick sie mir, dann passe ich die Erkennung an.
+- **Die Einrichtung kommt bei jedem Start**: Sie gilt erst als abgeschlossen, wenn du im letzten Schritt „Fertig“
+  drückst. Bis dahin zeigt die Startadresse am PC sie wieder.
+- **Der Netzmodus lässt sich im Menü des Symbols nicht einschalten**: Das ist seit 5.15.0 so gewollt. Der Eintrag
+  öffnet „Tablet verbinden“, dort bestätigst du die Warnung.
+- **Nach einem Umzug kommt das Tablet nicht mehr herein, oder Discord will neu eingerichtet werden**: Die Zugangsdaten
+  sind an dein Benutzerkonto und dieses Gerät gebunden (seit 5.15.0). Kopierst du den Ordner auf einen anderen PC,
+  wechselst das Konto oder setzt das System neu auf, kann SC Cockpit sie dort nicht lesen. Es erzeugt dann einen neuen
+  Netzschlüssel und sagt das in den Optionen unter „Programm“: Verbinde Tablets über „Tablet verbinden“ neu. Die
+  Passphrase liest es wieder aus dem Spielprofil, und Discord richtest du neu ein. Nutzen zwei Benutzerkonten
+  denselben Ordner, passiert das bei jedem Wechsel: Gib dann jedem Konto einen eigenen Ordner.
 - **Wieder eine unsinnige Zahl**: Schick mir ein Foto und, wenn möglich, die Diagnose. Der
   Filter fängt bisher Werte ab, die das Spiel als „kein Wert“ mit einer Riesenzahl meldet.
 - **Einstellungen sind nach dem Neustart weg**: Sollte seit 5.2 nicht mehr vorkommen, weil sie
@@ -1107,7 +1165,9 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
 
 Neben dem Programm entstehen `sc-cockpit.json` (Einstellungen des Programms), `profile.json`
 (die drei Profile), `handel.json` (Kassenbuch), `inventar.json` (Blueprints und Schiffe), `sc-cockpit.log`
-(Protokoll) und `browser-profil` (eigenes Browserprofil nur für das Dashboard).
+(Protokoll) und `browser-profil` (eigenes Browserprofil nur für das Dashboard). Passphrase, Netzschlüssel und
+Discord-Zugang stehen in `sc-cockpit.json` seit 5.15.0 verschlüsselt unter `geschuetzt`. Trägst du dort von Hand
+eine `passphrase` ein, gilt sie, und das Programm legt sie kurz nach dem Start verschlüsselt ab.
 
 Nach einem Spiel-Patch: die Ordner `sc/game/telemetry/v1` aus der neuen SDK nach
 `proto\sc\game\telemetry\v1\` neben das Programm legen, sie haben dann Vorrang.
@@ -1117,6 +1177,39 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.15.0
+
+- **Einrichtung beim ersten Start.** Am PC führt SC Cockpit einmal durch die fünf Schalter, die die Regeln des
+  Spiels, deine Sicherheit oder deine Daten berühren: Tasten für Spielaktionen, `Game.log`, Netzmodus, Preise von UEX
+  und Suche nach Updates. Zu jedem steht, was er tut, was du dazu wissen solltest und wo es nachzulesen ist, etwa in
+  den Bedingungen von RSI für Werkzeuge. Jede Änderung gilt sofort, mit „Fertig“ ist die Einrichtung abgeschlossen,
+  danach folgt wie bisher die Auswahl der Ansicht. Wieder öffnen: Optionen, „Programm“, „Einrichtung öffnen“. Tablets
+  und Handys sehen sie nicht.
+- **Wer schon eine ältere Version nutzt,** sieht die Einrichtung nach dem Update einmal, mit den bisherigen
+  Einstellungen. Geändert wird nur, was du selbst umstellst.
+- **`Game.log`: sichtbarer Schalter, ab Werk aus.** „Game.log des Spiels auswerten“ steht jetzt in den Optionen unter
+  „Programm“ und in der Einrichtung. Bei einer neuen Installation ist er aus: RSI hat die Datei nicht ausdrücklich als
+  Schnittstelle für Werkzeuge freigegeben, darum entscheidest du selbst. Ausgeschaltet öffnet SC Cockpit weder die
+  `Game.log` noch die älteren Protokolle des Spiels. Ausrüstung und Verletzungen unter „Zu Fuß“ bleiben dann leer,
+  Blueprints trägst du von Hand ein, das Kassenbuch kennt nur den Kontostand, und zerstörte Schiffe erkennt es nicht.
+  Der Schalter wirkt sofort. Nach einem Update bleibt das Mitlesen an, bis du es ausschaltest.
+- **Netzmodus nur noch mit bestätigter Warnung.** Vor dem Einschalten steht da, dass der Netzmodus unverschlüsselt
+  überträgt und wer dann mitlesen kann. Erst „Verstanden, einschalten“ schaltet ein: in den Optionen aller drei
+  Ansichten, auf der Seite „Tablet verbinden“ und in der Einrichtung. Das Menü am Symbol schaltet nur noch aus und
+  öffnet sonst „Tablet verbinden“. Ist der Netzmodus schon an, bleibt er an. An der Übertragung selbst ändert sich
+  nichts, sie ist weiter unverschlüsselt.
+- **Zugangsdaten liegen verschlüsselt in den Einstellungen.** Das betrifft den Netzschlüssel, eine von Hand
+  eingetragene Passphrase, das Client Secret und die Anmeldung bei Discord. Unter Windows schützt sie die
+  Datenschutz-Schnittstelle des Systems (DPAPI), gebunden an dein Windows-Konto. Unter Linux verschlüsselt SC Cockpit
+  sie mit einem Schlüssel aus der Kennung des Geräts und deinem Benutzerkonto, und die Dateien sind nur für dein Konto
+  lesbar. Nach dem Update stellt das Programm die vorhandenen Werte von selbst um, etwa 40 Sekunden nach dem Start. Du
+  musst nichts neu eintragen. Die Optionen zeigen unter „Programm“, wie die Zugangsdaten abgelegt sind.
+- **Was der Schutz nicht leistet:** Er hilft, wenn die Dateien in fremde Hände geraten, etwa über eine Sicherung, eine
+  Cloud oder eine weitergegebene Datei. Vor Programmen, die unter deinem eigenen Konto laufen, schützt er nicht. Und
+  auf einem anderen PC oder in einem anderen Konto sind die Werte nicht lesbar: siehe „Wenn etwas nicht geht“. Wer von
+  Hand auf 5.14.4 oder älter zurückgeht, liest unter „Updates“ nach, was dann neu einzutragen ist.
+- **Neue Installationen fragen GitHub erst nach der Einrichtung nach Updates.** Bestehende suchen wie bisher.
 
 ## Neu in 5.14.4
 
@@ -1900,9 +1993,57 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 
   Nicht gelaufen sind die Prüfungen der Ansichten selbst: An ihnen hat sich bis auf das Formular „Discord einrichten“
   nichts geändert. Nicht geprüft unter echtem Windows und nicht mit dem echten Discord.
+- **5.15.0** (Zugangsdaten verschlüsselt, Netzmodus nur mit bestätigter Warnung, Schalter für die `Game.log` ab Werk
+  aus, Einrichtung beim ersten Start): geprüft im Test-Browser am laufenden Programm, mit den Tests im Programm und
+  als Windows-Programm unter Wine.
+  - Neues Prüfwerkzeug `pruefwerkzeug/einrichtung/einrichtung.cjs`, 480 Punkte, alle bestanden. Es startet das
+    Programm selbst in leeren Ordnern.
+    - Neue Installation: Die Startadresse zeigt die Einrichtung mit sieben Schritten, auf Deutsch und Englisch, in
+      sechs Fenstergrößen ohne Rollen zur Seite. Die Schalter stehen wie ab Werk (`Game.log` und Netzmodus aus), und
+      jeder wirkt sofort im Programm. Der Netzmodus geht nur über „Verstanden, einschalten“ an, „Nicht einschalten“
+      lässt ihn aus. Solange er aus ist, kommt aus dem Heimnetz niemand herein, danach nur mit Schlüssel. „Fertig“
+      führt zur Auswahl der Ansicht.
+    - Optionen in Klassik, Leitstand und Typ-79-C, je auf Deutsch und Englisch: die Warnung im Wortlaut mit beiden
+      Knöpfen, Ausschalten ohne Frage, der Schalter „Game.log des Spiels auswerten“ (wirkt sofort, die Ansicht sagt
+      unter „Zu Fuß“, dass das Mitlesen aus ist), die Zeile zu den Zugangsdaten, „Einrichtung öffnen“ und der Weg
+      zurück.
+    - Seite „Tablet verbinden“: Warnung in zwei Schritten, auch unter der Adresse, die das Menü am Symbol öffnet.
+    - Update von 5.14.4 mit erfundenen Zugangsdaten: Die Einrichtung erscheint einmal mit den bisherigen Werten und
+      ändert nichts. Tablets kommen mit dem bisherigen Schlüssel herein und sehen keine Einrichtung. In den ersten 40
+      Sekunden stehen die Zugangsdaten weiter im Klartext, und ein Update, das in dieser Zeit zurückgenommen wird,
+      lässt der Version 5.14.4 alles (mit dem Programm 5.14.4 durchgespielt). Danach stehen sie verschlüsselt in der
+      Datei, die nur das eigene Konto lesen darf, und nach einem Neustart kennt das Programm sie weiter. Die Version
+      5.14.4 startet auch mit der neuen Datei, kennt die Zugangsdaten dann aber nicht mehr.
+    - Ordner auf einem anderen PC, gestellt durch Werte, die sich hier nicht öffnen lassen: Das Programm startet,
+      erzeugt einen neuen Netzschlüssel, sagt es in den Optionen und behält die unlesbaren Werte, bis neue sie
+      ersetzen.
+  - 28 neue Tests im Programm: Ablage, Umstieg, Frist, fremdes Konto, System ohne Schutz, zweiter Ordner und
+    Dateirechte; Bestätigung und derselbe Wortlaut der Warnung an allen Stellen; Vorgabe und Schalter der `Game.log`
+    samt Diagnose; Einrichtung zuerst, nach einem Update, ihre Verweise, Suche nach Updates erst danach. Alle Tests
+    des Programms laufen durch. Ein älterer Test des Inventars erwartete das Mitlesen ab Werk an und ist angepasst.
+  - Gegenprobe: 17 absichtlich eingebaute Fehler haben die Tests und das Prüfwerkzeug alle gefunden, zum Beispiel
+    Einschalten ohne Bestätigung, `Game.log` ab Werk an, Klartext neben dem verschlüsselten Wert, missachtete Frist,
+    verworfene unlesbare Werte, Einrichtung für Tablets.
+  - Als Windows-Programm unter Wine: 28 Tests bestanden, darunter Ablage und Umstieg mit der Datenschutz-Schnittstelle
+    (DPAPI). Wine bildet sie nur nach: Dass Windows die Werte wirklich an dein Konto bindet, zeigt das nicht.
+  - Lange Sitzungen (`stabil.py`, Klassik und Leitstand) mit den neuen Vorgaben: 65 von 65 bestanden, gelaufen vor
+    den letzten Textänderungen an der Einrichtung.
+  - Das Windows-Programm lässt sich bauen, die Probe der Discord-Meldung besteht. Die Meldung kürzt den langen Text
+    dieser Version und verweist auf GitHub.
+  - Angesehen: Schritte der Einrichtung auf Deutsch und Englisch, auch in Handybreite, die Warnung in den Optionen von
+    Typ-79-C, der Abschnitt „Programm“ im Leitstand, die Seite „Tablet verbinden“, die Hinweise nach einem Umzug.
+
+  Nicht gelaufen sind die übrigen Prüfungen der Ansichten (Typ-79-C, Auswahl beim Start, Figur, Schaden): An den
+  Ansichten selbst hat sich nur der Hinweis unter „Zu Fuß“ geändert, und die Optionen haben neue Zeilen unter
+  „Programm“. Drei ältere Prüfskripte mit festen Pfaden sind nur im Text angepasst.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die Neuerungen von 5.15 unter echtem Windows: ob die Datenschutz-Schnittstelle (DPAPI) dort wie erwartet schützt
+  und öffnet (unter Wine ist sie nur nachgebildet), das Update aus einer echten 5.14.4 mit echten Zugangsdaten und
+  verbundenem Tablet, der Eintrag „Netzmodus“ im Menü am Symbol, und die Übernahme einer echten Anmeldung bei Discord.
+  Mit dem echten Spiel: ob ohne Mitlesen der `Game.log` alles Übrige wie gewohnt läuft und ob das Einschalten
+  mitten in einer Sitzung Ausrüstung und Handel sofort bringt (am nachgebauten Spiel tut es das),
 - die Neuerungen von 5.13 mit einer echten Grafikkarte und dem echten Spiel: wie viel die Ruhe im Bild dort spart, wie
   „Reduziert“ auf einem echten Bildschirm wirkt, und ob Abwehrhinweis und „Gelandet. Wartung?“ in Typ-79-C mit echten
   Werten zur rechten Zeit kommen (die Regeln sind dieselben wie in Klassik und Leitstand),
@@ -1995,13 +2136,25 @@ Im Ordner `quelltext`:
 SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik. Der Autor bekommt keine Daten von dir.
 
 - **Spieldaten** (Telemetrie, `Game.log`) bleiben auf deinem PC. Im Netzmodus erscheinen sie auch auf den Geräten, die du
-  im Heimnetz verbindest.
+  im Heimnetz verbindest, und gehen dorthin unverschlüsselt (siehe „Tablet und Handy“).
+- **Was SC Cockpit auf deinem PC liest:** die Telemetrie, die das Spiel selbst anbietet. Um sie zu finden, sucht es
+  den Spielordner, unter Windows auch im Protokoll des RSI-Launchers, und liest die Telemetrie-Passphrase aus deinem
+  Spielprofil (`attributes.xml`). Die `Game.log` und die älteren Protokolle des Spiels liest es nur, wenn „Game.log
+  des Spiels auswerten“ eingeschaltet ist (seit 5.15.0 ab Werk aus). Unabhängig davon sieht es nach, wann die
+  `Game.log` zuletzt geändert wurde, um zwischen LIVE und PTU den zuletzt gespielten Kanal zu wählen. Geöffnet wird
+  sie dafür nicht.
 - **Andere Spieler:** Aus der `Game.log` wertet SC Cockpit nur aus, was dich selbst betrifft. Zeilen über die Ausrüstung
   anderer Spieler übergeht es, ohne sich etwas zu merken (seit 5.14.3).
 - **Dateien:** Einstellungen, Profile, Kassenbuch, Inventar, letzter Standort und Protokolle liegen neben dem Programm, beim Start
   direkt aus dem ZIP unter `%APPDATA%\SC Cockpit`. Sie bleiben, bis du sie löschst. Das Protokoll kann Adressen von Geräten im Heimnetz enthalten.
+- **Zugangsdaten:** Netzschlüssel, eine von Hand eingetragene Passphrase, Client Secret und Anmeldung bei Discord
+  liegen seit 5.15.0 verschlüsselt in `sc-cockpit.json` und `discord-token.json`: unter Windows über die
+  Datenschutz-Schnittstelle des Systems (DPAPI) an dein Windows-Konto gebunden, unter Linux an die Kennung des Geräts
+  und dein Benutzerkonto. Das schützt, wenn die Dateien in fremde Hände geraten, nicht vor Programmen unter deinem
+  eigenen Konto. Gibt es auf einem System keinen Schutz, stehen sie wie früher im Klartext dort, und die Optionen
+  sagen es unter „Programm“.
 - **Internet:** GitHub wird nach Updates gefragt, UEX nach Preisen. Beide sehen wie jede Webseite deine IP-Adresse, beides
-  ist abschaltbar. Spieldaten werden nicht gesendet.
+  ist abschaltbar, auch schon in der Einrichtung beim ersten Start. Spieldaten werden nicht gesendet.
 - **Discord** wird nur angesprochen, wenn du es einrichtest. Namen aus dem Sprachkanal werden angezeigt, nicht gespeichert.
 
 Fragen, Probleme und Datenschutz: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Dort ist alles öffentlich, also

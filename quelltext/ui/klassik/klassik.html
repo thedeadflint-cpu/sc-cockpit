@@ -2065,7 +2065,8 @@ function renderChar(a){
   setHTML("injList", keys.length? keys.map(p=>{ const i=inj[p]; const c=i.sev==="Severe"?"r":i.sev==="Moderate"?"o":"a";
       return `<div><span>${esc(TXT.part[p]||p)}</span><span class="${c}">${TXT.sev[i.sev]||i.sev}, Stufe ${i.tier}</span><span class="mut">${i.atMs?ago(i.atMs):""}</span></div>`; }).join("")
     : `<div class="mut">${GL.ok? "Keine gemeldet" : "Nicht verfügbar"}</div>`);
-  setText("injNote", GL.ok? "Aus HUD-Meldungen in der Game.log. Heilung wird dort nicht protokolliert, nach Tod oder Neustart wird die Liste geleert." : (GL.reason? GL.reason+"." : "SC Cockpit liest Verletzungen aus der Game.log."));
+  setText("injNote", GL.ok? "Aus HUD-Meldungen in der Game.log. Heilung wird dort nicht protokolliert, nach Tod oder Neustart wird die Liste geleert."
+    : GL.aus? "Das Lesen der Game.log ist ausgeschaltet. Verletzungen kennt SC Cockpit nur aus dieser Datei. Einschalten am PC unter Optionen, Programm." : (GL.reason? GL.reason+"." : "SC Cockpit liest Verletzungen aus der Game.log."));
   renderSlots();
 }
 function renderEnv(a){
@@ -2333,7 +2334,7 @@ function renderConn(){
 /* Verbindung zum Programm SC Cockpit: Datenstrom per Server-Sent Events, Aktionen per POST */
 let HZ=10;
 function mapGL(m){ const inj={}; for (const k in (m.verletzt||{})){ const v=m.verletzt[k]; inj[k]={sev:v.sev, tier:v.tier, atMs:v.at}; }
-  return {ok:!!m.ok, slots:m.slots||{}, waffen:m.waffen||[], sonst:m.sonst||[], injuries:inj, known_player:!!m.spieler, namen:!!m.namen, stand:DATUM(m.stand||""), reason:m.grund||""}; }
+  return {ok:!!m.ok, slots:m.slots||{}, waffen:m.waffen||[], sonst:m.sonst||[], injuries:inj, known_player:!!m.spieler, namen:!!m.namen, stand:DATUM(m.stand||""), reason:m.grund||"", aus:!!m.aus}; }
 MESS.ansicht=LOOK;
 // Messprotokoll: unter welchen Einstellungen gemessen wurde. schleife: Die Dauerschleife der Stufe „Voll“ läuft gerade. takte: ihre Durchläufe seit der letzten Meldung.
 let messTakt=0, rafN=0;
@@ -2452,7 +2453,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.14.4";
+const VERSION = "5.15.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -3229,7 +3230,7 @@ function isArmored(part){ const s=(GL.slots||{})[PART_SLOT[part]]; return !!s &&
 function renderSlots(){
   const sl=GL.slots||{};
   setHTML("slots", SLOTS4.map(([k,l])=>{ const e=sl[k]; return `<div class="slot${e?"":" empty"}${e&&e.kl?" kl":""}"><span>${l}${e&&e.kl?" (Kleidung)":""}</span><b>${e? esc(e.n) : (GL.ok?"leer":"—")}</b></div>`; }).join("")
-    + `<div class="srcNote">${!GL.ok? (GL.reason? esc(GL.reason)+". " : "")+"Ausrüstung liest SC Cockpit aus der Game.log auf dem Spiel-PC." : GL.known_player===false? "Warte auf deinen Spielernamen aus der Telemetrie."
+    + `<div class="srcNote">${GL.aus&&!GL.ok? "Das Lesen der Game.log ist ausgeschaltet. Ausrüstung kennt SC Cockpit nur aus dieser Datei. Einschalten am PC unter Optionen, Programm." : !GL.ok? (GL.reason? esc(GL.reason)+". " : "")+"Ausrüstung liest SC Cockpit aus der Game.log auf dem Spiel-PC." : GL.known_player===false? "Warte auf deinen Spielernamen aus der Telemetrie."
         : (GL.namen? "Namen laut Spieldaten"+(GL.stand? ", Stand "+esc(GL.stand.split(" ")[0]):"")+". " : "Klassennamen aus der Game.log. ")+"Was im Rucksack liegt, protokolliert das Spiel nicht verlässlich."}</div>`);
 }
 function renderGear(){

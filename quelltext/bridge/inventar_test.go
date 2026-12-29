@@ -770,7 +770,16 @@ func TestInventarWeb(t *testing.T) {
 		Schiffe []any
 		LogAn   bool
 	}
-	if err := json.Unmarshal(w.Body.Bytes(), &z); err != nil || z.Kanal != "LIVE" || len(z.Plaene) != 1 || z.Plaene[0].N != "Coda Pistol" || z.Plaene[0].Art != "waffe" || !z.Plaene[0].Hand || z.Schiffe == nil || !z.LogAn {
-		t.Errorf("Zustand: %v %s", err, w.Body.String())
+	// seit 5.15.0 ist das Mitlesen der Game.log ab Werk aus: Der Zustand sagt es der Anzeige (logAn) und folgt dem Schalter
+	if err := json.Unmarshal(w.Body.Bytes(), &z); err != nil || z.Kanal != "LIVE" || len(z.Plaene) != 1 || z.Plaene[0].N != "Coda Pistol" || z.Plaene[0].Art != "waffe" || !z.Plaene[0].Hand || z.Schiffe == nil || z.LogAn {
+		t.Errorf("Zustand ab Werk: %v %s", err, w.Body.String())
+	}
+	a.mu.Lock()
+	a.cfg.GameLog = true
+	a.mu.Unlock()
+	z.LogAn = false
+	w = call(a, "GET", "/api/inventar", tablet, host, hdr, "")
+	if err := json.Unmarshal(w.Body.Bytes(), &z); err != nil || !z.LogAn {
+		t.Errorf("Zustand mit eingeschaltetem Mitlesen: %v %s", err, w.Body.String())
 	}
 }

@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.14.4"
+const version = "5.15.0"
 
 //go:embed assets
 var assets embed.FS
@@ -38,7 +38,7 @@ type Config struct {
 	Oeffnen       string   `json:"oeffnen"` // app | browser | nein
 	Monitor       string   `json:"monitor"` // auto | X,Y
 	Aktionen      bool     `json:"aktionen"`
-	GameLog       bool     `json:"gamelog"`
+	GameLog       bool     `json:"gamelog"` // die Game.log des Spiels mitlesen; seit 5.15.0 ab Werk aus
 	SpielHost     string   `json:"spiel_host"`
 	SpielPort     int      `json:"spiel_port"`
 	Browser       string   `json:"browser"`
@@ -52,12 +52,20 @@ type Config struct {
 	UpdateSuche   bool     `json:"update_suche"`      // beim Start und täglich nach einer neuen Version fragen
 	Messen        bool     `json:"messprotokoll"`     // Leistung und Aussetzer mitschreiben, siehe messung.go
 	Fenster       []int    `json:"fenster,omitempty"` // zuletzt gesehene Lage des Dashboard-Fensters: x, y, Breite, Höhe, maximiert
+	// Eingerichtet nennt den Stand der Einrichtung, den der Nutzer am PC abgeschlossen hat (einrichtungStand).
+	// 0: noch nie. So lange zeigt die Startadresse am PC die Einrichtung statt der Ansicht.
+	Eingerichtet int `json:"eingerichtet"`
+	// Zugangsdaten in geschützter Form (schutz.go). Nur in der Datei: Im Speicher stehen Schluessel, Passphrase und
+	// DiscordGeheim im Klartext, und dieses Feld ist leer.
+	Geschuetzt map[string]string `json:"geschuetzt,omitempty"`
 }
 
 type App struct {
 	dir    string
 	mu     sync.Mutex
 	cfg    Config
+	schutz schutzStand // wie die Zugangsdaten abgelegt sind (schutz.go), unter mu
+	sichMu sync.Mutex  // ein Schreibvorgang der Einstellungen zur Zeit: Der jüngere Stand steht zuletzt in der Datei
 	hub    *Hub
 	schema *Schema
 	game   *gameClient
@@ -66,6 +74,8 @@ type App struct {
 	demo   bool
 	wake   chan struct{} // weckt die Telemetrie-Schleife (neue Passphrase)
 	quit   chan struct{}
+	glWeck chan struct{} // weckt gamelogLauf: Der Schalter für die Game.log wurde umgelegt
+	frisch bool          // beim Start gab es noch keine Einstellungen: eine neue Installation (loadConfig)
 	items  map[string][2]string
 	meta   string
 	prof   *profilStore
@@ -82,13 +92,43 @@ type App struct {
 
 func (a *App) path(name string) string { return filepath.Join(a.dir, name) }
 
+// einrichtungStand zählt die Fassungen der Einrichtung beim ersten Start (ui/einrichtung). Kommt ein Schalter dazu,
+// den jeder einmal gesehen haben soll, steigt die Zahl, und die Einrichtung erscheint nach dem Update noch einmal.
+const einrichtungStand = 1
+
+// einrichtungFaellig meldet, ob die Startadresse am PC zuerst die Einrichtung zeigt. Mit -demo nie: Die Demo ist
+// zum Ansehen da, und sie liest und sendet nichts ans Spiel.
+func (a *App) einrichtungFaellig() bool { return !a.demo && a.conf().Eingerichtet < einrichtungStand }
+
+// einrichtungArt sagt der Einrichtung, wen sie vor sich hat: "neu" (neue Installation), "bestand" (Einstellungen aus einer
+// früheren Version, die Einrichtung noch nicht gesehen) oder "fertig" (abgeschlossen, aus den Optionen wieder geöffnet).
+func (a *App) einrichtungArt() string {
+	switch {
+	case a.conf().Eingerichtet >= einrichtungStand:
+		return "fertig"
+	case a.frisch:
+		return "neu"
+	}
+	return "bestand"
+}
+
+// wartetAufEinrichtung: Eine neue Installation geht von sich aus nicht ins Internet, bevor die Einrichtung den Schalter
+// dazu gezeigt hat (Suche nach Updates). Wer schon Einstellungen hat, hat ihn längst gewählt.
+func (a *App) wartetAufEinrichtung() bool { return a.frisch && a.einrichtungFaellig() }
+
+// Vorgaben ab Werk. Die Game.log liest das Programm seit 5.15.0 nur, wenn der Nutzer es einschaltet (Einrichtung oder
+// Optionen). Wer schon eine ältere Version benutzt hat, behält seine Einstellung: Jede Version schreibt beim Start
+// alle Werte in die Datei, dort steht also "gamelog": true.
 func (a *App) loadConfig() {
-	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, GameLog: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true}
+	a.cfg = Config{Port: 8942, Oeffnen: "app", Monitor: "auto", Vollbild: true, Aktionen: true, SpielHost: "127.0.0.1", SpielPort: 2942, BrowserOpts: []string{}, Sprache: "auto", UpdateSuche: true}
 	if b, err := os.ReadFile(a.path("sc-cockpit.json")); err == nil {
 		if err := json.Unmarshal(b, &a.cfg); err != nil {
 			log.Printf("Einstellungen unlesbar, nutze Standardwerte: %v", err)
 		}
+	} else {
+		a.frisch = true // keine Einstellungen: eine neue Installation
 	}
+	a.schutzLaden() // Zugangsdaten öffnen; danach stehen sie im Klartext in a.cfg
 	if a.cfg.DiscordID == "" {
 		a.cfg.DiscordTeilen = false // bis 5.14.3 stand die Vorgabe auf an: Ohne eingerichtetes Discord hat das niemand gewählt
 	}
@@ -107,11 +147,16 @@ func (a *App) loadConfig() {
 	}
 }
 
+// saveConfig schreibt die Einstellungen. Zugangsdaten stehen verschlüsselt in der Datei (schutz.go).
 func (a *App) saveConfig() {
+	a.sichMu.Lock()
+	defer a.sichMu.Unlock()
 	a.mu.Lock()
-	b, _ := json.MarshalIndent(a.cfg, "", "  ")
+	c := a.cfg
+	a.packeGeheim(&c)
+	b, _ := json.MarshalIndent(c, "", "  ")
 	a.mu.Unlock()
-	if err := os.WriteFile(a.path("sc-cockpit.json"), b, 0o600); err != nil {
+	if err := schreibeVertraulich(a.path("sc-cockpit.json"), b); err != nil {
 		log.Printf("Einstellungen nicht gespeichert: %v", err)
 	}
 }
@@ -658,7 +703,7 @@ func main() {
 		return
 	}
 
-	app := &App{hub: newHub(), wake: make(chan struct{}, 1), quit: make(chan struct{}), demo: *demoFlag}
+	app := &App{hub: newHub(), wake: make(chan struct{}, 1), quit: make(chan struct{}), glWeck: make(chan struct{}, 1), demo: *demoFlag}
 	app.dir = *dirFlag
 	adopted := ""
 	if app.dir == "" {
@@ -677,6 +722,9 @@ func main() {
 			}
 		} else if berr == nil && adoptFrom(alt, app.dir) {
 			adopted = alt
+		}
+		if berr == nil && app.dir != alt {
+			app.schutz.zweit = alt // dort können Einstellungen aus der Zeit liegen, als das Programm aus der ZIP lief
 		}
 	}
 	setupLog(app.path("sc-cockpit.log"))
@@ -727,7 +775,10 @@ func main() {
 	app.mess.clientsN = app.hub.zaehle
 	app.mess.vorn, app.mess.monitore = vordergrund, monitorList
 	if *diag {
-		rep := app.glog.Report(app.lang(nil))
+		rep := tx(app.lang(nil), gamelogAusText) // aus heißt aus: Auch dieser Test öffnet die Datei dann nicht
+		if app.cfg.GameLog {
+			rep = app.glog.Report(app.lang(nil))
+		}
 		os.WriteFile(app.path("gamelog-test.txt"), []byte(rep), 0o644)
 		fmt.Println(rep)
 		return
@@ -742,6 +793,7 @@ func main() {
 		fatal(fmt.Sprintf(tx(app.lang(nil), "Port %d ist belegt. Ändere „port“ in sc-cockpit.json.\n%v"), app.cfg.Port, err))
 	}
 	app.saveConfig()
+	go app.schutzNachStart()
 	app.hub.set("k", map[string]any{"sprache": app.cfg.Sprache})
 	app.messSchalten(app.cfg.Messen)
 	go app.mess.takt(app.quit)
@@ -752,9 +804,7 @@ func main() {
 		app.hub.setStatus("demo", "")
 	} else {
 		go app.telemetryLoop()
-		if app.cfg.GameLog {
-			go app.glog.Run()
-		}
+		go app.gamelogLauf()
 	}
 	if !*noWin && app.cfg.Oeffnen != "nein" {
 		go func() { time.Sleep(300 * time.Millisecond); openDashboard(app) }()
@@ -803,7 +853,7 @@ func adoptFrom(alt, dir string) bool {
 		if err != nil || len(b) == 0 || len(b) > 4<<20 {
 			continue
 		}
-		if os.WriteFile(filepath.Join(dir, n), b, 0o644) == nil {
+		if os.WriteFile(filepath.Join(dir, n), b, 0o600) == nil { // die Einstellungen können Zugangsdaten enthalten
 			got = true
 		}
 	}

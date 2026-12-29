@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0c0b">
+<link rel="icon" href="/icon.png">
+<title>Einrichtung – SC Cockpit</title>
+<!--SCC-->
+<style>
+/* Einrichtung (seit 5.15.0): Beim ersten Start am PC führt diese Seite einmal durch die Schalter, die die Regeln des Spiels,
+   die Sicherheit oder die Daten des Spielers berühren. Zu jedem steht, was er tut, was dagegen spricht und wo es nachzulesen ist.
+   Das Programm zeigt sie vor der Auswahl der Ansicht, bis sie abgeschlossen ist (web.go, einrichtungFaellig); aus den Optionen
+   lässt sie sich wieder öffnen. Gestaltung wie die Auswahl beim Start: schlicht, eine Spalte, auch hochkant und im Vollbild. */
+@font-face{font-family:"B612";src:url(/f/b612-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"B612";src:url(/f/b612-latin-700-normal.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+html{font-size:clamp(14px,.5vmin + 10px,21px)}
+html,body{min-height:100%;margin:0}
+body{background:#0a0c0b;color:#e4ece7;font-family:"B612","Segoe UI",system-ui,sans-serif;line-height:1.5;-webkit-tap-highlight-color:transparent}
+main{min-height:100dvh;display:flex;flex-direction:column;gap:1.2rem;max-width:50rem;margin:0 auto;padding:max(1.4rem,env(safe-area-inset-top)) max(1.4rem,env(safe-area-inset-right)) max(1.2rem,env(safe-area-inset-bottom)) max(1.4rem,env(safe-area-inset-left))}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.2rem 1.5rem}
+#marke{font-size:.85rem;letter-spacing:.16em;text-transform:uppercase;color:#7e8a84;flex:1 0 auto}
+h1{margin:0;font-size:1.8rem;font-weight:700;letter-spacing:.02em;flex:1 0 100%}
+#stand{margin:0;color:#a9b4ae}
+#punkte{display:flex;gap:.45rem;list-style:none;margin:0;padding:0;flex:1 0 100%}
+#punkte li{flex:1 1 0;height:.28rem;border-radius:.14rem;background:#2d3331}
+#punkte li.war{background:#7e8a84} #punkte li.ist{background:#e4ece7}
+.link{font:inherit;color:#a9b4ae;background:none;border:0;padding:.2rem 0;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+.link:hover,.link:focus-visible{color:#e4ece7} .link:focus-visible{outline:2px solid #e4ece7;outline-offset:3px}
+#blatt{flex:1 1 auto}
+.schritt[hidden]{display:none}
+.schritt h2{margin:0 0 .8rem;font-size:1.45rem;font-weight:700;letter-spacing:.02em} .schritt h2:focus{outline:0}
+.schritt h3{margin:0 0 .3rem;font-size:.82rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#a9b4ae}
+.schritt p{margin:0 0 .65rem}
+.teil{margin:0 0 1rem;padding:.85rem 1rem .3rem;background:#121514;border:1px solid #2d3331;border-radius:.5rem}
+.teil.vorsicht{border-color:#8a6a2a;border-left-width:.35rem;background:#17140c} .teil.vorsicht h3{color:#ffcf6b}
+.hinweis{color:#a9b4ae} .hinweis[hidden]{display:none}
+/* Schalter wie in der Auswahl beim Start */
+.chk{display:flex;align-items:center;gap:.9rem;cursor:pointer;margin:0 0 1rem;padding:.85rem 1rem;background:#121514;border:1px solid #4a534f;border-radius:.5rem}
+.chk b{display:block;font-size:1.08rem} .chk small{display:block;color:#a9b4ae;font-size:.9em}
+.chk input{-webkit-appearance:none;appearance:none;flex:none;width:3.3em;height:1.7em;margin:0;border:1px solid #4a534f;border-radius:.2rem;background:#0b0d0c;position:relative;cursor:pointer}
+.chk input::after{content:"";position:absolute;top:2px;bottom:2px;left:2px;width:42%;border-radius:.12rem;background:#4a534f}
+.chk input:checked{border-color:#7ee2a8} .chk input:checked::after{left:calc(58% - 2px);background:#7ee2a8}
+.chk input:focus-visible{outline:2px solid #e4ece7;outline-offset:2px}
+.chk input:disabled{opacity:.5;cursor:default}
+.frage{margin:-.3rem 0 1rem;padding:.85rem 1rem;border:1px solid #c9973a;border-left-width:.35rem;border-radius:.5rem;background:#1c170c;color:#f0d9a6} .frage[hidden]{display:none}
+.frage p{margin:0 0 .7rem}
+.knopf{font:inherit;font-weight:700;color:#e4ece7;background:#16201b;border:1px solid #4a534f;border-radius:.3rem;padding:.6rem 1.2rem;cursor:pointer;min-height:2.8rem}
+.knopf:hover,.knopf:focus-visible{border-color:#e4ece7;outline:none} .knopf:focus-visible{box-shadow:0 0 0 3px rgba(228,236,231,.35)}
+.knopf.haupt{background:#e4ece7;color:#0a0c0b;border-color:#e4ece7} .knopf:disabled{opacity:.45;cursor:default}
+.knopf[hidden]{display:none}
+.reihe{display:flex;flex-wrap:wrap;gap:.6rem}
+.mehr{margin:0 0 1rem;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;color:#a9b4ae}
+.mehr li::before{content:"→ ";color:#7e8a84}
+.mehr a{color:#cfe9da;text-underline-offset:.2em} .mehr a:hover,.mehr a:focus-visible{color:#fff} .mehr a:focus-visible{outline:2px solid #e4ece7;outline-offset:3px}
+#liste{margin:0 0 1rem;padding:0;list-style:none;border:1px solid #2d3331;border-radius:.5rem;background:#121514}
+#liste li{display:flex;align-items:center;justify-content:space-between;gap:.8rem;padding:.55rem 1rem;border-top:1px solid #2d3331} #liste li:first-child{border-top:0}
+#liste .wert{font-weight:700;white-space:nowrap} #liste .wert.an{color:#7ee2a8} #liste .wert.aus{color:#a9b4ae}
+#liste .name{flex:1 1 auto}
+footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;padding-top:.4rem;border-top:1px solid #2d3331}
+#weiter{margin-left:auto}
+#fuss{flex:1 0 100%;font-size:.85rem;color:#7e8a84}
+#meld{flex:1 0 100%;margin:0;color:#ffb454} #meld[hidden]{display:none}
+@media (prefers-reduced-motion:no-preference){ .knopf,.chk input::after{transition:border-color .15s,left .15s,background-color .15s} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <span id="marke">SC Cockpit</span>
+    <button type="button" class="link" id="sprache"></button>
+    <h1>Einrichtung</h1>
+    <p id="stand" role="status" aria-live="polite"></p>
+    <button type="button" class="link" id="zu" hidden>Schließen</button>
+    <ol id="punkte" aria-hidden="true"></ol>
+  </header>
+
+  <div id="blatt">
+    <section class="schritt" data-s="start" hidden>
+      <h2 tabindex="-1">Worum es geht</h2>
+      <p>SC Cockpit zeigt die Telemetrie von Star Citizen auf einem zweiten Monitor, Tablet oder Handy. Es ist ein inoffizielles, unabhängiges Fan-Werkzeug, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt.</p>
+      <div class="teil">
+        <h3>Was SC Cockpit tut</h3>
+        <p>Es liest die Telemetrie, die das Spiel auf deinem PC selbst anbietet. Dafür sucht es den Spielordner, unter Windows auch im Protokoll des RSI-Launchers, und liest die Telemetrie-Passphrase aus deinem Spielprofil.</p>
+        <p>Spieldaten bleiben auf diesem PC. Erst wenn du den Netzmodus einschaltest, erscheinen sie auch auf den Geräten, die du in deinem Heimnetz verbindest. Einen eigenen Server, Werbung oder eine Nutzungsstatistik gibt es nicht.</p>
+      </div>
+      <div class="teil">
+        <h3>Was jetzt kommt</h3>
+        <p>Die nächsten Schritte gehen die fünf Schalter durch, die die Regeln des Spiels, deine Sicherheit oder deine Daten berühren. Zu jedem steht, was er tut und was du dazu wissen solltest.</p>
+        <p>Jede Änderung gilt sofort. Später findest du alle Schalter in den Optionen wieder.</p>
+        <p class="hinweis" id="bestand" hidden>Du nutzt SC Cockpit schon: Die Schalter zeigen deine bisherigen Einstellungen. Geändert wird nur, was du selbst umstellst.</p>
+      </div>
+      <ul class="mehr">
+        <li><a href="/lizenz-cig.txt" target="_blank" rel="noopener">Bedingungen von RSI für Werkzeuge (englisch)</a></li>
+        <li><a href="https://robertsspaceindustries.com/en/tos" target="_blank" rel="noopener noreferrer">Nutzungsbedingungen von RSI (englisch)</a></li>
+        <li><a data-anl="" href="#" target="_blank" rel="noopener noreferrer">Anleitung</a></li>
+        <li><a href="https://github.com/thedeadflint-cpu/sc-cockpit/security/policy" target="_blank" rel="noopener noreferrer">Sicherheitshinweise</a></li>
+      </ul>
+    </section>
+
+    <section class="schritt" data-s="aktionen" hidden>
+      <h2 tabindex="-1">Tasten für Spielaktionen</h2>
+      <div class="teil">
+        <h3>Was der Schalter tut</h3>
+        <p>Die Tasten im Cockpit lösen Aktionen im Spiel aus, zum Beispiel Fahrwerk, Licht, Türen, Schilde oder Triebwerke. SC Cockpit nutzt dafür die Schnittstelle, die das Spiel selbst anbietet (im Spiel: „Game Telemetry Actions“).</p>
+        <p>Ausgeschaltet zeigt das Cockpit nur an und sendet nichts an das Spiel.</p>
+      </div>
+      <div class="teil vorsicht">
+        <h3>Was du wissen solltest</h3>
+        <p>Die Bedingungen von RSI erlauben Werkzeugen nur dokumentierte Befehle, die du selbst bewusst auslöst. Automatisiertes Spielen, Bots und unerlaubte Makros schließen sie aus. SC Cockpit sendet deshalb je Tastendruck genau einen Befehl und nie etwas von selbst.</p>
+        <p>Im Netzmodus kann jedes Gerät, das die Adresse mit dem Schlüssel kennt, diese Tasten drücken.</p>
+      </div>
+      <label class="chk"><input type="checkbox" data-w="aktionen"><span><b>Tasten dürfen Spielaktionen auslösen</b><small>Ab Werk an</small></span></label>
+      <ul class="mehr">
+        <li><a href="/lizenz-cig.txt" target="_blank" rel="noopener">Bedingungen von RSI für Werkzeuge (englisch)</a></li>
+        <li><a data-anl="schnellstart|quick-start" href="#" target="_blank" rel="noopener noreferrer">Anleitung: Schnellstart</a></li>
+      </ul>
+    </section>
+
+    <section class="schritt" data-s="gamelog" hidden>
+      <h2 tabindex="-1">Game.log des Spiels</h2>
+      <div class="teil">
+        <h3>Was der Schalter tut</h3>
+        <p>Das Spiel schreibt auf deinem PC ein Protokoll, die Game.log. Eingeschaltet liest SC Cockpit darin mit und zeigt, was die Telemetrie nicht meldet: deine Ausrüstung und Verletzungen, Käufe und Verkäufe im Kassenbuch, neue Blueprints und zerstörte Schiffe. Für Blueprints liest es einmal auch die älteren Protokolle des Spiels.</p>
+        <p>Ausgeschaltet öffnet SC Cockpit diese Dateien nicht. Ausrüstung und Verletzungen bleiben dann leer, Blueprints trägst du von Hand ein, und das Kassenbuch kennt nur deinen Kontostand.</p>
+      </div>
+      <div class="teil vorsicht">
+        <h3>Was du wissen solltest</h3>
+        <p>Die Game.log gehört nicht zu den Schnittstellen, die RSI ausdrücklich für Werkzeuge freigegeben hat. Ob RSI das Mitlesen duldet, ist nicht geklärt. Darum ist der Schalter ab Werk aus, und du entscheidest selbst.</p>
+        <p>SC Cockpit liest nur und ändert nichts am Spiel. Es wertet nur Zeilen aus, die deine eigene Figur betreffen. Nichts davon verlässt deinen PC, außer an Geräte, die du im Netzmodus selbst verbindest.</p>
+      </div>
+      <label class="chk"><input type="checkbox" data-w="gamelog"><span><b>Game.log des Spiels auswerten</b><small>Ab Werk aus</small></span></label>
+      <ul class="mehr">
+        <li><a href="/lizenz-cig.txt" target="_blank" rel="noopener">Bedingungen von RSI für Werkzeuge (englisch)</a></li>
+        <li><a href="https://robertsspaceindustries.com/en/tos" target="_blank" rel="noopener noreferrer">Nutzungsbedingungen von RSI (englisch)</a></li>
+        <li><a data-anl="datenschutz-und-kontakt|privacy-and-contact" href="#" target="_blank" rel="noopener noreferrer">Anleitung: Datenschutz und Kontakt</a></li>
+      </ul>
+    </section>
+
+    <section class="schritt" data-s="netz" hidden>
+      <h2 tabindex="-1">Netzmodus für Tablet und Handy</h2>
+      <div class="teil">
+        <h3>Was der Schalter tut</h3>
+        <p>Mit dem Netzmodus erreichen Tablet und Handy das Cockpit in deinem Heimnetz, zum Anzeigen und zum Bedienen. Ein Schlüssel in der Adresse hält fremde Geräte draußen, und Anfragen von außerhalb des Heimnetzes lehnt SC Cockpit ab.</p>
+        <p>Ausgeschaltet ist das Cockpit nur an diesem PC erreichbar.</p>
+      </div>
+      <div class="teil vorsicht">
+        <h3>Was du wissen solltest</h3>
+        <p id="netzwarn"></p>
+      </div>
+      <label class="chk"><input type="checkbox" data-w="netz"><span><b>Netzmodus</b><small>Ab Werk aus</small></span></label>
+      <div class="frage" id="netzfrage" role="alert" hidden>
+        <p>Mit „Verstanden, einschalten“ bestätigst du, dass du die Warnung gelesen hast.</p>
+        <div class="reihe"><button type="button" class="knopf" id="netzja">Verstanden, einschalten</button><button type="button" class="knopf" id="netznein">Nicht einschalten</button></div>
+      </div>
+      <p class="hinweis" id="netzan" hidden>Der Netzmodus ist an. Geräte verbindest du über „Tablet verbinden“: in den Optionen unter „Programm“ oder im Menü des Symbols neben der Uhr.</p>
+      <ul class="mehr">
+        <li><a href="https://github.com/thedeadflint-cpu/sc-cockpit/security/policy" target="_blank" rel="noopener noreferrer">Sicherheitshinweise</a></li>
+        <li><a data-anl="tablet-und-handy|tablet-and-phone" href="#" target="_blank" rel="noopener noreferrer">Anleitung: Tablet und Handy</a></li>
+      </ul>
+    </section>
+
+    <section class="schritt" data-s="uex" hidden>
+      <h2 tabindex="-1">Preise von UEX</h2>
+      <div class="teil">
+        <h3>Was der Schalter tut</h3>
+        <p>Für den Reiter „Trading“ lädt SC Cockpit Handelspreise von uexcorp.space, einer Seite der Community. Geladen wird erst, wenn du den Reiter benutzt.</p>
+        <p>Ausgeschaltet führt SC Cockpit dein Kassenbuch weiter, zeigt aber keine Preise und schlägt keine Routen vor.</p>
+      </div>
+      <div class="teil vorsicht">
+        <h3>Was du wissen solltest</h3>
+        <p>Das ist eine Verbindung ins Internet: UEX sieht dabei wie jede Webseite deine IP-Adresse. Daten über dich oder dein Spiel sendet SC Cockpit nicht.</p>
+        <p>Die Preise melden Spieler. Sie können falsch oder veraltet sein.</p>
+      </div>
+      <label class="chk"><input type="checkbox" data-w="uex"><span><b>Preise von uexcorp.space laden</b><small>Ab Werk an</small></span></label>
+      <ul class="mehr">
+        <li><a href="https://uexcorp.space" target="_blank" rel="noopener noreferrer">uexcorp.space</a></li>
+        <li><a data-anl="trading|trading" href="#" target="_blank" rel="noopener noreferrer">Anleitung: Trading</a></li>
+      </ul>
+    </section>
+
+    <section class="schritt" data-s="update" hidden>
+      <h2 tabindex="-1">Suche nach Updates</h2>
+      <div class="teil">
+        <h3>Was der Schalter tut</h3>
+        <p>Beim Start und einmal am Tag fragt SC Cockpit bei GitHub nach, ob es eine neue Version gibt. Eingebaut wird sie nur, wenn du es anklickst.</p>
+        <p>Ausgeschaltet suchst du selbst: in den Optionen unter „Updates“ oder auf der Seite der Versionen.</p>
+        <p class="hinweis" id="updneu" hidden>Bei einer neuen Installation sucht SC Cockpit erst, wenn diese Einrichtung abgeschlossen ist.</p>
+      </div>
+      <div class="teil vorsicht">
+        <h3>Was du wissen solltest</h3>
+        <p>Auch das ist eine Verbindung ins Internet: GitHub sieht dabei deine IP-Adresse. Daten über dich sendet SC Cockpit nicht.</p>
+        <p>Ein Update lädt das Programm von GitHub und baut es nur ein, wenn es zur Prüfsumme passt, die GitHub nennt. Das Programm ist nicht signiert.</p>
+      </div>
+      <label class="chk"><input type="checkbox" data-w="update"><span><b>Beim Start und täglich nach Updates suchen</b><small>Ab Werk an</small></span></label>
+      <p class="hinweis" id="updweg" hidden>Für dieses System gibt es keine Updates per Klick. Neue Versionen findest du auf der Seite der Versionen.</p>
+      <ul class="mehr">
+        <li><a href="https://github.com/thedeadflint-cpu/sc-cockpit/releases" target="_blank" rel="noopener noreferrer">Seite der Versionen</a></li>
+        <li><a data-anl="updates|updates" href="#" target="_blank" rel="noopener noreferrer">Anleitung: Updates</a></li>
+      </ul>
+    </section>
+
+    <section class="schritt" data-s="ende" hidden>
+      <h2 tabindex="-1">Deine Einstellungen</h2>
+      <ul id="liste"></ul>
+      <div class="teil">
+        <h3>Discord</h3>
+        <p>Das Discord-Feld ist ab Werk aus. Wer es will, richtet es später in den Optionen unter „Discord“ ein. Dafür legst du bei Discord eine eigene Anwendung an und stimmst selbst den Bedingungen von Discord für Entwickler zu. Das Teilen des Bildschirms hat dort eine eigene Warnung.</p>
+      </div>
+      <div class="teil">
+        <h3>Zugangsdaten</h3>
+        <p id="schutz"></p>
+      </div>
+      <p>Alle Schalter findest du in den Optionen unter „Programm“, „Updates“ und im Reiter „Trading“ wieder. Dort lässt sich auch diese Einrichtung erneut öffnen.</p>
+      <ul class="mehr">
+        <li><a href="https://support-dev.discord.com/hc/articles/8562894815383" target="_blank" rel="noopener noreferrer">Bedingungen von Discord für Entwickler (englisch)</a></li>
+        <li><a data-anl="haftung-und-gewähr|disclaimer" href="#" target="_blank" rel="noopener noreferrer">Anleitung: Haftung und Gewähr</a></li>
+      </ul>
+    </section>
+  </div>
+
+  <footer>
+    <p id="meld" role="alert" hidden></p>
+    <button type="button" class="knopf" id="zurueck">Zurück</button>
+    <button type="button" class="knopf haupt" id="weiter">Nächster Schritt</button>
+    <span id="fuss"></span>
+  </footer>
+</main>
+<script>
+'use strict';
+/*GEMEINSAM*/
+// ---------------------------------------------------------------- Einrichtung beim ersten Start
+// Jeder Schalter wirkt sofort über dieselben Schnittstellen wie in den Optionen. Abgeschlossen ist die Einrichtung erst mit
+// „Fertig“: Bis dahin zeigt das Programm sie bei jedem Öffnen wieder. Der Netzmodus braucht auch hier die bestätigte Warnung.
+(() => {
+  const $ = id => document.getElementById(id);
+  const SCHRITTE = [...document.querySelectorAll('.schritt')], NAMEN = SCHRITTE.map(s => s.dataset.s);
+  // Die Schalter in der Reihenfolge der Schritte: Name für die Übersicht am Ende
+  const SCHALTER = [['aktionen', 'Tasten dürfen Spielaktionen auslösen'], ['gamelog', 'Game.log des Spiels auswerten'], ['netz', 'Netzmodus'], ['uex', 'Preise von uexcorp.space laden'], ['update', 'Beim Start und täglich nach Updates suchen']];
+  const wert = {}, feld = {}; // wert: Stand laut Programm, feld: die Schalter der Seite
+  let info = null, updAktiv = true, nr = 0, fertig = false;
+  // Wohin es danach geht. Beim ersten Mal zur Startadresse: Dort folgt die Auswahl der Ansicht. Wer die Einrichtung aus den
+  // Optionen geöffnet hat, kommt ohne diese Frage zurück in seine Ansicht.
+  let ziel = '/';
+
+  // ---- Anfragen an das Programm. Kurz nach dem Umschalten des Netzmodus öffnet es seinen Zugang neu: einmal nachfassen.
+  function frage(url, body, rest) {
+    return fetch(url, body ? {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {cache: 'no-store'})
+      .then(r => r.json().then(j => ({ok: r.ok, j})), e => { if (rest > 0) return new Promise(z => setTimeout(z, 700)).then(() => frage(url, body, rest - 1)); throw e; });
+  }
+  const meld = $('meld');
+  const melde = t => { meld.textContent = t || ''; meld.hidden = !t; };
+  const PANNE = 'Das hat nicht geklappt. Läuft SC Cockpit noch?';
+
+  function nimmInfo(j) { if (!j || !j.app) return; if (!info && j.einrichtung === 'fertig') ziel = '/?ansicht'; info = j; wert.aktionen = !!j.aktionen; wert.gamelog = !!j.gamelog; wert.netz = !!j.netz;
+    if ('uex' in j) wert.uex = j.uex !== false;
+    if (j.update) { updAktiv = !!j.update.aktiv; wert.update = !!j.update.auto; }
+  }
+  function zeige() {
+    for (const [k] of SCHALTER) if (feld[k]) feld[k].checked = !!wert[k];
+    feld.update.disabled = !updAktiv; $('updweg').hidden = updAktiv;
+    $('netzan').hidden = !wert.netz;
+    if (info) {
+      $('bestand').hidden = info.einrichtung !== 'bestand'; $('updneu').hidden = info.einrichtung !== 'neu';
+      $('zu').hidden = info.einrichtung !== 'fertig';
+      $('schutz').textContent = SCHUTZTEXT(info.schutz);
+    }
+    $('liste').innerHTML = SCHALTER.map(([k, name], i) => (k === 'update' && !updAktiv) ? '' : '<li><span class="name">' + T(name) + '</span><span class="wert ' + (wert[k] ? 'an' : 'aus') + '">' + T(wert[k] ? 'an' : 'aus') + '</span><button type="button" class="link" data-zu="' + (i + 1) + '">' + T('Ändern') + '</button></li>').join('');
+  }
+  // setze stellt einen Schalter um und meldet, ob das Programm es angenommen hat
+  function setze(k, an, bestaetigt) {
+    melde('');
+    const p = k === 'uex' ? frage('/api/handel', {op: 'uex', an}, 1).then(a => { if (!a.ok || !a.j.ok) throw new Error((a.j && a.j.grund) || ''); wert.uex = an; })
+      : k === 'update' ? frage('/api/update', {auto: an}, 1).then(a => { if (!a.ok) throw new Error(''); wert.update = !!a.j.auto; })
+      : frage('/api/einstellungen', k === 'netz' && an ? {netz: true, bestaetigt: !!bestaetigt} : {[k]: an}, 1).then(a => { if (!a.ok || !a.j.app) throw new Error((a.j && a.j.grund) || ''); nimmInfo(a.j); });
+    return p.then(() => { zeige(); return true; }, e => { zeige(); melde(T(e && e.message || PANNE)); return false; });
+  }
+
+  // ---- Schritte
+  function geh(n, ohneFokus) {
+    nr = Math.max(0, Math.min(SCHRITTE.length - 1, n));
+    SCHRITTE.forEach((s, i) => { s.hidden = i !== nr; });
+    [...$('punkte').children].forEach((li, i) => { li.className = i < nr ? 'war' : i === nr ? 'ist' : ''; });
+    $('stand').textContent = Tf('Schritt {0} von {1}', nr + 1, SCHRITTE.length);
+    $('zurueck').hidden = nr === 0;
+    $('weiter').textContent = T(nr === SCHRITTE.length - 1 ? 'Fertig' : nr === 0 ? 'Los geht es' : 'Nächster Schritt');
+    $('netzfrage').hidden = true; melde('');
+    scrollTo(0, 0);
+    if (!ohneFokus) SCHRITTE[nr].querySelector('h2').focus({preventScroll: true});
+  }
+  function schliesse() {
+    if (fertig) return;
+    fertig = true; $('weiter').disabled = true; melde('');
+    frage('/api/einstellungen', {eingerichtet: true}, 1).then(a => { if (!a.ok || !a.j.app) throw new Error(''); location.href = ziel; })
+      .catch(() => { fertig = false; $('weiter').disabled = false; melde(T(PANNE)); });
+  }
+
+  // ---- Aufbau
+  $('punkte').innerHTML = SCHRITTE.map(() => '<li></li>').join('');
+  for (const el of document.querySelectorAll('input[data-w]')) feld[el.dataset.w] = el;
+  // Verweise in die Anleitung: deutsch LIESMICH.md, englisch README.md, je mit der Sprungmarke des Abschnitts
+  for (const a of document.querySelectorAll('a[data-anl]')) {
+    const [de, en] = a.dataset.anl.split('|'), marke = LANG === 'en' ? en : de;
+    a.href = 'https://github.com/thedeadflint-cpu/sc-cockpit/blob/main/' + (LANG === 'en' ? 'README.md' : 'LIESMICH.md') + (marke ? '#' + encodeURIComponent(marke) : '');
+  }
+  $('netzwarn').textContent = NETZWARNUNG; // derselbe Wortlaut wie in den Optionen und auf der Seite „Tablet verbinden“
+  trDom(document.body);
+  document.title = T('Einrichtung – SC Cockpit');
+  $('fuss').textContent = SCC.v ? 'SC Cockpit ' + SCC.v : '';
+  $('sprache').textContent = LANG === 'en' ? 'Deutsch' : 'English'; $('sprache').lang = LANG === 'en' ? 'de' : 'en';
+  $('sprache').onclick = () => PROF.setLang(LANG === 'en' ? 'de' : 'en');
+  $('zu').onclick = () => { location.href = ziel; };
+  $('zurueck').onclick = () => geh(nr - 1);
+  $('weiter').onclick = () => { if (nr === SCHRITTE.length - 1) schliesse(); else geh(nr + 1); };
+  $('liste').addEventListener('click', e => { const b = e.target.closest('[data-zu]'); if (b) geh(+b.dataset.zu); });
+  for (const [k] of SCHALTER) feld[k].addEventListener('change', () => {
+    const an = feld[k].checked;
+    if (k === 'netz' && an && !wert.netz) { // erst die Warnung bestätigen: Der Schalter bleibt aus, bis das Programm eingeschaltet hat
+      feld[k].checked = false; $('netzfrage').hidden = false; $('netzja').focus(); return;
+    }
+    if (k === 'netz') $('netzfrage').hidden = true;
+    feld[k].disabled = true;
+    setze(k, an).then(() => { feld[k].disabled = k === 'update' && !updAktiv; feld[k].focus({preventScroll: true}); });
+  });
+  $('netzja').onclick = () => { $('netzja').disabled = true; setze('netz', true, true).then(ok => { $('netzja').disabled = false; if (ok) { $('netzfrage').hidden = true; feld.netz.focus({preventScroll: true}); } }); };
+  $('netznein').onclick = () => { $('netzfrage').hidden = true; feld.netz.focus({preventScroll: true}); };
+
+  geh(0, true);
+  // Stand des Programms holen: Die Auskunft nennt alle fünf Schalter
+  frage('/api/info', null, 1).then(a => { if (!a.ok || !a.j.app) throw new Error(''); nimmInfo(a.j); zeige(); }).catch(() => { zeige(); melde(T(PANNE)); });
+  // Kommt die Seite über „Zurück“ aus dem Speicher des Browsers, gilt ihr Stand nicht mehr: neu laden
+  addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+})();
+</script>
+</body>
+</html>

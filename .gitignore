@@ -9,6 +9,7 @@ SC-Cockpit.exe
 
 # Entsteht neben dem Programm. sc-cockpit.json enthält Passphrase und Netzschlüssel: niemals einchecken.
 sc-cockpit.json
+sc-cockpit.json.neu
 profile.json
 handel.json
 handel.json.sicherung
@@ -17,6 +18,7 @@ inventar.json.sicherung
 inventar.json.defekt
 messung/
 discord-token.json
+discord-token.json.neu
 uex-cache.json
 sc-cockpit.log
 sc-cockpit.log.alt

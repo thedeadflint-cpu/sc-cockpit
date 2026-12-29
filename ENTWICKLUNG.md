@@ -14,7 +14,7 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
 
 ## Ändern
 
-1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die vier erzeugten
+1. Nach Änderungen in `quelltext/ui` oder `quelltext/v2` immer `python3 quelltext/ui/build.py`. Die fünf erzeugten
    Seiten in `quelltext/bridge/assets/ui` und die Module in `quelltext/bridge/assets/v2` werden mit eingecheckt; bei
    einem Konflikt dort einfach neu bauen.
 2. In `quelltext/bridge`: `go vet ./... && go test ./...` (Go 1.26 oder neuer)
@@ -57,6 +57,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
 | Leitstand | `ui/klassik/klassik.html` und `ui/leitstand` | `leitstand.html` |
 | Typ-79-C | `v2` | `typ79.html`, dazu die Module in `bridge/assets/v2` |
 | Auswahl beim Start | `ui/start/start.html` | `start.html` |
+| Einrichtung beim ersten Start | `ui/einrichtung/einrichtung.html` | `einrichtung.html` |
 
 ### Version 2: Typ 79
 
@@ -268,6 +269,106 @@ speichern“) nennt ebenfalls nur eigene Zeilen und nimmt den Namen ohne laufend
 Wer eine weitere Zeilenart auswertet, hält sich daran. Tests: `TestFremdeAusruestungBleibtDraussen` und
 `TestAusruestungErstMitEigenemNamen` in `stabil_test.go`.
 
+### Game.log: der Schalter (seit 5.15.0)
+
+Die `Game.log` liest das Programm nur, solange `gamelog` in `sc-cockpit.json` an ist. Ab Werk ist der Wert aus
+(`loadConfig` in `bridge/main.go`). Wer von einer älteren Version kommt, behält an: Jede Version schreibt beim Start
+alle Werte in die Datei, dort steht also `"gamelog": true`.
+
+- `gamelogLauf` (`bridge/gamelog.go`) hält das Mitlesen am Schalter. Es beginnt und endet sofort, wenn der Schalter
+  umgelegt wird (`gamelogWecken`), ohne Neustart. Beim Ausschalten wartet es, bis der laufende Leser wirklich zu Ende
+  ist, und sagt dann Handel und Inventar Bescheid (`logAus`).
+- Aus heißt aus: Auch „Diagnose speichern“ (`/api/diagnose`), der Start mit `-gamelog-test` und das Nachlesen der
+  älteren Protokolle für das Inventar öffnen dann keine Datei. Wer eine neue Stelle baut, die die `Game.log` oder die
+  älteren Protokolle öffnet, fragt vorher `conf().GameLog` (so wie `logAn` in `handel.go` und `inventar.go`).
+- Davon ausgenommen bleibt nur `find.go`: Es sieht nach, wann die `Game.log` zuletzt geändert wurde, um zwischen LIVE
+  und PTU den zuletzt gespielten Kanal zu wählen. Es öffnet die Datei nicht. So steht es auch in den Anleitungen.
+- Die Ansichten erfahren den Zustand im Datenstrom (`g.aus`) und zeigen unter „Zu Fuß“ einen Hinweis statt leerer
+  Felder (`GL.aus` in `ui/klassik/klassik.html`, `ohneLog` in `v2/blatt/blaetter.js`). Die Optionen am PC lesen
+  `gamelog` aus `/api/info`.
+- Tests in `einrichtung_test.go`: `TestGameLogAbWerkAus`, `TestGameLogSchalterWirktSofort`, `TestDiagnoseOhneGameLog`.
+
+### Einrichtung beim ersten Start (seit 5.15.0)
+
+Die Seite `ui/einrichtung/einrichtung.html` führt am PC einmal durch die Schalter, die Spielregeln, Sicherheit oder
+Daten berühren: Tasten für Spielaktionen, `Game.log`, Netzmodus, Preise von UEX, Suche nach Updates. Reine
+Anzeige-Optionen gehören nicht hinein.
+
+- **Wann sie kommt:** `einrichtungFaellig` (`bridge/main.go`). Die Startadresse zeigt sie am PC vor der Auswahl der
+  Ansicht, solange `eingerichtet` in `sc-cockpit.json` kleiner ist als `einrichtungStand`. Nicht mit `-demo`, nicht
+  mit `/?ansicht` oder `/?demo`, nicht unter den festen Adressen `/klassik`, `/leitstand`, `/typ79c`, und nie für
+  Tablets und Handys (`/einrichtung` meldet ihnen 404). „Fertig“ im letzten Schritt setzt `eingerichtet`.
+- **Für wen:** `einrichtungArt` nennt `neu` (keine Einstellungsdatei gefunden), `bestand` (Einstellungen einer
+  früheren Version) oder `fertig` (aus den Optionen wieder geöffnet). Die Seite zeigt immer die heutigen Werte, und
+  jeder Schalter wirkt sofort über dieselben Aufrufe wie die Optionen. Sie ändert nichts von sich aus.
+- **Neuer Schalter, den jeder einmal sehen soll:** Schritt in der Seite ergänzen und `einrichtungStand` erhöhen. Dann
+  erscheint die Einrichtung nach dem Update bei allen noch einmal.
+- **Internet:** Eine neue Installation fragt GitHub erst nach Updates, wenn die Einrichtung abgeschlossen ist
+  (`wartetAufEinrichtung`, benutzt in `update.go`). Bestehende Installationen suchen wie bisher.
+- **Verweise:** Die Seite verlinkt die Bedingungen von RSI, die das Programm selbst mitliefert (`/lizenz-cig.txt`),
+  die Seiten der Anbieter und Abschnitte der Anleitungen auf GitHub (`data-anl="<deutscher Abschnitt>|<englischer>"`).
+  `TestEinrichtungVerweise` verlangt, dass es diese Abschnitte in `LIESMICH.md` und `README.md` gibt. Wer dort eine
+  Überschrift umbenennt, auf die die Einrichtung zeigt, ändert den Verweis mit.
+- **Von Hand:** Wer `"eingerichtet": 1` in die Datei schreibt, überspringt die Einrichtung. So machen es die
+  Prüfwerkzeuge (`pruefwerkzeug/stabil/aufbau.py`), die sonst an der Startadresse die Einrichtung statt der Ansicht
+  bekämen.
+- Tests: `TestEinrichtungZuerst`, `TestEinrichtungNachUpdate`, `TestEinrichtungVerweise`,
+  `TestUpdateSucheWartetAufEinrichtung`. Im Test-Browser: `pruefwerkzeug/einrichtung/einrichtung.cjs`.
+
+### Netzmodus: Warnung mit Bestätigung (seit 5.15.0)
+
+Der Netzmodus überträgt unverschlüsselt. Einschalten geht nur mit bestätigter Warnung, und das prüft das Programm,
+nicht die Seite: `/api/einstellungen` lehnt `"netz": true` ohne `"bestaetigt": true` mit 409 ab (`netzOhneJa` in
+`bridge/web.go`). Ist der Netzmodus schon an, braucht es keine zweite Bestätigung. Ausschalten geht immer.
+
+- Die Warnung steht an drei Stellen: in den Optionen aller Ansichten (`ui/optionen.js`, `#optNetzWarn`), in der
+  Einrichtung und auf der Seite „Tablet verbinden“ (`connectPage` in `web.go`, erzeugt vom Programm). Das Menü am
+  Symbol schaltet nur aus (`netzAus`) und öffnet sonst „Tablet verbinden“.
+- Den Wortlaut gibt es zweimal, weil die Seite „Tablet verbinden“ ohne die Oberfläche auskommt: `netzWarnung` in
+  `web.go` (englisch in `txEN`, `bridge/profile.go`) und `NETZWARNUNG` in `ui/gemeinsam.js` (englisch in
+  `ui/i18n/en_einrichtung.json`). `TestNetzWarnungGleich` verlangt, dass die beiden deutschen und die beiden
+  englischen Fassungen übereinstimmen. Wer den Text ändert, ändert alle vier und baut die Oberfläche neu.
+- Von Hand: Wer `"netzmodus": true` in die Datei schreibt, schaltet ohne Warnung ein. Das ist hingenommen, die Datei
+  gehört dem Nutzer.
+- Tests: `TestNetzNurMitBestaetigung`, `TestNetzAusOhneFrage`, `TestVerbindenSeiteWarnt`, `TestNetzWarnungGleich`.
+
+### Zugangsdaten: geschützte Ablage (seit 5.15.0)
+
+Vier Werte sind Zugangsdaten: der Netzschlüssel, eine von Hand eingetragene Telemetrie-Passphrase, das Client Secret
+der eigenen Discord-Anwendung (alle in `sc-cockpit.json`) und die Anmeldung bei Discord (`discord-token.json`). Sie
+stehen verschlüsselt in der Datei, im Speicher bleiben sie, wie sie sind. Umgewandelt wird nur beim Lesen und
+Schreiben (`bridge/schutz.go`, oben in der Datei steht der ganze Aufbau).
+
+| System | Datei | Verfahren |
+|---|---|---|
+| Windows | `schutz_windows.go` | Datenschutz-Schnittstelle des Systems (DPAPI), gebunden an das Windows-Konto, ohne Rückfrage |
+| Linux | `schutz_unix.go` | AES-256-GCM, Schlüssel aus `/etc/machine-id` und der Nummer des Benutzerkontos (HKDF-SHA256), Dateirecht 0600 |
+
+- **In der Datei:** Die bisherigen Felder `schluessel`, `passphrase` und `discord_geheim` bleiben leer, die Werte
+  stehen unter `geschuetzt`, je mit dem Namen des Verfahrens davor (`dpapi:…` oder `geraet:…`). Steht in einem der
+  bisherigen Felder ein Klartext (ältere Version oder von Hand eingetragen), gilt er und wird geschützt abgelegt.
+- **Niemand sperrt sich aus:** Ein Wert, der sich nicht öffnen lässt, gilt als nicht vorhanden und bleibt in der
+  Datei, bis ein neuer ihn ersetzt (`verwahrt`). Lässt sich ein Wert nicht schützen, wird er wie bisher im Klartext
+  geschrieben. Und Klartext aus einer älteren Version bleibt nach dem Start `schutzFrist` lang (40 Sekunden)
+  Klartext: So lange wartet nach einem Update die bisherige Version, ob die neue hochkommt (`update.go`, 30
+  Sekunden), und sie könnte die geschützten Werte nicht lesen. Wer eine der beiden Zeiten ändert, hält die Frist
+  länger als das Warten.
+- **Neuer geheimer Wert:** in `geheimFelder` eintragen (`schutz.go`), dann läuft er durch dieselbe Ablage. Dateien mit
+  Zugangsdaten schreibt nur `schreibeVertraulich` (erst daneben, dann umbenennen, 0600).
+- **Für die Oberfläche:** `schutz` in `/api/info` (nur am PC) nennt `art`, `stand` (`geschuetzt`, `frist`, `offen`) und
+  `unlesbar`. Den Satz dazu bildet `SCHUTZTEXT` in `ui/gemeinsam.js`.
+- **Für Prüfwerkzeuge:** Der Netzschlüssel steht nicht mehr lesbar in der Datei. Am PC nennt ihn `adressen` in
+  `/api/info`. Eine Testdatei darf die Werte weiter im Klartext tragen; nach der Frist schreibt das Programm sie um.
+- **Grenzen** stehen in `SECURITY.md`: Der Schutz hilft, wenn die Dateien den PC verlassen, nicht gegen Programme
+  unter demselben Konto. Der Schlüsselbund des Desktops (Secret Service) und `systemd-creds` wären unter Linux
+  stärker, taugen aber nicht für jeden Rechner: Der Schlüsselbund fehlt auf manchen Systemen und fragt bei
+  automatischer Anmeldung nach einem Kennwort, `systemd-creds` kann für einzelne Konten erst ab systemd 256
+  verschlüsseln.
+- Tests: `schutz_test.go` (beide Systeme, mit nachgestelltem fremdem Konto), `schutz_unix_test.go`,
+  `schutz_windows_test.go` (läuft nur unter Windows oder Wine). Im Test-Browser spielt
+  `pruefwerkzeug/einrichtung/einrichtung.cjs` das Update von 5.14.4, das zurückgenommene Update und den Ordner auf
+  einem anderen PC durch.
+
 ### Messprotokoll
 
 Das Messprotokoll (`bridge/messung.go`, Baustein `MESS` in `ui/gemeinsam.js`) schreibt Zeilen im Format JSONL in den
@@ -395,4 +496,6 @@ läuft bei jedem Push mit (`pruefen.yml`).
 ## Nie einchecken
 
 `sc-cockpit.json` (Passphrase, Netzschlüssel, Discord-Zugang), `discord-token.json`, `profile.json`, `handel.json`, `inventar.json`, Protokolle und echte `Game.log`-Dateien.
-Die üblichen Namen sperrt `.gitignore`. Die Passphrase im Prüfwerkzeug gehört zum nachgebauten Spiel.
+Das gilt auch seit 5.15.0, obwohl die Zugangsdaten darin verschlüsselt stehen: Der Schutz hat Grenzen, siehe `SECURITY.md`.
+Die üblichen Namen sperrt `.gitignore`, auch die Zwischendateien `sc-cockpit.json.neu` und `discord-token.json.neu`.
+Die Passphrase im Prüfwerkzeug gehört zum nachgebauten Spiel.

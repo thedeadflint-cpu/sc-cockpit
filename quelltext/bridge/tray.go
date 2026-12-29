@@ -62,21 +62,12 @@ func runSymbol(a *App) {
 				case <-mTablet.ClickedCh:
 					openURL(a.localURL() + "verbinden")
 				case <-mNet.ClickedCh:
-					a.mu.Lock()
-					a.cfg.Netz = !a.cfg.Netz
-					if a.cfg.Netz && a.cfg.Schluessel == "" {
-						a.cfg.Schluessel = newKey()
+					// Einschalten braucht die bestätigte Warnung (unverschlüsselte Übertragung). Die steht auf der Seite
+					// „Tablet verbinden“: Der Klick öffnet sie mit der Frage, eingeschaltet wird erst dort. Ausschalten geht sofort.
+					if !a.netzAus() {
+						openURL(a.localURL() + "verbinden?frage=1")
 					}
-					on := a.cfg.Netz
-					a.mu.Unlock()
-					a.saveConfig()
-					a.srv.rebind()
-					if on {
-						mNet.Check()
-						openURL(a.localURL() + "verbinden")
-					} else {
-						mNet.Uncheck()
-					}
+					mNet.Uncheck()
 				case <-mLang.ClickedCh: // schaltet zwischen Deutsch und Englisch um; offene Anzeigen laden von selbst neu
 					neu := "en"
 					if lg == "en" {

@@ -66,6 +66,8 @@ type dcToken struct {
 	Ablauf  time.Time `json:"ablauf"`
 	Teilen  bool      `json:"teilen"`                // Anmeldung umfasst das Bildschirmteilen
 	OhneTei bool      `json:"ohne_teilen,omitempty"` // Discord hat das Recht zum Teilen verweigert: nicht jedes Mal neu fragen
+	// Zugang und Neu in geschützter Form (schutz.go). Nur in der Datei: Dort sind die beiden Felder oben dann leer.
+	Geschuetzt map[string]string `json:"geschuetzt,omitempty"`
 }
 
 type dcNachricht struct {
@@ -97,6 +99,8 @@ type discord struct {
 	v      *dcVerbindung
 	fragen bool // der Nutzer hat „Anmelden“ gedrückt: Discord darf sein Fenster zeigen
 	neu    int  // zählt Änderungen an den Einstellungen
+
+	tokMu sync.Mutex // Lesen und Schreiben von discord-token.json
 }
 
 func newDiscord(a *App) *discord {
@@ -301,17 +305,32 @@ func (d *discord) neustart(fragen bool) {
 	}
 }
 
+// Die Anmeldung liegt verschlüsselt in der Datei (schutz.go). Lässt sie sich hier nicht öffnen, fehlt sie,
+// und Discord fragt einmal neu nach der Zustimmung.
 func (d *discord) ladeToken() (t dcToken) {
-	if b, err := os.ReadFile(d.app.path(discordDatei)); err == nil {
-		json.Unmarshal(b, &t)
-	}
+	d.tokMu.Lock()
+	defer d.tokMu.Unlock()
+	t, _ = leseToken(d.app.path(discordDatei))
 	return
 }
 
 func (d *discord) merkeToken(t dcToken) {
-	b, _ := json.Marshal(t)
-	if err := os.WriteFile(d.app.path(discordDatei), b, 0o600); err != nil {
+	d.tokMu.Lock()
+	defer d.tokMu.Unlock()
+	if _, err := schreibeToken(d.app.path(discordDatei), t, d.app.schutzKlartext(gsToken)); err != nil {
 		log.Printf("Discord-Anmeldung nicht gespeichert: %v", err)
+	}
+}
+
+// schuetzeToken legt eine Anmeldung, die noch im Klartext in der Datei steht, geschützt ab (Ende der Frist nach dem Start).
+func (d *discord) schuetzeToken() {
+	d.tokMu.Lock()
+	defer d.tokMu.Unlock()
+	pfad := d.app.path(discordDatei)
+	if t, klar := leseToken(pfad); klar {
+		if _, err := schreibeToken(pfad, t, false); err != nil {
+			log.Printf("Discord-Anmeldung nicht gespeichert: %v", err)
+		}
 	}
 }
 
@@ -352,7 +371,11 @@ func (d *discord) schleife() {
 		case !c.Discord:
 			d.phase("aus", "")
 		case c.DiscordID == "" || c.DiscordGeheim == "":
-			d.phase("einrichten", "")
+			grund := ""
+			if c.DiscordID != "" && d.app.schutzUnlesbar(gsDiscord) {
+				grund = "Das gespeicherte Client Secret ist an ein anderes Benutzerkonto oder Gerät gebunden und hier nicht lesbar. Trage es neu ein."
+			}
+			d.phase("einrichten", grund)
 		default:
 			rw, err := discordRohr()
 			if err != nil {
@@ -907,9 +930,12 @@ func (w *webServer) discord(rw http.ResponseWriter, r *http.Request, who caller)
 	case "vergessen":
 		a.mu.Lock()
 		a.cfg.Discord, a.cfg.DiscordID, a.cfg.DiscordGeheim, a.cfg.DiscordTeilen = false, "", "", false
+		a.schutzVergiss(gsDiscord) // auch ein Client Secret, das hier nicht lesbar war, ist damit gelöscht
 		a.mu.Unlock()
 		a.saveConfig()
+		d.tokMu.Lock()
 		os.Remove(a.path(discordDatei))
+		d.tokMu.Unlock()
 		d.neustart(false)
 	default:
 		deny(rw, 400, tx(a.lang(r), "ungültige Anfrage"))

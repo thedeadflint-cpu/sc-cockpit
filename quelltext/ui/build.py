@@ -1,6 +1,7 @@
 """Baut die Seiten des Programms nach bridge/assets/ui: die klassische Ansicht (klassik/klassik.html), den Leitstand
-(dieselbe Quelle mit dem Blatt aus leitstand/), die Auswahl beim Start (start/start.html) und die Seite der Version 2
-(Typ 79, ../v2/typ79.html). Die Module der Version 2 kopiert es nach bridge/assets/v2."""
+(dieselbe Quelle mit dem Blatt aus leitstand/), die Auswahl beim Start (start/start.html), die Einrichtung beim ersten
+Start (einrichtung/einrichtung.html) und die Seite der Version 2 (Typ 79, ../v2/typ79.html). Die Module der Version 2
+kopiert es nach bridge/assets/v2."""
 import json
 import pathlib
 import re
@@ -208,6 +209,16 @@ for bild in sorted(p.stem for p in (ziel_ordner / "v").glob("*.webp")):
         raise SystemExit(f"Startauswahl: v/{bild}.webp gehört zu keiner Karte (eine entfernte Ansicht?). Bitte löschen.")
 text = ssrc.replace("/*GEMEINSAM*/", gem)
 ziel = ziel_ordner / "start.html"
+ziel.write_text(text, encoding="utf-8")
+print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")
+
+# Einrichtung beim ersten Start (einrichtung/einrichtung.html): wie die Auswahl eine kleine Seite mit dem gemeinsamen Teil.
+esrc = (here / "einrichtung" / "einrichtung.html").read_text(encoding="utf-8")
+for marke in ("/*GEMEINSAM*/", "<!--SCC-->"):
+    if esrc.count(marke) != 1:
+        raise SystemExit(f"einrichtung.html: die Marke {marke} muss genau einmal vorkommen")
+text = esrc.replace("/*GEMEINSAM*/", gem)
+ziel = ziel_ordner / "einrichtung.html"
 ziel.write_text(text, encoding="utf-8")
 print(f"{ziel} geschrieben, {len(text.encode()) // 1024} KB")
 

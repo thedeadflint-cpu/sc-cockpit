@@ -383,7 +383,7 @@ func TestAusruestungErstMitEigenemNamen(t *testing.T) {
 	g := newGameLog(a)
 	g.takt = 10 * time.Millisecond
 	fertig := make(chan struct{})
-	go func() { g.Run(); close(fertig) }()
+	go func() { g.Run(nil); close(fertig) }() // nil: läuft bis zum Programmende
 	defer func() { close(a.quit); <-fertig }()
 	name := func(n string) { a.hub.mu.Lock(); a.hub.player = n; a.hub.mu.Unlock() }
 	warte := func(was string, spieler bool, zeilen int, orte string) {

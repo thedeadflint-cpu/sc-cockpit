@@ -322,18 +322,70 @@ func (g *GameLog) publish() {
 	}
 }
 
-// Run folgt der Game.log des zuletzt gespielten Kanals.
-func (g *GameLog) Run() {
+const gamelogAusText = "Das Lesen der Game.log ist ausgeschaltet. Einschalten: Optionen, Programm, „Game.log des Spiels auswerten“.\n"
+
+// gamelogWecken sagt gamelogLauf, dass der Schalter umgelegt wurde.
+func (a *App) gamelogWecken() {
+	select {
+	case a.glWeck <- struct{}{}:
+	default:
+	}
+}
+
+// gamelogLauf hält das Mitlesen der Game.log am Schalter „gamelog“: Es läuft genau so lange, wie er an ist, und beginnt
+// oder endet sofort, wenn er umgelegt wird. Ist er aus, öffnet das Programm die Datei nicht, und die Anzeigen erfahren es.
+func (a *App) gamelogLauf() {
+	for {
+		for !a.conf().GameLog {
+			a.hub.set("g", map[string]any{"ok": false, "aus": true})
+			select {
+			case <-a.glWeck:
+			case <-a.quit:
+				return
+			}
+		}
+		halt, fertig := make(chan struct{}), make(chan struct{})
+		go func() { newGameLog(a).Run(halt); close(fertig) }()
+		for a.conf().GameLog {
+			select {
+			case <-a.glWeck:
+			case <-a.quit:
+				return
+			}
+		}
+		close(halt)
+		<-fertig // erst wenn der alte Lauf wirklich zu Ende ist, sonst meldete er nach dem „aus“ noch einen Stand
+		a.handel.logAus()
+		a.inv.logAus()
+	}
+}
+
+// Run folgt der Game.log des zuletzt gespielten Kanals, bis halt geschlossen wird oder das Programm endet.
+func (g *GameLog) Run(halt <-chan struct{}) {
+	// pause wartet. false heißt: aufhören.
+	pause := func(d time.Duration) bool {
+		select {
+		case <-time.After(d):
+			return true
+		case <-halt:
+		case <-g.app.quit:
+		}
+		return false
+	}
 	for {
 		path := g.find()
 		if path == "" {
 			g.app.hub.set("g", map[string]any{"ok": false, "grund": "Game.log nicht gefunden"})
-			g.app.sleep(10 * time.Second)
+			if !pause(10 * time.Second) {
+				return
+			}
 			continue
 		}
 		f, err := os.Open(path)
 		if err != nil {
-			g.app.sleep(5 * time.Second)
+			if !pause(5 * time.Second) {
+				return
+			}
 			continue
 		}
 		log.Printf("Lese Ausrüstung aus %s", path)
@@ -347,6 +399,7 @@ func (g *GameLog) Run() {
 		var pos int64
 		var partial string
 		checked := time.Now()
+		zeilen := 0
 	follow:
 		for {
 			line, err := r.ReadString('\n')
@@ -357,11 +410,25 @@ func (g *GameLog) Run() {
 				g.app.handel.logZeile(partial)
 				g.app.inv.logZeile(partial)
 				partial = ""
+				if zeilen++; zeilen%4096 == 0 { // auch mitten in einer großen Datei gleich aufhören, wenn der Schalter fällt
+					select {
+					case <-halt:
+						f.Close()
+						return
+					default:
+					}
+				}
 				continue
 			}
 			partial += line
 			if err != io.EOF {
 				break
+			}
+			select {
+			case <-halt: // ausgeschaltet: nichts mehr melden
+				f.Close()
+				return
+			default:
 			}
 			if g.namePruefen() {
 				g.nachlesen(f, pos-int64(len(partial)))
@@ -369,9 +436,7 @@ func (g *GameLog) Run() {
 			g.publish()
 			g.app.handel.logPause()
 			g.app.inv.logPause()
-			select {
-			case <-time.After(g.takt):
-			case <-g.app.quit:
+			if !pause(g.takt) {
 				f.Close()
 				return
 			}

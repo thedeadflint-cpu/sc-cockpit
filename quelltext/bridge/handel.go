@@ -674,6 +674,16 @@ func (h *handel) standort(b *buch, now time.Time) (ort []string, alt bool) { // 
 
 func (h *handel) logAn() bool { return h.app == nil || h.app.conf().GameLog }
 
+// uexAn meldet, ob SC Cockpit Preise von uexcorp.space laden darf (Schalter im Reiter „Trading“ und in der Einrichtung).
+func (h *handel) uexAn() bool {
+	if h == nil {
+		return true
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return !h.d.UEXAus
+}
+
 func (h *handel) schiffGenutzt(b *buch, cls, name string, t int64) {
 	k := h.schiffKlasse(cls)
 	for _, s := range b.Schiffe {

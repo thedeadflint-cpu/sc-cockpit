@@ -47,11 +47,20 @@ the tests inside the program.
 | `anleitungsbilder.cjs` | generates the six pictures at the start of `LIESMICH.md` and `README.md` (folder `bilder`) from the demo: three views, German and English. Afterwards run `python3 .github/discord/bild.py --link`: it rebuilds the picture for the link preview of the repository from the English pictures |
 | `figur/figur.cjs` | the figure under “On foot” as a hologram in all three views |
 | `schaden/schaden.cjs`, `schaden/ansichten.py` | the rule “damage on the ship picture” without browser and game, and the path from the game to the picture in all three views |
+| `einrichtung/einrichtung.cjs` | 5.15.0, 480 check points: setup on the first start, network mode warning, the switch for the `Game.log` and the protected storage of credentials, in the test browser against the running program. The tool starts the program itself in empty folders of its own, stops exactly those programs at the end and needs no game: `node einrichtung.cjs --programm=<sc-cockpit> [--vorher=<sc-cockpit 5.14.4>] [--teil=neu,optionen,verbinden,bestand,fremd]`. Parts: new installation; options in all three views in German and English; the “Connect tablet” page; settings as left by 5.14.4 (plain text during the first 40 seconds, encrypted afterwards, with `--vorher` also the update that is taken back and the old version with the new file); values that cannot be opened here, as after copying the folder to another PC. With a private address on the machine it also asks the way a tablet would |
 | `home/claude/testing/*.py`, `tmp/t52/*.py` | older operating tests (5.2 to 5.8): views, Leitstand, trading, inventory, mining, outlines, interdiction and EMP, English against German |
 | `home/claude/testing/qwarn58.js` | evaluation of the end of a jump and of the flight mode (`QWARN`) with a clock set by hand, without browser |
 | `tmp/fakesc4` | rebuilt game folder with the passphrase `pilot-vanguard-missile` and a Game.log. The passphrase belongs to the rebuilt game |
 
 The tests inside the program run with `go vet ./... && go test ./...` in `quelltext/bridge`.
+
+Since 5.15.0 the start address on the PC shows the setup first, reading the `Game.log` is off by default, and network
+mode can only be switched on with a confirmation. Whoever sets up a program for a test therefore writes
+`"eingerichtet": 1` and, if the test needs the `Game.log`, `"gamelog": true` into `sc-cockpit.json`, and switches
+network mode on with `{"netz": true, "bestaetigt": true}`. With `-demo` the setup does not appear. `stabil/aufbau.py`
+is set up that way (run for 5.15.0), and so are, in text only, the three scripts with fixed paths that write their own
+settings: `home/claude/testing/up52.sh`, `linux/netz.sh` and `linux/gui.sh`. These three were not run for 5.15.0. A
+tool reads the network key on the PC from `adressen` in `/api/info`: in the file it is encrypted.
 
 Under Wine, a call needs an existing `/run/user/<user id>`, otherwise the wineserver aborts.
 

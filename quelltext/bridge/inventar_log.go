@@ -171,6 +171,21 @@ func (iv *inventar) logDatei(path string) {
 	iv.leseAlte()
 }
 
+// logAus: Das Lesen der Game.log wurde ausgeschaltet. Die Anzeigen erfahren es sofort, und ein laufendes Lesen der alten
+// Protokolle hört von selbst auf (lesenAus).
+func (iv *inventar) logAus() {
+	if iv == nil {
+		return
+	}
+	iv.mu.Lock()
+	iv.logDa = false
+	iv.melde()
+	iv.mu.Unlock()
+}
+
+// lesenAus meldet, dass keine Protokolldatei mehr gelesen werden darf: Das Programm endet, oder der Schalter ist aus.
+func (iv *inventar) lesenAus() bool { return iv.ende() || !iv.logAn() }
+
 // logPause: am Ende der Datei angekommen.
 func (iv *inventar) logPause() {
 	if iv == nil {
@@ -359,7 +374,7 @@ func (iv *inventar) leseAlte() {
 		for {
 			iv.scanne()
 			iv.mu.Lock()
-			if !iv.scanWieder || iv.ende() {
+			if !iv.scanWieder || iv.lesenAus() {
 				iv.scanLauf, iv.scanWieder = false, false
 				iv.mu.Unlock()
 				return
@@ -436,7 +451,7 @@ func (iv *inventar) scanne() {
 
 	gemeldet := time.Now()
 	for i, f := range offen {
-		if iv.ende() {
+		if iv.lesenAus() {
 			break
 		}
 		neu, ok := iv.leseDatei(f, kanal, phrasen)
@@ -503,7 +518,7 @@ func (iv *inventar) leseDatei(f altDatei, kanal string, phrasen []planPhrase) (n
 		if err != nil {
 			return neu, err == io.EOF
 		}
-		if n&4095 == 4095 && iv.ende() {
+		if n&4095 == 4095 && iv.lesenAus() {
 			return neu, false
 		}
 	}

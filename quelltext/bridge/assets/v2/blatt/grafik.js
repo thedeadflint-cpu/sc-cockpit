@@ -12,7 +12,7 @@ import { U, UF, G, NF0, NF1, zahl, sauber } from '../kern/zeichner.js';
 import { schiffsForm } from '../kern/draht.js';
 import { standVon } from '../kern/spur.js';
 import { STATUS_TEXT, DATEN } from '../daten/modell.js';
-import { INJ, sitzText, raketenAbWerk } from './blaetter.js';
+import { INJ, sitzText, raketenAbWerk, ohneLog } from './blaetter.js';
 
 const D = Math.PI / 180;
 export const st = (P, px, o) => Object.assign({ f: P.font, px: px * P.sk, gewicht: P.gewicht }, o);
@@ -515,7 +515,7 @@ function koerper(k) {
   const fy = R.y + R.h - 12 * sk, il = Object.keys(inj).filter(q => INJ[q]);
   if (ok) Z.text(R.x + R.w - 12 * sk, R.y + 20 * sk, gross(UF('Rüstung {0} von 6', n)), st(P, 10.5, { farbe: n === 6 ? P.mittel : P.warn, aus: 'r', sperr: 1 }));
   Z.linie(R.x + 10, fy - 13 * sk, R.x + R.w - 10, fy - 13 * sk, P.dunkel, 1);
-  Z.text(R.x + 12 * sk, fy, gross(!ok ? U('Game.log nicht gefunden, Ausrüstung nicht lesbar.') : il.length ? U('Verletzt:') + ' ' + il.map(q => U(INJ[q])).join(', ') : U('Keine Verletzung gemeldet. Quelle: Game.log.')), st(P, 10, { farbe: !ok || il.length ? P.warn : P.mittel, sperr: 0.4, max: R.w - 24 * sk }));
+  Z.text(R.x + 12 * sk, fy, gross(!ok ? ohneLog() : il.length ? U('Verletzt:') + ' ' + il.map(q => U(INJ[q])).join(', ') : U('Keine Verletzung gemeldet. Quelle: Game.log.')), st(P, 10, { farbe: !ok || il.length ? P.warn : P.mittel, sperr: 0.4, max: R.w - 24 * sk }));
 }
 
 /* ---------------------------------------------------------------- Gerät: Quantum Snare, Dampener, EMP. Werte ab Werk und die eigene Uhr.
