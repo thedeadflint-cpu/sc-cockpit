@@ -5,6 +5,7 @@ on:
   pull_request:
 permissions:
   contents: read
+  attestations: read   # Herkunftsnachweis der veröffentlichten Version lesen
 jobs:
   pruefen:
     runs-on: ubuntu-latest
@@ -13,7 +14,9 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version: stable
-          cache-dependency-path: quelltext/bridge/go.sum
+          cache-dependency-path: |
+            quelltext/bridge/go.sum
+            pruefwerkzeug/herkunft-orakel/go.sum
       - name: Oberflächen sind neu gebaut
         run: python3 quelltext/ui/build.py && git diff --exit-code --stat
       - name: Prüfen und testen
@@ -32,3 +35,24 @@ jobs:
         run: python3 .github/discord/test_melden.py
       - name: Vorschaubild der Discord-Meldung lässt sich erzeugen
         run: python3 .github/discord/bild.py "$RUNNER_TEMP/vorschau.png" 9.99.9
+      # Herkunftsnachweis: Die Update-Funktion prüft ihn vor dem Einbau (ENTWICKLUNG.md, „Das Programm prüft den Herkunftsnachweis“).
+      - name: Skripte zum Herkunftsnachweis bestehen ihre Proben
+        run: |
+          bash .github/herkunft/test_programm_prueft.sh
+          bash .github/herkunft/test_vorversion_prueft.sh
+          python3 .github/herkunft/test_wurzel_pruefen.py
+      # Die Bibliothek von Sigstore bekommt dieselben gültigen und gefälschten Bescheinigungen vorgelegt wie das Programm.
+      # Nimmt das Programm eine an, die sie ablehnt, scheitert der Schritt.
+      - name: Prüfung des Herkunftsnachweises besteht die Gegenprobe mit der Bibliothek von Sigstore
+        run: |
+          (cd pruefwerkzeug/herkunft-orakel && go build -o "$RUNNER_TEMP/herkunft-orakel" .)
+          cd quelltext/bridge && SCC_ORAKEL="$RUNNER_TEMP/herkunft-orakel" go test -count=1 -run '^TestHerkunftOrakel$' -v .
+      # Das Programm von diesem Stand prüft die Pakete der neuesten veröffentlichten Version gegen das echte GitHub.
+      - name: Programm erkennt den Herkunftsnachweis der veröffentlichten Version an
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd quelltext/bridge && CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o "$RUNNER_TEMP/sc-cockpit" .)
+          bash .github/herkunft/programm_prueft.sh --neueste "$RUNNER_TEMP/sc-cockpit"
+      - name: Vertrauensdaten für den Herkunftsnachweis sind auf dem Stand von Sigstore
+        run: python3 .github/herkunft/wurzel_pruefen.py

@@ -1,0 +1,7 @@
+# Angesagter Bruch bei der Update-Funktion.
+#
+# Steht hier die Nummer der Version, die gerade veröffentlicht wird, darf das Programm der bisher neuesten Version ihren
+# Herkunftsnachweis ablehnen, und „Version veröffentlichen“ veröffentlicht trotzdem (.github/herkunft/vorversion_prueft.sh).
+# Wer eine ältere Version hat, muss die neue dann einmal von Hand laden. Das gehört in die Änderungsliste.
+# Nur eintragen, wenn es nicht anders geht (ENTWICKLUNG.md, „Das Programm prüft den Herkunftsnachweis“).
+# Eine Nummer je Zeile, ohne „v“. Zeilen mit # zählen nicht. Der Eintrag gilt nur für diese eine Version.

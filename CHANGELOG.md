@@ -5,6 +5,62 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.16.0 (29.12.2026), gegenüber 5.15.2 / compared with 5.15.2
+
+### Deutsch
+
+Die Update-Funktion prüft jetzt selbst, woher ein Paket stammt, bevor sie es einbaut. An den Ansichten ändert sich
+nichts.
+
+#### Neu
+
+- Herkunftsnachweis beim Update: Nach dem Laden holt das Programm bei GitHub die signierte Bescheinigung zum Paket und
+  prüft sie. Eingebaut wird nur, was der Ablauf „Version veröffentlichen“ dieses Repositorys gebaut hat: vom Stand
+  `main`, in einem freigegebenen Lauf, unter dem Namen der angebotenen Version. Erst danach wird ausgepackt und zur
+  Probe gestartet.
+- Passt der Nachweis nicht oder lässt er sich nicht laden, baut das Programm nichts ein, und die bisherige Version
+  läuft weiter. Die Meldung sagt, was los ist, und die Anleitung unter „Updates“, was dann zu tun ist.
+- Vor dem Veröffentlichen prüfen zwei Programme die neuen Pakete so, wie es die Update-Funktion tut: das eben gebaute
+  und das der bisher neuesten Version. Lehnt eines ab, erscheint keine Version.
+
+#### Geändert
+
+- Die Prüfung ist eigener Quelltext und braucht keine neue Bibliothek. Die Schlüssel von Sigstore bringt das Programm
+  als feste Kopie mit, gefragt wird nur GitHub. Die offizielle Bibliothek von Sigstore dient als Gegenprobe in den
+  Tests, bei jedem Push.
+- Sie greift ab dem Update danach: Auf 5.16.0 bringt dich noch die Update-Funktion deiner bisherigen Version.
+- Ein SC Cockpit, das lange kein Update bekommen hat, kann neuere Nachweise irgendwann nicht mehr prüfen. Dann hilft
+  einmal der Weg von Hand, er steht unter „Updates“.
+- `SECURITY.md` beschreibt, was geprüft wird, und die Grenzen. Die Windows-Warnung beim ersten Start bleibt: Das
+  Programm ist weiter nicht signiert.
+
+### English
+
+The update function now checks for itself where a package comes from before installing it. Nothing changes in the
+views.
+
+#### New
+
+- Provenance check when updating: after downloading, the program fetches the signed attestation for the package from
+  GitHub and checks it. It installs only what the workflow “Version veröffentlichen” of this repository has built:
+  from `main`, in an approved run, under the name of the version on offer. Only then does it unpack and start the new
+  version for a trial run.
+- If the attestation does not match or cannot be loaded, the program installs nothing and the previous version keeps
+  running. The message says what happened, and the guide says what to do under “Updates”.
+- Before publishing, two programs check the new packages the way the update function does: the one just built and the
+  one of the latest version so far. If either rejects them, no version is published.
+
+#### Changed
+
+- The check is the project's own source code and needs no new library. The Sigstore keys come with the program as a
+  fixed copy; only GitHub is asked. Sigstore's official library serves as a cross-check in the tests, on every push.
+- It takes effect from the update after this one: you get to 5.16.0 through the update function of your current
+  version.
+- An SC Cockpit that has not been updated for a long time may at some point be unable to check newer attestations.
+  Then the manual way helps once; it is described under “Updates”.
+- `SECURITY.md` describes what is checked and the limits. The Windows warning on the first start stays: the program is
+  still not signed.
+
 ## 5.15.2 (29.12.2026), gegenüber 5.15.1 / compared with 5.15.1
 
 ### Deutsch

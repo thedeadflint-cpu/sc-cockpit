@@ -69,6 +69,13 @@ jobs:
             done
             echo "::error::Die Bescheinigung für $paket ließ sich nicht nachprüfen. Nichts veröffentlicht."; exit 1
           done
+      # Die Update-Funktion prüft den Herkunftsnachweis vor dem Einbau selbst. Darum prüfen vorab zwei Programme die neuen
+      # Pakete so, wie sie es beim Nutzer täten: das eben gebaute und das aus der bisher neuesten Version. Lehnt eines
+      # ab, wird nichts veröffentlicht. Sonst böte jedes SC Cockpit eine Version an, die es nicht einbaut.
+      - name: Update-Funktion erkennt den Nachweis an
+        run: |
+          bash .github/herkunft/programm_prueft.sh --mild "probe/SC-Cockpit-$V/sc-cockpit" dist/*
+          bash .github/herkunft/vorversion_prueft.sh "$V" "probe/SC-Cockpit-$V/sc-cockpit" dist/*
       - name: Veröffentlichen
         run: gh release create "v$V" dist/* --target "$GITHUB_SHA" --title "SC Cockpit $V" --notes-file "$RUNNER_TEMP/notizen.md"
   # Ein mit dem GITHUB_TOKEN angelegtes Release löst keine weiteren Workflows aus, darum der direkte Aufruf.

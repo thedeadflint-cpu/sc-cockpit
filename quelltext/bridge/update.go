@@ -3,6 +3,9 @@ package main
 // Updates: fragt GitHub nach der neuesten Version, lädt das Paket, prüft es und tauscht das Programm aus.
 // Gesucht wird beim Start und einmal am Tag (abschaltbar), eingebaut nur auf Knopfdruck am PC.
 //
+// Geprüft wird zweierlei: Größe und Prüfsumme, wie GitHub sie zur Version nennt (ladePaket), und seit 5.16.0 der
+// Herkunftsnachweis des Pakets (herkunft.go, herkunft_laden.go). Erst danach wird ausgepackt und zur Probe gestartet.
+//
 // Der Austausch lässt sich zurücknehmen: Das laufende Programm wird zu „….alt“, das neue tritt an seine Stelle
 // und muss sich binnen kurzer Zeit melden. Tut es das nicht, kommt das alte zurück und zeigt den Grund an.
 
@@ -44,7 +47,7 @@ type updateInfo struct {
 	Auto     bool   `json:"auto"`              // beim Start und täglich suchen
 	Neu      string `json:"neu,omitempty"`     // neuere Version, sonst leer
 	Seite    string `json:"seite,omitempty"`   // Seite der Version auf GitHub
-	Phase    string `json:"phase,omitempty"`   // suchen | laden | neustart
+	Phase    string `json:"phase,omitempty"`   // suchen | laden | pruefen | neustart
 	Prozent  int    `json:"prozent,omitempty"` // Fortschritt beim Laden
 	Fehler   string `json:"fehler,omitempty"`
 	Geprueft int64  `json:"geprueft,omitempty"` // letzte erfolgreiche Suche, Millisekunden
@@ -329,6 +332,15 @@ func (u *updater) einbauen(pk updatePaket) error {
 	if err != nil {
 		return err
 	}
+	// Erst die Herkunft, dann alles Weitere: Ein Paket ohne gültigen Nachweis wird weder ausgepackt noch gestartet.
+	u.mu.Lock()
+	u.st.Phase = "pruefen"
+	u.mu.Unlock()
+	befund, err := pruefeHerkunft(paketName(pk.version), b)
+	if err != nil {
+		return err
+	}
+	log.Printf("Herkunft von %s bestätigt: gebaut von %s am Stand %s, signiert %s", paketName(pk.version), befund.Lauf, befund.Commit, befund.Zeit.Format(time.RFC3339))
 	prog, beilagen, err := auspacken(b, paketName(pk.version))
 	if err != nil {
 		log.Printf("Paket: %v", err)

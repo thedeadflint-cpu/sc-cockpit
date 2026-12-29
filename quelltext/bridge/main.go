@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.15.2"
+const version = "5.16.0"
 
 //go:embed assets
 var assets embed.FS
@@ -695,12 +695,17 @@ func main() {
 	decode := flag.String("dekodiere", "", "Testhilfe: eine Telemetrie-Nachricht aus einer Datei als JSON ausgeben")
 	diag := flag.Bool("gamelog-test", false, "Game.log einmal auswerten und das Ergebnis in gamelog-test.txt schreiben")
 	nurVersion := flag.Bool("version", false, "Version ausgeben und beenden")
+	herkunft := flag.String("herkunft", "", "Testhilfe: den Herkunftsnachweis einer Paketdatei prüfen, wie es das Update tut, und beenden (Ergebnis 0: bestätigt, 1: nicht bestätigt, 2: nicht prüfbar)")
+	nachweis := flag.String("nachweis", "", "zu -herkunft: die Antwort von GitHub aus dieser Datei nehmen statt aus dem Netz")
 	updFehler := flag.String("update-fehlgeschlagen", "", "intern: das Update auf diese Version kam nicht hoch")
 	befehl := systemFlags()
 	flag.Parse()
 	if *nurVersion {
 		fmt.Println(version)
 		return
+	}
+	if *herkunft != "" {
+		os.Exit(herkunftBefehl(*herkunft, *nachweis))
 	}
 
 	app := &App{hub: newHub(), wake: make(chan struct{}, 1), quit: make(chan struct{}), glWeck: make(chan struct{}, 1), demo: *demoFlag}
