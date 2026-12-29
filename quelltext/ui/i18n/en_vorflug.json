@@ -1,0 +1,21 @@
+{
+"Vorflugcheck": "Pre-flight check",
+"Vorflugcheck: {0#} offen": "Pre-flight check: {0} open",
+"Vorflugcheck: alles klar": "Pre-flight check: all clear",
+"Vorflugcheck offen": "Pre-flight check not clear",
+"alles klar": "all clear",
+"Warnleuchten": "Warning lights",
+"kein Soll": "no reference",
+"Soll merken": "Save reference",
+"Soll gemerkt": "Reference saved",
+"Soll ersetzen?": "Replace reference?",
+"Soll vom {0}": "Reference from {0}",
+"Soll ab Werk": "Factory reference",
+"aus: {0}": "off: {0}",
+"Soll": "Reference",
+"gemerkt": "saved",
+"antippen": "tap",
+"noch einmal tippen": "tap again",
+"Der jetzige Zustand ist als Soll gemerkt.": "The current state is saved as reference.",
+"Merkt Waffen, Decoys und Noise dieses Schiffs und Sitzes als Soll. Der Vorflugcheck vergleicht dagegen.": "Saves the weapons, decoys and noise of this ship and seat as reference. The pre-flight check compares against it."
+}

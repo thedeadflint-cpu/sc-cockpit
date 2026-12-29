@@ -106,6 +106,7 @@ body.red.lowmotion #alertGlow{opacity:.85} /* Stufe „Aus“: der rote Schein s
 .btn:hover{background:linear-gradient(180deg,rgb(var(--hr) / .30),rgb(var(--hr) / .10))}
 .btn:active{transform:scale(.97)}
 .btn.on{color:#04131c;background:var(--holo);box-shadow:0 0 1.2rem rgb(var(--hr) / .6)}
+.btn.frage{color:#1c1204;background:var(--amber);border-color:var(--amber)}
 .btn.danger{color:var(--red);border-color:rgba(255,61,77,.7);background:linear-gradient(180deg,rgba(255,61,77,.16),rgba(255,61,77,.05))}
 .btn.na,[data-act].xa{opacity:.3;cursor:not-allowed;filter:saturate(.3)}
 .btn .hp{position:absolute;left:0;bottom:0;height:3px;width:0;background:currentColor;box-shadow:0 0 .6rem currentColor}
@@ -225,6 +226,9 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #modes .chip b{font-family:var(--num);font-stretch:75%;font-weight:600;font-size:1.95rem;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #modes .chip.on{border-top-color:var(--green)} #modes .chip.on b{color:var(--green)}
 #modes .chip.warn{border-top-color:var(--amber)} #modes .chip.warn b{color:var(--amber)}
+#modes .chip.bad{border-top-color:var(--red)} #modes .chip.bad b{color:var(--red)}
+/* Vorflugcheck in einem Feld: steht nur am Boden da, nennt die offenen Zeilen und blendet auf einen Tipp das Fenster „Checkliste“ ein oder aus */
+#modes #cVf{flex-grow:2;cursor:pointer} #modes #cVf b{font-size:1.6rem}
 @container (max-width:72rem){ #modes{height:auto;flex-wrap:wrap} #modes .chip{flex:1 1 30%;height:4.2rem} }
 .svgNum{font-family:var(--num);font-stretch:70%;font-feature-settings:"tnum" 1}
 .svgNum:not([fill]){fill:var(--value)}
@@ -853,6 +857,16 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 .ck i{flex:none;width:1.1rem;height:1.1rem;border:2px solid var(--amber);transform:rotate(45deg) scale(.8);transition:background .3s,border-color .3s}
 .ck.ok{color:var(--value)} .ck.ok i{background:var(--green);border-color:var(--green);box-shadow:0 0 .6rem var(--green)}
 .ck.bad i{border-color:var(--red);animation:blinkSoft 1s ease-in-out infinite}
+/* Vorflugcheck: Name links, Wert rechts. Die Stufe steht nie allein in der Farbe: gefüllte Raute in Ordnung, hohle Raute gelb,
+   blinkende gefüllte Raute rot, kurzer Strich ohne Wertung. */
+.ck.vf{gap:.6rem}
+.ck.vf span{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.ck.vf b{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;text-align:right;font-weight:600;color:var(--value)}
+.ck.vf.breit,.ck.vf.breit2{grid-column:1/-1}
+@container (min-width:44rem){ #chkList:has(.vf){grid-template-columns:1fr 1fr 1fr} .ck.vf.breit2{grid-column:1} .ck.vf.breit{grid-column:2/-1} }
+.ck.vf.warn b{color:var(--amber)}
+.ck.vf.bad{color:var(--value)} .ck.vf.bad i{background:var(--red);box-shadow:0 0 .8rem var(--red)} .ck.vf.bad b{color:var(--red)}
+.ck.vf.nv i{border-color:var(--dim);transform:none;height:0;border-width:2px 0 0;border-radius:0} .ck.vf.nv b{color:var(--label);font-weight:400}
 @container (max-width:30rem){ #chkList{grid-template-columns:1fr} }
 #recGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem;height:100%}
 .rc{display:flex;flex-direction:column;min-width:0;min-height:0}
@@ -1048,6 +1062,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
       <div class="chip" id="cDoors" data-act="v_toggle_all_doors"><span>Türen</span><b>—</b></div>
       <div class="chip" id="cLock" data-act="v_toggle_all_doorlocks"><span>Schloss</span><b>—</b></div>
       <div class="chip" id="cLanded"><span>Boden</span><b>—</b></div>
+      <div class="chip" id="cVf" style="display:none"><span>Vorflugcheck</span><b>—</b></div>
     </div>
   </div>
 
@@ -1372,7 +1387,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
   </section>
 
   <section class="pnl" id="chk">
-    <div class="ph"><span class="t">Checkliste</span><span class="ln"></span><span class="n" id="chkNote"></span></div>
+    <div class="ph"><span class="t">Checkliste</span><span class="ln"></span><span class="n" id="chkNote"></span><span id="chkActs" hidden><button class="btn sm" id="chkSoll" type="button">Soll merken</button></span></div>
     <div class="body"><div id="chkHead">—</div><div id="chkList"></div></div>
   </section>
 
@@ -1694,6 +1709,9 @@ function watchComfort(f){
     setText("svcText", "Reparieren, Auftanken und Aufmunitionieren geht im mobiGlas unter Fahrzeugwartung, solange du im Pilotensitz bleibst. Die Reparatur setzt das ganze Schiff auf einmal instand.");
     if (!svc.classList.contains("show")){ svc.classList.add("show"); if(!sess.svcShown) toast("Gelandet", "Wartung empfohlen", "warn"); sess.svcShown=true; }
   } else { svc.classList.remove("show"); if(!landed) sess.svcShown=false; }
+  // Vorflugcheck: Hebt das Schiff mit einer roten Zeile ab, nennt ein Hinweis sie einmal (Regel: VORFLUG im gemeinsamen Teil)
+  const vfAb=VORFLUG.neu(f, shipRec);
+  if (vfAb) toast("Vorflugcheck offen", VORFLUG.kurz(vfAb.zeilen), "warn");
   // Zu Fuß: Vitalwarnungen
   const v=get(f,"actor.vitals");
   if (v){ const ox=get(v,"oxygen"); const o= ox&&num(ox.max)? num(ox.current)/num(ox.max):undefined; fw("ox",o,0.3,"Blutsauerstoff niedrig");
@@ -1801,6 +1819,10 @@ function renderChips(vs, fl){
   const gear=fs && fs.gear!==undefined ? en(fs.gear,"VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null;
   chip("cGear", gear? TXT.dep[gear] : "—", gear==="DEPLOYED"?"on": gear&&gear!=="RETRACTED"&&gear!=="UNSPECIFIED"?"warn":"");
   chip("cLanded", fs? (fs.isLanded?"gelandet":"in der Luft") : "—", fs&&fs.isLanded?"on":"");
+  // Vorflugcheck in einem Feld (Regel: VORFLUG im gemeinsamen Teil): am Boden die offenen Zeilen, sonst ist das Feld weg
+  const vf = fs && fs.isLanded && VORFLUG.an() ? VORFLUG.pruefe(F, shipRec) : null, vfEl=$("cVf"), vfDa=!!(vf && vf.zeilen.length);
+  if ((vfEl.style.display!=="none")!==vfDa) vfEl.style.display = vfDa? "":"none";
+  if (vfDa){ const t = vf.offen? Tf("{0} offen", vf.offen)+": "+VORFLUG.kurz([...vf.zeilen.filter(z=>z.s===2), ...vf.zeilen.filter(z=>z.s===1)]) : "alles klar"; chip("cVf", t, vf.offen? "warn":"on"); // rote Zeilen zuerst vfEl.classList.toggle("bad", vf.rot>0); if (vfEl._t!==t){ vfEl._t=t; vfEl.title=T(t); } }
   const vtol= fs && fs.vtol!==undefined ? en(fs.vtol,"VEHICLE_COMPONENT_DEPLOYMENT_STATE_") : null;
   $("cVtol").style.display = vtol? "": "none"; if(vtol) chip("cVtol", TXT.dep[vtol], vtol==="DEPLOYED"?"on":"");
   chip("cLights", vs? (vs.lightsEnabled?"an":"aus") : "—", vs&&vs.lightsEnabled?"on":"");
@@ -3174,12 +3196,42 @@ function renderSpec(c){
     ["Wasserstoff", NF0.format(sd.h2)], ["Quantentank", NF0.format(sd.qf)], ["Quantum-Reichweite", sd.qrange? NF0.format(sd.qrange)+" Gm":"—"], ["Quantum-Tempo", sd.qspeed? NF0.format(sd.qspeed/1000)+" Mm/s":"—"],
     ["Länge × Breite", `${NF0.format(sd.l)} × ${NF0.format(sd.w)} m`], ["Masse", NF0.format(sd.mass/1000)+" t"], ["Decoy / Noise", `${sd.cm[0]} / ${sd.cm[1]}`], ["Spool", sd.qspool? NF1.format(sd.qspool)+" s":"—"]].filter(t=>t[1]!=="—")));
 }
+/* Knopf „Soll merken“ im Kopf der Checkliste: Er steht nur beim Vorflugcheck da und nur, wo das Spiel Waffen oder Täuschkörper
+   meldet. Entspricht der Zustand dem gemerkten Soll, sagt er das. Ein vorhandenes, anderes Soll ersetzt erst der zweite Druck. */
+let chkFrage=0;
+function chkKnopf(vf){
+  const box=$("chkActs"), b=$("chkSoll"), da=!!(vf && vf.kann);
+  if (box.hidden===da){ box.hidden=!da; box.className= da? "acts":""; }
+  if (!da) return;
+  const frage = chkFrage>performance.now() && !vf.gleich;
+  setText(b, vf.gleich? "Soll gemerkt" : frage? "Soll ersetzen?" : "Soll merken");
+  b.classList.toggle("on", vf.gleich); b.classList.toggle("frage", frage);
+  const tip = vf.gleich? "Der jetzige Zustand ist als Soll gemerkt." : "Merkt Waffen, Decoys und Noise dieses Schiffs und Sitzes als Soll. Der Vorflugcheck vergleicht dagegen.";
+  if (b._tip!==tip){ b._tip=tip; b.title=T(tip); }
+}
+$("chkSoll").addEventListener("click",()=>{
+  const vf=VORFLUG.pruefe(F, shipRec); if (!vf.kann || vf.gleich) return;
+  if (vf.soll==="eigen" && chkFrage<performance.now()){ chkFrage=performance.now()+3500; setTimeout(kick, 3600); }
+  else { chkFrage=0; if (VORFLUG.merke(F)) toast("Soll gemerkt", "", "good"); }
+  kick();
+});
+// Ein Tipp auf das Feld „Vorflugcheck“ blendet das Fenster „Checkliste“ dieses Reiters ein oder aus
+$("cVf").addEventListener("click",()=>{ if (editMode || !viewIds(view).some(p=>p[0]==="chk")) return; setVis(view,"chk",!isVis(view,"chk")); });
 function renderChk(c){
   const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=LEUCHTEN.meld(vs)||{}, dr=get(vs,"doors");
-  if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); return; }
+  if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); chkKnopf(null); return; }
   const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
   const gear=en(get(fs,"gear"),"VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), fault=COMP.some(([k])=>/MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_")));
   const landed=!!(fs&&fs.isLanded), approach=!landed && ra!==undefined && ra<1500 && vsi<-1;
+  // Am Boden der Vorflugcheck (Regel im gemeinsamen Teil der Seite: VORFLUG), solange er nicht abgeschaltet ist
+  const vf = landed && VORFLUG.an() ? VORFLUG.pruefe(c.f, shipRec) : null;
+  chkKnopf(vf);
+  if (vf){
+    setText("chkHead", vf.offen? `Vorflugcheck: ${vf.offen} offen` : "Vorflugcheck: alles klar"); $("chkHead").style.color= vf.rot? "var(--red)" : vf.offen? "var(--amber)":"var(--green)";
+    setHTML("chkList", vf.zeilen.map(z=>`<div class="ck vf ${["nv","ok","warn","bad"][z.s+1]}${z.k==="leuchten"?" breit":z.k==="anlagen"?" breit2":""}"><i></i><span>${esc(z.n)}</span><b title="${esc(z.w)}">${esc(z.w)}</b></div>`).join(""));
+    setText("chkNote", vf.soll==="eigen"? (vf.sollTag? Tf("Soll vom {0}", DATUM(vf.sollTag)) : "Soll gemerkt") : vf.soll==="werk"? "Soll ab Werk" : "kein Soll");
+    return;
+  }
   let title, items;
   if (landed){ title="Vor dem Start"; items=[["Triebwerke an",!!pw.engines],["Schilde an",pw.shieldGenerators!==false],["Türen geschlossen", !dr || en(dr.openState,"DOOR_OPEN_STATE_")!=="OPENED"],["Wasserstoff über 25 %",h2===undefined||h2>.25],
       ["Quantum über 20 %",qf===undefined||qf>.2],["Rumpf über 80 %",hp===undefined||hp>.8],["Keine Störung",!fault],["Kühlung an",pw.coolers!==false]]; }
