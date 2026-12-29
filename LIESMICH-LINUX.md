@@ -2,7 +2,7 @@
 
 Dieses Projekt ist inoffiziell und unabhängig. Es wird von Roberts Space Industries und Cloud Imperium Games
 weder gebilligt noch unterstützt.
-Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“ in `LIESMICH.md`.
+Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“ in `LIESMICH.md`. Ohne Gewähr: siehe dort „Haftung und Gewähr“.
 
 Läuft auf dem Rechner, auf dem du Star Citizen spielst, und zeigt das Cockpit dort und auf jedem Gerät im
 Heimnetz: zweiter PC, Tablet, Handy. Dort genügt ein Browser. Bedienung, Profile und Trading stehen in `LIESMICH.md`.

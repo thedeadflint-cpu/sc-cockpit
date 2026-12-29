@@ -19,9 +19,15 @@ removed in 5.9.1, Typ-79-A in 5.10.
 
 This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or
 Cloud Imperium Games. It is free and for private, non-commercial use only.
-Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Rights LLC. Data use and contact: see “Privacy and contact”.
+Star Citizen, Roberts Space Industries and Cloud Imperium are trademarks of Cloud Imperium Rights LLC. Data use and contact: see “Privacy and contact”. No warranty: see “Disclaimer”.
 The German guide `LIESMICH.md` is the more detailed one.
 
+
+## New in 5.14.2
+
+- **Notices only, nothing changes in the program.** The guides now say explicitly that the project is neither endorsed
+  nor supported by Roberts Space Industries or Cloud Imperium Games. The sections “Privacy and contact” and
+  “Disclaimer” are new. The same notice now follows every version on GitHub and the message in Discord.
 
 ## New in 5.14.1
 
@@ -1483,6 +1489,24 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
 
 Questions, problems and privacy: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Everything there is public, so do
 not post logs, passphrases or other private data.
+
+
+## Disclaimer
+
+SC Cockpit is a free hobby project. It is provided as is, and you use it at your own risk.
+
+- **No warranty.** Nobody promises that the program runs without errors, works on your PC or is fit for a particular
+  purpose. It is not signed and only partly tested with the real game, see “State of testing”.
+- **Values can be wrong.** Trade prices are reported by players at UEX, flight times and hourly earnings are
+  calculated, the data on ships, weapons and items are stock values from community data, and some things are
+  estimates, such as the side that was hit. Do not rely on them alone in the game.
+- **The game can change.** With any patch the telemetry and the `Game.log` may look different, and functions stop
+  working. There is no claim to updates, support or the project being continued.
+- **Your game account.** Cloud Imperium's terms apply to your account. Whether you use add-on programs such as this
+  one is your own decision.
+- **Liability.** The author is liable only for intent and gross negligence, and for defects only if they were
+  fraudulently concealed. This is what German law provides for gifts (sections 521, 523 and 524 of the German Civil
+  Code, BGB). Liability that cannot be excluded by law remains unaffected.
 
 
 ## Licenses

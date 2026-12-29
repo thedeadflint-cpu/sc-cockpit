@@ -20,8 +20,16 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Dieses Projekt ist inoffiziell und unabhängig. Es wird von Roberts Space Industries und Cloud Imperium Games
 weder gebilligt noch unterstützt. Es ist kostenlos und nur für den privaten, nicht kommerziellen Gebrauch.
 Star Citizen, Roberts Space Industries und Cloud Imperium sind Marken der Cloud Imperium Rights LLC.
-Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“. An English guide is in `README.md`.
+Umgang mit Daten und Kontakt: siehe „Datenschutz und Kontakt“. Ohne Gewähr: siehe „Haftung und Gewähr“.
+An English guide is in `README.md`.
 
+
+## Neu in 5.14.2
+
+- **Nur Hinweise, am Programm ändert sich nichts.** Die Anleitungen sagen jetzt ausdrücklich, dass Roberts Space
+  Industries und Cloud Imperium Games das Projekt weder billigen noch unterstützen. Neu sind die Abschnitte
+  „Datenschutz und Kontakt“ und „Haftung und Gewähr“. Derselbe Hinweis steht künftig unter jeder Version auf GitHub
+  und in der Meldung in Discord.
 
 ## Neu in 5.14.1
 
@@ -1869,6 +1877,25 @@ SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik.
 
 Fragen, Probleme und Datenschutz: https://github.com/thedeadflint-cpu/sc-cockpit/issues. Dort ist alles öffentlich, also
 bitte keine Protokolle, Passphrasen oder andere private Daten hineinstellen.
+
+
+## Haftung und Gewähr
+
+SC Cockpit ist ein kostenloses Hobbyprojekt. Du bekommst es so, wie es ist, und nutzt es auf eigenes Risiko.
+
+- **Keine Gewähr.** Niemand sichert zu, dass das Programm fehlerfrei läuft, auf deinem Rechner funktioniert oder zu
+  einem bestimmten Zweck taugt. Es ist nicht signiert und nur zum Teil mit dem echten Spiel geprüft, siehe „Stand der
+  Prüfung“.
+- **Werte können falsch sein.** Handelspreise melden Spieler bei UEX, Flugzeiten und Stundenverdienst sind gerechnet,
+  die Daten zu Schiffen, Waffen und Gegenständen sind Werte ab Werk aus Community-Daten, und manches schätzt das
+  Programm, etwa die Trefferseite. Verlass dich im Spiel nicht allein darauf.
+- **Das Spiel kann sich ändern.** Mit jedem Patch können Telemetrie und `Game.log` anders aussehen, dann fallen
+  Funktionen aus. Einen Anspruch auf Updates, Hilfe oder den Fortbestand des Projekts gibt es nicht.
+- **Dein Spielkonto.** Für dein Konto gelten die Bedingungen von Cloud Imperium. Ob du Zusatzprogramme wie dieses
+  nutzt, entscheidest du selbst.
+- **Haftung.** Der Autor haftet nur für Vorsatz und grobe Fahrlässigkeit, für Mängel nur, wenn er sie arglistig
+  verschwiegen hat. So sieht es das deutsche Recht für Geschenke vor (§§ 521, 523 und 524 BGB). Eine Haftung, die
+  sich gesetzlich nicht ausschließen lässt, bleibt bestehen.
 
 
 ## Lizenzen

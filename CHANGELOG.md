@@ -1,5 +1,27 @@
 # SC Cockpit: Änderungen
 
+## 5.14.2 (29.12.2026), gegenüber 5.14.1
+
+Nur Hinweise in den Anleitungen und unter den Versionen. Am Programm, an den Ansichten und an der Bedienung ändert
+sich nichts.
+
+### Neu
+
+- Unabhängigkeit: Die Anleitungen sagen jetzt ausdrücklich, dass Roberts Space Industries und Cloud Imperium Games
+  das Projekt weder billigen noch unterstützen. Derselbe Satz steht in `lizenzen/DATEN.txt`, `UMRISSE.txt` und
+  `FIGUR.txt`, ab dieser Version unter jeder Version auf GitHub und als Fußzeile der Meldung in Discord.
+- Abschnitt „Datenschutz und Kontakt“ in `LIESMICH.md` und `README.md`: SC Cockpit hat keinen eigenen Server, keine
+  Werbung und keine Nutzungsstatistik. Dort steht, welche Dateien es anlegt, wann es ins Internet geht und wohin du
+  dich mit Fragen wendest.
+- Abschnitt „Haftung und Gewähr“ in `LIESMICH.md` und `README.md`: SC Cockpit ist ein kostenloses Hobbyprojekt ohne
+  Gewähr. Angezeigte Werte können falsch sein, das Spiel kann sich mit jedem Patch ändern, und du nutzt das Programm
+  auf eigenes Risiko.
+
+### Geändert
+
+- Lizenztext der Schrift Orbitron: Der Vermerk zum vorbehaltenen Namen („Reserved Font Name“) steht jetzt dabei, wie
+  beim Original.
+
 ## 5.14.1 (29.12.2026), gegenüber 5.14.0
 
 Drei Korrekturen am Messprotokoll, gefunden an Protokollen von echtem Windows mit dem echten Spiel. An den Ansichten
