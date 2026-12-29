@@ -13,6 +13,8 @@ AKTIONEN = PRUEF / "home/claude/untrusted/repos/Sokren_sc-telemetry-deck/schema/
 SPIELORDNER = PRUEF / "tmp/fakesc4/StarCitizen"
 PASSPHRASE = "pilot-vanguard-missile"  # gehört zum nachgebauten Spiel
 SPIELER = "Basti_Test"                 # so heißt die Figur im nachgebauten Spiel
+# Profil mit der gewohnten Fassung von Kampf und Turret: so, wie es der Schalter „Reduzierte Kampfansicht“ beim Ausschalten schreibt
+GEWOHNT = {"gefecht": {"an": 0}}
 
 _DIREKT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # nie über einen Proxy
 
@@ -41,7 +43,10 @@ def warte(bedingung, sekunden, was):
 class Stand:
     """Ein Spiel und ein SC Cockpit, die nur einander kennen."""
 
-    def __init__(self, programm=None, sprache="de", behalten=False):
+    def __init__(self, programm=None, sprache="de", behalten=False, profil=None):
+        """profil: Einstellungen, mit denen alle drei Profile beginnen, sonst sind sie leer wie nach einer neuen Installation.
+        GEWOHNT schaltet die reduzierte Kampfansicht ab (seit 5.19.0 ab Werk an): für Werkzeuge, die in Kampf oder Turret
+        die gewohnte Fassung prüfen."""
         self.behalten = behalten
         self.ordner = Path(tempfile.mkdtemp(prefix="scc-stabil-"))
         self.app = self.ordner / "app"
@@ -61,6 +66,8 @@ class Stand:
             "oeffnen": "nein", "sprache": sprache, "update_suche": False,
             # seit 5.15.0: Die Einrichtung gilt als abgeschlossen, und die Game.log wird wie bisher mitgelesen (ab Werk ist sie aus)
             "eingerichtet": 1, "gamelog": True}), encoding="utf-8")
+        if profil:
+            (self.app / "profile.json").write_text(json.dumps({"v": 1, "pc": 1, "netz": 2, "profile": [{"daten": profil}] * 3}), encoding="utf-8")
 
     def __enter__(self):
         return self

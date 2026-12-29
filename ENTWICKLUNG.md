@@ -188,10 +188,15 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   führt unter „Treffer von der Seite“ einen Ablauf vor (Klassik und Leitstand: `demoZeige('treffer')` springt in die
   Trefferszene der Demo; Typ-79-C: `DEMO.treffer`, für Prüfbilder `DEMO.trefferFest`). Geprüft wird die Regel ohne
   Browser mit `pruefwerkzeug/schaden/schaden.cjs`, der Weg vom Spiel bis ins Bild mit `schaden/ansichten.py`.
-- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion, ab Werk aus): Schalter, Warnschwellen und die Veränderung
-  des Rumpfs stehen einmal in `ui/gemeinsam.js` (`GEFECHT`) und gelten für alle drei Ansichten. Im Profil steht
-  `gefecht = {an: 0|1, s: {kennung: [gelb, rot]}}`; fehlt eine Grenze oder ist sie unsinnig, gilt die Vorgabe aus
-  `GEFECHT.SCHWELLEN`. Jede Ansicht ruft `GEFECHT.neu(fahrzeug)` einmal je Datenpaket und fragt beim Zeichnen
+- Reduzierte Kampfansicht (seit 5.17.0, eine Testfunktion; seit 5.19.0 ab Werk an): Schalter, Warnschwellen und die
+  Veränderung des Rumpfs stehen einmal in `ui/gemeinsam.js` (`GEFECHT`) und gelten für alle drei Ansichten. Im Profil
+  steht `gefecht = {an: 0|1, s: {kennung: [gelb, rot]}}`; fehlt eine Grenze oder ist sie unsinnig, gilt die Vorgabe
+  aus `GEFECHT.SCHWELLEN`. An ist die Ansicht, solange im Profil nicht ausdrücklich `an: 0` steht (`GEFECHT.an()`).
+  Das schreibt nur der Schalter in den Optionen: Ein Profil ohne Eintrag zeigt die reduzierte Fassung, und wer den
+  Schalter in 5.17 oder 5.18 benutzt hat, behält seine Wahl. Prüfwerkzeuge, die die gewohnte Fassung von Kampf oder
+  Turret meinen, schalten deshalb ausdrücklich aus (`Stand(profil=GEWOHNT)` in `pruefwerkzeug/stabil/aufbau.py`, in
+  der Seite `GEFECHT.schalte(false)`) und stellen am Ende den Zustand ab Werk wieder her, indem sie den Eintrag
+  löschen. Jede Ansicht ruft `GEFECHT.neu(fahrzeug)` einmal je Datenpaket und fragt beim Zeichnen
   `GEFECHT.stufe(kennung, wert)` (0 unauffällig, 1 gelb, 2 rot; verglichen wird die gerundete Zahl, die auf dem Schirm
   steht) und `GEFECHT.rumpfGang()` (Prozentpunkte über die letzten zehn Sekunden). Die Schwellen färben nur die
   reduzierte Ansicht, alle anderen Fenster behalten ihre festen Grenzen. „Waffen bereit“ färbt keine Schwelle: Was
@@ -203,17 +208,21 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   („Kampfwerte“, `renderGef`) und die große Fassung von „Schilde und Schäden“ (`#def.gross`, gesetzt von `gefOrt()`,
   solange das Fenster dafür groß genug ist; dann stehen auch die Meldungen in seiner freien Ecke). Der Leitstand zeigt
   statt der Blätter Kampf und Turret das Blatt `GEF` (`blattVon`, Felder `rklage`, `rkwerte`, `rkboost`). Typ-79-C hat
-  das Blatt `gefecht` („Übersicht“, in Turret `gefechtTurm`) vor dem gewohnten, gezeichnet von `GRAFIK.gefecht`;
-  solange es gezeigt wird, steht im Fenster „Schiff“ der kleine Raketenwarner (`tausch()` in `typ/c.js`), und der
-  große Banner liegt über der Kopfzeile des Blatts (`GEFECHT_KOPF`). Schweigt das Spiel länger als zehn Sekunden
-  (`LEUCHTEN.alt()`, seit 5.15.2), gibt keine Anzeige Entwarnung: Wo sonst „Keine Bedrohung“ oder „Keine Warnleuchte
-  an“ stünde, steht „Keine Daten“ (Klassik und Leitstand in `renderThreat` und `renderGef`, Typ-79-C über `datenAlt()`
-  in `daten/modell.js`, auch im Raketenwarner des gewohnten Blatts). Die Optionen (`ui/optionen.js`, Abschnitt
-  „Testfunktionen“) setzen Schalter und Schwellen selbst und rufen danach `gefecht.neu('an')` oder
-  `gefecht.neu('schwelle')` der Ansicht. Die englischen Texte stehen in `ui/i18n/en_gefecht.json`. In den
-  Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder auf null, damit jedes Bild
-  wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel
-  bis ins Bild mit `gefecht/ansichten.py`. Eine weitere Testfunktion bekommt ihren Schalter im selben Abschnitt.
+  das Blatt `gefecht` („Übersicht“, in Turret `gefechtTurm`) vor dem gewohnten, gezeichnet von `GRAFIK.gefecht`; in
+  Turret zeigen die zwei unteren Felder seit 5.19.0 die Reise statt Decoys und Noise („Ankunft in“ mit dem Ziel,
+  „Reststrecke“ mit dem Zustand des Antriebs, ohne Schwellen; Klassik und Leitstand unterscheiden dafür in `renderGef`
+  und `rkZeige` nach dem Reiter, Typ-79-C nach dem Blatt `gefechtTurm`). Ein großer Wert wird dort nie gekürzt,
+  sondern kleiner gesetzt; solange es gezeigt wird, steht im Fenster „Schiff“ der kleine Raketenwarner (`tausch()` in
+  `typ/c.js`), und der große Banner liegt über der Kopfzeile des Blatts (`GEFECHT_KOPF`). Schweigt das Spiel länger
+  als zehn Sekunden (`LEUCHTEN.alt()`, seit 5.15.2), gibt keine Anzeige Entwarnung: Wo sonst „Keine Bedrohung“ oder
+  „Keine Warnleuchte an“ stünde, steht „Keine Daten“ (Klassik und Leitstand in `renderThreat` und `renderGef`,
+  Typ-79-C über `datenAlt()` in `daten/modell.js`, auch im Raketenwarner des gewohnten Blatts). Die Optionen
+  (`ui/optionen.js`, Abschnitt „Testfunktionen“) setzen Schalter und Schwellen selbst und rufen danach
+  `gefecht.neu('an')` oder `gefecht.neu('schwelle')` der Ansicht. Die englischen Texte stehen in
+  `ui/i18n/en_gefecht.json`. In den Prüfwerkzeugen (`window.PROBE`) steht `rumpfGang()` fest, auf `PROBE.gang` oder
+  auf null, damit jedes Bild wiederholbar bleibt. Geprüft wird die Regel ohne Browser mit
+  `pruefwerkzeug/gefecht/gefecht.cjs`, der Weg vom Spiel bis ins Bild mit `gefecht/ansichten.py`. Eine weitere
+  Testfunktion bekommt ihren Schalter im selben Abschnitt.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
@@ -487,11 +496,23 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
    heißen dann „Was neu ist“ und „What's new“. Das Bild geht als Anhang mit, Discord hebt es selbst auf. Lässt es
    sich nicht erzeugen oder lehnt Discord die Meldung mit Bild ab, geht sie ohne Bild raus wie bis 5.14.3. Im Text der
    Version auf GitHub stehen je Sprache die drei Ansichten; diese Zeilen nimmt `melden.py` für Discord wieder heraus.
-   So lang werden die beiden Texte:
+   So lang werden die beiden Texte, zuerst die der neuen Version, dann die jeder mitgelieferten:
 
    ```
-   python3 quelltext/werkzeug/version.py --notizen | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; de, en = melden.sprachen(melden.ohne_hinweis(sys.stdin.read())); print(len(melden.text(de)), len(melden.text(en)))"
+   python3 quelltext/werkzeug/version.py --notizen --seit 5.18.0 | python3 -c "import sys; sys.path.insert(0, '.github/discord'); import melden; print([(v[0] or 'neu', len(melden.text(v[2])), len(melden.text(v[3]))) for v in melden.versionen(sys.stdin.read())])"
    ```
+
+   Mitgelieferte Versionen (seit 5.19.0): Der Text einer Version führt jede Version vollständig auf, die seit der
+   letzten Veröffentlichung dazugekommen und nie einzeln erschienen ist. `version.py --notizen --seit 5.18.0` setzt
+   ihre Abschnitte unter den eigenen, je Sprache unter `#### Auch in dieser Version: 5.17.0 (29.12.2026)` und
+   `#### Also in this version: …`, die neueste zuerst und ihre Zwischenüberschriften eine Stufe tiefer. Der Ablauf
+   „Version veröffentlichen“ fragt GitHub dafür selbst nach der letzten veröffentlichten Version. Einen Absatz „Auch
+   in dieser Version“ schreibt deshalb niemand mehr von Hand. Soll eine Version aufgeführt werden, obwohl sie schon
+   in einer veröffentlichten steckte (wie 5.17.0, 5.16.0 und 5.15.2 bei 5.19.0), steht zwischen der Überschrift des
+   Abschnitts und `### Deutsch` die Zeile `Im Versionstext auch / Also in the release text: 5.17.0, 5.16.0, 5.15.2`.
+   In Discord bekommt jede mitgelieferte Version nach der Hauptmeldung eine eigene Meldung mit zwei Karten („Auch in
+   SC Cockpit 5.19.0: 5.17.0 (29.12.2026)“), angepinnt wird nur die Hauptmeldung. Die 4800 Zeichen gelten damit je
+   Abschnitt, und ein alter Abschnitt wird nicht mehr angefasst.
 
    In `LIESMICH.md` und `README.md` kommt je ein Abschnitt „Neu in …“ und „New in …“ dazu: direkt über dem bisher
    neuesten. Diese Abschnitte stehen nicht mehr am Anfang, sondern hinter „Wenn etwas nicht geht“ und “Troubleshooting”,
@@ -512,7 +533,10 @@ Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update
 
 Das Skript für die Meldung in Discord wird ohne Netz an einem nachgebauten Discord erprobt:
 `python3 .github/discord/test_melden.py`. Die Probe prüft auch, ob der Abschnitt der laufenden Version in
-`CHANGELOG.md` beide Sprachen hat, und läuft seit 5.14.3 bei jedem Push mit (`pruefen.yml`).
+`CHANGELOG.md` beide Sprachen hat, und läuft seit 5.14.3 bei jedem Push mit (`pruefen.yml`). Den Text der Version
+erprobt seit 5.19.0 `python3 quelltext/werkzeug/test_version.py`: welche Versionen ein Abschnitt mitbringt, die
+Überschriften, die Fehlerfälle und den Schritt „Version prüfen“ aus `version.yml` an einem nachgestellten `gh`. Auch
+sie läuft bei jedem Push mit.
 
 ### Freigabe und Herkunftsnachweis
 

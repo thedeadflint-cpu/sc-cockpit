@@ -1,4 +1,5 @@
 [
+  { "vor": "if (PROF.d.gefecht !== undefined) { delete PROF.d.gefecht; PROF.save(); TYP79.regie.stand(); await warte(300); }", "nach": 0 },
   { "name": "flug-lage", "vor": "zeige('flug', 'lage')" },
   { "name": "flug-lage-raum", "vor": "TYP79.DEMO.D.raum = true" },
   { "name": "flug-lage-nav", "vor": "TYP79.DEMO.D.raum = false; TYP79.DEMO.D.mm = 'NAVIGATION'" },

@@ -191,12 +191,13 @@ const OPT = (() => {
           {a: 'schalter', o: 'afk', id: 'ton', t: 'Ton zur AFK-Erinnerung', ist: () => AFK.c.ton, setze: ton => AFK.setze({ton})},
           {a: 'eingabe', o: 'afkmin', eid: 'optAfk', art: 'zahl', t: 'Erinnern nach Minuten', min: 1, max: 60, ist: () => AFK.c.min, setze: v => AFK.setze({min: v})}];
       case 'test': {
-        // Testfunktionen: neu, am echten Spiel noch nicht erprobt, ab Werk aus. Bisher eine: die reduzierte Kampfansicht.
+        // Testfunktionen: neu und am echten Spiel noch nicht erprobt. Bisher eine: die reduzierte Kampfansicht. Sie ist seit 5.19.0
+        // ab Werk an (Basti, 29.12.2026); ihr Schalter hier ist der Weg zurück zur gewohnten Fassung von Kampf und Turret.
         const g = A.gefecht;
         if (!g) return [];
         const z = [
-          text('Testfunktionen sind neu und am echten Spiel noch nicht erprobt. Sie sind ab Werk aus und können sich mit einer späteren Version ändern oder wieder entfallen.'),
-          {a: 'schalter', o: 'test', id: 'gefecht', t: 'Reduzierte Kampfansicht', h: 'Kampf und Turret zeigen das Schiff mit seinen Schilden groß in der Mitte, daneben wenige große Werte und klein den Raketenwarner',
+          text('Testfunktionen sind neu und am echten Spiel noch nicht erprobt. Sie können sich mit einer späteren Version ändern oder wieder entfallen.'),
+          {a: 'schalter', o: 'test', id: 'gefecht', t: 'Reduzierte Kampfansicht', h: 'Kampf und Turret zeigen das Schiff mit seinen Schilden groß in der Mitte, daneben wenige große Werte und klein den Raketenwarner. Ab Werk an: Ausgeschaltet zeigen beide wieder die gewohnte Ansicht.',
             ist: () => GEFECHT.an(), setze: an => { GEFECHT.schalte(an); g.neu('an'); }}];
         if (GEFECHT.an()) z.push(titel('Warnschwellen der reduzierten Kampfansicht'),
           text('Ein Wert wird gelb, sobald er auf die erste Grenze fällt, und rot ab der zweiten. Die Grenzen färben nur die reduzierte Kampfansicht, alle anderen Anzeigen bleiben, wie sie sind.'),

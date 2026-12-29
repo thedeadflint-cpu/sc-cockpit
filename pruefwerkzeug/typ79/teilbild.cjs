@@ -3,7 +3,7 @@
 //   - T: Was auf der Grafikkarte liegt (Textur des Schirms), ist die Zeichnung,
 //   - V: nach jeder Prüfung aller Fenster (zehnmal je Sekunde) ist die Zeichnung dieselbe wie ein ganz neu gemaltes Bild,
 //   - S: zwischen zwei Prüfungen gilt das für die Felder, die mit jedem Bild weiterlaufen (Grafik des Blatts, Herzlinie, Laufschrift).
-// 23 Szenen mit Eingriffen: Tippen und Halten, Laufschrift, kurze Meldung, neuer Auftrag, Farbwechsel, Bewegung reduzieren an und aus,
+// 24 Szenen mit Eingriffen: Tippen und Halten, Laufschrift, kurze Meldung, neuer Auftrag, Farbwechsel, Bewegung reduzieren an und aus,
 // eine Warnschwelle der reduzierten Kampfansicht (Testfunktion) mitten im Lauf verstellt.
 //
 //   node teilbild.cjs [--adresse=http://127.0.0.1:8942] [--b=1600 --h=900 --dpr=1] [--szenen=a,b] [--guete=] [--profil=3]
@@ -28,6 +28,7 @@ const SZENEN = {
   'gefecht-ruhig': `GEFECHT.schalte(true); GLEICH.zeige('kampf', 'gefecht'); GLEICH.D.rakFest = 0;`,
   'gefecht-alarm': `GEFECHT.schalte(true); GLEICH.zeige('kampf', 'gefecht'); GLEICH.D.rakFest = 2; GLEICH.D.trefferFest = 12; SCHADEN.d = { v: 0.06, h: 0, l: 0.19, r: 0, o: 0.03 }; SCHADEN.hp = 0.72;`,   // großes Banner über der Kopfzeile, rote Felder, schraffierte Seiten
   'gefecht-turret': `GEFECHT.schalte(true); GLEICH.zeige('turret', 'gefechtTurm');`,
+  'gefecht-turret-sprung': `GEFECHT.schalte(true); GLEICH.zeige('turret', 'gefechtTurm');`,   // Turret zeigt Ankunft und Reststrecke: Der Sprung beginnt und endet mitten im Lauf (siehe EINGRIFF)
   'turret': `GLEICH.zeige('turret', 'turm');`, 'scan': `GLEICH.zeige('scan', 'scan');`, 'bergbau': `GLEICH.zeige('bergbau', 'bergbau');`, 'bergung': `GLEICH.zeige('bergung', 'strahl');`,
   'tanken': `GLEICH.zeige('tanken', 'tanks');`, 'fuss': `TYP79.W.glog.verletzt = {}; GLEICH.zeige('fuss', 'koerper');`,
   'fuss-verletzt': `GLEICH.zeige('fuss', 'koerper'); TYP79.W.glog.verletzt = { 'Left leg': { sev: 'Severe', tier: 3 }, Torso: { sev: 'Moderate', tier: 2 } };`, 'trading': `GLEICH.zeige('trading', 'routen');`, 'inventar': `GLEICH.zeige('inventar', 'plaene');`,
@@ -42,6 +43,8 @@ const EINGRIFF = {
   'flug-boden': { 12: `GLEICH.g().aufmerken()`, 25: `GLEICH.R.setze({ farbe: 'magenta' })`, 34: `GLEICH.R.setze({ farbe: 'tuerkis' })` },
   'scan': { 15: `GLEICH.R.setze({ ruhig: true })`, 32: `GLEICH.R.setze({ ruhig: false })` },
   'gefecht-ruhig': { 10: `GEFECHT.setze('rumpf', 0, 100); GEFECHT.setze('decoy', 1, 999)`, 30: `GEFECHT.zurueck()` },   // Rumpf wird gelb, Decoy rot (das kleine Feld blinkt), dann zurück
+  // Sprung an, vor dem Ende des Laufs wieder aus: So trägt keine spätere Szene den Sprung weiter. QWARN.leer(): Das Ende ist kein abgebrochener Sprung.
+  'gefecht-turret-sprung': { 0: `GLEICH.D.D.qt = 'TRAVELING'; GLEICH.D.sz = Date.now()`, 40: `GLEICH.D.D.qt = 'IDLE'; QWARN.leer()` },
 };
 (async () => {
   const b = await chromium.launch({ args: ['--no-sandbox'] });
@@ -77,6 +80,6 @@ const EINGRIFF = {
   { const u = await p.evaluate(() => window.GLEICH_BILD || ''); if (u) { const ziel = path.join(require('os').tmpdir(), 'teilbild-befund.png'); require('fs').writeFileSync(ziel, Buffer.from(u.split(',')[1], 'base64')); console.log('Bild des ersten größeren Befunds: ' + ziel + ' (oben Teilbild, unten neu gemalt)'); } }
   console.log('Summe: ' + pr + ' Prüfungen, ' + zw + ' Zwischenbilder, ' + tex + ' Texturvergleiche, ' + befunde + ' Befunde');
   if (fehler.length) console.log('Meldungen der Seite:\n' + [...new Set(fehler)].slice(0, 12).join('\n'));
-  await p.evaluate(() => { GLEICH.R.setze({ ruhig: false, farbe: 'tuerkis' }); if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); } }); await p.waitForTimeout(2600);   // das Profil des Prüfstands steht wieder wie ab Werk
+  await p.evaluate(() => { GLEICH.R.setze({ ruhig: false, farbe: 'tuerkis' }); if (PROF.d.gefecht !== undefined) { delete PROF.d.gefecht; PROF.save(); } }); await p.waitForTimeout(2600);   // das Profil des Prüfstands steht wieder wie ab Werk (reduzierte Kampfansicht seit 5.19.0: an, also ohne Eintrag)
   await b.close(); process.exit(befunde || fehler.length ? 1 : 0);
 })();

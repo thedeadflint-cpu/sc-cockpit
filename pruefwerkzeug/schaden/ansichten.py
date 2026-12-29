@@ -22,7 +22,7 @@ import argparse, asyncio, os, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "stabil"))
-from aufbau import Stand  # noqa: E402
+from aufbau import GEWOHNT, Stand  # noqa: E402
 
 CHROME = os.environ.get("CHROME", "/usr/bin/google-chrome")
 ANLAGEN = ["radr", "shld", "pwr", "cool", "wpn", "qdrv", "thr"]
@@ -101,7 +101,8 @@ class Seite:
                 await asyncio.sleep(0.25)
             return
         await self.pg.evaluate("() => OPT.auf('darstellung')")
-        await self.pg.locator(f'.ochip[data-o="schaden"][data-id="{wert}"]').click(timeout=5000)
+        # Ohne Grafikkarte rechnet Typ-79-C an jedem Bild: Bis die Seite einen Klick beantwortet, vergehen dort mehrere Sekunden
+        await self.pg.locator(f'.ochip[data-o="schaden"][data-id="{wert}"]').click(timeout=30000)
         await self.pg.wait_for_timeout(300)
         await self.pg.evaluate("() => OPT.zu()")
 
@@ -135,7 +136,9 @@ async def main():
     from playwright.async_api import async_playwright
     b = Bericht()
     async with async_playwright() as p:
-        with Stand(arg.programm) as stand:
+        # Die gewohnte Fassung von „Kampf“: Dort steht im Leitstand das Lagefeld, das diese Prüfung liest. Die reduzierte
+        # Kampfansicht (seit 5.19.0 ab Werk an) prüft gefecht/ansichten.py.
+        with Stand(arg.programm, profil=GEWOHNT) as stand:
             stand.spiel_start()
             stand.programm_start()
             stand.spiel(foot=False, landed=False, space=True, op="COMBAT", role="PILOT", cls="DRAK_Cutlass_Black", name="Drake Cutlass Black", hull=1.0, faces=[1, 1, 1, 1], **HEIL)

@@ -15,7 +15,7 @@ import argparse, re, sys, time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from aufbau import Stand  # noqa: E402
+from aufbau import GEWOHNT, Stand  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 import os  # noqa: E402
 
@@ -61,7 +61,9 @@ def warner(pg, X):
 def lauf(sprache, programm, bilder, b):
     X = TEXT[sprache]
     print(f"\n== Sprache {sprache}", flush=True)
-    with Stand(programm=programm, sprache=sprache) as st, sync_playwright() as p:
+    # Die gewohnte Fassung von „Kampf“: Dort stehen das Fenster „Waffen“ der Klassik und der große Raketenwarner von Typ-79-C.
+    # Die reduzierte Kampfansicht (seit 5.19.0 ab Werk an) prüft gefecht/ansichten.py, auch ihre Raketenwarnung.
+    with Stand(programm=programm, sprache=sprache, profil=GEWOHNT) as st, sync_playwright() as p:
         st.spiel_start()
         st.programm_start()
         br = p.chromium.launch(executable_path=CHROME, args=["--no-proxy-server"])

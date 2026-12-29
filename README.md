@@ -1,4 +1,4 @@
-# SC Cockpit 5.18.0
+# SC Cockpit 5.19.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -255,7 +255,10 @@ a warning tone comes with the power plant case. Switch it off under Options, Not
 lasers and salvage heads depend on weapon power in the game, so the amber notice only states the fact and asks you to
 check.
 
-**Turret view.** In a gunner seat or turret, “Auto” switches to a view with the journey, shields, hull and weapons,
+**Turret view.** In a gunner seat or turret, “Auto” switches to the Turret view. Since 5.19 it shows the reduced
+combat view by default (see “Reduced combat view (test feature)”): ship and shields large, next to them hull, weapons
+and flight mode, below them the journey with “Arrival in”, the destination and “Distance left”. With the reduced
+combat view switched off, the familiar Turret view is back: the journey large, with shields, hull and weapons, and
 without countermeasures or component status. Two exceptions since 5.6.1: if you switch to mining or salvage mode at
 your seat, “Auto” shows Mining or Salvage even in a gunner seat. In the turret of a mining ship (MOLE, second seat of
 the ROC-DS) “Auto” always shows Mining. I do not know for certain which mode the game reports there, so the ship
@@ -391,19 +394,26 @@ game reports it, and an estimate beyond that:
 - The areas of the systems are placed schematically inside the outline, not where the components sit in the ship.
 
 **Reduced combat view (test feature).** Since 5.17 the tabs “Combat” and “Turret” have a second version with a few
-large values that can be read at a glance in a fight. It is off by default. You switch it on in the options under
-“Test features”. The switch belongs to the profile and therefore applies in all three views. Switched off, everything
-is as before.
+large values that can be read at a glance in a fight. Since 5.19 it is on by default, for existing profiles too. You
+switch back to the familiar view in the menu: Options, “Test features”, switch off “Reduced combat view”. The switch
+belongs to the profile and therefore applies in all three views. Switched off, everything is as it was before 5.17. If
+you already used the switch in 5.17 or 5.18, your choice stays.
 
 - **What it shows:** the ship stands large in the center inside its shield ring, with each shield face's level as a
   large number. Next to it are a few large values: the hull with its change over the last ten seconds (“−16% in 10 s”
   or “Stable”), the total shield (in Leitstand and Typ-79-C with the weakest side), “Weapons ready” (how many of the
-  reported weapons report ready), flight mode, decoys, noise and the boost as a bar. Added to that are the warning
-  lights the game currently reports as a caution or a fault. In the Leitstand they are in the alerts on the left as
-  always. The missile warner sits small beside it. The missile warning itself stays as it is. If the game is silent
-  for more than ten seconds, a missile warning is withdrawn (since 5.15.2). The display then gives no all-clear: the
-  missile warner says “No data” instead of “No threat”, and where there is no warning light to name, it also says
-  “No data”.
+  reported weapons report ready), flight mode, in Combat decoys and noise, in Turret the journey instead, and the
+  boost as a bar. Added to that are the warning lights the game currently reports as a caution or a fault. In the
+  Leitstand they are in the alerts on the left as always. The missile warner sits small beside it. The missile
+  warning itself stays as it is. If the game is silent for more than ten seconds, a missile warning is withdrawn
+  (since 5.15.2). The display then gives no all-clear: the missile warner says “No data” instead of “No threat”, and
+  where there is no warning light to name, it also says “No data”.
+- **Turret:** where Combat shows decoys and noise, Turret has shown the journey since 5.19: “Arrival in” with the
+  destination below it and “Distance left”, with the state of the drive below it while aligning and during the jump.
+  As in the familiar Turret view, everyone at a gun sees where the jump goes and how long it still takes. The game
+  reports arrival and distance only during the jump, and the destination while aligning and during the jump and only
+  if it has a name. Otherwise the fields show “—” and, without a jump, “no destination”. No limit colors these two
+  fields.
 - **Typ-79-C:** Combat and Turret then have an additional first sheet “Overview”. The familiar sheet (“Weapons” or
   “Turret”) stays as the second: a second tap on the tab or the sheet marker switches to it. While the overview is
   shown, the small missile warner stands in the window “Ship”, where the ship picture normally is. That way the ship
@@ -430,16 +440,16 @@ is as before.
   “At” means: at this value or below. What is compared is the whole number shown on the screen. Red is never above
   yellow: if you push one limit past the other, the other moves along. “Reset limits” restores the defaults. The limits
   only color the reduced combat view. All other windows and sheets keep their fixed limits. On the boost bar two marks
-  show where the limits are.
+  show where the limits are. Decoys and noise are shown in Combat only, so their limits have no effect in Turret.
 - **Not color alone:** a yellow field also has a small filled square in its corner, a red one a thicker frame and a
   square that blinks about once a second. The number itself stands still. At the shield faces the number then has a
   colored background in the Leitstand, in Typ-79-C a square stands next to the name of the side, and in Classic the
   ring shows the level in segments as usual.
 - **What no limit colors:** “Weapons ready”. How the game reports “ready” with heat or an empty capacitor has not been
   observed in the real game yet. The flight mode only turns yellow while NAV mode is still spooling.
-- **Why a test feature:** arrangement and default limits have not been tried in the real game yet. The feature may
-  change or be removed again in a later version. It brings no new sounds, and like every view it sends nothing to the
-  game by itself.
+- **Why a test feature:** arrangement and default limits have not been tried in the real game yet. That still holds
+  now that it is the default since 5.19. The feature may change or be removed again in a later version. It brings no
+  new sounds, and like every view it sends nothing to the game by itself.
 
 
 ## Options
@@ -459,7 +469,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
-| Test features | new and not yet proven in the real game, off by default: “Reduced combat view” and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
+| Test features | new and not yet proven in the real game: “Reduced combat view” (on by default since 5.19; switched off, Combat and Turret show the familiar view) and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
 | Info | version, state of the game data, fonts and licenses |
@@ -530,10 +540,10 @@ largest field there instead.
 |---|---|
 | Leitstand | top view of the ship with shield faces and hull, polar plot of the shields, instruments, tanks and destination |
 | Flight | instruments, flight control, doors and hatches, pilot, checklist |
-| Combat | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
+| Combat and Turret (default since 5.19: reduced combat view) | shield with a large top view of the ship in the ring of its shield faces, combat values (in Turret with arrival, destination and distance left instead of decoys and noise), missile defense, boost, state |
+| Combat, familiar view (reduced combat view off) | weapons, top view of the ship in the ring of its shield faces, missiles, missile defense, state |
 | Interdiction or EMP (only on these ships) | device with stock values, range as a top view, manual timer, “Before triggering”, state |
-| Turret | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
-| Combat and Turret with the test feature “Reduced combat view” | shield with a large top view of the ship in the ring of its shield faces, combat values, missile defense, boost, state |
+| Turret, familiar view (reduced combat view off) | weapons, polar plot of the shields, quantum drive with a large arrival time, state |
 | Scan, Salvage, Refuel | the field of the mode with its drawing and buttons, instruments, state |
 | Mining | the Mining field with its buttons, polar plot of the shields, instruments, state |
 | Quantum | quantum drive, ship data, tanks, flight recorder, state |
@@ -613,8 +623,9 @@ directly.
 | Trading | Routes, Log, Finances |
 | Inventory | Blueprints, Ships |
 
-With the test feature “Reduced combat view” (Options, “Test features”) the sheet “Overview” comes first in Combat and
-Turret, see “Reduced combat view (test feature)”.
+Since 5.19 the sheet “Overview” of the reduced combat view comes first in Combat and Turret by default; the sheets
+of the table follow as the second. It can be switched off under Options, “Test features”, see “Reduced combat view
+(test feature)”.
 
 **What the graphics show and what they do not:**
 
@@ -983,6 +994,9 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 - **Passphrase rejected or missing**: enter the passphrase from the game options under Options,
   “Connection and demo” (on the PC only).
 - **Keys are pale**: enable “Game Telemetry Actions” in the game.
+- **Combat and Turret look different since 5.19**: the reduced combat view is now on by default. For the familiar
+  view go to Options, “Test features” and switch off “Reduced combat view”. The choice applies to the profile in all
+  three views. In Classic your own arrangement of the windows comes back with it.
 - **The update reports something about the provenance attestation**: nothing was installed, the previous version keeps
   running. What the messages mean and how to update by hand is under “Updates”.
 - **Stutters or dropouts**: switch on “Measurement log” (Options, Program, on the PC), play, then “Save measurement
@@ -1037,6 +1051,24 @@ and `browser-profil` (a browser profile used only for the dashboard). Since 5.15
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
 
+
+## New in 5.19.0
+
+Combat and Turret show the reduced combat view by default. If you prefer the familiar view, switch back in the menu.
+
+- **Reduced combat view on by default**, in all three views and for existing profiles too. Back to the familiar view:
+  Options, “Test features”, switch off “Reduced combat view”. The switch belongs to the profile and therefore applies
+  in all three views. If you already used it in 5.17 or 5.18, your choice stays.
+- **Nothing is lost.** In Classic your own arrangement of Combat and Turret stays stored and comes back when you
+  switch off. In Typ-79-C the familiar sheet stays available as the second one.
+- **Turret with the journey.** In Turret the reduced view shows “Arrival in” with the destination and “Distance
+  left” instead of decoys and noise. As in the familiar Turret view, everyone at a gun sees where the jump goes and
+  how long it still takes. Combat still shows decoys and noise.
+- **Still a test feature.** It has not been tried in the real game and may still change. The warning thresholds and
+  their defaults stay, and sounds stay off by default. See “Reduced combat view (test feature)”.
+- **Release text.** On GitHub and in Discord the text of a version now lists everything that has been added since
+  the previous release. For 5.19.0 it therefore also contains 5.17.0, 5.16.0 and 5.15.2 in full: they were never
+  released on their own and have been part of the program since 5.18.0.
 
 ## New in 5.18.0
 
@@ -2050,52 +2082,101 @@ style rules and dictionary entries do not overlap. This was looked up. The previ
 anew with the new number. The other checks of the views (painting in pieces and quiet state of Typ-79-C, chooser at
 startup, figure, damage, setup) did not run: only the “Trading” tab and its windows changed.
 
+5.19.0 (reduced combat view on by default, journey display in the reduced Turret view, release text with the included
+versions), tested in the test browser without a graphics card, with the sample data of the demo and against the mock
+game. The rule without a browser (`gefecht/gefecht.cjs`, 141 points, 134 until then): an empty profile is on. Only a
+profile that says so explicitly is off, and only the switch writes that: setting and resetting limits never add it,
+and whoever switched it off stays with that. Cross-check: with the rule up to 5.18.0 the test objects in 15 places.
+The path from the game to the picture (`gefecht/ansichten.py`, 156 points, 132 until then, all passed; Classic,
+Leitstand and Typ-79-C at the same time against the mock game, each in its own profile): with an empty profile Combat
+and Turret show the reduced version, and the profile says nothing about it. Switched off with real clicks in the
+options, Combat looks as it used to and stays that way after a reload. The journey display in Turret: without a jump a
+dash and “no destination”, while aligning the destination, during the jump “3:04”, “ArcCorp” and “38.47 Gm” (Typ-79-C:
+“03:04” and the distance with one decimal place), a destination without a name with more than an hour left, after
+arrival the dash again. Every large value stays completely inside its field, and Combat keeps showing decoys and
+noise. Measured in addition, because those steps only see one screen size: the reduced Turret view during a jump on
+eleven screen sizes (Classic five from Full HD to a phone in portrait, Leitstand three, Typ-79-C three), in German and
+English, each with six pairs of values from 59 seconds and 999.9 km to 100 hours and more than 12,000 Gm, 132
+measurements in all. Three defects came out of this and are fixed: the Leitstand set time and distance with wide gaps
+(“3: 04”, “38, 47”), and the unit touched the edge of the field. In Classic a very long distance (“1,234.56 Gm”) stuck
+out of the field by 3 to 6 pixels at several sizes. In portrait Typ-79-C cut a long distance short with three dots;
+now a value is never shortened there, the type gets smaller instead. After that everything fits. Only a distance that
+does not exist in the game (12,345.67 Gm) ends 3 to 4 pixels before the edge of the field in the Leitstand instead of
+keeping the usual distance. Tools that test the familiar version now switch the reduced one off explicitly and ran
+that way: missile warning, weapon total and stale data (`stabil/warnung.py`, 54 of 54 in both languages) and damage on
+the ship picture (`schaden/ansichten.py`, 228 of 228). Typ-79-C: operation test in landscape and portrait, 246 of 246
+each (run before the journey display, which has no touchable spot). Color schemes 104 points, two of them new: the
+first sheet of Combat and Turret is the overview, and the profile ends up as it was before. Painting in pieces with
+the new scene `gefecht-turret-sprung`, in which a jump begins and ends in the middle of the run: all 24 scenes in
+landscape (791 checks, 2,304 texture comparisons), six scenes on Combat and Turret in portrait (192 and 576) and two
+at double pixel density (68 and 192), without a finding. Quiet state in landscape: all 47 cases and the frame rates
+without a finding. The English version across all 38 pictures: nothing untranslated, nothing half-translated, nothing
+shortened. All new visible texts are in the English dictionary (`texte_sammeln.py --fehlend`, compared with the state
+of 5.18.0). Release text: new test `quelltext/werkzeug/test_version.py` (five tests: which versions a section brings
+along, the headings, the error cases, the call and the step „Version prüfen“ against a simulated `gh`), plus
+`test_melden.py` with 22 tests now (three new ones on the follow-up messages and their order). Cross-check: 16
+deliberately built-in faults along this path were all noticed. The text for 5.19.0 lists 5.17.0, 5.16.0 and 5.15.2 in
+full. In Discord that makes four messages (text of 2,910, 4,800, 3,193 and 3,787 characters), all unshortened and each
+below the 6,000 characters Discord allows per message in total. The test of the approval
+(`.github/freigabe/test_pruefen.sh`, 94 check points) still passes. All tests of the program pass, and the Windows
+program can be built. The preview pictures of Typ-79-C were generated anew with the new number. Looked at: the Turret
+view during a jump in all three views in Full HD, on a tablet in portrait and on a phone, in German and English, also
+with very long values. Not run: the quiet state of Typ-79-C in portrait, the direct read path of the screen (in Combat
+it now reads the overview instead of the table), the stability of Classic and Leitstand, trading, the chooser at
+startup, resolution and graphics, the figure, the invented lines, the sounds and the setup: they do not touch Combat
+and Turret, or only through the sheet that happens to be shown. The older scripts with fixed paths have been adapted
+to the new default in text only (`up52.sh` switches the reduced version off in the profiles) and did not run.
+
 Not tested: trading from 5.18 with the real game: whether the measured duration from a real `Game.log` is right (I
 staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
 that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says about
 automatic loading and container sizes matches what the terminals in the game really offer. How well the estimated
-empty return of a measured leg fits will only show in practice. Also not tested: the reduced combat view (5.17) with
-the real game: whether the arrangement delivers in a fight what it promises, and whether the default limits fit
-(shield per side 40 and 15 percent, hull 80 and 40, decoys 12 and 5, noise 2 and 0, boost 35 and 15). Also open is
-what the game reports for “Weapons ready” with heat or an empty capacitor, which is why no limit colors it. How much
-frame rate the new sheet of Typ-79-C costs or saves on the gaming PC has not been measured with a real graphics card
-(without one it saves on painting and uploading, not on the 3D chain). Also not tested: the provenance check when
-updating (5.16) under real Windows and the way it runs for you. The first update that is really checked is the one
-from 5.16.0 to the version after it: versions before 5.16.0 do not check anything yet. Three things were not possible
-from my test machine, because my access signs every request to GitHub and blocks two servers: a request without
-signing in, the real storage GitHub will point to in future, and the comparison of the built-in trust data with
-Sigstore's current state. They run in the workflow “Prüfen” on GitHub instead (see above). The program rejects
-attestations in the successor of the transparency log (Rekor v2); there is none for this repository yet that could
-show it. The new step in “Version veröffentlichen” runs for the first time with this version: that the version exists
-means it passed. Also not tested: the new features of 5.15 under real Windows: whether the data protection interface
-(DPAPI) protects and
-opens there as expected (under Wine it is only imitated), the update from a real 5.14.4 with real credentials and a
-connected tablet, the “Network mode” entry in the tray menu, and taking over a real Discord sign-in. With the real
-game: whether everything else runs as usual without reading the `Game.log`, and whether switching it on in the middle
-of a session brings equipment and trading at once (it does with the rebuilt game). Also not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
+empty return of a measured leg fits will only show in practice. Also not tested: the reduced combat view (5.17, on by
+default since 5.19) with the real game: whether the arrangement delivers in a fight what it promises, and whether the
+default limits fit (shield per side 40 and 15 percent, hull 80 and 40, decoys 12 and 5, noise 2 and 0, boost 35 and
+15). Since 5.19 this includes the journey display in Turret: according to the interface the game reports the
+destination only while aligning and during the jump, and time and distance left only during the jump. Whether it
+reports this to a gunner the way it does to the pilot is open. Also open is what the game reports for “Weapons ready”
+with heat or an empty capacitor, which is why no limit colors it. How much frame rate the new sheet of Typ-79-C costs
+or saves on the gaming PC has not been measured with a real graphics card (without one it saves on painting and
+uploading, not on the 3D chain). Also not tested: the release text with the included versions in the real workflow
+(5.19): the step „Version prüfen“ will then ask GitHub for the last released version for the first time, and Discord
+will get follow-up messages for the first time. Both were tested against simulations, not for real. Also not tested:
+the provenance check when updating (5.16) under real Windows and the way it runs for you. The first update that is
+really checked is the one from 5.16.0 to the version after it: versions before 5.16.0 do not check anything yet. Three
+things were not possible from my test machine, because my access signs every request to GitHub and blocks two servers:
+a request without signing in, the real storage GitHub will point to in future, and the comparison of the built-in
+trust data with Sigstore's current state. They run in the workflow “Prüfen” on GitHub instead (see above). The program
+rejects attestations in the successor of the transparency log (Rekor v2); there is none for this repository yet that
+could show it. The new step in “Version veröffentlichen” runs for the first time with this version: that the version
+exists means it passed. Also not tested: the new features of 5.15 under real Windows: whether the data protection
+interface (DPAPI) protects and opens there as expected (under Wine it is only imitated), the update from a real 5.14.4
+with real credentials and a connected tablet, the “Network mode” entry in the tray menu, and taking over a real
+Discord sign-in. With the real game: whether everything else runs as usual without reading the `Game.log`, and whether
+switching it on in the middle of a session brings equipment and trading at once (it does with the rebuilt game). Also
+not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull
 without lowering the shield (then the loss stays without a side), in which order it reports two and four shield faces
 (assumed: front, rear, left, right, as the shield ring has always shown them) and how many faces which ship has. Also
 not tested: whether the measurement log recognizes the game in front under real Windows; that part was only compiled
-for Windows, and under Linux the real game under Wine was not tried. Also
-not tested: the new features of 5.13 with a real graphics card and the real game: how much the rest in the picture
-saves there, how “Reduced” looks on a real screen, and whether the defense hint and “Landed. Service?” in Typ-79-C
-come at the right time with real values (the rules are the same as in Classic and Leitstand). Also not tested: the
-rebuild of Typ-79-C (5.12) with a real graphics card. How much more smoothly the picture runs there has not been
-measured, all figures come from the test browser, which computes the graphics on the processor. The new flight display
-has not seen the real game yet: whether the compass rose follows the heading calmly near a celestial body, and whether
-the game really reports no heading in open space (a dash stands there then). Also not tested: the figure under “On
-foot” (5.11) with the real game. I set up injuries and armor by hand instead of reading them from a real `Game.log`
-(how they are read has not changed), and how the hologram looks and runs on a real tablet or phone and with a graphics
-card only your own look will show. Also not tested: Typ 79 with the real game, on Windows and with a real graphics
-card. All that is known so far comes from a tester's pictures of 27 December 2026: Typ-79-C runs with the real game,
-and display and tabs are right. Still open: how smoothly the picture runs and how much performance it takes from the
-game. The commands take the same route as in the other views, but from Typ 79 I have only triggered them against the
-demo. The new sounds have only been measured, not heard. The new version of Typ-79-C (5.10) has not run with the real
-game or a real graphics card yet: how smoothly the picture runs in 4K (only the painting time without a graphics card
-is measured), whether the game delivers usable values for heading and climb rate in open space (without them the stars
-only pass straight ahead), whether the temperature rises when there is a fire on board, and whether the game reports
-the cabin's values while you are seated.
+for Windows, and under Linux the real game under Wine was not tried. Also not tested: the new features of 5.13 with a
+real graphics card and the real game: how much the rest in the picture saves there, how “Reduced” looks on a real
+screen, and whether the defense hint and “Landed. Service?” in Typ-79-C come at the right time with real values (the
+rules are the same as in Classic and Leitstand). Also not tested: the rebuild of Typ-79-C (5.12) with a real graphics
+card. How much more smoothly the picture runs there has not been measured, all figures come from the test browser,
+which computes the graphics on the processor. The new flight display has not seen the real game yet: whether the
+compass rose follows the heading calmly near a celestial body, and whether the game really reports no heading in open
+space (a dash stands there then). Also not tested: the figure under “On foot” (5.11) with the real game. I set up
+injuries and armor by hand instead of reading them from a real `Game.log` (how they are read has not changed), and how
+the hologram looks and runs on a real tablet or phone and with a graphics card only your own look will show. Also not
+tested: Typ 79 with the real game, on Windows and with a real graphics card. All that is known so far comes from a
+tester's pictures of 27 December 2026: Typ-79-C runs with the real game, and display and tabs are right. Still open:
+how smoothly the picture runs and how much performance it takes from the game. The commands take the same route as in
+the other views, but from Typ 79 I have only triggered them against the demo. The new sounds have only been measured,
+not heard. The new version of Typ-79-C (5.10) has not run with the real game or a real graphics card yet: how smoothly
+the picture runs in 4K (only the painting time without a graphics card is measured), whether the game delivers usable
+values for heading and climb rate in open space (without them the stars only pass straight ahead), whether the
+temperature rises when there is a fire on board, and whether the game reports the cabin's values while you are seated.
 
 Not testable without real Windows and the real game: the trade log with a real `Game.log` (the line
 format comes from StarCargoTracker samples of October 2026), the Inventory tab with a real `Game.log` (the lines

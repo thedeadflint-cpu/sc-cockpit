@@ -3,6 +3,9 @@
 
 Umgebung: DISCORD_WEBHOOK (geheim), DISCORD_BOT_TOKEN (geheim, nur zum Anpinnen), GITHUB_REPOSITORY, TAG (leer = neuestes Release), GH_TOKEN.
 Das Vorschaubild der Meldung erzeugt bild.py aus dem ausgecheckten Repository, dafür braucht es ein Chrome oder Chromium.
+
+Führt der Text auch frühere Versionen auf, die nie einzeln erschienen sind (quelltext/werkzeug/version.py), bekommt jede davon
+hinter der Hauptmeldung ihre eigene Meldung: In eine einzige passen höchstens 6000 Zeichen. Angepinnt wird nur die Hauptmeldung.
 """
 import json
 import os
@@ -25,6 +28,8 @@ TEXT_MAX = 3000  # Discord erlaubt 4096 Zeichen im Text und 6000 in der ganzen M
 PAAR_MAX = 4800  # deutscher und englischer Text zusammen: Ihre zwei Karten zählen gemeinsam gegen die 6000
 # Steht am Ende jedes Release-Textes (quelltext/werkzeug/version.py), in Discord als Fußzeile, damit Kürzen ihn nicht abschneidet.
 HINWEIS = "Inoffizielles, unabhängiges Fan-Projekt, von Roberts Space Industries und Cloud Imperium Games weder gebilligt noch unterstützt. Kostenlos und ohne Gewähr, Nutzung auf eigenes Risiko. / This project is unofficial and independent. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Free of charge, provided as is, use at your own risk."
+# Überschrift über einer mitgelieferten Version, an der versionen() den Text trennt. Gleicher Wortlaut wie AUCH_KOPF in version.py.
+RX_AUCH = re.compile(r"^####[ \t]+(?:Auch in dieser Version|Also in this version):[ \t]+(\d+\.\d+\.\d+)[ \t]+\((\d\d\.\d\d\.\d{4})\)[ \t]*$", re.M)
 NEBENDATEI = (".sha256", ".sha512", ".sig", ".asc", ".minisig", ".json", ".txt")
 # Vorschaubild der Meldung: der Schriftzug „SC COCKPIT“ mit der Versionsnummer und den drei Ansichten (bild.py). Ein
 # einzelnes Bild zeigt Discord in einer Karte ganz, höchstens 400 × 300 Punkte groß; mehrere (bis zu vier) setzt es
@@ -89,6 +94,19 @@ def sprachen(md):
     return (m[1].strip(), m[2].strip()) if m and m[1].strip() and m[2].strip() else None
 
 
+def versionen(md):
+    """Der Release-Text nach Versionen: [(Nummer, Datum, deutscher Text, englischer Text), …]. Vorn steht die neue Version, ohne
+    Nummer und Datum, dahinter jede mitgelieferte. None, wenn der Text nicht nach Sprachen gegliedert ist. Nennen die beiden
+    Sprachen verschiedene Versionen (von Hand geänderter Text), bleibt alles beisammen."""
+    paar = sprachen(ohne_hinweis(md))
+    if not paar:
+        return None
+    de, en = (RX_AUCH.split(t) for t in paar)  # Text, Nummer, Datum, Text, Nummer, Datum, Text, …
+    if de[1::3] != en[1::3]:
+        return [("", "", *paar)]
+    return [(v, tag, d.strip(), e.strip()) for v, tag, d, e in zip([""] + de[1::3], [""] + de[2::3], de[0::3], en[0::3])]
+
+
 def kuerze(t, grenze, url, mehr="… alle Änderungen auf GitHub"):
     if len(t) <= grenze:
         return t
@@ -128,16 +146,20 @@ def bilder(r):
     return []
 
 
-def meldung(r, bilder=()):
+def meldung(r, bilder=(), auch=None):
     """Die Meldung zu einem Release. Hat der Text einen deutschen und einen englischen Teil, bekommt jeder seine Karte.
     Mit Vorschaubildern steht darüber eine Bildkarte: Sie trägt Titel und Adresse, die Textkarten heißen dann
-    „Was neu ist“ und „What's new“. Die Bilder selbst schickt sende als Anhänge mit."""
+    „Was neu ist“ und „What's new“. Die Bilder selbst schickt sende als Anhänge mit.
+    auch: ein Eintrag aus versionen() zu einer mitgelieferten Version. Dann ist es ihre eigene Meldung, ohne Downloads."""
     name, url = (r.get("name") or r["tag_name"]).strip(), r["html_url"]
     if "cockpit" not in name.lower():
         name = "SC Cockpit " + name
     test, farbe = r.get("prerelease"), 0xE0A030 if r.get("prerelease") else 0x2FB7C6
+    titel = (name + (" (Testversion)" if test else " ist da"), name + (" (test version)" if test else " is out"))
+    if auch:
+        titel = (f"Auch in {name}: {auch[0]} ({auch[1]})", f"Also in {name}: {auch[0]} ({auch[1]})")
     laden = ""
-    for a in r.get("assets") or []:
+    for a in (() if auch else r.get("assets") or ()):
         if a["name"].lower().endswith(NEBENDATEI):
             continue
         z = f"[{a['name']}]({a['browser_download_url']}) ({groesse(a.get('size', 0))})\n"
@@ -145,7 +167,7 @@ def meldung(r, bilder=()):
             break
         laden += z
     roh = ohne_hinweis(r.get("body"))
-    paar = sprachen(roh)
+    paar = auch or (versionen(roh) or [None])[0]  # nur die neue Version: Die mitgelieferten schickt main hinterher
     # Die Bildkarte. Bei mehreren Bildern bekommt jedes eine Karte mit derselben Adresse: Solche Karten fasst Discord
     # zu einer zusammen und zeigt ihre Bilder (bis zu vier) nebeneinander.
     kopf = [{"url": url, "color": farbe, "image": {"url": "attachment://" + b[0]}} for b in bilder[:4]]
@@ -154,16 +176,16 @@ def meldung(r, bilder=()):
 
     def karten(platz):
         if not paar:
-            k = {"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
+            k = {"title": titel[0][:256], "url": url, "color": farbe,
                  "description": kuerze(text(roh), min(TEXT_MAX, platz), url) or "Neue Version auf GitHub. / New version on GitHub."}
             return [dict(k, title="Was neu ist / What's new")] if kopf else [k]
-        de, en = text(paar[0]), text(paar[1])
+        de, en = text(paar[2]), text(paar[3])
         # Passen beide nicht ganz, behält jeder mindestens die Hälfte. Was der kürzere nicht braucht, bekommt der längere.
         # Nur die erste Karte trägt die Adresse im Titel: Karten mit derselben Adresse fasst Discord zu einer zusammen
         # (so entstehen dort Karten mit mehreren Bildern), und der Text der zweiten kann dabei verloren gehen.
-        k = [{"title": (name + (" (Testversion)" if test else " ist da"))[:256], "url": url, "color": farbe,
+        k = [{"title": titel[0][:256], "url": url, "color": farbe,
               "description": kuerze(de, min(TEXT_MAX, max(platz // 2, platz - len(en))), url) or "Neue Version auf GitHub."},
-             {"title": (name + (" (test version)" if test else " is out"))[:256], "color": farbe,
+             {"title": titel[1][:256], "color": farbe,
               "description": kuerze(en, min(TEXT_MAX, max(platz // 2, platz - len(de))), url, "… all changes on GitHub") or "New version on GitHub."}]
         return [dict(k[0], title="Was neu ist"), dict(k[1], title="What's new")] if kopf else k
 
@@ -362,6 +384,14 @@ def main():
         print(f"::warning::Discord nimmt die Meldung mit Bild nicht an, sie geht ohne Bild raus. {f}")
         b, nachricht = [], sende(webhook, meldung(r))
     print(f"{r['tag_name']} in Discord gemeldet" + (", mit Vorschaubild." if b else ", ohne Vorschaubild."))
+    for v in (versionen(r.get("body")) or [])[1:]:
+        try:
+            sende(webhook, meldung(r, auch=v))
+        except Fehler as f:
+            # Nur warnen: Die Hauptmeldung steht schon im Kanal, und der ganze Text steht auf GitHub.
+            print(f"::warning::Die Meldungen zu den mitgelieferten Versionen brechen bei {v[0]} ab: {f}")
+            break
+        print(f"Mitgelieferte Version {v[0]} gemeldet.")
     if not token or r.get("prerelease"):  # eine Testversion verdrängt nicht die angepinnte fertige
         print("Nicht angepinnt: " + ("Testversion." if token else "kein DISCORD_BOT_TOKEN hinterlegt."))
         return

@@ -20,6 +20,9 @@ from unittest import mock
 import bild
 import melden
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "quelltext/werkzeug"))
+import version  # noqa: E402  schreibt den Text einer Veröffentlichung, den melden.py hier wieder zerlegt
+
 GEHEIM = "geheimesToken123"
 # Drei kleine Bilder mit beliebigem Inhalt. Die echte Meldung trägt eines (melden.bilder), die Probe nimmt drei, damit
 # auch der Weg mit mehreren Bildern erprobt ist.
@@ -198,6 +201,74 @@ class Rechte(unittest.TestCase):
         for sperre, wort in (("/guilds/", "nicht auf dem Server"), ("/channels/", "sieht aber den Kanal")):
             with self.assertRaisesRegex(melden.Fehler, wort):
                 lauf(sperre)
+
+
+class Mitgeliefert(unittest.TestCase):
+    """Versionen, die der Text einer Veröffentlichung mit aufführt (version.py, AUCH_KOPF), bekommen je eine eigene Meldung."""
+
+    def body(self, seit, lang=1):
+        teil = lambda v, tag: (f"## {v} ({tag}), gegenüber davor\n\n### Deutsch\n\nKurz zu {v}.\n\n#### Neu\n\n" + f"- Punkt aus {v}\n" * lang
+                               + f"\n### English\n\n{v} in short.\n\n#### New\n\n" + f"- Item of {v}\n" * lang + "\n")
+        liste = teil("9.3.0", "05.01.2027") + teil("9.2.1", "04.01.2027") + teil("9.2.0", "03.01.2027") + teil("9.1.0", "02.01.2027")
+        return version.notizen("9.3.0", seit, liste).replace("\n", "\r\n")  # so liefert GitHub den Text
+
+    def test_zerlegen(self):
+        vs = melden.versionen(self.body("v9.1.0"))
+        self.assertEqual([v[:2] for v in vs], [("", ""), ("9.2.1", "04.01.2027"), ("9.2.0", "03.01.2027")])
+        for n, v in zip(("9.3.0", "9.2.1", "9.2.0"), vs):
+            self.assertEqual([melden.text(t) for t in v[2:]], [f"Kurz zu {n}.\n\n**Neu**\n\n- Punkt aus {n}", f"{n} in short.\n\n**New**\n\n- Item of {n}"])
+        self.assertEqual(len(melden.versionen(self.body("v9.2.1"))), 1)
+        self.assertIsNone(melden.versionen("- Neu"))
+        # Fehlt einer Sprache eine der Überschriften, bleibt alles in einer Meldung. Eine ohne Nummer (Text von 5.18.0) trennt nichts.
+        schief = self.body("v9.1.0").replace("#### Also in this version: 9.2.0", "#### Older: 9.2.0")
+        self.assertEqual([v[0] for v in melden.versionen(schief)], [""])
+        self.assertIn("Punkt aus 9.2.0", melden.meldung(release(body=schief))["embeds"][0]["description"])
+        self.assertEqual(len(melden.versionen("### Deutsch\nA\n#### Auch in dieser Version\nB\n### English\nA\n#### Also in this version\nB")), 1)
+
+    def test_meldungen(self):
+        assets = [{"name": "SC-Cockpit.zip", "browser_download_url": "https://e/z", "size": 5242880}]
+        r = release(body=self.body("v9.1.0"), name="SC Cockpit 9.3.0", assets=assets)
+        for b in ((), BILDER[:1]):  # die Hauptmeldung bleibt, wie sie ohne mitgelieferte Versionen wäre
+            self.assertEqual(melden.meldung(r, b), melden.meldung(dict(r, body=self.body("v9.2.1")), b))
+        m = melden.meldung(r, auch=melden.versionen(r["body"])[1])
+        de, en = m["embeds"]
+        self.assertEqual((de["title"], de["description"]), ("Auch in SC Cockpit 9.3.0: 9.2.1 (04.01.2027)", "Kurz zu 9.2.1.\n\n**Neu**\n\n- Punkt aus 9.2.1"))
+        self.assertEqual((en["title"], en["description"]), ("Also in SC Cockpit 9.3.0: 9.2.1 (04.01.2027)", "9.2.1 in short.\n\n**New**\n\n- Item of 9.2.1"))
+        self.assertEqual((de["url"], "url" in en, "fields" in de, [f["name"] for f in en["fields"]]), (r["html_url"], False, False, ["GitHub"]))
+        self.assertEqual((en["footer"]["text"], m["allowed_mentions"], "attachments" in m), (melden.HINWEIS, {"parse": []}, False))
+        # Zu Langes wird gekürzt wie in der Hauptmeldung, jede Meldung für sich
+        r = dict(r, body=self.body("v9.1.0", 900))
+        for m in [melden.meldung(r)] + [melden.meldung(r, auch=v) for v in melden.versionen(r["body"])[1:]]:
+            self.assertLessEqual(melden.zeichen(m["embeds"]), 6000)
+            self.assertEqual([e["description"].endswith(f"]({r['html_url']})") for e in m["embeds"]], [True, True])
+
+    def test_reihenfolge(self):
+        """Erst die Hauptmeldung, dann die mitgelieferten Versionen, die neueste zuerst, dann anpinnen. Kommt eine nicht an, ist das nur eine Warnung."""
+        def lauf(scheitert=None, code=500):
+            taten, aus = [], io.StringIO()
+            def sende(webhook, inhalt, dateien=()):
+                titel = inhalt["embeds"][0]["title"]
+                taten.append(titel)
+                if scheitert and scheitert in titel:
+                    raise melden.Fehler("Discord antwortet mit " + str(code), code)
+                return {"id": titel}
+            with mock.patch.dict(os.environ, {"DISCORD_WEBHOOK": "https://discord.com/api/webhooks/1/" + GEHEIM, "GITHUB_REPOSITORY": "x/y", "TAG": "", "DISCORD_BOT_TOKEN": "tok"}), \
+                    mock.patch.object(melden, "hole_release", return_value=release(body=self.body("v9.1.0"), tag_name="v9.3.0")), mock.patch.object(melden, "sende", sende), \
+                    mock.patch.object(melden, "bilder", return_value=[]), mock.patch.object(melden, "pinne", lambda n, token, repo: taten.append("Pin " + n["id"]) or 1), \
+                    contextlib.redirect_stdout(aus):
+                melden.main()
+            self.assertNotIn(GEHEIM, aus.getvalue())
+            return taten, aus.getvalue()
+        haupt, a, b = "SC Cockpit v9.3.0 ist da", "Auch in SC Cockpit v9.3.0: 9.2.1 (04.01.2027)", "Auch in SC Cockpit v9.3.0: 9.2.0 (03.01.2027)"
+        taten, aus = lauf()
+        self.assertEqual(taten, [haupt, a, b, "Pin " + haupt])
+        self.assertNotIn("::warning::", aus)
+        self.assertTrue("Mitgelieferte Version 9.2.1 gemeldet." in aus and "Angepinnt, 1" in aus)
+        taten, aus = lauf("9.2.1")
+        self.assertEqual(taten, [haupt, a, "Pin " + haupt])
+        self.assertIn("::warning::Die Meldungen zu den mitgelieferten Versionen brechen bei 9.2.1 ab", aus)
+        with self.assertRaises(melden.Fehler):  # ohne Hauptmeldung geht auch von den anderen keine raus
+            lauf("ist da")
 
 
 class Test(unittest.TestCase):
@@ -416,6 +487,12 @@ class Test(unittest.TestCase):
             self.assertEqual(melden.re.findall(r'<img src="([^"]+)" width="32%" alt="[^"<>]{20,}">', teil),
                              [f"https://raw.githubusercontent.com/wer/was/v{v}/bilder/{n}-{sprache}.webp" for n in ("typ79c", "leitstand", "klassik")])
         self.assertNotIn("<", karten[0]["description"] + karten[1]["description"])
+        # Führt er weitere Versionen auf, bekommt jede ihre eigene Meldung mit zwei Karten
+        weitere = melden.versionen(aus.stdout)[1:]
+        self.assertEqual([v[0] for v in weitere], melden.re.findall(r"^#### Auch in dieser Version: (\S+) \(", aus.stdout, melden.re.M))
+        for w in weitere:
+            m = melden.meldung(release(body=aus.stdout), auch=w)["embeds"]
+            self.assertTrue(len(m) == 2 and not melden.re.search(r"<|### |Auch in dieser Version:|Also in this version:", m[0]["description"] + m[1]["description"]), w[0])
 
     def test_hinweis(self):
         version = (pathlib.Path(__file__).parents[2] / "quelltext/werkzeug/version.py").read_text(encoding="utf-8")

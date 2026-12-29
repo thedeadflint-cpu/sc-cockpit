@@ -5,6 +5,66 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.19.0 (30.12.2026), gegenüber 5.18.0 / compared with 5.18.0
+
+Im Versionstext auch / Also in the release text: 5.17.0, 5.16.0, 5.15.2
+
+### Deutsch
+
+Kampf und Turret zeigen jetzt von Haus aus die reduzierte Kampfansicht. Wer die gewohnte Ansicht lieber hat, schaltet
+im Menü zurück.
+
+#### Geändert
+
+- Die reduzierte Kampfansicht ist ab Werk an, in allen drei Ansichten und auch für bestehende Profile. Zurück zur
+  gewohnten Ansicht: Optionen, „Testfunktionen“, „Reduzierte Kampfansicht“ ausschalten. Der Schalter gilt für das
+  Profil und damit in allen drei Ansichten.
+- Wer den Schalter in 5.17 oder 5.18 schon benutzt hat, behält seine Wahl.
+- Klassik: Deine eigene Anordnung von Kampf und Turret bleibt gespeichert und kommt mit dem Ausschalten zurück. In
+  Typ-79-C bleibt das gewohnte Blatt als zweites erreichbar.
+- Turret: Die reduzierte Ansicht zeigt dort „Ankunft in“ mit dem Ziel und „Reststrecke“ statt Decoys und Noise. So
+  sieht am Geschütz jeder wie in der gewohnten Turret-Ansicht, wohin der Sprung geht und wie lange er noch dauert.
+  Kampf zeigt weiter Decoys und Noise.
+
+#### Unverändert
+
+- Die Funktion heißt weiter Testfunktion: Am echten Spiel ist sie nicht erprobt und kann sich noch ändern. Die
+  Warnschwellen und ihre Vorgaben bleiben, und die Töne bleiben ab Werk aus.
+
+#### Zu diesem Text
+
+- Die Versionen 5.17.0, 5.16.0 und 5.15.2 sind nie einzeln erschienen und stecken seit 5.18.0 im Programm. Ihre
+  Neuerungen stehen unten vollständig. Wo es dort „ab Werk aus“ heißt, ist das der Stand von 5.17.0.
+- Künftig führt der Text jeder Version alles auf, was seit der vorigen Veröffentlichung dazugekommen ist.
+
+### English
+
+Combat and Turret now show the reduced combat view by default. If you prefer the familiar view, switch back in the
+menu.
+
+#### Changed
+
+- The reduced combat view is on by default, in all three views and for existing profiles too. Back to the familiar
+  view: Options, “Test features”, switch off “Reduced combat view”. The switch belongs to the profile and therefore
+  applies in all three views.
+- If you already used the switch in 5.17 or 5.18, your choice stays.
+- Classic: your own arrangement of Combat and Turret stays stored and comes back when you switch off. In Typ-79-C the
+  familiar sheet stays available as the second one.
+- Turret: there the reduced view shows “Arrival in” with the destination and “Distance left” instead of decoys and
+  noise. As in the familiar Turret view, everyone at a gun sees where the jump goes and how long it still takes.
+  Combat still shows decoys and noise.
+
+#### Unchanged
+
+- It is still called a test feature: it has not been tried in the real game and may still change. The warning
+  thresholds and their defaults stay, and sounds stay off by default.
+
+#### About this text
+
+- Versions 5.17.0, 5.16.0 and 5.15.2 were never released on their own and have been part of the program since
+  5.18.0. Their changes are listed in full below. Where it says “off by default” there, that is the state of 5.17.0.
+- From now on, the text of every version lists everything that has been added since the previous release.
+
 ## 5.18.0 (29.12.2026), gegenüber 5.17.0 / compared with 5.17.0
 
 ### Deutsch

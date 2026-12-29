@@ -117,7 +117,7 @@ Ob es auch wirkt, zeigt nur `stabil.py`.
 | Datei | Zweck |
 |---|---|
 | `stabil.py` | die Prüfung |
-| `aufbau.py` | startet Spiel und Programm in einem eigenen Ordner, auch für eigene Skripte: `with Stand() as s: s.spiel_start(); s.programm_start(); s.spiel(qt="TRAVELING")` |
+| `aufbau.py` | startet Spiel und Programm in einem eigenen Ordner, auch für eigene Skripte: `with Stand() as s: s.spiel_start(); s.programm_start(); s.spiel(qt="TRAVELING")`. Die drei Profile sind dabei leer wie nach einer neuen Installation; `Stand(profil=GEWOHNT)` beginnt mit ausgeschalteter reduzierter Kampfansicht (seit 5.19.0 ab Werk an), für Werkzeuge, die in Kampf oder Turret die gewohnte Fassung prüfen |
 | `../home/claude/testing/mock_game3.py` | das nachgebaute Spiel. Für diese Prüfung neu: `stall` (Sekunden ohne Daten), `ganz` (das Spiel antwortet solange auf nichts), `gs` (Zustand des Spiels, etwa `FRONT_END`), `loc: []` (kein Ort), dazu `MOCK_PORT` und `MOCK_CTL` in der Umgebung |
 
 Nicht geprüft wird hier: echtes Windows, echtes Spiel, eine Grafikkarte und ein Lauf über Stunden. Dafür gibt es das

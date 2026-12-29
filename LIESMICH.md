@@ -1,4 +1,4 @@
-# SC Cockpit 5.18.0
+# SC Cockpit 5.19.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -228,8 +228,9 @@ Spieldaten und sind in beiden Sprachen englisch.
 
 **Quantensprung.** Beim Ausrichten und im Sprung ziehen Sterne als Streifen vorbei. In der
 klassischen Ansicht laufen die Sterne hinter den Fluginstrumenten. Die Blätter des Leitstands zeigen
-Ziel, Ankunft und Reststrecke im Feld „Ziel“ (Blatt „Leitstand“) und im Feld „Quantumantrieb“ (Blätter
-Quantum und Turret). Ist der Sprung vorbei, steht wieder alles still.
+Ziel, Ankunft und Reststrecke im Feld „Ziel“ (Blatt „Leitstand“), im Feld „Quantumantrieb“ (Blatt Quantum und das
+gewohnte Blatt Turret) und unter „Kampfwerte“ (Blatt Turret der reduzierten Kampfansicht). Ist der Sprung vorbei,
+steht wieder alles still.
 
 **Abgebrochener Quantensprung.** Endet ein Sprung, obwohl laut der letzten Meldung des Spiels noch mindestens fünf
 Sekunden und 50 km offen waren, erscheint in allen Ansichten für drei Sekunden ein großer roter Hinweis in der Mitte:
@@ -382,9 +383,12 @@ aus, steht dort gelb „Waffenenergie aus“.
 - Ob Bergbaulaser und Bergungsköpfe im Spiel an der Waffenenergie hängen, konnte ich nicht belegen. Der gelbe
   Hinweis nennt deshalb nur den Zustand und rät zum Prüfen.
 
-**Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“:
-Reise mit Ziel, Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel
-und der Zustand der Komponenten fehlen dort bewusst.
+**Turret.** Sitzt du als Schütze oder steuerst einen Geschützturm, wechselt „Auto“ zur Ansicht „Turret“. Seit 5.19
+zeigt sie von Haus aus die reduzierte Kampfansicht (siehe „Reduzierte Kampfansicht (Testfunktion)“): Schiff und
+Schilde groß, daneben Rumpf, Waffen und Flugmodus, darunter die Reise mit „Ankunft in“, Ziel und „Reststrecke“.
+Schaltest du die reduzierte Kampfansicht aus, steht dort die gewohnte Turret-Ansicht: die Reise mit Ziel,
+Ankunftszeit und Reststrecke groß, dazu Schilde, Rumpf und Waffen. Täuschkörper, Warnpanel und der Zustand der
+Komponenten fehlen in der gewohnten Turret-Ansicht bewusst.
 
 Zwei Ausnahmen seit 5.6.1:
 
@@ -477,19 +481,27 @@ Spiel ihn meldet, und eine Schätzung darüber hinaus:
 - Die Bereiche der Anlagen liegen schematisch im Umriss, nicht dort, wo die Bauteile im Schiff sitzen.
 
 **Reduzierte Kampfansicht (Testfunktion).** Seit 5.17 gibt es für die Reiter „Kampf“ und „Turret“ eine zweite Fassung
-mit wenigen großen Werten, die sich im Gefecht mit einem kurzen Blick lesen lassen. Sie ist ab Werk aus. Du schaltest
-sie in den Optionen unter „Testfunktionen“ ein. Der Schalter gehört zum Profil und gilt damit in allen drei
-Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
+mit wenigen großen Werten, die sich im Gefecht mit einem kurzen Blick lesen lassen. Seit 5.19 ist sie ab Werk an,
+auch für bestehende Profile. Zur gewohnten Ansicht schaltest du im Menü zurück: Optionen, „Testfunktionen“,
+„Reduzierte Kampfansicht“ ausschalten. Der Schalter gehört zum Profil und gilt damit in allen drei Ansichten.
+Ausgeschaltet steht alles wieder wie vor 5.17. Wer den Schalter in 5.17 oder 5.18 schon benutzt hat, behält seine
+Wahl.
 
 - **Was sie zeigt:** Das Schiff steht mit seinem Schildring groß in der Mitte, an jeder Schildfläche ihr Stand als
   große Zahl. Daneben stehen wenige große Werte: der Rumpf mit seiner Veränderung über die letzten zehn Sekunden
   („−16 % in 10 s“ oder „Stabil“), der Schild gesamt (in Leitstand und Typ-79-C mit der schwächsten Seite), „Waffen
-  bereit“ (wie viele der gemeldeten Waffen bereit melden), Flugmodus, Decoys, Noise und der Boost als Balken. Dazu
-  kommen die Warnleuchten, die das Spiel gerade als Hinweis oder Störung meldet. Im Leitstand stehen sie wie immer
-  links in der Meldung. Der Raketenwarner steht klein daneben. Die Raketenwarnung selbst bleibt, wie sie ist.
+  bereit“ (wie viele der gemeldeten Waffen bereit melden), Flugmodus, in Kampf Decoys und Noise, in Turret
+  stattdessen die Reise, und der Boost als Balken. Dazu kommen die Warnleuchten, die das Spiel gerade als Hinweis
+  oder Störung meldet. Im Leitstand stehen sie wie immer links in der Meldung. Der Raketenwarner steht klein
+  daneben. Die Raketenwarnung selbst bleibt, wie sie ist.
   Schweigt das Spiel länger als zehn Sekunden, ist eine Raketenwarnung zurückgenommen (seit 5.15.2). Entwarnung gibt
   die Anzeige dann nicht: Der Raketenwarner sagt „Keine Daten“ statt „Keine Bedrohung“, und wo keine Warnleuchte zu
   nennen ist, steht ebenfalls „Keine Daten“.
+- **Turret:** Wo Kampf Decoys und Noise zeigt, steht in Turret seit 5.19 die Reise: „Ankunft in“ mit dem Ziel
+  darunter und „Reststrecke“, darunter beim Ausrichten und im Sprung der Zustand des Antriebs. So sieht am Geschütz
+  jeder wie in der gewohnten Turret-Ansicht, wohin der Sprung geht und wie lange er noch dauert. Ankunft und
+  Reststrecke meldet das Spiel nur im Sprung, das Ziel beim Ausrichten und im Sprung und nur, wenn es einen Namen
+  hat. Sonst steht dort „—“ und ohne Sprung „kein Ziel“. Diese beiden Felder färbt keine Grenze.
 - **Typ-79-C:** Kampf und Turret haben dann ein zusätzliches erstes Blatt „Übersicht“. Das gewohnte Blatt („Waffen“
   oder „Turm“) bleibt als zweites: Ein zweiter Tipp auf den Reiter oder die Blattmarke wechselt dorthin. Solange die
   Übersicht gezeigt wird, steht der kleine Raketenwarner im Fenster „Schiff“, wo sonst das Schiffsbild steht. Das
@@ -516,16 +528,17 @@ Ansichten. Ausgeschaltet steht alles wieder wie zuvor.
   „Ab“ heißt: bei diesem Wert oder darunter. Verglichen wird die ganze Zahl, die auf dem Schirm steht. Rot liegt nie
   über Gelb: Schiebst du eine Grenze über die andere, rückt die andere mit. „Grenzen zurücksetzen“ stellt die Vorgabe
   wieder her. Die Grenzen färben nur die reduzierte Kampfansicht. Alle anderen Fenster und Blätter behalten ihre festen
-  Grenzen. Am Balken des Boosts zeigen zwei Marken, wo die Grenzen liegen.
+  Grenzen. Am Balken des Boosts zeigen zwei Marken, wo die Grenzen liegen. Decoys und Noise stehen nur in Kampf: In
+  Turret wirken ihre Grenzen deshalb nicht.
 - **Nicht allein die Farbe:** Ein gelbes Feld hat zusätzlich ein kleines gefülltes Quadrat in der Ecke, ein rotes
   einen dickeren Rahmen und ein Quadrat, das etwa einmal je Sekunde blinkt. Die Zahl selbst steht still. An den
   Schildflächen ist die Zahl im Leitstand dann farbig hinterlegt, in Typ-79-C steht ein Quadrat neben dem Namen der
   Seite, und in der Klassik zeigt der Ring den Stand wie gewohnt in Segmenten.
 - **Was keine Grenze färbt:** „Waffen bereit“. Wie das Spiel „bereit“ bei Hitze oder leerem Kondensator meldet, ist am
   echten Spiel noch nicht beobachtet. Der Flugmodus wird nur gelb, solange der NAV-Modus noch spult.
-- **Warum Testfunktion:** Anordnung und Grenzen ab Werk sind am echten Spiel noch nicht erprobt. Die Funktion kann
-  sich mit einer späteren Version ändern oder wieder entfallen. Sie bringt keine neuen Töne mit, und wie jede Ansicht
-  sendet sie von sich aus nichts an das Spiel.
+- **Warum Testfunktion:** Anordnung und Grenzen ab Werk sind am echten Spiel noch nicht erprobt. Das gilt auch,
+  seit sie mit 5.19 die Vorgabe ist. Die Funktion kann sich mit einer späteren Version ändern oder wieder entfallen.
+  Sie bringt keine neuen Töne mit, und wie jede Ansicht sendet sie von sich aus nichts an das Spiel.
 
 
 ## Optionen
@@ -545,7 +558,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
-| Testfunktionen | neu und am echten Spiel noch nicht erprobt, ab Werk aus: „Reduzierte Kampfansicht“ und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
+| Testfunktionen | neu und am echten Spiel noch nicht erprobt: „Reduzierte Kampfansicht“ (seit 5.19 ab Werk an; ausgeschaltet zeigen Kampf und Turret die gewohnte Ansicht) und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
 | Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
 | Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
@@ -646,10 +659,10 @@ ganze Blatt und zeigen statt Meldungen und Anlagenschema ihr größtes Feld.
 |---|---|
 | Leitstand | Riss des Schiffs mit Schildseiten und Rumpf, Polardiagramm der Schilde, Instrumente, Tanks und Ziel |
 | Flug | Instrumente, Flugsteuerung, Türen und Luken, Pilot, Checkliste |
-| Kampf | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
+| Kampf und Turret (seit 5.19 ab Werk: reduzierte Kampfansicht) | Schild mit großer Draufsicht des Schiffs im Ring der Schildflächen, Kampfwerte (in Turret mit Ankunft, Ziel und Reststrecke statt Decoys und Noise), Raketenabwehr, Boost, Zustand |
+| Kampf, gewohnte Ansicht (reduzierte Kampfansicht aus) | Waffen, Draufsicht des Schiffs im Ring der Schildflächen, Raketen, Raketenabwehr, Zustand |
 | Interdiction oder EMP (nur auf diesen Schiffen) | Gerät mit Werten ab Werk, Reichweite als Draufsicht, eigene Uhr, „Vor dem Auslösen“, Zustand |
-| Turret | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
-| Kampf und Turret mit der Testfunktion „Reduzierte Kampfansicht“ | Schild mit großer Draufsicht des Schiffs im Ring der Schildflächen, Kampfwerte, Raketenabwehr, Boost, Zustand |
+| Turret, gewohnte Ansicht (reduzierte Kampfansicht aus) | Waffen, Polardiagramm der Schilde, Quantumantrieb mit großer Ankunftszeit, Zustand |
 | Scan, Bergung, Tanken | das Feld des Modus mit Zeichnung und Knöpfen, Instrumente, Zustand |
 | Bergbau | das Feld Bergbau mit den Tasten, Polardiagramm der Schilde, Instrumente, Zustand |
 | Quantum | Quantumantrieb, Schiffsdaten, Tanks, Flugschreiber, Zustand |
@@ -734,8 +747,9 @@ direkt.
 | Trading | Routen, Logbuch, Finanzen |
 | Inventar | Blueprints, Schiffe |
 
-Mit der Testfunktion „Reduzierte Kampfansicht“ (Optionen, „Testfunktionen“) steht in Kampf und Turret das Blatt
-„Übersicht“ davor, siehe „Reduzierte Kampfansicht (Testfunktion)“.
+Seit 5.19 steht in Kampf und Turret von Haus aus das Blatt „Übersicht“ der reduzierten Kampfansicht davor, die
+Blätter der Tabelle folgen als zweites. Ausschalten lässt sich das unter Optionen, „Testfunktionen“, siehe
+„Reduzierte Kampfansicht (Testfunktion)“.
 
 **Was die Grafik zeigt und was nicht:**
 
@@ -1228,6 +1242,9 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   Ordner, trage ihn in `sc-cockpit.json` unter `sc_ordner` ein, zum Beispiel
   `"D:\\Spiele\\StarCitizen"`.
 - **Tasten sind blass**: „Game Telemetry Actions“ im Spiel einschalten.
+- **Kampf und Turret sehen seit 5.19 anders aus**: Die reduzierte Kampfansicht ist jetzt ab Werk an. Zur gewohnten
+  Ansicht geht es unter Optionen, „Testfunktionen“: „Reduzierte Kampfansicht“ ausschalten. Die Wahl gilt für das
+  Profil in allen drei Ansichten. In der Klassik kommt damit auch deine eigene Anordnung der Fenster zurück.
 - **Das Update meldet etwas zum Herkunftsnachweis**: Es wurde nichts eingebaut, die bisherige Version läuft weiter.
   Was die Meldungen bedeuten und wie du von Hand aktualisierst, steht unter „Updates“.
 - **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Optionen, Programm, am PC), spielen, danach „Messprotokoll
@@ -1303,6 +1320,25 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.19.0
+
+Kampf und Turret zeigen von Haus aus die reduzierte Kampfansicht. Wer die gewohnte Ansicht lieber hat, schaltet im
+Menü zurück.
+
+- **Reduzierte Kampfansicht ab Werk an**, in allen drei Ansichten und auch für bestehende Profile. Zurück zur
+  gewohnten Ansicht: Optionen, „Testfunktionen“, „Reduzierte Kampfansicht“ ausschalten. Der Schalter gilt für das
+  Profil und damit in allen drei Ansichten. Wer ihn in 5.17 oder 5.18 schon benutzt hat, behält seine Wahl.
+- **Nichts geht verloren.** In der Klassik bleibt deine eigene Anordnung von Kampf und Turret gespeichert und kommt
+  mit dem Ausschalten zurück. In Typ-79-C bleibt das gewohnte Blatt als zweites erreichbar.
+- **Turret mit Reiseanzeige.** Die reduzierte Ansicht zeigt in Turret „Ankunft in“ mit dem Ziel und „Reststrecke“
+  statt Decoys und Noise. So sieht am Geschütz jeder wie in der gewohnten Turret-Ansicht, wohin der Sprung geht und
+  wie lange er noch dauert. Kampf zeigt weiter Decoys und Noise.
+- **Weiter eine Testfunktion.** Am echten Spiel ist sie nicht erprobt und kann sich noch ändern. Die Warnschwellen und
+  ihre Vorgaben bleiben, und die Töne bleiben ab Werk aus. Siehe „Reduzierte Kampfansicht (Testfunktion)“.
+- **Text der Version.** Auf GitHub und in Discord führt der Text einer Version jetzt alles auf, was seit der vorigen
+  Veröffentlichung dazugekommen ist. Zu 5.19.0 stehen dort deshalb auch 5.17.0, 5.16.0 und 5.15.2 vollständig: Sie
+  sind nie einzeln erschienen und stecken seit 5.18.0 im Programm.
 
 ## Neu in 5.18.0
 
@@ -2447,6 +2483,56 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 
   Nicht gelaufen sind die übrigen Prüfungen der Ansichten (Malen in Stücken und Ruhe von Typ-79-C, Auswahl beim
   Start, Figur, Schaden, Einrichtung): Geändert haben sich nur der Reiter „Trading“ und seine Fenster.
+- **5.19.0** (reduzierte Kampfansicht ab Werk an, Reiseanzeige im reduzierten Turret, Versionstext mit den
+  mitgelieferten Versionen): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
+  nachgebauten Spiel.
+  - Die Regel ohne Browser (`gefecht/gefecht.cjs`, 141 Punkte, bis dahin 134): Ein leeres Profil ist an. Aus ist nur
+    ein Profil, in dem das ausdrücklich steht, und das schreibt allein der Schalter: Grenzen setzen und zurücksetzen
+    fügen es nie hinzu, und wer ausgeschaltet hat, bleibt dabei. Gegenprobe: Mit der Regel bis 5.18.0 schlägt die
+    Prüfung an 15 Stellen an.
+  - Der Weg vom Spiel bis ins Bild (`gefecht/ansichten.py`, 156 Punkte, bis dahin 132, alle bestanden; Klassik,
+    Leitstand und Typ-79-C zugleich am nachgebauten Spiel, jede in ihrem Profil): Mit leerem Profil zeigen Kampf und
+    Turret die reduzierte Fassung, und im Profil steht dazu nichts. Mit echten Klicks in den Optionen ausgeschaltet
+    sieht Kampf aus wie gewohnt und bleibt nach dem Neuladen so. Die Reiseanzeige im Turret: ohne Sprung ein Strich
+    und „kein Ziel“, beim Ausrichten das Ziel, im Sprung „3:04“, „ArcCorp“ und „38,47 Gm“ (Typ-79-C: „03:04“ und „38,5
+    Mio. km“), ein Ziel ohne Namen mit über einer Stunde Restzeit, nach der Ankunft wieder der Strich. Jeder große
+    Wert steht ganz in seinem Feld, und Kampf zeigt weiter Decoys und Noise.
+  - Nachgemessen, weil diese Schritte nur eine Bildschirmgröße sehen: das reduzierte Turret im Sprung auf elf
+    Bildschirmgrößen (Klassik fünf von Full HD bis zum Handy hochkant, Leitstand drei, Typ-79-C drei), auf Deutsch und
+    Englisch, je mit sechs Wertepaaren von 59 Sekunden und 999,9 km bis zu 100 Stunden und über 12.000 Gm, zusammen
+    132 Messungen. Dabei kamen drei Mängel heraus, die behoben sind: Der Leitstand setzte Zeit und Strecke mit breiten
+    Lücken („3: 04“, „38, 47“), und die Einheit stieß an den Rand des Felds. In der Klassik ragte eine sehr lange
+    Strecke („1.234,56 Gm“) in mehreren Größen 3 bis 6 Punkte aus dem Feld. Typ-79-C kürzte im Hochformat eine lange
+    Strecke mit drei Punkten ab; jetzt wird ein Wert dort nie gekürzt, die Schrift wird kleiner. Danach passt alles.
+    Einzig eine Strecke, die es im Spiel nicht gibt (12.345,67 Gm), endet im Leitstand 3 bis 4 Punkte vor dem Rand des
+    Felds statt mit dem üblichen Abstand.
+  - Werkzeuge, die die gewohnte Fassung prüfen, schalten jetzt ausdrücklich aus und liefen so: Raketenwarnung,
+    Waffensumme und alte Daten (`stabil/warnung.py`, 54 von 54 in beiden Sprachen) und der Schaden am Schiffsbild
+    (`schaden/ansichten.py`, 228 von 228).
+  - Typ-79-C: Bedienprobe quer und hochkant je 246 von 246 (gelaufen vor der Reiseanzeige, die keine berührbare Stelle
+    hat). Farbschemata 104 Punkte, zwei davon neu: Das erste Blatt von Kampf und Turret ist die Übersicht, und das
+    Profil steht am Ende wie vorher. Malen in Stücken mit der neuen Szene `gefecht-turret-sprung`, in der ein Sprung
+    mitten im Lauf beginnt und endet: alle 24 Szenen quer (791 Prüfungen, 2.304 Texturvergleiche), sechs Szenen zu
+    Kampf und Turret hochkant (192 und 576) und zwei in doppelter Punktdichte (68 und 192), ohne Befund. Ruhe quer:
+    alle 47 Fälle und die Bildraten ohne Befund. Die englische Fassung über alle 38 Bilder: nichts unübersetzt, nichts
+    halb übersetzt, nichts gekürzt. Alle neuen sichtbaren Texte stehen im englischen Wörterbuch (`texte_sammeln.py
+    --fehlend`, verglichen mit dem Stand von 5.18.0).
+  - Versionstext: neuer Test `quelltext/werkzeug/test_version.py` (fünf Tests: welche Versionen ein Abschnitt
+    mitbringt, die Überschriften, die Fehlerfälle, der Aufruf und der Schritt „Version prüfen“ gegen ein
+    nachgestelltes `gh`), dazu `test_melden.py` mit jetzt 22 Tests (drei neue zu den Folgemeldungen und ihrer
+    Reihenfolge). Gegenprobe: 16 absichtlich eingebaute Fehler auf diesem Weg wurden alle bemerkt. Der Text für 5.19.0
+    nennt 5.17.0, 5.16.0 und 5.15.2 vollständig. In Discord sind es vier Meldungen (Text 2.910, 4.800, 3.193 und 3.787
+    Zeichen), alle ungekürzt und jede insgesamt unter den 6.000 Zeichen, die Discord je Meldung zulässt. Die Probe der
+    Freigabe (`.github/freigabe/test_pruefen.sh`, 94 Prüfpunkte) besteht weiter.
+  - Alle Tests des Programms laufen durch, und das Windows-Programm lässt sich bauen. Die Vorschaubilder von Typ-79-C
+    sind mit der neuen Nummer neu erzeugt. Angesehen: das Turret im Sprung in allen drei Ansichten in Full HD, auf dem
+    Tablet hochkant und auf dem Handy, auf Deutsch und Englisch, auch mit sehr langen Werten.
+
+  Nicht gelaufen sind die Ruhe von Typ-79-C hochkant, der direkte Leseweg des Schirms (er liest in Kampf jetzt die
+  Übersicht statt der Tabelle), die Stabilität von Klassik und Leitstand, Trading, die Auswahl beim Start, Auflösung
+  und Grafik, Figur, erfundene Zeilen, Töne und die Einrichtung: Sie berühren Kampf und Turret nicht oder nur über das
+  Blatt, das gerade gezeigt wird. Die älteren Skripte mit festen Pfaden sind für die neue Vorgabe nur im Text
+  angepasst (`up52.sh` stellt die reduzierte Fassung in den Profilen ab) und nicht gelaufen.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
@@ -2455,11 +2541,17 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   dass eine gemessene Strecke ihrem Handelsort zugeordnet wird (sonst bleibt es dort bei der Schätzung), und ob die
   Angaben von UEX zu automatischem Beladen und Kistengrößen zu dem passen, was die Terminals im Spiel wirklich
   anbieten. Wie gut der geschätzte leere Rückweg einer gemessenen Strecke trifft, zeigt erst die Praxis,
-- die reduzierte Kampfansicht (5.17) mit dem echten Spiel: ob die Anordnung im Gefecht hält, was sie verspricht, und
-  ob die Grenzen ab Werk passen (Schild je Seite 40 und 15 Prozent, Rumpf 80 und 40, Decoys 12 und 5, Noise 2 und 0,
-  Boost 35 und 15). Offen ist auch, was das Spiel für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet: Darum
-  färbt dort keine Grenze. Wie viel Bildrate das neue Blatt von Typ-79-C auf dem Spiel-PC kostet oder spart, ist nicht
-  mit einer echten Grafikkarte gemessen (ohne Grafikkarte spart es beim Malen und Hochladen, nicht an der 3D-Kette),
+- die reduzierte Kampfansicht (5.17, seit 5.19 ab Werk an) mit dem echten Spiel: ob die Anordnung im Gefecht hält, was
+  sie verspricht, und ob die Grenzen ab Werk passen (Schild je Seite 40 und 15 Prozent, Rumpf 80 und 40, Decoys 12 und
+  5, Noise 2 und 0, Boost 35 und 15). Seit 5.19 gehört dazu die Reiseanzeige im Turret: Laut Schnittstelle meldet das
+  Spiel das Ziel nur beim Ausrichten und im Sprung, Restzeit und Reststrecke nur im Sprung. Ob es das dem Schützen so
+  meldet wie dem Piloten, ist offen. Offen ist auch, was das Spiel für „Waffen bereit“ bei Hitze oder leerem
+  Kondensator meldet: Darum färbt dort keine Grenze. Wie viel Bildrate das neue Blatt von Typ-79-C auf dem Spiel-PC
+  kostet oder spart, ist nicht mit einer echten Grafikkarte gemessen (ohne Grafikkarte spart es beim Malen und
+  Hochladen, nicht an der 3D-Kette),
+- den Versionstext mit den mitgelieferten Versionen im echten Ablauf (5.19): Der Schritt „Version prüfen“ fragt GitHub
+  dann zum ersten Mal nach der zuletzt veröffentlichten Version, und Discord bekommt zum ersten Mal Folgemeldungen.
+  Beides ist nachgestellt geprüft, nicht echt,
 - den Herkunftsnachweis beim Update (5.16) unter echtem Windows und so, wie er bei dir läuft. Das erste Update, das
   wirklich geprüft wird, ist das von 5.16.0 auf die Version danach: Versionen vor 5.16.0 prüfen noch nichts.
   Drei Dinge gingen von meinem Testrechner aus nicht, weil mein Zugang jede Anfrage an GitHub anmeldet und zwei

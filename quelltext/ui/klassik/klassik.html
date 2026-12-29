@@ -585,6 +585,7 @@ body.gefecht #hullGang{display:block;margin-top:.5rem;font-size:1.5rem;color:var
 .gk{position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:.2rem;min-width:0;min-height:0;padding:.8rem 1.1rem .7rem;border:1px solid rgb(var(--hr) / .25);background:rgb(var(--hr) / .04);overflow:hidden}
 .gk .big{font-size:min(8.4rem,16cqw);white-space:nowrap}
 .gk.l .big{font-size:min(5.4rem,10.5cqw)} /* Werte mit mehr als sieben Zeichen kleiner, damit sie in der Kachel bleiben („12 / 12“ und „Stealth“ passen noch groß) */
+.gk.ll .big{font-size:min(4rem,7.8cqw)} /* mehr als neun Zeichen: eine sehr lange Reststrecke im Turret („1.234,56 Gm“) */
 .gk small{display:block;min-height:1.7rem;font-size:1.3rem;line-height:1.3;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gk>i{position:absolute;right:.9rem;top:.9rem;width:1.1rem;height:1.1rem;display:none}
 .gk.n .big{color:var(--dim)}
@@ -2520,7 +2521,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.18.0";
+const VERSION = "5.19.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -2966,7 +2967,7 @@ function optEigen(a){
     if (LS&&LS.passt()) return [txt("Im Leitstand ist jeder Reiter ein festes Blatt. Links steht die Hauptanzeige mit Kopf, Meldetafel und Anlagenschema, rechts stehen die Felder des Reiters. Zu Fuß, Trading und Inventar nutzen das ganze Blatt.")];
     const v= TPL_H[optView||view].length? (optView||view) : "flight";
     return [txt("Jede Ansicht hat ihre eigenen Fenster. Ausgeblendete Fenster geben ihren Platz frei."),
-      vk(v)!==v? txt("Für Kampf und Turret gilt gerade die reduzierte Kampfansicht (Testfunktion). Sie hat ihre eigene Auswahl und Anordnung der Fenster.") : null,
+      vk(v)!==v? txt("Für Kampf und Turret gilt gerade die reduzierte Kampfansicht (Testfunktion). Sie hat ihre eigene Auswahl und Anordnung der Fenster. Die gewohnte Ansicht mit deiner Anordnung kommt zurück, wenn du sie unter „Testfunktionen“ ausschaltest.") : null,
       {a:"liste",o:"optview",eid:"optView",t:"Fenster dieser Ansicht",still:true,von:VIEWS.filter(x=>TPL_H[x[0]].length).map(([id,l])=>[id,"Ansicht: "+l+(id===view?" (aktuell)":"")]),ist:()=>v,setze:x=>{ optView=x; }},
       ...viewIds(v).map(([id,,art])=>({a:"schalter",o:"vis",id,t:PN[id],h: art==="g"? "nur auf Schiffen mit Quantum-Störgerät oder EMP":"",ist:()=>visWahl(v,id),setze:an=>setVis(v,id,an)}))];
   }
@@ -3141,14 +3142,22 @@ function renderThreat(c){
    Schweigt das Spiel länger als zehn Sekunden (LEUCHTEN.alt, seit 5.15.2), ist die Raketenleuchte zurückgenommen, und niemand weiß,
    was gerade leuchtet: Ist dann keine Leuchte zu nennen, steht dort „Keine Daten“ statt „Keine Warnleuchte an“. */
 function renderGef(c){
-  const vs=c.vs, kach=(id,wert,st,sub)=>{ const e=$(id), k="gk"+(wert==="—"? " n" : st===2? " x" : st===1? " w" : "")+(wert.length>7? " l" : ""); if (e.className!==k) e.className=k; setText(e.children[1], wert); setText(e.children[2], sub||""); };
+  const vs=c.vs, kach=(id,wert,st,sub,name)=>{ const e=$(id), k="gk"+(wert==="—"? " n" : st===2? " x" : st===1? " w" : "")+(wert.length>9? " ll" : wert.length>7? " l" : ""); if (e.className!==k) e.className=k; if (name) setText(e.children[0], name); setText(e.children[1], wert); setText(e.children[2], sub||""); };
   const list= vs&&c.w? (c.w.weapons||[]) : [], ohne=list.filter(x=>!x.isPowered).length;
   kach("gk_w", list.length? list.filter(x=>x.readyToFire).length+" / "+list.length : "—", 0, !list.length? "" : ohne? ohne+" "+T("ohne Strom") : opMode(c)==="MISSILE"? "Raketenmodus aktiv" : "");
   const mm=get(vs,"masterMode"), mode= mm? en(mm.mode,"VEHICLE_MASTER_MODE_") : "", nav= mode==="NAVIGATION"; // gelb nur, solange der NAV-Modus noch spult
   kach("gk_m", mm? (TXT.mm[mode]||"—") : "—", nav&&!mm.spooled? 1 : 0, nav? (mm.spooled? "Bereit" : "Spult") : "");
-  const cm= vs? cmCounts(c.w) : {};
-  kach("gk_d", cm.d===undefined? "—" : String(cm.d), GEFECHT.stufe("decoy",cm.d), "");
-  kach("gk_n", cm.n===undefined? "—" : String(cm.n), GEFECHT.stufe("noise",cm.n), "");
+  // Die zwei unteren Kacheln: in Kampf die Gegenmaßnahmen, in Turret die Reise. Wer am Geschütz sitzt, sieht damit wie in der gewohnten
+  // Turret-Ansicht, wohin der Sprung geht und wie lange er noch dauert. Meldet das Spiel nichts dazu, steht „—“. Schwellen hat die Reise keine.
+  if (view==="turret"){
+    const q=get(vs,"quantumTravel"), s= q? en(q.state,"QUANTUM_TRAVEL_STATE_") : "", los= s==="ALIGNING"||s==="TRAVELING", ziel=get(q,"destination"); // ein Ziel ohne Namen meldet das Spiel nicht
+    kach("gk_d", q&&q.etaSeconds!==undefined? fmtDur(num(q.etaSeconds)) : "—", 0, ziel? ziel.displayName||ziel.id : q&&!los? "kein Ziel" : "", "Ankunft in");
+    kach("gk_n", q&&q.remainingDistanceM!==undefined? fmtDist(num(q.remainingDistanceM)) : "—", 0, los? TXT.qt[s] : "", "Reststrecke");
+  } else {
+    const cm= vs? cmCounts(c.w) : {};
+    kach("gk_d", cm.d===undefined? "—" : String(cm.d), GEFECHT.stufe("decoy",cm.d), "", "Decoys");
+    kach("gk_n", cm.n===undefined? "—" : String(cm.n), GEFECHT.stufe("noise",cm.n), "", "Noise");
+  }
   const bo=get(c.ins,"boost"), res= bo? clamp01(num(bo.reserves)) : undefined, bs= res===undefined? 0 : GEFECHT.stufe("boost",res*100), B=$("gefB"), bk= bs===2? "x" : bs===1? "w" : "";
   if (B.className!==bk) B.className=bk;
   setText("gefBv", res===undefined? "—" : pct(res)+" %"); setText("gefBs", !bo? "" : bo.critical? "Kritisch" : bo.engaged? "Aktiv" : "Bereit"); setW("gefBb", res===undefined? 0 : res);
