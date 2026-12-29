@@ -252,6 +252,91 @@ func TestMessprotokoll(t *testing.T) {
 	pruefe(t, "Dateien", len(m.dateien()), messDateien)
 }
 
+// Fehlt das Spiel, klopft das Programm alle zwei Sekunden an. Im Messprotokoll steht derselbe Grund dann einmal, die Versuche
+// sind gezählt, und die Zeilen im Takt nennen keine Spielwerte von früher (seit 5.14.1).
+func TestMessOhneSpiel(t *testing.T) {
+	m := newMessung(filepath.Join(t.TempDir(), "messung"))
+	now := time.Date(2026, 12, 29, 0, 54, 0, 0, time.UTC)
+	m.jetzt = func() time.Time { return now }
+	m.schalte(true)
+	f := paket(4711, "Stanton", "Geheimort")
+	f["game"].(map[string]any)["debug"] = map[string]any{"fps": 56.0, "gpuMs": 14.5}
+	lauf := func(halbe int, spiel bool) { // halbe Sekunden, mit Spiel 20 Pakete je Sekunde
+		for i := 0; i < halbe; i++ {
+			for k := 0; k < 10; k++ {
+				now = now.Add(50 * time.Millisecond)
+				if spiel {
+					m.paket()
+					m.ausgewertet(f, time.Millisecond)
+				}
+			}
+			m.schritt()
+		}
+	}
+	lauf(12, true)
+	m.stromEnde("read tcp 127.0.0.1:64341->127.0.0.1:2942: wsarecv: An existing connection was forcibly closed by the remote host.")
+	for i := 0; i < 20; i++ { // 40 Sekunden lang läuft das Spiel nicht
+		lauf(4, false)
+		m.stromEnde("dial tcp 127.0.0.1:2942: connectex: No connection could be made because the target machine actively refused it.")
+	}
+	lauf(20, false) // verbunden, aber das Spiel schickt zehn Sekunden nichts
+	m.stromEnde(errStumm.Error())
+	lauf(1, false)
+	lauf(12, true)
+	m.stromEnde("read tcp: connection reset") // danach beginnt die Zählung neu
+	lauf(4, false)
+	lauf(12, true)
+	m.schalte(false)
+	b, _ := os.ReadFile(m.dateien()[0])
+	var enden, stumm, da, mit, ohne []map[string]any
+	for _, z := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		var v map[string]any
+		if json.Unmarshal([]byte(z), &v) != nil {
+			t.Fatalf("keine JSON-Zeile: %s", z)
+		}
+		switch v["art"] {
+		case "strom_ende":
+			enden = append(enden, v)
+		case "spiel_stumm":
+			stumm = append(stumm, v)
+		case "spiel_wieder_da":
+			da = append(da, v)
+		case "takt":
+			if v["pakete"].(float64) > 0 {
+				mit = append(mit, v)
+			} else {
+				ohne = append(ohne, v)
+			}
+		}
+	}
+	pruefe(t, "jeder Grund einmal", len(enden), 4)
+	pruefe(t, "Reihenfolge der Gründe", strings.Contains(fmt.Sprint(enden[0]["grund"]), "forcibly") && strings.Contains(fmt.Sprint(enden[1]["grund"]), "refused") && enden[2]["grund"] == errStumm.Error() && strings.Contains(fmt.Sprint(enden[3]["grund"]), "reset"), true)
+	pruefe(t, "Zeilen ohne Spiel", len(ohne) >= 9, true)
+	versuche := 0.0
+	for _, v := range ohne {
+		for _, k := range []string{"spiel", "spiel_fps", "gpu_ms", "qt"} {
+			if _, ok := v[k]; ok {
+				t.Errorf("Zeile ohne Pakete nennt %s: %v", k, v)
+			}
+		}
+		n, _ := v["versuche"].(float64)
+		versuche += n
+	}
+	for _, v := range mit {
+		pruefe(t, "Zeile mit Spiel nennt die Lage", fmt.Sprint(v["spiel"], " ", v["spiel_fps"], " ", v["gpu_ms"]), "IN_GAME 56 14.5")
+		n, _ := v["versuche"].(float64)
+		versuche += n
+	}
+	pruefe(t, "Versuche in den Zeilen im Takt", versuche, 23)
+	pruefe(t, "Schweigen mit der Lage davor", len(stumm) == 2 && stumm[0]["spiel"] == "IN_GAME", true)
+	pruefe(t, "wieder da, zweimal", len(da), 2)
+	pruefe(t, "erste Pause", fmt.Sprint(da[0]["pause_s"], " ", da[0]["versuche"]), "50.6 22")
+	pruefe(t, "zweite Pause", fmt.Sprint(da[1]["pause_s"], " ", da[1]["versuche"]), "2.1 1")
+	if _, ok := da[0]["spiel"]; ok {
+		t.Errorf("spiel_wieder_da nennt die Lage von vor der Pause: %v", da[0])
+	}
+}
+
 func TestFremdeAusruestungWaechstNicht(t *testing.T) {
 	a := &App{items: map[string][2]string{}}
 	g := newGameLog(a)

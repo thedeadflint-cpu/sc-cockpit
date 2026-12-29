@@ -33,6 +33,9 @@ prüft die Routen nicht mit.
   Das Messprotokoll hat den Hänger bemerkt.
 - Das Messprotokoll zählt, wie lange die Seite sichtbar war: Gilt sie drei Sekunden lang als verdeckt, meldet sie
   drei Sekunden weniger. Der Test-Browser verdeckt keine Seite, darum gibt die Prüfung `document.hidden` vor.
+- Eine verdeckte Seite, die fünf Sekunden stillsteht und sichtbar ist, bevor ihr nächster Messschritt läuft, hat
+  geschlafen und nicht gehangen (seit 5.14.1): So wacht ein Fenster auf, das der Browser eingefroren hatte. Die
+  Meldung nennt keinen Hänger und fünf Sekunden Schlaf.
 - In der Datei des Messprotokolls stehen Takt, Schweigen und Anzeigen, aber weder Name, Passphrase, Ort, Server
   noch Kontostand. Jede Zeile einer Anzeige nennt Fenstergröße, Sichtbarkeit, Fokus und die Güte-Einstellungen der
   Ansicht (seit 5.14.0), eine Ansicht der Version 2 dazu die gerechneten Bilder. Das Fenster im Vordergrund steht nur
@@ -51,7 +54,7 @@ klassische Ansicht im Sprung beim 2,5-Fachen, das war dort die größte Last.
 darf 10 Sekunden lang keine Seite mehr neu laden und niemand das Profil schreiben, und alle zeigen laufend Daten.
 Schreibt jede feste Adresse ihre Ansicht beim Laden ins Profil, laden sich die Seiten sonst gegenseitig endlos neu.
 
-Seit 5.14.0 sind es 63 Punkte (fünf zum Messprotokoll kamen dazu). Gegenprobe vom 23.12.2026: 5.4.0 besteht alle 58 Punkte, 5.3 fällt in den Teilen Sprung, Trading und Last durch
+Seit 5.14.1 sind es 65 Punkte (5.14.0: fünf zum Messprotokoll kamen dazu, 5.14.1: der Schlaf einer verdeckten Seite je Ansicht). Gegenprobe vom 23.12.2026: 5.4.0 besteht alle 58 Punkte, 5.3 fällt in den Teilen Sprung, Trading und Last durch
 (20, 11 und 1 Fehler).
 
 ## Wie gemessen wird

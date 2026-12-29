@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.0
+# SC Cockpit 5.14.1
 
 **Linux:** Start, Menüeintrag, Firewall und Unterschiede stehen in `LIESMICH-LINUX.md`. Diese Anleitung ist für
 Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gleich.
@@ -20,6 +20,15 @@ und Typ-79-B gibt es seit 5.9.1 nicht mehr, Typ-79-A seit 5.10.
 Inoffizielles Fan-Werkzeug, nicht von Cloud Imperium Games oder Roberts Space Industries.
 Nur für den privaten, nicht kommerziellen Gebrauch. An English guide is in `README.md`.
 
+
+## Neu in 5.14.1
+
+- **Das Messprotokoll meldet keinen falschen Hänger mehr.** Eine verdeckte Seite hält der Browser an. Wachte sie
+  auf, stand die ganze Schlafzeit als Hänger in der Datei. Jetzt steht sie für sich als `geschlafen_s`.
+- **Keine alten Spielwerte, wenn das Spiel nicht läuft.** Die Zeilen im Takt nennen Bildrate, Grafikkarte und Server
+  nur, wenn das Spiel sie in den fünf Sekunden gemeldet hat.
+- **Ein Eintrag statt vieler, solange das Spiel fehlt.** Derselbe Grund steht einmal in der Datei, die Versuche sind
+  gezählt (`versuche`). An den Ansichten ändert sich nichts.
 
 ## Neu in 5.14.0
 
@@ -1292,7 +1301,11 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   Fokus hatte, die Größe von Fenster und Bildschirm, ihre Güte-Einstellungen (in Typ-79-C etwa Güte, Auflösung,
   Bildrate, Krisseln) und wie viele Bilder sie rechnete. Am PC hält das Programm fest, ob das Spiel, das eigene
   Cockpit-Fenster oder etwas anderes vorn war (unter Windows und unter Linux mit X11, sonst fehlt die Angabe).
-  Welches andere Programm vorn war, liest es nicht aus. Namen, Passphrase, Kontostand, Ort und Server stehen nicht
+  Welches andere Programm vorn war, liest es nicht aus. Als Hänger (`haenger`, `max_hang_ms`) zählt nur, was die
+  Seite aufhielt, während sie sichtbar war. Eine verdeckte Seite hält der Browser von sich aus an, nach einigen
+  Minuten ganz: Das steht seit 5.14.1 als `geschlafen_s` in der Zeile und ist kein Fehler. Läuft das Spiel nicht,
+  nennen die Zeilen keine Spielwerte, und der Grund steht einmal da (`strom_ende`), die Versuche sind gezählt
+  (`versuche`). Namen, Passphrase, Kontostand, Ort und Server stehen nicht
   darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
   einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten.
@@ -1696,6 +1709,27 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   Felds, er fehlte oder blieb als Rest stehen (seit 5.12.0). Das Messen einer Textbreite verstellte die Schrift der
   Zeichenfläche, darum entstand jedes Fenster nach neuem Text zweimal. Und die Fenster folgten einem Datenpaket über
   mehrere Bilder verteilt statt im selben Bild.
+
+- **5.14.1** (drei Korrekturen am Messprotokoll): Anlass waren drei Protokolle von echtem Windows mit dem echten
+  Spiel (5.13.0 und 5.14.0, zwei Rechner, zusammen knapp vier Stunden). Sie zeigten sonst keinen Mangel: kein
+  Aussetzer des Spiels über 0,2 Sekunden, kein echter Hänger einer Anzeige, jede sichtbare Anzeige zeichnete alle Datenpakete, Typ-79-C
+  auf dem zweiten Gerät gleichmäßig mit 30 Bildern je Sekunde, und nach einem Neustart des Spiels verband sich das
+  Programm von selbst wieder. Die Erkennung des Fensters im Vordergrund aus 5.14.0 arbeitet unter echtem Windows.
+  Geprüft sind die Korrekturen am nachgebauten Spiel und im Test-Browser:
+  - Stabilität von Klassik und Leitstand jetzt 65 Punkte, alle bestanden. Neu darin: Eine verdeckte Seite steht fünf
+    Sekunden still und ist sichtbar, bevor ihr nächster Messschritt läuft. Die Meldung nennt keinen Hänger und rund
+    fünf Sekunden Schlaf. Ein echter Hänger von zwölf Sekunden bei sichtbarer Seite steht weiter als Hänger da.
+  - Typ-79-C am laufenden Programm: dieselbe Probe mit demselben Ergebnis (5,1 Sekunden Schlaf, kein Hänger). Eine
+    verdeckte Seite, die der Browser nur auf einen Schritt je Sekunde bremst, meldet weder Schlaf noch Hänger.
+  - Neuer Test im Programm (`TestMessOhneSpiel`): Das Spiel bricht ab, ist 40 Sekunden nicht erreichbar, verbindet
+    und schweigt, kommt wieder. Vier Gründe stehen je einmal da, die 23 Versuche sind gezählt, keine Zeile ohne Pakete
+    nennt Spielwerte, die Pause stimmt auf die Zehntelsekunde. Dazu das Programm ohne Spiel gestartet: eine Zeile
+    `strom_ende`, danach nur Zeilen im Takt mit `versuche`.
+  - Die Tests im Programm laufen durch, das Windows-Programm lässt sich bauen. Die Vorschaubilder von Typ-79-C sind
+    neu aufgenommen (sie zeigen die Versionsnummer).
+
+  Nicht gelaufen sind die Prüfungen der Ansichten selbst: An ihnen hat sich nichts geändert. Unter echtem Windows
+  sind die drei Korrekturen noch nicht gelaufen.
 
 - **5.14.0** (Schaden am Schiffsbild in allen drei Ansichten, Option in drei Stufen): geprüft im Test-Browser ohne
   Grafikkarte, mit den Beispieldaten der Demo und am nachgebauten Spiel.

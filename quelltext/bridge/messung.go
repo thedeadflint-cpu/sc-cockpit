@@ -42,6 +42,7 @@ type messung struct {
 	rechnen  time.Duration
 	langsam  time.Duration
 	lage     map[string]any
+	lageNeu  bool // seit der letzten Zeile hat das Spiel seine Lage gemeldet
 	clientsN func() (int, uint64)
 	jetzt    func() time.Time
 
@@ -51,6 +52,11 @@ type messung struct {
 	vornArt   string
 	vornZeit  time.Time
 	vornSpiel time.Duration // so lange war das Spiel seit der letzten Zeile vorn
+
+	// Verbindung zum Spiel: Solange es fehlt, klopft das Programm alle zwei Sekunden an. Derselbe Grund steht nur einmal in der Datei.
+	endeGrund    string
+	versuche     int // so oft endete die Verbindung oder kam nicht zustande, seit das Spiel zuletzt Daten schickte
+	versucheTakt int // davon seit der letzten Zeile
 }
 
 func newMessung(dir string) *messung {
@@ -73,6 +79,7 @@ func (m *messung) schalte(an bool) {
 	if an {
 		m.seit, m.letztes, m.stumm, m.pakete, m.luecke, m.rechnen, m.langsam = now, time.Time{}, false, 0, 0, 0, 0
 		m.vornArt, m.vornZeit, m.vornSpiel = "", now, 0
+		m.lageNeu, m.endeGrund, m.versuche, m.versucheTakt = false, "", 0, 0
 		m.an.Store(true)
 		v := map[string]any{"v": version, "os": runtime.GOOS, "kerne": runtime.NumCPU()}
 		if m.monitore != nil { // Größe der Bildschirme: daran lässt sich die Fenstergröße der Anzeigen messen
@@ -171,15 +178,46 @@ func (m *messung) paket() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	now := m.jetzt()
+	// Das Spiel ist wieder da: wie lange es fehlte und wie oft das Programm vergeblich anklopfte. Die Lage steht nicht dabei:
+	// Sie wäre die von vor der Pause (die nennt spiel_stumm), die neue folgt mit der nächsten Zeile im Takt.
+	var da map[string]any
 	if !m.letztes.IsZero() {
 		d := now.Sub(m.letztes)
 		m.luecke = max(m.luecke, d)
 		if d >= messLuecke {
-			m.zeile("spiel_wieder_da", mit(m.lage, "pause_s", d.Round(100*time.Millisecond).Seconds()))
+			da = map[string]any{"pause_s": d.Round(100 * time.Millisecond).Seconds()}
 		}
 	}
+	if m.versuche > 0 {
+		if da == nil {
+			da = map[string]any{}
+		}
+		da["versuche"] = m.versuche
+	}
+	if da != nil {
+		m.zeile("spiel_wieder_da", da)
+	}
 	m.letztes, m.stumm = now, false
+	m.endeGrund, m.versuche = "", 0
 	m.pakete++
+}
+
+// stromEnde vermerkt, dass die Verbindung zum Spiel endete oder nicht zustande kam. Läuft das Spiel nicht, geschieht das alle
+// zwei Sekunden mit demselben Grund: Er steht dann einmal in der Datei, und erst wieder, wenn er sich ändert. Wie oft es
+// geschah, zählen die Zeilen im Takt (versuche) und am Ende spiel_wieder_da.
+func (m *messung) stromEnde(grund string) {
+	if m == nil || !m.an.Load() {
+		return
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.versuche++
+	m.versucheTakt++
+	if grund == m.endeGrund {
+		return
+	}
+	m.endeGrund = grund
+	m.zeile("strom_ende", map[string]any{"grund": grund})
 }
 
 func mit(lage map[string]any, k string, v any) map[string]any {
@@ -221,7 +259,7 @@ func (m *messung) ausgewertet(f map[string]any, dauer time.Duration) {
 	m.mu.Lock()
 	m.rechnen += dauer
 	m.langsam = max(m.langsam, dauer)
-	m.lage = lage
+	m.lage, m.lageNeu = lage, true
 	m.mu.Unlock()
 }
 
@@ -264,7 +302,15 @@ func (m *messung) schritt() {
 	}
 	var mem runtime.MemStats
 	runtime.ReadMemStats(&mem)
-	v := mit(m.lage, "pakete", m.pakete)
+	// Die Lage des Spiels (Bildrate, Grafikkarte, Server) steht nur in der Zeile, wenn das Spiel sie in dieser Spanne gemeldet hat.
+	// Sonst stünden hier die Werte von früher, als liefe das Spiel noch.
+	v := map[string]any{"pakete": m.pakete}
+	if m.lageNeu {
+		v = mit(m.lage, "pakete", m.pakete)
+	}
+	if m.versucheTakt > 0 {
+		v["versuche"] = m.versucheTakt
+	}
 	v["sek"] = now.Sub(m.seit).Round(100 * time.Millisecond).Seconds()
 	v["luecke_ms"], v["rechnen_ms"], v["langsam_ms"] = ms(m.luecke), ms(m.rechnen), ms(m.langsam)
 	v["anzeigen"], v["ueberholt"], v["speicher_mb"], v["routinen"] = n, ersetzt, mem.Alloc>>20, runtime.NumGoroutine()
@@ -273,6 +319,7 @@ func (m *messung) schritt() {
 	}
 	m.zeile("takt", v)
 	m.seit, m.pakete, m.luecke, m.rechnen, m.langsam, m.vornSpiel = now, 0, 0, 0, 0, 0
+	m.lageNeu, m.versucheTakt = false, 0
 }
 
 // Was eine Anzeige über sich meldet. Feste Felder, damit nichts anderes in die Datei gelangt.
@@ -300,6 +347,8 @@ type messAnzeige struct {
 	SchirmH  float64        `json:"schirm_h"`
 	Vollbild bool           `json:"vollbild"`
 	Güte     map[string]any `json:"guete"`
+	// seit 5.14.1: so lange hielt der Browser die verdeckte Seite an (gebremst oder eingefroren). Das ist kein Hänger.
+	Geschlafen float64 `json:"geschlafen_s"`
 }
 
 var (
@@ -361,7 +410,7 @@ func (w *webServer) messen(rw http.ResponseWriter, r *http.Request, who caller) 
 	}
 	v := map[string]any{"ansicht": kurzText(q.Ansicht, 12), "pc": who.local, "pakete": q.Pakete, "bilder": q.Bilder, "haenger": q.Hänger, "max_hang_ms": q.MaxHang, "max_bild_ms": q.MaxBild,
 		"verdeckt": q.Verdeckt, "neu_verbunden": q.Neu, "speicher_mb": q.Speicher, "knoten": q.Knoten,
-		"sek": q.Sek, "fokus": q.Fokus, "sichtbar_s": q.Sichtbar, "fokus_s": q.FokusS, "breite": q.Breite, "hoehe": q.Höhe, "dpr": q.Dpr, "schirm_b": q.SchirmB, "schirm_h": q.SchirmH, "vollbild": q.Vollbild}
+		"sek": q.Sek, "fokus": q.Fokus, "sichtbar_s": q.Sichtbar, "fokus_s": q.FokusS, "breite": q.Breite, "hoehe": q.Höhe, "dpr": q.Dpr, "schirm_b": q.SchirmB, "schirm_h": q.SchirmH, "vollbild": q.Vollbild, "geschlafen_s": q.Geschlafen}
 	if g := messGüte(q.Güte); len(g) > 0 {
 		v["guete"] = g
 	}
