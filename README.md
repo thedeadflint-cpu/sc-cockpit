@@ -1,4 +1,4 @@
-# SC Cockpit 5.20.0
+# SC Cockpit 5.21.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German

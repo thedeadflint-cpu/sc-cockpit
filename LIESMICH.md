@@ -1,4 +1,4 @@
-# SC Cockpit 5.20.0
+# SC Cockpit 5.21.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
