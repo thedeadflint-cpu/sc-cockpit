@@ -3716,7 +3716,7 @@ const OPT = (() => {
   const ABSCHNITTE = [['profil', 'Profil'], ['sprache', 'Sprache'], ['ansicht', 'Ansicht'], ['fenster', 'Fenster'], ['anordnung', 'Anordnung'], ['auto', 'Automatischer Wechsel', 'Wechsel'],
     ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['verbindung', 'Verbindung und Demo', 'Verbindung'],
     ['programm', 'Programm'], ['discord', 'Discord'], ['updates', 'Updates'], ['info', 'Info']];
-  const ANSICHTEN = [['klassik', 'Klassisch'], ['leitstand', 'Leitstand'], ['typ79c', 'Typ-79-C']];
+  const ANSICHTEN = [['typ79c', 'Typ-79-C'], ['leitstand', 'Leitstand'], ['klassik', 'Klassisch']]; // dieselbe Reihenfolge wie die Karten der Auswahl beim Start
   const STATUS = {connected: 'Verbunden mit dem Spiel.', game_offline: 'Wartet auf das Spiel.', need_passphrase: 'Keine Passphrase gefunden.', auth_failed: 'Das Spiel hat die Passphrase abgelehnt.',
     no_passphrase_yet: 'Das Spiel hat noch keine Passphrase erzeugt.', schema_mismatch: 'Die Daten passen nicht zur Spielversion.', bridge_offline: 'Das Programm SC Cockpit ist nicht erreichbar.',
     bridge_down: 'Das Programm SC Cockpit ist nicht erreichbar.', starting: 'Startet.', connecting: 'Startet.', stalled: 'Die Verbindung steht, aber das Spiel sendet gerade nichts.',
@@ -5141,7 +5141,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.14.3";
+const VERSION = "5.14.4";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */

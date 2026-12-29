@@ -1,4 +1,4 @@
-# SC Cockpit 5.14.3
+# SC Cockpit 5.14.4
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -64,7 +64,7 @@ repository: https://github.com/thedeadflint-cpu/sc-cockpit/security/policy
 The program appears as an icon in the notification area (next to the clock) and opens the
 dashboard in a window of its own. With several monitors it takes the one in portrait, otherwise
 the secondary one, and goes full screen there. You do not have to type a passphrase: the
-program reads it from the game profile. First you choose the view: Classic, Leitstand or Typ-79-C.
+program reads it from the game profile. First you choose the view: Typ-79-C, Leitstand or Classic.
 
 On the very first start Windows will probably warn you (“Windows protected your PC”), because
 the program is not signed. “More info” and “Run anyway” continue. The complete source code is
@@ -125,14 +125,16 @@ The profiles are in `profile.json` next to the program.
 
 ### Choosing a view
 
-When it opens, the dashboard shows all three views side by side, each with a preview: Classic, Leitstand and
-Typ-79-C. Tap a card (or press 1 to 3) to open that view; the profile remembers it. The view chosen last is marked
-“Default”, classic out of the box. On a screen in portrait the cards show the views in portrait, on a phone they
-stand as a list below each other.
+When it opens, the dashboard shows all three views side by side, each with a preview: Typ-79-C, Leitstand and
+Classic (in this order since 5.14.4). Tap a card to open that view; the profile remembers it. Keys 1 to 3 do the
+same: 1 for Typ-79-C, 2 for the Leitstand, 3 for the classic view. The view chosen last is marked “Default”, classic
+out of the box. On a screen in portrait the cards show the views in portrait, on a phone they stand as a list below
+each other.
 
 - **Don’t ask again**: tick it, then choose. This profile starts with that view from now on.
 - **Ask again**: Options, section View, “Ask for the view at startup”.
-- **Switch later**: Options, section View. All three are next to each other, in the same place in every view. In
+- **Switch later**: Options, section View. All three are next to each other, in the same place in every view and
+  in the same order as the cards. In
   Typ-79-C the field “Menu” in the window “Account and network” opens the options.
 - The question belongs to the profile, so monitor and tablet can start differently.
 - After updating from 5.4 every profile asks until you tick “Don’t ask again”. Your previous view is the default;
@@ -351,7 +353,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 |---|---|
 | Profile | choose, rename, copy, “Reset this profile” |
 | Language | Automatic, Deutsch or English |
-| View | Classic, Leitstand or Typ-79-C, plus “Ask for the view at startup” |
+| View | Typ-79-C, Leitstand or Classic, plus “Ask for the view at startup” |
 | Windows, Arrangement, Automatic switching | Classic and Leitstand only, see there |
 | Appearance | color (Classic) or color scheme, graphics quality, resolution and anti-aliasing (Typ-79-C), then update rate or frame rate, “Set to economical”, “Damage on the ship outline” (Off, Systems only, Systems and hit side), sounds and “Toggle full screen” |
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
@@ -842,6 +844,14 @@ Next to the program you will find `sc-cockpit.json` (program settings), `profile
 three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships), `sc-cockpit.log` (log)
 and `browser-profil` (a browser profile used only for the dashboard).
 
+
+## New in 5.14.4
+
+- **The chooser at startup in a new order.** The cards now come like this: Typ-79-C, Leitstand, Classic. Keys 1 to 3
+  count like the cards, so 1 opens Typ-79-C and 3 the classic view. In the options, the three views under “View” are
+  in the same order.
+- **Everything else stays.** The default out of the box is still the classic view. If you have already chosen a view
+  or ticked “Don’t ask again”, you will not notice anything.
 
 ## New in 5.14.3
 
@@ -1497,6 +1507,18 @@ preview pictures of Typ-79-C are retaken (they show the version number). The tes
 run: nothing changed in them. The check box “Offer screen sharing” was checked in the source only. The new rule has
 not yet run with the real game and a real Game.log. The message has not been tried in Discord itself: two cards in
 one message are first sent when this version is published.
+
+5.14.4 (chooser at startup in the order Typ-79-C, Leitstand, Classic), tested in the test browser with the demo. The
+chooser and switching views, 696 points (606 before), all passed: three cards at 15 screen sizes in German and
+English. New in it, per size and language: the cards are named and placed in the new order, side by side from left to
+right and on a phone from top to bottom, and with an empty profile the “Default” label and the focus are on the
+classic view. Keys 1 to 3 open Typ-79-C, Leitstand and Classic. The options of each of the three views list them in
+the same order, and switching works in both directions. As before: “Don’t ask again”, fixed addresses, removed views,
+the notice without WebGL 2, a rotated monitor, small screens. The chooser was looked at in landscape and portrait in German and at
+phone size in English. The tests in the program pass (the test of the chooser knows the new order), the
+Windows program builds, the test of the Discord message passes. The preview pictures of Typ-79-C were taken again
+(they show the version number). The checks of the views themselves did not run: nothing about them has changed. Not
+tested under real Windows.
 
 Not tested: damage on the ship outline (5.14) with the real game: whether the estimated side matches what the hologram
 in the game shows. Open are how the game reports shield and hull in time on a hit, whether ballistics hit the hull

@@ -190,10 +190,11 @@ func TestTyp79(t *testing.T) {
 		}
 	}
 
-	// Auswahl beim Start: drei Karten in fester Reihenfolge, Typ-79-C mit je einem Bild quer und hochkant
+	// Auswahl beim Start: drei Karten in fester Reihenfolge (seit 5.14.4: Typ-79-C, Leitstand, Klassisch),
+	// Typ-79-C mit je einem Bild quer und hochkant
 	start := seite("/start")
 	pos := -1
-	for _, n := range []string{"klassik", "leitstand", "typ79c"} {
+	for _, n := range []string{"typ79c", "leitstand", "klassik"} {
 		i := strings.Index(start, `data-l="`+n+`"`)
 		if i < 0 || i < pos {
 			t.Errorf("Auswahl: Karte %s fehlt oder steht an falscher Stelle", n)

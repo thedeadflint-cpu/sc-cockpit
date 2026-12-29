@@ -5,6 +5,42 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.14.4 (29.12.2026), gegenüber 5.14.3 / compared with 5.14.3
+
+### Deutsch
+
+Die Auswahl beim Start hat eine neue Reihenfolge. Sonst ändert sich nichts.
+
+#### Geändert
+
+- Auswahl beim Start: Die Karten stehen jetzt in der Reihenfolge Typ-79-C, Leitstand, Klassisch. Bisher war es
+  umgekehrt. Auf dem Handy hochkant steht Typ-79-C entsprechend oben in der Liste.
+- Die Tasten 1 bis 3 zählen wie die Karten: 1 öffnet Typ-79-C, 2 den Leitstand, 3 die klassische Ansicht.
+- Optionen, Abschnitt „Ansicht“: Die drei Knöpfe stehen in derselben Reihenfolge.
+
+#### Unverändert
+
+- Die Vorgabe ab Werk bleibt die klassische Ansicht. Sie trägt das Schild „Vorgabe“ jetzt auf der dritten Karte.
+- Wer schon eine Ansicht gewählt oder „Nicht mehr fragen“ angekreuzt hat, merkt nichts. Profile, Einstellungen und
+  die Adressen `/klassik`, `/leitstand` und `/typ79c` bleiben, wie sie sind.
+
+### English
+
+The chooser at startup has a new order. Nothing else changes.
+
+#### Changed
+
+- Chooser at startup: the cards now come in the order Typ-79-C, Leitstand, Classic. It used to be the other way
+  round. On a phone in portrait, Typ-79-C is accordingly at the top of the list.
+- Keys 1 to 3 count like the cards: 1 opens Typ-79-C, 2 the Leitstand, 3 the classic view.
+- Options, section “View”: the three buttons are in the same order.
+
+#### Unchanged
+
+- The default out of the box is still the classic view. It now carries the “Default” label on the third card.
+- If you have already chosen a view or ticked “Don’t ask again”, you will not notice anything. Profiles, settings and
+  the addresses `/klassik`, `/leitstand` and `/typ79c` stay as they are.
+
 ## 5.14.3 (29.12.2026), gegenüber 5.14.2 / compared with 5.14.2
 
 ### Deutsch
