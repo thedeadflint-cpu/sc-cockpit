@@ -4,11 +4,15 @@ Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie 
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
 liegt bei, und es spricht Deutsch und Englisch.
 
-| Klassik | Leitstand | Typ-79-C |
-|:---:|:---:|:---:|
-| ![Ansicht Klassik: Fluginstrumente, Schilde, Tanks, Warnpanel und Auftrag in freien Fenstern](bilder/klassik-de.webp) | ![Ansicht Leitstand: ein technisches Blatt mit dem Anlagenschema des Schiffs, seiner Draufsicht und den Flugwerten](bilder/leitstand-de.webp) | ![Ansicht Typ-79-C: ein Flachschirm im Stil alter Bordrechner mit Fluganzeige, Schiffsdaten und Schnellbefehlen](bilder/typ79c-de.webp) |
+![Ansicht Klassik: Fluginstrumente, Schilde, Tanks, Warnpanel und Auftrag in freien Fenstern](bilder/klassik-de.webp)
 
-Die Bilder zeigen die Beispielwerte der eingebauten Demo. Ein Klick auf ein Bild zeigt es in voller Größe.
+<p>
+  <img src="bilder/leitstand-de.webp" width="49%" alt="Ansicht Leitstand: ein technisches Blatt mit dem Anlagenschema des Schiffs, seiner Draufsicht und den Flugwerten">
+  <img src="bilder/typ79c-de.webp" width="49%" alt="Ansicht Typ-79-C: ein Flachschirm im Stil alter Bordrechner mit Fluganzeige, Schiffsdaten und Schnellbefehlen">
+</p>
+
+Oben: die Ansicht Klassik. Darunter: links der Leitstand, rechts Typ-79-C. Die Bilder zeigen die Beispielwerte der
+eingebauten Demo. Ein Klick auf ein Bild zeigt es in voller Größe.
 
 **Download:** Die neueste Version für Windows und Linux liegt unter
 https://github.com/thedeadflint-cpu/sc-cockpit/releases/latest. Die `.zip` ist für Windows, die `-Linux.tar.gz` für

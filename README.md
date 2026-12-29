@@ -4,11 +4,15 @@ A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
 and English.
 
-| Classic | Leitstand | Typ-79-C |
-|:---:|:---:|:---:|
-| ![Classic view: flight instruments, shields, tanks, warning panel and contract in free windows](bilder/klassik-en.webp) | ![Leitstand view: a technical sheet with the system schematic of the ship, its top view and the flight values](bilder/leitstand-en.webp) | ![Typ-79-C view: a flat panel in the style of old shipboard computers with flight display, ship data and quick commands](bilder/typ79c-en.webp) |
+![Classic view: flight instruments, shields, tanks, warning panel and contract in free windows](bilder/klassik-en.webp)
 
-The pictures show the sample values of the built-in demo. Click a picture to see it in full size.
+<p>
+  <img src="bilder/leitstand-en.webp" width="49%" alt="Leitstand view: a technical sheet with the system schematic of the ship, its top view and the flight values">
+  <img src="bilder/typ79c-en.webp" width="49%" alt="Typ-79-C view: a flat panel in the style of old shipboard computers with flight display, ship data and quick commands">
+</p>
+
+Above: the Classic view. Below it: Leitstand on the left, Typ-79-C on the right. The pictures show the sample values
+of the built-in demo. Click a picture to see it in full size.
 
 **Download:** the latest version for Windows and Linux is at
 https://github.com/thedeadflint-cpu/sc-cockpit/releases/latest. The `.zip` is for Windows, the `-Linux.tar.gz` for
