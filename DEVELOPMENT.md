@@ -74,7 +74,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
   and what version 2 cannot do yet are described in `quelltext/v2/LIESMICH.md` (short English version: `README.md`
   there).
 - Both versions share the common part of the page (`ui/gemeinsam.js`, `ui/umrisse.js`, trading, inventory, Discord).
-  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`) therefore also apply to Typ 79. A new
+  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`, `FLUGSCHREIBER`) therefore also apply to Typ 79. A new
   rule of this kind belongs there as well and not in a single view.
 - A new value, a new button or a new tab has to be entered separately in version 2 (`v2/daten/modell.js`,
   `v2/blatt/blaetter.js`). Nothing from the classic source appears there by itself.
@@ -257,6 +257,58 @@ messages, the program's log, the names of files, fields and switches, and the wo
   characters at most (`BREIT`): as many names as fit, the rest as a number; the whole list is in `voll`. The rule is
   tested without a browser with `pruefwerkzeug/vorflug/vorflug.cjs`, the path from the game to the picture with
   `vorflug/ansichten.py`.
+- Flight recorder (since 5.21.0): `ui/flugschreiber.js`, in the shared part of all three views (`build.py` appends
+  the file to the bundle with trading, inventory and options). Two building blocks: `FLUGSCHREIBER` is the rule
+  without a window and without the profile (one reading per second in the order of `FELDER`, events as
+  `{t, k, a, p}`, the recording up to the death, the session storage `sccFlug`), `FLUG` is the window above the view
+  (`dialog#flug`), the appearing after a death and the saving. The rules for events are in `pruefe()` and described in
+  the head of the file: the first packet and the first after a gap only note the state, of the warning lights only
+  red faults count, anything that can flutter has a lock time, and what comes in bursts grows into one line. The text
+  of an event is only built when it is shown (`TEXT`), in the language of the view.
+  - No all-clear without data, as in the views themselves (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
+    says for how long the game has been silent (menu and loading screen do not count as data). Above `STILLE` (ten
+    seconds, the same limit as `LEUCHTEN.STILL`) the window shows the band “No data” (`.f-m.f-alt`) instead of the
+    warning band “Missile incoming”, and the subtitle says since when. With the recording up to the death, the
+    subtitle belongs to the death: there the band names the duration itself (“No data for 12 s”), so that nobody
+    takes “No data” to refer to the recording.
+  - Next to the curves stands the last reading, with the recording up to the death however `tod.w`: the state from the
+    last data packet before the death in the form of a reading (`todwerte()`). The last reading can be a second old
+    and would then contradict the list, which already names the last hit. If the ship data ended within the ten
+    seconds before the death, the last values of that ship apply, which the recording also names. `w[0]` is the time
+    of that state. It does not go into the curves, they keep one reading per second.
+  - The browser reports the closing of the window (`close`) late. If the window is reopened in the same instant (the
+    timer after the death scene meets the tap on “Close”), the event only arrives afterwards: the clean-up in this
+    event therefore checks `dlg.open` first and leaves a window alone that is already open again. Whoever adds
+    something there keeps to this.
+  - A view connects like this: per data packet `FLUG.neu(f, demo)` after `LEUCHTEN.neu` and `QWARN.neu`, per game
+    event `FLUG.ereignis(art, demo)` (live only, not for replayed ones), its button calls `FLUG.um()`, and once
+    `FLUG.start({verzug, knopf, selbst})`: `verzug()` gives the length of its death scene in milliseconds,
+    `knopf(wartet)` sets the mark on the button. In every view the button is the first one next to lock and options
+    (Classic `#recBtn`, Leitstand `#lsRec`, Typ-79-C the area `knopf-flug` in the window “Account and network”). It
+    only displays and therefore also works with the lock on. In Classic it shows only its icon in the layouts
+    `L-mquer` and `L-hoch` (`#recBtn span` is hidden there): there the header shares its width with the ship name and
+    the line below it, and with its label the button took that line's room (measured against 5.15.1 in 33 window
+    sizes).
+  - What the flight recorder never does: send anything to the game, write anything to the network or the profile
+    (which only holds `flugschreiber.dauer` and `flugschreiber.tod`), put demo data into the session storage, write
+    the character's name into a saved file, read a saved file back in. The last one is deliberate: another player's
+    file would show someone else's telemetry, and CIG's terms only allow displaying a player's own data
+    (`lizenzen/Telemetrie-SDK-LICENSE-CIG.txt`, sections 4 and 5). The session storage is read strictly (`lade`):
+    anything that does not have exactly the expected shape stays out. Names from the game (ship, place, destination)
+    always pass through `esc`, in the window and in the report.
+  - Appearance: `flugschreiber.js` brings the skeleton and the measures, colors and font come from the view's
+    stylesheet through `--f-bg`, `--f-fg`, `--f-ak`, `--f-dm`, `--f-ln`, `--f-rt` and `--f-ge` (`body #flug{…}` in
+    `klassik.html`, `leitstand.css`, `typ79.css`). The window's classes start with `f-`, because the views have short
+    classes of their own without a prefix. A color that Classic newly introduces for the window needs an entry in
+    `leitstand/farben.json`, otherwise `build.py` warns.
+  - The small flight recorder of Classic (window `rec`) and Leitstand (field `f:rec`) reads its four curves from
+    `FLUGSCHREIBER.reihe(feld, 120)`. `QWARN.abZahl` counts every detected abort, even with the warning switched off:
+    the flight recorder turns it into “Quantum travel aborted”.
+  - Test stands: in the test tools of Typ-79-C (`window.PROBE`) the window does not appear by itself after a death,
+    so that every picture stays repeatable (`selbst` in `v2/haupt.js`, `PROBE.flug = true` allows it). A test tool for
+    Classic or Leitstand that stages a death and then carries on sets `FLUG.c.tod = false` first. The rule is tested
+    without a browser with `pruefwerkzeug/flugschreiber/flugschreiber.cjs`, the path from the game to the window with
+    `pruefwerkzeug/flugschreiber/fenster.py`.
 - Since 5.8, ships with a quantum jamming device (snare, dampener) or EMP have a display of their own. Which ships
   those are and what their stock devices do is in `schiffe.json` (fields `qig` and `emp`). `werkzeug/daten_bauen.py`
   reads both from the game data; with `--geraete` it only enters these two fields into the existing table and leaves
@@ -294,8 +346,8 @@ messages, the program's log, the names of files, fields and switches, and the wo
   the tab with `?view=inter`. This is tested with `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Since 5.13.0 the options are one shared menu for all three views: the building block `OPT` in `ui/optionen.js` (bar
   at the right edge, jump bar, sections in a fixed order: Profile, Language, View, Windows, Arrangement, Automatic
-  switching, Appearance, Animations, Controls, Notices, Test features, Connection and demo, Program, Discord, Updates,
-  Info). Each
+  switching, Appearance, Animations, Controls, Notices, Pre-flight check, Flight recorder, Test features, Connection
+  and demo, Program, Discord, Updates, Info). Each
   view registers with `OPT.start` and supplies only what it has itself and how its values are read and set: Classic
   and Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in `v2/optionen.js` (Windows, Arrangement and
   Automatic switching are missing there). A switch that all should have goes into `ui/optionen.js`, its English texts

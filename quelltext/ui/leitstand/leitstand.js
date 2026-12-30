@@ -129,6 +129,7 @@ LS = (() => {
     const ic = 'aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     const t = [["auto", "Auto"], ...VIEWS.map(v => [v[0], v[1]])].map(([v, l]) => `<button type="button" class="lt" data-v="${v}"${v === "inter" ? " hidden" : ""}>${l}</button>`).join("");
     return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
+      + `<button type="button" class="lt lm" id="lsRec" aria-label="Flugschreiber" title="Flugschreiber: die letzten Minuten als Kurven und Ereignisliste"><svg ${ic} width="20" height="20"><path d="M3 16l5-6 4 3 5-8 4 5M3 21h18"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsSperre" aria-label="Bedienung sperren" title="Bedienung sperren"><svg ${ic} width="18" height="18"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsMenu" aria-label="Optionen" title="Optionen"><svg ${ic} width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
   }
@@ -826,7 +827,9 @@ LS = (() => {
       if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
       else if (e.target.closest("#lsDc")) DC.oeffnen();
       else if (e.target.closest("#lsSperre")) $("lockBtn").click();
+      else if (e.target.closest("#lsRec")) FLUG.um();
     });
+    if (FLUG.wartet) root.querySelector("#lsRec").classList.add("neu"); // eine Aufnahme „bis zum Tod“ wartet noch (die Markierung setzt sonst recMarke der Klassik)
     // Hauptschalter: Das Loslassen nach dem Halten ist kein neuer Tipp. Der Schalter stellt nach dem Ausschalten auf „Tipp genügt“ um,
     // während der Finger noch darauf liegt. Ohne diese Sperre schaltete das Loslassen das Kraftwerk gleich wieder ein.
     const q0 = root.querySelector("#lsQ0b");
@@ -883,7 +886,16 @@ LS = (() => {
   // Jeder Reiter ist ein Blatt. Nur auf sehr schmalen Geräten bleiben Flug bis Inventar bei den Fenstern untereinander.
   const istBlatt = v => v === "sheet" || (!!SEITEN[v] && passt());
   // Die Reiter rücken zusammen, bis alle in die Zeile passen (längere Wörter im Englischen, Discord-Knopf daneben)
-  function leisteFasse() { const t = root.querySelector(".ltabs"); if (!t.isConnected) return; let p = 10; t.style.setProperty("--tp", p + "px"); while (t.scrollWidth > t.clientWidth + 1 && p > 2) t.style.setProperty("--tp", --p + "px"); }
+  // Reiter in die Leiste einpassen: erst den Innenabstand verkleinern, reicht das nicht (Interdiction-Reiter, Discord und Flugschreiber
+  // zugleich, englische Namen), die Sperrung der Schrift weglassen (.eng) und zuletzt die Schrift eine Stufe kleiner setzen (.eng2)
+  function leisteFasse() {
+    const t = root.querySelector(".ltabs"); if (!t.isConnected) return;
+    const eng = () => t.scrollWidth > t.clientWidth + 1;
+    let p = 10; t.classList.remove("eng", "eng2"); t.style.setProperty("--tp", p + "px");
+    while (eng() && p > 2) t.style.setProperty("--tp", --p + "px");
+    if (eng()) t.classList.add("eng");
+    if (eng()) t.classList.add("eng2");
+  }
   function einbauen(cv, v) {
     seite = SEITEN[v] ? v : "sheet"; lage = ""; cv.appendChild(root); passe();
     for (const n of da) { const f = FELDER[n]; if (f.gast) f.gw.appendChild($(f.gast)); }

@@ -7,6 +7,7 @@
 // nichts, und eine Stelle, unter der das Blatt oder das Format wechselt, löst nichts mehr aus. Das große Warnbanner verdeckt
 // nichts Berührbares (Listen rücken darunter), was das Todesbild verdeckt, ist nicht zu treffen. Dazu: Reiter, Blätter, die Tafel „Assistenten“ neben der Grafik, Menü und die Tastatur,
 // und die reduzierte Kampfansicht (Testfunktion) mit ihrem Schalter in den Optionen.
+// Der Knopf „Flugschreiber“ zeigt nur an: Er öffnet sein Fenster auch mit Sperre und sendet nichts.
 // Die Stellen zum Antippen sucht die Probe selbst: Sie fährt mit dem Zeiger ein Raster ab und merkt sich, was die Engine dort trifft.
 // Gedrückt und losgelassen wird danach mit der echten Maus des Test-Browsers. Die Uhr der Engine stellt die Probe von Hand,
 // so dauern Haltezeiten genau so lang wie verlangt. Aktionen gehen dabei nicht ans Spiel: Das Programm läuft mit Beispieldaten.
@@ -17,7 +18,7 @@ const REITER = ['auto', 'flug', 'kampf', 'turret', 'scan', 'bergbau', 'bergung',
 // Die zwei Anordnungen: Name, Breite und Höhe des Fensters. Als hochkant gilt dem Gerät ein Fenster, das höher ist als breit.
 const LAGEN = { q: ['quer', 1280, 720], h: ['hochkant', 720, 1280] };
 // Wie die Stellen heißen: Typ-79-C zeichnet alles auf den Schirm
-const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue: 'knopf-menue', ton: 'knopf-ton', reiter: id => 'reiter-' + id, feld: i => 'feld-ifcs:z' + i };
+const N = { taste: i => 'taste-' + i, not: 'not', flug: 'knopf-flug', sperre: 'knopf-sperre', menue: 'knopf-menue', ton: 'knopf-ton', reiter: id => 'reiter-' + id, feld: i => 'feld-ifcs:z' + i };
 
 (async () => {
   const basis = String(arg.adresse || 'http://127.0.0.1:8942').replace(/\/$/, '');
@@ -56,7 +57,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     let jetzt = 0;
     const weiter = async sek => { await p.evaluate(async ({ von, bis }) => { const E = window.TYP79.engine, luft = () => new Promise(r => setTimeout(r, 0)); for (let t = von + 0.1; t < bis - 1e-9; t += 0.1) { E.einzelbild(t); await luft(); } E.einzelbild(bis); await luft(); }, { von: jetzt, bis: jetzt + sek }); jetzt += sek; };
     const fuehre = async js => { await p.addScriptTag({ content: 'window.__vor = 0; (async () => {' + js + '\n})().then(() => { window.__vor = 1; }, e => { window.__vor = String(e && e.stack || e); });' }); await p.waitForFunction(() => window.__vor, null, { timeout: 20000 }); const r = await p.evaluate(() => window.__vor); if (r !== 1) fehler.push('Skript: ' + r); };
-    const lies = () => p.evaluate(() => { const r = window.TYP79.regie, T = r.V.T && r.V.T.ifcs; return { seite: r.E.seite, sicht: r.V.seite, blatt: r.V.blattNr, blaetter: r.V.blaetter.length, sperre: !!r.E.sperre, hoch: !!window.TYP79.engine.hoch, n: window.GESENDET.length, letzte: window.GESENDET[window.GESENDET.length - 1] || null, offen: !!document.querySelector('#opt.show, dialog[open]'),
+    const lies = () => p.evaluate(() => { const r = window.TYP79.regie, T = r.V.T && r.V.T.ifcs; return { seite: r.E.seite, sicht: r.V.seite, blatt: r.V.blattNr, blaetter: r.V.blaetter.length, sperre: !!r.E.sperre, hoch: !!window.TYP79.engine.hoch, n: window.GESENDET.length, letzte: window.GESENDET[window.GESENDET.length - 1] || null, offen: !!document.querySelector('#opt.show, dialog[open]'), flug: typeof FLUG === 'object' && FLUG.offen === true,
       tasten: r.V.tasten.map((t, i) => t ? { n: t.n, halten: t.halten || 0, frei: t.frei !== false, f: !!(r.V.def.tasten[i] && r.V.def.tasten[i].f) } : null), felder: T && T.L && T.L.zeilen ? T.L.zeilen.map(x => (x && x.a) || '') : [] }; });
     let ort = {};
     const suche = async () => { ort = await p.evaluate(() => window.suche(6)); };
@@ -72,7 +73,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     pruefe(s.hoch === hoch, 'Das Gerät steht nicht in der Anordnung ' + lage[0]);
     // 1 Alle Stellen sind da und zu treffen
     for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Schnellbefehl ' + (i + 1) + ' ist nicht zu treffen');
-    for (const id of [N.not, N.sperre, N.menue, N.ton, 'schreiber']) pruefe(!!ort[id], 'Stelle „' + id + '“ ist nicht zu treffen');
+    for (const id of [N.not, N.flug, N.sperre, N.menue, N.ton, 'schreiber']) pruefe(!!ort[id], 'Stelle „' + id + '“ ist nicht zu treffen');
     for (const id of REITER) pruefe(!!ort[N.reiter(id)], 'Reiter „' + id + '“ ist nicht zu treffen');
     pruefe(s.blaetter === 1 && !ort['blatt-0'], 'Flug zeigt Blattmarken, obwohl es nur ein Blatt hat (' + s.blaetter + ')');
     pruefe(s.felder.length === 14, 'Die Tafel „Assistenten“ hat ' + s.felder.length + ' Felder statt 14');
@@ -131,6 +132,9 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     s = await lies(); pruefe(s.n === vor, 'Mit Sperre löst der Notausstieg aus');
     await tippe(N.reiter('kampf')); s = await lies(); pruefe(s.seite === 'kampf', 'Mit Sperre lässt sich der Reiter nicht wechseln (' + s.seite + ')');
     await weiter(1.0); await suche();
+    // Der Flugschreiber zeigt nur an: Sein Knopf öffnet das Fenster auch mit Sperre, gesendet wird nichts
+    await tippe(N.flug); s = await lies(); pruefe(s.flug === true && s.n === vor, 'Mit Sperre öffnet der Knopf „Flugschreiber“ sein Fenster nicht oder sendet etwas (offen ' + s.flug + ', ' + (s.n - vor) + ' Aktionen)');
+    await p.keyboard.press('Escape'); await weiter(0.3); s = await lies(); pruefe(s.flug === false && !s.offen, 'Escape schließt den Flugschreiber nicht');
     await tippe(N.sperre); s = await lies(); pruefe(s.sperre === false, 'Ein zweiter Tipp auf die Sperre gibt nicht frei');
     pruefe(s.n === vor, 'Sperren, Reiter wechseln und Freigeben haben etwas gesendet');
     // 8 Reiter und Blätter. Trading hat drei Blätter: Ein zweiter Tipp auf denselben Reiter blättert, die Blattmarken wählen direkt
@@ -143,8 +147,14 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     if (ort['blatt-0']) { await tippe('blatt-0'); s = await lies(); pruefe(s.blatt === 0, 'Tipp auf die erste Blattmarke zeigt Blatt ' + (s.blatt + 1)); }
     await tippe(N.reiter('auto')); s = await lies(); pruefe(s.seite === 'auto', 'Reiter „Auto“ lässt sich nicht wählen (' + s.seite + ')');
     pruefe(s.n === vor, 'Reiter und Blätter haben etwas gesendet');
-    // 9 Menü und Tastatur
+    // 9 Flugschreiber, Menü und Tastatur. Der Flugschreiber liegt als Fenster über dem Schirm: Solange er offen ist, trifft der Zeiger
+    //   an keiner Taste mehr den Schirm darunter (gefragt wird die Seite, getippt wird dort nicht: im Fenster liegen eigene Knöpfe).
     await weiter(0.8); await suche();
+    await tippe(N.flug); s = await lies(); pruefe(s.flug === true && s.n === vor, 'Der Knopf „Flugschreiber“ öffnet sein Fenster nicht oder sendet etwas (offen ' + s.flug + ', ' + (s.n - vor) + ' Aktionen)');
+    const drunter = await p.evaluate(orte => orte.filter(o => { const e = document.elementFromPoint(o.x, o.y); return !e || !e.closest('#flug'); }).length,
+      [N.not, N.flug, N.sperre, N.menue, N.ton, ...Array.from({ length: 16 }, (_, i) => N.taste(i))].map(id => ort[id]).filter(Boolean));
+    pruefe(drunter === 0, 'Unter dem offenen Flugschreiber ist der Schirm an ' + drunter + ' Stellen noch zu treffen');
+    await p.keyboard.press('Escape'); await weiter(0.3); s = await lies(); pruefe(s.flug === false && !s.offen && s.n === vor, 'Escape schließt den Flugschreiber nicht');
     await tippe(N.menue); s = await lies(); pruefe(s.offen, 'Die Menütaste öffnet die Optionen nicht');
     await p.keyboard.press('Escape'); await weiter(0.3); s = await lies(); pruefe(!s.offen, 'Escape schließt die Optionen nicht');
     await fuehre("zeige('flug', 'lage')"); await weiter(0.8);
@@ -201,7 +211,7 @@ const N = { taste: i => 'taste-' + i, not: 'not', sperre: 'knopf-sperre', menue:
     s = await lies(); pruefe(s.n === vor, 'Eine Taste sendet, obwohl das Format unter dem Finger gewechselt hat (' + (s.n - vor) + ')');
     pruefe(s.hoch === !hoch, 'Das Gerät hat die Anordnung nicht gewechselt'); pruefe(s.seite === 'flug', 'Nach dem Formatwechsel steht ein anderer Reiter (' + s.seite + ')');
     for (let i = 0; i < 16; i++) pruefe(!!ort[N.taste(i)], 'Nach dem Formatwechsel ist Schnellbefehl ' + (i + 1) + ' nicht zu treffen');
-    for (const id of [N.not, N.sperre, N.menue, N.ton, ...REITER.map(N.reiter)]) pruefe(!!ort[id], 'Nach dem Formatwechsel ist die Stelle „' + id + '“ nicht zu treffen');
+    for (const id of [N.not, N.flug, N.sperre, N.menue, N.ton, ...REITER.map(N.reiter)]) pruefe(!!ort[id], 'Nach dem Formatwechsel ist die Stelle „' + id + '“ nicht zu treffen');
     if (frei >= 0) { await tippe(N.taste(frei)); s = await lies(); pruefe(s.n === vor + 1, 'Nach dem Formatwechsel sendet ein Tipp ' + (s.n - vor) + ' Aktionen statt einer'); }
     // und zurück, diesmal mit einer gehaltenen Taste: Die Haltezeit läuft nicht über den Umbau hinweg weiter
     vor = (await lies()).n;

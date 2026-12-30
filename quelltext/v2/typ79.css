@@ -68,3 +68,7 @@ body{color:var(--wh);font:16px/1.45 'Share Tech Mono',ui-monospace,Consolas,mono
 #dcp{font:15px/1.4 'Share Tech Mono',ui-monospace,Consolas,monospace;top:3.4rem!important;background:var(--grund)!important}
 #dcbar button{font:14px/1.2 'Share Tech Mono',ui-monospace,Consolas,monospace!important;letter-spacing:.08em;text-transform:uppercase;background:#000!important}
 #afk{border-radius:0!important;font-family:'Share Tech Mono',ui-monospace,Consolas,monospace!important}
+/* ---- Flugschreiber (ui/flugschreiber.js): kantig und in der Schrift der Geräte. Die Kurven nehmen die Farbe des gewählten Schemas (--ink). */
+body #flug{--f-bg:var(--grund);--f-dm:var(--dim);border-radius:0;border-width:2px;font-family:'Share Tech Mono',ui-monospace,Consolas,monospace}
+body #flug h2{font:400 1.05em 'Michroma',sans-serif;letter-spacing:.2em;text-transform:uppercase}
+body #flug button,body #flug .f-o u,body #flug .f-o u::after{border-radius:0}

@@ -22,5 +22,6 @@
   { "name": "tod-3", "nach": 1.7 },
   { "name": "tod-4", "nach": 1.3 },
   { "name": "tod-5", "nach": 6.5 },
-  { "name": "optionen", "vor": "TYP79.regie.menue()", "nach": 0.3 }
+  { "name": "optionen", "vor": "TYP79.regie.menue()", "nach": 0.3 },
+  { "name": "flugschreiber", "vor": "OPT.zu(); FLUG.auf('tod'); await warte(400)", "nach": 0.3 }
 ]

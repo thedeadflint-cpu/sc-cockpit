@@ -46,7 +46,8 @@ const OPT = (() => {
   const post = (url, body) => fetch(url, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
   // Abschnitte in der Reihenfolge der Leiste: Kennung, Überschrift, kurzer Name für die Sprungleiste
   const ABSCHNITTE = [['profil', 'Profil'], ['sprache', 'Sprache'], ['ansicht', 'Ansicht'], ['fenster', 'Fenster'], ['anordnung', 'Anordnung'], ['auto', 'Automatischer Wechsel', 'Wechsel'],
-    ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['vorflug', 'Vorflugcheck'], ['test', 'Testfunktionen', 'Test'], ['verbindung', 'Verbindung und Demo', 'Verbindung'],
+    ['darstellung', 'Darstellung'], ['animationen', 'Animationen'], ['bedienung', 'Bedienung'], ['hinweise', 'Hinweise'], ['vorflug', 'Vorflugcheck'], ['flug', 'Flugschreiber'], ['test', 'Testfunktionen', 'Test'],
+    ['verbindung', 'Verbindung und Demo', 'Verbindung'],
     ['programm', 'Programm'], ['discord', 'Discord'], ['updates', 'Updates'], ['info', 'Info']];
   const ANSICHTEN = [['typ79c', 'Typ-79-C'], ['leitstand', 'Leitstand'], ['klassik', 'Klassisch']]; // dieselbe Reihenfolge wie die Karten der Auswahl beim Start
   const STATUS = {connected: 'Verbunden mit dem Spiel.', game_offline: 'Wartet auf das Spiel.', need_passphrase: 'Keine Passphrase gefunden.', auth_failed: 'Das Spiel hat die Passphrase abgelehnt.',
@@ -218,6 +219,16 @@ const OPT = (() => {
           {a: 'knoepfe', von: [{o: 'vfsoll', id: e.key, t: 'Dieses Soll vergessen', frage: 'Wirklich vergessen?', tu: () => { VORFLUG.vergiss(e.key); v.neu('soll'); }}]});
         return z;
       }
+      case 'flug':
+        // Der Flugschreiber (flugschreiber.js) ist für alle Ansichten derselbe, seine Einstellungen gelten je Profil
+        return [
+          text('Hält die letzten Minuten deiner eigenen Flugdaten fest: Kurven für Tempo, Schild, Rumpf und mehr, dazu eine Liste der Ereignisse mit Uhrzeit. Was älter ist, fällt heraus.'),
+          {a: 'knoepfe', von: [{o: 'flug', id: 'auf', t: 'Flugschreiber öffnen', tu: () => { zu(); FLUG.auf(); return false; }}]},
+          titel('Dauer der Aufzeichnung'),
+          {a: 'wahl', o: 'flugdauer', t: 'Dauer der Aufzeichnung', von: [[60, '1 Minute'], [300, '5 Minuten'], [600, '10 Minuten']], ist: () => FLUG.c.dauer, setze: dauer => FLUG.setze({dauer})},
+          {a: 'schalter', o: 'flug', id: 'tod', t: 'Nach dem Tod einblenden', h: 'zeigt die Aufnahme bis zum Tod, sobald die Todesszene vorbei ist', ist: () => FLUG.c.tod, setze: tod => FLUG.setze({tod})},
+          text('Die Aufzeichnung enthält nur deine eigenen Daten. Sie bleibt auf diesem Gerät im Sitzungsspeicher des Browsers, wird nirgendwohin gesendet und endet, wenn du den Browser-Tab mit dem Cockpit schließt. Auf die Festplatte kommt nur, was du im Flugschreiber selbst speicherst.'),
+          {a: 'knoepfe', von: [{o: 'flug', id: 'leer', t: 'Aufzeichnung leeren', frage: 'Wirklich leeren?', tu: () => { FLUG.leere(); sage(T('Aufzeichnung geleert')); }}]}];
       case 'test': {
         // Testfunktionen: neu und am echten Spiel noch nicht erprobt. Bisher eine: die reduzierte Kampfansicht. Sie ist seit 5.19.0
         // ab Werk an (Basti, 29.12.2026); ihr Schalter hier ist der Weg zurück zur gewohnten Fassung von Kampf und Turret.

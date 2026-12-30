@@ -1,4 +1,4 @@
-# SC Cockpit 5.20.0
+# SC Cockpit 5.21.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -605,6 +605,98 @@ Wahl.
   Sie bringt keine neuen Töne mit, und wie jede Ansicht sendet sie von sich aus nichts an das Spiel.
 
 
+## Flugschreiber
+
+Seit 5.21 hält SC Cockpit die letzten Minuten deiner eigenen Flugdaten fest: je Sekunde einen Messpunkt, dazu eine
+Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt er, was davor geschah. Er läuft in allen drei Ansichten gleich
+und zeichnet immer mit, auch wenn sein Fenster zu ist.
+
+**Öffnen.** Der Knopf steht in jeder Ansicht bei den Knöpfen für Optionen und Sperre:
+
+| Ansicht | Knopf |
+|---|---|
+| Klassik | „Flugschreiber“ in der Kopfzeile, links neben „Optionen“. Auf einem großen Bildschirm im Hochformat und in kleinen Fenstern im Querformat (Tablet, Handy quer) zeigt der Knopf nur sein Symbol, die Kurve |
+| Leitstand | das Symbol mit der Kurve rechts in der Reiterleiste, links neben der Sperre |
+| Typ-79-C | das Feld „Flug Schreiber“ im Fenster „Konto und Netz“, links neben „Sperre“ |
+
+Dazu in jeder Ansicht: Optionen, „Flugschreiber“, „Flugschreiber öffnen“. „Schließen“, Esc oder ein Tipp neben das
+Fenster schließt es wieder. Der Knopf zeigt nur an und sendet nichts an das Spiel, darum geht er auch mit Sperre.
+
+**Das Fenster.** Links steht die Liste der Ereignisse mit Uhrzeit, das neueste unten: Warnungen gelb, Gefahr rot.
+Rechts daneben stehen 13 Kurven über die gewählte Dauer, vor jeder ihr Name und ihr letzter Wert: Tempo, Boost,
+G-Last, Höhe, Rumpf, Schild (gestrichelt dazu die schwächste Schildfläche), eigenes Feuer, Waffen bereit,
+Gegenmaßnahmen (Decoys, gestrichelt Noise), Anlagen mit Strom, Gesundheit, Server-FPS und Ping. Über den Kurven hat
+jedes Ereignis eine Marke an seinem Zeitpunkt: einen Strich für einen Hinweis, ein gelbes Dreieck für eine Warnung,
+eine rote Raute für Gefahr. Auf einem schmalen Bildschirm stehen Liste und Kurven untereinander.
+
+- **Zeiger:** Ein Tipp auf ein Ereignis oder in die Kurven hält diesen Augenblick fest. Die Werte vor den Kurven
+  zeigen dann den Stand von damals, darüber steht die Uhrzeit. Mit der Maus reicht es, über die Kurven zu fahren.
+  „Zeiger lösen“ zeigt wieder den letzten Stand, bei der Aufnahme bis zum Tod den letzten davor.
+- **Warnband:** Ist eine Rakete im Anflug, während das Fenster offen ist, steht das oben im Fenster.
+- **Keine Daten:** Schweigt das Spiel länger als zehn Sekunden, steht oben im Fenster „Keine Daten“, und die Unterzeile
+  nennt, seit wann. Das gilt auch mitten in einer Raketenwarnung: Das Warnband verschwindet dann nicht einfach, denn
+  Entwarnung gibt nur das Spiel. Meldet es sich wieder, steht die Lücke in der Liste („Keine Daten für 16 s“). Zeigt
+  das Fenster gerade die Aufnahme bis zum Tod, nennt das Band die Dauer selbst („Keine Daten seit 12 s“): Gemeint
+  ist das Spiel in diesem Augenblick, nicht die Aufnahme.
+- **Lücken:** Wo das Spiel einen Wert nicht meldet (zu Fuß, im Menü), hat die Kurve eine Lücke. Im Quantensprung
+  bleibt das Tempo aus der Kurve, es würde alles andere flach drücken. G-Last und eigenes Feuer zeigen die Spitze
+  jeder Sekunde, alles andere den Stand am Ende der Sekunde.
+
+**Was in der Liste steht.** Raketen (erfasst, im Anflug, Entwarnung), Trefferwarnung und Annäherungswarnung,
+Rumpftreffer mit Verlust und Rest, Reparatur, Schildflächen unter 30 % und zusammengebrochen, Störungen der Anlagen,
+Waffen nicht bereit und wieder bereit, ausgeworfene Decoys und Noise, Kraftwerk und Triebwerke aus und ein, Flugmodus,
+Quantensprung mit Ziel, Ende oder Abbruch, Landen und Abheben, Wasserstoff unter 20 %, Quantentreibstoff unter 15 %,
+Verletzungen, Blutsauerstoff, Server-FPS unter 8, Ping über 250 ms, Einsteigen und Aussteigen, „Kampfunfähig“,
+„Gestorben“ und das Erscheinen im Universum. Fehlen die Daten länger als zehn Sekunden, steht auch das da. Was in
+Salven kommt, wächst zu einer Zeile zusammen, etwa „Trefferwarnung, 4-mal“.
+
+- Von den Warnleuchten der Anlagen zählen nur die roten Störungen. Die gelben Hinweise setzt das Spiel nach bisheriger
+  Beobachtung auch, wenn nichts fehlt, etwa bei den Waffen. Sie stehen darum nicht in der Liste.
+- In der Liste steht nur, was das Spiel über dein eigenes Schiff und deine eigene Figur meldet. Wer auf dich
+  geschossen hat, womit und von wo, meldet das Spiel nicht.
+
+**Nach dem Tod.** Stirbt deine Figur, bleibt der Stand bis zum Tod als eigene Aufnahme liegen. Der Knopf bekommt
+sofort eine Marke, und sobald die Todesszene der Ansicht vorbei ist, blendet sich das Fenster von selbst mit dieser
+Aufnahme ein: in der Unterzeile „Bis zum Tod um …“ mit Schiff und Ort, in der Liste der Abstand jedes Ereignisses zum
+Tod, als letzte Zeile „Gestorben“.
+
+- Abschalten: der Schalter „Nach dem Tod einblenden“ unten im Fenster oder in den Optionen unter „Flugschreiber“. Die
+  Marke am Knopf steht dann, bis du die Aufnahme angesehen hast.
+- Fasst du das eingeblendete Fenster nicht an, schließt es sich von selbst, sobald deine Figur nach dem Aufwachen
+  wieder in einem Fahrzeug sitzt.
+- Sind gerade die Optionen oder ein anderes Fenster offen, blendet sich nichts ein. Es bleibt bei der Marke.
+- In Typ-79-C bleibt der Schirm nach der Todesszene dunkel, bis das Spiel wieder Leben meldet, und schaltet dann neu
+  ein. Das eingeblendete Fenster steht in dieser Zeit über dem dunklen Schirm. Auf dem Schirm selbst ist so lange
+  nichts zu treffen, auch der Knopf des Flugschreibers nicht: Über die Optionen (Taste M) geht es trotzdem.
+- „Laufend“ und „Letzter Tod“ oben im Fenster wechseln zwischen der laufenden Aufzeichnung und der Aufnahme. Die
+  Aufnahme bleibt bis zum nächsten Tod liegen, höchstens eine Stunde.
+
+**Dauer.** Optionen, „Flugschreiber“: 1 Minute, 5 Minuten (ab Werk) oder 10 Minuten. Was älter ist, fällt heraus. Die
+Wahl steht im Profil und gilt in allen Ansichten.
+
+**Speichern.** „Bericht speichern“ legt eine HTML-Datei ab: die Kurven als Bild, die Ereignisse und alle Messwerte
+als Tabellen. Sie enthält keine Skripte und lädt nichts nach, jeder Browser öffnet sie. „Bild speichern“ legt die
+Kurven mit den Ereignissen als PNG ab, 1600 Punkte breit. Beides läuft über den Download deines Browsers und landet
+in dessen Download-Ordner, der Dateiname nennt Datum und Uhrzeit. In den Dateien steht dein Schiff, bei einer Aufnahme
+bis zum Tod auch der Ort, aber nicht der Name deiner Figur. Gespeicherte Dateien lassen sich im Cockpit nicht wieder
+öffnen.
+
+**Wo die Aufzeichnung bleibt.** Im Sitzungsspeicher des Browsers auf dem Gerät, das die Ansicht zeigt. Darum
+übersteht sie das Neuladen und den Wechsel der Ansicht. Sie endet, wenn du den Browser-Tab oder das Fenster mit dem
+Cockpit schließt, und sofort mit „Aufzeichnung leeren“ in den Optionen. Holt der Browser einen geschlossenen Tab
+zurück, kann er auch diesen Speicher zurückbringen: Dann gilt weiter, dass nichts älter wird als die gewählte Dauer
+und die Aufnahme bis zum Tod nicht älter als eine Stunde. Das Programm selbst speichert nichts davon, und nichts
+davon geht ins Netz. Jedes Gerät zeichnet für sich auf: Ein Tablet, das später dazukommt, beginnt neu. Beispieldaten
+der Demo merkt er sich nicht über das Neuladen hinaus.
+
+**Der kleine Flugschreiber** in Klassik (Fenster „Flugschreiber“) und im Leitstand (Blatt Quantum) zeigt weiter vier
+Kurven: Tempo, Höhe, G-Last und Rumpf, seit 5.21 über die ganze gewählte Dauer. Ein Tipp darauf öffnet das große
+Fenster.
+
+Geprüft ist der Flugschreiber nur mit dem nachgebauten Spiel. Wie das echte Spiel Treffer, Schilde und den Tod
+zeitlich meldet, zeigt erst ein Flug: siehe „Stand der Prüfung“.
+
+
 ## Optionen
 
 Seit 5.13 haben alle drei Ansichten dasselbe Menü: eine Leiste am rechten Rand, die Anzeige bleibt daneben sichtbar.
@@ -623,6 +715,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
 | Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
 | Vorflugcheck | „Vorflugcheck am Boden“ (ab Werk an), „Hinweis beim Abheben mit roter Zeile“, je Zeile ein Schalter, je Wert die Grenzen „gelb ab“ und „rot ab“ mit „Grenzen zurücksetzen“, dazu die Liste „Gemerktes Soll“ mit „Dieses Soll vergessen“. Siehe „Vorflugcheck“ |
+| Flugschreiber | „Flugschreiber öffnen“, Dauer der Aufzeichnung (1, 5 oder 10 Minuten), „Nach dem Tod einblenden“, „Aufzeichnung leeren“, siehe „Flugschreiber“ |
 | Testfunktionen | neu und am echten Spiel noch nicht erprobt: „Reduzierte Kampfansicht“ (seit 5.19 ab Werk an; ausgeschaltet zeigen Kampf und Turret die gewohnte Ansicht) und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
 | Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
@@ -787,7 +880,7 @@ anderen Geräte der Reihe, Typ-79-A mit grüner Bildröhre und Typ-79-B mit vier
 | Auftrag | Fernschreiber, Ziele, Restzeit, Auftraggeber und Name des verfolgten Auftrags |
 | Messwerte | die Zahlen und Balken, die zum Blatt gehören |
 | Schnellbefehle | sechzehn Befehle des Blatts und der Notausstieg |
-| Konto und Netz | Kontostand, Server, Bildrate des Spiels, Paketverlust, Sitzung, Zustand des Bildes, dazu Sperre, Menü und Ton |
+| Konto und Netz | Kontostand, Server, Bildrate des Spiels, Paketverlust, Sitzung, Zustand des Bildes, dazu Flugschreiber, Sperre, Menü und Ton |
 
 Im Querformat stehen links Schiff, Anlagen, Pilot und Umgebung, in der Mitte Blatt und Auftrag, rechts Messwerte,
 Schnellbefehle und Konto. Hochkant steht das Blatt oben über die ganze Breite, darunter die übrigen Fenster in zwei
@@ -1385,6 +1478,29 @@ und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, 
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
 
+
+## Neu in 5.21.0
+
+- **Flugschreiber als eigenes Fenster, in allen drei Ansichten.** Die letzten Minuten deiner eigenen Flugdaten als 13
+  Kurven, daneben eine Liste der Ereignisse mit Uhrzeit: Raketen, Treffer, Schilde, Störungen, Quantensprung, Landung
+  und mehr. Ein Tipp auf ein Ereignis zeigt die Werte dieses Augenblicks. Alles dazu steht unter „Flugschreiber“.
+- **Der Knopf steht überall an derselben Stelle,** bei Optionen und Sperre: in Klassik in der Kopfzeile, im Leitstand
+  rechts in der Reiterleiste, in Typ-79-C im Fenster „Konto und Netz“. Er sendet nichts an das Spiel und geht darum
+  auch mit Sperre.
+- **Nach dem Tod blendet er sich ein** und zeigt die Aufnahme bis zum Tod, sobald die Todesszene vorbei ist.
+  Abschalten: „Nach dem Tod einblenden“ im Fenster oder in den Optionen. Dann erinnert eine Marke am Knopf.
+- **Dauer wählbar:** Optionen, „Flugschreiber“: 1, 5 oder 10 Minuten. Ab Werk sind es 5.
+- **Speichern als Bericht oder Bild.** „Bericht speichern“ legt eine HTML-Datei mit Kurven, Ereignissen und
+  Messwerten ab, „Bild speichern“ ein PNG. Der Name deiner Figur steht nicht darin.
+- **Der kleine Flugschreiber** in Klassik und im Leitstand zeigt jetzt die ganze gewählte Dauer. Bisher stand „letzte
+  5 Minuten“ darüber, gezeichnet waren nur die letzten zwei. Ein Tipp darauf öffnet das große Fenster.
+- **Deine Daten:** Aufgezeichnet wird nur, was das Spiel über dein eigenes Schiff und deine eigene Figur meldet. Die
+  Aufzeichnung bleibt im Browser auf deinem Gerät, übersteht das Neuladen, endet mit dem Schließen des Tabs und lässt
+  sich in den Optionen sofort leeren. Das Programm speichert nichts davon, und nichts davon geht ins Netz.
+- **Ohne Daten keine Entwarnung:** Schweigt das Spiel länger als zehn Sekunden, steht im Fenster „Keine Daten“. Eine
+  Raketenwarnung verschwindet dann nicht stillschweigend.
+- **Geprüft nur mit dem nachgebauten Spiel.** Wie das echte Spiel Treffer, Schilde und den Tod zeitlich meldet, zeigt
+  erst ein Flug.
 
 ## Neu in 5.20.0
 
@@ -2653,9 +2769,83 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     Ansichten (Vorflugcheck je Sprache 172 Punkte, reduzierte Kampfansicht 156), die Stabilität (65 Punkte), die
     Bedienprobe quer und sechs der 25 Szenen des Teilbilds quer. An diesem Stand nicht wiederholt: die übrigen Szenen,
     hochkant, fein und die Ruhe im Bild.
+- **5.21.0** (Flugschreiber als eigenes Fenster in allen drei Ansichten: Ereignisliste, Kurven, Aufnahme bis zum Tod,
+  Speichern als Bericht und Bild): geprüft im Test-Browser ohne Grafikkarte, mit den Beispieldaten der Demo und am
+  nachgebauten Spiel.
+  - Die Regel ohne Browser (neues Werkzeug `flugschreiber/flugschreiber.cjs`, 355 Punkte, mit gestellter Uhr): Das
+    erste Paket und das erste nach einer Lücke merken nur den Stand, ein Messpunkt je Sekunde auch über ein Neuladen
+    hinweg, jede Art von Ereignis mit ihrer Sperrzeit, Treffer einer Salve als eine Zeile, Wechsel des Fahrzeugs,
+    Ereignis des Spiels und Gesundheit null als ein Tod, die Aufnahme bis zum Tod mit dem letzten Stand davor, der
+    Sitzungsspeicher mit strenger Prüfung (Beispieldaten kommen nie hinein), wie lange das Spiel schon schweigt, und
+    für jeden Text ein Eintrag im englischen Wörterbuch.
+  - Die Gegenprobe dazu (neues Werkzeug `flugschreiber/gegenprobe.cjs`): 83 absichtlich eingebaute Fehler in der
+    Regel, einer nach dem anderen, die Prüfung erkennt jeden. Ihre erste Fassung ließ 14 von 72 durch, darunter die
+    Haltezeit der Waffenmeldung, die Obergrenze der Liste, die Reihenfolge im Sitzungsspeicher und eine angesehene
+    Aufnahme, die erst später gemerkt wurde. Dafür kamen 19 Prüfpunkte dazu.
+  - Der Weg vom Spiel bis ins Fenster (neues Werkzeug `flugschreiber/fenster.py`, 267 Punkte: je Ansicht 82, dazu 21
+    auf Englisch): Klassik, Leitstand und Typ-79-C nebeneinander, jede mit eigenem nachgebautem Spiel und eigenem
+    Programm. Der Knopf der Ansicht mit echter Maus (in Typ-79-C die gezeichnete Stelle), 13 Kurven mit den Werten
+    des Spiels, Schließen mit Esc und mit einem Tipp daneben, Schließen und sofort wieder Öffnen, Raketenwarnung mit
+    Warnband, das Spiel verstummt mitten in der Warnung und bei offener Aufnahme bis zum Tod, Ereignisse eines nach
+    dem anderen, der kleine Flugschreiber, Neuladen und Wechsel der Ansicht, die Optionen, der Tod mit Einblenden
+    nach der Todesszene (nicht früher und nicht viel später), Speichern als Bericht und Bild, Schalter aus, Optionen
+    offen, schon angesehen, Leeren, Beispieldaten und ein Handy hochkant. Nichts ging ans Spiel, keine Seite meldet
+    einen Fehler, der Name der Figur steht weder im Fenster noch im Bericht.
+  - Am Bild angesehen: Fenster, Optionen, Aufnahme bis zum Tod und Handy hochkant in jeder Ansicht, das Fenster auch
+    auf Englisch, ein gespeichertes Bild, und die Messwerte eines gespeicherten Berichts Zeile für Zeile gegen seine
+    Kurven.
+  - Klassik, Kopfzeile: in 33 Fenstergrößen und beiden Sprachen gegen 5.15.1 vermessen (Breite der Seite, Platz für
+    den Schiffsnamen und die Zeile darunter, Lage der Knöpfe). Die Seite wird nirgends breiter, kein Knopf ragt
+    hinaus. Auf großen Bildschirmen, quer wie hochkant, und in kleinen Fenstern im Hochformat verliert nichts Platz,
+    in kleinen Fenstern im Querformat die Zeile unter dem Schiffsnamen höchstens 39 Punkte (englisch weniger). Ein
+    Rest: In einem Fenster von 700 × 600 Punkten ist der Schiffsname in beiden Sprachen um rund 20 Punkte
+    abgeschnitten. Fenster unter rund 720 Punkten Breite und über rund 520 Punkten Höhe scrollen schon in 5.15.1
+    seitwärts.
+  - Typ-79-C: Bedienprobe mit echtem Zeiger quer und hochkant je 259 Punkte, sieben davon neu (der Knopf
+    „Flugschreiber“ öffnet sein Fenster, auch mit Sperre, und sendet nichts; unter dem offenen Fenster ist der Schirm
+    nicht zu treffen).
+  - Am gemeinsamen Stand mit 5.19.0 und 5.20.0, einmal nach dem Zusammenführen, alles ohne Befund:
+    - Flugschreiber: Regel, Gegenprobe und der Weg vom Spiel bis ins Fenster (die Zahlen oben), dazu die Tests des
+      Programms und der Bau für Windows. Am Bild angesehen: das Fenster, die Optionen mit den zwei neuen Abschnitten
+      „Vorflugcheck“ und „Flugschreiber“, die Aufnahme bis zum Tod und das Handy hochkant, alles in jeder Ansicht.
+    - Typ-79-C: die Bedienprobe (oben), Teilbild gleich Vollbild über alle 25 Szenen quer, hochkant und fein (2467
+      Prüfungen, 2368 Zwischenbilder, 7200 Vergleiche der Textur), Ruhe im Bild über alle 49 Fälle quer und hochkant
+      (9140 Bilder, 3075 davon übersprungen und verglichen, dazu die Obergrenze der Bildrate), der direkte Leseweg
+      des Schirms (zwölf Vergleiche; er war seit 5.19.0 nicht mehr gelaufen) und Englisch über alle 39 Bilder.
+    - Die Nachbarn im selben Menü und im selben Bündel: der Vorflugcheck (Regel 313 Punkte, alle drei Ansichten je
+      Sprache 172), die reduzierte Kampfansicht (Regel 141, Ansichten 156), verstummtes Spiel und Waffensumme
+      (`stabil/warnung.py`, 54 in beiden Sprachen), die Stabilität von Klassik und Leitstand (65 Punkte) und Trading
+      (`handel/rundreise.py`, 152 Punkte).
+    - Vor dem Zusammenführen lief und ist danach nicht wiederholt: die Kulisse (236 Punkte).
+
+  Nicht gelaufen sind Auswahl beim Start, Einrichtung, Auflösung und Grafik, Farbschemata, Töne, Figur und Schaden am
+  Schiffsbild: An ihnen hat sich nichts geändert. Diese Mängel kamen bei der Prüfung heraus und sind behoben:
+  - Wurde das Fenster geschlossen und im selben Augenblick wieder geöffnet, stand es leer da und lief nicht weiter:
+    Der Browser meldet das Schließen verzögert, und das Aufräumen traf das neue Fenster. Gezeigt hat sich das an
+    einem einzigen Lauf der Browser-Prüfung unter Last, danach ließ es sich gezielt nachstellen. Die Prüfung stellt
+    den Fall jetzt in jeder Ansicht.
+  - Das Warnband „Rakete im Anflug“ verschwand drei Sekunden nach dem letzten Datenpaket. Das las sich wie eine
+    Entwarnung. Jetzt steht nach zehn Sekunden „Keine Daten“ da (Regel seit 5.15.2).
+  - Nach dem Neuladen der Seite kam sofort ein zweiter Messpunkt in derselben Sekunde.
+  - Neben den Kurven der Aufnahme bis zum Tod stand der letzte Messpunkt, also ein bis zu eine Sekunde alter Stand:
+    Die Liste nannte den letzten Treffer schon, die Zahl daneben noch nicht. Jetzt steht dort der Stand aus dem
+    letzten Datenpaket vor dem Tod.
+  - Wer die Aufnahme bis zum Tod schon selbst angesehen hatte, bekam sie nach der Todesszene noch einmal eingeblendet.
+  - Klassik: Der beschriftete Knopf nahm im Hochformat dem Namen der Figur den Platz und in kleinen Fenstern im
+    Querformat der Zeile unter dem Schiffsnamen bis zu 165 Punkte. Dort zeigt er jetzt nur sein Symbol.
+  - Leitstand: Mit Interdiction-Reiter, Discord-Knopf und dem neuen Knopf zugleich lief die Reiterleiste auf Englisch
+    über. Sie passt sich jetzt in zwei weiteren Stufen ein.
+  - Die Klassen des Fensters hießen zuerst so kurz wie eigene Klassen der Ansichten und kamen sich mit ihnen ins
+    Gehege. Sie beginnen jetzt mit `f-`.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- den Flugschreiber (5.21) mit dem echten Spiel: wie es Treffer, Schilde und den Tod zeitlich meldet und ob die
+  Ereignisliste dabei stimmt; ob nach dem Tod noch Daten kommen (sonst steht im Fenster nach zehn Sekunden „Keine
+  Daten seit … s“); was es für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet (daraus entsteht die Zeile
+  „Waffen: x von y nicht bereit“); ob das Einblenden zur rechten Zeit nach der Todesszene kommt und wie lange der
+  Schirm von Typ-79-C danach dunkel bleibt. Dazu echte Tablets und Handys (geprüft sind Fenstergrößen im
+  Test-Browser) und das Speichern in anderen Browsern als Chrome,
 - den Vorflugcheck (5.20) mit dem echten Spiel: ob es am Boden alle Waffen meldet und in jeder Lage gleich, was es an
   einem Platz ohne Waffensteuerung wirklich weglässt, ob „gelandet“ in Hangars und auf Landeplätzen verlässlich kommt
   und ob die Grenzen ab Werk passen (Schilde 95 und 50 Prozent, Rumpf 99 und 75, Wasserstoff 90 und 25, Quantum 90 und
@@ -2790,6 +2980,13 @@ SC Cockpit hat keinen eigenen Server, keine Werbung und keine Nutzungsstatistik.
   sie dafür nicht.
 - **Andere Spieler:** Aus der `Game.log` wertet SC Cockpit nur aus, was dich selbst betrifft. Zeilen über die Ausrüstung
   anderer Spieler übergeht es, ohne sich etwas zu merken (seit 5.14.3).
+- **Flugschreiber** (seit 5.21): Die Aufzeichnung der letzten Minuten enthält nur deine eigenen Flugdaten und die
+  Ereignisse daraus. Sie dient dazu, dir zu zeigen, was vor einem Treffer oder einem Tod geschah. Sie liegt im
+  Sitzungsspeicher des Browsers auf dem Gerät, das die Ansicht zeigt, nicht im Programm und nicht im Profil. Was älter
+  ist als die gewählte Dauer (1, 5 oder 10 Minuten), fällt laufend heraus, die Aufnahme bis zum letzten Tod bleibt
+  höchstens eine Stunde. Alles endet mit dem Schließen des Browser-Tabs und sofort mit „Aufzeichnung leeren“. Auf die
+  Festplatte kommt nur, was du selbst als Bericht oder Bild speicherst. Diese Dateien bleiben, bis du sie löschst, und
+  nennen den Namen deiner Figur nicht. Gesendet wird nichts davon, an niemanden.
 - **Dateien:** Einstellungen, Profile, Kassenbuch, Inventar, letzter Standort und Protokolle liegen neben dem Programm, beim Start
   direkt aus dem ZIP unter `%APPDATA%\SC Cockpit`. Sie bleiben, bis du sie löschst. Das Protokoll kann Adressen von Geräten im Heimnetz enthalten.
 - **Zugangsdaten:** Netzschlüssel, eine von Hand eingetragene Passphrase, Client Secret und Anmeldung bei Discord

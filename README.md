@@ -1,4 +1,4 @@
-# SC Cockpit 5.20.0
+# SC Cockpit 5.21.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -518,6 +518,96 @@ you already used the switch in 5.17 or 5.18, your choice stays.
   new sounds, and like every view it sends nothing to the game by itself.
 
 
+## Flight recorder
+
+Since 5.21 SC Cockpit keeps the last minutes of your own flight data: one reading per second, plus a list of events
+with their time. After a death it shows what happened before. It works the same in all three views and always
+records, even while its window is closed.
+
+**Opening it.** In every view the button sits next to the buttons for the options and the lock:
+
+| View | Button |
+|---|---|
+| Classic | “Flight recorder” in the header, to the left of “Options”. On a large screen in portrait format and in small landscape windows (tablet, phone held sideways) the button shows only its icon, the curve |
+| Leitstand | the icon with the curve at the right of the tab bar, to the left of the lock |
+| Typ-79-C | the field “Flight Recorder” in the window “Account and network”, to the left of “Lock” |
+
+In every view also: Options, “Flight recorder”, “Open flight recorder”. “Close”, Esc or a tap next to the window
+closes it again. The button only displays and sends nothing to the game, so it also works with the lock on.
+
+**The window.** On the left is the list of events with their time, the newest at the bottom: warnings in yellow,
+danger in red. To the right are 13 curves over the chosen length, each preceded by its name and latest reading:
+speed, boost, G-load, altitude, hull, shield (dashed: the weakest shield face), gunfire, weapons ready,
+countermeasures (decoys, dashed: noise), powered systems, health, server FPS and ping. Above the curves every event
+has a mark at its moment: a dash for a note, a yellow triangle for a warning, a red diamond for danger. On a narrow
+screen the list and the curves are stacked.
+
+- **Cursor:** a tap on an event or into the curves holds that moment. The values in front of the curves then show the
+  readings of that moment, with the time above them. With a mouse, moving over the curves is enough. “Release cursor”
+  shows the latest state again, in the death recording the last one before the death.
+- **Warning band:** if a missile is incoming while the window is open, the top of the window says so.
+- **No data:** if the game has been silent for more than ten seconds, the top of the window says “No data”, and the
+  subtitle says since when. This also applies in the middle of a missile warning: the warning band does not simply
+  vanish then, because only the game can give the all-clear. When the game reports again, the gap is in the list
+  (“No data for 16 s”). While the window shows the recording up to the death, the band names the duration itself
+  (“No data for 12 s”): it refers to the game at this moment, not to the recording.
+- **Gaps:** where the game reports no value (on foot, in the menu), the curve has a gap. During quantum travel the
+  speed is left out of its curve, it would flatten everything else. G-load and gunfire show the peak of each second,
+  everything else the reading at the end of the second.
+
+**What the list contains.** Missiles (locked on, incoming, all clear), hit warning and proximity warning, hull hits
+with loss and remainder, repairs, shield faces below 30 % and collapsed, faults of the systems, weapons not ready and
+ready again, decoys and noise released, power plant and engines off and on, flight mode, quantum travel with
+destination, end or abort, landing and lift-off, hydrogen below 20 %, quantum fuel below 15 %, injuries, blood
+oxygen, server FPS below 8, ping above 250 ms, entering and leaving a vehicle, “Incapacitated”, “Died” and appearing
+in the universe. If no data arrives for more than ten seconds, that is listed too. What comes in bursts grows into
+one line, for example “Hit warning, 4 times”.
+
+- Of the systems' warning lights only the red faults count. As far as observed, the game also sets the yellow notices
+  when nothing is wrong, for example on the weapons. They are therefore not in the list.
+- The list only contains what the game reports about your own ship and your own character. Who shot at you, with what
+  and from where, the game does not report.
+
+**After a death.** When your character dies, the state up to the death is kept as a recording of its own. The button
+gets a mark at once, and as soon as the view's death scene is over, the window appears by itself with this recording:
+the subtitle reads “Up to your death at …” with ship and place, the list gives each event's distance to the death,
+and the last line is “Died”.
+
+- Switch it off: the switch “Show after death” at the bottom of the window or in the options under “Flight recorder”.
+  The mark on the button then stays until you have looked at the recording.
+- If you do not touch the window that appeared, it closes by itself as soon as your character sits in a vehicle again
+  after waking up.
+- If the options or another window are open at that moment, nothing appears. The mark stays.
+- In Typ-79-C the screen stays dark after the death scene until the game reports life again, and then powers on
+  anew. During that time the window that appeared lies above the dark screen. Nothing on the screen itself can be
+  tapped for that long, including the flight recorder's button: the options (key M) still open it.
+- “Live” and “Last death” at the top of the window switch between the running recording and the death recording. It
+  is kept until the next death, for one hour at most.
+
+**Length.** Options, “Flight recorder”: 1 minute, 5 minutes (default) or 10 minutes. Anything older drops out. The
+choice is stored in the profile and applies in all views.
+
+**Saving.** “Save report” stores an HTML file: the curves as a picture, the events and all readings as tables. It
+contains no scripts and loads nothing, any browser opens it. “Save image” stores the curves with the events as a PNG,
+1600 pixels wide. Both go through your browser's download and end up in its download folder, the file name gives date
+and time. The files name your ship and, for a death recording, the place, but not your character's name. Saved files
+cannot be opened in the cockpit again.
+
+**Where the recording stays.** In the browser's session storage on the device that shows the view. That is why it
+survives reloading and switching the view. It ends when you close the browser tab or the window with the cockpit, and
+at once with “Clear recording” in the options. If the browser brings back a closed tab, it can bring back this storage
+too: even then nothing gets older than the chosen length, and the death recording no older than one hour. The program
+itself stores none of it, and none of it goes to the network. Every device records for itself: a tablet that joins
+later starts anew. Demo data is not kept beyond a reload.
+
+**The small flight recorder** in the classic view (window “Flight recorder”) and in the Leitstand (sheet Quantum)
+still shows four curves: speed, altitude, G-load and hull, since 5.21 over the whole chosen length. A tap on it opens
+the large window.
+
+The flight recorder has only been tested against the simulated game. How the real game times hits, shields and the
+death only a flight will show: see “State of testing”.
+
+
 ## Options
 
 Since 5.13 all three views have the same menu: a panel at the right edge, with the display still visible next to it.
@@ -536,6 +626,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Controls | “Tabs also switch the ship”, “Lock controls” |
 | Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
 | Pre-flight check | “Pre-flight check on the ground” (on by default), “Notice on takeoff with a red line”, a switch per line, per value the limits “yellow at” and “red at” with “Reset limits”, plus the list “Saved references” with “Forget this reference”. See “Pre-flight check” |
+| Flight recorder | “Open flight recorder”, recording length (1, 5 or 10 minutes), “Show after death”, “Clear recording”, see “Flight recorder” |
 | Test features | new and not yet proven in the real game: “Reduced combat view” (on by default since 5.19; switched off, Combat and Turret show the familiar view) and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
 | Connection and demo | the state of the connection in one sentence, on the PC the passphrase by hand, “Show demo data”, and in the demo showing death, a missile warning, a hit from the side and a ship with interdiction |
 | Program, Discord, Updates | on the PC only: network mode (with a warning you confirm), full screen, opening the dashboard when the program starts, actions, “Evaluate the game's Game.log”, monitor, connect tablet, diagnostics, measurement log (off by default, stays on this PC, no names, balance or location), how the credentials are stored, “Open setup”, plus “Set up Discord” and the updates |
@@ -665,7 +756,7 @@ two other devices of the series, Typ-79-A with a green picture tube and Typ-79-B
 | Contract | teletype, objectives, time left, client and name of the tracked contract |
 | Readings | the numbers and bars that belong to the sheet |
 | Quick commands | sixteen commands of the sheet and the emergency exit |
-| Account and network | balance, server, the game's frame rate, packet loss, session, state of the picture, plus Lock, Menu and Sound |
+| Account and network | balance, server, the game's frame rate, packet loss, session, state of the picture, plus Flight Recorder, Lock, Menu and Sound |
 
 In landscape Ship, Systems, Pilot and Environment are on the left, Sheet and Contract in the middle, Readings, Quick
 commands and Account on the right. In portrait the sheet is on top across the full width, the other windows below it
@@ -1118,6 +1209,28 @@ and `browser-profil` (a browser profile used only for the dashboard). Since 5.15
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
 
+
+## New in 5.21.0
+
+- **The flight recorder as a window of its own, in all three views.** The last minutes of your own flight data as 13
+  curves, next to a list of events with their time: missiles, hits, shields, faults, quantum travel, landing and
+  more. A tap on an event shows the values of that moment. Everything about it is under “Flight recorder”.
+- **The button is in the same place everywhere,** next to options and lock: in Classic in the header, in the
+  Leitstand on the right of the tab bar, in Typ-79-C in the window “Account and network”. It sends nothing to the
+  game and therefore also works with the lock on.
+- **After a death it appears by itself** and shows the recording up to the death as soon as the death scene is over.
+  To switch this off: “Show after death” in the window or in the options. Then a mark on the button reminds you.
+- **Selectable length:** options, “Flight recorder”: 1, 5 or 10 minutes. The default is 5.
+- **Saving as a report or an image.** “Save report” stores an HTML file with curves, events and readings, “Save
+  image” a PNG. Your character's name is not in them.
+- **The small flight recorder** in Classic and in the Leitstand now shows the whole chosen length. Until now it
+  was labelled “last 5 minutes” but only drew the last two. A tap on it opens the large window.
+- **Your data:** only what the game reports about your own ship and your own character is recorded. The recording
+  stays in the browser on your device, survives a reload, ends when the tab is closed and can be cleared at once in
+  the options. The program stores none of it, and none of it goes to the network.
+- **No all-clear without data:** if the game is silent for more than ten seconds, the window says “No data”. A
+  missile warning does not silently vanish then.
+- **Tested only with the rebuilt game.** How the real game times hits, shields and death will only show in a flight.
 
 ## New in 5.20.0
 
@@ -2247,11 +2360,73 @@ language, reduced combat view 156), stability (65 points), the pointer test in l
 partial-frame scenes in landscape. Not repeated on that state: the other scenes, portrait, fine resolution and the
 rest in the picture.
 
-Not tested: the pre-flight check (5.20) with the real game: whether it reports all weapons on the ground and does so
-in every situation, what it really leaves out at a seat without weapon control, whether “landed” arrives reliably in
-hangars and on landing pads, and whether the default limits fit (shields 95 and 50 percent, hull 99 and 75, hydrogen
-90 and 25, quantum 90 and 20, decoys and noise 99 and 25 percent of the reference). Also not tested: trading from 5.18
-with the real game: whether the measured duration from a real `Game.log` is right (I
+5.21.0 (the flight recorder as a window of its own in all three views: event list, curves, the recording up to the
+death, saving as a report and an image), tested in the test browser without a graphics card, with the sample data of
+the demo and against the rebuilt game. The rule without a browser (new tool `flugschreiber/flugschreiber.cjs`, 355
+points, with a set clock): the first packet and the first after a gap only note the state, one reading per second also
+across a reload, every kind of event with its lock time, the hits of a burst as one line, changing the vehicle, the
+game's event and health zero as one death, the recording up to the death with the last state before it, the session
+storage with strict checking (sample data never gets in), for how long the game has been silent, and an entry in the
+English dictionary for every text. The counter-check for it (new tool `flugschreiber/gegenprobe.cjs`): 83 faults built
+into the rule on purpose, one after the other, and the test detects each of them. Its first version let 14 of 72
+through, among them the hold time of the weapons message, the upper limit of the list, the order in the session
+storage and a viewed recording that was only remembered later. 19 check points were added for this. The path from the
+game to the window (new tool `flugschreiber/fenster.py`, 267 points: 82 per view plus 21 in English): Classic,
+Leitstand and Typ-79-C side by side, each with a rebuilt game and a program of its own. The view's button with a real
+mouse (in Typ-79-C the drawn spot), 13 curves with the game's values, closing with Esc and with a tap beside the
+window, closing and reopening at once, the missile warning with its warning band, the game falling silent in the
+middle of the warning and while the recording up to the death is open, events one after the other, the small flight
+recorder, reload and change of view, the options, death with the window appearing after the death scene (not earlier
+and not much later), saving as a report and an image, switch off, options open, already viewed, clearing, sample data
+and a phone held upright. Nothing went to the game, no page reports an error, the character's name is neither in the
+window nor in the report. Looked at on the picture: window, options, the recording up to the death and the upright
+phone in every view, the window in English too, a saved image, and the readings of a saved report line by line against
+its curves. Classic, header: measured against 5.15.1 in 33 window sizes and both languages (width of the page, room
+for the ship name and the line below it, position of the buttons). The page gets wider nowhere, no button sticks out.
+On large screens, landscape and portrait, and in small portrait windows nothing loses room; in small landscape windows
+the line below the ship name loses at most 39 pixels (less in English). One thing remains: in a window of 700 × 600
+pixels the ship name is cut off by about 20 pixels in both languages. Windows narrower than about 720 pixels and
+higher than about 520 pixels already scroll sideways in 5.15.1. Typ-79-C: the pointer test in landscape and portrait,
+259 points each, seven of them new (the button “Flight recorder” opens its window, also with the lock on, and sends
+nothing; under the open window the screen cannot be hit). On the combined state with 5.19.0 and 5.20.0, once after
+merging and all without a finding: the rule, the counter-check and the path from the game to the window (the numbers
+above), the tests of the program and the Windows build; looked at on the picture: the window, the options with the two
+new sections “Pre-flight check” and “Flight recorder”, the recording up to the death and the upright phone, all in
+every view. Typ-79-C: the pointer test (above), partial frame equals full frame across all 25 scenes in landscape,
+portrait and at fine resolution (2467 checks, 2368 intermediate frames, 7200 texture comparisons), rest in the picture
+across all 49 cases in landscape and portrait (9140 frames, 3075 of them skipped and compared, plus the upper limit of
+the frame rate), the direct reading path of the screen (twelve comparisons; it had not run since 5.19.0) and English
+across all 39 pictures. The neighbors in the same menu and the same bundle: the pre-flight check (rule 313 points, all
+three views 172 per language), the reduced combat view (rule 141, views 156), silent game and weapon total
+(`stabil/warnung.py`, 54 in both languages), the stability of Classic and Leitstand (65 points) and trading
+(`handel/rundreise.py`, 152 points). The backdrop (236 points) ran before merging and was not repeated afterwards. The
+chooser, the setup, resolution and graphics, the color schemes, the sounds, the figure and damage on the ship outline
+did not run: nothing about them has changed. These defects came out of testing and were fixed: when the window was
+closed and reopened in the same instant, it stood there empty and did not carry on, because the browser reports the
+closing late and the clean-up hit the new window; this showed in a single run of the browser test under load, could
+then be reproduced on purpose, and the test now stages the case in every view. The warning band “Missile incoming”
+vanished three seconds after the last data packet, which read like an all-clear; now it says “No data” after ten
+seconds (the rule since 5.15.2). After a reload of the page a second reading came at once within the same second. Next
+to the curves of the recording up to the death stood the last reading, a state up to one second old: the list already
+named the last hit, the number beside it did not yet; now it shows the state from the last data packet before the
+death. Whoever had already viewed the recording up to the death got it shown once more after the death scene. In
+Classic the labelled button took the room of the character's name in portrait format and up to 165 pixels of the line
+below the ship name in small landscape windows; there it now shows only its symbol. In the Leitstand the tab bar
+overflowed in English with the Interdiction tab, the Discord button and the new button at the same time; it now fits
+itself in two further steps. The classes of the window were at first named as briefly as classes of the views
+themselves and got in each other's way; they now begin with `f-`.
+
+Not tested: the flight recorder (5.21) with the real game: how it times hits, shields and death and whether the event
+list is right then; whether data still arrives after a death (otherwise the window says “No data for … s” after ten
+seconds); what it reports for “Weapons ready” with heat or an empty capacitor (the line “Weapons: x of y not ready”
+comes from that); whether the window appears at the right time after the death scene and for how long the screen of
+Typ-79-C stays dark afterwards. Also real tablets and phones (window sizes were tested in the test browser) and saving
+in browsers other than Chrome. Also not tested: the pre-flight check (5.20) with the real game: whether it reports all
+weapons on the ground and does so in every situation, what it really leaves out at a seat without weapon control,
+whether “landed” arrives reliably in hangars and on landing pads, and whether the default limits fit (shields 95 and
+50 percent, hull 99 and 75, hydrogen 90 and 25, quantum 90 and 20, decoys and noise 99 and 25 percent of the
+reference). Also not tested: trading from 5.18 with the real game: whether the measured duration from a real
+`Game.log` is right (I
 staged the lines for purchase and sale; they are read as before), whether the game and UEX write the places in a way
 that assigns a measured leg to its trading place (otherwise the estimate stays there), and whether what UEX says about
 automatic loading and container sizes matches what the terminals in the game really offer. How well the estimated
@@ -2340,6 +2515,13 @@ SC Cockpit has no server of its own, no ads and no usage statistics. The author 
   to choose the most recently played channel between LIVE and PTU. It does not open the file for that.
 - **Other players:** from the `Game.log`, SC Cockpit only evaluates what concerns you. It skips lines about other
   players' equipment without keeping anything (since 5.14.3).
+- **Flight recorder** (since 5.21): the recording of the last minutes contains only your own flight data and the events
+  derived from it. Its purpose is to show you what happened before a hit or a death. It lives in the browser's session
+  storage on the device that shows the view, not in the program and not in the profile. Anything older than the chosen
+  length (1, 5 or 10 minutes) drops out continuously, the recording up to the last death is kept for one hour at most.
+  All of it ends when the browser tab is closed, and at once with “Clear recording”. Only what you save yourself as a
+  report or an image reaches the disk. Those files stay until you delete them and do not name your character. None of
+  it is sent to anyone.
 - **Files:** settings, profiles, ledger, inventory, last location and logs are next to the program, or under `%APPDATA%\SC Cockpit`
   if it runs straight from the ZIP. They stay until you delete them. The log can contain addresses of devices in your home network.
 - **Credentials:** network key, a passphrase entered by hand, client secret and sign-in for Discord have been stored

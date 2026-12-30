@@ -380,6 +380,18 @@ Ab Werk liegt der Unterschied (im Mittel 3 Prozent mehr) unter der Schwankung zw
   (`vorflug.neu` in `optionen.js`). `teilbild.cjs` hat dafür die Szene `flug-gelandet`, `ruhe.cjs` die Fälle
   `still-flug-gelandet` und `ruhig-flug-gelandet`, `bedienung.cjs` einen eigenen Abschnitt. Die Demo steht nie am
   Boden: Ein Prüfwerkzeug setzt dafür `TYP79.DEMO.D.gelandet = true` und `D.raum = false`.
+- Flugschreiber (seit 5.21.0, Bausteine `FLUGSCHREIBER` und `FLUG` in `ui/flugschreiber.js`, siehe `ENTWICKLUNG.md`):
+  Die Regie füttert ihn je echtem Paket (`FLUG.neu` in `spur`, nach `QWARN.neu`) und je Ereignis des Spiels
+  (`FLUG.ereignis` in `ereignisse`). Sein Knopf ist das erste der vier Felder im Fenster „Konto und Netz“ (`KNOEPFE`
+  und `maleKonto` in `typ/c.js`, Stelle `knopf-flug`): Ein Tipp ruft über `vomGeraet('flug')` die Funktion `regie.flug`,
+  die `haupt.js` auf `FLUG.um()` setzt. Er zeigt nur an und geht darum auch mit Sperre. Solange eine Aufnahme „bis zum
+  Tod“ noch nicht angesehen ist, ist das Feld in der Warnfarbe gefüllt: `stand()` legt dazu `FLUG.wartet` als `V.flug`
+  in den Stand der Anzeige, das Fenster malt sich dann von selbst neu. Das Fenster des Flugschreibers ist kein Teil
+  des Schirms, sondern ein `dialog` der Seite über dem Bild, im Stil des Geräts (`body #flug` in `typ79.css`, die
+  Leitfarbe folgt dem Farbschema über `--ink`). Nach dem Tod blendet es sich nach der Todesszene ein (`verzug` in
+  `haupt.js`: 7,2 Sekunden, mit „Bewegung reduzieren“ 6,6), in den Prüfwerkzeugen nicht (siehe „Prüfen“). Es steht
+  dann über dem dunklen Schirm: Solange die Röhren nach dem Tod aus sind, ist auf dem Schirm nichts zu treffen, auch
+  der Knopf nicht. Die Optionen (Taste M, „Flugschreiber öffnen“) gehen in dieser Zeit weiter.
 - Keine Ansicht sendet von selbst einen Befehl an das Spiel. Gesendet wird nur in `Regie.sende`, und nur aus einem Tipp
   des Spielers: eine Aktion je Tipp. Notausstieg, Schleudersitz und „Fracht abwerfen“ lösen erst aus, wenn die Taste
   gehalten wurde (`halten` am Blatt, die Dauer misst das Gerät auf der Uhr der Engine).
@@ -494,9 +506,10 @@ Fast alles liegt in `pruefwerkzeug/typ79` und läuft mit Node und Playwright geg
 
 | Werkzeug | Was es tut |
 |---|---|
-| `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse, Farbschema |
+| `bild.cjs` | Standbilder mit von Hand gestellter Uhr, einzeln oder als Folge (`blaetter.json`: alle Blätter, `ereignisse.json`: Raketenalarm, Sprungabbruch, Sperre, ohne Fahrzeug, Laufschrift, Störung an einem Bauteil, Kulisse, Tod, Optionen, Flugschreiber). Schalter für Bildschirmgröße (auch hochkant), Sprache, Gütestufe, Bewegung reduzieren, Kulisse, Farbschema |
 | `englisch.py` | englischer Durchlauf: meldet Unübersetztes, halb Übersetztes und Gekürztes |
-| `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), die Zeile „Soll merken“ des Vorflugchecks, Todesbild |
+| `bedienung.cjs` | Bedienprobe mit echtem Zeiger, quer und hochkant: ein Tipp eine Aktion, Halten, Sperre, Blattwechsel unter dem Finger, Tastatur, Reiter mit Moduswechsel, das große Banner auf jedem Blatt (nichts Berührbares darunter, Listenzeilen rücken mit), die Zeile „Soll merken“ des Vorflugchecks, Todesbild, der Knopf des Flugschreibers (öffnet auch mit Sperre, sendet nichts, unter dem offenen Fenster ist der Schirm nicht zu treffen) |
+| `../flugschreiber/fenster.py` | der Flugschreiber in allen drei Ansichten mit echten Daten vom nachgebauten Spiel. Für Typ-79-C: Der gezeichnete Knopf öffnet das Fenster, Kurven und Ereignisse, Einblenden nach der Todesszene, Speichern, Optionen, Englisch, und dass sich auf dem Prüfstand (`window.PROBE`) nichts von selbst einblendet |
 | `aufloesung.cjs` | Auswahl „Auflösung“ und „Grafik“ in den Optionen auf einem WQHD- und einem 4K-Bildschirm: Größe des Bilds, Knopf, Profil und die Zeile mit der Größe. Dazu die Kantenglättung: ab Werk aus, das Häkchen glättet nur das Bild des Gehäuses, es entsteht dabei genau einmal neu, und die Wahl steht im Profil |
 | `teilbild.cjs` | Teilbild gleich Vollbild: lässt das Gerät malen wie im Betrieb und vergleicht nach jedem Bild Punkt für Punkt, ob die Zeichnung einem ganz neu gemalten Bild gleicht und ob auf der Grafikkarte dasselbe liegt. 25 Szenen mit Eingriffen (Tippen, Halten, Laufschrift, neuer Auftrag, Farbwechsel, Bewegung reduzieren, eine Warnschwelle der reduzierten Kampfansicht, ein Sprung im reduzierten Turret, „Soll merken“ und eine Grenze des Vorflugchecks). Einmal quer, einmal hochkant, einmal fein laufen lassen, nach jeder Änderung am Malen |
 | `schirmbild.cjs` | der direkte Leseweg des Schirms (`matFein`) gegen den Weg über die verkleinerten Kopien: dasselbe Bild auf den Wert genau, quer, hochkant und in Full HD, mit Gegenprobe |
@@ -516,7 +529,10 @@ Uhr an: `engine.einzelbild(t)` zeichnet genau ein Bild zur Zeit `t`. `window.PRO
 eigene Bildschleife und mit fester Gütestufe, `PROBE.glatt` schaltet dabei die Kantenglättung ein, `window.SCHNELL`
 überspringt die Wartezeiten des Einschaltens. Unter `PROBE` schweigt die Kulisse der Laufschrift,
 `PROBE.kulisse = Saat` schaltet sie mit festem Zufall ein. Ebenso steht unter `PROBE` die Veränderung des Rumpfs in der
-reduzierten Kampfansicht fest, auf null oder auf `PROBE.gang` (Prozentpunkte), weil sie an der echten Uhr hängt. Mit `FILM` malt das Gerät jedes Bild ganz neu, mit
+reduzierten Kampfansicht fest, auf null oder auf `PROBE.gang` (Prozentpunkte), weil sie an der echten Uhr hängt. Und
+der Flugschreiber blendet sich unter `PROBE` nach dem Tod nicht von selbst ein (er liefe nach der Wanduhr, während
+die Probe die Uhr des Geräts stellt, und läge dann über den Bildern), `PROBE.flug = true` lässt es zu. Mit `FILM` malt
+das Gerät jedes Bild ganz neu, mit
 `FILM.teilweise` trotz gestellter Uhr in Stücken wie im Betrieb.
 
 Stolpersteine: Zwei Läufe im selben Profil stören einander, weil sich Seiten eines Profils gegenseitig neu laden. Die

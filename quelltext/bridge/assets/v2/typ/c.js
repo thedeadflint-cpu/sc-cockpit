@@ -49,6 +49,7 @@ const FLUG_BAND = 78;  // Flug: Breite der Bänder für Höhe und Steigrate
 const FLUG_RAND = 105; // Flug: Platz je Seite für ein Band samt Abstand, dazwischen liegen der Kompassring und ein großes Banner
 const ZEILE = 19;      // Zeilenabstand der Laufschrift
 const STUFE = { hoch: 'Hoch', mittel: 'Mittel', sparsam: 'Sparsam' };
+const KNOEPFE = ['flug', 'sperre', 'menue', 'ton'];   // Knöpfe im Fenster „Konto und Netz“, von links (knopfOrt, maleKonto)
 
 export class TypC extends Typ {
   constructor(engine) {
@@ -139,7 +140,8 @@ export class TypC extends Typ {
   reiterOrt(i) { const q = this.L.reiter; return { x: q.x + (i % q.je) * q.b, y: q.y + Math.floor(i / q.je) * (q.h + 4), w: q.b - 2, h: q.h }; }
   tastenOrt(i) { const R = this.L.F.befehle, w = (R.w - 26) / 2; return { x: R.x + 10 + (i % 2) * (w + 6), y: R.y + 26 + (i >> 1) * 39, w, h: 35 }; }
   notOrt() { const R = this.L.F.befehle; return { x: R.x + 10, y: R.y + 340, w: R.w - 20, h: 38 }; }
-  knopfOrt(i) { const R = this.L.F.konto, w = (R.w - 28) / 3; return { x: R.x + 10 + i * (w + 4), y: R.y + R.h - 44, w, h: 34 }; }
+  // Die vier Knöpfe im Fenster „Konto und Netz“: Flugschreiber, Sperre, Menü, Ton
+  knopfOrt(i) { const R = this.L.F.konto, w = (R.w - 32) / 4; return { x: R.x + 10 + i * (w + 4), y: R.y + R.h - 44, w, h: 34 }; }
   herzOrt() { const R = this.L.F.pilot; return { x: R.x + 10, y: R.y + 25, w: this.herz.w + 4, h: 66 }; }
   // Feld im Fenster „Konto und Netz“ für die vier Zeilen, die sich laufend ändern (Server, Client, Paket, Bild)
   taktOrt() { const R = this.L.F.konto; return { x: R.x + 9, y: R.y + 76, w: R.w - 18, h: 58 }; }
@@ -185,7 +187,7 @@ export class TypC extends Typ {
     this.tastenFl = [];
     for (let i = 0; i < 16; i++) { const q = this.tastenOrt(i); this.tastenFl.push(r.flaeche('taste-' + i, q.x, q.y, q.w, q.h, () => { const k = this.V.tasten[i]; if (k && !k.halten) this.rufe('taste', i); })); }
     const n = this.notOrt(); this.notFl = r.flaeche('not', n.x, n.y, n.w, n.h, null);
-    ['sperre', 'menue', 'ton'].forEach((id, i) => { const q = this.knopfOrt(i); r.flaeche('knopf-' + id, q.x, q.y, q.w, q.h, () => this.rufe(id)); });
+    KNOEPFE.forEach((id, i) => { const q = this.knopfOrt(i); r.flaeche('knopf-' + id, q.x, q.y, q.w, q.h, () => this.rufe(id)); });
     this.legeListen();
   }
   // Berührbare Stellen der Listen: Sie rücken mit dem Blatt, wenn es einem großen Banner Platz macht
@@ -757,7 +759,10 @@ export class TypC extends Typ {
     const R = this.L.F.konto, V = this.V, b = R.w - 20;
     this.t(R.x + 10, R.y + 36, G('Kontostand') + ' AUEC', 9.5, C.mittel, { sperr: 1.6, max: b });
     this.t(R.x + 10, R.y + 68, zahl(W.konto) ? NF0.format(W.konto) : '--', 30, zahl(W.konto) ? C.weiss : C.matt, { max: b });
-    [['sperre', G('Sperre'), G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre, C.warn], ['menue', G('Menü'), G('Optionen'), false], ['ton', G('Ton'), G(V.ton ? 'Ein' : 'Aus'), V.ton, C.flaeche]].forEach(([id, name, text, an, farbe], i) => {
+    // Der Flugschreiber steht vorn und ist gefüllt, solange eine Aufnahme „bis zum Tod“ noch niemand angesehen hat
+    const K = { flug: [G('Flug'), G('Schreiber'), V.flug, C.warn], sperre: [G('Sperre'), G(V.sperre ? 'Gesperrt' : LX('Frei', 'Unlocked')), V.sperre, C.warn], menue: [G('Menü'), G('Optionen'), false], ton: [G('Ton'), G(V.ton ? 'Ein' : 'Aus'), V.ton, C.flaeche] };
+    KNOEPFE.forEach((id, i) => {
+      const [name, text, an, farbe] = K[id];
       const { x, y, w, h } = this.knopfOrt(i), druck = this.gedrueckt('knopf-' + id), voll = an ? { fett: 0.6 } : null;
       if (an) Z.flaeche(x, y, w, h, druck ? C.hell : farbe); else Z.kasten(x, y, w, h, druck ? C.hell : C.matt, 1);
       this.t(x + 7, y + 13, name, 9.5, an ? '#000' : C.mittel, { sperr: 1.2, gewicht: 700, max: w - 14, ...voll }); this.t(x + 7, y + 28, text, 11.5, an ? '#000' : C.hell, { sperr: 0.8, gewicht: 700, max: w - 14, ...voll });

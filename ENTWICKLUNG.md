@@ -72,7 +72,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Module ohne Bündler, eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Leistung, Prüfwerkzeuge und was
   Version 2 noch nicht kann, stehen in `quelltext/v2/LIESMICH.md`.
 - Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
-  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`), gelten damit auch für Typ 79.
+  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`, `FLUGSCHREIBER`), gelten damit auch für Typ 79.
   Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
 - Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
   (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
@@ -253,6 +253,57 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   lange Fassung abschneiden. Aufzählungen kürzt `VORFLUG.namen` auf höchstens 32 Zeichen (`BREIT`): so viele Namen,
   wie passen, der Rest als Zahl, die ganze Liste steht in `voll`. Geprüft wird die Regel ohne Browser mit
   `pruefwerkzeug/vorflug/vorflug.cjs`, der Weg vom Spiel bis ins Bild mit `vorflug/ansichten.py`.
+- Flugschreiber (seit 5.21.0): `ui/flugschreiber.js`, im gemeinsamen Teil aller drei Ansichten (`build.py` hängt die
+  Datei an das Bündel mit Trading, Inventar und Optionen). Zwei Bausteine: `FLUGSCHREIBER` ist die Regel ohne Fenster
+  und ohne Profil (ein Messpunkt je Sekunde in der Reihenfolge von `FELDER`, Ereignisse als `{t, k, a, p}`, die
+  Aufnahme bis zum Tod, der Sitzungsspeicher `sccFlug`), `FLUG` ist das Fenster über der Ansicht (`dialog#flug`),
+  das Einblenden nach dem Tod und das Speichern. Die Regeln für Ereignisse stehen in `pruefe()` und sind im Kopf der
+  Datei beschrieben: Das erste Paket und das erste nach einer Lücke merken nur den Stand, von den Warnleuchten zählen
+  nur rote Störungen, was flattern kann, hat eine Sperrzeit, und was in Salven kommt, wächst zu einer Zeile zusammen.
+  Der Text eines Ereignisses entsteht erst beim Zeigen (`TEXT`), in der Sprache der Ansicht.
+  - Ohne Daten keine Entwarnung, wie in den Ansichten selbst (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
+    nennt, wie lange das Spiel schon schweigt (Menü und Ladebild zählen nicht als Daten). Über `STILLE` (zehn
+    Sekunden, dieselbe Frist wie `LEUCHTEN.STILL`) zeigt das Fenster statt des Warnbands „Rakete im Anflug“ das Band
+    „Keine Daten“ (`.f-m.f-alt`), und die Unterzeile nennt, seit wann. Bei der Aufnahme bis zum Tod gehört die
+    Unterzeile dem Tod: Dort nennt das Band die Dauer selbst („Keine Daten seit 12 s“), damit niemand „Keine Daten“
+    auf die Aufnahme bezieht.
+  - Neben den Kurven steht der letzte Messpunkt, bei der Aufnahme bis zum Tod aber `tod.w`: der Stand aus dem letzten
+    Datenpaket vor dem Tod in der Form eines Messpunkts (`todwerte()`). Der letzte Messpunkt kann eine Sekunde alt
+    sein und widerspräche dann der Liste, die den letzten Treffer schon nennt. Endeten die Schiffsdaten in den zehn
+    Sekunden vor dem Tod, gelten die letzten Werte dieses Schiffs, das die Aufnahme auch nennt. `w[0]` ist die Zeit
+    des Standes. In die Kurven geht er nicht ein, dort bleibt es bei einem Messpunkt je Sekunde.
+  - Der Browser meldet das Schließen des Fensters (`close`) verzögert. Wird es im selben Augenblick wieder geöffnet
+    (der Wecker nach der Todesszene trifft den Tipp auf „Schließen“), kommt die Meldung erst danach: Das Aufräumen
+    in diesem Ereignis prüft darum zuerst `dlg.open` und lässt ein schon wieder offenes Fenster unberührt. Wer dort
+    etwas ergänzt, hält sich daran.
+  - Eine Ansicht schließt sich so an: je Datenpaket `FLUG.neu(f, demo)` nach `LEUCHTEN.neu` und `QWARN.neu`, je
+    Ereignis des Spiels `FLUG.ereignis(art, demo)` (nur live, nicht für nachgereichte), ihr Knopf ruft `FLUG.um()`, und
+    einmal `FLUG.start({verzug, knopf, selbst})`: `verzug()` nennt die Dauer ihrer Todesszene in Millisekunden,
+    `knopf(wartet)` setzt die Marke am Knopf. Der Knopf steht in jeder Ansicht als erster bei Sperre und Optionen
+    (Klassik `#recBtn`, Leitstand `#lsRec`, Typ-79-C die Stelle `knopf-flug` im Fenster „Konto und Netz“). Er zeigt nur
+    an und geht darum auch mit Sperre. In Klassik trägt er in den Anordnungen `L-mquer` und `L-hoch` nur sein Symbol
+    (`#recBtn span` ist dort ausgeblendet): Dort teilt sich die Kopfzeile die Breite mit dem Schiffsnamen und der Zeile
+    darunter, und beschriftet nahm der Knopf dieser Zeile den Platz (gemessen gegen 5.15.1 in 33 Fenstergrößen).
+  - Was der Flugschreiber nie tut: etwas an das Spiel senden, etwas ins Netz oder ins Profil schreiben (dort stehen
+    nur `flugschreiber.dauer` und `flugschreiber.tod`), Beispieldaten der Demo im Sitzungsspeicher ablegen, den Namen
+    der Figur in eine gespeicherte Datei schreiben, eine gespeicherte Datei wieder einlesen. Das Letzte ist Absicht:
+    Die Datei eines anderen Spielers zeigte fremde Telemetrie, und die Bedingungen von CIG erlauben nur die Anzeige
+    der eigenen Daten (`lizenzen/Telemetrie-SDK-LICENSE-CIG.txt`, Abschnitte 4 und 5). Gelesen wird der
+    Sitzungsspeicher streng (`lade`): Was nicht genau die erwartete Form hat, bleibt draußen. Namen aus dem Spiel
+    (Schiff, Ort, Ziel) laufen überall durch `esc`, im Fenster wie im Bericht.
+  - Aussehen: Das Gerüst und die Maße bringt `flugschreiber.js` mit, Farben und Schrift setzt das Stylesheet der
+    Ansicht über `--f-bg`, `--f-fg`, `--f-ak`, `--f-dm`, `--f-ln`, `--f-rt` und `--f-ge` (`body #flug{…}` in
+    `klassik.html`, `leitstand.css`, `typ79.css`). Die Klassen des Fensters beginnen mit `f-`, weil die Ansichten
+    eigene kurze Klassen ohne Vorsilbe haben. Eine Farbe, die Klassik für das Fenster neu einführt, braucht einen
+    Eintrag in `leitstand/farben.json`, sonst warnt `build.py`.
+  - Der kleine Flugschreiber von Klassik (Fenster `rec`) und Leitstand (Feld `f:rec`) liest seine vier Kurven aus
+    `FLUGSCHREIBER.reihe(feld, 120)`. `QWARN.abZahl` zählt jeden erkannten Abbruch, auch bei abgeschalteter Warnung:
+    Daraus macht der Flugschreiber „Quantensprung abgebrochen“.
+  - Prüfstände: In den Prüfwerkzeugen von Typ-79-C (`window.PROBE`) blendet sich das Fenster nach dem Tod nicht von
+    selbst ein, damit jedes Bild wiederholbar bleibt (`selbst` in `v2/haupt.js`, `PROBE.flug = true` lässt es zu). Ein
+    Prüfwerkzeug für Klassik oder Leitstand, das einen Tod vorführt und danach weiterarbeitet, stellt vorher
+    `FLUG.c.tod = false`. Geprüft wird die Regel ohne Browser mit `pruefwerkzeug/flugschreiber/flugschreiber.cjs`, der
+    Weg vom Spiel bis ins Fenster mit `pruefwerkzeug/flugschreiber/fenster.py`.
 - Seit 5.8 haben Schiffe mit Quantum-Störgerät (Snare, Dampener) oder EMP eine eigene Anzeige. Welche das sind und was
   ihre Geräte ab Werk leisten, steht in `schiffe.json` (Felder `qig` und `emp`). `werkzeug/daten_bauen.py` liest beides
   aus den Spieldaten; mit `--geraete` trägt es nur diese zwei Felder in die vorhandene Tabelle ein und lässt alles andere
@@ -290,8 +341,9 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Die Optionen sind seit 5.13.0 ein gemeinsames Menü für alle drei Ansichten: der Baustein `OPT` in `ui/optionen.js`
   (Leiste am rechten Rand, Sprungleiste, Abschnitte in fester Reihenfolge: Profil, Sprache, Ansicht, Fenster,
-  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Testfunktionen, Verbindung und Demo,
-  Programm, Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur, was sie selbst hat, und wie
+  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Vorflugcheck, Flugschreiber,
+  Testfunktionen, Verbindung und Demo, Programm, Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an
+  und liefert nur, was sie selbst hat, und wie
   ihre Werte gelesen und gesetzt werden: Klassik und Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in
   `v2/optionen.js` (dort fehlen Fenster, Anordnung und Automatischer Wechsel). Ein Schalter, den alle haben sollen,
   kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,

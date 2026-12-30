@@ -76,6 +76,10 @@ There is no bundler. The browser loads the modules one by one (ES modules), thre
 - No all-clear without data. If the game has been silent for more than ten seconds (`datenAlt()` in
   `daten/modell.js`), the missile warner and the warning-light line say “No data” instead of “No threat” and “No
   warning light on”.
+- The flight recorder (since 5.21.0, `ui/flugschreiber.js`, see `DEVELOPMENT.md`) is fed by the director per real
+  packet and per game event. Its button is the first of the four fields in the window “Account and network”
+  (`knopf-flug`); it only displays and therefore also works with the lock on. Its window is a `dialog` of the page
+  above the picture, styled in `typ79.css`.
 
 The complete rules, the way a frame is produced (painting in pieces, uploading only changed areas, skipping frames
 that would be identical) and the measured performance are in the German guide.
@@ -90,6 +94,8 @@ modules including their imports, fonts, preview pictures and the profile.
 For test scripts the page exposes `window.TYP79` (`engine`, `regie`, `W`, `DEMO`, `bereit`). `window.FILM` stops the
 clock: `engine.einzelbild(t)` draws exactly one frame at time `t`. Under `window.PROBE` the change of the hull in the
 reduced combat view is fixed, to zero or to `PROBE.gang` (percentage points), because it depends on the real clock.
+Likewise the flight recorder does not appear by itself after a death under `window.PROBE`, so that pictures stay
+repeatable; `PROBE.flug = true` allows it.
 The demo never stands on the ground: a test tool sets `TYP79.DEMO.D.gelandet = true` and `D.raum = false` for the
 pre-flight check.
 
