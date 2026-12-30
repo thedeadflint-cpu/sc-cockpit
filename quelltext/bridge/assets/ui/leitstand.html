@@ -2859,18 +2859,28 @@ const ABWEHR = {
    beste Näherung. wahl: 'zone' = nur dort, 'immer', 'aus'. Gefragt wird, wenn das Schiff seit zwei Sekunden steht, etwas
    fehlt, der Spieler nicht „Später“ gewählt hat und er Pilot ist (nicht als Schütze oder Besatzung; fehlt die Rolle, wird
    gefragt). Nach drei Sekunden in der Luft beginnt alles von vorn. Die Ansicht ruft neu() einmal je Datenpaket und zeigt nur
-   an: Gewartet wird im Spiel. */
+   an: Gewartet wird im Spiel.
+   Wasserstoff (seit 5.21.1): Mit abgeschaltetem Kraftwerk oder Triebwerk meldet das Spiel einen fast leeren Tank, gleich was
+   darin ist, und beim Abschalten fällt der Wert schon kurz davor. h2() gibt den Anteil darum nur bei laufendem Schiff her und
+   einen Wert unter 25 % erst, wenn er drei Sekunden steht. Sonst undefined: Dann weiß es niemand. */
 const WARTUNG = {
-  seit: 0, luft: 0, weg: false,
+  seit: 0, luft: 0, weg: false, tief: 0, TIEF: 3000, // tief: seit wann der Wasserstoff bei laufendem Schiff unter 25 % steht
   TEILE: [['pwr', () => LX('Energie', 'Power')], ['cool', () => 'Kühlung'], ['thr', () => 'Triebwerke'], ['wpn', () => 'Waffen'], ['shld', () => 'Schildgeneratoren'], ['qdrv', () => 'Quantum-Antrieb'], ['radr', () => 'Radar']],
-  leer() { this.seit = 0; this.luft = 0; this.weg = false; },
+  leer() { this.seit = 0; this.luft = 0; this.weg = false; this.tief = 0; },
   spaeter() { this.weg = true; },
+  laeuft(vs) { const p = vs && vs.power; return !p || (p.powerplants !== false && p.engines !== false); },
+  h2(vs, ins) {
+    const v = ins ? ins.hydrogenFuel : undefined, n = v === undefined || v === null ? NaN : Number(v);
+    if (!Number.isFinite(n) || !this.laeuft(vs)) return undefined;
+    return n < 0.25 && this.tief && performance.now() - this.tief < this.TIEF ? undefined : n;
+  },
   // Antwort: {gelandet, bedarf, zeigen}
   neu(f, sd, wahl) {
     const vs = f && f.vehicle && f.vehicle.state || null, fl = vs && vs.flight || null, ins = fl && fl.instruments || null, a = f && f.actor && f.actor.state || null, jetzt = performance.now();
     const gelandet = !!(fl && fl.state && fl.state.isLanded) && (Number(ins && ins.speed) || 0) < 2;
     if (gelandet) { if (!this.seit) this.seit = jetzt; this.luft = 0; }
     else { if (!this.luft) this.luft = jetzt; if (jetzt - this.luft > 3000) { this.seit = 0; this.weg = false; } }
+    if (vs && this.laeuft(vs) && ins && Number(ins.hydrogenFuel) < 0.25) { if (!this.tief) this.tief = jetzt; } else this.tief = 0;
     const bedarf = this.bedarf(vs, ins, f && f.weapons, sd), rolle = a && typeof a.crewRole === 'string' ? a.crewRole.replace(/^ACTOR_CREW_ROLE_/, '') : 'UNSPECIFIED';
     const hier = wahl === 'immer' || (wahl !== 'aus' && !!(a && a.location && a.location.armisticeZone));
     return {gelandet, bedarf, zeigen: hier && gelandet && jetzt - this.seit > 2000 && !this.weg && bedarf.length > 0 && (rolle === 'PILOT' || rolle === 'UNSPECIFIED')};
@@ -2880,7 +2890,7 @@ const WARTUNG = {
     const aus = [], z = v => { if (v === undefined || v === null) return undefined; const n = Number(v); return Number.isFinite(n) ? n : undefined; }, pz = v => Math.round(Math.max(0, Math.min(1, v)) * 100) + ' %';
     if (!vs) return aus;
     const hp = z(vs.health); if (hp !== undefined && hp < 0.995) aus.push(['Rumpf', pz(hp), hp < 0.5 ? 'r' : 'a']);
-    const h2 = z(ins && ins.hydrogenFuel); if (h2 !== undefined && h2 < 0.9) aus.push(['Wasserstoff', pz(h2), h2 < 0.2 ? 'r' : '']);
+    const h2 = this.h2(vs, ins); if (h2 !== undefined && h2 < 0.9) aus.push(['Wasserstoff', pz(h2), h2 < 0.2 ? 'r' : '']);
     const qf = z(ins && ins.quantumFuel); if (qf !== undefined && qf < 0.9) aus.push(['Quantum', pz(qf), qf < 0.15 ? 'r' : '']);
     const an = LEUCHTEN.meld(vs);
     if (an) { const schlecht = this.TEILE.filter(([k]) => /MINOR|MAJOR/.test(String(an[k] || ''))).map(([, name]) => name()); if (schlecht.length) aus.push(['Störungen', schlecht.join(', '), 'a']); }
@@ -3008,7 +3018,10 @@ const VORFLUG = {
     const anteil = (k, v) => { if (v !== undefined) zu(k, pz(v) + ' %', this.stufe(k, pz(v))); };
     // Schilde: nur, wenn das Schiff welche hat. Sind die Generatoren aus, ist das rot, gleich was der Füllstand sagt.
     if (vs.shields) { if (pw && pw.shieldGenerators === false) zu('schild', 'aus', 2); else anteil('schild', z(vs.shields.level)); }
-    anteil('rumpf', z(vs.health)); anteil('h2', z(ins && ins.hydrogenFuel)); anteil('qt', z(ins && ins.quantumFuel));
+    anteil('rumpf', z(vs.health));
+    // Wasserstoff: Ist das Schiff aus, steht die Zeile ohne Wertung da (Regel in WARTUNG)
+    if (z(ins && ins.hydrogenFuel) !== undefined) { const h = WARTUNG.h2(vs, ins); if (h === undefined) zu('h2', 'unbekannt', -1); else anteil('h2', h); }
+    anteil('qt', z(ins && ins.quantumFuel));
     // Waffen gegen das gemerkte Soll: Fehlt eine, ist das rot. Sind es nur mehr als gemerkt, gelb.
     const ist = this.waffen(w), ges = ist.reduce((a, x) => a + x[1], 0);
     if (!meldet) zu('waffen', 'nicht gemeldet', -1);
@@ -4720,10 +4733,13 @@ const OPT = (() => {
    Die Regeln für Ereignisse stehen in pruefe(). Leitlinien: Das erste Paket und das erste nach einer Lücke merken nur den Stand,
    denn was sich davor geändert hat, hat keinen Zeitpunkt. Von den Warnleuchten der Anlagen zählen nur Störungen (rot), nicht die
    gelben Hinweise: Die setzt das Spiel oft ohne erkennbaren Grund. Schilde zählen nicht, solange der NAV-Modus oder ein
-   abgeschalteter Generator sie ohnehin herunterfährt. Was flattern kann, hat eine Sperrzeit, und was in Salven kommt (Treffer,
+   abgeschalteter Generator sie ohnehin herunterfährt. Was nur das Ein- und Ausschalten des Schiffs mit sich bringt, zählt
+   auch nicht (seit 5.21.1, nach den ersten Aufnahmen vom echten Spiel): Eine Störung muss fünf Sekunden stehen, außer nach
+   einem Treffer oder Rumpfschaden, der Wasserstoff gilt nur bei laufendem Schiff, und der Bestand an Gegenmaßnahmen darf sich
+   nach dem Einsteigen fünf Sekunden lang setzen. Was flattern kann, hat eine Sperrzeit, und was in Salven kommt (Treffer,
    Rumpfschaden, Täuschkörper), wächst zu einer Zeile zusammen. */
 const FLUGSCHREIBER = {
-  MERK: 'sccFlug', MAX_E: 400, NACH: 3000, STILLE: 10000, TOD_BLEIBT: 3600000, DAUERN: [60, 300, 600],
+  MERK: 'sccFlug', MAX_E: 400, NACH: 3000, STILLE: 10000, TOD_BLEIBT: 3600000, STEHT: 5000, SCHLAG: 10000, TIEF: 3000, SETZT: 5000, DAUERN: [60, 300, 600],
   FELDER: ['t', 'spd', 'boost', 'g', 'alt', 'hull', 'sh', 'shMin', 'gun', 'wr', 'wn', 'dec', 'noi', 'pw', 'hp', 'sfps', 'ping'],
   ANLAGEN: ['pwr', 'cool', 'thr', 'wpn', 'shld', 'qdrv', 'radr'],
   STROM: ['powerplants', 'engines', 'weapons', 'coolers', 'lifeSupport', 'gravityGenerators', 'sensors', 'shieldGenerators', 'shieldEmitters'],
@@ -4841,16 +4857,21 @@ const FLUGSCHREIBER = {
     return L;
   },
 
-  // Der Stand, gegen den das nächste Paket geprüft wird
+  // Läuft das Schiff? Mit abgeschaltetem Kraftwerk oder Triebwerk meldet das Spiel fast leeren Wasserstoff, gleich was im Tank ist.
+  laeuft(L) { return L.kw !== false && L.tr !== false; },
+  // Der Stand, gegen den das nächste Paket geprüft wird. rot: seit wann eine Störung steht, die noch nicht in der Liste ist.
+  // schlag: der letzte Treffer oder Rumpfverlust. h2: 0 scharf, 1 gemeldet (wieder scharf ab 25 %), 2 Schiff war aus (scharf,
+  // sobald der Wert bei laufendem Schiff wieder über 20 % stand). h2T: seit wann der Wert unten ist. cmBis: bis dahin setzt sich der Bestand.
   merke(L, jetzt) {
-    return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, hit: L.hit, prox: L.prox, stoer: L.stoer, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, land: L.land, kw: L.kw, tr: L.tr,
+    return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, hit: L.hit, prox: L.prox, stoer: L.stoer, rot: {}, schlag: 0, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, land: L.land, kw: L.kw, tr: L.tr,
       sf: L.fl.map(x => ({a: x !== null && x >= 50, b: x !== null && x >= 10})), hull: L.hull, minus: 0, minusT: 0, plus: 0, plusT: 0, wLog: L.wn === null ? null : L.wn - L.wr, wKand: L.wn === null ? null : L.wn - L.wr, wSeit: jetzt,
-      dec: L.dec, noi: L.noi, h2: L.h2 !== null && L.h2 <= 20, qf: L.qf !== null && L.qf <= 15, hp: L.hp, hpMinus: 0, hpT: 0, o2: L.o2 !== null && L.o2 <= 30, sfps: L.sfps !== null && L.sfps < 8, ping: L.ping !== null && L.ping > 250, sperre: {}};
+      dec: L.dec, noi: L.noi, cmBis: 0, h2: !this.laeuft(L) ? 2 : L.h2 !== null && L.h2 <= 20 ? 1 : 0, h2T: 0, qf: L.qf !== null && L.qf <= 15, hp: L.hp, hpMinus: 0, hpT: 0, o2: L.o2 !== null && L.o2 <= 30, sfps: L.sfps !== null && L.sfps < 8, ping: L.ping !== null && L.ping > 250, sperre: {}};
   },
   // Sperrzeit: wahr höchstens einmal je ms
   darf(Z, k, ms, t) { const v = Z.sperre[k]; if (v !== undefined && t >= v && t - v < ms) return false; Z.sperre[k] = t; return true; },
   // Ein Ereignis eintragen. Mit fass wächst die letzte Zeile derselben Art, wenn ihre letzte Ergänzung höchstens fass ms her ist
-  // und sie höchstens lang ms alt: wie(alt, neu) macht aus beiden Angaben eine.
+  // und sie höchstens lang ms alt: wie(alt, neu) macht aus beiden Angaben eine. Ein t in der Vergangenheit kommt an seinen
+  // Platz: Die Liste bleibt nach der Zeit sortiert.
   melde(k, a, p, t, fass, lang, wie) {
     const E = this.e;
     if (fass) for (let i = E.length - 1; i >= 0 && i >= E.length - 12; i--) {
@@ -4861,7 +4882,8 @@ const FLUGSCHREIBER = {
     }
     const x = {t, k, a};
     if (p) x.p = p;
-    E.push(x);
+    let i = E.length; while (i > 0 && E[i - 1].t > t) i--;
+    E.splice(i, 0, x);
     if (E.length > this.MAX_E) E.splice(0, E.length - this.MAX_E);
     this.rev++;
     return x;
@@ -4873,7 +4895,7 @@ const FLUGSCHREIBER = {
       // Fahrzeug betreten, verlassen oder gewechselt: Alles am Fahrzeug beginnt neu, Figur und Server laufen weiter
       if (Z.kl) this.melde('ohne', 0, [Z.schiff], jetzt);
       if (L.kl) this.melde('schiff', 0, [L.schiff], jetzt);
-      Z = this.z = Object.assign(this.merke(L, jetzt), {hp: Z.hp, hpMinus: Z.hpMinus, hpT: Z.hpT, o2: Z.o2, sfps: Z.sfps, ping: Z.ping, sperre: Z.sperre});
+      Z = this.z = Object.assign(this.merke(L, jetzt), {hp: Z.hp, hpMinus: Z.hpMinus, hpT: Z.hpT, o2: Z.o2, sfps: Z.sfps, ping: Z.ping, sperre: Z.sperre, cmBis: jetzt + this.SETZT});
     }
     else if (L.kl) {
       // Raketenwarnung: Anstieg sofort, Entwarnung erst nach anderthalb Sekunden Ruhe
@@ -4885,7 +4907,15 @@ const FLUGSCHREIBER = {
       Z.hit = L.hit;
       if (L.prox && !Z.prox && this.darf(Z, 'nah', 8000, jetzt)) this.melde('nah', 1, null, jetzt);
       Z.prox = L.prox;
-      for (const k of this.ANLAGEN) if (L.stoer[k] && !Z.stoer[k] && this.darf(Z, 's' + k, 20000, jetzt)) this.melde('stoer', 2, [k], jetzt);
+      // Störungen: Beim Hochfahren, beim Umschalten der Energie und beim Wechsel des Flugmodus leuchten Anlagen kurz rot. Darum
+      // zählt eine Störung erst, wenn sie fünf Sekunden steht, dann mit der Uhrzeit ihres Beginns. Nach einem Treffer oder
+      // Rumpfverlust in den letzten zehn Sekunden zählt sie sofort.
+      if (L.hit || (L.hull !== null && Z.hull !== null && L.hull < Z.hull)) Z.schlag = jetzt;
+      const getroffen = Z.schlag > 0 && jetzt - Z.schlag < this.SCHLAG;
+      for (const k of this.ANLAGEN) {
+        if (!L.stoer[k]) Z.rot[k] = 0; else if (!Z.stoer[k]) Z.rot[k] = jetzt;
+        if (Z.rot[k] && (getroffen || jetzt - Z.rot[k] >= this.STEHT)) { if (this.darf(Z, 's' + k, 20000, jetzt)) this.melde('stoer', 2, [k], Z.rot[k]); Z.rot[k] = 0; }
+      }
       Z.stoer = L.stoer;
       // Flugmodus und Quantensprung. Ob ein Sprung abgebrochen wurde, hat QWARN in diesem Paket schon entschieden.
       if (L.mm && Z.mm && L.mm !== Z.mm) this.melde('modus', 0, [L.mm], jetzt);
@@ -4938,14 +4968,20 @@ const FLUGSCHREIBER = {
         else if (nb !== Z.wKand) { Z.wKand = nb; Z.wSeit = jetzt; }
         else if (nb !== Z.wLog && jetzt - Z.wSeit >= 1500 && this.darf(Z, 'waffen', 4000, jetzt)) { if (nb > 0) this.melde('waffen', 1, [nb, L.wn], jetzt); else this.melde('waffenOk', 0, null, jetzt); Z.wLog = nb; }
       }
-      // Gegenmaßnahmen: Würfe binnen zweieinhalb Sekunden sind eine Zeile
+      // Gegenmaßnahmen: Würfe binnen zweieinhalb Sekunden sind eine Zeile. Gleich nach dem Einsteigen zählt das Spiel den Bestand
+      // erst hoch: Als Anfang gilt, was fünf Sekunden danach an Bord ist.
       let voll = false;
       if (L.dec !== null && Z.dec !== null && L.dec !== Z.dec) { if (L.dec < Z.dec) this.melde('decoy', 0, [Z.dec - L.dec, L.dec], jetzt, 2500, 15000, (a, b) => [(a[0] || 0) + b[0], b[1]]); else voll = true; }
       if (L.noi !== null && Z.noi !== null && L.noi !== Z.noi) { if (L.noi < Z.noi) this.melde('noise', 0, [Z.noi - L.noi, L.noi], jetzt, 2500, 15000, (a, b) => [(a[0] || 0) + b[0], b[1]]); else voll = true; }
-      if (voll && this.darf(Z, 'cm', 10000, jetzt)) this.melde('cmVoll', 0, null, jetzt);
+      if (voll && jetzt >= Z.cmBis && this.darf(Z, 'cm', 10000, jetzt)) this.melde('cmVoll', 0, null, jetzt);
       Z.dec = L.dec; Z.noi = L.noi;
-      // Treibstoff: einmal beim Unterschreiten, wieder scharf fünf Punkte darüber
-      if (L.h2 !== null) { if (L.h2 <= 20) { if (!Z.h2) { Z.h2 = true; this.melde('h2', 1, null, jetzt); } } else if (L.h2 >= 25) Z.h2 = false; }
+      // Treibstoff: einmal beim Unterschreiten, wieder scharf fünf Punkte darüber. Der Wasserstoff zählt nur bei laufendem Schiff
+      // und wenn er drei Sekunden unten bleibt: Beim Abschalten fällt der Wert, bevor das Spiel die Triebwerke als aus meldet.
+      if (!this.laeuft(L)) { Z.h2T = 0; if (!Z.h2) Z.h2 = 2; }
+      else if (L.h2 !== null) {
+        if (L.h2 > 20) { Z.h2T = 0; if (Z.h2 === 2 || L.h2 >= 25) Z.h2 = 0; }
+        else if (!Z.h2) { if (!Z.h2T) Z.h2T = jetzt; else if (jetzt - Z.h2T >= this.TIEF) { Z.h2 = 1; this.melde('h2', 1, null, Z.h2T); } }
+      }
       if (L.qf !== null) { if (L.qf <= 15) { if (!Z.qf) { Z.qf = true; this.melde('qf', 1, null, jetzt); } } else if (L.qf >= 20) Z.qf = false; }
     }
     // Figur: Verletzungen ab fünf Punkten Verlust. Fällt die Gesundheit auf null, gilt das wie das Todesereignis des Spiels.
@@ -5754,8 +5790,10 @@ function watchComfort(f){
     const d=Math.round((sess.prevHull-hp)*100); toast(`Rumpftreffer −${d} %`, `Rumpf jetzt ${pct(hp)} %`, hp<0.5?"bad":"warn"); logDmg(`Rumpf −${d} % (jetzt ${pct(hp)} %)`);
     if (!LOW && blitzFrei("hull")) $("hullBody").animate([{fill:"rgba(255,106,60,.75)"},{fill:"rgb(var(--hr) / .04)"}],{duration:800,easing:"ease-out"}); sess.prevHull=hp;
   }
-  // Treibstoff
-  const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel"));
+  // Landeassistent: Die Regel steht im gemeinsamen Teil der Seite (WARTUNG), hier wird nur gezeigt
+  const wt=WARTUNG.neu(f, shipRec, CFG.svc), landed=wt.gelandet, needs=wt.bedarf, showSvc=wt.zeigen;
+  // Treibstoff. Der Wasserstoff zählt nur bei laufendem Schiff und nach drei Sekunden (WARTUNG.h2, dafür läuft WARTUNG.neu davor)
+  const h2=WARTUNG.h2(vs, ins), qf=num(get(ins,"quantumFuel"));
   const fw=(key,val,lim,txt)=>{ if(val===undefined) return; if(val<=lim && !sess.fuelWarned[key]){ sess.fuelWarned[key]=1; toast(txt, `noch ${pct(val)} %`, "warn"); } if(val>lim+0.05) sess.fuelWarned[key]=0; };
   fw("h2",h2,0.2,"Wasserstoff knapp"); fw("qf",qf,0.15,"Quantentreibstoff knapp");
   // Ankunft
@@ -5765,8 +5803,6 @@ function watchComfort(f){
   const ends=num(get(f,"actor.state.trackedContract.details.endsAtUnixMs")), gnow=num(get(f,"header.gameTimeUnixMs"))||Date.now();
   if (ends && ends-gnow<5*60*1000 && ends>gnow && !sess.ctWarned){ sess.ctWarned=true; toast("Auftrag läuft in 5 Minuten ab", get(f,"actor.state.trackedContract.details.title")||"", "warn"); }
   if (ends && ends-gnow>6*60*1000) sess.ctWarned=false;
-  // Landeassistent: Die Regel steht im gemeinsamen Teil der Seite (WARTUNG), hier wird nur gezeigt
-  const wt=WARTUNG.neu(f, shipRec, CFG.svc), landed=wt.gelandet, needs=wt.bedarf, showSvc=wt.zeigen;
   const svc=$("svc");
   if (showSvc){
     setHTML("svcList", needs.map(([l,v,c])=>`<li>${esc(l)}<b class="${c}">${esc(v)}</b></li>`).join(""));
@@ -6550,7 +6586,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.21.0";
+const VERSION = "5.21.1";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -7352,7 +7388,7 @@ $("cVf").addEventListener("click",()=>{ if (editMode || !viewIds(view).some(p=>p
 function renderChk(c){
   const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=LEUCHTEN.meld(vs)||{}, dr=get(vs,"doors");
   if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); chkKnopf(null); return; }
-  const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
+  const h2=WARTUNG.h2(vs, ins), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
   const gear=en(get(fs,"gear"),"VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), fault=COMP.some(([k])=>/MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_")));
   const landed=!!(fs&&fs.isLanded), approach=!landed && ra!==undefined && ra<1500 && vsi<-1;
   // Am Boden der Vorflugcheck (Regel im gemeinsamen Teil der Seite: VORFLUG), solange er nicht abgeschaltet ist und eine Zeile hat

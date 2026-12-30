@@ -718,18 +718,28 @@ const ABWEHR = {
    beste Näherung. wahl: 'zone' = nur dort, 'immer', 'aus'. Gefragt wird, wenn das Schiff seit zwei Sekunden steht, etwas
    fehlt, der Spieler nicht „Später“ gewählt hat und er Pilot ist (nicht als Schütze oder Besatzung; fehlt die Rolle, wird
    gefragt). Nach drei Sekunden in der Luft beginnt alles von vorn. Die Ansicht ruft neu() einmal je Datenpaket und zeigt nur
-   an: Gewartet wird im Spiel. */
+   an: Gewartet wird im Spiel.
+   Wasserstoff (seit 5.21.1): Mit abgeschaltetem Kraftwerk oder Triebwerk meldet das Spiel einen fast leeren Tank, gleich was
+   darin ist, und beim Abschalten fällt der Wert schon kurz davor. h2() gibt den Anteil darum nur bei laufendem Schiff her und
+   einen Wert unter 25 % erst, wenn er drei Sekunden steht. Sonst undefined: Dann weiß es niemand. */
 const WARTUNG = {
-  seit: 0, luft: 0, weg: false,
+  seit: 0, luft: 0, weg: false, tief: 0, TIEF: 3000, // tief: seit wann der Wasserstoff bei laufendem Schiff unter 25 % steht
   TEILE: [['pwr', () => LX('Energie', 'Power')], ['cool', () => 'Kühlung'], ['thr', () => 'Triebwerke'], ['wpn', () => 'Waffen'], ['shld', () => 'Schildgeneratoren'], ['qdrv', () => 'Quantum-Antrieb'], ['radr', () => 'Radar']],
-  leer() { this.seit = 0; this.luft = 0; this.weg = false; },
+  leer() { this.seit = 0; this.luft = 0; this.weg = false; this.tief = 0; },
   spaeter() { this.weg = true; },
+  laeuft(vs) { const p = vs && vs.power; return !p || (p.powerplants !== false && p.engines !== false); },
+  h2(vs, ins) {
+    const v = ins ? ins.hydrogenFuel : undefined, n = v === undefined || v === null ? NaN : Number(v);
+    if (!Number.isFinite(n) || !this.laeuft(vs)) return undefined;
+    return n < 0.25 && this.tief && performance.now() - this.tief < this.TIEF ? undefined : n;
+  },
   // Antwort: {gelandet, bedarf, zeigen}
   neu(f, sd, wahl) {
     const vs = f && f.vehicle && f.vehicle.state || null, fl = vs && vs.flight || null, ins = fl && fl.instruments || null, a = f && f.actor && f.actor.state || null, jetzt = performance.now();
     const gelandet = !!(fl && fl.state && fl.state.isLanded) && (Number(ins && ins.speed) || 0) < 2;
     if (gelandet) { if (!this.seit) this.seit = jetzt; this.luft = 0; }
     else { if (!this.luft) this.luft = jetzt; if (jetzt - this.luft > 3000) { this.seit = 0; this.weg = false; } }
+    if (vs && this.laeuft(vs) && ins && Number(ins.hydrogenFuel) < 0.25) { if (!this.tief) this.tief = jetzt; } else this.tief = 0;
     const bedarf = this.bedarf(vs, ins, f && f.weapons, sd), rolle = a && typeof a.crewRole === 'string' ? a.crewRole.replace(/^ACTOR_CREW_ROLE_/, '') : 'UNSPECIFIED';
     const hier = wahl === 'immer' || (wahl !== 'aus' && !!(a && a.location && a.location.armisticeZone));
     return {gelandet, bedarf, zeigen: hier && gelandet && jetzt - this.seit > 2000 && !this.weg && bedarf.length > 0 && (rolle === 'PILOT' || rolle === 'UNSPECIFIED')};
@@ -739,7 +749,7 @@ const WARTUNG = {
     const aus = [], z = v => { if (v === undefined || v === null) return undefined; const n = Number(v); return Number.isFinite(n) ? n : undefined; }, pz = v => Math.round(Math.max(0, Math.min(1, v)) * 100) + ' %';
     if (!vs) return aus;
     const hp = z(vs.health); if (hp !== undefined && hp < 0.995) aus.push(['Rumpf', pz(hp), hp < 0.5 ? 'r' : 'a']);
-    const h2 = z(ins && ins.hydrogenFuel); if (h2 !== undefined && h2 < 0.9) aus.push(['Wasserstoff', pz(h2), h2 < 0.2 ? 'r' : '']);
+    const h2 = this.h2(vs, ins); if (h2 !== undefined && h2 < 0.9) aus.push(['Wasserstoff', pz(h2), h2 < 0.2 ? 'r' : '']);
     const qf = z(ins && ins.quantumFuel); if (qf !== undefined && qf < 0.9) aus.push(['Quantum', pz(qf), qf < 0.15 ? 'r' : '']);
     const an = LEUCHTEN.meld(vs);
     if (an) { const schlecht = this.TEILE.filter(([k]) => /MINOR|MAJOR/.test(String(an[k] || ''))).map(([, name]) => name()); if (schlecht.length) aus.push(['Störungen', schlecht.join(', '), 'a']); }
@@ -867,7 +877,10 @@ const VORFLUG = {
     const anteil = (k, v) => { if (v !== undefined) zu(k, pz(v) + ' %', this.stufe(k, pz(v))); };
     // Schilde: nur, wenn das Schiff welche hat. Sind die Generatoren aus, ist das rot, gleich was der Füllstand sagt.
     if (vs.shields) { if (pw && pw.shieldGenerators === false) zu('schild', 'aus', 2); else anteil('schild', z(vs.shields.level)); }
-    anteil('rumpf', z(vs.health)); anteil('h2', z(ins && ins.hydrogenFuel)); anteil('qt', z(ins && ins.quantumFuel));
+    anteil('rumpf', z(vs.health));
+    // Wasserstoff: Ist das Schiff aus, steht die Zeile ohne Wertung da (Regel in WARTUNG)
+    if (z(ins && ins.hydrogenFuel) !== undefined) { const h = WARTUNG.h2(vs, ins); if (h === undefined) zu('h2', 'unbekannt', -1); else anteil('h2', h); }
+    anteil('qt', z(ins && ins.quantumFuel));
     // Waffen gegen das gemerkte Soll: Fehlt eine, ist das rot. Sind es nur mehr als gemerkt, gelb.
     const ist = this.waffen(w), ges = ist.reduce((a, x) => a + x[1], 0);
     if (!meldet) zu('waffen', 'nicht gemeldet', -1);

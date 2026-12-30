@@ -318,6 +318,7 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
 
             # ---- 4 Ereignisse aus dem Spiel, eines nach dem anderen
             await s.spiel(hull=0.60)
+            t_schlag = time.time()
             ok, l = await s.ereignis(r"^Rumpftreffer: −12 %, Rumpf bei 60 %$")
             P("Rumpfschaden: „Rumpftreffer: −12 %, Rumpf bei 60 %“", ok, l["e"][-1])
             await s.spiel(faces=[0.9, 0.4, 0.2, 0.7])
@@ -337,9 +338,19 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             ok1, l = await s.ereignis(r"^Kraftwerk aus$")
             ok2, l = await s.ereignis(r"^Waffen: 4 von 4 nicht bereit$")
             P("Kraftwerk aus: „Kraftwerk aus“ und „Waffen: 4 von 4 nicht bereit“", ok1 and ok2, l["e"][-4:])
-            await s.spiel(pwr=True)
+            # Wie im echten Spiel (Aufnahme vom 30.12.2026): Mit dem Kraftwerk fällt der gemeldete Wasserstoff, und beim Hochfahren leuchtet
+            # eine Anlage kurz rot. Beides ist kein Ereignis. Eine Störung, die stehen bleibt, kommt nach fünf Sekunden.
+            await s.spiel(h2=0.13)
+            await asyncio.sleep(max(4, t_schlag + 12 - time.time()))   # zehn Sekunden nach einem Treffer zählt eine Störung sofort
+            await s.spiel(pwr=True, h2=0.43, ann={"shld": "MAJOR_ON"})
             ok, l = await s.ereignis(r"^Kraftwerk ein$")
             P("Kraftwerk ein", ok, l["e"][-3:])
+            await asyncio.sleep(1.5)
+            await s.spiel(ann={"qdrv": "MAJOR_ON"})
+            ok, l = await s.ereignis(r"^Störung: Quantum-Antrieb$", 9)
+            P("Störung ohne Treffer: Sie kommt in die Liste, sobald sie fünf Sekunden steht", ok, l["e"][-3:])
+            P("Aus- und Einschalten: kein „Wasserstoff unter 20 %“, und das kurze Rot der Schildgeneratoren fehlt", not any(re.search(r"Wasserstoff|^Störung: Schild", t) for t in l["e"]), [t for t in l["e"] if re.search("Wasser|Störung", t)])
+            await s.spiel(ann={})
             await s.spiel(qt="TRAVELING", op="QUANTUM_NAVIGATION", mm="NAV", space=True, qeta=120, qweg=2e10)
             ok1, l = await s.ereignis(r"^Flugmodus NAV$")
             ok2, l = await s.ereignis(r"^Quantensprung nach ArcCorp$")

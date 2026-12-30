@@ -95,11 +95,25 @@ gib({}); gib({ ann: { hit: MAJ } }, 5200); ok(arten().filter(k => k === 'treffer
 frisch(); gib({ ann: { prox: MIN } }); gleich(arten(), ['start'], '4 Annäherung als Hinweis zählt nicht'); gib({ ann: { prox: MAJ } }); gleich(letzt().k, 'nah', '4 Annäherung als Störung');
 gib({}); gib({ ann: { prox: MAJ } }, 3000); ok(arten().filter(k => k === 'nah').length === 1, '4 Sperrzeit acht Sekunden'); gib({}); gib({ ann: { prox: MAJ } }, 6000); ok(arten().filter(k => k === 'nah').length === 2, '4 danach wieder');
 
-// 5 Anlagen: nur Störungen, Triebwerke nicht im NAV-Modus, je Anlage höchstens alle 20 Sekunden
+// 5 Anlagen: nur Störungen, Triebwerke nicht im NAV-Modus, je Anlage höchstens alle 20 Sekunden. Seit 5.21.1 muss eine Störung
+// fünf Sekunden stehen, außer nach einem Treffer oder Rumpfverlust
+const stoer = () => F.e.filter(x => x.k === 'stoer'), sortiert = () => F.e.every((x, i) => !i || x.t >= F.e[i - 1].t);
 frisch(); gib({ ann: { wpn: MIN, radr: MIN, cool: MIN } }); gleich(arten(), ['start'], '5 gelbe Hinweise zählen nicht');
-gib({ ann: { cool: MAJ } }); gleich([letzt().k, letzt().p, letzt().a], ['stoer', ['cool'], 2], '5 Störung Kühlung'); gleich(F.text(letzt()), 'Störung: Kühlung', '5 Text');
-gib({}); gib({ ann: { cool: MAJ } }, 5000); ok(arten().filter(k => k === 'stoer').length === 1, '5 Sperrzeit'); gib({ ann: { cool: MAJ, pwr: MAJ } }); gleich(letzt().p, ['pwr'], '5 andere Anlage sofort');
-lauf({}, 16); gib({ ann: { cool: MAJ } }); ok(arten().filter(k => k === 'stoer').length === 3, '5 nach 20 Sekunden wieder');
+{ gib({ ann: { cool: MAJ } }); const t0 = uhr; lauf({ ann: { cool: MAJ } }, 4.9); gleich(arten(), ['start'], '5 Störung steht noch keine fünf Sekunden'); gib({ ann: { cool: MAJ } });
+  gleich([letzt().k, letzt().p, letzt().a, letzt().t], ['stoer', ['cool'], 2, t0], '5 Störung Kühlung, mit der Uhrzeit ihres Beginns'); gleich(F.text(letzt()), 'Störung: Kühlung', '5 Text');
+  lauf({ ann: { cool: MAJ } }, 30); ok(stoer().length === 1, '5 eine stehende Störung bleibt eine Zeile'); }
+frisch(); gib({ ann: { cool: MAJ } }); lauf({ ann: { cool: MAJ } }, 5); gib({}); lauf({ ann: { cool: MAJ } }, 6); ok(stoer().length === 1, '5 Sperrzeit 20 Sekunden');
+lauf({}, 16); lauf({ ann: { cool: MAJ } }, 5.2); ok(stoer().length === 2, '5 nach 20 Sekunden wieder');
+frisch(); lauf({ ann: { wpn: MAJ } }, 4); gib({}); lauf({ ann: { wpn: MAJ } }, 4); lauf({}, 10); gleich(arten(), ['start'], '5 zweimal vier Sekunden rot: keine Zeile');
+// eine Zeile dazwischen: Die Störung kommt an ihren Platz, die Liste bleibt sortiert, und der Sitzungsspeicher nimmt sie wieder an
+{ frisch(); gib({ ann: { radr: MAJ } }); lauf({ ann: { radr: MAJ }, gelandet: true }, 5.5); gleich(arten(), ['start', 'stoer', 'gelandet'], '5 an ihrem Platz vor späteren Ereignissen'); ok(sortiert(), '5 Liste sortiert');
+  F.sichere(uhr); neuStart(true); gib({ ann: { radr: MAJ }, gelandet: true }); gleich(arten(), ['start', 'stoer', 'gelandet'], '5 übersteht das Neuladen'); }
+// nach einem Treffer oder Rumpfverlust sofort, auch eine, die schon wartet
+frisch(); gib({ ann: { hit: MAJ } }); gib({ ann: { cool: MAJ } }); gleich(letzt().p, ['cool'], '5 nach einem Treffer sofort'); gib({ ann: { cool: MAJ, pwr: MAJ } }); gleich(letzt().p, ['pwr'], '5 andere Anlage auch sofort');
+frisch(); gib({ rumpf: .995 }); gib({ rumpf: .995, ann: { thr: MAJ } }, 9800); ok(stoer().length === 1, '5 knapp zehn Sekunden nach Rumpfverlust sofort');
+frisch(); gib({ rumpf: .995 }); gib({ rumpf: .995, ann: { thr: MAJ } }, 9999); gib({ rumpf: .995, ann: { thr: MAJ } }); ok(stoer().length === 1, '5 Frist nach dem Schlag zählt ab dem Verlust');
+frisch(); lauf({ rumpf: .995 }, 11); lauf({ rumpf: .995, ann: { thr: MAJ } }, 4); ok(stoer().length === 0, '5 alter Rumpfschaden allein macht sie nicht sofort');
+frisch(); lauf({ ann: { shld: MAJ } }, 2); gib({ ann: { shld: MAJ, hit: MAJ } }); ok(stoer().length === 1 && sortiert(), '5 ein Treffer holt die wartende Störung sofort in die Liste');
 frisch({ modus: 'NAVIGATION' }); gib({ modus: 'NAVIGATION', ann: { thr: MAJ } }); gleich(arten(), ['start'], '5 Triebwerksstörung im NAV-Modus zählt nicht');
 
 // 6 Flugmodus und Quantensprung
@@ -178,9 +192,30 @@ gib({ cm: [24, 8] }); gleich(letzt().k, 'cmVoll', '11 aufgefüllt'); ok(arten().
 frisch({ cm: null }); gib({ cm: [10, 2] }); gib({ cm: [9, 2] }); gleich(arten(), ['start', 'decoy'], '11 Bestand erst später bekannt: stiller Anfang, dann Zeile');
 frisch({ cm: [10, 2] }); gib({ cm: [24, 2] }); gib({ cm: [24, 8] }, 1000); gleich(arten(), ['start', 'cmVoll'], '11 erst Decoys, eine Sekunde später Noise aufgefüllt: eine Zeile');
 
-// 12 Treibstoff
-frisch(); gib({ h2: .21 }); gleich(arten(), ['start'], '12 21 %: nichts'); gib({ h2: .2 }); gleich(F.text(letzt()), 'Wasserstoff unter 20 %', '12 Wasserstoff'); gib({ h2: .22 }); gib({ h2: .19 }); ok(arten().filter(k => k === 'h2').length === 1, '12 erst über 25 % wieder scharf');
-gib({ h2: .3 }); gib({ h2: .1 }); ok(arten().filter(k => k === 'h2').length === 2, '12 danach wieder'); gib({ qf: .15 }); gleich(F.text(letzt()), 'Quantentreibstoff unter 15 %', '12 Quantentreibstoff');
+// 11b Nach dem Einsteigen setzt sich der Bestand fünf Sekunden lang (seit 5.21.1)
+frisch({ schiff: null }); lauf({ schiff: null }, 1); gib({ cm: [0, 0] }); gib({ cm: [96, 0] }, 1000); gib({ cm: [96, 10] }, 3000); lauf({ cm: [96, 10] }, 10); gleich(arten(), ['start', 'schiff'], '11b Hochzählen nach dem Einsteigen ist kein Auffüllen');
+gib({ cm: [90, 10] }); gib({ cm: [96, 10] }, 1000); gleich(arten(), ['start', 'schiff', 'decoy', 'cmVoll'], '11b danach zählt Auffüllen wieder');
+frisch({ schiff: null }); gib({ cm: [10, 2] }); gib({ cm: [24, 2] }, 4900); gleich(arten(), ['start', 'schiff'], '11b vor fünf Sekunden still'); gib({ cm: [25, 2] }, 100); gleich(letzt().k, 'cmVoll', '11b ab fünf Sekunden eine Zeile');
+frisch({ schiff: null }); gib({ cm: [24, 8] }); gib({ cm: [22, 8] }, 1000); gleich(letzt().k, 'decoy', '11b Auswerfen zählt auch in den ersten Sekunden');
+
+// 12 Treibstoff. Wasserstoff seit 5.21.1: erst nach drei Sekunden und nur bei laufendem Schiff
+const zahlH2 = () => arten().filter(k => k === 'h2').length;
+frisch(); lauf({ h2: .21 }, 5); gleich(arten(), ['start'], '12 21 %: nichts');
+{ gib({ h2: .2 }); const t0 = uhr; lauf({ h2: .2 }, 2.9); gleich(arten(), ['start'], '12 noch keine drei Sekunden'); gib({ h2: .2 }); gleich([F.text(letzt()), letzt().a, letzt().t], ['Wasserstoff unter 20 %', 1, t0], '12 Wasserstoff, mit der Uhrzeit des Unterschreitens'); }
+gib({ h2: .22 }); lauf({ h2: .19 }, 5); ok(zahlH2() === 1, '12 erst über 25 % wieder scharf'); gib({ h2: .3 }); lauf({ h2: .1 }, 3.1); ok(zahlH2() === 2, '12 danach wieder');
+frisch(); lauf({ h2: .1 }, 2); gib({ h2: .5 }); lauf({ h2: .1 }, 2); gib({ h2: .5 }); gleich(arten(), ['start'], '12 zweimal zwei Sekunden unten: keine Zeile');
+gib({ qf: .15 }); gleich(F.text(letzt()), 'Quantentreibstoff unter 15 %', '12 Quantentreibstoff');
+// Abschalten wie am echten Spiel: Der Wert fällt, kurz darauf sind Kraftwerk und Triebwerke aus. Beim Einschalten hängt er nach.
+for (const [was, strom] of [['Kraftwerk', { powerplants: false }], ['Triebwerke', { engines: false }]]) {
+  frisch(); lauf({ h2: 0 }, .8); lauf({ h2: 0, strom }, 20); lauf({ h2: 0 }, 8); lauf({}, 5); ok(zahlH2() === 0, '12 ' + was + ' aus und wieder an: keine Zeile');
+  lauf({ h2: .15 }, 3.2); ok(zahlH2() === 1, '12 ' + was + ': danach zählt ein leerer Tank wieder');
+  lauf({ h2: 0, strom }, 5); lauf({ h2: .22 }, 1); lauf({ h2: .19 }, 5); ok(zahlH2() === 1, '12 ' + was + ' aus: Gemeldetes bleibt gemeldet, bis 25 %'); }
+// Kalt einsteigen, hochfahren, wieder abschalten, aussteigen: die Folge aus der Aufnahme vom 30.12.2026
+{ frisch({ schiff: null }); lauf({ schiff: null }, 3);
+  const kalt = { gelandet: true, h2: 0, cm: [0, 0], waffen: [0, 0, 0, 0], schild: [0], strom: { engines: false, shieldGenerators: false } }, voll = { gelandet: true, h2: .95, cm: [96, 10] };
+  lauf(kalt, .3); lauf({ ...kalt, cm: [96, 10] }, 6); lauf({ ...kalt, cm: [96, 10], waffen: [1, 1, 1, 1], ann: { thr: MAJ, wpn: MAJ, shld: MAJ } }, 1.5);
+  lauf(voll, 10); lauf({ ...voll, h2: 0 }, .5); lauf({ ...voll, h2: 0, strom: { engines: false } }, 1); lauf({ schiff: null }, 1);
+  gleich(arten(), ['start', 'schiff', 'trAn', 'waffenOk', 'trAus', 'ohne'], '12 Ein- und Ausschalten: nur, was wirklich geschah'); }
 
 // 13 Figur, Server, Netz
 frisch(); gib({ hp: 97 }); gleich(arten(), ['start'], '13 drei Punkte: nichts'); gib({ hp: 90 }); gleich([letzt().k, letzt().a, F.text(letzt())], ['verletzt', 1, 'Verletzt: Gesundheit bei 90 %'], '13 verletzt');

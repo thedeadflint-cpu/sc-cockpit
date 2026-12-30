@@ -265,6 +265,11 @@ messages, the program's log, the names of files, fields and switches, and the wo
   the head of the file: the first packet and the first after a gap only note the state, of the warning lights only
   red faults count, anything that can flutter has a lock time, and what comes in bursts grows into one line. The text
   of an event is only built when it is shown (`TEXT`), in the language of the view.
+  - Switching the ship on or off is no event of its systems (since 5.21.1, after recordings from the real game). A
+    fault waits in `z.rot` until it has stood for `STEHT` (five seconds) and then enters the list with the time it
+    began; `melde()` therefore inserts sorted by time. If a hit or hull loss is at most `SCHLAG` (ten seconds) ago, it
+    is listed at once. Hydrogen only counts while `laeuft()` holds and it stays low for `TIEF` (three seconds).
+    `cmVoll` rests until `z.cmBis` (`SETZT`, five seconds after boarding).
   - No all-clear without data, as in the views themselves (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     says for how long the game has been silent (menu and loading screen do not count as data). Above `STILLE` (ten
     seconds, the same limit as `LEUCHTEN.STILL`) the window shows the band “No data” (`.f-m.f-alt`) instead of the
@@ -353,7 +358,8 @@ messages, the program's log, the names of files, fields and switches, and the wo
   Automatic switching are missing there). A switch that all should have goes into `ui/optionen.js`, its English texts
   into `ui/i18n/en_optionen.json`. What “Set to economical” sets is stated by each view itself (`sparsam`). The rules
   for the countermeasure hint and for “Landed. Service?” exist once in `ui/gemeinsam.js` (`ABWEHR`, `WARTUNG`) and
-  apply to all three.
+  apply to all three. Nothing rates hydrogen straight from the packet, but through `WARTUNG.h2(vs, ins)` (since
+  5.21.1): `undefined` while the ship is off or a low value has not yet stood for three seconds.
 - The preview pictures of the selection (`bridge/assets/ui/v`) show the demo of each view. When the look of a view or
   the version number changes, `pruefwerkzeug/home/claude/testing/vorschau.py` regenerates them, the two of Typ-79-C
   (landscape and portrait) `pruefwerkzeug/typ79/vorschau.py`.

@@ -261,6 +261,11 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Datei beschrieben: Das erste Paket und das erste nach einer Lücke merken nur den Stand, von den Warnleuchten zählen
   nur rote Störungen, was flattern kann, hat eine Sperrzeit, und was in Salven kommt, wächst zu einer Zeile zusammen.
   Der Text eines Ereignisses entsteht erst beim Zeigen (`TEXT`), in der Sprache der Ansicht.
+  - Ein- und Ausschalten des Schiffs ist kein Ereignis der Anlagen (seit 5.21.1, nach Aufnahmen vom echten Spiel). Eine
+    Störung wartet in `z.rot`, bis sie `STEHT` (fünf Sekunden) steht, und kommt dann mit der Zeit ihres Beginns in die
+    Liste; `melde()` fügt darum nach der Zeit sortiert ein. Liegt ein Treffer oder Rumpfverlust höchstens `SCHLAG`
+    (zehn Sekunden) zurück, kommt sie sofort. Der Wasserstoff zählt nur, solange `laeuft()` gilt und er `TIEF` (drei
+    Sekunden) unten bleibt. `cmVoll` ruht bis `z.cmBis` (`SETZT`, fünf Sekunden nach dem Einsteigen).
   - Ohne Daten keine Entwarnung, wie in den Ansichten selbst (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     nennt, wie lange das Spiel schon schweigt (Menü und Ladebild zählen nicht als Daten). Über `STILLE` (zehn
     Sekunden, dieselbe Frist wie `LEUCHTEN.STILL`) zeigt das Fenster statt des Warnbands „Rakete im Anflug“ das Band
@@ -349,6 +354,8 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,
   sagt jede Ansicht selbst (`sparsam`). Die Regeln für den Abwehrhinweis und für „Gelandet. Wartung?“ stehen einmal in
   `ui/gemeinsam.js` (`ABWEHR`, `WARTUNG`) und gelten für alle drei.
+  Den Wasserstoff liest niemand für eine Wertung direkt aus dem Paket, sondern über `WARTUNG.h2(vs, ins)` (seit
+  5.21.1): `undefined`, solange das Schiff aus ist oder ein niedriger Wert noch keine drei Sekunden steht.
 - Die Vorschaubilder der Auswahl (`bridge/assets/ui/v`) zeigen die Demo jeder Ansicht. Ändert sich das Aussehen einer
   Ansicht oder die Versionsnummer, erzeugt `pruefwerkzeug/home/claude/testing/vorschau.py` sie neu, die beiden von
   Typ-79-C (quer und hochkant) `pruefwerkzeug/typ79/vorschau.py`.

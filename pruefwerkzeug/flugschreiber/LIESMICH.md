@@ -15,7 +15,7 @@ Alle Zahlen und Namen in den Werkzeugen sind erfunden. Keines sendet etwas an ei
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Liest die Bausteine `LEUCHTEN`, `QWARN`, `ABWEHR` und `FLUGSCHREIBER` aus dem Quelltext und füttert sie mit einer
-eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 355 Prüfpunkte, am Ende
+eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 380 Prüfpunkte, am Ende
 steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 Was geprüft wird:
@@ -29,6 +29,9 @@ Was geprüft wird:
   Zeile je Salve mit Zähler, Anlagen nur bei Störung (Triebwerke nicht im NAV-Modus), Flugmodus, Quantensprung mit
   Ankunft und Abbruch, Landen und Abheben, Kraftwerk, Schildflächen, Rumpf, Waffen, Gegenmaßnahmen, Treibstoff,
   Figur, Server und Netz.
+- Ein- und Ausschalten des Schiffs (seit 5.21.1): Eine Störung zählt erst nach fünf Sekunden, nach einem Treffer sofort,
+  der Wasserstoff nur bei laufendem Schiff und nach drei Sekunden, der Bestand an Gegenmaßnahmen erst fünf Sekunden
+  nach dem Einsteigen. Dazu die Folge aus den Berichten vom echten Spiel (30.12.2026), nachgestellt.
 - Fahrzeug betreten, verlassen und wechseln: Der Stand am Fahrzeug beginnt neu.
 - Tod: Das Ereignis des Spiels und Gesundheit null sind zusammen ein Tod. Die Aufnahme bis zum Tod bleibt liegen,
   bis zu einer Stunde, und die laufende Aufzeichnung geht weiter.
@@ -48,7 +51,7 @@ Was geprüft wird:
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Prüft die Prüfung: baut der Reihe nach 83 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
+Prüft die Prüfung: baut der Reihe nach 97 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
 Sperrzeit entfernt, eine Prüfung des Sitzungsspeichers gelockert, Beispieldaten im Speicher …) und lässt
 `flugschreiber.cjs` jedes Mal darauf laufen. Jeder Fehler muss die Prüfung rot machen. Dauert rund zehn Sekunden,
 Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
@@ -56,7 +59,7 @@ Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
 - Jeder Eintrag der Liste nennt die Stelle im Quelltext wörtlich. Wer die Regel ändert, ändert die Stelle mit: Sonst
   meldet die Gegenprobe „Stelle nicht eindeutig“ und endet mit 2.
 - Eine neue Regel bekommt hier einen Eintrag, der sie bricht. Geht er durch, fehlt in `flugschreiber.cjs` ein
-  Prüfpunkt. So kamen 19 der 355 Prüfpunkte dazu.
+  Prüfpunkt. So kamen 19 Prüfpunkte dazu.
 - `flugschreiber.cjs` liest die Quelle dafür aus dem Ordner in der Umgebungsvariable `FLUG_QUELLE` (eine Kopie von
   `quelltext/ui` mit `gemeinsam.js`, `flugschreiber.js` und `i18n`).
 
@@ -67,7 +70,7 @@ Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
 Je Ansicht läuft ein eigenes nachgebautes Spiel mit eigenem Programm in einem eigenen Ordner mit freien Ports
 (`pruefwerkzeug/stabil/aufbau.py`), darum laufen die Ansichten nebeneinander. Das Spiel ändert seinen Zustand, das
 Programm reicht die Pakete weiter, die Ansicht füttert den Flugschreiber, und die Prüfung liest, was im Fenster
-steht. 267 Prüfpunkte (je Ansicht 82, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
+steht. 273 Prüfpunkte (je Ansicht 84, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
 Minuten (Typ-79-C rechnet sein Bild dann auf dem Prozessor). Am Ende steht `… bestanden, … fehlgeschlagen`, der
 Rückgabewert ist dann 0 oder 1. Die drei Ansichten lasten einen Rechner mit vier Kernen aus: nichts Schweres
 daneben laufen lassen, sonst verschieben sich die Zeiten.

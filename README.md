@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.0
+# SC Cockpit 5.21.1
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -216,7 +216,8 @@ Bar and hint blink once a second. Switch it off under Options, Notices, “Defen
 of Typ-79-C then names only the stock.
 
 **Landing prompt.** Two seconds after touchdown the dashboard asks whether service is due and names the reason: hull
-below 99.5 %, hydrogen or quantum fuel below 90 %, countermeasures below stock, or a fault light. Classic and
+below 99.5 %, hydrogen or quantum fuel below 90 % (hydrogen only while the ship is running, since 5.21.1),
+countermeasures below stock, or a fault light. Classic and
 Leitstand show a card. Since 5.13 Typ-79-C shows the same prompt as a yellow banner for eight seconds and writes the
 reasons on the teletype, once per landing, at most once a minute and without keys.
 
@@ -240,7 +241,7 @@ nothing. It is on by default. Switch, limits and references belong to the profil
 |---|---|---|---|
 | Shields | level in percent | at 95 % or less | at 50 % or less, and when the shield generators are off |
 | Hull | level in percent | at 99 % or less | at 75 % or less |
-| Hydrogen | fill level in percent | at 90 % or less | at 25 % or less |
+| Hydrogen | fill level in percent, “unknown” while the ship is off | at 90 % or less | at 25 % or less |
 | Quantum | fill level in percent | at 90 % or less | at 20 % or less |
 | Weapons | reported weapons against your reference, for example “6 / 6” | more weapons than in the reference | a weapon from the reference is missing |
 | Decoys and Noise | supply against the reference, for example “14 / 48” | below the reference | at a quarter of the reference or less |
@@ -565,6 +566,13 @@ one line, for example “Hit warning, 4 times”.
 
 - Of the systems' warning lights only the red faults count. As far as observed, the game also sets the yellow notices
   when nothing is wrong, for example on the weapons. They are therefore not in the list.
+- Systems briefly light up red while the ship powers up or power is switched. A fault is therefore only listed once it
+  has stood for five seconds, with the time it began. After a hit or hull loss within the last ten seconds it is
+  listed at once (since 5.21.1).
+- Hydrogen only counts while power plant and engines are running and the value stays low for three seconds: with the
+  ship off, the game reports an almost empty tank, whatever is in it (since 5.21.1).
+- “Countermeasures restocked” compares with the stock five seconds after boarding: until then the game is still
+  counting it up (since 5.21.1).
 - The list only contains what the game reports about your own ship and your own character. Who shot at you, with what
   and from where, the game does not report.
 
@@ -604,8 +612,8 @@ later starts anew. Demo data is not kept beyond a reload.
 still shows four curves: speed, altitude, G-load and hull, since 5.21 over the whole chosen length. A tap on it opens
 the large window.
 
-The flight recorder has only been tested against the simulated game. How the real game times hits, shields and the
-death only a flight will show: see “State of testing”.
+With the real game the flight recorder ran for the first time on 30 December 2026: the recording and the recording up
+to the death are right. Hits in combat have not occurred there yet: see “State of testing”.
 
 
 ## Options
@@ -1208,6 +1216,18 @@ three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships),
 and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
+
+
+## New in 5.21.1
+
+- **No more false lines when the ship is switched on or off.** The first recordings from the real game showed
+  “Hydrogen below 20%”, red faults and “Countermeasures restocked” in the flight recorder although nothing was wrong.
+  Hydrogen now only counts while the ship is running and after three seconds, a fault after five seconds (at once
+  after a hit), and the stock of countermeasures gets five seconds to settle after boarding.
+- **Pre-flight check and landing prompt:** with the ship off, the hydrogen line says “unknown” without a color,
+  and the prompt leaves it out. The message “Hydrogen low” in Classic and in the Leitstand also only appears while the
+  ship is running.
+- The warning lights of the three views still show exactly what the game reports.
 
 
 ## New in 5.21.0
@@ -2416,9 +2436,26 @@ overflowed in English with the Interdiction tab, the Discord button and the new 
 itself in two further steps. The classes of the window were at first named as briefly as classes of the views
 themselves and got in each other's way; they now begin with `f-`.
 
-Not tested: the flight recorder (5.21) with the real game: how it times hits, shields and death and whether the event
-list is right then; whether data still arrives after a death (otherwise the window says “No data for … s” after ten
-seconds); what it reports for “Weapons ready” with heat or an empty capacitor (the line “Weapons: x of y not ready”
+5.21.1, false lines when the ship is switched on or off. The occasion: two flight recorder reports and two measurement
+logs from the real game (30 December 2026, about ten minutes of flight in all, one ship). Without a finding: one reading
+per second without a gap, the recording up to the death, two aborted quantum jumps, data after the death as well, the
+update from 5.19.0 on real Windows. Wrong were three lines about hydrogen, seven faults and one “Countermeasures
+restocked”. Tested: the rule of the flight recorder (`flugschreiber/flugschreiber.cjs`, now 380 points), including the
+re-enacted sequence from the reports: the false lines stay away, the real ones are there. Its counter-check
+(`flugschreiber/gegenprobe.cjs`): 97 built-in faults, each detected. Pre-flight check and landing prompt
+(`vorflug/vorflug.cjs`, now 332 points). From the game to the picture: flight recorder (`flugschreiber/fenster.py`, now
+273 points, two new ones per view: switching off and on with falling hydrogen and a brief red light adds no line, a
+standing fault is listed after five seconds) and pre-flight check (`vorflug/ansichten.py`, now 176 points per language,
+new with the ship switched off). Two defects came out of this and were fixed: Classic and Leitstand also reported
+“Hydrogen low” while the ship was off. And next to “not reported” the word “Hydrogen” was cut off in Classic and in the
+Leitstand; it now says “unknown”. Also silent game and weapon total (`stabil/warnung.py`, 54 points), the tests of the
+program and the Windows build. The checks of the other parts did not run: nothing about them has changed. The five
+seconds for a fault are an estimate: the reports only name its beginning, not its duration.
+
+Not tested: the flight recorder (5.21) with the real game in combat: how it times hits and shields and whether the event
+list is right then (so far only one death by self-destruct has been seen, after which data kept arriving); whether the
+hold times from 5.21.1 are enough for every ship; what it reports for “Weapons ready” with heat or
+an empty capacitor (the line “Weapons: x of y not ready”
 comes from that); whether the window appears at the right time after the death scene and for how long the screen of
 Typ-79-C stays dark afterwards. Also real tablets and phones (window sizes were tested in the test browser) and saving
 in browsers other than Chrome. Also not tested: the pre-flight check (5.20) with the real game: whether it reports all

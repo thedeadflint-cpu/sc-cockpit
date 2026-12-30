@@ -11,8 +11,8 @@ const performance = { now: () => uhr };
 // Profil des Browsers, nachgebaut: n zählt, wie oft gespeichert wurde
 const profil = d => ({ d: d || {}, n: 0, save() { this.n++; } });
 // T: Übersetzung, hier ein Stempel, damit sichtbar wird, was übersetzt wurde
-const bau = (PROF, T) => new Function('performance', 'PROF', 'T', 'LX', ['LEUCHTEN', 'ABWEHR', 'WARTUNG', 'VORFLUG'].map(stueck).join('\n') + '\nreturn {VORFLUG, LEUCHTEN};')(performance, PROF, T || (s => s), de => de);
-const neu = (d, T) => { const P = profil(d), B = bau(P, T); return { P, V: B.VORFLUG, L: B.LEUCHTEN }; };
+const bau = (PROF, T) => new Function('performance', 'PROF', 'T', 'LX', ['LEUCHTEN', 'ABWEHR', 'WARTUNG', 'VORFLUG'].map(stueck).join('\n') + '\nreturn {VORFLUG, LEUCHTEN, WARTUNG};')(performance, PROF, T || (s => s), de => de);
+const neu = (d, T) => { const P = profil(d), B = bau(P, T); return { P, V: B.VORFLUG, L: B.LEUCHTEN, W: B.WARTUNG }; };
 
 let gut = 0, schlecht = 0;
 const ok = (b, was) => { if (b) gut++; else { schlecht++; console.log('FEHLER: ' + was); } };
@@ -276,6 +276,18 @@ for (const kaputt of [[], 'x', 7, null, true, [1, 2]]) {
   ok(!fehler, '16 kein Fehler bei ' + JSON.stringify(kaputt) + ' ' + fehler); ok(P.n === 0, '16 nichts gespeichert');
   V.setze('rumpf', 0, 80); ok(P.d.vorflug && !Array.isArray(P.d.vorflug) && typeof P.d.vorflug === 'object', '16 Schreiben legt neu an'); gleich(V.schwelle('rumpf'), [80, 75], '16 und der Wert gilt');
 }
+
+// 17 Wasserstoff (seit 5.21.1): ohne Wertung, solange das Schiff aus ist, und unter 25 % erst nach drei Sekunden. Dieselbe Regel
+// gilt für die Nachfrage nach der Landung (WARTUNG)
+{ const AUS = { powerplants: true, engines: false }, OHNE = { powerplants: false, engines: true }, AN2 = { powerplants: true, engines: true };
+  const { V, W } = neu(), h2 = o => wert(V.pruefe(paket(o), WERK), 'h2'), fehlt = o => W.neu(paket(o), WERK, 'immer').bedarf.filter(x => x[0] === 'Wasserstoff').map(x => [x[1], x[2]]);
+  gleich(h2({ h2: 0, strom: AUS }), ['unbekannt', -1], '17 Triebwerke aus: ohne Wertung'); gleich(h2({ h2: 0, strom: OHNE }), ['unbekannt', -1], '17 Kraftwerk aus: ohne Wertung');
+  gleich(h2({ h2: 0.98, strom: AUS }), ['unbekannt', -1], '17 auch ein voller Wert gilt dann nicht'); gleich(h2({ h2: 0.98, strom: AN2 }), ['98 %', 0], '17 laufendes Schiff wie bisher'); gleich(h2({ h2: 0.1, strom: null }), ['10 %', 2], '17 ohne Angabe zum Strom wie bisher');
+  gleich(fehlt({ h2: 0, strom: AUS }), [], '17 Wartungsfrage nennt ihn dann nicht'); uhr += 60000; gleich(fehlt({ h2: 0, strom: AUS }), [], '17 auch später nicht');
+  gleich(fehlt({ h2: 0.1 }), [], '17 gerade erst unten: noch nicht'); gleich(h2({ h2: 0.1 }), ['unbekannt', -1], '17 Vorflugcheck ebenso'); uhr += 2999; gleich(fehlt({ h2: 0.1 }), [], '17 knapp drei Sekunden'); uhr += 1;
+  gleich(fehlt({ h2: 0.1 }), [['10 %', 'r']], '17 drei Sekunden: fehlt'); gleich(h2({ h2: 0.1 }), ['10 %', 2], '17 und rot'); gleich(fehlt({ h2: 0.5 }), [['50 %', '']], '17 über 25 % sofort'); gleich(fehlt({ h2: 0.95 }), [], '17 voll');
+  gleich(fehlt({ h2: 0.1 }), [], '17 nach einem Zwischenhoch zählt die Zeit neu'); uhr += 3000; gleich(fehlt({ h2: 0.1 }), [['10 %', 'r']], '17 wieder nach drei Sekunden');
+  gleich(fehlt({ h2: 0, strom: AUS }), [], '17 abgeschaltet: weg'); gleich(fehlt({ h2: 0.1 }), [], '17 nach dem Einschalten zählt die Zeit neu'); W.leer(); gleich(W.tief, 0, '17 leer() vergisst die Zeit'); }
 
 console.log(`${gut} von ${gut + schlecht} Prüfpunkten bestanden`);
 process.exit(schlecht ? 1 : 0);

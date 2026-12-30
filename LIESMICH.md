@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.0
+# SC Cockpit 5.21.1
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -321,7 +321,7 @@ sind überall dieselben:
 | Anlass | Schwelle |
 |---|---|
 | Reparatur | Rumpf unter 99,5 % |
-| Tanken | Wasserstoff oder Quantum-Treibstoff unter 90 % |
+| Tanken | Wasserstoff oder Quantum-Treibstoff unter 90 %, Wasserstoff nur bei laufendem Schiff (seit 5.21.1) |
 | Nachladen | Täuschkörper unter dem Bestand ab Werk, ohne Schiffsdaten unter 5 Stück |
 | Störungen | eine Warnleuchte steht auf Hinweis oder Störung |
 
@@ -351,7 +351,7 @@ Schalter, Grenzen und Soll gehören zum Profil und gelten damit in allen drei An
 |---|---|---|---|
 | Schilde | Stand in Prozent | bei 95 % oder weniger | bei 50 % oder weniger, und wenn die Schildgeneratoren aus sind |
 | Rumpf | Stand in Prozent | bei 99 % oder weniger | bei 75 % oder weniger |
-| Wasserstoff | Füllstand in Prozent | bei 90 % oder weniger | bei 25 % oder weniger |
+| Wasserstoff | Füllstand in Prozent, bei abgeschaltetem Schiff „unbekannt“ | bei 90 % oder weniger | bei 25 % oder weniger |
 | Quantum | Füllstand in Prozent | bei 90 % oder weniger | bei 20 % oder weniger |
 | Waffen | gemeldete Waffen gegen dein Soll, etwa „6 / 6“ | es sind mehr Waffen als im Soll | eine Waffe aus dem Soll fehlt |
 | Decoys und Noise | Bestand gegen das Soll, etwa „14 / 48“ | unter dem Soll | bei einem Viertel des Solls oder weniger |
@@ -359,6 +359,9 @@ Schalter, Grenzen und Soll gehören zum Profil und gelten damit in allen drei An
 | Anlagen | „an“, oder was aus ist: Kraftwerk, Triebwerke, Kühlung | eine ist aus | nie |
 | Warnleuchten | Störungen und Hinweise an Energie, Kühlung, Triebwerken, Waffen, Schildgeneratoren, Quantum-Antrieb und Radar | nie | eine Störung |
 
+- **Wasserstoff** (seit 5.21.1): Sind Kraftwerk oder Triebwerke aus, meldet das Spiel einen fast leeren Tank, gleich
+  was darin ist. Die Zeile steht dann ohne Farbe da und zählt nicht mit. Ein Wert unter 25 % muss außerdem drei
+  Sekunden stehen, bis er zählt.
 - **Soll:** Was an Waffen, Decoys und Noise an Bord sein soll, weiß das Spiel nicht. Du merkst es dir selbst: Steht
   das Schiff so da, wie du starten willst, tippst du „Soll merken“. Gemerkt werden die Waffen nach Art und Zahl und
   die Zahl der Decoys und Noise. Das Soll gilt je Schiff und Sitz, denn ein Turmsitz meldet andere Waffen als der
@@ -652,6 +655,13 @@ Salven kommt, wächst zu einer Zeile zusammen, etwa „Trefferwarnung, 4-mal“.
 
 - Von den Warnleuchten der Anlagen zählen nur die roten Störungen. Die gelben Hinweise setzt das Spiel nach bisheriger
   Beobachtung auch, wenn nichts fehlt, etwa bei den Waffen. Sie stehen darum nicht in der Liste.
+- Beim Hochfahren und beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung steht darum erst in der
+  Liste, wenn sie fünf Sekunden anhält, dann mit der Uhrzeit ihres Beginns. Nach einem Treffer oder Rumpfverlust in
+  den letzten zehn Sekunden steht sie sofort da (seit 5.21.1).
+- Der Wasserstoff zählt nur, wenn Kraftwerk und Triebwerke laufen und der Wert drei Sekunden unten bleibt: Mit
+  abgeschaltetem Schiff meldet das Spiel einen fast leeren Tank, gleich was darin ist (seit 5.21.1).
+- „Gegenmaßnahmen aufgefüllt“ vergleicht mit dem Bestand fünf Sekunden nach dem Einsteigen: So lange zählt das Spiel
+  ihn erst hoch (seit 5.21.1).
 - In der Liste steht nur, was das Spiel über dein eigenes Schiff und deine eigene Figur meldet. Wer auf dich
   geschossen hat, womit und von wo, meldet das Spiel nicht.
 
@@ -693,8 +703,8 @@ der Demo merkt er sich nicht über das Neuladen hinaus.
 Kurven: Tempo, Höhe, G-Last und Rumpf, seit 5.21 über die ganze gewählte Dauer. Ein Tipp darauf öffnet das große
 Fenster.
 
-Geprüft ist der Flugschreiber nur mit dem nachgebauten Spiel. Wie das echte Spiel Treffer, Schilde und den Tod
-zeitlich meldet, zeigt erst ein Flug: siehe „Stand der Prüfung“.
+Mit dem echten Spiel lief der Flugschreiber am 30.12.2026 zum ersten Mal: Aufzeichnung und Aufnahme bis zum Tod
+stimmen. Treffer im Gefecht sind dort noch nicht vorgekommen: siehe „Stand der Prüfung“.
 
 
 ## Optionen
@@ -1477,6 +1487,18 @@ Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „De
 und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
+
+
+## Neu in 5.21.1
+
+- **Keine falschen Zeilen mehr beim Ein- und Ausschalten.** Die ersten Aufnahmen vom echten Spiel zeigten im
+  Flugschreiber „Wasserstoff unter 20 %“, rote Störungen und „Gegenmaßnahmen aufgefüllt“, ohne dass etwas war. Der
+  Wasserstoff zählt jetzt nur bei laufendem Schiff und nach drei Sekunden, eine Störung nach fünf Sekunden (nach
+  einem Treffer sofort), und der Bestand an Gegenmaßnahmen darf sich nach dem Einsteigen fünf Sekunden setzen.
+- **Vorflugcheck und Nachfrage nach der Landung:** Bei abgeschaltetem Schiff steht beim Wasserstoff „unbekannt“
+  ohne Farbe, und die Nachfrage lässt ihn weg. Auch die Meldung „Wasserstoff knapp“ in Klassik und Leitstand kommt
+  nur noch bei laufendem Schiff.
+- Die Warnleuchten der drei Ansichten zeigen weiter genau das, was das Spiel meldet.
 
 
 ## Neu in 5.21.0
@@ -2838,11 +2860,31 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Die Klassen des Fensters hießen zuerst so kurz wie eigene Klassen der Ansichten und kamen sich mit ihnen ins
     Gehege. Sie beginnen jetzt mit `f-`.
 
+- 5.21.1, falsche Zeilen beim Ein- und Ausschalten:
+  - Anlass: zwei Berichte des Flugschreibers und zwei Messprotokolle vom echten Spiel (30.12.2026, zusammen rund zehn
+    Minuten Flug, ein Schiff). Ohne Befund: ein Messpunkt je Sekunde ohne Lücke, die Aufnahme bis zum Tod, zwei
+    abgebrochene Quantensprünge, Daten auch nach dem Tod, das Update von 5.19.0 unter echtem Windows. Falsch waren
+    drei Zeilen zum Wasserstoff, sieben Störungen und einmal „Gegenmaßnahmen aufgefüllt“.
+  - Die Regel des Flugschreibers (`flugschreiber/flugschreiber.cjs`, jetzt 380 Punkte), darunter die nachgestellte
+    Folge aus den Berichten: Die falschen Zeilen bleiben weg, die echten stehen da. Ihre Gegenprobe
+    (`flugschreiber/gegenprobe.cjs`): 97 eingebaute Fehler, jeder erkannt.
+  - Vorflugcheck und Nachfrage nach der Landung (`vorflug/vorflug.cjs`, jetzt 332 Punkte).
+  - Vom Spiel bis ins Bild: Flugschreiber (`flugschreiber/fenster.py`, jetzt 273 Punkte, je Ansicht zwei neue: Aus- und
+    Einschalten mit fallendem Wasserstoff und kurzem Rot bleibt ohne Zeile, eine stehende Störung kommt nach fünf
+    Sekunden) und Vorflugcheck (`vorflug/ansichten.py`, jetzt 176 Punkte je Sprache, neu mit abgeschaltetem Schiff).
+    Dabei kamen zwei Mängel heraus und sind behoben. Klassik und Leitstand meldeten bei abgeschaltetem Schiff auch
+    „Wasserstoff knapp“. Und neben „nicht gemeldet“ war das Wort „Wasserstoff“ in Klassik und Leitstand abgeschnitten.
+    Dort steht jetzt „unbekannt“. Dazu verstummtes Spiel und Waffensumme (`stabil/warnung.py`, 54 Punkte).
+  - Die Tests des Programms und der Bau für Windows. Nicht gelaufen sind die Prüfungen der übrigen Teile: An ihnen
+    hat sich nichts geändert.
+  - Geschätzt sind die fünf Sekunden für eine Störung: Die Berichte nennen nur ihren Beginn, nicht ihre Dauer.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
-- den Flugschreiber (5.21) mit dem echten Spiel: wie es Treffer, Schilde und den Tod zeitlich meldet und ob die
-  Ereignisliste dabei stimmt; ob nach dem Tod noch Daten kommen (sonst steht im Fenster nach zehn Sekunden „Keine
-  Daten seit … s“); was es für „Waffen bereit“ bei Hitze oder leerem Kondensator meldet (daraus entsteht die Zeile
+- den Flugschreiber (5.21) mit dem echten Spiel im Gefecht: wie es Treffer und Schilde zeitlich meldet und ob die
+  Ereignisliste dabei stimmt (gesehen ist bisher nur ein Tod durch Selbstzerstörung, danach kamen weiter Daten); ob
+  die Fristen aus 5.21.1 für jedes Schiff reichen; was es für „Waffen bereit“ bei Hitze oder leerem
+  Kondensator meldet (daraus entsteht die Zeile
   „Waffen: x von y nicht bereit“); ob das Einblenden zur rechten Zeit nach der Todesszene kommt und wie lange der
   Schirm von Typ-79-C danach dunkel bleibt. Dazu echte Tablets und Handys (geprüft sind Fenstergrößen im
   Test-Browser) und das Speichern in anderen Browsern als Chrome,
