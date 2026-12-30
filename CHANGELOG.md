@@ -14,10 +14,10 @@ als Kurven, daneben eine Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt 
 
 #### Neu
 
-- Fenster „Flugschreiber“ in Klassik, Leitstand und Typ-79-C: 13 Kurven (Tempo, Boost, G-Last, Höhe, Rumpf, Schild,
-  eigenes Feuer, Waffen bereit, Gegenmaßnahmen, Anlagen mit Strom, Gesundheit, Server-FPS, Ping) und eine
-  Ereignisliste, etwa „Rakete im Anflug“, „Rumpftreffer: −12 %, Rumpf bei 60 %“, „Schild links unter 30 %“,
-  „Quantensprung abgebrochen“. Ein Tipp auf ein Ereignis zeigt die Werte dieses Augenblicks.
+- Fenster „Flugschreiber“: 13 Kurven (Tempo, Boost, G-Last, Höhe, Rumpf, Schild, eigenes Feuer, Waffen bereit,
+  Gegenmaßnahmen, Anlagen mit Strom, Gesundheit, Server-FPS, Ping) und eine Ereignisliste, etwa „Rakete im Anflug“,
+  „Rumpftreffer: −12 %, Rumpf bei 60 %“, „Quantensprung abgebrochen“. Ein Tipp auf ein Ereignis zeigt die Werte
+  dieses Augenblicks.
 - Der Knopf steht in jeder Ansicht an derselben Stelle, bei Optionen und Sperre: in Klassik in der Kopfzeile, im
   Leitstand rechts in der Reiterleiste, in Typ-79-C im Fenster „Konto und Netz“. Er zeigt nur an und sendet nichts an
   das Spiel, darum geht er auch mit Sperre.
@@ -26,7 +26,7 @@ als Kurven, daneben eine Liste der Ereignisse mit Uhrzeit. Nach einem Tod zeigt 
   erinnert nur eine Marke am Knopf.
 - Dauer wählbar: Optionen, „Flugschreiber“: 1, 5 oder 10 Minuten (ab Werk 5).
 - Speichern: „Bericht speichern“ legt eine HTML-Datei mit Kurven, Ereignissen und Messwerten ab, „Bild speichern“
-  ein PNG. Beides läuft über den Download des Browsers. Der Name deiner Figur steht nicht darin.
+  ein PNG, beides über den Download des Browsers. Der Name deiner Figur steht nicht darin.
 - Die Aufzeichnung übersteht das Neuladen und den Wechsel der Ansicht.
 
 #### Geändert
@@ -53,10 +53,9 @@ curves, next to a list of events with their time. After a death it shows what ha
 
 #### New
 
-- Window “Flight recorder” in Classic, Leitstand and Typ-79-C: 13 curves (speed, boost, G-load, altitude, hull,
-  shield, gunfire, weapons ready, countermeasures, powered systems, health, server FPS, ping) and an event list, for
-  example “Missile incoming”, “Hull hit: −12%, hull at 60%”, “Left shield below 30%”, “Quantum travel aborted”. A tap
-  on an event shows the values of that moment.
+- Window “Flight recorder”: 13 curves (speed, boost, G-load, altitude, hull, shield, gunfire, weapons ready,
+  countermeasures, powered systems, health, server FPS, ping) and an event list, for example “Missile incoming”,
+  “Hull hit: −12%, hull at 60%”, “Quantum travel aborted”. A tap on an event shows the values of that moment.
 - The button is in the same place in every view, next to options and lock: in Classic in the header, in the
   Leitstand on the right of the tab bar, in Typ-79-C in the window “Account and network”. It only displays and sends
   nothing to the game, so it also works with the lock on.
@@ -64,7 +63,7 @@ curves, next to a list of events with their time. After a death it shows what ha
   itself after the death scene. To switch this off: “Show after death” in the window or in the options. Then only a
   mark on the button reminds you.
 - Selectable length: options, “Flight recorder”: 1, 5 or 10 minutes (5 by default).
-- Saving: “Save report” stores an HTML file with curves, events and readings, “Save image” a PNG. Both go through the
+- Saving: “Save report” stores an HTML file with curves, events and readings, “Save image” a PNG, both through the
   browser's download. Your character's name is not in them.
 - The recording survives a reload and a change of view.
 

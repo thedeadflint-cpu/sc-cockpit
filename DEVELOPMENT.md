@@ -346,8 +346,8 @@ messages, the program's log, the names of files, fields and switches, and the wo
   the tab with `?view=inter`. This is tested with `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Since 5.13.0 the options are one shared menu for all three views: the building block `OPT` in `ui/optionen.js` (bar
   at the right edge, jump bar, sections in a fixed order: Profile, Language, View, Windows, Arrangement, Automatic
-  switching, Appearance, Animations, Controls, Notices, Flight recorder, Test features, Connection and demo, Program,
-  Discord, Updates, Info). Each
+  switching, Appearance, Animations, Controls, Notices, Pre-flight check, Flight recorder, Test features, Connection
+  and demo, Program, Discord, Updates, Info). Each
   view registers with `OPT.start` and supplies only what it has itself and how its values are read and set: Classic
   and Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in `v2/optionen.js` (Windows, Arrangement and
   Automatic switching are missing there). A switch that all should have goes into `ui/optionen.js`, its English texts

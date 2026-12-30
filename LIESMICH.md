@@ -2801,20 +2801,25 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     Rest: In einem Fenster von 700 × 600 Punkten ist der Schiffsname in beiden Sprachen um rund 20 Punkte
     abgeschnitten. Fenster unter rund 720 Punkten Breite und über rund 520 Punkten Höhe scrollen schon in 5.15.1
     seitwärts.
-  - Typ-79-C: Bedienprobe mit echtem Zeiger quer und hochkant je 253 Punkte, sieben davon neu (der Knopf
-    „Flugschreiber“ öffnet sein Fenster, auch mit Sperre, und sendet nichts). Teilbild gleich Vollbild quer: 753
-    Prüfungen, 728 Zwischenbilder und 2208 Vergleiche der Textur ohne Befund.
-  - Am gemeinsamen Stand mit 5.15.2, 5.16.0 und 5.17.0, einmal nach dem Zusammenführen: Regel, Gegenprobe und der Weg
-    vom Spiel bis ins Fenster (die Zahlen oben), die Tests des Programms, die reduzierte Kampfansicht in allen drei
-    Ansichten (`gefecht/ansichten.py`, 132 Punkte), Bedienprobe und Teilbild quer von Typ-79-C. Vor dem
-    Zusammenführen liefen und sind danach nicht wiederholt: Teilbild hochkant und fein (je 659 Prüfungen), Ruhe im
-    Bild quer und hochkant (je 4030 Bilder, 1386 und 1389 davon übersprungen und verglichen), Englisch von Typ-79-C
-    (36 Bilder), die Kulisse (236 Punkte) und die Stabilität von Klassik und Leitstand (65 Punkte), alles ohne
-    Befund.
+  - Typ-79-C: Bedienprobe mit echtem Zeiger quer und hochkant je 259 Punkte, sieben davon neu (der Knopf
+    „Flugschreiber“ öffnet sein Fenster, auch mit Sperre, und sendet nichts; unter dem offenen Fenster ist der Schirm
+    nicht zu treffen).
+  - Am gemeinsamen Stand mit 5.19.0 und 5.20.0, einmal nach dem Zusammenführen, alles ohne Befund:
+    - Flugschreiber: Regel, Gegenprobe und der Weg vom Spiel bis ins Fenster (die Zahlen oben), dazu die Tests des
+      Programms und der Bau für Windows. Am Bild angesehen: das Fenster, die Optionen mit den zwei neuen Abschnitten
+      „Vorflugcheck“ und „Flugschreiber“, die Aufnahme bis zum Tod und das Handy hochkant, alles in jeder Ansicht.
+    - Typ-79-C: die Bedienprobe (oben), Teilbild gleich Vollbild über alle 25 Szenen quer, hochkant und fein (2467
+      Prüfungen, 2368 Zwischenbilder, 7200 Vergleiche der Textur), Ruhe im Bild über alle 49 Fälle quer und hochkant
+      (9140 Bilder, 3075 davon übersprungen und verglichen, dazu die Obergrenze der Bildrate), der direkte Leseweg
+      des Schirms (zwölf Vergleiche; er war seit 5.19.0 nicht mehr gelaufen) und Englisch über alle 39 Bilder.
+    - Die Nachbarn im selben Menü und im selben Bündel: der Vorflugcheck (Regel 313 Punkte, alle drei Ansichten je
+      Sprache 172), die reduzierte Kampfansicht (Regel 141, Ansichten 156), verstummtes Spiel und Waffensumme
+      (`stabil/warnung.py`, 54 in beiden Sprachen), die Stabilität von Klassik und Leitstand (65 Punkte) und Trading
+      (`handel/rundreise.py`, 152 Punkte).
+    - Vor dem Zusammenführen lief und ist danach nicht wiederholt: die Kulisse (236 Punkte).
 
-  Nicht gelaufen sind Auswahl beim Start, Einrichtung, Auflösung und Grafik, Farbschemata, Töne, Figur, Schaden am
-  Schiffsbild und der direkte Leseweg des Schirms: An ihnen hat sich nichts geändert. Diese Mängel kamen bei der
-  Prüfung heraus und sind behoben:
+  Nicht gelaufen sind Auswahl beim Start, Einrichtung, Auflösung und Grafik, Farbschemata, Töne, Figur und Schaden am
+  Schiffsbild: An ihnen hat sich nichts geändert. Diese Mängel kamen bei der Prüfung heraus und sind behoben:
   - Wurde das Fenster geschlossen und im selben Augenblick wieder geöffnet, stand es leer da und lief nicht weiter:
     Der Browser meldet das Schließen verzögert, und das Aufräumen traf das neue Fenster. Gezeigt hat sich das an
     einem einzigen Lauf der Browser-Prüfung unter Last, danach ließ es sich gezielt nachstellen. Die Prüfung stellt

@@ -341,9 +341,9 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   `?view=inter`. Geprüft wird das mit `pruefwerkzeug/home/claude/testing/geraete58.py`.
 - Die Optionen sind seit 5.13.0 ein gemeinsames Menü für alle drei Ansichten: der Baustein `OPT` in `ui/optionen.js`
   (Leiste am rechten Rand, Sprungleiste, Abschnitte in fester Reihenfolge: Profil, Sprache, Ansicht, Fenster,
-  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Flugschreiber, Testfunktionen,
-  Verbindung und Demo, Programm, Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an und liefert nur,
-  was sie selbst hat, und wie
+  Anordnung, Automatischer Wechsel, Darstellung, Animationen, Bedienung, Hinweise, Vorflugcheck, Flugschreiber,
+  Testfunktionen, Verbindung und Demo, Programm, Discord, Updates, Info). Jede Ansicht meldet sich mit `OPT.start` an
+  und liefert nur, was sie selbst hat, und wie
   ihre Werte gelesen und gesetzt werden: Klassik und Leitstand in `ui/klassik/klassik.html` (`optEigen`), Typ-79-C in
   `v2/optionen.js` (dort fehlen Fenster, Anordnung und Automatischer Wechsel). Ein Schalter, den alle haben sollen,
   kommt in `ui/optionen.js`, seine englischen Texte in `ui/i18n/en_optionen.json`. Was „Sparsam einstellen“ setzt,
