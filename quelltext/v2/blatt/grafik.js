@@ -488,7 +488,7 @@ function gefecht(k) {
 const SCAN_HOCH = 0.68;   // im hohen Feld: Anteil der Rundsicht, darunter Zustand und Bedienhilfe
 function scan(k) {
   const { c, Z, P, W, t } = k, sk = P.sk, [A, B] = teile(k.R, 0.5, SCAN_HOCH);
-  const cx = A.x + A.w / 2, cy = A.y + A.h / 2 + 8 * sk, r = Math.min(A.w * 0.4, (A.h - 56 * sk) * 0.48), zs = W.meld.radr, laeuft = zs === 'NOMINAL' && !k.ruhig;
+  const cx = A.x + A.w / 2, cy = A.y + A.h / 2 + 8 * sk, r = Math.min(A.w * 0.4, (A.h - 56 * sk) * 0.48), zs = W.meld.radr, laeuft = !!zs && zs !== 'OFF' && !k.ruhig;   // Hinweis und Störung heißen: Ein fremdes Radar erfasst uns. Das eigene läuft weiter.
   for (const f of [1 / 3, 2 / 3, 1]) Z.kreis(cx, cy, r * f, f === 1 ? P.mittel : P.dunkel, 1, 0, Math.PI * 2, f === 1 ? null : [2, 4]);
   Z.linie(cx - r, cy, cx + r, cy, P.dunkel, 1); Z.linie(cx, cy - r, cx, cy + r, P.dunkel, 1);
   kranz(k, cx, cy, r + 3 * sk, W.kurs);
@@ -500,7 +500,7 @@ function scan(k) {
   if (laeuft) { const a0 = (t * 70) % 360; for (let i = 0; i < 9; i++) { const a = (a0 - i * 3.2) * D; c.strokeStyle = i === 0 ? P.hell : i < 3 ? P.klar : i < 6 ? P.matt : P.dunkel; c.lineWidth = i === 0 ? 1.6 : 1; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + r * Math.sin(a), cy - r * Math.cos(a)); c.stroke(); } }
   c.fillStyle = '#000'; c.beginPath(); c.arc(cx, cy, r * 0.11, 0, 6.2832); c.fill();
   eigenMarke(k, cx, cy, r * 0.065);
-  const wort = zs === 'NOMINAL' ? 'Bereit' : zs === 'OFF' ? 'Aus' : zs ? 'Störung' : '--', farbe = zs === 'NOMINAL' ? P.hell : zs === 'OFF' ? P.matt : zs ? P.warn : P.matt;
+  const wort = zs === 'OFF' ? 'Aus' : zs ? 'Bereit' : '--', farbe = zs && zs !== 'OFF' ? P.hell : P.matt;
   marke(k, A, G('Rundsicht'), G('Radar') + ' ' + G(wort), farbe); schema(k, A);
   // Zustand und Bedienhilfe
   const x = B.x + 12 * sk, w = B.w - 24 * sk; let y = B.y + 22 * sk;

@@ -5,6 +5,52 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.21.2 (30.12.2026), gegenüber 5.21.1 / compared with 5.21.1
+
+### Deutsch
+
+In einer Runde mit dem echten Spiel kamen immer wieder Meldungen über ein gestörtes Radar, obwohl am Schiff alles
+ging. Die Leuchte RADR heißt sehr wahrscheinlich etwas anderes: Ein fremdes Radar hat dich erfasst.
+
+#### Geändert
+
+- Die Leuchte RADR heißt in allen drei Ansichten „Radar erfasst uns“. Sie zählt nicht mehr als Defekt: nicht am
+  Schiffsbild, nicht bei den Anlagen, nicht bei Wartung und Vorflugcheck, nicht im Flugschreiber. Der Hinweis kommt
+  höchstens alle 20 Sekunden.
+- Der Flugschreiber läuft weiter, wenn das Spiel oder ein anderes Fenster über dem Cockpit liegt. Bisher fehlte diese
+  Zeit, und in der Liste stand „Keine Daten für … s“, obwohl das Spiel sendete. Eine Lücke heißt jetzt „Lücke in der
+  Aufzeichnung“.
+- Das Messprotokoll schreibt jeden Wechsel der Warnleuchten deines Schiffs mit.
+
+#### Gut zu wissen
+
+- Die neue Bedeutung der Leuchte ist mit dem echten Spiel noch nicht belegt. Ein Messprotokoll aus einem Kampf zeigt
+  es. Sollte die Leuchte auch ein defektes Radar meinen, stünde dann ebenfalls „Radar erfasst uns“ da.
+- Hält der Browser ein verdecktes Fenster ganz an, bleibt eine Lücke in der Aufzeichnung. SC Cockpit bittet ihn, das
+  Fenster wach zu lassen. Ob er sich daran hält, ist noch nicht am echten Spiel geprüft.
+
+### English
+
+In a session with the real game, messages about a faulty radar kept appearing although everything on the ship worked.
+The light RADR very probably means something else: another radar has locked on to you.
+
+#### Changed
+
+- The light RADR is called “Radar lock on us” in all three views. It no longer counts as a defect: not on the ship
+  picture, not among the systems, not in maintenance and pre-flight check, not in the flight recorder. The notice
+  appears at most every 20 seconds.
+- The flight recorder keeps running when the game or another window lies over the cockpit. Until now that time was
+  missing, and the list said “No data for … s” although the game was sending. A gap is now called “Gap in the
+  recording”.
+- The measurement log records every change of your ship's warning lights.
+
+#### Good to know
+
+- The new meaning of the light is not yet confirmed with the real game. A measurement log from a fight will show it.
+  Should the light also mean a defective radar, “Radar lock on us” would appear then as well.
+- If the browser stops a covered window completely, a gap remains in the recording. SC Cockpit asks it to keep the
+  window awake. Whether it complies has not been checked with the real game yet.
+
 ## 5.21.1 (30.12.2026), gegenüber 5.21.0 / compared with 5.21.0
 
 ### Deutsch

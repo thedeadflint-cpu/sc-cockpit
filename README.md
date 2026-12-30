@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.1
+# SC Cockpit 5.21.2
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -247,7 +247,7 @@ nothing. It is on by default. Switch, limits and references belong to the profil
 | Decoys and Noise | supply against the reference, for example “14 / 48” | below the reference | at a quarter of the reference or less |
 | Doors | “open” or “closed” | open | never |
 | Systems | “on”, or what is off: power plant, thrusters, cooling | one of them is off | never |
-| Warning lights | faults and notices on power, cooling, thrusters, weapons, shield generators, quantum drive and radar | never | a fault |
+| Warning lights | faults and notices on power, cooling, thrusters, weapons, shield generators and quantum drive | never | a fault |
 
 - **Reference:** the game does not know what should be on board in weapons, decoys and noise. You save it yourself:
   when the ship stands the way you want to take off, tap “Save reference”. It records the weapons by kind and number
@@ -344,6 +344,17 @@ mode. In NAV mode and during a quantum jump the warning light, the notice, the l
 prompt stay quiet about them, and for three more seconds after switching. A fault that persists appears as soon as you
 switch to SCM mode. “Thrusters off” is always shown. Vehicles without a flight mode show the messages as before.
 
+**Radar lock on us.** The game describes the light RADR only as “Radar / sensors”. Up to 5.21.1 it counted here as the
+state of your own radar, and “Fault: Radar” appeared although everything on the ship worked. Very probably it means
+something else: another radar has locked on to you. Since 5.21.2 all three views show it that way: the lamp lights up
+yellow or red as the game reports it, and at most every 20 seconds the notice “Radar lock on us” appears. It no longer
+counts toward the state of the ship.
+
+- This reading is not yet confirmed with our own game. Two other projects arrived at it independently. A measurement
+  log from a fight can settle it: it records every change of the lights.
+- The game has no message of its own for a defective radar. Should the light mean that as well, “Radar lock on us”
+  would appear then too. If the radar has no power, the systems still show it as “off”.
+
 **Weapon messages.** The game turns its WPN warning light yellow even while all weapons report ready, during a quantum
 jump as well as in normal flight in SCM mode. Two pictures from the game (F8C) show that, I do not know the reason. The
 dashboard shows the notice just as the game reports it. “Check weapons” then only means that the yellow light is on in
@@ -436,7 +447,7 @@ game reports it, and an estimate beyond that:
 
 | What | Source | How it looks |
 |---|---|---|
-| Seven systems: radar, shield generator, power plant, cooling, weapons, quantum drive, thrusters | warning lights of the game | area inside the outline filled: orange for a notice, red for a fault. It flashes when the light in the game flashes. A system that is switched off has a dashed border in Leitstand and Typ-79-C |
+| Seven systems: radar, shield generator, power plant, cooling, weapons, quantum drive, thrusters | warning lights of the game | area inside the outline filled: orange for a notice, red for a fault. It flashes when the light in the game flashes. A system that is switched off has a dashed border in Leitstand and Typ-79-C. Since 5.21.2 the radar only knows “on” and “off”, see “Radar lock on us” |
 | Hull as a whole | the game's value for the whole ship | border of the outline: in Classic and Leitstand orange below 50 and red below 25 percent, in Typ-79-C below 60 and below 35 percent. Classic adds cracks |
 | Hit side: bow, stern, left, right | estimated | side hatched: orange once it has lost a tenth of its share of the hull, red from half. Below it says “Hit side estimated” |
 
@@ -550,13 +561,16 @@ screen the list and the curves are stacked.
 - **No data:** if the game has been silent for more than ten seconds, the top of the window says “No data”, and the
   subtitle says since when. This also applies in the middle of a missile warning: the warning band does not simply
   vanish then, because only the game can give the all-clear. When the game reports again, the gap is in the list
-  (“No data for 16 s”). While the window shows the recording up to the death, the band names the duration itself
+  (“Gap in the recording: 16 s”). While the window shows the recording up to the death, the band names the duration itself
   (“No data for 12 s”): it refers to the game at this moment, not to the recording.
 - **Gaps:** where the game reports no value (on foot, in the menu), the curve has a gap. During quantum travel the
   speed is left out of its curve, it would flatten everything else. G-load and gunfire show the peak of each second,
   everything else the reading at the end of the second.
+- **Covered window:** since 5.21.2 it also records while the game or another window lies over the cockpit. Until then
+  that time was missing. If the browser stops the page completely (some do so after a few minutes to save power), a
+  gap remains, and the list says so.
 
-**What the list contains.** Missiles (locked on, incoming, all clear), hit warning and proximity warning, hull hits
+**What the list contains.** Missiles (locked on, incoming, all clear), “Radar lock on us”, hit warning and proximity warning, hull hits
 with loss and remainder, repairs, shield faces below 30 % and collapsed, faults of the systems, weapons not ready and
 ready again, decoys and noise released, power plant and engines off and on, flight mode, quantum travel with
 destination, end or abort, landing and lift-off, hydrogen below 20 %, quantum fuel below 15 %, injuries, blood
@@ -566,6 +580,8 @@ one line, for example “Hit warning, 4 times”.
 
 - Of the systems' warning lights only the red faults count. As far as observed, the game also sets the yellow notices
   when nothing is wrong, for example on the weapons. They are therefore not in the list.
+- “Radar lock on us” is not a fault: that is how SC Cockpit has read the light RADR since 5.21.2, see “Radar lock on
+  us”. Several times with at most twenty seconds in between are one line (“Radar lock on us, 3 times”).
 - Systems briefly light up red while the ship powers up or power is switched. A fault is therefore only listed once it
   has stood for five seconds, with the time it began. After a hit or hull loss within the last ten seconds it is
   listed at once (since 5.21.1).
@@ -858,8 +874,8 @@ far as the game reports it, and “N/A” when the command is not available righ
   report the direction of a missile.
 - **Banners**: “Missile incoming” (red, the whole picture turns red and pulses once a second), “Missile locked on
   us” (a narrow yellow line), “Quantum travel aborted”, a fault in power, weapons, thrusters, shield generators,
-  cooling, quantum drive or radar, and the warning when mining or salvaging without power. The warning lights in the
-  window “Systems” light up as well. Notices and “NAV mode not ready” run as a line on the teletype. Yellow means
+  cooling or quantum drive, and the warning when mining or salvaging without power. The warning lights in the
+  window “Systems” light up as well. Notices, “Radar lock on us” and “NAV mode not ready” run as a line on the teletype. Yellow means
   notice, red means fault. Nothing blinks faster than once a second. A large banner never covers anything
   you can tap: lists and tables move down below it, and on Flight, Quantum, Scan, Mining, Salvage and Refuel it sits
   inside the graphic. The picture shown on death lies over the sheet, and whatever it covers cannot be tapped for
@@ -1115,7 +1131,7 @@ glow, scan lines and bloom. That costs more than the other views, but since 5.12
 has not been measured with a graphics card: the test machine has none. What was measured there is under “Performance”
 and “Rest in the picture” in “Typ 79 view”. If the game already runs at the limit on the same PC, tap “Set to
 economical” in the options, run Typ-79-C on the second computer, or use one of the other views. While the window is
-hidden, the browser draws nothing.
+hidden, the browser draws nothing; only the flight recorder keeps running.
 
 
 ## Tablet and phone
@@ -1174,7 +1190,8 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
   not read which other program was in front. A stutter (`haenger`, `max_hang_ms`) only counts what held the page up
   while it was visible. The browser pauses a hidden page on its own, after some minutes completely: since 5.14.1 that
   is listed as `geschlafen_s` and is not a fault. While the game is not running, the lines give no game values, and
-  the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Names, passphrase, balance,
+  the reason is written once (`strom_ende`) with the attempts counted (`versuche`). Since 5.21.2 every change of a warning light of the ship is
+  written down (`leuchten`). Names, passphrase, balance,
   location and server are not in it. The files
   are in the folder `messung` next to the program, at most five of 4 MB each. Nothing is sent.
 - **“No data” (Classic, Leitstand) or “GAME SILENT” (Typ 79)**: the game is not sending anything right now, for
@@ -1216,6 +1233,18 @@ three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships),
 and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
+
+
+## New in 5.21.2
+
+- **“Radar lock on us” instead of “Fault: Radar”.** The light RADR very probably does not report that your radar is
+  defective, but that another radar has locked on to you. That is its name in all three views now, and it no longer
+  counts as a defect anywhere: not on the ship picture, not in maintenance and pre-flight check, not in the flight
+  recorder. More under “Radar lock on us”.
+- **The flight recorder keeps running while the window is covered.** When the game lies over the cockpit, it still
+  records every second. A gap is now called “Gap in the recording” instead of “No data”.
+- **The measurement log records every change of the warning lights.** After a fight you can then look up what a light
+  means.
 
 
 ## New in 5.21.1
@@ -2452,7 +2481,30 @@ Leitstand; it now says “unknown”. Also silent game and weapon total (`stabil
 program and the Windows build. The checks of the other parts did not run: nothing about them has changed. The five
 seconds for a fault are an estimate: the reports only name its beginning, not its duration.
 
-Not tested: the flight recorder (5.21) with the real game in combat: how it times hits and shields and whether the event
+5.21.2, the radar light and the covered window. The occasion: “Fault: Radar” messages on a flight during which the radar
+worked, plus two flight recorder reports and a measurement log from the real game (30 December 2026, about 28 minutes of
+flight). Without a finding there: the data of the game, the second device and the correction for countermeasures from
+5.21.1. Wrongly named was a gap of 1728 seconds: the game had been sending all the time, only the window was covered.
+Tested without a browser: flight recorder (`flugschreiber/flugschreiber.cjs`, now 404 points), its counter-check
+(`flugschreiber/gegenprobe.cjs`, 100 built-in faults, each detected), damage on the ship picture (`schaden/schaden.cjs`,
+now 75 points), pre-flight check (`vorflug/vorflug.cjs`, 332 points). From the game to the picture: flight recorder
+(`flugschreiber/fenster.py`, now 282 points, three new ones per view: the red radar light is called “Radar lock on us”
+and colours no system, and with the window covered the recording goes on without a gap), pre-flight check
+(`vorflug/ansichten.py`, 176 points per language), damage on the ship picture (`schaden/ansichten.py`, 228 points),
+jumps, sustained load and covered page (`stabil/stabil.py`, 65 points), silent game and weapon total
+(`stabil/warnung.py`, 54 points). One test step waited too briefly: without a graphics card Typ-79-C needs almost a
+second per picture, and a hit just before the death reached the page only afterwards. With 5.21.1 it was the same. The
+check now waits for the hit. Also the tests of the program, among them a new one for the warning lights in the
+measurement log, and the Windows build.
+
+Not tested: the radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
+found this independently of each other. It is not confirmed in our own game; that is why the measurement log now records
+every change of the lights. The covered window (5.21.2) in a real browser behind the real game: the check only tells the
+page that it is covered. If a browser freezes the page completely, a gap remains, and the list calls it that. On the
+evening of 30 December 2026 (still with 5.21.1) it froze the page on the gaming PC once after 28 minutes and once after
+three, then for more than two hours. Since 5.21.2 the page holds a web lock, which according to Microsoft keeps Edge from
+putting it to sleep. Tested is only that the page holds the lock, not that the browser goes by it. Also not
+tested: the flight recorder (5.21) with the real game in combat: how it times hits and shields and whether the event
 list is right then (so far only one death by self-destruct has been seen, after which data kept arriving); whether the
 hold times from 5.21.1 are enough for every ship; what it reports for “Weapons ready” with heat or
 an empty capacitor (the line “Weapons: x of y not ready”

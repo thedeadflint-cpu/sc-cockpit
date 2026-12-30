@@ -98,7 +98,7 @@ gib({}); gib({ ann: { prox: MAJ } }, 3000); ok(arten().filter(k => k === 'nah').
 // 5 Anlagen: nur Störungen, Triebwerke nicht im NAV-Modus, je Anlage höchstens alle 20 Sekunden. Seit 5.21.1 muss eine Störung
 // fünf Sekunden stehen, außer nach einem Treffer oder Rumpfverlust
 const stoer = () => F.e.filter(x => x.k === 'stoer'), sortiert = () => F.e.every((x, i) => !i || x.t >= F.e[i - 1].t);
-frisch(); gib({ ann: { wpn: MIN, radr: MIN, cool: MIN } }); gleich(arten(), ['start'], '5 gelbe Hinweise zählen nicht');
+frisch(); gib({ ann: { wpn: MIN, qdrv: MIN, cool: MIN } }); gleich(arten(), ['start'], '5 gelbe Hinweise zählen nicht');
 { gib({ ann: { cool: MAJ } }); const t0 = uhr; lauf({ ann: { cool: MAJ } }, 4.9); gleich(arten(), ['start'], '5 Störung steht noch keine fünf Sekunden'); gib({ ann: { cool: MAJ } });
   gleich([letzt().k, letzt().p, letzt().a, letzt().t], ['stoer', ['cool'], 2, t0], '5 Störung Kühlung, mit der Uhrzeit ihres Beginns'); gleich(F.text(letzt()), 'Störung: Kühlung', '5 Text');
   lauf({ ann: { cool: MAJ } }, 30); ok(stoer().length === 1, '5 eine stehende Störung bleibt eine Zeile'); }
@@ -106,8 +106,8 @@ frisch(); gib({ ann: { cool: MAJ } }); lauf({ ann: { cool: MAJ } }, 5); gib({});
 lauf({}, 16); lauf({ ann: { cool: MAJ } }, 5.2); ok(stoer().length === 2, '5 nach 20 Sekunden wieder');
 frisch(); lauf({ ann: { wpn: MAJ } }, 4); gib({}); lauf({ ann: { wpn: MAJ } }, 4); lauf({}, 10); gleich(arten(), ['start'], '5 zweimal vier Sekunden rot: keine Zeile');
 // eine Zeile dazwischen: Die Störung kommt an ihren Platz, die Liste bleibt sortiert, und der Sitzungsspeicher nimmt sie wieder an
-{ frisch(); gib({ ann: { radr: MAJ } }); lauf({ ann: { radr: MAJ }, gelandet: true }, 5.5); gleich(arten(), ['start', 'stoer', 'gelandet'], '5 an ihrem Platz vor späteren Ereignissen'); ok(sortiert(), '5 Liste sortiert');
-  F.sichere(uhr); neuStart(true); gib({ ann: { radr: MAJ }, gelandet: true }); gleich(arten(), ['start', 'stoer', 'gelandet'], '5 übersteht das Neuladen'); }
+{ frisch(); gib({ ann: { qdrv: MAJ } }); lauf({ ann: { qdrv: MAJ }, gelandet: true }, 5.5); gleich(arten(), ['start', 'stoer', 'gelandet'], '5 an ihrem Platz vor späteren Ereignissen'); ok(sortiert(), '5 Liste sortiert');
+  F.sichere(uhr); neuStart(true); gib({ ann: { qdrv: MAJ }, gelandet: true }); gleich(arten(), ['start', 'stoer', 'gelandet'], '5 übersteht das Neuladen'); }
 // nach einem Treffer oder Rumpfverlust sofort, auch eine, die schon wartet
 frisch(); gib({ ann: { hit: MAJ } }); gib({ ann: { cool: MAJ } }); gleich(letzt().p, ['cool'], '5 nach einem Treffer sofort'); gib({ ann: { cool: MAJ, pwr: MAJ } }); gleich(letzt().p, ['pwr'], '5 andere Anlage auch sofort');
 frisch(); gib({ rumpf: .995 }); gib({ rumpf: .995, ann: { thr: MAJ } }, 9800); ok(stoer().length === 1, '5 knapp zehn Sekunden nach Rumpfverlust sofort');
@@ -115,6 +115,17 @@ frisch(); gib({ rumpf: .995 }); gib({ rumpf: .995, ann: { thr: MAJ } }, 9999); g
 frisch(); lauf({ rumpf: .995 }, 11); lauf({ rumpf: .995, ann: { thr: MAJ } }, 4); ok(stoer().length === 0, '5 alter Rumpfschaden allein macht sie nicht sofort');
 frisch(); lauf({ ann: { shld: MAJ } }, 2); gib({ ann: { shld: MAJ, hit: MAJ } }); ok(stoer().length === 1 && sortiert(), '5 ein Treffer holt die wartende Störung sofort in die Liste');
 frisch({ modus: 'NAVIGATION' }); gib({ modus: 'NAVIGATION', ann: { thr: MAJ } }); gleich(arten(), ['start'], '5 Triebwerksstörung im NAV-Modus zählt nicht');
+
+// 5b Die Radarleuchte heißt „Radar erfasst uns“ (seit 5.21.2): gelb wie rot ein Hinweis mit Zähler, nie eine Störung
+for (const st of [MIN, MAJ]) { frisch(); gib({ ann: { radr: st } }); gleich([letzt().k, letzt().a, F.text(letzt())], ['radar', 0, 'Radar erfasst uns'], '5b Radar, ' + st); lauf({ ann: { radr: st } }, 30); gleich(arten(), ['start', 'radar'], '5b steht sie, bleibt es eine Zeile und wird keine Störung, ' + st); }
+frisch(); gib({ ann: { hit: MAJ } }); gib({ ann: { radr: MAJ } }); ok(stoer().length === 0, '5b auch nach einem Treffer keine Störung');
+frisch(); gib({ ann: { radr: MIN } }); gib({ ann: { radr: MAJ } }); gleich(letzt().p, [1], '5b von gelb auf rot zählt nicht neu'); for (let i = 0; i < 2; i++) { lauf({}, 15); gib({ ann: { radr: MIN } }); }
+gleich([arten(), F.text(letzt())], [['start', 'radar'], 'Radar erfasst uns, 3-mal'], '5b Text mit Zähler');
+frisch(); gib({ ann: { radr: MIN } }); lauf({}, 25); gib({ ann: { radr: MIN } }); ok(arten().filter(k => k === 'radar').length === 2, '5b nach mehr als 20 Sekunden Ruhe eine neue Zeile');
+frisch({ ann: { radr: MIN } }); lauf({ ann: { radr: MIN } }, 3); gleich(arten(), ['start'], '5b was beim ersten Paket schon leuchtet, hat keinen Zeitpunkt');
+ok(LEUCHTEN.erfasst({ annunciators: { radr: MIN } }) && LEUCHTEN.erfasst({ annunciators: { radr: MAJ } }) && !LEUCHTEN.erfasst({ annunciators: { radr: N } }) && !LEUCHTEN.erfasst({ annunciators: { radr: 'ANNUNCIATOR_STATE_OFF' } }) && !LEUCHTEN.erfasst(null), '5b LEUCHTEN.erfasst');
+gleich([MIN, MAJ, N, 'ANNUNCIATOR_STATE_OFF'].map(x => LEUCHTEN.bau({ annunciators: { radr: x, cool: MAJ } })), [N, N, N, 'ANNUNCIATOR_STATE_OFF'].map(x => ({ radr: x, cool: MAJ })), '5b LEUCHTEN.bau: Radar nie gestört, aber „aus“ bleibt'); ok(LEUCHTEN.bau(null) === null, '5b LEUCHTEN.bau ohne Fahrzeug');
+gleich(LEUCHTEN.meld({ annunciators: { radr: MAJ } }), { radr: MAJ }, '5b die Lampenreihe zeigt die Leuchte, wie sie kommt');
 
 // 6 Flugmodus und Quantensprung
 frisch(); gib({ modus: 'NAVIGATION' }); gleich([letzt().k, F.text(letzt())], ['modus', 'Flugmodus NAV'], '6 NAV');
@@ -231,7 +242,7 @@ gib({ schiff: 'TEST_Schiff_Zwei', name: 'Testschiff Zwei', rumpf: 1 }); gleich(F
 gib({ schiff: null }); gleich(F.text(letzt()), 'Schiffsdaten enden: Testschiff Zwei', '14 aussteigen'); gib({ schiff: null, hp: 80 }); gleich(letzt().k, 'verletzt', '14 die Figur läuft weiter');
 
 // 15 Lücke und Menü: Danach merkt das erste Paket nur den Stand
-frisch(); lauf({}, 3); gib({ rumpf: .3, schild: [0, 0, 0, 0], ann: { misl: MAJ } }, 25000); gleich([arten(), F.text(letzt())], [['start', 'luecke'], 'Keine Daten für 25 s'], '15 nach der Lücke nur die Lücke');
+frisch(); lauf({}, 3); gib({ rumpf: .3, schild: [0, 0, 0, 0], ann: { misl: MAJ } }, 25000); gleich([arten(), F.text(letzt())], [['start', 'luecke'], 'Lücke in der Aufzeichnung: 25 s'], '15 nach der Lücke nur die Lücke');
 gib({ rumpf: .2, schild: [0, 0, 0, 0], ann: { misl: MAJ } }); gleich(letzt().k, 'rumpf', '15 danach wieder Ereignisse');
 frisch(); lauf({}, 2); { const n = F.m.length; for (let i = 0; i < 150; i++) gib({ spiel: 'GAME_STATE_FRONT_END', schiff: null, hp: 0 }); ok(F.m.length === n, '15 im Menü keine Messpunkte'); gib({ spiel: 'GAME_STATE_LOADING', schiff: null }); gib({});
   gleich([arten(), letzt().p], [['start', 'luecke'], [15]], '15 Menü und Ladebild zählen als Lücke'); }
@@ -341,7 +352,7 @@ frisch({ tempo: 99 }); F.setzeDauer(60); for (let i = 0; i < 30; i++) gib({ temp
 // 19 Jede Kennung hat einen Text, und jeder Text steht im englischen Wörterbuch
 { const en = {}; for (const d of fs.readdirSync(path.join(wurzel, 'i18n'))) if (/^en.*\.json$/.test(d)) Object.assign(en, JSON.parse(fs.readFileSync(path.join(wurzel, 'i18n', d), 'utf8')));
   gefragt.clear();
-  const proben = { stoer: [['pwr'], ['cool'], ['thr'], ['wpn'], ['shld'], ['qdrv'], ['radr']], modus: [['NAVIGATION'], ['SCM']], sprung: [['Testziel'], ['']], sh30: ['v', 'h', 'l', 'r', 'a', 'e'].map(x => [x]), sh0: ['v', 'h', 'l', 'r', 'a', 'e'].map(x => [x]), treffer: [[1], [4]] };
+  const proben = { stoer: [['pwr'], ['cool'], ['thr'], ['wpn'], ['shld'], ['qdrv'], ['radr']], radar: [[1], [3]], modus: [['NAVIGATION'], ['SCM']], sprung: [['Testziel'], ['']], sh30: ['v', 'h', 'l', 'r', 'a', 'e'].map(x => [x]), sh0: ['v', 'h', 'l', 'r', 'a', 'e'].map(x => [x]), treffer: [[1], [4]] };
   for (const k of Object.keys(F.TEXT)) for (const p of proben[k] || [[3, 5]]) { const t = F.text({ k, p }); ok(typeof t === 'string' && t.length > 3 && t.indexOf('undefined') < 0 && t.indexOf('{') < 0, '19 Text für ' + k + ': ' + t); }
   gleich(F.text({ k: 'gibtsnicht' }), 'gibtsnicht', '19 unbekannte Kennung bleibt stehen');
   const gleichlautend = new Set(['Radar']); // im Englischen dasselbe Wort
@@ -351,6 +362,20 @@ frisch({ tempo: 99 }); F.setzeDauer(60); for (let i = 0; i < 30; i++) gib({ temp
   const fenster = new Set(); for (const m of eigen.slice(eigen.indexOf('\nconst FLUG = ')).matchAll(/\bTf?\('((?:[^'\\]|\\.)*)'/g)) fenster.add(m[1]);
   const ohne = [...fenster].filter(t => !Object.prototype.hasOwnProperty.call(en, t) && !gleichlautend.has(t));
   ok(fenster.size >= 30 && !ohne.length, '19 Texte des Fensters ohne Eintrag im englischen Wörterbuch (' + fenster.size + ' geprüft): ' + ohne.join(' | ')); }
+
+// 20 Verdeckte Seite: Der Datenstrom (STROM) gibt jedes Paket gleich an den Flugschreiber und zeichnet nichts. Nach einer Pause
+// wartet er einen Zeitgeber ab und nimmt nur das neueste Paket. Wird die Seite sichtbar, zeichnet er das letzte.
+{ const a = gemeinsam.indexOf('\nconst STROM = '), e = gemeinsam.indexOf('\n})();', a), hoerer = {}, docH = {}, faellig = [], neben = [], bild = [], dok = { hidden: false, addEventListener(k, f) { docH[k] = f; } };
+  const still = new Proxy({}, { get: () => () => {} });
+  class ES { constructor() { this.readyState = 1; } addEventListener(k, f) { hoerer[k] = f; } close() {} }
+  const STROM = new Function('document', 'EventSource', 'performance', 'setTimeout', 'setInterval', 'MESS', 'HD', 'INV', 'PROF', 'FLUG', gemeinsam.slice(a, e + 6) + '\nreturn STROM;')(dok, ES, performance, f => { faellig.push(f); }, () => {}, still, still, still, still, { verdeckt: f => neben.push(f.n) });
+  STROM.oeffne('/events', { f: f => bild.push(f.n) });
+  let n = 0; const da = (ms = 100) => { uhr += ms; hoerer.f({ data: JSON.stringify({ n: ++n }) }); }, wecke = () => { for (const f of faellig.splice(0)) f(); };
+  da(); wecke(); gleich([bild, neben], [[1], []], '20 sichtbar: zeichnen, der Flugschreiber läuft in der Ansicht mit');
+  dok.hidden = true; da(); da(); gleich([bild, neben, faellig.length], [[1], [], 1], '20 gerade verdeckt: Das erste Paket wartet den Zeitgeber ab'); wecke(); gleich([bild, neben], [[1], [3]], '20 und dann zählt das neueste');
+  da(); da(); da(); gleich([bild, neben, faellig.length], [[1], [3, 4, 5, 6], 0], '20 danach jedes Paket sofort, ohne Zeitgeber, ohne zu zeichnen');
+  da(60000); da(1); da(1); gleich([neben.length, faellig.length], [4, 1], '20 nach einer Pause des Browsers: alte Pakete zählen nicht einzeln'); wecke(); gleich(neben.slice(-1), [9], '20 nur das neueste');
+  dok.hidden = false; docH.visibilitychange(); wecke(); gleich([bild, neben.length], [[1, 9], 5], '20 wieder sichtbar: Das letzte Paket wird gezeichnet'); }
 
 console.log(schlecht ? `${schlecht} Fehler, ${gut} bestanden` : `Flugschreiber: alle ${gut} Prüfpunkte bestanden`);
 process.exit(schlecht ? 1 : 0);

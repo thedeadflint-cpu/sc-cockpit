@@ -19,8 +19,8 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
   unknown_action: 'Das System bietet diese Aktion nicht an', map_inactive: 'Gerade nicht möglich (falscher Sitz oder Modus)', rate_limited: 'Zu schnell hintereinander', failed: 'Das System hat die Aktion abgelehnt',
   hold_not_allowed: 'Halten ist hier nicht erlaubt', filtered: 'Vom System gesperrt', rpc_error: 'Keine Verbindung zum System' };
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
-// Bauteile, deren Störung einen Banner auslöst (Nähe, Treffer und Rakete haben eigene Regeln)
-const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')], ['radr', () => U('Radar')]];
+// Bauteile, deren Störung einen Banner auslöst (Radar, Nähe, Treffer und Rakete haben eigene Regeln)
+const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')]];
 const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis',
   krissel: 'voll', puls: true, bildrate: 30, abwehr: true, wartung: 'zone', schaden: 'voll' };
 // Krisseln des Bildschirms in drei Stufen: Stärke von Rauschen und Korn. Nur „voll“ flimmert auch in der Helligkeit (kern/roehre.js, leuchte).
@@ -189,7 +189,7 @@ export class Regie {
     FLUG.neu(f, W.demo);   // Flugschreiber (ui/flugschreiber.js): nach LEUCHTEN (leite) und QWARN, die er liest
     const wt = WARTUNG.neu(f, W.sd, this.wartung());   // Nachfrage nach der Landung (die Regel steht im gemeinsamen Teil der Seite)
     const vf = VORFLUG.neu(f, W.sd);                   // Vorflugcheck: das Schiff hebt mit einer roten Zeile ab (Regel ebenda)
-    if (fz && W.klasse !== M.klasse) { M.klasse = W.klasse; M.leuchten = {}; M.gelandet = null; M.rumpf = null; M.misl = W.leuchten.misl; for (const [k] of BAUTEILE) M.leuchten[k] = W.leuchten[k]; }
+    if (fz && W.klasse !== M.klasse) { M.klasse = W.klasse; M.leuchten = {}; M.gelandet = null; M.rumpf = null; M.misl = W.leuchten.misl; M.radar = W.leuchten.radr; for (const [k] of BAUTEILE) M.leuchten[k] = W.leuchten[k]; }
     if (!still) {
       if (w.ab) {
         const x = QWARN.bannerText(strecke); this.sprungBanner = { titel: U(x[0]), text: x[1], art: 'rot', bis: this.uhr() + QWARN.DAUER };
@@ -210,6 +210,8 @@ export class Regie {
           else if (ms === 1) { TON.hinweis(); this.melde([{ t: U('Rakete erfasst uns') + '.', k: 'warn', halt: rat.length ? 200 : 0 }, ...rat]); }
           else if (M.misl) this.melde(U('Keine Bedrohung') + '.');
         }
+        // Ein fremdes Radar erfasst uns: ein Hinweis, höchstens alle 20 Sekunden
+        if (W.leuchten.radr && !M.radar && jetzt > (this.ruhe.radr || 0)) { this.ruhe.radr = jetzt + 20000; TON.hinweis(); this.melde(U('Radar erfasst uns') + '.', 'warn'); }
         // Störung oder Hinweis an einem Bauteil: höchstens alle 20 Sekunden je Bauteil
         for (const [k, name] of BAUTEILE) {
           const st = W.leuchten[k], vor = M.leuchten[k] || 0; if (st === vor) continue;
@@ -250,7 +252,7 @@ export class Regie {
       }
     }
     if (!W.energie && this.zeitBanner && this.zeitBanner.energie) this.zeitBanner = null;
-    M.fz = fz; M.gelandet = fz ? W.gelandet : null; M.zs = fz ? Q.zs : ''; M.misl = fz ? W.leuchten.misl : 0; M.rumpf = fz ? W.rumpf : null; M.energie = W.energie ? W.energie + W.op : '';
+    M.fz = fz; M.gelandet = fz ? W.gelandet : null; M.zs = fz ? Q.zs : ''; M.misl = fz ? W.leuchten.misl : 0; M.radar = fz ? W.leuchten.radr : 0; M.rumpf = fz ? W.rumpf : null; M.energie = W.energie ? W.energie + W.op : '';
     for (const [k] of BAUTEILE) M.leuchten[k] = fz ? W.leuchten[k] : 0;
   }
   auftragZeilen(art) {

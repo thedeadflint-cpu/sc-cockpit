@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.1
+# SC Cockpit 5.21.2
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -357,7 +357,7 @@ Schalter, Grenzen und Soll gehören zum Profil und gelten damit in allen drei An
 | Decoys und Noise | Bestand gegen das Soll, etwa „14 / 48“ | unter dem Soll | bei einem Viertel des Solls oder weniger |
 | Türen | „offen“ oder „geschlossen“ | offen | nie |
 | Anlagen | „an“, oder was aus ist: Kraftwerk, Triebwerke, Kühlung | eine ist aus | nie |
-| Warnleuchten | Störungen und Hinweise an Energie, Kühlung, Triebwerken, Waffen, Schildgeneratoren, Quantum-Antrieb und Radar | nie | eine Störung |
+| Warnleuchten | Störungen und Hinweise an Energie, Kühlung, Triebwerken, Waffen, Schildgeneratoren und Quantum-Antrieb | nie | eine Störung |
 
 - **Wasserstoff** (seit 5.21.1): Sind Kraftwerk oder Triebwerke aus, meldet das Spiel einen fast leeren Tank, gleich
   was darin ist. Die Zeile steht dann ohne Farbe da und zählt nicht mit. Ein Wert unter 25 % muss außerdem drei
@@ -478,6 +478,17 @@ die Nachfrage nach der Landung dazu still, auch noch drei Sekunden nach dem Umsc
 erscheint also, sobald du in den SCM-Modus schaltest. „Triebwerke aus“ steht immer da. Fahrzeuge ohne Flugmodus
 zeigen die Meldungen wie bisher.
 
+**Radar erfasst uns.** Die Leuchte RADR beschreibt das Spiel nur mit „Radar / sensors“. Bis 5.21.1 galt sie hier als
+Zustand deines eigenen Radars, und es erschien „Störung: Radar“, obwohl am Schiff alles ging. Sehr wahrscheinlich heißt
+sie etwas anderes: Ein fremdes Radar hat dich erfasst. Seit 5.21.2 steht sie so in allen drei Ansichten: Die Lampe
+leuchtet gelb oder rot, wie das Spiel sie meldet, dazu kommt höchstens alle 20 Sekunden der Hinweis „Radar erfasst
+uns“. Zum Zustand des Schiffs zählt sie nicht mehr.
+
+- Am eigenen Spiel belegt ist diese Lesart noch nicht. Zwei andere Projekte haben die Leuchte unabhängig davon so
+  gedeutet. Nachsehen lässt es sich mit einem Messprotokoll aus einem Kampf: Es schreibt jeden Wechsel der Leuchten mit.
+- Eine eigene Meldung für ein defektes Radar kennt das Spiel nicht. Sollte die Leuchte doch auch das bedeuten, steht
+  dann ebenfalls „Radar erfasst uns“ da. Hat das Radar keinen Strom, zeigen es die Anlagen weiter als „aus“.
+
 **Meldungen der Waffen.** Das Spiel schaltet seine Warnleuchte WPN auch dann gelb, wenn alle Waffen bereit melden, im
 Quantensprung wie im normalen Flug im SCM-Modus. So zeigen es zwei Bilder aus dem Spiel (F8C), den Grund kenne ich
 nicht. Das Dashboard zeigt den Hinweis so, wie das Spiel ihn meldet. „Waffen prüfen“ heißt dann nur, dass im Cockpit
@@ -522,7 +533,7 @@ Spiel ihn meldet, und eine Schätzung darüber hinaus:
 
 | Was | Woher | Wie es aussieht |
 |---|---|---|
-| Sieben Anlagen: Radar, Schildgenerator, Kraftwerk, Kühlung, Waffen, Quantum-Antrieb, Triebwerke | Warnleuchten des Spiels | Bereich im Umriss gefüllt: orange bei einem Hinweis, rot bei einer Störung. Er blinkt, wenn die Leuchte im Spiel blinkt. Eine abgeschaltete Anlage hat in Leitstand und Typ-79-C einen gestrichelten Rand |
+| Sieben Anlagen: Radar, Schildgenerator, Kraftwerk, Kühlung, Waffen, Quantum-Antrieb, Triebwerke | Warnleuchten des Spiels | Bereich im Umriss gefüllt: orange bei einem Hinweis, rot bei einer Störung. Er blinkt, wenn die Leuchte im Spiel blinkt. Eine abgeschaltete Anlage hat in Leitstand und Typ-79-C einen gestrichelten Rand. Das Radar kennt seit 5.21.2 nur „ein“ und „aus“, siehe „Radar erfasst uns“ |
 | Rumpf als Ganzes | Wert des Spiels für das ganze Schiff | Rand des Umrisses: in Klassik und Leitstand orange unter 50 und rot unter 25 Prozent, in Typ-79-C unter 60 und unter 35 Prozent. In der Klassik dazu Risse |
 | Trefferseite: Bug, Heck, links, rechts | geschätzt | Seite schraffiert: orange, wenn sie ein Zehntel ihres Anteils am Rumpf verloren hat, rot ab der Hälfte. Darunter steht „Trefferseite geschätzt“ |
 
@@ -638,14 +649,17 @@ eine rote Raute für Gefahr. Auf einem schmalen Bildschirm stehen Liste und Kurv
 - **Warnband:** Ist eine Rakete im Anflug, während das Fenster offen ist, steht das oben im Fenster.
 - **Keine Daten:** Schweigt das Spiel länger als zehn Sekunden, steht oben im Fenster „Keine Daten“, und die Unterzeile
   nennt, seit wann. Das gilt auch mitten in einer Raketenwarnung: Das Warnband verschwindet dann nicht einfach, denn
-  Entwarnung gibt nur das Spiel. Meldet es sich wieder, steht die Lücke in der Liste („Keine Daten für 16 s“). Zeigt
+  Entwarnung gibt nur das Spiel. Meldet es sich wieder, steht die Lücke in der Liste („Lücke in der Aufzeichnung: 16 s“). Zeigt
   das Fenster gerade die Aufnahme bis zum Tod, nennt das Band die Dauer selbst („Keine Daten seit 12 s“): Gemeint
   ist das Spiel in diesem Augenblick, nicht die Aufnahme.
 - **Lücken:** Wo das Spiel einen Wert nicht meldet (zu Fuß, im Menü), hat die Kurve eine Lücke. Im Quantensprung
   bleibt das Tempo aus der Kurve, es würde alles andere flach drücken. G-Last und eigenes Feuer zeigen die Spitze
   jeder Sekunde, alles andere den Stand am Ende der Sekunde.
+- **Verdecktes Fenster:** Seit 5.21.2 zeichnet er auch auf, wenn das Spiel oder ein anderes Fenster über dem Cockpit
+  liegt. Bis dahin fehlte diese Zeit. Hält der Browser die Seite ganz an (manche tun das nach einigen Minuten, um
+  Strom zu sparen), bleibt eine Lücke, und so steht sie in der Liste.
 
-**Was in der Liste steht.** Raketen (erfasst, im Anflug, Entwarnung), Trefferwarnung und Annäherungswarnung,
+**Was in der Liste steht.** Raketen (erfasst, im Anflug, Entwarnung), „Radar erfasst uns“, Trefferwarnung und Annäherungswarnung,
 Rumpftreffer mit Verlust und Rest, Reparatur, Schildflächen unter 30 % und zusammengebrochen, Störungen der Anlagen,
 Waffen nicht bereit und wieder bereit, ausgeworfene Decoys und Noise, Kraftwerk und Triebwerke aus und ein, Flugmodus,
 Quantensprung mit Ziel, Ende oder Abbruch, Landen und Abheben, Wasserstoff unter 20 %, Quantentreibstoff unter 15 %,
@@ -655,6 +669,8 @@ Salven kommt, wächst zu einer Zeile zusammen, etwa „Trefferwarnung, 4-mal“.
 
 - Von den Warnleuchten der Anlagen zählen nur die roten Störungen. Die gelben Hinweise setzt das Spiel nach bisheriger
   Beobachtung auch, wenn nichts fehlt, etwa bei den Waffen. Sie stehen darum nicht in der Liste.
+- „Radar erfasst uns“ ist keine Störung: So liest SC Cockpit seit 5.21.2 die Leuchte RADR, siehe „Radar erfasst
+  uns“. Mehrere Male mit höchstens zwanzig Sekunden dazwischen sind eine Zeile („Radar erfasst uns, 3-mal“).
 - Beim Hochfahren und beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung steht darum erst in der
   Liste, wenn sie fünf Sekunden anhält, dann mit der Uhrzeit ihres Beginns. Nach einem Treffer oder Rumpfverlust in
   den letzten zehn Sekunden steht sie sofort da (seit 5.21.1).
@@ -982,8 +998,8 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
   meldet das Spiel nicht.
 - **Banner**: „Rakete im Anflug“ (rot, das ganze Bild wird rot und pulsiert im Sekundentakt), „Rakete erfasst uns“
   (schmale gelbe Zeile), „Quantensprung abgebrochen“, eine Störung an Energie, Waffen, Triebwerken,
-  Schildgeneratoren, Kühlung, Quantumantrieb oder Radar und die Warnung bei Bergbau oder Bergung ohne Energie. Dazu
-  leuchten die Warnleuchten im Fenster „Anlagen“. Hinweise und „NAV-Modus nicht bereit“ laufen als Zeile über den
+  Schildgeneratoren, Kühlung oder Quantumantrieb und die Warnung bei Bergbau oder Bergung ohne Energie. Dazu
+  leuchten die Warnleuchten im Fenster „Anlagen“. Hinweise, „Radar erfasst uns“ und „NAV-Modus nicht bereit“ laufen als Zeile über den
   Fernschreiber. Gelb heißt Hinweis, Rot heißt Störung. Geblinkt wird höchstens einmal je Sekunde. Ein großes Banner
   verdeckt nichts, was sich antippen lässt: Listen und Tabellen rücken darunter zusammen, in Flug, Quantum, Scan,
   Bergbau, Bergung und Tanken liegt es in der Grafik. Das Bild beim Tod liegt über dem Blatt, was es verdeckt, lässt
@@ -1249,7 +1265,7 @@ Heimnetz.
 
 Version 4 hat dauernd animiert und damit den Browser bei 60 Bildern pro Sekunde gehalten. Das
 war die Hauptlast. Klassik und Leitstand zeichnen nur, wenn ein Datenpaket kommt, und nur das,
-was sich geändert hat. Ist das Fenster verdeckt, rechnen sie nichts.
+was sich geändert hat. Ist das Fenster verdeckt, zeichnen sie nichts, nur der Flugschreiber läuft weiter.
 
 Stufen der klassischen Ansicht und des Leitstands:
 
@@ -1356,7 +1372,7 @@ Raster und Überstrahlen dazu. Das kostet mehr als die anderen Ansichten, seit 5
 vorher. Mit einer Grafikkarte ist es nicht gemessen: Im Testrechner gibt es keine. Was dort gemessen ist, steht bei
 „Leistung“ und „Ruhe im Bild“ unter „Bedienung: Typ 79“. Läuft das Spiel auf demselben PC schon an der Grenze, tippe
 in den Optionen auf „Sparsam einstellen“, lass Typ-79-C auf dem zweiten Rechner laufen, oder nimm eine der anderen
-Ansichten. Ist das Fenster verdeckt, zeichnet der Browser nichts.
+Ansichten. Ist das Fenster verdeckt, zeichnet der Browser nichts, nur der Flugschreiber läuft weiter.
 
 
 ## Tablet und Handy
@@ -1425,7 +1441,7 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
   Seite aufhielt, während sie sichtbar war. Eine verdeckte Seite hält der Browser von sich aus an, nach einigen
   Minuten ganz: Das steht seit 5.14.1 als `geschlafen_s` in der Zeile und ist kein Fehler. Läuft das Spiel nicht,
   nennen die Zeilen keine Spielwerte, und der Grund steht einmal da (`strom_ende`), die Versuche sind gezählt
-  (`versuche`). Namen, Passphrase, Kontostand, Ort und Server stehen nicht
+  (`versuche`). Seit 5.21.2 steht jeder Wechsel einer Warnleuchte des Schiffs da (`leuchten`). Namen, Passphrase, Kontostand, Ort und Server stehen nicht
   darin. Die Dateien liegen im Ordner `messung` neben dem Programm, höchstens fünf zu je 4 MB. Gesendet wird nichts.
 - **„Keine Daten“ (Klassik, Leitstand) oder „SPIEL STUMM“ (Typ 79)**: Das Spiel schickt gerade keine Daten, etwa in
   einem langen Quantensprung. Die letzten Werte bleiben stehen, SC Cockpit wartet bis zu drei Minuten. Seit 5.15.2
@@ -1487,6 +1503,18 @@ Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „De
 und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
+
+
+## Neu in 5.21.2
+
+- **„Radar erfasst uns“ statt „Störung: Radar“.** Die Leuchte RADR meldet sehr wahrscheinlich nicht, dass dein Radar
+  defekt ist, sondern dass dich ein fremdes Radar erfasst hat. So heißt sie jetzt in allen drei Ansichten, und als
+  Defekt zählt sie nirgends mehr: nicht am Schiffsbild, nicht bei Wartung und Vorflugcheck, nicht im Flugschreiber.
+  Mehr dazu unter „Radar erfasst uns“.
+- **Der Flugschreiber läuft bei verdecktem Fenster weiter.** Liegt das Spiel über dem Cockpit, zeichnet er trotzdem
+  jede Sekunde auf. Eine Lücke heißt jetzt „Lücke in der Aufzeichnung“ statt „Keine Daten“.
+- **Das Messprotokoll schreibt jeden Wechsel der Warnleuchten mit.** Damit lässt sich nach einem Kampf nachsehen, was
+  eine Leuchte bedeutet.
 
 
 ## Neu in 5.21.1
@@ -2879,8 +2907,33 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     hat sich nichts geändert.
   - Geschätzt sind die fünf Sekunden für eine Störung: Die Berichte nennen nur ihren Beginn, nicht ihre Dauer.
 
+- 5.21.2, die Radarleuchte und das verdeckte Fenster:
+  - Anlass: Meldungen „Störung: Radar“ auf einem Flug, bei dem das Radar arbeitete, dazu zwei Berichte des
+    Flugschreibers und ein Messprotokoll vom echten Spiel (30.12.2026, rund 28 Minuten Flug). Ohne Befund blieben dort
+    die Daten des Spiels, das zweite Gerät und die Korrektur zu den Gegenmaßnahmen aus 5.21.1. Falsch benannt war eine
+    Lücke von 1728 Sekunden: Das Spiel hatte durchgehend gesendet, nur das Fenster war verdeckt.
+  - Die Regeln ohne Browser: Flugschreiber (`flugschreiber/flugschreiber.cjs`, jetzt 404 Punkte), seine Gegenprobe
+    (`flugschreiber/gegenprobe.cjs`, 100 eingebaute Fehler, jeder erkannt), Schaden am Schiffsbild
+    (`schaden/schaden.cjs`, jetzt 75 Punkte), Vorflugcheck (`vorflug/vorflug.cjs`, 332 Punkte).
+  - Vom Spiel bis ins Bild: Flugschreiber (`flugschreiber/fenster.py`, jetzt 282 Punkte, je Ansicht drei neue: Die rote
+    Radarleuchte heißt „Radar erfasst uns“ und färbt keine Anlage, bei verdecktem Fenster läuft die Aufzeichnung ohne
+    Lücke weiter), Vorflugcheck (`vorflug/ansichten.py`, 176 Punkte je Sprache), Schaden am Schiffsbild
+    (`schaden/ansichten.py`, 228 Punkte), Sprünge, Dauerlast und verdeckte Seite (`stabil/stabil.py`, 65 Punkte),
+    verstummtes Spiel und Waffensumme (`stabil/warnung.py`, 54 Punkte).
+  - Ein Prüfschritt wartete zu kurz: Ohne Grafikkarte braucht Typ-79-C fast eine Sekunde je Bild, und ein Treffer kurz
+    vor dem Tod kam erst danach auf die Seite. Mit 5.21.1 war das genauso. Die Prüfung wartet jetzt auf den Treffer.
+  - Die Tests des Programms, darunter ein neuer für die Warnleuchten im Messprotokoll, und der Bau für Windows.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- die Radarleuchte (5.21.2): Dass sie „ein fremdes Radar hat uns erfasst“ bedeutet, stützt sich auf zwei fremde
+  Projekte, die das unabhängig voneinander so festgestellt haben. Am eigenen Spiel ist es nicht belegt. Das
+  Messprotokoll schreibt darum jetzt jeden Wechsel der Leuchten mit,
+- das verdeckte Fenster (5.21.2) in einem echten Browser hinter dem echten Spiel: Die Prüfung sagt der Seite nur, sie
+  sei verdeckt. Friert ein Browser die Seite ganz ein, bleibt eine Lücke, und die Liste nennt sie so. Am Abend des
+  30.12.2026 (noch mit 5.21.1) fror er sie auf dem Spiel-PC einmal nach 28 Minuten und einmal nach drei Minuten ein,
+  dann für mehr als zwei Stunden. Die Seite hält seit 5.21.2 eine Sperre (Web Lock), die Edge laut Microsoft wach hält.
+  Geprüft ist nur, dass sie die Sperre hält, nicht, dass der Browser sich danach richtet,
 - den Flugschreiber (5.21) mit dem echten Spiel im Gefecht: wie es Treffer und Schilde zeitlich meldet und ob die
   Ereignisliste dabei stimmt (gesehen ist bisher nur ein Tod durch Selbstzerstörung, danach kamen weiter Daten); ob
   die Fristen aus 5.21.1 für jedes Schiff reichen; was es für „Waffen bereit“ bei Hitze oder leerem

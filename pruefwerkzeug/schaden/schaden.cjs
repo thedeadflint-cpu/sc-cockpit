@@ -75,6 +75,9 @@ ok(SCHADEN.bild('aus') === null, '9 aus: kein Bild');
   ok(b.an.shld.aus && b.an.shld.st === 0, '9 Schild: aus'); ok(b.an.cool.aus, '9 Kühlung: ohne Strom aus'); ok(b.an.radr.st === 0 && !b.an.radr.aus, '9 Radar unauffällig'); }
 { const b = SCHADEN.bild('voll'), c = SCHADEN.bild(undefined); ok(b.voll && b.kenn === c.kenn, '9 Vorgabe ist voll'); ok(b.kenn !== SCHADEN.bild('anlagen').kenn, '9 Kennung unterscheidet die Stufen'); }
 { const k1 = SCHADEN.bild('voll').kenn; paket(vs(.8, [1, 1, .2, 1])); ok(SCHADEN.bild('voll').kenn !== k1, '9 Kennung folgt den Anlagen'); const k2 = SCHADEN.bild('voll').kenn; paket(vs(.795, [1, 1, .2, 1])); ok(SCHADEN.bild('voll').kenn === k2, '9 Kennung bleibt bei gleicher Stufe'); }
+// 9a Die Radarleuchte meldet, dass ein fremdes Radar uns erfasst (seit 5.21.2): gelb wie rot kein Schaden am Schiffsbild, „aus“ bleibt
+for (const [st, aus] of [['MINOR_ON', false], ['MAJOR_FLASHING', false], ['OFF', true]]) { SCHADEN.leer(); paket(vs(1, [1, 1, 1, 1], { annunciators: { pwr: N, wpn: N, thr: N, shld: N, cool: N, qdrv: N, radr: 'ANNUNCIATOR_STATE_' + st } }));
+  const r = SCHADEN.bild('voll').an.radr; ok(r.st === 0 && !r.blink && r.aus === aus, '9a Radar ' + st); }
 // 9b Triebwerksmeldungen ruhen im NAV-Modus (Regel aus LEUCHTEN)
 SCHADEN.leer(); paket(vs(1, [1, 1, 1, 1], { masterMode: { mode: 'VEHICLE_MASTER_MODE_NAVIGATION' }, annunciators: { pwr: N, wpn: N, thr: 'ANNUNCIATOR_STATE_MAJOR_ON', shld: N, cool: N, qdrv: N, radr: N } }));
 ok(SCHADEN.bild('voll').an.thr.st === 0, '9b Triebwerke im NAV-Modus unauffällig');

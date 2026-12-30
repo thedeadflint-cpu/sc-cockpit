@@ -8,14 +8,17 @@
    Stirbt die Figur, bleibt der Stand bis zum Tod (und drei Sekunden danach) als eigene Aufnahme liegen, bis zum nächsten Tod,
    höchstens eine Stunde.
    Die Ansichten rufen je Datenpaket einmal FLUG.neu(f, demo), nach LEUCHTEN.neu() und QWARN.neu(), und je Ereignis des Spiels
-   FLUG.ereignis(art, demo). Beides reicht FLUG hierher weiter.
+   FLUG.ereignis(art, demo). Beides reicht FLUG hierher weiter. Ist die Seite verdeckt, zeichnen die Ansichten nichts, und der
+   Datenstrom (STROM in gemeinsam.js) ruft FLUG.verdeckt(f): Die Aufzeichnung läuft weiter (seit 5.21.2). Nur wenn der Browser die
+   Seite ganz anhält, bleibt eine Lücke, und so steht sie in der Liste.
    Ein Messpunkt ist eine Liste in der Reihenfolge von FELDER. G-Last und eigenes Feuer sind die Spitze der Sekunde, alles andere
    ist der Stand am Ende der Sekunde. Fehlt ein Wert (zu Fuß, im Menü, vom Spiel nicht gemeldet), steht null.
    Ein Ereignis ist {t, k, a, p}: Zeit (ms seit 1970), Kennung aus TEXT, Gewicht (0 Hinweis, 1 Warnung, 2 Gefahr) und Angaben für
    den Text. Der Text entsteht erst beim Zeigen, in der Sprache der Ansicht.
    Die Regeln für Ereignisse stehen in pruefe(). Leitlinien: Das erste Paket und das erste nach einer Lücke merken nur den Stand,
    denn was sich davor geändert hat, hat keinen Zeitpunkt. Von den Warnleuchten der Anlagen zählen nur Störungen (rot), nicht die
-   gelben Hinweise: Die setzt das Spiel oft ohne erkennbaren Grund. Schilde zählen nicht, solange der NAV-Modus oder ein
+   gelben Hinweise: Die setzt das Spiel oft ohne erkennbaren Grund. Die Radarleuchte gehört nicht zu den Anlagen (seit 5.21.2):
+   Sie heißt „Radar erfasst uns“ und steht als eigener Hinweis da, gelb wie rot. Schilde zählen nicht, solange der NAV-Modus oder ein
    abgeschalteter Generator sie ohnehin herunterfährt. Was nur das Ein- und Ausschalten des Schiffs mit sich bringt, zählt
    auch nicht (seit 5.21.1, nach den ersten Aufnahmen vom echten Spiel): Eine Störung muss fünf Sekunden stehen, außer nach
    einem Treffer oder Rumpfschaden, der Wasserstoff gilt nur bei laufendem Schiff, und der Bestand an Gegenmaßnahmen darf sich
@@ -24,7 +27,7 @@
 const FLUGSCHREIBER = {
   MERK: 'sccFlug', MAX_E: 400, NACH: 3000, STILLE: 10000, TOD_BLEIBT: 3600000, STEHT: 5000, SCHLAG: 10000, TIEF: 3000, SETZT: 5000, DAUERN: [60, 300, 600],
   FELDER: ['t', 'spd', 'boost', 'g', 'alt', 'hull', 'sh', 'shMin', 'gun', 'wr', 'wn', 'dec', 'noi', 'pw', 'hp', 'sfps', 'ping'],
-  ANLAGEN: ['pwr', 'cool', 'thr', 'wpn', 'shld', 'qdrv', 'radr'],
+  ANLAGEN: ['pwr', 'cool', 'thr', 'wpn', 'shld', 'qdrv'], // ohne radr: Die Leuchte meldet kein defektes Radar, siehe LEUCHTEN
   STROM: ['powerplants', 'engines', 'weapons', 'coolers', 'lifeSupport', 'gravityGenerators', 'sensors', 'shieldGenerators', 'shieldEmitters'],
   dauer: 300, m: [], e: [], tod: null, wartet: false, todNeu: false, rev: 0, schiff: '', ort: '',
   fl: null, z: null, faellig: 0, zuletzt: 0, gSp: null, gunSp: null, todZeit: 0, todOffen: 0, geschrieben: 0, paket: null, letztSchiff: null,
@@ -33,11 +36,12 @@ const FLUGSCHREIBER = {
   // Die Texte der Ereignisse. p sind die Angaben des Ereignisses.
   TEXT: {
     start: () => T('Aufzeichnung beginnt'),
-    luecke: p => Tf('Keine Daten für {0} s', p[0]),
+    luecke: p => Tf('Lücke in der Aufzeichnung: {0} s', p[0]),
     schiff: p => Tf('Im Fahrzeug: {0}', p[0]),
     ohne: p => Tf('Schiffsdaten enden: {0}', p[0]),
     erfasst: () => T('Rakete erfasst uns'),
     anflug: () => T('Rakete im Anflug'),
+    radar: p => p[0] > 1 ? Tf('Radar erfasst uns, {0}-mal', p[0]) : T('Radar erfasst uns'),
     ruhe: () => T('Keine Bedrohung'),
     treffer: p => p[0] > 1 ? Tf('Trefferwarnung, {0}-mal', p[0]) : T('Trefferwarnung'),
     nah: () => T('Annäherungswarnung'),
@@ -104,7 +108,7 @@ const FLUGSCHREIBER = {
     const mass = g => g && zahl(g.current) !== null ? (zahl(g.max) !== null && g.max > 0 ? Math.max(0, Math.min(100, g.current / g.max * 100)) : g.current) : null;
     const v = f.vehicle && f.vehicle.state || null, flug = v && v.flight || null, ins = flug && flug.instruments || null, akt = f.actor || null, vit = akt && akt.vitals || null, dbg = f.game && f.game.debug || null, wp = f.weapons || null;
     const L = {kl: '', schiff: '', ort: '', spd: null, boost: null, g: null, alt: null, hull: null, sh: null, shMin: null, fl: [], gun: null, wr: null, wn: null, dec: null, noi: null, pw: null, kw: null, tr: null, sg: null,
-      hp: mass(vit && vit.health), o2: mass(vit && vit.oxygen), sfps: null, ping: null, misl: 0, hit: false, prox: false, stoer: {}, mm: '', qt: '', ziel: '', land: null, h2: null, qf: null};
+      hp: mass(vit && vit.health), o2: mass(vit && vit.oxygen), sfps: null, ping: null, misl: 0, radar: false, hit: false, prox: false, stoer: {}, mm: '', qt: '', ziel: '', land: null, h2: null, qf: null};
     const h = akt && akt.state && akt.state.location && akt.state.location.hierarchy;
     if (Array.isArray(h)) L.ort = h.map(x => String(x && (x.displayName || x.id) || '')).filter(Boolean).slice(-2).reverse().join(', ').slice(0, 160);
     if (dbg) { const s = dbg.server && zahl(dbg.server.fps), p = dbg.network && zahl(dbg.network.pingMs); L.sfps = s > 0 ? s : null; L.ping = p > 0 ? p : null; }
@@ -132,7 +136,7 @@ const FLUGSCHREIBER = {
     const pw = v.power || null;
     if (pw) { L.pw = this.STROM.filter(k => pw[k] === true).length; L.kw = typeof pw.powerplants === 'boolean' ? pw.powerplants : null; L.tr = typeof pw.engines === 'boolean' ? pw.engines : null; L.sg = typeof pw.shieldGenerators === 'boolean' ? pw.shieldGenerators : null; }
     const an = (typeof LEUCHTEN === 'object' ? LEUCHTEN.meld(v) : v.annunciators) || {}, st = k => String(an[k] || '');
-    L.misl = /MAJOR/.test(st('misl')) ? 2 : /MINOR/.test(st('misl')) ? 1 : 0; L.hit = /MINOR|MAJOR/.test(st('hit')); L.prox = /MAJOR/.test(st('prox'));
+    L.misl = /MAJOR/.test(st('misl')) ? 2 : /MINOR/.test(st('misl')) ? 1 : 0; L.radar = /MINOR|MAJOR/.test(st('radr')); L.hit = /MINOR|MAJOR/.test(st('hit')); L.prox = /MAJOR/.test(st('prox'));
     for (const k of this.ANLAGEN) L.stoer[k] = /MAJOR/.test(st(k));
     if (wp && Array.isArray(wp.weapons) && wp.weapons.length) { L.wn = wp.weapons.length; L.wr = wp.weapons.filter(w => w && w.readyToFire).length; }
     if (wp) { const cm = typeof ABWEHR === 'object' ? ABWEHR.bestand(wp) : {}; L.dec = zahl(cm.d); L.noi = zahl(cm.n); }
@@ -146,7 +150,7 @@ const FLUGSCHREIBER = {
   // schlag: der letzte Treffer oder Rumpfverlust. h2: 0 scharf, 1 gemeldet (wieder scharf ab 25 %), 2 Schiff war aus (scharf,
   // sobald der Wert bei laufendem Schiff wieder über 20 % stand). h2T: seit wann der Wert unten ist. cmBis: bis dahin setzt sich der Bestand.
   merke(L, jetzt) {
-    return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, hit: L.hit, prox: L.prox, stoer: L.stoer, rot: {}, schlag: 0, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, land: L.land, kw: L.kw, tr: L.tr,
+    return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, radar: L.radar, hit: L.hit, prox: L.prox, stoer: L.stoer, rot: {}, schlag: 0, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, land: L.land, kw: L.kw, tr: L.tr,
       sf: L.fl.map(x => ({a: x !== null && x >= 50, b: x !== null && x >= 10})), hull: L.hull, minus: 0, minusT: 0, plus: 0, plusT: 0, wLog: L.wn === null ? null : L.wn - L.wr, wKand: L.wn === null ? null : L.wn - L.wr, wSeit: jetzt,
       dec: L.dec, noi: L.noi, cmBis: 0, h2: !this.laeuft(L) ? 2 : L.h2 !== null && L.h2 <= 20 ? 1 : 0, h2T: 0, qf: L.qf !== null && L.qf <= 15, hp: L.hp, hpMinus: 0, hpT: 0, o2: L.o2 !== null && L.o2 <= 30, sfps: L.sfps !== null && L.sfps < 8, ping: L.ping !== null && L.ping > 250, sperre: {}};
   },
@@ -185,6 +189,9 @@ const FLUGSCHREIBER = {
       if (L.misl > Z.misl) { this.melde(L.misl === 2 ? 'anflug' : 'erfasst', L.misl, null, jetzt); Z.misl = L.misl; Z.mislRuhe = 0; }
       else if (L.misl < Z.misl) { if (!Z.mislRuhe) Z.mislRuhe = jetzt; else if (jetzt - Z.mislRuhe >= 1500) { this.melde(L.misl ? 'erfasst' : 'ruhe', L.misl, null, jetzt); Z.misl = L.misl; Z.mislRuhe = 0; } }
       else Z.mislRuhe = 0;
+      // Ein fremdes Radar erfasst uns: eine Zeile mit Zähler, solange zwischen zwei Malen höchstens zwanzig Sekunden liegen
+      if (L.radar && !Z.radar) this.melde('radar', 0, [1], jetzt, 20000, 120000, a => [(a[0] || 1) + 1]);
+      Z.radar = L.radar;
       // Trefferleuchte: jede Salve eine Zeile mit Zähler. Annäherung nur als Störung.
       if (L.hit && !Z.hit) this.melde('treffer', 1, [1], jetzt, 5000, 60000, a => [(a[0] || 1) + 1]);
       Z.hit = L.hit;
@@ -815,6 +822,12 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
   }
 
   F.neu = (f, demo) => { R.neu(f, demo); nach(); };
+  // Ein Paket, während die Seite verdeckt ist: nur aufzeichnen. LEUCHTEN und QWARN laufen mit, weil der Flugschreiber sie liest. Den
+  // Banner zum abgebrochenen Sprung löst das nicht aus. Die Aufnahme eines Todes blendet sich ein, sobald die Seite wieder zu sehen ist.
+  F.verdeckt = f => {
+    if (R.fl === true) return; // es läuft die Demo
+    LEUCHTEN.neu(f && f.vehicle && f.vehicle.state || null); QWARN.neu(f, null, {ab: false, nav: false}); R.neu(f, false);
+  };
   F.ereignis = (k, demo) => { R.ereignis(k, demo); nach(); };
   F.auf = a => auf(a || (R.wartet ? 'tod' : 'live'), false);
   F.zu = zu;

@@ -15,13 +15,13 @@ Alle Zahlen und Namen in den Werkzeugen sind erfunden. Keines sendet etwas an ei
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Liest die Bausteine `LEUCHTEN`, `QWARN`, `ABWEHR` und `FLUGSCHREIBER` aus dem Quelltext und füttert sie mit einer
-eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 380 Prüfpunkte, am Ende
+eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 404 Prüfpunkte, am Ende
 steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 Was geprüft wird:
 
 - Das erste Paket und das erste nach einer Lücke oder nach dem Menü merken nur den Stand: eine Zeile „Aufzeichnung
-  beginnt“ oder „Keine Daten für … s“, kein Ereignis aus dem, was schon so war.
+  beginnt“ oder „Lücke in der Aufzeichnung: … s“, kein Ereignis aus dem, was schon so war.
 - Messpunkte: einer je Sekunde, G-Last und eigenes Feuer als Spitze der Sekunde. Tempo bleibt im Quantensprung leer,
   Höhe im freien Raum, zu Fuß gibt es nur Figur und Server. Was älter ist als die gewählte Dauer, fällt heraus,
   Messpunkte wie Ereignisse.
@@ -32,6 +32,10 @@ Was geprüft wird:
 - Ein- und Ausschalten des Schiffs (seit 5.21.1): Eine Störung zählt erst nach fünf Sekunden, nach einem Treffer sofort,
   der Wasserstoff nur bei laufendem Schiff und nach drei Sekunden, der Bestand an Gegenmaßnahmen erst fünf Sekunden
   nach dem Einsteigen. Dazu die Folge aus den Berichten vom echten Spiel (30.12.2026), nachgestellt.
+- „Radar erfasst uns“ (seit 5.21.2): gelb wie rot ein Hinweis mit Zähler, nie eine Störung, auch nicht nach einem
+  Treffer. Dazu `LEUCHTEN.erfasst`, `LEUCHTEN.bau` und `LEUCHTEN.meld`.
+- Verdeckte Seite (seit 5.21.2, Baustein `STROM` mit gestelltem Browser): Der Flugschreiber bekommt jedes Paket sofort,
+  gezeichnet wird nichts, und nach einer Pause des Browsers zählt nur das neueste Paket.
 - Fahrzeug betreten, verlassen und wechseln: Der Stand am Fahrzeug beginnt neu.
 - Tod: Das Ereignis des Spiels und Gesundheit null sind zusammen ein Tod. Die Aufnahme bis zum Tod bleibt liegen,
   bis zu einer Stunde, und die laufende Aufzeichnung geht weiter.
@@ -51,7 +55,7 @@ Was geprüft wird:
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Prüft die Prüfung: baut der Reihe nach 97 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
+Prüft die Prüfung: baut der Reihe nach 100 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
 Sperrzeit entfernt, eine Prüfung des Sitzungsspeichers gelockert, Beispieldaten im Speicher …) und lässt
 `flugschreiber.cjs` jedes Mal darauf laufen. Jeder Fehler muss die Prüfung rot machen. Dauert rund zehn Sekunden,
 Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
@@ -70,7 +74,7 @@ Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
 Je Ansicht läuft ein eigenes nachgebautes Spiel mit eigenem Programm in einem eigenen Ordner mit freien Ports
 (`pruefwerkzeug/stabil/aufbau.py`), darum laufen die Ansichten nebeneinander. Das Spiel ändert seinen Zustand, das
 Programm reicht die Pakete weiter, die Ansicht füttert den Flugschreiber, und die Prüfung liest, was im Fenster
-steht. 273 Prüfpunkte (je Ansicht 84, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
+steht. 282 Prüfpunkte (je Ansicht 87, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
 Minuten (Typ-79-C rechnet sein Bild dann auf dem Prozessor). Am Ende steht `… bestanden, … fehlgeschlagen`, der
 Rückgabewert ist dann 0 oder 1. Die drei Ansichten lasten einen Rechner mit vier Kernen aus: nichts Schweres
 daneben laufen lassen, sonst verschieben sich die Zeiten.
@@ -101,10 +105,12 @@ Was je Ansicht geprüft wird:
    ein Tipp öffnet das große Fenster.
 5. Ereignisse aus dem Spiel, eines nach dem anderen: Rumpftreffer, Schildfläche unter 30 %, Störung einer Anlage
    (ein gelber Hinweis und eine Leuchte, die schon beim ersten Paket rot war, bleiben draußen), Landen und Abheben,
-   Kraftwerk aus und ein samt Triebwerken und Waffen, Flugmodus, Quantensprung mit Ziel (das Tempo bleibt im Sprung
+   die rote Radarleuchte (die Ansicht und die Liste melden „Radar erfasst uns“ und nirgends eine Störung), ein verdecktes
+   Fenster (die Aufzeichnung läuft weiter, die Ansicht zeichnet nichts; der Test-Browser verdeckt keine Seite, darum
+   gibt die Probe `document.hidden` vor), Kraftwerk aus und ein samt Triebwerken und Waffen, Flugmodus, Quantensprung mit Ziel (das Tempo bleibt im Sprung
    aus der Kurve), Abbruch weit vor dem Ziel, und ein Ereignis des Spiels („Kampfunfähig“).
 6. Neuladen und Wechsel der Ansicht: Die Aufzeichnung bleibt. Nur wenn das Neuladen länger als zehn Sekunden dauert,
-   steht „Keine Daten für … s“ in der Liste (gezählt wird nur, was seit dem Neuladen dazukam: Die Lücke aus Schritt 3
+   steht „Lücke in der Aufzeichnung: … s“ in der Liste (gezählt wird nur, was seit dem Neuladen dazukam: Die Lücke aus Schritt 3
    steht schon davor).
 7. Optionen, Abschnitt „Flugschreiber“: Dauer umstellen (die Aufzeichnung wird sofort gekürzt), Schalter „Nach dem
    Tod einblenden“, „Flugschreiber öffnen“.
@@ -142,17 +148,17 @@ englisch, ohne deutschen Rest.
   Optionen. Bedienen lässt sich die Seite darunter schon. Ein Bild der Optionen gleich nach dem Neuladen zeigte nur
   das Startbild: Darum wartet `bild()`, bis es weg ist.
 - `stand.spiel(stall=N)` lässt das nachgebaute Spiel N Sekunden schweigen, danach sendet es von selbst weiter. Das
-  erste Paket danach merkt nur den Stand und schreibt „Keine Daten für … s“ in die laufende Liste: Wer danach Zeilen
+  erste Paket danach merkt nur den Stand und schreibt „Lücke in der Aufzeichnung: … s“ in die laufende Liste: Wer danach Zeilen
   zählt, zählt diese mit.
 - Ohne Grafikkarte braucht Typ-79-C im Test-Browser nach einem Neuladen rund 13 Sekunden bis zum ersten Paket.
-  Dann steht zu Recht „Keine Daten für 13 s“ in der Liste. Die Prüfung misst die Lücke und erwartet die Zeile genau
+  Dann steht zu Recht „Lücke in der Aufzeichnung: 13 s“ in der Liste. Die Prüfung misst die Lücke und erwartet die Zeile genau
   dann.
 - Typ-79-C zeichnet den Knopf auf den Schirm. Die Probe sucht seine Stelle mit dem Zeiger über die ganze Fläche. Ohne
   Grafikkarte hält diese Suche die Seite sekundenlang an, und so lange kommt kein Datenpaket an: Darum sucht sie nur
   einmal je Fenster in einem groben Raster und fragt danach an der gemerkten Stelle nach.
 - Nach einem Tod bleibt der Schirm von Typ-79-C dunkel, bis das Spiel wieder Leben meldet, und schaltet dann neu ein.
   So lange ist dort nichts zu treffen, auch der Knopf des Flugschreibers nicht. Die Probe wartet darauf (`knopf()`).
-- Die Zeile „Keine Daten für … s“ zählt ab dem letzten Datenpaket, die Probe misst die Lücke zwischen zwei
+- Die Zeile „Lücke in der Aufzeichnung: … s“ zählt ab dem letzten Datenpaket, die Probe misst die Lücke zwischen zwei
   Messpunkten. Der letzte Messpunkt kann bis zu einer Sekunde vor dem letzten Paket liegen: Die Zahl in der Zeile
   darf darum um so viel kleiner sein (`luecke_passt`).
 - Der zweite Tipp auf „Aufzeichnung leeren“ zählt nur binnen dreieinhalb Sekunden. Zwei Mausklicks der Probe können in

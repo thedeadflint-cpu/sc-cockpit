@@ -72,6 +72,14 @@ TEXTE = """sel => { const aus = [], wurzel = document.querySelector(sel); if (!w
   return aus; }"""
 
 
+VERDECKT = """v => { if (!('__hid' in window)) Object.defineProperty(document, 'hidden', {configurable: true, get: () => !!window.__hid});
+  window.__hid = v; document.dispatchEvent(new Event('visibilitychange')); }"""
+# Was die Ansicht meldet: Klassik und Leitstand als Hinweis am Rand (toast), Typ-79-C als Banner und Laufschrift
+LAUSCHE = """() => { const L = window.__radar = [];
+  if (window.TYP79) { const R = TYP79.regie; for (const n of ['melde', 'banner']) { const alt = R[n]; R[n] = function (...a) { L.push(JSON.stringify(a)); return alt.apply(this, a); }; } }
+  else { const alt = window.toast; window.toast = (...a) => { L.push(a.join(' ')); return alt(...a); }; } }"""
+
+
 class Bericht:
     def __init__(self):
         self.gut, self.schlecht = [], []
@@ -161,6 +169,18 @@ class Probe:
         """Typ-79-C: alle Texte, die die Seite bisher auf den Schirm gezeichnet hat."""
         return set(await self.pg.evaluate("() => [...(window.__gemalt || [])]"))
 
+    async def radar(self):
+        """Rote Radarleuchte: Was die Ansicht selbst dazu zeigt. Antwort: (in Ordnung, Beleg)."""
+        await asyncio.sleep(0.5)
+        if self.name == "typ79c":
+            r = await self.pg.evaluate("() => ({lampe: TYP79.W.leuchten.radr, anlage: TYP79.W.anlagen.sensoren, bau: LEUCHTEN.bau(TYP79.W.f.vehicle.state).radr})")
+            zeilen = await self.pg.evaluate("() => window.__radar")
+            return r["lampe"] == 2 and any("Radar erfasst uns" in z for z in zeilen) and not any("Störung: Radar" in z for z in zeilen), [r, zeilen]
+        r = await self.pg.evaluate("""() => ({zeile: document.getElementById('cp_radr').lastElementChild.textContent, zone: document.getElementById('z_radr').getAttribute('class'), lampe: document.getElementById('ann_radr').className,
+          toasts: window.__radar, liste: document.getElementById('lsMl') ? document.getElementById('lsMl').textContent : '', tafel: document.getElementById("lsA_radr") ? document.getElementById("lsA_radr").className : "", sens: document.getElementById('lsCs_sens') ? document.getElementById('lsCs_sens').textContent : ''})""")
+        gut = not re.search("major|minor", r["zone"]) and r["zeile"] != "Störung" and (self.name != "klassik" or "major" in r["lampe"]) and any("Radar erfasst uns" in t for t in r["toasts"]) and not any("Störung: Radar" in t for t in r["toasts"])
+        return gut and (self.name == "klassik" or ("Radar erfasst uns" in r["liste"] and r["sens"] == "Ein" and " x" in r["tafel"])), r
+
     async def optionen(self, abschnitt="flug"):
         if self.name in MENUE:
             await self.pg.click(MENUE[self.name])
@@ -207,8 +227,8 @@ def zahl(text):
 
 
 def luecke_passt(zeilen, g):
-    """Passen die Zeilen „Keine Daten für N s“ zur längsten Lücke g (Sekunden) zwischen zwei Messpunkten?"""
-    zahlen = [int(m.group(1)) for m in (re.fullmatch(r"Keine Daten für (\d+) s", t) for t in zeilen) if m]
+    """Passen die Zeilen „Lücke in der Aufzeichnung: N s“ zur längsten Lücke g (Sekunden) zwischen zwei Messpunkten?"""
+    zahlen = [int(m.group(1)) for m in (re.fullmatch(r"Lücke in der Aufzeichnung: (\d+) s", t) for t in zeilen) if m]
     if len(zahlen) != len(zeilen) or len(zeilen) > 1 or any(not g - 1.6 <= n <= g + 0.5 for n in zahlen):
         return False
     return not zeilen if g <= 10 else bool(zeilen) or g <= 11.2
@@ -287,7 +307,7 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
               ok and l["bandAlt"] and "Keine Bedrohung" not in l["liste"], [l["band"], l["liste"][-2:]])
             m = re.search(r"^letzte 5 Minuten · keine Daten seit (\d+) s · " + SCHIFF + "$", l["unter"])
             P("die Unterzeile nennt, seit wann die Daten fehlen", bool(m) and 10 <= int(m.group(1)) <= STUMM, l["unter"])
-            l, ok = await s.bis(lambda l: l["band"] == "Rakete im Anflug" and any(re.fullmatch(r"Keine Daten für \d+ s", t) for t in l["liste"]), STUMM + 6)
+            l, ok = await s.bis(lambda l: l["band"] == "Rakete im Anflug" and any(re.fullmatch(r"Lücke in der Aufzeichnung: \d+ s", t) for t in l["liste"]), STUMM + 6)
             P("es meldet sich wieder, die Rakete kommt noch: Lücke in der Liste, das Warnband steht wieder da, die Unterzeile ist wie zuvor",
               ok and not l["bandAlt"] and "keine Daten seit" not in l["unter"] and l["liste"].count("Rakete im Anflug") == 1, [l["band"], l["unter"], l["liste"][-3:]])
             await s.spiel(misl=0)
@@ -324,15 +344,35 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             await s.spiel(faces=[0.9, 0.4, 0.2, 0.7])
             ok, l = await s.ereignis(r"^Schild (vorn|hinten|links|rechts) unter 30 %$")
             P("Schildfläche fällt unter 30 %", ok, l["e"][-1])
+            await s.spiel(ann={"pwr": "MAJOR_ON"})
+            ok, l = await s.ereignis(r"^Störung: Energie$")
+            P("rote Warnleuchte: „Störung: Energie“", ok, l["e"][-1])
+            # Die Radarleuchte meldet, dass ein fremdes Radar uns erfasst (seit 5.21.2): ein Hinweis, keine Störung, auch wenn sie rot ist
+            await s.pg.evaluate(LAUSCHE)
             await s.spiel(ann={"radr": "MAJOR_ON"})
-            ok, l = await s.ereignis(r"^Störung: Radar$")
-            P("rote Warnleuchte: „Störung: Radar“", ok, l["e"][-1])
+            ok, l = await s.ereignis(r"^Radar erfasst uns$")
+            P("rote Radarleuchte: „Radar erfasst uns“, keine Störung", ok and not any("Störung: Radar" in t for t in l["e"]), l["e"][-1])
+            P("die Ansicht selbst meldet „Radar erfasst uns“ und nirgends eine Störung am Radar", *await s.radar())
             P("die gelbe Triebwerksleuchte und die schon rote Kühlung des Spiels stehen nicht in der Liste", not any(re.search(r"Triebwerke$|Kühlung$", t) for t in l["e"]), [t for t in l["e"] if "Störung" in t])
+            # Verdecktes Fenster (seit 5.21.2): Der Test-Browser verdeckt keine Seite, darum antwortet hier document.hidden nach Vorgabe
+            await s.pg.evaluate(VERDECKT, True)
+            n0 = (await s.lage())["n"]
+            await s.pg.evaluate("() => { window.__bilder = 0; const alt = MESS.bild; MESS.bild = ms => { window.__bilder++; alt(ms); }; }")
             await s.spiel(landed=True)
-            ok, l = await s.ereignis(r"^Gelandet$")
-            P("Landung: „Gelandet“", ok, l["e"][-1])
+            await asyncio.sleep(5)
             await s.spiel(landed=False)
             ok, l = await s.ereignis(r"^Abgehoben$")
+            k = await s.pg.evaluate("() => window.__bilder")
+            sperre = await s.pg.evaluate("async () => (await navigator.locks.query()).held.filter(x => x.name === 'sc-cockpit-wach').length")
+            await s.pg.evaluate(VERDECKT, False)
+            P("verdecktes Fenster: Der Flugschreiber zeichnet weiter auf, ein Messpunkt je Sekunde, mit Ereignissen, die Ansicht zeichnet nichts, und die Seite bittet den Browser, wach zu bleiben",
+              ok and l["e"][-2:] == ["Gelandet", "Abgehoben"] and 4 <= l["n"] - n0 <= 9 and l["luecke"] < 11000 + STUMM * 1000 and k == 0 and sperre == 1, f"{l['n'] - n0} Punkte, {k} Bilder, {sperre} Sperre, {l['e'][-2:]}")
+            await asyncio.sleep(3)   # Sperrzeit für Landen und Abheben
+            await s.spiel(landed=True)
+            l, ok = await s.bis(lambda l: l["e"][-1] == "Gelandet", 6)
+            P("Landung: „Gelandet“", ok, l["e"][-1])
+            await s.spiel(landed=False)
+            l, ok = await s.bis(lambda l: l["e"][-1] == "Abgehoben", 6)
             P("Start: „Abgehoben“", ok, l["e"][-1])
             await s.spiel(pwr=False)
             ok1, l = await s.ereignis(r"^Kraftwerk aus$")
@@ -376,8 +416,8 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             # liegen: Die Zahl in der Zeile darf darum um so viel kleiner sein, und bei einer Lücke knapp über zehn Sekunden darf sie fehlen.
             # Gezählt wird nur, was seit dem Neuladen dazukam: Die Lücke aus Teil 3 (das Spiel schwieg) steht schon davor in der Liste.
             g = await s.pg.evaluate("t => FLUGSCHREIBER.m.reduce((g, p, i, a) => i && p[0] > t ? Math.max(g, p[0] - a[i - 1][0]) : g, 0)", t_vor) / 1000
-            stumm = [t for t in l["e"][len(vor["e"]):] if t.startswith("Keine Daten")]
-            P("Neuladen: keine neue Zeile „Aufzeichnung beginnt“, und „Keine Daten“ nur nach mehr als zehn Sekunden ohne Daten",
+            stumm = [t for t in l["e"][len(vor["e"]):] if t.startswith("Lücke")]
+            P("Neuladen: keine neue Zeile „Aufzeichnung beginnt“, und eine Lücke nur nach mehr als zehn Sekunden ohne Daten",
               l["e"].count("Aufzeichnung beginnt") == 1 and luecke_passt(stumm, g), f"längste Lücke {g:.1f} s, {stumm}")
             P("die Aufzeichnung liegt im Sitzungsspeicher des Browsers", l["speicher"] > 500, f"{l['speicher']} Zeichen")
             andere = "/leitstand" if name == "klassik" else "/klassik"
@@ -412,7 +452,10 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             # ---- 7 Tod: Marke am Knopf, Einblenden nach der Todesszene, von selbst wieder zu
             früh, spät = NACH_TOD[name]
             await s.spiel(hull=0.41)   # ein Treffer unmittelbar vor dem Tod: Der letzte Messpunkt kennt ihn meist noch nicht
+            # Ohne Grafikkarte braucht Typ-79-C bis zu einer Sekunde je Bild. Der Treffer muss auf der Seite sein, bevor der Tod
+            # kommt, sonst prüft dieser Abschnitt die Bildrate des Rechners statt der Reihenfolge.
             await asyncio.sleep(0.35)
+            await s.pg.wait_for_function("() => FLUGSCHREIBER.paket && Math.round(FLUGSCHREIBER.paket.L.hull) === 41", timeout=5000)
             t0 = await s.sterbe()
             l, ok = await s.bis(lambda l: l["hatTod"] and l["marke"], 2.5)
             P("Tod: sofort eine Aufnahme „bis zum Tod“ und die Marke am Knopf", ok and not l["offen"], f"Marke {l['marke']}, offen {l['offen']}")

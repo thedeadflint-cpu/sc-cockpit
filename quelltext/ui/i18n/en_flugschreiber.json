@@ -1,6 +1,7 @@
 {
 "Aufzeichnung beginnt": "Recording starts",
-"Keine Daten für {0} s": "No data for {0} s",
+"Lücke in der Aufzeichnung: {0} s": "Gap in the recording: {0} s",
+"Radar erfasst uns, {0}-mal": "Radar lock on us, {0} times",
 "Im Fahrzeug: {0}": "In vehicle: {0}",
 "Schiffsdaten enden: {0}": "Ship data ends: {0}",
 "Trefferwarnung": "Hit warning",

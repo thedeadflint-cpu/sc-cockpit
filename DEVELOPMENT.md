@@ -135,6 +135,21 @@ messages, the program's log, the names of files, fields and switches, and the wo
   not `annunciators` directly. Another rule of this kind belongs there as well. The real game switches on the yellow
   weapons advisory even with weapons ready. It still stays as the game reports it: Basti decided that on 24 December
   2026.
+- Since 5.21.2 the light `radr` is called “Radar lock on us” and is not a state of the ship's own radar. The game's
+  schema only says “Radar / sensors”. In favor of this reading are a session in which the light came on again and
+  again while everything on the ship worked, and two other projects that arrived at it independently (ScMon, pull
+  request 18, and Wingman AI, pull request 603). It is not confirmed with our own game: only a measurement log from a
+  fight will show that. A radar that really is defective would currently also appear as “Radar lock on us”.
+  `LEUCHTEN.meld` passes the light on unchanged for rows of lamps and messages, `LEUCHTEN.erfasst` says whether it is
+  lit, and whoever asks for the state of the systems takes `LEUCHTEN.bau`: there `radr` only says whether the radar is
+  off.
+- A hidden page draws nothing and keeps the last packet (`STROM`). Since 5.21.2 `STROM` still hands every packet to
+  `FLUG.verdeckt(f)`, so that the flight recorder has no gap, right in the event and without a timer: on a hidden page
+  the browser slows timers down to once per second. Only after a pause of two seconds does it wait for a timer, so
+  that the newest of the packets that piled up counts. The page also holds a shared lock all the time
+  (`navigator.locks`, name `sc-cockpit-wach`): according to Microsoft, Edge does not put such pages to sleep; Chrome
+  spares them only if the lock holds others up. Whether it works shows in `geschlafen_s` in the measurement log.
+  Without a secure origin (home network without https) `navigator.locks` does not exist.
 - Since 5.6.1 mining shows only buttons, because the game reports neither laser nor rock, charge or modules. No view
   reads the fields `laser` and `lasers` in `schiffe.json` any more. Stock values do not belong there again: they are
   wrong as soon as the player fits something else.
@@ -555,6 +570,10 @@ into the folder `messung`. Times are local time of the PC without a zone.
   `spiel_wieder_da` since the last packet of the game.
 - `spiel_stumm` (one second without a packet, with the last state of the game) and `spiel_wieder_da` (`pause_s`,
   `versuche`; since 5.14.1 without the state, which would still be the one from before the pause).
+- `leuchten` (since 5.21.2): a warning light of the ship has changed. `neu` names only the lights that changed with
+  their new state (`{"radr":"MINOR_ON"}`), with `modus` (flight mode) and `qt` (quantum drive). After boarding and
+  after switching the log on, all of them are listed once. It is written with the packet the program evaluates: while
+  no display is watching, that is one per second.
 - `anzeige`, every ten seconds per browser: `pakete`, `bilder` (packets drawn), `haenger`, `max_hang_ms`. Since 5.14.0
   `sek` (length of the interval; much more than 10 means the browser had frozen the page), `sichtbar_s`, `fokus_s`,
   `fokus`, `breite`, `hoehe`, `dpr`, `schirm_b`, `schirm_h`, `vollbild` and `guete`.

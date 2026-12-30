@@ -7,10 +7,11 @@ import { U, zahl } from '../kern/zeichner.js';
 
 // Meldeleuchten des Fahrzeugs: Schlüssel des Spiels, Kürzel auf der Kappe, Name darunter
 export const LAMPEN = [['pwr', 'PWR', 'Energie'], ['wpn', 'WPN', 'Waffen'], ['thr', 'THR', 'Schub'], ['shld', 'SHLD', 'Schild'], ['cool', 'COOL', 'Kühlung'],
-  ['qdrv', 'QDRV', 'Quantum'], ['radr', 'RADR', 'Radar'], ['prox', 'PROX', 'Nähe'], ['hit', 'HIT', 'Treffer'], ['misl', 'MISL', 'Rakete']];
-// Anlagen: eigener Schlüssel, Name, Feld des Spiels (vehicle.state.power), zugehörige Meldeleuchte
+  ['qdrv', 'QDRV', 'Quantum'], ['radr', 'RADR', 'Erfasst'], ['prox', 'PROX', 'Nähe'], ['hit', 'HIT', 'Treffer'], ['misl', 'MISL', 'Rakete']];
+// Anlagen: eigener Schlüssel, Name, Feld des Spiels (vehicle.state.power), zugehörige Meldeleuchte (die Sensoren haben keine:
+// RADR meldet, dass ein fremdes Radar uns erfasst, siehe LEUCHTEN in gemeinsam.js)
 export const ANLAGEN = [['kraftwerk', 'Kraftwerk', 'powerplants', 'pwr'], ['triebwerke', 'Triebwerke', 'engines', 'thr'], ['waffen', 'Waffen', 'weapons', 'wpn'], ['kuehler', 'Kühler', 'coolers', 'cool'],
-  ['leben', 'Lebenserh.', 'lifeSupport', ''], ['schwerkraft', 'Schwerkraft', 'gravityGenerators', ''], ['sensoren', 'Sensoren', 'sensors', 'radr'], ['schildgen', 'Schildgen.', 'shieldGenerators', 'shld'], ['emitter', 'Schildemit.', 'shieldEmitters', '']];
+  ['leben', 'Lebenserh.', 'lifeSupport', ''], ['schwerkraft', 'Schwerkraft', 'gravityGenerators', ''], ['sensoren', 'Sensoren', 'sensors', ''], ['schildgen', 'Schildgen.', 'shieldGenerators', 'shld'], ['emitter', 'Schildemit.', 'shieldEmitters', '']];
 
 const RX_ENUM = /^(?:[A-Z_]*?_STATE_|ACTOR_OPERATOR_MODE_|VEHICLE_MASTER_MODE_|ACTOR_CREW_ROLE_|COUNTERMEASURE_TYPE_|VEHICLE_TYPE_)/;
 const ENUMS = Object.create(null);
