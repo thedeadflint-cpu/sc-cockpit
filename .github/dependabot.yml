@@ -1,0 +1,15 @@
+# Die Abläufe hängen an festen Commits fremder Bausteine (actions/…). Dependabot sieht einmal in der Woche nach neuen
+# Versionen und schlägt sie gesammelt in einem Pull Request vor, frühestens eine Woche nach ihrem Erscheinen. Er führt
+# nichts von selbst zusammen. Vor einem neuen Stand von actions/attest: ENTWICKLUNG.md, „Das Programm prüft den
+# Herkunftsnachweis“.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

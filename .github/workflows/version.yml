@@ -26,10 +26,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Freigabe ist eingerichtet
         run: bash .github/freigabe/pruefen.sh
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version: stable
           cache-dependency-path: quelltext/bridge/go.sum
@@ -56,6 +56,8 @@ jobs:
       - name: Testen
         working-directory: quelltext/bridge
         run: go vet ./... && go test ./...
+      - name: Regeln der Anzeige testen (JavaScript)
+        run: bash pruefwerkzeug/regeln.sh
       - name: Pakete bauen
         run: |
           ./paket.sh
@@ -64,7 +66,7 @@ jobs:
       # Herkunftsnachweis: eine signierte Bescheinigung für beide Pakete (Prüfsumme, Repository, Commit, dieser Lauf).
       # Scheitert sie oder ihre Nachprüfung, wird nichts veröffentlicht.
       - name: Herkunft bescheinigen
-        uses: actions/attest@v4
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: dist/*
       # Derselbe Aufruf, den SECURITY.md Nutzern nennt, in der strengen Form: nur dieser Ablauf, nur vom Stand main.
@@ -95,4 +97,7 @@ jobs:
       contents: read
     with:
       tag: ${{ needs.version.outputs.tag }}
-    secrets: inherit
+    # Nur die zwei Geheimnisse, die der Ablauf nutzt. Fehlt eines, kommt es leer an.
+    secrets:
+      DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+      DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
