@@ -243,24 +243,30 @@ const MESS = (() => {
 
 // ---------------------------------------------------------------- Datenstrom vom Programm
 // Konnte die Seite eine Weile nichts tun, warten viele alte Pakete. Gezeichnet wird dann nur das neueste.
+// Eine verdeckte Seite rechnet und zeichnet nichts, mit einer Ausnahme (seit 5.21.2): Der Flugschreiber bekommt jedes Paket, sonst
+// fehlte in der Aufzeichnung alles, was hinter dem Spielfenster geschah. Das geschieht gleich im Ereignis und ohne Zeitgeber, denn den
+// lässt der Browser auf einer verdeckten Seite nur einmal je Sekunde laufen. Nur nach einer Pause von zwei Sekunden wartet es einen
+// Zeitgeber ab: Dann liegen womöglich alte Pakete an, und zählen soll das neueste. Hält der Browser die Seite ganz an, bleibt eine Lücke.
 // on: s, a, g, e, u, d, f (Datenpaket), weg (Programm nicht erreichbar)
 const STROM = (() => {
-  let es = null, roh = null, wartet = false, fehl = 0, zuletzt = 0, on = {}, url = '', offen = false;
+  let es = null, roh = null, wartet = false, fehl = 0, zuletzt = 0, neben = 0, on = {}, url = '', offen = false; // neben: das letzte Paket, das die verdeckte Seite ausgewertet hat
   const los = (k, d) => { try { on[k](d); } catch (e) { MESS.fehler(e); } }; // ein Fehler in einer Anzeige hält den Strom nicht an
   const zeichne = () => {
     wartet = false;
-    if (roh === null || document.hidden) return; // nicht sichtbar: aufheben, nichts rechnen
+    if (roh === null) return;
+    if (document.hidden) { nebenher(); return; } // nicht sichtbar: das Paket aufheben, nichts zeichnen
     const r = roh, t = performance.now(); roh = null;
     los('f', JSON.parse(r));
     MESS.bild(performance.now() - t);
   };
+  const nebenher = () => { neben = performance.now(); if (typeof FLUG === 'object') try { FLUG.verdeckt(JSON.parse(roh)); } catch (e) { MESS.fehler(e); } };
   const plane = () => { if (wartet) return; wartet = true; setTimeout(zeichne, 0); };
   function verbinde() {
     if (es) es.close();
     roh = null; zuletzt = performance.now();
     const q = es = new EventSource(url), da = f => e => { if (q !== es) return; zuletzt = performance.now(); f(e.data); };
     for (const k of ['s', 'a', 'g', 'e', 'u', 'd']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); INV.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
-    q.addEventListener('f', da(d => { MESS.paket(); roh = d; plane(); }));
+    q.addEventListener('f', da(d => { MESS.paket(); roh = d; if (document.hidden && !wartet && performance.now() - neben < 2000) nebenher(); else plane(); }));
     q.addEventListener('p', da(d => PROF.onProfil(JSON.parse(d)))); // ein anderes Gerät hat dieses Profil geändert
     q.addEventListener('h', da(() => HD.meldung()));                 // neue Buchung, neue Preise, anderer Ort
     q.addEventListener('i', da(() => INV.meldung()));                // Inventar: neuer Blueprint, Schiff an anderem Ort
@@ -320,6 +326,11 @@ const PLATZ = {
 // den das Spiel selbst bei bereiten Waffen schaltet: Er soll dastehen wie im Cockpit des Spiels.
 // Seit 5.15.2 gilt eine zweite Regel: Die Raketenwarnung zählt nur, solange das Spiel sendet. Zehn Sekunden nach dem letzten
 // Datenpaket weiß niemand mehr, ob die Rakete noch kommt, und die Leuchte gilt als unauffällig, bis das Spiel sich wieder meldet.
+// Seit 5.21.2 gilt „radr“ nicht mehr als Zustand des eigenen Radars, sondern als „ein fremdes Radar hat uns erfasst“. Das Spiel
+// selbst sagt dazu nur „Radar / sensors“. Für die neue Lesart sprechen eine Runde, in der die Leuchte immer wieder kam und am Schiff
+// alles ging, und zwei andere Projekte, die sie unabhängig davon so gedeutet haben. Belegt ist sie erst, wenn das Messprotokoll
+// einen Kampf mit den Leuchten zeigt (Zeile „leuchten“). Die Lampenreihen zeigen die Leuchte weiter, wie das Spiel sie meldet.
+// Wo es um den Zustand des Schiffs geht (Schiffsbild, Anlagen, Wartung, Vorflugcheck, Flugschreiber), zählt sie nicht als Defekt.
 const LEUCHTEN = {
   nach: 3000, bis: 0, schubRuht: false, t: 0, STILL: 10000,
   alt() { return this.t > 0 && performance.now() - this.t > this.STILL; }, // das letzte Datenpaket ist älter als zehn Sekunden
@@ -330,6 +341,10 @@ const LEUCHTEN = {
     if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
     this.schubRuht = nav || jetzt < this.bis;
   },
+  // Erfasst uns gerade ein fremdes Radar?
+  erfasst(vs) { const a = this.meld(vs); return !!a && /MINOR|MAJOR/.test(String(a.radr || '')); },
+  // Die Leuchten als Zustand der Anlagen: wie meld, nur sagt „radr“ dann allein, ob das Radar aus ist
+  bau(vs) { const a = this.meld(vs); return a && /MINOR|MAJOR/.test(String(a.radr || '')) ? Object.assign({}, a, {radr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a; },
   // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
   // und „misl“, sobald das Spiel zehn Sekunden schweigt
   meld(vs) {
@@ -380,10 +395,10 @@ const SCHADEN = {
     const m = new Map(this.merk); if (this.cls && this.hp !== null) { m.delete(this.cls); m.set(this.cls, {hp: this.hp, d: this.d}); }
     try { sessionStorage.setItem('sccSchaden', JSON.stringify([...m].slice(-8))); } catch (e) {}
   },
-  // Die Anlagen, wie die Warnleuchten sie melden: st 0 unauffällig, 1 Hinweis, 2 Störung; aus: abgeschaltet; blink: Die Leuchte blinkt.
+  // Die Anlagen, wie die Warnleuchten sie melden (LEUCHTEN.bau: Das Radar hat keine eigene Störungsmeldung): st 0 unauffällig, 1 Hinweis, 2 Störung; aus: abgeschaltet; blink: Die Leuchte blinkt.
   lies(vs) {
     if (!vs) return null;
-    const a = LEUCHTEN.meld(vs), p = vs.power || null, aus = {};
+    const a = LEUCHTEN.bau(vs), p = vs.power || null, aus = {};
     for (const k of this.ANLAGEN) {
       const s = a ? String(a[k] || '') : '', f = this.STROM[k];
       aus[k] = {st: /MAJOR/.test(s) ? 2 : /MINOR/.test(s) ? 1 : 0, aus: /_OFF$/.test(s) || !!(p && f && p[f] === false), blink: /FLASHING$/.test(s)};
@@ -724,7 +739,7 @@ const ABWEHR = {
    einen Wert unter 25 % erst, wenn er drei Sekunden steht. Sonst undefined: Dann weiß es niemand. */
 const WARTUNG = {
   seit: 0, luft: 0, weg: false, tief: 0, TIEF: 3000, // tief: seit wann der Wasserstoff bei laufendem Schiff unter 25 % steht
-  TEILE: [['pwr', () => LX('Energie', 'Power')], ['cool', () => 'Kühlung'], ['thr', () => 'Triebwerke'], ['wpn', () => 'Waffen'], ['shld', () => 'Schildgeneratoren'], ['qdrv', () => 'Quantum-Antrieb'], ['radr', () => 'Radar']],
+  TEILE: [['pwr', () => LX('Energie', 'Power')], ['cool', () => 'Kühlung'], ['thr', () => 'Triebwerke'], ['wpn', () => 'Waffen'], ['shld', () => 'Schildgeneratoren'], ['qdrv', () => 'Quantum-Antrieb']], // ohne radr: Die Leuchte meldet kein defektes Radar (LEUCHTEN)
   leer() { this.seit = 0; this.luft = 0; this.weg = false; this.tief = 0; },
   spaeter() { this.weg = true; },
   laeuft(vs) { const p = vs && vs.power; return !p || (p.powerplants !== false && p.engines !== false); },
@@ -907,7 +922,7 @@ const VORFLUG = {
       const aus = pw.powerplants === false ? ['Kraftwerk'] : [['engines', 'Triebwerke'], ['coolers', 'Kühlung']].filter(q => pw[q[0]] === false).map(q => q[1]);
       zu('anlagen', aus.length ? 'aus: ' + aus.join(', ') : 'an', aus.length ? 1 : 0);
     }
-    // Warnleuchten der Anlagen (ohne Nähe, Treffer und Rakete: Die gehören nicht zum Zustand des Schiffs)
+    // Warnleuchten der Anlagen (ohne Nähe, Treffer, Rakete und Radar: Die gehören nicht zum Zustand des Schiffs)
     const an = LEUCHTEN.meld(vs);
     if (an) {
       const von = rx => WARTUNG.TEILE.filter(([k]) => rx.test(String(an[k] || ''))).map(([, name]) => name()), st = von(/MAJOR/), hi = von(/MINOR/);

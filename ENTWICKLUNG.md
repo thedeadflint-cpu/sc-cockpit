@@ -130,6 +130,17 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   nimmt `LEUCHTEN.meld` und nicht `annunciators` direkt. Eine weitere Regel dieser Art gehört ebenfalls dorthin. Den
   gelben Hinweis der Waffen schaltet das echte Spiel auch bei bereiten Waffen. Er bleibt trotzdem stehen, wie das
   Spiel ihn meldet: So hat es Basti am 24.12.2026 entschieden.
+- Die Leuchte `radr` heißt seit 5.21.2 „Radar erfasst uns“ und ist kein Zustand des eigenen Radars. Das Schema des
+  Spiels sagt nur „Radar / sensors“. Für die Lesart sprechen eine Runde, in der die Leuchte immer wieder kam und am
+  Schiff alles ging, und zwei fremde Projekte, die sie unabhängig davon so gedeutet haben (ScMon, Pull Request 18, und
+  Wingman AI, Pull Request 603). Am eigenen Spiel belegt ist sie nicht: Das zeigt erst ein Messprotokoll aus einem
+  Kampf. Ein wirklich defektes Radar erschiene derzeit auch als „Radar erfasst uns“. `LEUCHTEN.meld` gibt die Leuchte
+  für Lampenreihen und Meldungen unverändert weiter, `LEUCHTEN.erfasst` sagt, ob sie leuchtet, und wer nach dem
+  Zustand der Anlagen fragt, nimmt `LEUCHTEN.bau`: Dort sagt `radr` allein, ob das Radar aus ist.
+- Eine verdeckte Seite zeichnet nichts und hebt das letzte Paket auf (`STROM`). Seit 5.21.2 gibt `STROM` ihr trotzdem
+  jedes Paket an `FLUG.verdeckt(f)`, damit der Flugschreiber keine Lücke hat, gleich im Ereignis und ohne Zeitgeber:
+  Den bremst der Browser auf einer verdeckten Seite auf einmal je Sekunde. Nur nach einer Pause von zwei Sekunden
+  wartet es einen Zeitgeber ab, damit von aufgelaufenen Paketen das neueste zählt.
 - Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
   `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
   stimmen nicht, sobald der Spieler etwas anderes einbaut.
@@ -555,6 +566,10 @@ Ordner `messung`. Zeiten sind Ortszeit des PCs ohne Zone.
   `spiel_wieder_da` seit dem letzten Paket des Spiels.
 - `spiel_stumm` (eine Sekunde ohne Paket, mit der letzten Lage des Spiels) und `spiel_wieder_da` (`pause_s`,
   `versuche`; seit 5.14.1 ohne die Lage, die noch die von vor der Pause wäre).
+- `leuchten` (seit 5.21.2): Eine Warnleuchte des Schiffs hat gewechselt. `neu` nennt nur die geänderten Leuchten mit
+  ihrem neuen Stand (`{"radr":"MINOR_ON"}`), dazu `modus` (Flugmodus) und `qt` (Quantumantrieb). Nach dem Einsteigen
+  und nach dem Einschalten des Protokolls stehen einmal alle da. Geschrieben wird mit dem Paket, das das Programm
+  auswertet: Schaut keine Anzeige zu, ist das eines je Sekunde.
 - `anzeige`, alle zehn Sekunden je Browser: `pakete`, `bilder` (gezeichnete Pakete), `haenger`, `max_hang_ms`. Seit
   5.14.0 `sek` (Länge der Spanne; viel mehr als 10 heißt, der Browser hatte die Seite eingefroren), `sichtbar_s`,
   `fokus_s`, `fokus`, `breite`, `hoehe`, `dpr`, `schirm_b`, `schirm_h`, `vollbild` und `guete`.

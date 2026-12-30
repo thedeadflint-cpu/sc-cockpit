@@ -42,7 +42,8 @@ type messung struct {
 	rechnen  time.Duration
 	langsam  time.Duration
 	lage     map[string]any
-	lageNeu  bool // seit der letzten Zeile hat das Spiel seine Lage gemeldet
+	lageNeu  bool              // seit der letzten Zeile hat das Spiel seine Lage gemeldet
+	lampen   map[string]string // zuletzt gemeldeter Stand der Warnleuchten, nil ohne Fahrzeug
 	clientsN func() (int, uint64)
 	jetzt    func() time.Time
 
@@ -80,6 +81,7 @@ func (m *messung) schalte(an bool) {
 		m.seit, m.letztes, m.stumm, m.pakete, m.luecke, m.rechnen, m.langsam = now, time.Time{}, false, 0, 0, 0, 0
 		m.vornArt, m.vornZeit, m.vornSpiel = "", now, 0
 		m.lageNeu, m.endeGrund, m.versuche, m.versucheTakt = false, "", 0, 0
+		m.lampen = nil
 		m.an.Store(true)
 		v := map[string]any{"v": version, "os": runtime.GOOS, "kerne": runtime.NumCPU()}
 		if m.monitore != nil { // Größe der Bildschirme: daran lässt sich die Fenstergröße der Anzeigen messen
@@ -260,7 +262,39 @@ func (m *messung) ausgewertet(f map[string]any, dauer time.Duration) {
 	m.rechnen += dauer
 	m.langsam = max(m.langsam, dauer)
 	m.lage, m.lageNeu = lage, true
+	m.warnleuchten(dig(f, "vehicle", "state"))
 	m.mu.Unlock()
+}
+
+// warnleuchten schreibt eine Zeile, sobald eine Warnleuchte des Schiffs wechselt: nur die Leuchten, die sich geändert haben, mit
+// ihrem neuen Stand, dazu Flugmodus und Quantumantrieb. Nach dem Einsteigen stehen einmal alle da. So lässt sich nach einem Flug
+// nachsehen, was eine Leuchte bedeutet, etwa ob „radr“ mit Treffern und Raketen zusammenfällt. Aufruf mit Sperre.
+func (m *messung) warnleuchten(schiff map[string]any) {
+	a := dig(schiff, "annunciators")
+	if len(a) == 0 {
+		m.lampen = nil
+		return
+	}
+	if m.lampen == nil {
+		m.lampen = map[string]string{}
+	}
+	neu := map[string]string{}
+	for k, x := range a {
+		if s, _ := x.(string); s != "" && m.lampen[k] != s {
+			m.lampen[k], neu[k] = s, strings.TrimPrefix(s, "ANNUNCIATOR_STATE_")
+		}
+	}
+	if len(neu) == 0 {
+		return
+	}
+	v := map[string]any{"neu": neu}
+	if s, _ := dig(schiff, "masterMode")["mode"].(string); s != "" {
+		v["modus"] = strings.TrimPrefix(s, "VEHICLE_MASTER_MODE_")
+	}
+	if s, _ := dig(schiff, "quantumTravel")["state"].(string); s != "" {
+		v["qt"] = strings.TrimPrefix(s, "QUANTUM_TRAVEL_STATE_")
+	}
+	m.zeile("leuchten", v)
 }
 
 // takt schreibt regelmäßig eine Zeile und vermerkt, wenn das Spiel verstummt.

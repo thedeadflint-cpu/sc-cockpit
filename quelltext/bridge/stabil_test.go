@@ -177,6 +177,56 @@ func TestMessGüte(t *testing.T) {
 	pruefe(t, "nichts gemeldet", len(messGüte(nil)), 0)
 }
 
+// Jeder Wechsel einer Warnleuchte steht einmal im Messprotokoll: beim Einsteigen alle, danach nur, was sich geändert hat.
+func TestMessWarnleuchten(t *testing.T) {
+	m := newMessung(filepath.Join(t.TempDir(), "messung"))
+	now := time.Date(2026, 12, 30, 20, 0, 0, 0, time.UTC)
+	m.jetzt = func() time.Time { return now }
+	bild := func(radr, hit string) map[string]any {
+		f := paket(4711, "Geheimort")
+		st := f["vehicle"].(map[string]any)["state"].(map[string]any)
+		st["annunciators"] = map[string]any{"radr": "ANNUNCIATOR_STATE_" + radr, "hit": "ANNUNCIATOR_STATE_" + hit, "misl": "ANNUNCIATOR_STATE_NOMINAL"}
+		st["masterMode"] = map[string]any{"mode": "VEHICLE_MASTER_MODE_SCM"}
+		st["quantumTravel"] = map[string]any{"state": "QUANTUM_TRAVEL_STATE_IDLE"}
+		return f
+	}
+	zuFuss := paket(4711, "Geheimort")
+	delete(zuFuss, "vehicle")
+	spiele := func(l ...map[string]any) {
+		for _, f := range l {
+			now = now.Add(50 * time.Millisecond)
+			m.ausgewertet(f, time.Millisecond)
+		}
+	}
+	spiele(bild("MINOR_ON", "NOMINAL")) // ausgeschaltet: nichts
+	m.schalte(true)
+	ruhe, erfasst, treffer := bild("NOMINAL", "NOMINAL"), bild("MINOR_ON", "NOMINAL"), bild("MINOR_ON", "MAJOR_FLASHING")
+	spiele(zuFuss, ruhe, ruhe, erfasst, erfasst, treffer, ruhe, ruhe, zuFuss, ruhe)
+	m.schalte(false)
+	m.schalte(true) // neu eingeschaltet: Der Stand steht wieder ganz da
+	spiele(ruhe)
+	m.schalte(false)
+	var ist []string
+	for _, d := range m.dateien() {
+		b, _ := os.ReadFile(d)
+		for _, z := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+			var v map[string]any
+			if json.Unmarshal([]byte(z), &v) != nil {
+				t.Fatalf("keine JSON-Zeile: %s", z)
+			}
+			if v["art"] == "leuchten" {
+				ist = append(ist, fmt.Sprint(v["neu"], " ", v["modus"], " ", v["qt"]))
+				pruefe(t, "nur die vier Angaben und die Zeit", len(v), 5)
+			}
+		}
+		for _, w := range []string{"4711", "Geheimort", "Cutlass"} {
+			pruefe(t, "nichts Privates: "+w, strings.Contains(string(b), w), false)
+		}
+	}
+	alle := "map[hit:NOMINAL misl:NOMINAL radr:NOMINAL] SCM IDLE"
+	pruefe(t, "Zeilen", strings.Join(ist, "\n"), strings.Join([]string{alle, "map[radr:MINOR_ON] SCM IDLE", "map[hit:MAJOR_FLASHING] SCM IDLE", "map[hit:NOMINAL radr:NOMINAL] SCM IDLE", alle, alle}, "\n"))
+}
+
 func TestMessprotokoll(t *testing.T) {
 	m := newMessung(filepath.Join(t.TempDir(), "messung"))
 	now := time.Date(2026, 12, 22, 20, 0, 0, 0, time.UTC)

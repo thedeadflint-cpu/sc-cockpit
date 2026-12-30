@@ -49,7 +49,7 @@ LS = (() => {
      unten rechts über Auftrag und Schriftfeld (zusammen 646 Pixel breit), wo sie am wenigsten verdecken. */
   const KARTEN = ["svc", "thrCard"], KARTE_B = 646; // so viele Pixel des Blatts misst ein rem der gezeigten Fenster: so groß wie in der klassischen Ansicht auf 1080 Punkten Breite
   const MELD = [["pwr", "PWR", LX("Energie", "Power")], ["wpn", "WPN", "Waffen"], ["thr", "THR", "Schub"], ["shld", "SHLD", "Schild"], ["cool", "COOL", "Kühlung"],
-                ["qdrv", "QDRV", "Quantum"], ["radr", "RADR", "Radar"], ["prox", "PROX", "Nähe"], ["hit", "HIT", "Treffer"], ["misl", "MISL", "Rakete"]];
+                ["qdrv", "QDRV", "Quantum"], ["radr", "RADR", "Erfasst"], ["prox", "PROX", "Nähe"], ["hit", "HIT", "Treffer"], ["misl", "MISL", "Rakete"]];
   // Abgänge Q1 bis Q10: [Kürzel, Titel, Feld in vehicle.state.power, Meldung in annunciators, Aktion]. Links fünf, rechts fünf.
   const ABG = [["cool", "Kühler", "coolers", "cool", ""], ["shg", "Schildgenerator", "shieldGenerators", "shld", "v_power_toggle_shields"], ["she", "Schildemitter", "shieldEmitters", "shld", ""],
                ["life", "Lebenserhaltung", "lifeSupport", "", ""], ["thr", "Triebwerke", "engines", "thr", "v_power_toggle_thrusters"],
@@ -623,8 +623,8 @@ LS = (() => {
   }
 
   const MTXT = {pwr: ["Energie prüfen", "Energie Störung"], wpn: ["Waffen prüfen", "Waffen Störung"], thr: ["Schub prüfen", "Schub Störung"], shld: ["Schild prüfen", "Schild Störung"], cool: ["Kühler prüfen", "Kühler Störung"],
-    qdrv: ["Quantum prüfen", "Quantum Störung"], radr: ["Radar Hinweis", "Radar Warnung"], prox: ["Nähe Hinweis", "Nähe Warnung"], hit: ["Treffer Hinweis", "Treffer Warnung"], misl: ["Rakete Hinweis", "Rakete im Anflug"]};
-  const MORT = {pwr: "pp", cool: "cool", thr: "thr", shld: "shg", wpn: "wpn", qdrv: "qd", radr: "sens"};
+    qdrv: ["Quantum prüfen", "Quantum Störung"], radr: ["Radar erfasst uns", "Radar erfasst uns"], prox: ["Nähe Hinweis", "Nähe Warnung"], hit: ["Treffer Hinweis", "Treffer Warnung"], misl: ["Rakete Hinweis", "Rakete im Anflug"]};
+  const MORT = {pwr: "pp", cool: "cool", thr: "thr", shld: "shg", wpn: "wpn", qdrv: "qd"}; // radr steht an keiner Anlage: Ein fremdes Radar erfasst uns (LEUCHTEN)
   const MODUS = {INACTIVE: "Kein Modus", FLIGHT: "Flug", COMBAT: "Kampf", TURRET: "Turret", MISSILE: "Raketen", SCANNING: "Scan", MINING: "Bergbau", SALVAGE: "Bergung", REFUEL: "Tanken", QUANTUM_NAVIGATION: "Quantum", UNSPECIFIED: "—"};
   const QT = {OFF: "Aus", IDLE: "Bereit", ALIGNING: "Richtet aus", TRAVELING: "Im Sprung", COOLDOWN: "Kühlt ab", UNSPECIFIED: "—"};
   const FNAME = [["Vorn", "Heck", "Links", "Rechts"], [LX("V", "F"), LX("H", "B"), "L", "R"]];
@@ -632,7 +632,7 @@ LS = (() => {
 
   // Alles Übrige: etwa dreimal je Sekunde
   function langsam(c) {
-    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Triebwerksmeldungen nur im SCM-Modus (gemeinsam.js)
+    const vs = c.vs, a = c.a, f = c.f, ins = vs ? c.ins : null, sd = vs ? shipRec : null, an = LEUCHTEN.meld(vs), anB = LEUCHTEN.bau(vs), pw = get(vs, "power"), fs = get(c.fl, "state"); // Triebwerksmeldungen nur im SCM-Modus (gemeinsam.js)
     const typ = vs ? en(vs.type, "VEHICLE_TYPE_") : "", opm = a ? en(get(a, "state.operatorMode"), "ACTOR_OPERATOR_MODE_") : "UNSPECIFIED", crew = en(get(a, "state.crewRole"), "ACTOR_CREW_ROLE_");
     const ger = sd ? GERAET.von(sd) : null; if (ger) UHR.fuer(vs.className || vs.name, ger); // Schiff mit Quantum-Störgerät oder EMP: Q9 im Anlagenschema und das Blatt „Interdiction“
     /* Kopf */
@@ -680,7 +680,7 @@ LS = (() => {
         kl("Q9", "fd ug"); kl("C_res", "la lc norm"); tx("Ct_res", ger.kurz); zeile(u[2] === "ruhe" ? GERAET.name(ger, ger.arten[0]) : u[0] + " " + T(u[1]), 1);
         for (let n = 0; n < 2; n++) { zeig("Mr_res" + n, !!mz[n]); if (mz[n]) { tx("M_res" + n + "n", mz[n][0]); nm("M_res" + n, mz[n][1]); } }
         return; }
-      const s = an && ak ? stufe(an[ak]) : 0; let o, sub;
+      const s = anB && ak ? stufe(anB[ak]) : 0; let o, sub;
       if (k === "qd") { o = !q ? null : !(qs === "OFF" || s === -1); sub = !vs ? "—" : !q ? "Kein Antrieb" : o ? (QT[qs] || "—") : "Aus"; }
       else { o = pw ? !!pw[pk] : null; sub = o === null ? "—" : o ? "Ein" : "Aus"; }
       if (o !== null && s === 2) sub = o ? "Störung" : "Aus / Störung"; else if (o !== null && s === 1) sub = !o ? "Aus / Prüfen" : k === "thr" ? "Schub prüfen" : "Prüfen";
@@ -699,7 +699,7 @@ LS = (() => {
     const waffen = get(c.w, "weapons") || [], cm = (get(c.w, "countermeasures") || []).reduce((n, x) => n + (num(x.amount) || 0), 0);
     nm("M_wr", c.w && vs ? waffen.filter(x => x.readyToFire).length + " / " + waffen.length : "—"); nm("M_cm", c.w && vs && (c.w.countermeasures || []).length ? String(cm) : "—");
     const wort = s => s === 2 ? "Alarm" : s === 1 ? "Hinweis" : s === -1 ? "Aus" : s === 0 ? "Frei" : "—", farbe = s => "mv u" + (s === 2 ? " x" : s === 1 ? " w" : "");
-    for (const k of ["radr", "prox"]) { const s = an ? stufe(an[k]) : -2; tx("M_" + k, wort(s)); kl("M_" + k, farbe(s)); }
+    for (const k of ["radr", "prox"]) { const s = an ? stufe(an[k]) : -2; tx("M_" + k, k === "radr" && s > 0 ? "Erfasst" : wort(s)); kl("M_" + k, farbe(s)); }
     const grav = num(get(a, "vitals.gravity")); nm("M_g", grav === undefined || !vs ? "—" : NF1.format(grav) + " g"); balken("M_gb", grav === undefined || !vs ? undefined : grav / 4, "");
     nm("M_sp", q ? proz(num(q.spoolRatio)) : "—"); nm("M_ka", q ? proz(num(q.calibrationRatio)) : "—");
     const tank = (id, tid, v) => { nm(id, proz(v)); kl(tid, "la ltank" + (v === undefined ? " n" : v <= .15 ? " x" : v <= .4 ? " w" : "")); sty(tid, "--f", v === undefined ? "0%" : Math.round(clamp01(v) * 100) + "%"); };

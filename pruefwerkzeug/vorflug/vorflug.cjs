@@ -206,21 +206,21 @@ const WERK = { cm: [48, 5] }; // Werksdaten der F7A Mk II: 48 Decoys, 5 Noise
   gleich(W({ strom: S({ weapons: false, lifeSupport: false }) }, 'anlagen'), ['an', 0], '12 Waffen und Lebenserhaltung zählen nicht'); ok(W({ strom: null }, 'anlagen') === null, '12 ohne Energieteil keine Zeile');
   gleich(W({}, 'leuchten'), ['keine', 0], '12 keine Warnleuchte'); gleich(W({ ann: { wpn: 'MINOR_ON' } }, 'leuchten'), ['Hinweis: Waffen', -1], '12 Hinweis steht da, zählt aber nicht');
   gleich(W({ ann: { cool: 'MAJOR_FLASHING' } }, 'leuchten'), ['Störung: Kühlung', 2], '12 Störung: rot'); gleich(W({ ann: { cool: 'MAJOR_ON', pwr: 'MAJOR_ON', wpn: 'MINOR_ON' } }, 'leuchten'), ['Störung: Energie, Kühlung', 2], '12 mehrere Störungen, der Hinweis tritt zurück');
-  gleich(W({ ann: { prox: 'MAJOR_ON', hit: 'MAJOR_ON', misl: 'MAJOR_ON' } }, 'leuchten'), ['keine', 0], '12 Nähe, Treffer und Rakete gehören nicht dazu'); gleich(W({ ann: { qdrv: 'OFF', radr: 'OFF' } }, 'leuchten'), ['keine', 0], '12 Leuchte aus ist keine Störung');
+  gleich(W({ ann: { prox: 'MAJOR_ON', hit: 'MAJOR_ON', misl: 'MAJOR_ON', radr: 'MAJOR_ON' } }, 'leuchten'), ['keine', 0], '12 Nähe, Treffer, Rakete und Radar gehören nicht dazu'); gleich(W({ ann: { qdrv: 'OFF', radr: 'OFF' } }, 'leuchten'), ['keine', 0], '12 Leuchte aus ist keine Störung');
   ok(W({ ohneLeuchten: true }, 'leuchten') === null, '12 ohne Leuchten keine Zeile');
   // Lange Aufzählungen: Was nicht in das schmalste Feld passt, steht als Zahl dahinter, die ganze Liste in voll
   const Z1 = ann => V.pruefe(paket({ ann }), null).zeilen.find(x => x.k === 'leuchten'), auf = (ks, w) => Object.fromEntries(ks.map(k => [k, w]));
   let z1 = Z1(auf(['cool', 'thr', 'wpn', 'shld'], 'MAJOR_ON')); gleich([z1.w, z1.voll, z1.s], ['Störung: Kühlung, Triebwerke, +2', 'Störung: Kühlung, Triebwerke, Waffen, Schildgeneratoren', 2], '12 vier Störungen: zwei Namen, der Rest als Zahl');
   z1 = Z1(auf(['shld', 'qdrv'], 'MINOR_ON')); gleich([z1.w, z1.voll, z1.s], ['Hinweis: Schildgeneratoren, +1', 'Hinweis: Schildgeneratoren, Quantum-Antrieb', -1], '12 zwei lange Namen: einer steht da');
   z1 = Z1(auf(['cool', 'thr'], 'MAJOR_ON')); gleich([z1.w, 'voll' in z1], ['Störung: Kühlung, Triebwerke', false], '12 zwei kurze Namen passen, dann gibt es kein voll');
-  const ALLE7 = [['pwr', 'Energie'], ['cool', 'Kühlung'], ['thr', 'Triebwerke'], ['wpn', 'Waffen'], ['shld', 'Schildgeneratoren'], ['qdrv', 'Quantum-Antrieb'], ['radr', 'Radar']], schlechte = [];
-  for (const [art, kopf] of [['MAJOR_ON', 'Störung: '], ['MINOR_ON', 'Hinweis: ']]) for (let m = 1; m < 128; m++) {
-    const l = ALLE7.filter((x, i) => m >> i & 1), namen = l.map(x => x[1]), ganz = kopf + namen.join(', '), q = Z1(auf(l.map(x => x[0]), art)), t = q.w.slice(kopf.length).split(', '), rest = /^\+\d+$/.test(t[t.length - 1]) ? +t.pop() : 0;
+  const ALLE6 = [['pwr', 'Energie'], ['cool', 'Kühlung'], ['thr', 'Triebwerke'], ['wpn', 'Waffen'], ['shld', 'Schildgeneratoren'], ['qdrv', 'Quantum-Antrieb']], schlechte = [];
+  for (const [art, kopf] of [['MAJOR_ON', 'Störung: '], ['MINOR_ON', 'Hinweis: ']]) for (let m = 1; m < 64; m++) {
+    const l = ALLE6.filter((x, i) => m >> i & 1), namen = l.map(x => x[1]), ganz = kopf + namen.join(', '), q = Z1(auf(l.map(x => x[0]), art)), t = q.w.slice(kopf.length).split(', '), rest = /^\+\d+$/.test(t[t.length - 1]) ? +t.pop() : 0;
     // passt, beginnt mit den ersten Namen, die Zahl geht auf, und ein Name mehr passte nicht
     const mehr = kopf + namen.slice(0, t.length + 1).join(', ') + (rest > 1 ? ', +' + (rest - 1) : '');
     if (!q.w.startsWith(kopf) || q.w.length > 32 || !t.length || t.join() !== namen.slice(0, t.length).join() || t.length + rest !== namen.length || (rest ? q.voll !== ganz || mehr.length <= 32 : 'voll' in q || q.w !== ganz)) schlechte.push(q.w);
   }
-  gleich(schlechte, [], '12 jede Auswahl aus sieben Anlagen, als Störung und als Hinweis: passt, beginnt vorn, die Zahl geht auf');
+  gleich(schlechte, [], '12 jede Auswahl aus sechs Anlagen, als Störung und als Hinweis: passt, beginnt vorn, die Zahl geht auf');
   // Triebwerksmeldung ruht im NAV-Modus (Regel in LEUCHTEN)
   gleich(W({ ann: { thr: 'MAJOR_ON' } }, 'leuchten'), ['Störung: Triebwerke', 2], '12 Triebwerksstörung im SCM-Modus');
   L.neu(paket({ mm: 'NAVIGATION' }).vehicle.state); gleich(W({ ann: { thr: 'MAJOR_ON' }, mm: 'NAVIGATION' }, 'leuchten'), ['keine', 0], '12 Triebwerksstörung ruht im NAV-Modus');

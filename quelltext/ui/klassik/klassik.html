@@ -314,6 +314,7 @@ body.an1 #sweep,body.an1 #pill i,body.an1 .spin,body.an1 .heart,body.an1 .mt.liv
 #annGrid{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr);gap:.5rem;min-height:6.6rem}
 .cell{display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-weight:700;font-size:1rem;letter-spacing:.12em;text-transform:uppercase;color:#2c4658;text-align:center;
   background:rgb(var(--hr) / .035);border:1px solid rgb(var(--hr) / .12);clip-path:polygon(.7rem 0,100% 0,100% calc(100% - .7rem),calc(100% - .7rem) 100%,0 100%,0 .7rem)}
+#ann_radr{font-size:.8rem;letter-spacing:.02em;line-height:1.15;text-wrap:balance} /* „Radar erfasst uns“ in zwei Zeilen */
 .cell.nom{color:#3c6a80}
 .cell.off{color:#1d2f3b;border-style:dashed;background:transparent}
 .cell.minor{background:var(--amber);color:#1a0f00;border-color:var(--amber);box-shadow:0 0 2rem rgba(255,177,59,.6)}
@@ -1604,7 +1605,7 @@ const TXT = {
     unknown_action:"Diese Aktion bietet das Spiel nicht an",failed:"Fehlgeschlagen. Ist im Spiel ‚Game Telemetry Actions‘ eingeschaltet?",hold_not_allowed:"Halten ist hier nicht erlaubt",
     disabled:"Tasten sind ausgeschaltet (Optionen, Programm, oder im Spiel ‚Game Telemetry Actions‘)",blocked:"Diese Aktion ist im Dashboard gesperrt",confirm_required:"Zum Auslösen gedrückt halten",timeout:"Keine Antwort vom Spiel",offline:"Keine Verbindung zum Programm SC Cockpit"},
 };
-const ANN = [["pwr",LX("Energie","Power")],["wpn","Waffen"],["thr","Triebwerk"],["shld","Schilde"],["cool","Kühlung"],["qdrv","Quantum"],["radr","Radar"],["prox","Nähe"],["hit","Treffer"],["misl","Rakete"]];
+const ANN = [["pwr",LX("Energie","Power")],["wpn","Waffen"],["thr","Triebwerk"],["shld","Schilde"],["cool","Kühlung"],["qdrv","Quantum"],["radr","Radar erfasst uns"],["prox","Nähe"],["hit","Treffer"],["misl","Rakete"]];
 const COMP = [["pwr",LX("Energie","Power")],["cool","Kühlung"],["thr","Triebwerke"],["wpn","Waffen"],["shld","Schildgeneratoren"],["qdrv","Quantum-Antrieb"],["radr","Radar"]];
 const PWR = [["powerplants","Reaktor",""],["engines","Triebwerke","v_power_toggle_thrusters"],["weapons","Waffen","v_power_toggle_weapons"],["coolers","Kühler",""],["lifeSupport","Lebenserh.",""],
              ["gravityGenerators","Schwerkraft",""],["sensors","Sensoren",""],["shieldGenerators","Schildgen.","v_power_toggle_shields"],["shieldEmitters","Emitter",""]];
@@ -1749,7 +1750,11 @@ function push(a,v){ a.push(v); if(a.length>120) a.shift(); }
 function watchComfort(f){
   const vs=get(f,"vehicle.state"), ins=get(vs,"flight.instruments"), now=performance.now();
   // Bauteil-Störungen (steigende Flanke)
-  const an=LEUCHTEN.meld(vs);
+  const an=LEUCHTEN.bau(vs);
+  // Ein fremdes Radar erfasst uns (keine Störung, siehe LEUCHTEN): ein Hinweis, höchstens alle 20 Sekunden
+  const rd=LEUCHTEN.erfasst(vs);
+  if (rd && !sess.radar && !(now-sess.radarT<20000)){ sess.radarT=now; if (view!=="turret" && !(viewMode==="auto" && gameView()==="turret")) toast("Radar erfasst uns","","warn"); }
+  sess.radar=rd;
   if (an) for (const [k,l] of COMP){
     if (k==="thr" && LEUCHTEN.schubRuht) continue; // im NAV-Modus und im Sprung ohne Meldung; was vorher im SCM-Modus gemeldet war, gilt weiter als gemeldet
     const s=en(an[k],"ANNUNCIATOR_STATE_"), cls= s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor":"";
@@ -2031,7 +2036,7 @@ function renderDefense(vs){
   for (const k of "vhlr"){ const q= sb? sb.seiten.find(x=>x.k===k) : null, z=$("sd_"+k), zc="seite"+(q&&q.st? " s"+q.st : ""); if(z.getAttribute("class")!==zc) z.setAttribute("class",zc); }
   $("sdNote").classList.toggle("show", !!(sb&&sb.da));
   { const krit = hp!==undefined && hp<0.4; $("hullWarn").classList.toggle("show", krit); $("defInfo").classList.toggle("krit", krit); }
-  const an=LEUCHTEN.meld(vs), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
+  const an=LEUCHTEN.bau(vs), pw=get(vs,"power"), pwOf={pwr:"powerplants",cool:"coolers",thr:"engines",wpn:"weapons",shld:"shieldGenerators",qdrv:null,radr:"sensors"};
   for (const [k] of COMP){
     const s= an? en(an[k],"ANNUNCIATOR_STATE_") : "UNSPECIFIED";
     const off = s==="OFF" || (pw && pwOf[k] && pw[pwOf[k]]===false);
@@ -2561,7 +2566,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.21.1";
+const VERSION = "5.21.2";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -3289,8 +3294,8 @@ function renderScan(c){
   const half=[60,42,28,16,8][scanFocus], [x0,y0]=polar(200,200,190,-half), [x1,y1]=polar(200,200,190,half);
   setAttr("scanCone","d",`M200 200 L${x0.toFixed(1)} ${y0.toFixed(1)} A190 190 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`);
   setText("scanFocus", `Stufe ${scanFocus+1} von 5 (hier gezählt)`);
-  const rs=en(get(c.vs,"annunciators.radr"),"ANNUNCIATOR_STATE_");
-  setHTML("scanTiles", tiles([["Radar", !c.vs? "—" : rs.startsWith("MAJOR")? "Störung" : rs.startsWith("MINOR")? "Hinweis" : rs==="OFF"? "aus":"in Ordnung", rs.startsWith("MAJOR")?"r":rs.startsWith("MINOR")?"a":"g"],
+  const rs=en(get(LEUCHTEN.bau(c.vs),"radr"),"ANNUNCIATOR_STATE_");
+  setHTML("scanTiles", tiles([["Radar", !c.vs? "—" : rs==="OFF"? "aus":"in Ordnung", "g"],
     ["Sensoren", get(c.vs,"power.sensors")===false? "ohne Strom":"an", get(c.vs,"power.sensors")===false?"a":""], ["Pings von hier", String(pingCount)], ["Tempo", c.ins? NF0.format(num(c.ins.speed)||0)+" m/s":"—"]]));
 }
 /* Bergbau und Bergung ohne Strom: Das Spiel meldet je Gruppe nur an oder aus. Gewarnt wird, wenn das Kraftwerk aus ist,
@@ -3361,7 +3366,7 @@ $("chkSoll").addEventListener("click",()=>{
 // Ein Tipp auf das Feld „Vorflugcheck“ blendet das Fenster „Checkliste“ dieses Reiters ein oder aus
 $("cVf").addEventListener("click",()=>{ if (editMode || !viewIds(view).some(p=>p[0]==="chk")) return; setVis(view,"chk",!isVis(view,"chk")); });
 function renderChk(c){
-  const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=LEUCHTEN.meld(vs)||{}, dr=get(vs,"doors");
+  const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=LEUCHTEN.bau(vs)||{}, dr=get(vs,"doors");
   if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); chkKnopf(null); return; }
   const h2=WARTUNG.h2(vs, ins), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
   const gear=en(get(fs,"gear"),"VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), fault=COMP.some(([k])=>/MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_")));
