@@ -343,6 +343,8 @@ const MESS = (() => {
 // fehlte in der Aufzeichnung alles, was hinter dem Spielfenster geschah. Das geschieht gleich im Ereignis und ohne Zeitgeber, denn den
 // lässt der Browser auf einer verdeckten Seite nur einmal je Sekunde laufen. Nur nach einer Pause von zwei Sekunden wartet es einen
 // Zeitgeber ab: Dann liegen womöglich alte Pakete an, und zählen soll das neueste. Hält der Browser die Seite ganz an, bleibt eine Lücke.
+// Damit er das möglichst nicht tut, hält die Seite dauernd eine Sperre (Web Lock, siehe wach): Edge lässt solche Seiten laut seiner
+// Anleitung wach, Chrome nur, wenn die Sperre andere aufhält. Im Heimnetz ohne https gibt es keine Sperren, dann bleibt alles wie zuvor.
 // on: s, a, g, e, u, d, f (Datenpaket), weg (Programm nicht erreichbar)
 const STROM = (() => {
   let es = null, roh = null, wartet = false, fehl = 0, zuletzt = 0, neben = 0, on = {}, url = '', offen = false; // neben: das letzte Paket, das die verdeckte Seite ausgewertet hat
@@ -356,6 +358,7 @@ const STROM = (() => {
     MESS.bild(performance.now() - t);
   };
   const nebenher = () => { neben = performance.now(); if (typeof FLUG === 'object') try { FLUG.verdeckt(JSON.parse(roh)); } catch (e) { MESS.fehler(e); } };
+  const wach = () => { try { navigator.locks.request('sc-cockpit-wach', {mode: 'shared'}, () => new Promise(() => {})).catch(() => {}); } catch (e) {} };
   const plane = () => { if (wartet) return; wartet = true; setTimeout(zeichne, 0); };
   function verbinde() {
     if (es) es.close();
@@ -375,7 +378,7 @@ const STROM = (() => {
   // Der Browser verbindet nach einem Abbruch von selbst neu, aber nicht immer (Ruhezustand, WLAN-Wechsel, Ablehnung).
   setInterval(() => { if (es && (es.readyState === 2 || performance.now() - zuletzt > 35000)) { offen = false; MESS.neu(); if (++fehl >= 2) los('weg'); verbinde(); } }, 5000);
   return {
-    oeffne(u, h) { url = u; on = h; offen = false; verbinde(); },
+    oeffne(u, h) { url = u; on = h; offen = false; wach(); verbinde(); },
     trenne() { if (es) es.close(); es = null; roh = null; } // für die Prüfskripte
   };
 })();

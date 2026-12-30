@@ -363,9 +363,10 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             await s.spiel(landed=False)
             ok, l = await s.ereignis(r"^Abgehoben$")
             k = await s.pg.evaluate("() => window.__bilder")
+            sperre = await s.pg.evaluate("async () => (await navigator.locks.query()).held.filter(x => x.name === 'sc-cockpit-wach').length")
             await s.pg.evaluate(VERDECKT, False)
-            P("verdecktes Fenster: Der Flugschreiber zeichnet weiter auf, ein Messpunkt je Sekunde, mit Ereignissen, und die Ansicht zeichnet nichts",
-              ok and l["e"][-2:] == ["Gelandet", "Abgehoben"] and 4 <= l["n"] - n0 <= 9 and l["luecke"] < 11000 + STUMM * 1000 and k == 0, f"{l['n'] - n0} Punkte, {k} Bilder, {l['e'][-2:]}")
+            P("verdecktes Fenster: Der Flugschreiber zeichnet weiter auf, ein Messpunkt je Sekunde, mit Ereignissen, die Ansicht zeichnet nichts, und die Seite bittet den Browser, wach zu bleiben",
+              ok and l["e"][-2:] == ["Gelandet", "Abgehoben"] and 4 <= l["n"] - n0 <= 9 and l["luecke"] < 11000 + STUMM * 1000 and k == 0 and sperre == 1, f"{l['n'] - n0} Punkte, {k} Bilder, {sperre} Sperre, {l['e'][-2:]}")
             await asyncio.sleep(3)   # Sperrzeit für Landen und Abheben
             await s.spiel(landed=True)
             l, ok = await s.bis(lambda l: l["e"][-1] == "Gelandet", 6)

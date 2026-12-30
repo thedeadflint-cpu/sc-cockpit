@@ -146,7 +146,10 @@ messages, the program's log, the names of files, fields and switches, and the wo
 - A hidden page draws nothing and keeps the last packet (`STROM`). Since 5.21.2 `STROM` still hands every packet to
   `FLUG.verdeckt(f)`, so that the flight recorder has no gap, right in the event and without a timer: on a hidden page
   the browser slows timers down to once per second. Only after a pause of two seconds does it wait for a timer, so
-  that the newest of the packets that piled up counts.
+  that the newest of the packets that piled up counts. The page also holds a shared lock all the time
+  (`navigator.locks`, name `sc-cockpit-wach`): according to Microsoft, Edge does not put such pages to sleep; Chrome
+  spares them only if the lock holds others up. Whether it works shows in `geschlafen_s` in the measurement log.
+  Without a secure origin (home network without https) `navigator.locks` does not exist.
 - Since 5.6.1 mining shows only buttons, because the game reports neither laser nor rock, charge or modules. No view
   reads the fields `laser` and `lasers` in `schiffe.json` any more. Stock values do not belong there again: they are
   wrong as soon as the player fits something else.

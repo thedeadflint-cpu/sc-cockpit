@@ -141,6 +141,9 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   jedes Paket an `FLUG.verdeckt(f)`, damit der Flugschreiber keine Lücke hat, gleich im Ereignis und ohne Zeitgeber:
   Den bremst der Browser auf einer verdeckten Seite auf einmal je Sekunde. Nur nach einer Pause von zwei Sekunden
   wartet es einen Zeitgeber ab, damit von aufgelaufenen Paketen das neueste zählt.
+  Dazu hält die Seite dauernd eine geteilte Sperre (`navigator.locks`, Name `sc-cockpit-wach`): Edge legt solche Seiten
+  laut Microsoft nicht schlafen, Chrome nur dann nicht, wenn die Sperre andere aufhält. Ob es wirkt, zeigt
+  `geschlafen_s` im Messprotokoll. Ohne sicheren Ursprung (Heimnetz ohne https) gibt es `navigator.locks` nicht.
 - Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
   `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
   stimmen nicht, sobald der Spieler etwas anderes einbaut.

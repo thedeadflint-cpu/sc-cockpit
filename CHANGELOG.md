@@ -26,7 +26,8 @@ ging. Die Leuchte RADR heißt sehr wahrscheinlich etwas anderes: Ein fremdes Rad
 
 - Die neue Bedeutung der Leuchte ist mit dem echten Spiel noch nicht belegt. Ein Messprotokoll aus einem Kampf zeigt
   es. Sollte die Leuchte auch ein defektes Radar meinen, stünde dann ebenfalls „Radar erfasst uns“ da.
-- Hält der Browser ein verdecktes Fenster ganz an, bleibt eine Lücke in der Aufzeichnung.
+- Hält der Browser ein verdecktes Fenster ganz an, bleibt eine Lücke in der Aufzeichnung. SC Cockpit bittet ihn, das
+  Fenster wach zu lassen. Ob er sich daran hält, ist noch nicht am echten Spiel geprüft.
 
 ### English
 
@@ -47,7 +48,8 @@ The light RADR very probably means something else: another radar has locked on t
 
 - The new meaning of the light is not yet confirmed with the real game. A measurement log from a fight will show it.
   Should the light also mean a defective radar, “Radar lock on us” would appear then as well.
-- If the browser stops a covered window completely, a gap remains in the recording.
+- If the browser stops a covered window completely, a gap remains in the recording. SC Cockpit asks it to keep the
+  window awake. Whether it complies has not been checked with the real game yet.
 
 ## 5.21.1 (30.12.2026), gegenüber 5.21.0 / compared with 5.21.0
 

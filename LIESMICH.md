@@ -2930,7 +2930,10 @@ Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
   Projekte, die das unabhängig voneinander so festgestellt haben. Am eigenen Spiel ist es nicht belegt. Das
   Messprotokoll schreibt darum jetzt jeden Wechsel der Leuchten mit,
 - das verdeckte Fenster (5.21.2) in einem echten Browser hinter dem echten Spiel: Die Prüfung sagt der Seite nur, sie
-  sei verdeckt. Friert ein Browser die Seite ganz ein, bleibt eine Lücke, und die Liste nennt sie so,
+  sei verdeckt. Friert ein Browser die Seite ganz ein, bleibt eine Lücke, und die Liste nennt sie so. Am Abend des
+  30.12.2026 (noch mit 5.21.1) fror er sie auf dem Spiel-PC einmal nach 28 Minuten und einmal nach drei Minuten ein,
+  dann für mehr als zwei Stunden. Die Seite hält seit 5.21.2 eine Sperre (Web Lock), die Edge laut Microsoft wach hält.
+  Geprüft ist nur, dass sie die Sperre hält, nicht, dass der Browser sich danach richtet,
 - den Flugschreiber (5.21) mit dem echten Spiel im Gefecht: wie es Treffer und Schilde zeitlich meldet und ob die
   Ereignisliste dabei stimmt (gesehen ist bisher nur ein Tod durch Selbstzerstörung, danach kamen weiter Daten); ob
   die Fristen aus 5.21.1 für jedes Schiff reichen; was es für „Waffen bereit“ bei Hitze oder leerem

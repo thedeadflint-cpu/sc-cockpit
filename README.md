@@ -2500,7 +2500,10 @@ measurement log, and the Windows build.
 Not tested: the radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
 found this independently of each other. It is not confirmed in our own game; that is why the measurement log now records
 every change of the lights. The covered window (5.21.2) in a real browser behind the real game: the check only tells the
-page that it is covered. If a browser freezes the page completely, a gap remains, and the list calls it that. Also not
+page that it is covered. If a browser freezes the page completely, a gap remains, and the list calls it that. On the
+evening of 30 December 2026 (still with 5.21.1) it froze the page on the gaming PC once after 28 minutes and once after
+three, then for more than two hours. Since 5.21.2 the page holds a web lock, which according to Microsoft keeps Edge from
+putting it to sleep. Tested is only that the page holds the lock, not that the browser goes by it. Also not
 tested: the flight recorder (5.21) with the real game in combat: how it times hits and shields and whether the event
 list is right then (so far only one death by self-destruct has been seen, after which data kept arriving); whether the
 hold times from 5.21.1 are enough for every ship; what it reports for “Weapons ready” with heat or
