@@ -5,6 +5,56 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.21.1 (30.12.2026), gegenüber 5.21.0 / compared with 5.21.0
+
+### Deutsch
+
+Der Flugschreiber lief zum ersten Mal mit dem echten Spiel. Beim Ein- und Ausschalten des Schiffs standen dabei
+Zeilen in der Liste, hinter denen nichts steckte. Die sind jetzt weg.
+
+#### Behoben
+
+- „Wasserstoff unter 20 %“: Ist das Schiff aus, meldet das Spiel einen fast leeren Tank, gleich was darin ist. Der
+  Wert zählt jetzt nur noch, wenn Kraftwerk und Triebwerke laufen und er drei Sekunden lang so niedrig bleibt.
+- Vorflugcheck und Nachfrage nach der Landung hatten denselben Fehler: Ist das Schiff aus, steht beim Wasserstoff
+  jetzt „unbekannt“ ohne Farbe, und die Nachfrage lässt ihn weg. Auch „Wasserstoff knapp“ in Klassik und Leitstand
+  kommt nur noch bei laufendem Schiff.
+- „Störung: …“: Beim Hochfahren und beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung kommt jetzt
+  erst in die Liste, wenn sie fünf Sekunden steht, mit der Uhrzeit ihres Beginns. Nach einem Treffer oder
+  Rumpfverlust in den letzten zehn Sekunden kommt sie sofort.
+- „Gegenmaßnahmen aufgefüllt“ stand gleich nach dem Einsteigen da. Als Anfangsstand gilt jetzt, was fünf Sekunden
+  danach an Bord ist.
+
+#### Gut zu wissen
+
+- Die Warnleuchten in den drei Ansichten zeigen weiter genau das, was das Spiel meldet.
+- Mit dem echten Spiel bestätigt: lückenlose Aufzeichnung, Aufnahme bis zum Tod, abgebrochene Quantensprünge. Noch
+  nicht gesehen: Treffer im Gefecht. Die neuen Regeln selbst sind an der nachgestellten Aufnahme geprüft.
+
+### English
+
+The flight recorder ran with the real game for the first time. When the ship was switched on and off, the list showed
+lines with nothing behind them. They are gone now.
+
+#### Fixed
+
+- “Hydrogen below 20%”: with the ship off, the game reports an almost empty tank, whatever is in it. The value now
+  only counts while power plant and engines are running and it stays that low for three seconds.
+- Pre-flight check and landing prompt had the same fault: with the ship off, the hydrogen line now says
+  “unknown” without a color, and the prompt leaves it out. “Hydrogen low” in Classic and in the Leitstand also only
+  appears while the ship is running.
+- “Fault: …”: systems briefly light up red while the ship powers up or power is switched. A fault now only enters the
+  list once it has stood for five seconds, with the time it began. After a hit or hull loss within the last ten
+  seconds it is listed at once.
+- “Countermeasures restocked” appeared right after boarding. The starting stock is now what is on board five seconds
+  later.
+
+#### Good to know
+
+- The warning lights in the three views still show exactly what the game reports.
+- Confirmed with the real game: recording without gaps, the recording up to the death, aborted quantum jumps. Not
+  seen yet: hits in combat. The new rules themselves were tested against the re-enacted recording.
+
 ## 5.21.0 (30.12.2026), gegenüber 5.20.0 / compared with 5.20.0
 
 ### Deutsch

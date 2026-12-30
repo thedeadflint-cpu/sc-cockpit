@@ -47,7 +47,7 @@ VORGABE = {"schild": [95, 50], "rumpf": [99, 75], "h2": [90, 25], "qt": [90, 20]
 
 # ---------------------------------------------------------------- Texte: deutsch geschrieben, englisch wie sie dastehen sollen
 EN = {"Schilde": "Shields", "Rumpf": "Hull", "Wasserstoff": "Hydrogen", "Quantum": "Quantum", "Waffen": "Weapons", "Decoys": "Decoys", "Noise": "Noise", "Türen": "Doors",
-      "Anlagen": "Systems", "Warnleuchten": "Warning lights", "geschlossen": "closed", "offen": "open", "an": "on", "keine": "none", "aus": "off", "nicht gemeldet": "not reported",
+      "Anlagen": "Systems", "Warnleuchten": "Warning lights", "geschlossen": "closed", "offen": "open", "an": "on", "keine": "none", "aus": "off", "nicht gemeldet": "not reported", "unbekannt": "unknown",
       "kein Soll gemerkt": "no reference saved", "Soll ab Werk": "Stock reference", "Soll merken": "Save reference", "Soll gemerkt": "Reference saved", "Soll ersetzen?": "Replace reference?",
       "alles klar": "all clear", "Vorflugcheck": "Pre-flight check", "Vorflugcheck: alles klar": "Pre-flight check: all clear", "Vorflugcheck offen": "Pre-flight check not clear",
       "antippen": "tap", "noch einmal tippen": "tap again", "Soll": "Reference", "gemerkt": "saved", "aus: Triebwerke": "off: Thrusters", "Störung: Kühlung": "Fault: Cooling",
@@ -125,9 +125,9 @@ class Lage:
         return {"klassik": self.klassik, "leitstand": self.leitstand, "typ79c": self.typ79c}[art]()
 
 
-def grund(waffen, decoys, noise, tuer=("geschlossen", 0), anlagen=("an", 0), leuchten=("keine", 0), ohne=()):
-    """Die zehn Zeilen des Beispielschiffs, Schilde, Rumpf und Tanks voll. waffen, decoys, noise: (Wert, Stufe). ohne: abgewählte Zeilen."""
-    z = [("Schilde", "100 %", 0), ("Rumpf", "100 %", 0), ("Wasserstoff", "98 %", 0), ("Quantum", "100 %", 0), ("Waffen",) + waffen, ("Decoys",) + decoys, ("Noise",) + noise,
+def grund(waffen, decoys, noise, tuer=("geschlossen", 0), anlagen=("an", 0), leuchten=("keine", 0), h2=("98 %", 0), ohne=()):
+    """Die zehn Zeilen des Beispielschiffs, Schilde, Rumpf und Tanks voll. waffen, decoys, noise, h2: (Wert, Stufe). ohne: abgewählte Zeilen."""
+    z = [("Schilde", "100 %", 0), ("Rumpf", "100 %", 0), ("Wasserstoff",) + h2, ("Quantum", "100 %", 0), ("Waffen",) + waffen, ("Decoys",) + decoys, ("Noise",) + noise,
          ("Türen",) + tuer, ("Anlagen",) + anlagen, ("Warnleuchten",) + leuchten]
     return [x for x in z if x[0] not in ohne]
 
@@ -441,13 +441,14 @@ async def lauf(sprache, arg, b):
                 await s.schalter("vfzeile", "noise")
             await schritt("07b wieder gewählt", BEISPIEL, regel=gemerkt)
 
-            # ---- 08 Waffe fehlt, Tür offen, Triebwerke aus, Störung
-            stand.spiel(wpn=SECHS[:5], doors="OPENED", pwr_eng=False, ann={**HEIL, "cool": "MAJOR_ON"})
-            SCHLECHT = Lage(grund(("5 / 6", 2), ("14 / 48", 1), ("0 / 5", 2), tuer=("offen", 1), anlagen=("aus: Triebwerke", 1), leuchten=("Störung: Kühlung", 2)), "Soll vom " + heute, "merken")
-            await schritt("08 Waffe fehlt, Tür offen, Triebwerke aus, Störung der Kühlung: sechs offen, drei davon rot", SCHLECHT, regel=gemerkt)
+            # ---- 08 Waffe fehlt, Tür offen, Triebwerke aus, Störung. Mit den Triebwerken fällt der gemeldete Wasserstoff wie im echten
+            # Spiel (Aufnahme vom 30.12.2026): Die Zeile steht dann ohne Wertung da und zählt nicht mit (seit 5.21.1).
+            stand.spiel(wpn=SECHS[:5], doors="OPENED", pwr_eng=False, h2=0.13, ann={**HEIL, "cool": "MAJOR_ON"})
+            SCHLECHT = Lage(grund(("5 / 6", 2), ("14 / 48", 1), ("0 / 5", 2), tuer=("offen", 1), anlagen=("aus: Triebwerke", 1), leuchten=("Störung: Kühlung", 2), h2=("unbekannt", -1)), "Soll vom " + heute, "merken")
+            await schritt("08 Waffe fehlt, Tür offen, Triebwerke aus, Störung der Kühlung: sechs offen, drei davon rot, Wasserstoff ohne Wertung", SCHLECHT, regel=gemerkt)
 
             # ---- 09 Soll ersetzen: erst die Nachfrage
-            FRAGE = Lage(grund(("5 / 6", 2), ("14 / 48", 1), ("0 / 5", 2), tuer=("offen", 1), anlagen=("aus: Triebwerke", 1), leuchten=("Störung: Kühlung", 2)), "Soll vom " + heute, "frage")
+            FRAGE = Lage(grund(("5 / 6", 2), ("14 / 48", 1), ("0 / 5", 2), tuer=("offen", 1), anlagen=("aus: Triebwerke", 1), leuchten=("Störung: Kühlung", 2), h2=("unbekannt", -1)), "Soll vom " + heute, "frage")
             for s in seiten:   # je Ansicht für sich: Die Nachfrage verfällt nach dreieinhalb Sekunden
                 await s.soll_knopf()
                 await schritt(f"09 {s.name}: der erste Druck fragt nach, das Soll bleibt", FRAGE, regel=gemerkt, warte=3.0, nur=[s])
@@ -457,11 +458,16 @@ async def lauf(sprache, arg, b):
                 await s.soll_knopf()
                 await s.pg.wait_for_timeout(300)
                 await s.soll_knopf()
-            stand.spiel(doors="CLOSED", pwr_eng=True, ann=HEIL)
+            stand.spiel(doors="CLOSED", pwr_eng=True, h2=0.98, ann=HEIL)
             ersetzt = {**ab_werk, "soll": [[SCHLUESSEL, 5, 14, 0]]}
             # Ein gemerktes Soll von 0 Noise gilt nicht als Soll: Dann zählt wieder der Bestand ab Werk
             NEU = Lage(grund(("5 / 5", 0), ("14 / 14", 0), ("0 / 10", 2)), "Soll vom " + heute, "gemerkt")
-            await schritt("09c zweiter Druck ersetzt das Soll: fünf Waffen, 14 Decoys; Noise 0 zählt gegen den Bestand ab Werk", NEU, regel=ersetzt)
+            KNAPP = "Wasserstoff knapp"   # eigene Meldung von Klassik und Leitstand
+
+            async def nie_knapp(s, d):
+                if s.art != "typ79c":
+                    b.pruefe(f"{s.name}: abgeschaltetes Schiff, keine Meldung „{KNAPP}“", not any(m[0] == KNAPP for m in d["meldung"]["rufe"]), d["meldung"]["rufe"])
+            await schritt("09c zweiter Druck ersetzt das Soll: fünf Waffen, 14 Decoys; Noise 0 zählt gegen den Bestand ab Werk", NEU, regel=ersetzt, extra=nie_knapp)
 
             # ---- 10 Abheben mit roter Zeile
             await asyncio.sleep(5.5)   # das Schiff muss fünf Sekunden gestanden haben (es steht seit Beginn, die Wartezeit sichert das ab)
@@ -487,13 +493,23 @@ async def lauf(sprache, arg, b):
                     "leitstand": {"ansicht": "sheet", "feld": False, "quant": True},
                     "typ79c": {"blatt": "lage", "check": False, "kopf": "Anvil F7A Hornet Mk II", "zeilen": [], "daten": lambda n: n > 10, "gemalt": True}}
             await schritt("10b in der Luft: kein Check mehr, Klassik zeigt „Im Flug“, Leitstand den Quantumantrieb, Typ-79-C die Schiffsdaten", je=LUFT)
+            stand.spiel(h2=0.15)   # jetzt läuft das Schiff: Der Wert zählt, sobald er drei Sekunden steht
+            for s in seiten:
+                if s.art == "typ79c":
+                    continue
+                for _ in range(40):
+                    rufe = (await s.bild() or {}).get("meldung", {}).get("rufe", [])
+                    if any(m[0] == KNAPP for m in rufe):
+                        break
+                    await asyncio.sleep(0.2)
+                b.pruefe(f"{s.name}: laufendes Schiff mit wenig Wasserstoff, genau eine Meldung „{KNAPP}“", [m for m in rufe if m[0] == KNAPP] == [[KNAPP, "noch 15 %", "warn"]], rufe)
 
             async def kein_zweiter(s, d):
                 rufe = d["meld"][vorher[s.art]:] if s.art == "typ79c" else d["meldung"]["rufe"][vorher[s.art]:]
                 b.pruefe(f"{s.name}: es bleibt bei einem Hinweis", sum(1 for m in rufe if m and m[0] in (titel, tx(titel))) == 1, rufe)
 
             # ---- 11 wieder am Boden
-            stand.spiel(landed=True, gear=True)
+            stand.spiel(landed=True, gear=True, h2=0.98)
             await schritt("11 gelandet: der Check steht wieder da", NEU, regel=ersetzt, extra=kein_zweiter)
 
             # ---- 12 gemerktes Soll in den Optionen, vergessen mit Nachfrage

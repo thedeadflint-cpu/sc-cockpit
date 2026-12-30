@@ -1765,8 +1765,10 @@ function watchComfort(f){
     const d=Math.round((sess.prevHull-hp)*100); toast(`Rumpftreffer −${d} %`, `Rumpf jetzt ${pct(hp)} %`, hp<0.5?"bad":"warn"); logDmg(`Rumpf −${d} % (jetzt ${pct(hp)} %)`);
     if (!LOW && blitzFrei("hull")) $("hullBody").animate([{fill:"rgba(255,61,77,.75)"},{fill:"rgb(var(--hr) / .04)"}],{duration:800,easing:"ease-out"}); sess.prevHull=hp;
   }
-  // Treibstoff
-  const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel"));
+  // Landeassistent: Die Regel steht im gemeinsamen Teil der Seite (WARTUNG), hier wird nur gezeigt
+  const wt=WARTUNG.neu(f, shipRec, CFG.svc), landed=wt.gelandet, needs=wt.bedarf, showSvc=wt.zeigen;
+  // Treibstoff. Der Wasserstoff zählt nur bei laufendem Schiff und nach drei Sekunden (WARTUNG.h2, dafür läuft WARTUNG.neu davor)
+  const h2=WARTUNG.h2(vs, ins), qf=num(get(ins,"quantumFuel"));
   const fw=(key,val,lim,txt)=>{ if(val===undefined) return; if(val<=lim && !sess.fuelWarned[key]){ sess.fuelWarned[key]=1; toast(txt, `noch ${pct(val)} %`, "warn"); } if(val>lim+0.05) sess.fuelWarned[key]=0; };
   fw("h2",h2,0.2,"Wasserstoff knapp"); fw("qf",qf,0.15,"Quantentreibstoff knapp");
   // Ankunft
@@ -1776,8 +1778,6 @@ function watchComfort(f){
   const ends=num(get(f,"actor.state.trackedContract.details.endsAtUnixMs")), gnow=num(get(f,"header.gameTimeUnixMs"))||Date.now();
   if (ends && ends-gnow<5*60*1000 && ends>gnow && !sess.ctWarned){ sess.ctWarned=true; toast("Auftrag läuft in 5 Minuten ab", get(f,"actor.state.trackedContract.details.title")||"", "warn"); }
   if (ends && ends-gnow>6*60*1000) sess.ctWarned=false;
-  // Landeassistent: Die Regel steht im gemeinsamen Teil der Seite (WARTUNG), hier wird nur gezeigt
-  const wt=WARTUNG.neu(f, shipRec, CFG.svc), landed=wt.gelandet, needs=wt.bedarf, showSvc=wt.zeigen;
   const svc=$("svc");
   if (showSvc){
     setHTML("svcList", needs.map(([l,v,c])=>`<li>${esc(l)}<b class="${c}">${esc(v)}</b></li>`).join(""));
@@ -2561,7 +2561,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.21.0";
+const VERSION = "5.21.1";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -3363,7 +3363,7 @@ $("cVf").addEventListener("click",()=>{ if (editMode || !viewIds(view).some(p=>p
 function renderChk(c){
   const vs=c.vs, ins=c.ins, fs=get(c.fl,"state"), pw=get(vs,"power")||{}, an=LEUCHTEN.meld(vs)||{}, dr=get(vs,"doors");
   if (!vs){ setText("chkHead","Kein Fahrzeug"); $("chkHead").style.color="var(--dim)"; setHTML("chkList",""); setText("chkNote",""); chkKnopf(null); return; }
-  const h2=num(get(ins,"hydrogenFuel")), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
+  const h2=WARTUNG.h2(vs, ins), qf=num(get(ins,"quantumFuel")), hp=num(vs.health), sp=num(get(ins,"speed"))||0, ra=num(get(ins,"radarAltitude")), vsi=num(get(ins,"verticalSpeedIndicator"))||0;
   const gear=en(get(fs,"gear"),"VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), fault=COMP.some(([k])=>/MAJOR/.test(en(an[k],"ANNUNCIATOR_STATE_")));
   const landed=!!(fs&&fs.isLanded), approach=!landed && ra!==undefined && ra<1500 && vsi<-1;
   // Am Boden der Vorflugcheck (Regel im gemeinsamen Teil der Seite: VORFLUG), solange er nicht abgeschaltet ist und eine Zeile hat
