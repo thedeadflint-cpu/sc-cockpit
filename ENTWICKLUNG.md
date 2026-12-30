@@ -667,7 +667,7 @@ der Umgebung hängt. Das Token eines Ablaufs darf Releases anlegen, sobald der A
 anderen Zweig. Die Freigabe verhindert also versehentliche und nicht freigegebene Läufe des vorgesehenen Wegs. Eine
 Sperre gegen jeden, der schreiben darf, ist sie nicht. So steht es auch in `SECURITY.md`.
 
-**Herkunftsnachweis.** Nach dem Bau erzeugt `actions/attest@v4` eine Bescheinigung für beide Dateien in `dist/`
+**Herkunftsnachweis.** Nach dem Bau erzeugt `actions/attest` eine Bescheinigung für beide Dateien in `dist/`
 (Build Provenance nach SLSA, signiert über Sigstore, abgelegt im Repository unter Actions, „Attestations“). Der Job
 braucht dafür die Rechte `id-token: write` und `attestations: write`. Danach prüft der Lauf beide Pakete mit
 `gh attestation verify` in der strengen Form aus `SECURITY.md` (nur dieser Ablauf, nur vom Stand `main`), bis zu
@@ -690,6 +690,36 @@ dieses Repository zählt mit SHA-256. Darum nennt die Anleitung ihn nicht.
 Stand 29.12.2026: Die Probe des Skripts und die Prüfung der Abläufe mit `actionlint` sind bestanden. Die Freigabe ist
 am echten GitHub erprobt („Alte Versionen verbergen“ mit „Nur nachsehen“: Der Lauf wartete, und das Protokoll nennt
 Prüfer und Freigabe). Der Schritt zur Bescheinigung und ihre Nachprüfung laufen mit 5.15.1 zum ersten Mal auf GitHub.
+
+### Prüflauf, feste Commits, Pflichtprüfung
+
+**JavaScript-Prüfungen.** Seit dem 30.12.2026 laufen die Prüfungen, die weder Browser noch Spiel brauchen, bei jedem Push
+(`pruefen.yml`) und vor dem Bau jeder Version (`version.yml`) mit: reduzierte Kampfansicht, Schaden am Schiffsbild,
+Vorflugcheck, Flugschreiber und seine Gegenprobe. Beide Abläufe rufen `bash pruefwerkzeug/regeln.sh` auf, es braucht nur
+Node und rund 20 Sekunden. Ein neues Werkzeug ohne Browser gehört dort in die Liste, sonst wird der Lauf rot. Die
+Prüfungen mit Browser und nachgebautem Spiel laufen weiter von Hand.
+
+**Feste Commits.** Die Abläufe rufen fremde Bausteine (`actions/checkout`, `actions/setup-go`, `actions/attest`) über die
+volle Kennung eines Commits auf, die Version steht als Kommentar dahinter. Eine Marke wie `v7` ließe sich umsetzen, ein
+Commit nicht. `.github/dependabot.yml` lässt Dependabot einmal in der Woche nach neuen Versionen sehen und einen Pull
+Request öffnen. Zu Bausteinen mit fester Kennung meldet GitHub keine Sicherheitslücken, darum sind diese Pull Requests der
+einzige Hinweis auf einen neuen Stand. Der Ablauf für Discord bekommt nur die zwei Geheimnisse, die er nutzt.
+`.github/freigabe/test_pruefen.sh` wird rot, wenn ein Baustein an einer Marke hängt oder ein Ablauf alle Geheimnisse
+weiterreicht.
+
+**Pflichtprüfung auf `main`.** Ist in der Regel für `main` „Require status checks to pass“ mit der Prüfung `pruefen`
+eingeschaltet, nimmt GitHub dort nur noch einen Commit an, dessen Prüflauf schon grün ist. Beim lokalen Zusammenführen
+kommt der Merge-Commit deshalb zuerst auf den Arbeitszweig und nach dem grünen Lauf auf `main`:
+
+```
+git checkout <Zweig> && git fetch origin main
+git checkout -B zusammen origin/main && git merge --no-ff <Zweig>
+git push origin zusammen:<Zweig>     # der Prüflauf startet
+git push origin zusammen:main        # erst, wenn er grün ist
+```
+
+Die Prüfung hängt auch an GitHub und Sigstore (Herkunftsnachweis der neuesten Version, Vertrauensdaten). Fällt einer der
+beiden aus, bleibt `main` so lange zu. „Require a pull request“ bleibt aus, sonst ginge dieser Weg nicht.
 
 ### Das Programm prüft den Herkunftsnachweis (seit 5.16.0)
 

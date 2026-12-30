@@ -667,7 +667,7 @@ environment. The token of a workflow may create releases as soon as the workflow
 So the approval prevents accidental and unapproved runs of the intended path. It is not a lock against everyone who
 may write. `SECURITY.md` says the same.
 
-**Provenance.** After the build, `actions/attest@v4` creates an attestation for both files in `dist/` (SLSA build
+**Provenance.** After the build, `actions/attest` creates an attestation for both files in `dist/` (SLSA build
 provenance, signed through Sigstore, stored in the repository under Actions, “Attestations”). For this the job needs
 the permissions `id-token: write` and `attestations: write`. The run then verifies both packages with
 `gh attestation verify` in the strict form from `SECURITY.md` (only this workflow, only from `main`), up to four times
@@ -691,6 +691,35 @@ not mention it.
 State 29.12.2026: the test of the script and the check of the workflows with `actionlint` have passed. The approval
 has been tried on the real GitHub (“Alte Versionen verbergen” with “Nur nachsehen”: the run waited, and the log names
 reviewer and approval). The attestation step and its verification run on GitHub for the first time with 5.15.1.
+
+### Test run, fixed commits, required check
+
+**JavaScript tests.** Since 30.12.2026 the tests that need neither a browser nor the game run on every push
+(`pruefen.yml`) and before every version is built (`version.yml`): reduced combat view, damage on the ship picture,
+pre-flight check, flight recorder and its counter-check. Both workflows call `bash pruefwerkzeug/regeln.sh`; it needs only
+Node and about 20 seconds. A new tool without a browser belongs in the list there, otherwise the run turns red. The tests
+with a browser and the rebuilt game are still run by hand.
+
+**Fixed commits.** The workflows call third-party actions (`actions/checkout`, `actions/setup-go`, `actions/attest`) by the
+full ID of a commit, with the version as a comment behind it. A tag like `v7` could be moved, a commit cannot.
+`.github/dependabot.yml` has Dependabot look for new versions once a week and open a pull request. GitHub does not report
+vulnerabilities for actions with a fixed ID, so these pull requests are the only hint of a new state. The workflow for
+Discord gets only the two secrets it uses. `.github/freigabe/test_pruefen.sh` turns red if an action is bound to a tag or a
+workflow passes on all secrets.
+
+**Required check on `main`.** If “Require status checks to pass” with the check `pruefen` is switched on in the rule for
+`main`, GitHub accepts only a commit there whose test run is already green. When merging locally, the merge commit
+therefore goes to the working branch first and to `main` after the green run:
+
+```
+git checkout <branch> && git fetch origin main
+git checkout -B zusammen origin/main && git merge --no-ff <branch>
+git push origin zusammen:<branch>    # the test run starts
+git push origin zusammen:main        # only when it is green
+```
+
+The check also depends on GitHub and Sigstore (provenance of the latest version, trust data). If either is down, `main`
+stays closed for that long. “Require a pull request” stays off, otherwise this path would not work.
 
 ### The program checks the provenance attestation (since 5.16.0)
 

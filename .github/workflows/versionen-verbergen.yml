@@ -36,7 +36,7 @@ jobs:
       contents: write   # Releases auf Entwurf stellen oder wieder veröffentlichen
       actions: read     # Umgebung und Freigabe des Laufs nachlesen
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Freigabe ist eingerichtet
         env:
           GH_TOKEN: ${{ github.token }}

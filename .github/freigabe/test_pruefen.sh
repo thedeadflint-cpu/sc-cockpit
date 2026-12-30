@@ -186,6 +186,15 @@ for datei in "$ablaeufe"/*.yml; do
   done
 done
 
+# Fremde Bausteine hängen an einem festen Commit (40 Zeichen), dahinter steht die Version. Eine Marke wie „v7“ ließe sich
+# umsetzen, ein Commit nicht. Aufrufe eigener Abläufe („./…“) zählen nicht. Kein Ablauf reicht alle Geheimnisse weiter.
+for datei in "$ablaeufe"/*.yml; do
+  b=$(basename "$datei")
+  lose=$(sed -n -E 's/^\s*(- )?uses:\s*//p' "$datei" | grep -v '^\./' | grep -v -E '^[^@ ]+@[0-9a-f]{40} # v[0-9]+(\.[0-9]+)+$' || true)
+  pruefe "$b: Bausteine hängen an einem festen Commit" "$lose" ""
+  ohne "$b: reicht nicht alle Geheimnisse weiter" "$(sed 's/#.*//' "$datei" | tr -d ' ')" "secrets:inherit"
+done
+
 # „Version veröffentlichen“ bescheinigt die Pakete, prüft die Bescheinigung und lässt das neue Programm und das der
 # bisher neuesten Version die Pakete prüfen, wie es die Update-Funktion tut, bevor es veröffentlicht.
 v="$ablaeufe/version.yml"
@@ -197,6 +206,8 @@ pruefe "version.yml: Reihenfolge bauen, bescheinigen, nachprüfen, Programme fra
 # Gefragt werden das Programm aus dem Paket und die Pakete, die gleich veröffentlicht werden. Kein Schritt dazwischen darf scheitern dürfen.
 enthaelt "version.yml: das Programm aus dem Paket prüft die Pakete" "$(cat "$v")" 'bash .github/herkunft/programm_prueft.sh --mild "probe/SC-Cockpit-$V/sc-cockpit" dist/*'
 enthaelt "version.yml: das Programm der bisherigen Version prüft die Pakete" "$(cat "$v")" 'bash .github/herkunft/vorversion_prueft.sh "$V" "probe/SC-Cockpit-$V/sc-cockpit" dist/*'
+regeln=$(zeile '^\s+run: bash pruefwerkzeug/regeln\.sh$')
+pruefe "version.yml: die JavaScript-Prüfungen laufen vor dem Bauen" "$([ -n "$regeln" ] && [ "$regeln" -lt "${bauen:-0}" ] && echo ja)" ja
 ohne "version.yml: kein Schritt darf scheitern" "$(sed 's/#.*//' "$v")" "continue-on-error"
 ohne "version.yml: kein Schritt wird übersprungen" "$(sed 's/#.*//' "$v" | grep -E '^\s+if:' | grep -v "if: github.ref == 'refs/heads/main'" || true)" "if:"
 for recht in "id-token: write" "attestations: write" "contents: write"; do
