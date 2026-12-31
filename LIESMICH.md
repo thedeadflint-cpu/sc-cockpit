@@ -159,8 +159,8 @@ Ansicht. Im Profil steht die zuletzt geöffnete, sie gilt für die Startadresse 
 
 ## Updates
 
-Gibt es eine neue Version, steht seit 5.21.3 in jeder Ansicht oben rechts ein Knopf mit ihrer Nummer, etwa
-„Update 5.22.0“. Er bleibt bis zum Update stehen und öffnet die Optionen bei „Updates“. Im Menü des
+Gibt es eine neue Version, steht seit 5.21.3 in jeder Ansicht oben ein Knopf mit ihrer Nummer, etwa
+„Update 5.22.0“: in Klassik und Leitstand neben „Flugschreiber“ und „Optionen“, in Typ-79-C neben der Uhr. Er bleibt bis zum Update stehen und öffnet die Optionen bei „Updates“. Im Menü des
 Symbols steht „Update auf … installieren“. Eingebaut wird nur, wenn du es dort oder im Abschnitt „Updates“ anklickst,
 und nur am PC: Auf Tablet und Handy erscheint der Knopf nicht. Das Dashboard ist dabei einige Sekunden weg und lädt sich dann selbst neu.
 
@@ -1509,7 +1509,7 @@ führst du in allen Ansichten über die Optionen vor.
 
 ## Neu in 5.21.3
 
-- **Eine neue Version ist nicht mehr zu übersehen.** Oben rechts steht dann in allen drei Ansichten ein Knopf mit ihrer
+- **Eine neue Version ist nicht mehr zu übersehen.** Oben steht dann in allen drei Ansichten ein Knopf mit ihrer
   Nummer, bis du aktualisiert hast. Bisher war es ein winziger Punkt, und in Typ-79-C fehlte er ganz. Gesucht wird
   beim Start und alle drei Stunden statt einmal am Tag. Eingebaut wird weiter nur, wenn du es anklickst.
 - **„Messprotokoll speichern“ ist grau, solange es nichts zu speichern gibt.** Sonst steht darunter, von wann die

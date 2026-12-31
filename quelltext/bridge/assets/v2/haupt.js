@@ -38,7 +38,7 @@ export async function start() {
   // Datenstrom vom Programm. Läuft die Demo, bleiben die Pakete des Spiels liegen.
   regie.verbinde = () => STROM.oeffne('/events?hz=10', {
     s: s => regie.status(s), a: j => regie.aktionen(j), g: j => regie.glog(j), e: e => regie.ereignisse(e),
-    u: m => UPD.onMeldung(m, el('updk')), d: m => DC.meldung(m),
+    u: m => { UPD.onMeldung(m); if (SCC.lokal && m) regie.neu = m.neu || ''; }, d: m => DC.meldung(m),
     f: f => { if (W.demo) return; RESTZEIT.neu(f); regie.paket(f); },
     weg: () => regie.weg()
   });
@@ -51,7 +51,7 @@ export async function start() {
      die Probe die Uhr des Geräts, das Einblenden läuft aber nach der Wanduhr. PROBE.flug = true lässt es dort zu. */
   regie.flug = () => FLUG.um();
   FLUG.start({ verzug: () => window.SCHNELL ? 300 : RUHIG.matches ? 6600 : 7200, selbst: () => !window.PROBE || !!window.PROBE.flug });
-  el('updk').onclick = () => OPT.auf('updates');
+  regie.updates = () => OPT.auf('updates');   // das Feld „Update“ im Kopfband (typ/c.js)
   DC.start(el('dcanker'));
   // Trading und Inventar melden neue Daten: Die Liste baut sich beim nächsten Takt neu auf
   HD.hooks.push(() => { regie.listSig = ''; }); INV.hooks.push(() => { regie.listSig = ''; });

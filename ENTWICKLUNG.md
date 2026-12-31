@@ -642,8 +642,8 @@ Paketnamen, Ordnername darin und die Marke `v5.4.0` sind mit `quelltext/bridge/u
 Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update einspielen.
 
 Gesucht wird 15 Sekunden nach dem Start und dann alle drei Stunden (`updateTakt`, seit 5.21.3), auch wenn schon eine neue
-Version gemeldet ist. Jede Ansicht hat für den Hinweis einen eigenen Knopf (`#updBtn`, `#lsUpd`, `#updk`), den `UPD.knopf`
-beschriftet, zeigt und versteckt. Prüfläufe setzen beim Bauen `updateAPI` und `updateTaktText` (`-ldflags -X`).
+Version gemeldet ist. Jede Ansicht zeigt den Hinweis in ihrem eigenen Stil: Klassik mit `#updBtn` (`UPD.knopf`), der
+Leitstand mit `#lsUpd` in der Leiste der Reiter (`lsUpdate`), Typ-79-C malt ein Feld ins Kopfband (`V.neu`, `maleKopf`). Prüfläufe setzen beim Bauen `updateAPI` und `updateTaktText` (`-ldflags -X`).
 
 Das Skript für die Meldung in Discord wird ohne Netz an einem nachgebauten Discord erprobt:
 `python3 .github/discord/test_melden.py`. Die Probe prüft auch, ob der Abschnitt der laufenden Version in

@@ -30,15 +30,15 @@ let FARBE = schema();
 const C = { ...FARBE.f, warn: '#ffc933', rot: '#ff4332', warnTinte: '#1c1200', rotTinte: '#1c0400', font: 'fein', gewicht: 600, titel: 'film', sk: 1 };
 const ROT_MATT = '#8f2415', D = Math.PI / 180;
 /* Die zwei Anordnungen. B = Bild in logischen Punkten, glas = Lage und Größe des Glases auf der Bühne (quer 1600 × 900, hochkant
-   900 × 1600), reiter = Lage der zwölf Reiter (je = so viele in einer Reihe), F = die neun Fenster, schrift = Laufschrift.
+   900 × 1600), reiter = Lage der zwölf Reiter (je = so viele in einer Reihe), neu = Feld „Update“ im Kopfband, F = die neun Fenster, schrift = Laufschrift.
    Ein logischer Punkt ist auf einem Full-HD-Bildschirm knapp ein Bildpunkt, auf 4K knapp zwei. */
 const QUER = { hoch: false, B: { w: 1920, h: 1022 }, glas: { x: 800, y: 438, w: 1548, h: 824 }, rahmen: [1584, 860], leiste: { x: 8, y: 870, w: 1584 },
-  reiter: { x: 196, y: 6, b: 124, h: 40, je: 12 }, schrift: { zeilen: 12, breite: 860 },
+  reiter: { x: 196, y: 6, b: 124, h: 40, je: 12 }, neu: { x: 1684, y: 6, w: 104, h: 40 }, schrift: { zeilen: 12, breite: 860 },
   F: { schiff: { x: 12, y: 48, w: 384, h: 372 }, anlagen: { x: 12, y: 430, w: 384, h: 186 }, pilot: { x: 12, y: 626, w: 384, h: 170 }, umwelt: { x: 12, y: 806, w: 384, h: 206 },
     blatt: { x: 406, y: 48, w: 1108, h: 680 }, auftrag: { x: 406, y: 738, w: 1108, h: 274 },
     werte: { x: 1524, y: 48, w: 384, h: 360 }, befehle: { x: 1524, y: 418, w: 384, h: 388 }, konto: { x: 1524, y: 816, w: 384, h: 196 } } };
 const HOCH = { hoch: true, B: { w: 1052, h: 1890 }, glas: { x: 450, y: 788, w: 848, h: 1524 }, rahmen: [884, 1560], leiste: { x: 8, y: 1570, w: 884 },
-  reiter: { x: 12, y: 44, b: 1030 / 6, h: 32, je: 6 }, schrift: { zeilen: 15, breite: 466 },
+  reiter: { x: 12, y: 44, b: 1030 / 6, h: 32, je: 6 }, neu: { x: 12 + 4 * 1030 / 6, y: 8, w: 1030 / 6 - 2, h: 32 }, schrift: { zeilen: 15, breite: 466 },
   F: { blatt: { x: 12, y: 118, w: 1028, h: 664 },
     schiff: { x: 12, y: 792, w: 509, h: 330 }, anlagen: { x: 12, y: 1132, w: 509, h: 186 }, pilot: { x: 12, y: 1328, w: 509, h: 170 }, umwelt: { x: 12, y: 1508, w: 509, h: 160 }, konto: { x: 12, y: 1678, w: 509, h: 202 },
     werte: { x: 531, y: 792, w: 509, h: 300 }, befehle: { x: 531, y: 1102, w: 509, h: 388 }, auftrag: { x: 531, y: 1500, w: 509, h: 380 } } };
@@ -182,6 +182,7 @@ export class TypC extends Typ {
     const r = this.r, F = this.L.F, M = this.blattMass(), S = this.schriftOrt(), def = this.V.def; r.leereFlaechen(); this.halt = {};
     r.flaeche('schreiber', S.x, S.y, S.w, S.h, () => this.rufe('schreiber'));
     REITER.forEach(([id], i) => { const q = this.reiterOrt(i); r.flaeche('reiter-' + id, q.x, q.y, q.w, q.h, () => this.rufe('reiter', id)); });
+    if (this.V.neu) { const q = this.L.neu; r.flaeche('update', q.x, q.y, q.w, q.h, () => this.rufe('update')); }
     if (M.n > 1) for (let i = 0; i < M.n; i++) r.flaeche('blatt-' + i, M.x(i), F.blatt.y + 1, M.bw - 4, 22, () => this.rufe('blatt', i));
     // Schnellbefehle: Ein Tipp löst aus. Tasten für gefährliche Aktionen lösen erst nach dem Halten aus (bild), nie beim Loslassen.
     this.tastenFl = [];
@@ -367,6 +368,16 @@ export class TypC extends Typ {
       this.t(q.x + q.w - 13, y1, V.neben[id] || '', 9.5, zeigt ? C.tinte : C.mittel, { aus: 'r', sperr: 0.3, max: q.w - nb - 30, fett: zeigt ? 0.3 : 0 });
       this.t(q.x + 7, y2, G(name), 12, zeigt ? C.tinte : wahl ? C.weiss : C.klar, { sperr: 1.2, gewicht: 700, max: q.w - 14, fett: zeigt ? 0.5 : 0 });
     });
+    // Neue Version: ein Feld in der Form der Reiter, zwischen ihnen und der Uhr, in der Farbe der Hinweise
+    if (V.neu) {
+      const q = this.L.neu, flach = q.h < 38, druck = this.gedrueckt('update'), xl = Z.px(q.x), xr = Z.px(q.x + q.w - 1), yo = Z.py(q.y + 2), yu = Z.gy(q.y + q.h);
+      c.beginPath(); c.moveTo(xl, yu); c.lineTo(xl, yo); c.lineTo(xr - 9, yo); c.lineTo(xr, yo + 9); c.lineTo(xr, yu);
+      if (druck) { c.closePath(); c.fillStyle = C.warn; c.fill(); }
+      else { c.strokeStyle = C.warn; c.lineWidth = Z.dicke(1.6); c.lineJoin = 'round'; c.setLineDash([]); c.stroke(); }
+      const f = druck ? C.warnTinte : C.warn;
+      this.t(q.x + 7, q.y + (flach ? 13 : 16), 'UPDATE', 9.5, f, { gewicht: 700 }); Z.flaeche(q.x + q.w - 21, q.y + (flach ? 8 : 10), 8, 5, f);
+      this.t(q.x + 7, q.y + q.h - (flach ? 6 : 8), V.neu, 12, druck ? f : C.weiss, { sperr: 1.2, gewicht: 700, max: q.w - 14 });
+    }
     this.t(B.w - 14, 29, V.uhr, 21, C.weiss, { aus: 'r', sperr: 1.4 });
     this.t(B.w - 14, 42, V.datum, 10, C.satt, { aus: 'r' });
   }

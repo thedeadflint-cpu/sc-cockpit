@@ -644,8 +644,8 @@ Package names, the folder name inside and the tag `v5.4.0` are agreed with `quel
 that loses the switch `-version` or `/api/info` could no longer be installed by update.
 
 The program checks 15 seconds after startup and then every three hours (`updateTakt`, since 5.21.3), even if a new version
-is already announced. Each view has its own button for the notice (`#updBtn`, `#lsUpd`, `#updk`), which `UPD.knopf` labels,
-shows and hides. Test runs set `updateAPI` and `updateTaktText` when building (`-ldflags -X`).
+is already announced. Each view shows the notice in its own style: Classic with `#updBtn` (`UPD.knopf`), the
+Leitstand with `#lsUpd` in the row of tabs (`lsUpdate`), Typ-79-C paints a field into its header (`V.neu`, `maleKopf`). Test runs set `updateAPI` and `updateTaktText` when building (`-ldflags -X`).
 
 The script for the message in Discord is tested without network against a rebuilt Discord:
 `python3 .github/discord/test_melden.py`. The test also checks whether the section of the current version in

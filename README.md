@@ -88,8 +88,8 @@ in the `quelltext` folder.
 
 ## Updates
 
-When a new version is out, every view shows a button with its number at the top right since 5.21.3, for example
-“Update 5.22.0”. It stays until you update and opens the options at “Updates”. The tray menu offers to install it, too.
+When a new version is out, every view shows a button with its number at the top since 5.21.3, for example
+“Update 5.22.0”: next to “Flight recorder” and “Options” in Classic and Leitstand, next to the clock in Typ-79-C. It stays until you update and opens the options at “Updates”. The tray menu offers to install it, too.
 Nothing is installed until you click, and only on the PC: tablets and phones do not show the button. Settings, profiles and the ledger are kept. If the new version
 does not start, the previous one comes back by itself; it also stays next to the program as `SC-Cockpit.exe.alt`.
 
@@ -1239,7 +1239,7 @@ hand, it applies, and the program stores it encrypted shortly after startup.
 
 ## New in 5.21.3
 
-- **A new version can no longer be missed.** All three views then show a button with its number at the top right until
+- **A new version can no longer be missed.** All three views then show a button with its number at the top until
   you have updated. It used to be a tiny dot, and in Typ-79-C it was missing altogether. The program checks at startup
   and every three hours instead of once a day. It still installs nothing until you click.
 - **“Save measurement log” is greyed out while there is nothing to save.** Otherwise the line below says when the last

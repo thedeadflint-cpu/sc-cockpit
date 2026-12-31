@@ -1100,8 +1100,6 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #ls #lsHinweis.x{background:#FF6A3C}
 #ls #lsHinweis span{color:#0A2029;overflow:hidden;text-overflow:ellipsis}
 .quer #lsTasten{top:942px;width:2000px}
-#ls #lsUpd{left:auto;right:46px;top:6px;height:30px;padding:0 14px;border:0;background:#FFB347;font-family:inherit;cursor:pointer}
-#ls #lsUpd:hover{background:#FFC977}
 .quer #lsMarke{top:1024px}
 #ls .quer #lsHinweis{max-width:2000px}
 /* Kopf */
@@ -1150,6 +1148,11 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #ls .lt.ld,#ls .lt.lm{display:flex;align-items:center;justify-content:center;gap:6px;color:#D8F3EC;padding:0 10px}
 #ls .lt.lm{width:44px;padding:0}
 #ls .lt.lm.on{background:#FFB347;border-color:#FFB347;color:#0A2029}
+#ls .lt.lu{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;padding:0 9px;line-height:1;letter-spacing:.04em;text-transform:uppercase;background:#FFB347;border-color:#FFB347;color:#0A2029;text-shadow:none}
+#ls .lt.lu[hidden]{display:none}
+#ls .lt.lu:hover{background:#FFC977;border-color:#FFC977}
+#ls .lt.lu b{font-size:14px}
+#ls .lt.lu .mo{font-size:11px;font-weight:400;letter-spacing:0}
 #ls .lt.lm.neu{position:relative}
 #ls .lt.lm.neu::after{content:"";position:absolute;right:6px;top:6px;width:8px;height:8px;border-radius:50%;background:#FFB347}
 /* Meldetafel: normal = Umriss, Hinweis = Bernstein gefüllt, Störung = Glut gefüllt, aus = gestrichelt */
@@ -2321,10 +2324,10 @@ const UPD = {
     return f || (st.geprueft ? Tf('Version {0} ist aktuell.', SCC.v) : Tf('Installiert ist Version {0}.', SCC.v));
   },
   // Meldung des Programms: neue Version gefunden, oder ein Update ist gescheitert. knopf: der Knopf „Update 5.x.y“ der Ansicht, oben
-  // rechts. Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
+  // rechts (Typ-79-C malt sein Feld selbst). Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
   onMeldung(m, knopf) {
     if (!SCC.lokal || !m) return;
-    this.knopf(knopf, m.neu);
+    if (knopf) this.knopf(knopf, m.neu);
     if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: in den Optionen unter Updates', m.neu));
     if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
     this.neu = m.neu || ''; this.fehler = m.fehler || '';
@@ -7699,7 +7702,7 @@ LS = (() => {
   function leisteBau() {
     const ic = 'aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     const t = [["auto", "Auto"], ...VIEWS.map(v => [v[0], v[1]])].map(([v, l]) => `<button type="button" class="lt" data-v="${v}"${v === "inter" ? " hidden" : ""}>${l}</button>`).join("");
-    return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
+    return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt lu" id="lsUpd" hidden><b id="lsUpdV"></b><span class="mo">Update</span></button><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
       + `<button type="button" class="lt lm" id="lsRec" aria-label="Flugschreiber" title="Flugschreiber: die letzten Minuten als Kurven und Ereignisliste"><svg ${ic} width="20" height="20"><path d="M3 16l5-6 4 3 5-8 4 5M3 21h18"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsSperre" aria-label="Bedienung sperren" title="Bedienung sperren"><svg ${ic} width="18" height="18"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsMenu" aria-label="Optionen" title="Optionen"><svg ${ic} width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
@@ -8390,7 +8393,7 @@ LS = (() => {
   function bauen() {
     root = document.createElement("div"); root.id = "ls";
     root.innerHTML = trHTML(`<div id="lsS"><div id="lsB"><div class="la" id="lsRahmen"></div><div class="la" id="lsKopf">${kopf()}</div><div class="la" id="lsLeiste">${leisteBau()}</div><div class="la" id="lsMeld">${meldBau()}</div>`
-      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la" id="lsKarten"><div class="gw"></div></div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div><button type="button" class="la ltab" id="lsUpd" hidden></button></div></div>`);
+      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la" id="lsKarten"><div class="gw"></div></div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div></div></div>`);
     $("stash").appendChild(root); blatt = root.querySelector("#lsB");
     for (const k of ["riss", "polar", "inst", "quant", "auf", "schrift"]) feld(k); // die Felder der Übersicht gleich, alle anderen beim ersten Zeigen
     root.addEventListener("click", e => {
@@ -8407,8 +8410,8 @@ LS = (() => {
     const q0 = root.querySelector("#lsQ0b");
     q0.addEventListener("pointerdown", () => { q0._halt = q0.hasAttribute("data-confirm"); }, true);
     q0.addEventListener("click", e => { if (q0._halt) { q0._halt = false; e.stopPropagation(); e.preventDefault(); } }, true);
-    // Liegt ein Update bereit, steht der Knopf dafür auch oben rechts im Rahmen des Blatts. In der Leiste der Reiter ist kein Platz.
-    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) this.knopf(el("Upd"), m.neu); };
+    // Liegt ein Update bereit, steht der Knopf dafür auch in der Leiste des Blatts, zweizeilig wie eine Lampe der Meldetafel. Die Reiter rücken zusammen.
+    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) lsUpdate(m.neu); };
     gSkala(6); leer = {f: null, a: null, vs: null, fl: null, ins: null, w: null};
   }
   // Passt das Blatt lesbar auf diesen Bildschirm? Auf sehr schmalen Geräten zeigt „Auto“ stattdessen die Fenster der Ansicht Flug.
@@ -8457,6 +8460,11 @@ LS = (() => {
   const fenster = v => { const S = SEITEN[v] && blattVon(v); return !S ? [] : [...(S.l || []), ...S.z.flatMap(z => z.slice(1))].map(f => f[0]).filter(k => k.startsWith("f:")).map(k => k.slice(2)); };
   // Jeder Reiter ist ein Blatt. Nur auf sehr schmalen Geräten bleiben Flug bis Inventar bei den Fenstern untereinander.
   const istBlatt = v => v === "sheet" || (!!SEITEN[v] && passt());
+  // Der Knopf für eine neue Version, ihre Nummer oben
+  function lsUpdate(neu) {
+    const k = el("Upd"), v = neu || ""; if (k.hidden === !v && (!v || el("UpdV").textContent === v)) return;
+    k.hidden = !v; el("UpdV").textContent = v; k.title = v ? Tf("Version {0} ist da, installiert ist {1}.", v, SCC.v) : ""; leisteFasse();
+  }
   // Die Reiter rücken zusammen, bis alle in die Zeile passen (längere Wörter im Englischen, Discord-Knopf daneben)
   // Reiter in die Leiste einpassen: erst den Innenabstand verkleinern, reicht das nicht (Interdiction-Reiter, Discord und Flugschreiber
   // zugleich, englische Namen), die Sperrung der Schrift weglassen (.eng) und zuletzt die Schrift eine Stufe kleiner setzen (.eng2)

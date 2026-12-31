@@ -406,10 +406,10 @@ const UPD = {
     return f || (st.geprueft ? Tf('Version {0} ist aktuell.', SCC.v) : Tf('Installiert ist Version {0}.', SCC.v));
   },
   // Meldung des Programms: neue Version gefunden, oder ein Update ist gescheitert. knopf: der Knopf „Update 5.x.y“ der Ansicht, oben
-  // rechts. Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
+  // rechts (Typ-79-C malt sein Feld selbst). Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
   onMeldung(m, knopf) {
     if (!SCC.lokal || !m) return;
-    this.knopf(knopf, m.neu);
+    if (knopf) this.knopf(knopf, m.neu);
     if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: in den Optionen unter Updates', m.neu));
     if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
     this.neu = m.neu || ''; this.fehler = m.fehler || '';

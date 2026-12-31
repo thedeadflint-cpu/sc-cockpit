@@ -23,8 +23,7 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavi
 body{color:var(--wh);font:16px/1.45 'Share Tech Mono',ui-monospace,Consolas,monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
 #rahmen{position:fixed;inset:0;background:#000}
 #bild{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#kopf{position:fixed;top:.3rem;right:.6rem;z-index:5;display:flex;gap:.4rem;align-items:center}
-#updk{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#1c1200;background:var(--am);border:0;padding:.2rem .6rem;cursor:pointer}
+#kopf{position:fixed;top:.5rem;right:.6rem;z-index:5;display:flex;gap:.4rem;align-items:center}
 /* Hinweis auf kleinen Bildschirmen (Handy, kleines Fenster): Das Bild ist für einen Monitor gezeichnet und dort zu fein */
 #klein{display:none;position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;padding:.7rem 1rem;text-align:center;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:rgba(0,0,0,.82);border-top:1px solid var(--ink);pointer-events:none}
 @media (orientation:landscape) and (max-width:1000px),(orientation:landscape) and (max-height:520px),(orientation:portrait) and (max-width:560px),(orientation:portrait) and (max-height:1000px){#klein{display:block}}
@@ -67,7 +66,7 @@ body{color:var(--wh);font:16px/1.45 'Share Tech Mono',ui-monospace,Consolas,mono
 #opt .ochip.on{background:var(--ink);color:#031008}
 #opt .ochip i{width:.85rem;height:.85rem;margin-right:.55rem;border:1px solid #000}
 #opt .btn:disabled{opacity:.4;cursor:default}
-#opt :focus-visible,#hinweis :focus-visible,#updk:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#opt :focus-visible,#hinweis :focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* ---- Dialoge von Trading und Inventar, Discord: kantig und in der Schrift der Geräte */
 #hdlg{border-radius:0!important;border-width:2px!important;background:var(--grund)!important;font-family:'Share Tech Mono',ui-monospace,Consolas,monospace!important}
@@ -85,7 +84,7 @@ body #flug button,body #flug .f-o u,body #flug .f-o u::after{border-radius:0}
 </head>
 <body>
 <div id="rahmen"><canvas id="bild" role="img" aria-label="SC Cockpit, Bordanzeige Typ-79-C"></canvas></div>
-<div id="kopf"><span id="dcanker"></span><button type="button" id="updk" hidden></button></div>
+<div id="kopf"><span id="dcanker"></span></div>
 <p id="klein">Typ-79-C ist für einen großen Bildschirm gezeichnet. Hier sind Klassisch und Leitstand besser lesbar.</p>
 <div id="hinweis" role="alert" hidden>
   <h1>SC Cockpit · Typ 79</h1>
@@ -270,10 +269,10 @@ const UPD = {
     return f || (st.geprueft ? Tf('Version {0} ist aktuell.', SCC.v) : Tf('Installiert ist Version {0}.', SCC.v));
   },
   // Meldung des Programms: neue Version gefunden, oder ein Update ist gescheitert. knopf: der Knopf „Update 5.x.y“ der Ansicht, oben
-  // rechts. Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
+  // rechts (Typ-79-C malt sein Feld selbst). Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
   onMeldung(m, knopf) {
     if (!SCC.lokal || !m) return;
-    this.knopf(knopf, m.neu);
+    if (knopf) this.knopf(knopf, m.neu);
     if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: in den Optionen unter Updates', m.neu));
     if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
     this.neu = m.neu || ''; this.fehler = m.fehler || '';

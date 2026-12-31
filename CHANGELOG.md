@@ -13,8 +13,8 @@ Ein kleines Update nach Rückmeldungen aus dem Spiel: Eine neue Version ist jetz
 
 #### Geändert
 
-- Gibt es eine neue Version, steht in allen drei Ansichten oben rechts ein Knopf mit ihrer Nummer. Er bleibt, bis du
-  aktualisiert hast, und öffnet die Optionen bei „Updates“. Eingebaut wird weiter nur, wenn du es dort anklickst. Auf
+- Gibt es eine neue Version, steht in allen drei Ansichten oben ein Knopf mit ihrer Nummer: in Klassik und Leitstand
+  neben „Flugschreiber“ und „Optionen“, in Typ-79-C neben der Uhr. Er bleibt, bis du aktualisiert hast, und öffnet die Optionen bei „Updates“. Eingebaut wird weiter nur, wenn du es dort anklickst. Auf
   Tablet und Handy erscheint er nicht.
 - Gesucht wird beim Start und danach alle drei Stunden, bisher einmal am Tag. Der Schalter dafür bleibt.
 - „Messprotokoll speichern“ ist grau, solange es keine Aufzeichnung gibt. Sonst steht darunter, ob sie läuft oder von
@@ -32,8 +32,8 @@ A small update after feedback from the game: a new version can no longer be miss
 
 #### Changed
 
-- When a new version is out, all three views show a button with its number at the top right. It stays until you have
-  updated and opens the options at “Updates”. Nothing is installed until you click there. Tablets and phones do not
+- When a new version is out, all three views show a button with its number at the top: next to “Flight recorder” and
+  “Options” in Classic and Leitstand, next to the clock in Typ-79-C. It stays until you have updated and opens the options at “Updates”. Nothing is installed until you click there. Tablets and phones do not
   show it.
 - The program checks at startup and then every three hours, previously once a day. The switch for it stays.
 - “Save measurement log” is greyed out while there is no recording. Otherwise the line below says whether it is running
