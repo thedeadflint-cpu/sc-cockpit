@@ -184,7 +184,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
       <h2 tabindex="-1">Suche nach Updates</h2>
       <div class="teil">
         <h3>Was der Schalter tut</h3>
-        <p>Beim Start und einmal am Tag fragt SC Cockpit bei GitHub nach, ob es eine neue Version gibt. Eingebaut wird sie nur, wenn du es anklickst.</p>
+        <p>Beim Start und alle drei Stunden fragt SC Cockpit bei GitHub nach, ob es eine neue Version gibt. Eingebaut wird sie nur, wenn du es anklickst.</p>
         <p>Ausgeschaltet suchst du selbst: in den Optionen unter „Updates“ oder auf der Seite der Versionen.</p>
         <p class="hinweis" id="updneu" hidden>Bei einer neuen Installation sucht SC Cockpit erst, wenn diese Einrichtung abgeschlossen ist.</p>
       </div>
@@ -193,7 +193,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
         <p>Auch das ist eine Verbindung ins Internet: GitHub sieht dabei deine IP-Adresse. Daten über dich sendet SC Cockpit nicht.</p>
         <p>Ein Update lädt das Programm von GitHub und baut es nur ein, wenn es zur Prüfsumme passt, die GitHub nennt. Das Programm ist nicht signiert.</p>
       </div>
-      <label class="chk"><input type="checkbox" data-w="update"><span><b>Beim Start und täglich nach Updates suchen</b><small>Ab Werk an</small></span></label>
+      <label class="chk"><input type="checkbox" data-w="update"><span><b>Beim Start und alle drei Stunden nach Updates suchen</b><small>Ab Werk an</small></span></label>
       <p class="hinweis" id="updweg" hidden>Für dieses System gibt es keine Updates per Klick. Neue Versionen findest du auf der Seite der Versionen.</p>
       <ul class="mehr">
         <li><a href="https://github.com/thedeadflint-cpu/sc-cockpit/releases" target="_blank" rel="noopener noreferrer">Seite der Versionen</a></li>
@@ -237,7 +237,7 @@ footer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
   const $ = id => document.getElementById(id);
   const SCHRITTE = [...document.querySelectorAll('.schritt')], NAMEN = SCHRITTE.map(s => s.dataset.s);
   // Die Schalter in der Reihenfolge der Schritte: Name für die Übersicht am Ende
-  const SCHALTER = [['aktionen', 'Tasten dürfen Spielaktionen auslösen'], ['gamelog', 'Game.log des Spiels auswerten'], ['netz', 'Netzmodus'], ['uex', 'Preise von uexcorp.space laden'], ['update', 'Beim Start und täglich nach Updates suchen']];
+  const SCHALTER = [['aktionen', 'Tasten dürfen Spielaktionen auslösen'], ['gamelog', 'Game.log des Spiels auswerten'], ['netz', 'Netzmodus'], ['uex', 'Preise von uexcorp.space laden'], ['update', 'Beim Start und alle drei Stunden nach Updates suchen']];
   const wert = {}, feld = {}; // wert: Stand laut Programm, feld: die Schalter der Seite
   let info = null, updAktiv = true, nr = 0, fertig = false;
   // Wohin es danach geht. Beim ersten Mal zur Startadresse: Dort folgt die Auswahl der Ansicht. Wer die Einrichtung aus den

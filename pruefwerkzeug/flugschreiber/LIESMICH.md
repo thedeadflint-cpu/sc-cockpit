@@ -15,7 +15,7 @@ Alle Zahlen und Namen in den Werkzeugen sind erfunden. Keines sendet etwas an ei
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Liest die Bausteine `LEUCHTEN`, `QWARN`, `ABWEHR` und `FLUGSCHREIBER` aus dem Quelltext und füttert sie mit einer
-eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 404 Prüfpunkte, am Ende
+eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 408 Prüfpunkte, am Ende
 steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 Was geprüft wird:
@@ -74,7 +74,7 @@ Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.
 Je Ansicht läuft ein eigenes nachgebautes Spiel mit eigenem Programm in einem eigenen Ordner mit freien Ports
 (`pruefwerkzeug/stabil/aufbau.py`), darum laufen die Ansichten nebeneinander. Das Spiel ändert seinen Zustand, das
 Programm reicht die Pakete weiter, die Ansicht füttert den Flugschreiber, und die Prüfung liest, was im Fenster
-steht. 282 Prüfpunkte (je Ansicht 87, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
+steht. 288 Prüfpunkte (je Ansicht 89, dazu 21 im englischen Durchgang), ein Lauf dauert ohne Grafikkarte rund zehn
 Minuten (Typ-79-C rechnet sein Bild dann auf dem Prozessor). Am Ende steht `… bestanden, … fehlgeschlagen`, der
 Rückgabewert ist dann 0 oder 1. Die drei Ansichten lasten einen Rechner mit vier Kernen aus: nichts Schweres
 daneben laufen lassen, sonst verschieben sich die Zeiten.
@@ -107,7 +107,8 @@ Was je Ansicht geprüft wird:
    (ein gelber Hinweis und eine Leuchte, die schon beim ersten Paket rot war, bleiben draußen), Landen und Abheben,
    die rote Radarleuchte (die Ansicht und die Liste melden „Radar erfasst uns“ und nirgends eine Störung), ein verdecktes
    Fenster (die Aufzeichnung läuft weiter, die Ansicht zeichnet nichts; der Test-Browser verdeckt keine Seite, darum
-   gibt die Probe `document.hidden` vor), Kraftwerk aus und ein samt Triebwerken und Waffen, Flugmodus, Quantensprung mit Ziel (das Tempo bleibt im Sprung
+   gibt die Probe `document.hidden` vor), das Aufdecken bei verstummtem Spiel (keine Lücke und kein Messpunkt, bis es
+   wieder sendet), Kraftwerk aus und ein samt Triebwerken und Waffen, Flugmodus, Quantensprung mit Ziel (das Tempo bleibt im Sprung
    aus der Kurve), Abbruch weit vor dem Ziel, und ein Ereignis des Spiels („Kampfunfähig“).
 6. Neuladen und Wechsel der Ansicht: Die Aufzeichnung bleibt. Nur wenn das Neuladen länger als zehn Sekunden dauert,
    steht „Lücke in der Aufzeichnung: … s“ in der Liste (gezählt wird nur, was seit dem Neuladen dazukam: Die Lücke aus Schritt 3

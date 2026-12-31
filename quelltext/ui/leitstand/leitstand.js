@@ -819,12 +819,13 @@ LS = (() => {
   function bauen() {
     root = document.createElement("div"); root.id = "ls";
     root.innerHTML = trHTML(`<div id="lsS"><div id="lsB"><div class="la" id="lsRahmen"></div><div class="la" id="lsKopf">${kopf()}</div><div class="la" id="lsLeiste">${leisteBau()}</div><div class="la" id="lsMeld">${meldBau()}</div>`
-      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la" id="lsKarten"><div class="gw"></div></div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div></div></div>`);
+      + `<div class="la lsp" id="lsSchema">${schemaBau()}</div><div class="la" id="lsTasten">${tastenBau()}</div><div class="la" id="lsKarten"><div class="gw"></div></div><div class="la mo u" id="lsMarke"></div><div class="la ltab" id="lsHinweis" hidden><span id="lsHk"></span><span class="mo" id="lsHt"></span></div><button type="button" class="la ltab" id="lsUpd" hidden></button></div></div>`);
     $("stash").appendChild(root); blatt = root.querySelector("#lsB");
     for (const k of ["riss", "polar", "inst", "quant", "auf", "schrift"]) feld(k); // die Felder der Übersicht gleich, alle anderen beim ersten Zeigen
     root.addEventListener("click", e => {
       const t = e.target.closest(".lt[data-v]"); if (t) { pickView(t.dataset.v, t); return; }
-      if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
+      if (e.target.closest("#lsUpd")) OPT.auf("updates");
+      else if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
       else if (e.target.closest("#lsDc")) DC.oeffnen();
       else if (e.target.closest("#lsSperre")) $("lockBtn").click();
       else if (e.target.closest("#lsRec")) FLUG.um();
@@ -835,8 +836,8 @@ LS = (() => {
     const q0 = root.querySelector("#lsQ0b");
     q0.addEventListener("pointerdown", () => { q0._halt = q0.hasAttribute("data-confirm"); }, true);
     q0.addEventListener("click", e => { if (q0._halt) { q0._halt = false; e.stopPropagation(); e.preventDefault(); } }, true);
-    // Liegt ein Update bereit, trägt der Knopf „Optionen“ im Blatt denselben Punkt wie der Knopf über den Fenstern.
-    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) kl("Menu", "lt lm" + (m.neu ? " neu" : "")); };
+    // Liegt ein Update bereit, steht der Knopf dafür auch oben rechts im Rahmen des Blatts. In der Leiste der Reiter ist kein Platz.
+    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) this.knopf(el("Upd"), m.neu); };
     gSkala(6); leer = {f: null, a: null, vs: null, fl: null, ins: null, w: null};
   }
   // Passt das Blatt lesbar auf diesen Bildschirm? Auf sehr schmalen Geräten zeigt „Auto“ stattdessen die Fenster der Ansicht Flug.

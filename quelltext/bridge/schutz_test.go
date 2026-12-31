@@ -65,6 +65,7 @@ func appIn(t *testing.T, dir string) *App {
 	a.prof = newProfilStore(a.path("profile.json"))
 	a.upd = newUpdater(a)
 	a.dc = newDiscord(a)
+	a.mess = newMessung(a.path("messung"))
 	a.srv = newWebServer(a)
 	return a
 }

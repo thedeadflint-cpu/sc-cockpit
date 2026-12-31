@@ -13,9 +13,8 @@ html,body{height:100%;margin:0;background:#000;overflow:hidden;overscroll-behavi
 body{color:var(--wh);font:16px/1.45 'Share Tech Mono',ui-monospace,Consolas,monospace;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;cursor:default}
 #rahmen{position:fixed;inset:0;background:#000}
 #bild{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-#kopf{position:fixed;top:.5rem;right:.6rem;z-index:5;display:flex;gap:.4rem;align-items:center}
-#updk{font:inherit;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#1c1200;background:var(--am);border:0;padding:.35rem .7rem;cursor:pointer}
-#updk:not(.neu){display:none}
+#kopf{position:fixed;top:.3rem;right:.6rem;z-index:5;display:flex;gap:.4rem;align-items:center}
+#updk{font:inherit;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#1c1200;background:var(--am);border:0;padding:.2rem .6rem;cursor:pointer}
 /* Hinweis auf kleinen Bildschirmen (Handy, kleines Fenster): Das Bild ist für einen Monitor gezeichnet und dort zu fein */
 #klein{display:none;position:fixed;left:0;right:0;bottom:0;z-index:4;margin:0;padding:.7rem 1rem;text-align:center;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--ink);background:rgba(0,0,0,.82);border-top:1px solid var(--ink);pointer-events:none}
 @media (orientation:landscape) and (max-width:1000px),(orientation:landscape) and (max-height:520px),(orientation:portrait) and (max-width:560px),(orientation:portrait) and (max-height:1000px){#klein{display:block}}

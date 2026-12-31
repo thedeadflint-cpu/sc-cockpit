@@ -21,7 +21,7 @@ import (
 	"time"
 )
 
-const version = "5.21.2"
+const version = "5.21.3"
 
 //go:embed assets
 var assets embed.FS
@@ -49,7 +49,7 @@ type Config struct {
 	DiscordID     string   `json:"discord_id,omitempty"`
 	DiscordGeheim string   `json:"discord_geheim,omitempty"`
 	DiscordTeilen bool     `json:"discord_teilen"`    // auch Bildschirm teilen (undokumentierter Befehl)
-	UpdateSuche   bool     `json:"update_suche"`      // beim Start und täglich nach einer neuen Version fragen
+	UpdateSuche   bool     `json:"update_suche"`      // beim Start und alle drei Stunden nach einer neuen Version fragen
 	Messen        bool     `json:"messprotokoll"`     // Leistung und Aussetzer mitschreiben, siehe messung.go
 	Fenster       []int    `json:"fenster,omitempty"` // zuletzt gesehene Lage des Dashboard-Fensters: x, y, Breite, Höhe, maximiert
 	// Eingerichtet nennt den Stand der Einrichtung, den der Nutzer am PC abgeschlossen hat (einrichtungStand).

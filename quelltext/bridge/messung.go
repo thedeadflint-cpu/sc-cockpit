@@ -70,6 +70,18 @@ func (m *messung) dateien() []string { // die älteste zuerst
 	return l
 }
 
+// letzte nennt den Zeitpunkt der letzten Zeile in Millisekunden, 0 ohne Aufzeichnung. Danach richtet sich der Knopf „Messprotokoll
+// speichern“ in den Optionen: Aufzeichnungen bleiben nach dem Ausschalten liegen und lassen sich weiter speichern.
+func (m *messung) letzte() int64 {
+	var t int64
+	for _, p := range m.dateien() {
+		if st, err := os.Stat(p); err == nil && st.Size() > 0 {
+			t = max(t, st.ModTime().UnixMilli())
+		}
+	}
+	return t
+}
+
 func (m *messung) schalte(an bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()

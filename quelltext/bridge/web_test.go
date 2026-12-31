@@ -19,6 +19,7 @@ func testApp(t *testing.T, netz bool) *App {
 	a.cfg.Eingerichtet = einrichtungStand // die Einrichtung beim ersten Start hat ihre eigenen Tests
 	a.loadItems()
 	a.prof = newProfilStore(a.path("profile.json"))
+	a.mess = newMessung(a.path("messung"))
 	a.srv = newWebServer(a)
 	return a
 }

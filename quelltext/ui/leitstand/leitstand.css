@@ -74,6 +74,8 @@
 #ls #lsHinweis.x{background:#FF6A3C}
 #ls #lsHinweis span{color:#0A2029;overflow:hidden;text-overflow:ellipsis}
 .quer #lsTasten{top:942px;width:2000px}
+#ls #lsUpd{left:auto;right:46px;top:6px;height:30px;padding:0 14px;border:0;background:#FFB347;font-family:inherit;cursor:pointer}
+#ls #lsUpd:hover{background:#FFC977}
 .quer #lsMarke{top:1024px}
 #ls .quer #lsHinweis{max-width:2000px}
 /* Kopf */

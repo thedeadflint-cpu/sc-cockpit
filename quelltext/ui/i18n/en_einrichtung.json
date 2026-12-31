@@ -65,7 +65,7 @@
  "Die Preise melden Spieler. Sie können falsch oder veraltet sein.": "The prices are reported by players. They can be wrong or out of date.",
  "Anleitung: Trading": "Guide: Trading",
  "Suche nach Updates": "Checking for updates",
- "Beim Start und einmal am Tag fragt SC Cockpit bei GitHub nach, ob es eine neue Version gibt. Eingebaut wird sie nur, wenn du es anklickst.": "At startup and once a day SC Cockpit asks GitHub whether there is a new version. It is only installed when you click it.",
+ "Beim Start und alle drei Stunden fragt SC Cockpit bei GitHub nach, ob es eine neue Version gibt. Eingebaut wird sie nur, wenn du es anklickst.": "At startup and every three hours SC Cockpit asks GitHub whether there is a new version. It is only installed when you click it.",
  "Ausgeschaltet suchst du selbst: in den Optionen unter „Updates“ oder auf der Seite der Versionen.": "Switched off, you check yourself: in the options under “Updates” or on the releases page.",
  "Bei einer neuen Installation sucht SC Cockpit erst, wenn diese Einrichtung abgeschlossen ist.": "On a new installation SC Cockpit only checks once this setup is finished.",
  "Auch das ist eine Verbindung ins Internet: GitHub sieht dabei deine IP-Adresse. Daten über dich sendet SC Cockpit nicht.": "This, too, is a connection to the internet: GitHub sees your IP address. SC Cockpit sends no data about you.",

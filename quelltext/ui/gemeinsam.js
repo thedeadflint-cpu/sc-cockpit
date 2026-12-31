@@ -145,6 +145,12 @@ function SCHUTZTEXT(s) {
   return T(s.art === 'dpapi' ? 'Passphrase, Netzschlüssel und Discord-Zugang liegen verschlüsselt in den Einstellungen, gebunden an dein Windows-Konto.'
     : 'Passphrase, Netzschlüssel und Discord-Zugang liegen verschlüsselt in den Einstellungen, gebunden an dieses Gerät und dein Benutzerkonto.');
 }
+// Was hinter „Messprotokoll speichern“ steckt (Felder messen und messung in /api/info), in einem Satz
+function MESSTEXT(i) {
+  if (!i.messung) return T('Es gibt noch keine Aufzeichnung.');
+  if (i.messen) return T('Die Aufzeichnung läuft.');
+  return Tf('Ausgeschaltet. Letzte Aufzeichnung: {0}.', new Date(i.messung).toLocaleString(LOC, {day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit'}));
+}
 // Updates des Programms: Zustand holen, anstoßen, in Worte fassen. Bedient wird das nur am PC.
 const UPD = {
   st: null, timer: 0, neu: '', fehler: '',
@@ -168,13 +174,18 @@ const UPD = {
     if (st.neu) return f + Tf('Version {0} ist da, installiert ist {1}.', st.neu, SCC.v);
     return f || (st.geprueft ? Tf('Version {0} ist aktuell.', SCC.v) : Tf('Installiert ist Version {0}.', SCC.v));
   },
-  // Meldung des Programms: neue Version gefunden, oder ein Update ist gescheitert
+  // Meldung des Programms: neue Version gefunden, oder ein Update ist gescheitert. knopf: der Knopf „Update 5.x.y“ der Ansicht, oben
+  // rechts. Er ist nur da, solange eine neue Version bereitliegt, und nur am PC. Ein Tipp öffnet die Optionen bei „Updates“.
   onMeldung(m, knopf) {
     if (!SCC.lokal || !m) return;
-    knopf.classList.toggle('neu', !!m.neu);
+    this.knopf(knopf, m.neu);
     if (m.neu && m.neu !== this.neu) this.hinweis(Tf('Version {0} ist da: in den Optionen unter Updates', m.neu));
     if (m.fehler && m.fehler !== this.fehler) this.hinweis(T(m.fehler), 1);
     this.neu = m.neu || ''; this.fehler = m.fehler || '';
+  },
+  knopf(k, neu) {
+    k.hidden = !neu;
+    if (neu) { k.textContent = Tf('Update {0}', neu); k.title = Tf('Version {0} ist da, installiert ist {1}.', neu, SCC.v); }
   }
 };
 // Einstellungen der klassischen Ansicht aus Version 5.1 (im Browser gespeichert) einmalig in das noch leere Profil dieses Geräts holen.
@@ -251,17 +262,20 @@ const MESS = (() => {
 // Anleitung wach, Chrome nur, wenn die Sperre andere aufhält. Im Heimnetz ohne https gibt es keine Sperren, dann bleibt alles wie zuvor.
 // on: s, a, g, e, u, d, f (Datenpaket), weg (Programm nicht erreichbar)
 const STROM = (() => {
-  let es = null, roh = null, wartet = false, fehl = 0, zuletzt = 0, neben = 0, on = {}, url = '', offen = false; // neben: das letzte Paket, das die verdeckte Seite ausgewertet hat
+  let es = null, roh = null, wartet = false, fehl = 0, zuletzt = 0, neben = 0, schon = false, on = {}, url = '', offen = false; // neben: Zeit des letzten Pakets, das die verdeckte Seite ausgewertet hat. schon: roh ist dieses Paket
   const los = (k, d) => { try { on[k](d); } catch (e) { MESS.fehler(e); } }; // ein Fehler in einer Anzeige hält den Strom nicht an
   const zeichne = () => {
     wartet = false;
     if (roh === null) return;
     if (document.hidden) { nebenher(); return; } // nicht sichtbar: das Paket aufheben, nichts zeichnen
     const r = roh, t = performance.now(); roh = null;
-    los('f', JSON.parse(r));
+    // Wird die Seite wieder sichtbar, zeichnet sie das aufgehobene Paket. Der Flugschreiber hat es schon, und es kann alt sein: Noch
+    // einmal aufgezeichnet, stünde eine Lücke in der Liste, die es nicht gab (bis 5.21.2, nach dem Beenden des Spiels gesehen).
+    const f = JSON.parse(r); if (schon && typeof FLUG === 'object') FLUG.kennt(f);
+    los('f', f);
     MESS.bild(performance.now() - t);
   };
-  const nebenher = () => { neben = performance.now(); if (typeof FLUG === 'object') try { FLUG.verdeckt(JSON.parse(roh)); } catch (e) { MESS.fehler(e); } };
+  const nebenher = () => { if (schon) return; neben = performance.now(); schon = true; if (typeof FLUG === 'object') try { FLUG.verdeckt(JSON.parse(roh)); } catch (e) { MESS.fehler(e); } };
   const wach = () => { try { navigator.locks.request('sc-cockpit-wach', {mode: 'shared'}, () => new Promise(() => {})).catch(() => {}); } catch (e) {} };
   const plane = () => { if (wartet) return; wartet = true; setTimeout(zeichne, 0); };
   function verbinde() {
@@ -269,7 +283,7 @@ const STROM = (() => {
     roh = null; zuletzt = performance.now();
     const q = es = new EventSource(url), da = f => e => { if (q !== es) return; zuletzt = performance.now(); f(e.data); };
     for (const k of ['s', 'a', 'g', 'e', 'u', 'd']) q.addEventListener(k, da(d => { if (k === 's') { fehl = 0; if (!offen) { offen = true; HD.meldung(true); INV.meldung(true); } } const m = JSON.parse(d); los(k, m); if (k === 's') PROF.onVersion(m.v); }));
-    q.addEventListener('f', da(d => { MESS.paket(); roh = d; if (document.hidden && !wartet && performance.now() - neben < 2000) nebenher(); else plane(); }));
+    q.addEventListener('f', da(d => { MESS.paket(); roh = d; schon = false; if (document.hidden && !wartet && performance.now() - neben < 2000) nebenher(); else plane(); }));
     q.addEventListener('p', da(d => PROF.onProfil(JSON.parse(d)))); // ein anderes Gerät hat dieses Profil geändert
     q.addEventListener('h', da(() => HD.meldung()));                 // neue Buchung, neue Preise, anderer Ort
     q.addEventListener('i', da(() => INV.meldung()));                // Inventar: neuer Blueprint, Schiff an anderem Ort

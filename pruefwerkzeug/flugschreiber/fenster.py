@@ -367,7 +367,19 @@ async def pruefe_ansicht(p, programm, name, b, bilder, ablage):
             await s.pg.evaluate(VERDECKT, False)
             P("verdecktes Fenster: Der Flugschreiber zeichnet weiter auf, ein Messpunkt je Sekunde, mit Ereignissen, die Ansicht zeichnet nichts, und die Seite bittet den Browser, wach zu bleiben",
               ok and l["e"][-2:] == ["Gelandet", "Abgehoben"] and 4 <= l["n"] - n0 <= 9 and l["luecke"] < 11000 + STUMM * 1000 and k == 0 and sperre == 1, f"{l['n'] - n0} Punkte, {k} Bilder, {sperre} Sperre, {l['e'][-2:]}")
-            await asyncio.sleep(3)   # Sperrzeit für Landen und Abheben
+            # Das Spiel verstummt, während die Seite verdeckt ist, und sie wird aufgedeckt, bevor es wieder sendet (seit 5.21.3): Sie zeichnet
+            # dann das aufgehobene, alte Paket. Aufgezeichnet ist es schon. Erst mit dem nächsten Paket steht die wirkliche Lücke da.
+            await s.pg.evaluate(VERDECKT, True)
+            await asyncio.sleep(2)
+            await s.spiel(stall=16)
+            await asyncio.sleep(12.5)
+            vor = await s.lage()
+            await s.pg.evaluate(VERDECKT, False)
+            await asyncio.sleep(1.5)
+            l = await s.lage()
+            P("Aufdecken bei verstummtem Spiel: keine Lücke in der Liste und kein weiterer Messpunkt", l["e"] == vor["e"] and l["n"] == vor["n"], f"{l['n'] - vor['n']} Punkte, {l['e'][len(vor['e']):]}")
+            l, ok = await s.bis(lambda l: len(l["e"]) > len(vor["e"]) and l["e"][-1].startswith("Lücke in der Aufzeichnung"), 10)
+            P("danach sendet das Spiel wieder: Die wirkliche Lücke steht in der Liste", ok, l["e"][len(vor["e"]):])
             await s.spiel(landed=True)
             l, ok = await s.bis(lambda l: l["e"][-1] == "Gelandet", 6)
             P("Landung: „Gelandet“", ok, l["e"][-1])

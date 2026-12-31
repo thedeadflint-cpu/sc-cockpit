@@ -15,7 +15,7 @@ All numbers and names in the tools are invented. None of them sends anything to 
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Reads the building blocks `LEUCHTEN`, `QWARN`, `ABWEHR` and `FLUGSCHREIBER` from the source code and feeds them with
-a clock of its own, without browser and without game. It only needs Node and takes less than a second. 404 check
+a clock of its own, without browser and without game. It only needs Node and takes less than a second. 408 check
 points; at the end it prints `… bestanden, … fehlgeschlagen` (passed, failed), the return value is 0 or 1.
 
 It covers: the first packet and the first after a gap only note the state; one reading per second and what stays empty
@@ -44,7 +44,7 @@ entry here that breaks it; if that gets through, a check point is missing in `fl
     python3 pruefwerkzeug/flugschreiber/fenster.py
 
 Each view gets a rebuilt game and a program of its own in a folder of its own with free ports
-(`pruefwerkzeug/stabil/aufbau.py`), so the views run side by side. 282 check points (87 per view plus 21 in the
+(`pruefwerkzeug/stabil/aufbau.py`), so the views run side by side. 288 check points (89 per view plus 21 in the
 English pass); without a graphics card a run takes about ten minutes. At the end it prints
 `… bestanden, … fehlgeschlagen`, the return value is 0 or 1. The three views keep a machine with four cores busy:
 do not run anything heavy next to it, otherwise the timings shift.

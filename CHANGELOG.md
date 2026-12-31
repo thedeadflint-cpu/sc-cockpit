@@ -5,6 +5,46 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.21.3 (31.12.2026), gegenüber 5.21.2 / compared with 5.21.2
+
+### Deutsch
+
+Ein kleines Update nach Rückmeldungen aus dem Spiel: Eine neue Version ist jetzt nicht mehr zu übersehen.
+
+#### Geändert
+
+- Gibt es eine neue Version, steht in allen drei Ansichten oben rechts ein Knopf mit ihrer Nummer. Er bleibt, bis du
+  aktualisiert hast, und öffnet die Optionen bei „Updates“. Eingebaut wird weiter nur, wenn du es dort anklickst. Auf
+  Tablet und Handy erscheint er nicht.
+- Gesucht wird beim Start und danach alle drei Stunden, bisher einmal am Tag. Der Schalter dafür bleibt.
+- „Messprotokoll speichern“ ist grau, solange es keine Aufzeichnung gibt. Sonst steht darunter, ob sie läuft oder von
+  wann die letzte ist. Speichern geht auch bei ausgeschaltetem Messprotokoll.
+
+#### Behoben
+
+- In Typ-79-C erschien der Hinweis auf ein Update nie.
+- Der Flugschreiber meldete eine „Lücke in der Aufzeichnung“, wenn das Spiel beendet war und du danach zum verdeckten
+  Cockpit zurückgekehrt bist. Wirkliche Lücken nennt er weiter.
+
+### English
+
+A small update after feedback from the game: a new version can no longer be missed.
+
+#### Changed
+
+- When a new version is out, all three views show a button with its number at the top right. It stays until you have
+  updated and opens the options at “Updates”. Nothing is installed until you click there. Tablets and phones do not
+  show it.
+- The program checks at startup and then every three hours, previously once a day. The switch for it stays.
+- “Save measurement log” is greyed out while there is no recording. Otherwise the line below says whether it is running
+  or when the last one was made. Saving also works while the measurement log is switched off.
+
+#### Fixed
+
+- In Typ-79-C the notice about an update never appeared.
+- The flight recorder reported a “Gap in the recording” when the game had been closed and you then came back to the
+  covered cockpit. Real gaps are still listed.
+
 ## 5.21.2 (30.12.2026), gegenüber 5.21.1 / compared with 5.21.1
 
 ### Deutsch
