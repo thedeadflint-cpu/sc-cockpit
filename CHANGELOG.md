@@ -25,6 +25,7 @@ Ein kleines Update nach Rückmeldungen aus dem Spiel: Eine neue Version ist jetz
 - In Typ-79-C erschien der Hinweis auf ein Update nie.
 - Der Flugschreiber meldete eine „Lücke in der Aufzeichnung“, wenn das Spiel beendet war und du danach zum verdeckten
   Cockpit zurückgekehrt bist. Wirkliche Lücken nennt er weiter.
+- Im Leitstand waren bei den Lampen „Kühlung“ und „Nähe“ die Punkte über Ü und Ä abgeschnitten.
 
 ### English
 
@@ -44,6 +45,7 @@ A small update after feedback from the game: a new version can no longer be miss
 - In Typ-79-C the notice about an update never appeared.
 - The flight recorder reported a “Gap in the recording” when the game had been closed and you then came back to the
   covered cockpit. Real gaps are still listed.
+- In the German Leitstand, the dots of Ü and Ä were cut off on the lamps “Kühlung” and “Nähe”.
 
 ## 5.21.2 (30.12.2026), gegenüber 5.21.1 / compared with 5.21.1
 

@@ -2940,10 +2940,10 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 - 5.21.3, Hinweis auf Updates, Messprotokoll und Lücke im Flugschreiber:
   - Anlass: Rückmeldungen eines Spielers und ein Bericht des Flugschreibers vom echten Spiel (31.12.2026). Darin stand
     eine Lücke von 38 Sekunden, obwohl das Spiel vorher beendet war.
-  - Neu ist `stabil/update.py` (102 Punkte, Deutsch und Englisch) mit einem nachgebauten GitHub: Knopf in allen drei
+  - Neu ist `stabil/update.py` (108 Punkte, Deutsch und Englisch) mit einem nachgebauten GitHub: Knopf in allen drei
     Ansichten erst mit einer neuen Version, dann bleibend, in acht Fenstergrößen von 800 × 1280 bis 3840 × 2160, ein
-    Klick zeigt „Updates“ und baut nichts ein, eine noch neuere Version ändert die Nummer. Dazu „Messprotokoll
-    speichern“ ohne, während und nach einer Aufzeichnung.
+    Klick zeigt „Updates“ und baut nichts ein, nach dem Neuladen der Seite ist er wieder da, eine noch neuere Version
+    ändert die Nummer. Dazu „Messprotokoll speichern“ ohne, während und nach einer Aufzeichnung.
   - Flugschreiber: die Regeln (`flugschreiber/flugschreiber.cjs`, jetzt 408 Punkte) und vom Spiel bis ins Bild
     (`flugschreiber/fenster.py`, jetzt 288 Punkte, je Ansicht zwei neue: Aufdecken bei verstummtem Spiel ergibt keine
     Lücke und keinen Messpunkt, die wirkliche Lücke danach steht da). Sprünge, Dauerlast und verdeckte Seite

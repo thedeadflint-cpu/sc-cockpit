@@ -6,6 +6,7 @@ Baut das Programm mit einem nachgebauten GitHub als Bezugsquelle. Es fragt also 
 - Solange GitHub keine neuere Version nennt, ist in keiner Ansicht ein Knopf zu sehen.
 - Nennt es eine, steht der Knopf mit ihrer Nummer oben bei den Bedienknöpfen (Typ-79-C: neben der Uhr), liegt ganz im Fenster, deckt nichts Bedienbares zu und bleibt
   stehen. Ein Klick öffnet die Optionen bei „Updates“, eingebaut wird dabei nichts.
+- Nach dem Neuladen der Seite ist er gleich wieder da.
 - Kommt danach eine noch neuere heraus, zeigt der Knopf nach der nächsten Suche deren Nummer.
 - „Messprotokoll speichern“ ist ohne Aufzeichnung gesperrt, während der Aufzeichnung und danach nutzbar, und der Satz darunter
   sagt, was gerade gilt.
@@ -130,6 +131,15 @@ def lauf(pw, programm, sprache, B, bilder, ansichten):
             if bilder:
                 pg.screenshot(path=str(bilder / f"{name}-{sprache}-optionen.png"))
             pg.evaluate("() => OPT.zu()")
+        # Die Seite wird erst geöffnet, wenn die neue Version schon bekannt ist: Die Meldung kommt dann gleich beim Verbinden
+        for name, pg in seiten.items():
+            pg.reload()
+            if name == "typ79c":
+                pg.wait_for_function("() => window.TYP79 && TYP79.bereit === true", timeout=60000)
+            pg.wait_for_function("([s, v]) => s === '#bild' ? TYP79.regie.akt.V.neu === v : !!document.querySelector(s) && document.querySelector(s).textContent.includes(v)", arg=[KNOEPFE[name], "9.8.8"], timeout=30000)
+            pg.wait_for_timeout(2500)  # der Startbildschirm von Klassik und Leitstand ist weg
+            l = lage(pg, KNOEPFE[name])
+            B.pruefe(f"{sprache} {name}: nach dem Neuladen der Seite ist der Knopf gleich wieder da", all(l.get(k) for k in ("da", "oben", "drin", "frei", "ueber")), l)
         for name, pg in seiten.items():
             for b, h in GROESSEN:
                 pg.set_viewport_size({"width": b, "height": h})

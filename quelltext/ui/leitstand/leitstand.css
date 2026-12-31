@@ -134,7 +134,7 @@
 #ls .lme>div{display:flex;justify-content:space-between;align-items:center}
 #ls .lme .mc{font-size:17px;font-weight:700;line-height:1;letter-spacing:.04em}
 #ls .lme i{width:10px;height:10px;box-sizing:border-box;border:1px solid #3E6B75}
-#ls .lme .ml{font-size:12px;line-height:1;color:#86BFC1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ls .lme .ml{font-size:12px;line-height:1;padding-top:3px;margin-top:-3px;color:#86BFC1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} /* der Rand oben hält die Punkte über Ü und Ä im Feld */
 #ls .lme.w{background:#FFB347;border-color:#FFB347;color:#0A2029;text-shadow:none}
 #ls .lme.x{background:#FF6A3C;border-color:#FF6A3C;color:#0A2029;text-shadow:none}
 #ls .lme.w .ml,#ls .lme.x .ml{color:#0A2029}

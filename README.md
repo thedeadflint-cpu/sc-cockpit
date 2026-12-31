@@ -2512,9 +2512,9 @@ measurement log, and the Windows build.
 
 5.21.3, update notice, measurement log and gap in the flight recorder. The occasion: feedback from a player and a flight
 recorder report from the real game (31 December 2026) with a gap of 38 seconds although the game had been closed before.
-New is `stabil/update.py` (102 points, German and English) with a rebuilt GitHub: the button appears in all three views
+New is `stabil/update.py` (108 points, German and English) with a rebuilt GitHub: the button appears in all three views
 only with a new version and then stays, in eight window sizes from 800 × 1280 to 3840 × 2160; a click shows “Updates”
-and installs nothing; an even newer version changes the number. Also “Save measurement log” without, during and after a
+and installs nothing; after reloading the page it is there again; an even newer version changes the number. Also “Save measurement log” without, during and after a
 recording. Flight recorder: the rules (`flugschreiber/flugschreiber.cjs`, now 408 points) and from the game to the
 picture (`flugschreiber/fenster.py`, now 288 points, two new ones per view: uncovering the window while the game is
 silent adds neither a gap nor a sample, and the real gap afterwards is listed). Jumps, sustained load and covered page

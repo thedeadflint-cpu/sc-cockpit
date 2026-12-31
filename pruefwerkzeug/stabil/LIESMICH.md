@@ -38,8 +38,8 @@ Seit 5.21.3 prüft `update.py` in allen drei Ansichten den Knopf „Update 5.x.y
 
     python3 pruefwerkzeug/stabil/update.py [--bilder ORDNER] [--sprache de,en] [--ansicht klassik,leitstand,typ79c]
 
-Es baut das Programm mit einem nachgebauten GitHub als Bezugsquelle, das echte fragt es nie. 51 Punkte je Sprache, je
-Sprache gut anderthalb Minuten. Typ-79-C malt sein Feld auf den Schirm: Dort sucht die Prüfung es mit dem Zeiger. Wie es
+Es baut das Programm mit einem nachgebauten GitHub als Bezugsquelle, das echte fragt es nie. 54 Punkte je Sprache, je
+Sprache gut zwei Minuten. Typ-79-C malt sein Feld auf den Schirm: Dort sucht die Prüfung es mit dem Zeiger. Wie es
 aussieht, zeigen die Bilder (`--bilder`).
 
 ## Was geprüft wird
