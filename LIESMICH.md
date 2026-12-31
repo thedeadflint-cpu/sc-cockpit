@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.2
+# SC Cockpit 5.21.3
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -159,9 +159,10 @@ Ansicht. Im Profil steht die zuletzt geöffnete, sie gilt für die Startadresse 
 
 ## Updates
 
-Gibt es eine neue Version, erscheint ein Punkt am Knopf „Optionen“, und im Menü des
+Gibt es eine neue Version, steht seit 5.21.3 in jeder Ansicht oben ein Knopf mit ihrer Nummer, etwa
+„Update 5.22.0“: in Klassik und Leitstand neben „Flugschreiber“ und „Optionen“, in Typ-79-C neben der Uhr. Er bleibt bis zum Update stehen und öffnet die Optionen bei „Updates“. Im Menü des
 Symbols steht „Update auf … installieren“. Eingebaut wird nur, wenn du es dort oder im Abschnitt „Updates“ anklickst,
-und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg und lädt sich dann selbst neu.
+und nur am PC: Auf Tablet und Handy erscheint der Knopf nicht. Das Dashboard ist dabei einige Sekunden weg und lädt sich dann selbst neu.
 
 - **Es bleibt alles erhalten**: Einstellungen, Profile, Kassenbuch. Erneuert werden Programm, Anleitungen und Lizenzen.
 - **Startet die neue Version nicht**, läuft nach höchstens einer halben Minute wieder die bisherige.
@@ -174,9 +175,9 @@ und nur am PC, nicht vom Tablet aus. Das Dashboard ist dabei einige Sekunden weg
   Einstellungen, verwirft sie die verschlüsselten Werte. Kommt nach einem Update von selbst die bisherige Version
   zurück, weil die neue nicht startet, passiert das nicht: In den ersten 40 Sekunden lässt die neue Version die
   Zugangsdaten so stehen, wie die alte sie braucht.
-- **Internet**: Beim Start und einmal am Tag fragt SC Cockpit bei `api.github.com` nach der neuesten Version. Daten über
-  dich sendet es nicht; GitHub sieht wie jede Webseite deine IP-Adresse. Abschalten: „Beim Start und täglich nach
-  Updates suchen“. Eine neue Installation fragt erst, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort
+- **Internet**: Beim Start und dann alle drei Stunden fragt SC Cockpit bei `api.github.com` nach der neuesten Version. Daten über
+  dich sendet es nicht; GitHub sieht wie jede Webseite deine IP-Adresse. Abschalten: „Beim Start und alle
+  drei Stunden nach Updates suchen“. Eine neue Installation fragt erst, wenn die Einrichtung abgeschlossen ist (seit 5.15.0): Dort
   steht dieser Schalter zur Wahl. Beim Einbau lädt es das Paket von GitHub und fragt dort seit 5.16.0 auch nach dem
   Herkunftsnachweis des Pakets. Nennt GitHub dafür nur eine Adresse, lädt das Programm die Bescheinigung von dort
   (ein Speicher von GitHub). Die Server von Sigstore fragt es nicht.
@@ -1432,7 +1433,8 @@ SC Cockpit stattdessen zeigt, steht unter „Inventar“. Schiffs-, Waffen- und 
 - **Das Update meldet etwas zum Herkunftsnachweis**: Es wurde nichts eingebaut, die bisherige Version läuft weiter.
   Was die Meldungen bedeuten und wie du von Hand aktualisierst, steht unter „Updates“.
 - **Hänger oder Aussetzer**: „Messprotokoll“ einschalten (Optionen, Programm, am PC), spielen, danach „Messprotokoll
-  speichern“. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Seit
+  speichern“. Der Knopf ist grau, solange es keine Aufzeichnung gibt, und darunter steht, von wann die letzte ist.
+  Speichern geht auch noch, wenn das Messprotokoll wieder ausgeschaltet ist. Alle fünf Sekunden kommt eine Zeile dazu: Datenpakete, Lücken, Rechenzeit, Bildfolge der Anzeigen. Seit
   5.14.0 steht dabei, unter welchen Umständen gemessen wurde: je Anzeige, wie lange die Seite sichtbar war und den
   Fokus hatte, die Größe von Fenster und Bildschirm, ihre Güte-Einstellungen (in Typ-79-C etwa Güte, Auflösung,
   Bildrate, Krisseln) und wie viele Bilder sie rechnete. Am PC hält das Programm fest, ob das Spiel, das eigene
@@ -1503,6 +1505,17 @@ Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „De
 und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
+
+
+## Neu in 5.21.3
+
+- **Eine neue Version ist nicht mehr zu übersehen.** Oben steht dann in allen drei Ansichten ein Knopf mit ihrer
+  Nummer, bis du aktualisiert hast. Bisher war es ein winziger Punkt, und in Typ-79-C fehlte er ganz. Gesucht wird
+  beim Start und alle drei Stunden statt einmal am Tag. Eingebaut wird weiter nur, wenn du es anklickst.
+- **„Messprotokoll speichern“ ist grau, solange es nichts zu speichern gibt.** Sonst steht darunter, von wann die
+  letzte Aufzeichnung ist.
+- **Keine erfundene Lücke im Flugschreiber.** War das Spiel beendet und das Cockpit verdeckt, stand nach dem
+  Zurückkehren „Lücke in der Aufzeichnung“ in der Liste. Wirkliche Lücken nennt sie weiter.
 
 
 ## Neu in 5.21.2
@@ -2923,6 +2936,20 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Ein Prüfschritt wartete zu kurz: Ohne Grafikkarte braucht Typ-79-C fast eine Sekunde je Bild, und ein Treffer kurz
     vor dem Tod kam erst danach auf die Seite. Mit 5.21.1 war das genauso. Die Prüfung wartet jetzt auf den Treffer.
   - Die Tests des Programms, darunter ein neuer für die Warnleuchten im Messprotokoll, und der Bau für Windows.
+
+- 5.21.3, Hinweis auf Updates, Messprotokoll und Lücke im Flugschreiber:
+  - Anlass: Rückmeldungen eines Spielers und ein Bericht des Flugschreibers vom echten Spiel (31.12.2026). Darin stand
+    eine Lücke von 38 Sekunden, obwohl das Spiel vorher beendet war.
+  - Neu ist `stabil/update.py` (108 Punkte, Deutsch und Englisch) mit einem nachgebauten GitHub: Knopf in allen drei
+    Ansichten erst mit einer neuen Version, dann bleibend, in acht Fenstergrößen von 800 × 1280 bis 3840 × 2160, ein
+    Klick zeigt „Updates“ und baut nichts ein, nach dem Neuladen der Seite ist er wieder da, eine noch neuere Version
+    ändert die Nummer. Dazu „Messprotokoll speichern“ ohne, während und nach einer Aufzeichnung.
+  - Flugschreiber: die Regeln (`flugschreiber/flugschreiber.cjs`, jetzt 408 Punkte) und vom Spiel bis ins Bild
+    (`flugschreiber/fenster.py`, jetzt 288 Punkte, je Ansicht zwei neue: Aufdecken bei verstummtem Spiel ergibt keine
+    Lücke und keinen Messpunkt, die wirkliche Lücke danach steht da). Sprünge, Dauerlast und verdeckte Seite
+    (`stabil/stabil.py`, 65 Punkte), Einrichtung (`einrichtung/einrichtung.cjs`).
+  - Die Tests des Programms, darunter neue für die wiederholte Suche und die letzte Aufzeichnung, und der Bau für
+    Windows.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

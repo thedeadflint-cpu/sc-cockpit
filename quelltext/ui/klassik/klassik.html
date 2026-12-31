@@ -541,7 +541,8 @@ body.lowmotion #grid>.pnl{transition:none}
 
 /* ---------- Kopf rechts ---------- */
 #hdrTop .btn{min-height:2.6rem;padding:.35rem .9rem;font-size:.85rem}
-#optBtn.neu::after,#recBtn.neu::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.5em;border-radius:50%;background:var(--amber)}
+#updBtn{color:#1c1200;background:var(--amber);border-color:var(--amber);text-shadow:none;white-space:nowrap} #updBtn:hover{background:var(--amber);filter:brightness(1.12)} #updBtn[hidden]{display:none}
+#recBtn.neu::after{content:"";display:inline-block;width:.5em;height:.5em;margin-left:.5em;border-radius:50%;background:var(--amber)}
 #optBtn svg,#recBtn svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:2}
 #recBtn svg{stroke-linecap:round;stroke-linejoin:round}
 /* Kleines Fenster im Querformat (Tablet, Handy quer, kleines Browserfenster) und Hochformat auf großem Schirm: Dort teilen sich
@@ -1041,6 +1042,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
     </div>
     <div id="hdrRight">
       <div id="hdrTop">
+        <button class="btn sm always" id="updBtn" type="button" hidden></button>
         <button class="btn sm always" id="recBtn" type="button" title="Flugschreiber: die letzten Minuten als Kurven und Ereignisliste"><svg viewBox="0 0 24 24"><path d="M3 16l5-6 4 3 5-8 4 5M3 21h18"/></svg><span>Flugschreiber</span></button>
         <button class="btn sm always" id="optBtn" type="button"><svg viewBox="0 0 24 24"><path d="M12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 1 0 0-7M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>Optionen</button>
         <button class="btn sm always" id="lockBtn" title="Bedienung sperren">Sperre</button>
@@ -2458,7 +2460,7 @@ function connect(){
     a:m=>{ onActions({list:(m.list||[]).map(a=>({name:a[0], holdable:!!a[1]})), enabled:!!m.on, reason:m.why||""}); kick(); },
     g:m=>{ GL=mapGL(m); kick(); },
     e:m=>{ onEvents({events:(m.k||[]).map(k=>({type:"GAME_EVENT_TYPE_"+k})), wall:m.t}); kick(); },
-    u:m=>UPD.onMeldung(m, $("optBtn")),
+    u:m=>UPD.onMeldung(m, $("updBtn")),
     d:m=>DC.meldung(m),
     f:f=>{ if (demo) return; RESTZEIT.neu(f); onFrame(f); neuDat=true; if (kicked) wantFull=true; flush(); }, // gleich zeichnen, STROM hat schon gebündelt
     weg:()=>{ wsOpen=false; kick(); } });
@@ -2566,7 +2568,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.21.2";
+const VERSION = "5.21.3";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -3082,6 +3084,7 @@ function initOpt(){
     ueber:()=>Tf(LS? "SC Cockpit {0}, Leitstand." : "SC Cockpit {0}, klassische Ansicht.", VERSION)+" "+(DSTAND? Tf("Waffen-, Schiffs- und Gegenstandsdaten: Stand {0}.", DSTAND) : T("Waffen-, Schiffs- und Gegenstandsdaten: nicht geladen.")),
     schriften: LS? "Schriften: B612, B612 Mono (SIL Open Font License)." : "Schriften: Orbitron, Saira (SIL Open Font License)."});
   $("optBtn").addEventListener("click", ()=>OPT.um());
+  $("updBtn").addEventListener("click", ()=>OPT.auf("updates"));
   $("editDone").addEventListener("click", ()=>setEdit(false));
   $("editWin").addEventListener("click", openOpt);
   $("editAuto").addEventListener("click", ()=>{ delete CUS[layoutName+"/"+vk(view)]; store.set("cus",JSON.stringify(CUS)); layoutRev++; applyLayout(false); });

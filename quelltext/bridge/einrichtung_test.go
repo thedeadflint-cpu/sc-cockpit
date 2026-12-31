@@ -228,6 +228,7 @@ func ladeMit(t *testing.T, inhalt string) *App {
 	a.loadConfig()
 	a.loadItems()
 	a.prof = newProfilStore(a.path("profile.json"))
+	a.mess = newMessung(a.path("messung"))
 	a.srv = newWebServer(a)
 	return a
 }
@@ -605,4 +606,40 @@ func TestUpdateSucheWartetAufEinrichtung(t *testing.T) {
 	ende = lauf(alt)
 	warteAuf(t, "Bestand sucht gleich", func() bool { return fragen.Load() == 1 })
 	ende()
+}
+
+// Gesucht wird nach dem Start alle drei Stunden (seit 5.21.3), auch wenn schon eine neue Version gemeldet ist: Erscheint inzwischen
+// eine noch neuere, zeigt der Knopf in den Ansichten deren Nummer. Ausgeschaltet ruht die Suche.
+func TestUpdateSucheWiederholt(t *testing.T) {
+	if paketName("9.9.9") == "" {
+		t.Skip("für dieses System gibt es keine Pakete")
+	}
+	if updateTakt != 3*time.Hour {
+		t.Fatalf("Abstand der Suchen: %v", updateTakt)
+	}
+	var fragen atomic.Int32
+	s := httptest.NewServer(http.HandlerFunc(func(rw http.ResponseWriter, r *http.Request) {
+		v := fmt.Sprintf("99.0.%d", fragen.Add(1))
+		json.NewEncoder(rw).Encode(map[string]any{"tag_name": "v" + v, "assets": []any{map[string]any{"name": paketName(v)}}})
+	}))
+	api, repo, erst, takt := updateAPI, updateRepo, updateErst, updateTakt
+	updateAPI, updateRepo, updateErst, updateTakt = s.URL, "a/b", 10*time.Millisecond, 40*time.Millisecond
+	defer func() { s.Close(); updateAPI, updateRepo, updateErst, updateTakt = api, repo, erst, takt }()
+	a := ladeMit(t, `{"port":8942,"update_suche":true}`)
+	a.upd = newUpdater(a)
+	a.upd.st.Aktiv = true
+	fertig := make(chan struct{})
+	go func() { a.upd.schleife(); close(fertig) }()
+	warteAuf(t, "die dritte Suche meldet die dritte Version", func() bool { return neuer(a.upd.stand().Neu, "99.0.2") })
+	a.mu.Lock()
+	a.cfg.UpdateSuche = false
+	a.mu.Unlock()
+	time.Sleep(100 * time.Millisecond) // eine laufende Suche geht noch zu Ende
+	n := fragen.Load()
+	time.Sleep(200 * time.Millisecond)
+	if m := fragen.Load(); m != n {
+		t.Errorf("Suche ausgeschaltet, trotzdem %d weitere Anfragen", m-n)
+	}
+	close(a.quit)
+	<-fertig
 }

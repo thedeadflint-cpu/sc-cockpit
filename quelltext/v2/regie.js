@@ -41,7 +41,7 @@ export class Regie {
     this.wecker = []; this.lauf = 0; this.bereit = false; this.bildAn = false; this.totLauf = false; this.tot = false; this.todSeit = 0; this.paketNeu = false;
     this.letzt = -1; this.defSig = ''; this.listSig = ''; this.listAlt = 0; this.tafelSig = ''; this.tafelAlt = 0; this.bannerSig = ''; this.paketZeit = 0;
     this.merk = { fz: false, klasse: '', gelandet: null, zs: '', misl: 0, energie: '', rumpf: null, leuchten: {}, auftrag: '', status: '', wartung: false };
-    this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0; this.demoLebt = 0;
+    this.neu = ''; this.ruhe = {}; this.zeitBanner = null; this.sprungBanner = null; this.meldung = null; this.demoFest = ''; this.demoUhr = 0; this.demoLebt = 0;
     this.verbinde = null; this.menue = null; // setzt das Startprogramm
     this.ctx = { S: null, sitzung: this.sitzung, blaettere: d => this.blaettere(d), seitenText: () => { const z = this.ctx.S || {}; return ((z.ab | 0) + 1) + '/' + (z.seiten || 1); } };
     RUHIG.aus = !!this.E.ruhig; TON.schalte(!!this.E.ton); document.body.classList.toggle('locked', !!this.E.sperre);
@@ -354,6 +354,7 @@ export class Regie {
     V.sperre = !!E.sperre; V.ton = TON.an; V.flug = FLUG.wartet; V.sitz = W.ok ? G(sitzText()) : ''; // ohne Daten kein Platz: „Zu Fuß“ wäre geraten
     const a = W.auftrag; V.auftragKopf = !W.ok ? '' : a.da ? GF('Ziele {0} von {1}', a.erledigt, a.gesamt) + (zahl(a.rest) ? ' · ' + LX('Rest', 'Time left').toUpperCase() + ' ' + dauer(a.rest) : '') : G('Kein Auftrag');
     V.meldung = this.meldung && jetzt < this.meldung.bis ? this.meldung : null;
+    if (V.neu !== this.neu) { V.neu = this.neu; R.zeige(); }   // neue Version da: Das Feld „Update“ im Kopfband kommt dazu
     // Das Blatt hat gewechselt: berührbare Stellen neu legen, das Bild zuckt kurz
     if (sig !== this.defSig) { const erst = !this.defSig; this.defSig = sig; R.zeige(); if (!erst && this.bereit && !this.totLauf && !RUHIG.matches) for (const r of R.wechselRoehren()) r.stoerung(0.7, 0.25); }
     // Banner und Rotalarm
@@ -393,6 +394,7 @@ export class Regie {
       case 'ton': return this.setze({ ton: !TON.an });
       case 'menue': return this.menue && this.menue();
       case 'flug': return this.flug && this.flug();   // Flugschreiber: Das Fenster zeigt nur an, darum auch bei gesperrter Bedienung
+      case 'update': return this.updates && this.updates();   // nur wenn eine neue Version bereitliegt (V.neu)
       case 'schreiber': if (this.bereit && !this.totLauf && !this.akt.fs.beschaeftigt) this.melde(this.auftragZeilen('')); return;
     }
   }

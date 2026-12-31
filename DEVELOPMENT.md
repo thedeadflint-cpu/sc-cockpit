@@ -26,7 +26,8 @@ source code, file names, switches and the workflows under Actions are German and
    Classic and Leitstand what has applied to long sessions since 5.4, see `pruefwerkzeug/stabil/README.md`. It does
    not know Typ-79-C yet; for that there is `pruefwerkzeug/typ79`. After changes to the missile warning, the
    “Weapons” window or the connection notice also run `python3 pruefwerkzeug/stabil/warnung.py` (all three views,
-   German and English).
+   German and English). After changes to the update notice, the header of a view or the button “Save measurement log”
+   run `python3 pruefwerkzeug/stabil/update.py`.
 5. After changes to `herkunft.go`, `herkunft_laden.go`, to `version.yml` or to the environment `freigabe`: read “The
    program checks the provenance attestation” first. It says what locks every program from 5.16.0 on out of updates.
 6. After changes to the trade routes, their filters or the windows of the trading tab, also run
@@ -149,7 +150,9 @@ messages, the program's log, the names of files, fields and switches, and the wo
   that the newest of the packets that piled up counts. The page also holds a shared lock all the time
   (`navigator.locks`, name `sc-cockpit-wach`): according to Microsoft, Edge does not put such pages to sleep; Chrome
   spares them only if the lock holds others up. Whether it works shows in `geschlafen_s` in the measurement log.
-  Without a secure origin (home network without https) `navigator.locks` does not exist.
+  Without a secure origin (home network without https) `navigator.locks` does not exist. When the page becomes visible,
+  it draws the packet it kept. If the flight recorder already has it, `STROM` says so with `FLUG.kennt(f)` since 5.21.3,
+  and `FLUG.neu` does not record it a second time. That packet can be of any age.
 - Since 5.6.1 mining shows only buttons, because the game reports neither laser nor rock, charge or modules. No view
   reads the fields `laser` and `lasers` in `schiffe.json` any more. Stock values do not belong there again: they are
   wrong as soon as the player fits something else.
@@ -639,6 +642,10 @@ trying out.
 
 Package names, the folder name inside and the tag `v5.4.0` are agreed with `quelltext/bridge/update.go`. A version
 that loses the switch `-version` or `/api/info` could no longer be installed by update.
+
+The program checks 15 seconds after startup and then every three hours (`updateTakt`, since 5.21.3), even if a new version
+is already announced. Each view shows the notice in its own style: Classic with `#updBtn` (`UPD.knopf`), the
+Leitstand with `#lsUpd` in the row of tabs (`lsUpdate`), Typ-79-C paints a field into its header (`V.neu`, `maleKopf`). Test runs set `updateAPI` and `updateTaktText` when building (`-ldflags -X`).
 
 The script for the message in Discord is tested without network against a rebuilt Discord:
 `python3 .github/discord/test_melden.py`. The test also checks whether the section of the current version in

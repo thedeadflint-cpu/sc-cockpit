@@ -821,7 +821,10 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
     if (auto && !beruehrt && dlg && dlg.open) { if (!(R.z && R.z.kl)) zuFuss = true; else if (zuFuss) zu(); }
   }
 
-  F.neu = (f, demo) => { R.neu(f, demo); nach(); };
+  // kennt: Dieses Paket hat F.verdeckt schon aufgezeichnet, die Ansicht zeichnet es nur noch (STROM, beim Aufdecken der Seite).
+  let bekannt = null;
+  F.kennt = f => { bekannt = f; };
+  F.neu = (f, demo) => { if (!f || f !== bekannt) R.neu(f, demo); bekannt = null; nach(); };
   // Ein Paket, während die Seite verdeckt ist: nur aufzeichnen. LEUCHTEN und QWARN laufen mit, weil der Flugschreiber sie liest. Den
   // Banner zum abgebrochenen Sprung löst das nicht aus. Die Aufnahme eines Todes blendet sich ein, sobald die Seite wieder zu sehen ist.
   F.verdeckt = f => {

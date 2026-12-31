@@ -25,7 +25,8 @@ English: [`DEVELOPMENT.md`](DEVELOPMENT.md)
    Es prüft an Klassik und Leitstand, was seit 5.4 für lange Sitzungen gilt, siehe
    `pruefwerkzeug/stabil/LIESMICH.md`. Typ-79-C kennt es noch nicht; dafür gibt es `pruefwerkzeug/typ79`.
    Nach Änderungen an der Raketenwarnung, am Fenster „Waffen“ oder am Hinweis zur Verbindung dazu
-   `python3 pruefwerkzeug/stabil/warnung.py` (alle drei Ansichten, Deutsch und Englisch).
+   `python3 pruefwerkzeug/stabil/warnung.py` (alle drei Ansichten, Deutsch und Englisch). Nach Änderungen am Hinweis
+   auf Updates, am Kopf einer Ansicht oder am Knopf „Messprotokoll speichern“ `python3 pruefwerkzeug/stabil/update.py`.
 5. Nach Änderungen an `herkunft.go`, `herkunft_laden.go`, an `version.yml` oder an der Umgebung `freigabe`: erst
    „Das Programm prüft den Herkunftsnachweis“ lesen. Dort steht, was alle Programme ab 5.16.0 von Updates aussperrt.
 6. Nach Änderungen am Handelspotenzial, an seinen Filtern oder an den Fenstern des Trading-Reiters zusätzlich
@@ -144,6 +145,8 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Dazu hält die Seite dauernd eine geteilte Sperre (`navigator.locks`, Name `sc-cockpit-wach`): Edge legt solche Seiten
   laut Microsoft nicht schlafen, Chrome nur dann nicht, wenn die Sperre andere aufhält. Ob es wirkt, zeigt
   `geschlafen_s` im Messprotokoll. Ohne sicheren Ursprung (Heimnetz ohne https) gibt es `navigator.locks` nicht.
+  Wird die Seite sichtbar, zeichnet sie das aufgehobene Paket. Hat der Flugschreiber es schon, sagt `STROM` ihm das seit
+  5.21.3 mit `FLUG.kennt(f)`: `FLUG.neu` zeichnet es dann nicht ein zweites Mal auf. Das Paket kann beliebig alt sein.
 - Bergbau zeigt seit 5.6.1 nur Tasten, weil das Spiel weder Laser noch Gestein, Ladung oder Module meldet. Die Angaben
   `laser` und `lasers` in `schiffe.json` liest keine Ansicht mehr. Werte ab Werk gehören dort nicht wieder hin: Sie
   stimmen nicht, sobald der Spieler etwas anderes einbaut.
@@ -637,6 +640,10 @@ Ab dann bietet jedes SC Cockpit ab 5.4 die Version an. `./paket.sh` baut dieselb
 
 Paketnamen, Ordnername darin und die Marke `v5.4.0` sind mit `quelltext/bridge/update.go` verabredet. Eine Version, die den
 Schalter `-version` oder `/api/info` verliert, ließe sich nicht mehr per Update einspielen.
+
+Gesucht wird 15 Sekunden nach dem Start und dann alle drei Stunden (`updateTakt`, seit 5.21.3), auch wenn schon eine neue
+Version gemeldet ist. Jede Ansicht zeigt den Hinweis in ihrem eigenen Stil: Klassik mit `#updBtn` (`UPD.knopf`), der
+Leitstand mit `#lsUpd` in der Leiste der Reiter (`lsUpdate`), Typ-79-C malt ein Feld ins Kopfband (`V.neu`, `maleKopf`). Prüfläufe setzen beim Bauen `updateAPI` und `updateTaktText` (`-ldflags -X`).
 
 Das Skript für die Meldung in Discord wird ohne Netz an einem nachgebauten Discord erprobt:
 `python3 .github/discord/test_melden.py`. Die Probe prüft auch, ob der Abschnitt der laufenden Version in

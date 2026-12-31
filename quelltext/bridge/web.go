@@ -491,6 +491,7 @@ func (w *webServer) info(rw http.ResponseWriter, who caller) {
 		out["oeffnen"] = c.Oeffnen
 		out["vollbild"] = c.Vollbild
 		out["messen"] = c.Messen
+		out["messung"] = w.app.mess.letzte() // Zeitpunkt der letzten Aufzeichnung, 0: keine
 		out["gamelog"] = c.GameLog
 		out["einrichtung"] = w.app.einrichtungArt() // neu | bestand | fertig
 		out["uex"] = w.app.handel.uexAn()

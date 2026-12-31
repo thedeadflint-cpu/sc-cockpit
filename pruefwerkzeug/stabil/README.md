@@ -34,6 +34,14 @@ warning starts anew. Added in 5.17.0: while the game is silent, the missile warn
 “No threat” only returns once the game reports no missile any more. 27 points per language, a run takes about two
 minutes.
 
+Since 5.21.3 `update.py` checks the button “Update 5.x.y” and the button “Save measurement log” in all three views:
+
+    python3 pruefwerkzeug/stabil/update.py [--bilder FOLDER] [--sprache de,en] [--ansicht klassik,leitstand,typ79c]
+
+It builds the program with a rebuilt GitHub as its source and never asks the real one. 54 points per language, a good
+two minutes per language. Typ-79-C paints its field on the screen: the test finds it with the pointer. The pictures
+(`--bilder`) show what it looks like.
+
 ## What is tested
 
 - **Jump** (the ship is in quantum travel): the measurement log can be switched on in the menu of every view. The

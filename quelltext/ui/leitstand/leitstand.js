@@ -128,7 +128,7 @@ LS = (() => {
   function leisteBau() {
     const ic = 'aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
     const t = [["auto", "Auto"], ...VIEWS.map(v => [v[0], v[1]])].map(([v, l]) => `<button type="button" class="lt" data-v="${v}"${v === "inter" ? " hidden" : ""}>${l}</button>`).join("");
-    return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
+    return `<div class="ltabs">${t}</div><div class="ltr"><button type="button" class="lt lu" id="lsUpd" hidden><b id="lsUpdV"></b><span class="mo">Update</span></button><button type="button" class="lt ld" id="lsDc" hidden aria-label="Discord"><svg ${ic} width="18" height="18"><path d="M9 4h6v8a3 3 0 0 1-6 0zM6 11a6 6 0 0 0 12 0M12 17v4"/></svg><span class="mo" id="lsDcN"></span></button>`
       + `<button type="button" class="lt lm" id="lsRec" aria-label="Flugschreiber" title="Flugschreiber: die letzten Minuten als Kurven und Ereignisliste"><svg ${ic} width="20" height="20"><path d="M3 16l5-6 4 3 5-8 4 5M3 21h18"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsSperre" aria-label="Bedienung sperren" title="Bedienung sperren"><svg ${ic} width="18" height="18"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></button>`
       + `<button type="button" class="lt lm" id="lsMenu" aria-label="Optionen" title="Optionen"><svg ${ic} width="20" height="20"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div>`;
@@ -824,7 +824,8 @@ LS = (() => {
     for (const k of ["riss", "polar", "inst", "quant", "auf", "schrift"]) feld(k); // die Felder der Übersicht gleich, alle anderen beim ersten Zeigen
     root.addEventListener("click", e => {
       const t = e.target.closest(".lt[data-v]"); if (t) { pickView(t.dataset.v, t); return; }
-      if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
+      if (e.target.closest("#lsUpd")) OPT.auf("updates");
+      else if (e.target.closest("#lsMenu")) { if ($("opt").classList.contains("show")) closeOpt(); else openOpt(); }
       else if (e.target.closest("#lsDc")) DC.oeffnen();
       else if (e.target.closest("#lsSperre")) $("lockBtn").click();
       else if (e.target.closest("#lsRec")) FLUG.um();
@@ -835,8 +836,8 @@ LS = (() => {
     const q0 = root.querySelector("#lsQ0b");
     q0.addEventListener("pointerdown", () => { q0._halt = q0.hasAttribute("data-confirm"); }, true);
     q0.addEventListener("click", e => { if (q0._halt) { q0._halt = false; e.stopPropagation(); e.preventDefault(); } }, true);
-    // Liegt ein Update bereit, trägt der Knopf „Optionen“ im Blatt denselben Punkt wie der Knopf über den Fenstern.
-    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) kl("Menu", "lt lm" + (m.neu ? " neu" : "")); };
+    // Liegt ein Update bereit, steht der Knopf dafür auch in der Leiste des Blatts, zweizeilig wie eine Lampe der Meldetafel. Die Reiter rücken zusammen.
+    const melde = UPD.onMeldung; UPD.onMeldung = function (m, k) { melde.call(this, m, k); if (SCC.lokal && m) lsUpdate(m.neu); };
     gSkala(6); leer = {f: null, a: null, vs: null, fl: null, ins: null, w: null};
   }
   // Passt das Blatt lesbar auf diesen Bildschirm? Auf sehr schmalen Geräten zeigt „Auto“ stattdessen die Fenster der Ansicht Flug.
@@ -885,6 +886,11 @@ LS = (() => {
   const fenster = v => { const S = SEITEN[v] && blattVon(v); return !S ? [] : [...(S.l || []), ...S.z.flatMap(z => z.slice(1))].map(f => f[0]).filter(k => k.startsWith("f:")).map(k => k.slice(2)); };
   // Jeder Reiter ist ein Blatt. Nur auf sehr schmalen Geräten bleiben Flug bis Inventar bei den Fenstern untereinander.
   const istBlatt = v => v === "sheet" || (!!SEITEN[v] && passt());
+  // Der Knopf für eine neue Version, ihre Nummer oben
+  function lsUpdate(neu) {
+    const k = el("Upd"), v = neu || ""; if (k.hidden === !v && (!v || el("UpdV").textContent === v)) return;
+    k.hidden = !v; el("UpdV").textContent = v; k.title = v ? Tf("Version {0} ist da, installiert ist {1}.", v, SCC.v) : ""; leisteFasse();
+  }
   // Die Reiter rücken zusammen, bis alle in die Zeile passen (längere Wörter im Englischen, Discord-Knopf daneben)
   // Reiter in die Leiste einpassen: erst den Innenabstand verkleinern, reicht das nicht (Interdiction-Reiter, Discord und Flugschreiber
   // zugleich, englische Namen), die Sperrung der Schrift weglassen (.eng) und zuletzt die Schrift eine Stufe kleiner setzen (.eng2)

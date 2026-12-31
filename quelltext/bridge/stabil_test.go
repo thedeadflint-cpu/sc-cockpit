@@ -302,6 +302,21 @@ func TestMessprotokoll(t *testing.T) {
 	pruefe(t, "Dateien", len(m.dateien()), messDateien)
 }
 
+// Wann zuletzt aufgezeichnet wurde: ohne Datei 0, danach auch bei ausgeschaltetem Messprotokoll (Knopf „Messprotokoll speichern“).
+func TestMessLetzte(t *testing.T) {
+	m := newMessung(filepath.Join(t.TempDir(), "messung"))
+	if x := m.letzte(); x != 0 {
+		t.Fatalf("ohne Aufzeichnung: %d", x)
+	}
+	vor := time.Now().Add(-2 * time.Second).UnixMilli()
+	m.schalte(true)
+	an := m.letzte()
+	m.schalte(false)
+	if aus := m.letzte(); an < vor || aus < an {
+		t.Errorf("eingeschaltet %d, danach %d, Beginn der Prüfung %d", an, aus, vor)
+	}
+}
+
 // Fehlt das Spiel, klopft das Programm alle zwei Sekunden an. Im Messprotokoll steht derselbe Grund dann einmal, die Versuche
 // sind gezählt, und die Zeilen im Takt nennen keine Spielwerte von früher (seit 5.14.1).
 func TestMessOhneSpiel(t *testing.T) {

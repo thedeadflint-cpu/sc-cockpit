@@ -34,6 +34,14 @@ Hinweis nennt das Alter der letzten Daten, und danach beginnt die Warnung von vo
 Spiel schweigt, sagt der Raketenwarner von Typ-79-C „Keine Daten“, und „Keine Bedrohung“ steht erst wieder da, wenn
 das Spiel keine Rakete mehr meldet. 27 Punkte je Sprache, ein Lauf dauert rund zwei Minuten.
 
+Seit 5.21.3 prüft `update.py` in allen drei Ansichten den Knopf „Update 5.x.y“ und den Knopf „Messprotokoll speichern“:
+
+    python3 pruefwerkzeug/stabil/update.py [--bilder ORDNER] [--sprache de,en] [--ansicht klassik,leitstand,typ79c]
+
+Es baut das Programm mit einem nachgebauten GitHub als Bezugsquelle, das echte fragt es nie. 54 Punkte je Sprache, je
+Sprache gut zwei Minuten. Typ-79-C malt sein Feld auf den Schirm: Dort sucht die Prüfung es mit dem Zeiger. Wie es
+aussieht, zeigen die Bilder (`--bilder`).
+
 ## Was geprüft wird
 
 **Sprung.** Das Schiff ist im Quantumsprung.

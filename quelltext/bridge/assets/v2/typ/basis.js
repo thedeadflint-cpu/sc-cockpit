@@ -2,7 +2,7 @@
    V ist der Stand der Anzeige (Reiter, Blatt, Messwerte, Balken, Tasten, Liste, Tafeln), W sind die Werte des Spiels (daten/modell.js).
    Hier steht, was nicht von der Anordnung des Schirms abhängt: Grafik des Blatts, Tafeln, Warnbanner, Todesbild, Halten berührbarer Stellen.
    Rückmeldungen an die Regie laufen über rufe(was, k):
-     'reiter' id · 'blatt' Nummer · 'taste' Nummer · 'feld' Kennung einer Listenstelle (in einer Tafel: Tafel:Stelle) · 'not' · 'flug' (Flugschreiber) · 'sperre' · 'menue' · 'ton' · 'schreiber' (Laufschrift) */
+     'reiter' id · 'blatt' Nummer · 'taste' Nummer · 'feld' Kennung einer Listenstelle (in einer Tafel: Tafel:Stelle) · 'not' · 'flug' (Flugschreiber) · 'sperre' · 'menue' · 'ton' · 'update' · 'schreiber' (Laufschrift) */
 import { RUHIG, klemme } from '../kern/engine.js';
 import { Geraet } from '../kern/bauteile.js';
 import { Herzlinie, G, zahl, dauer } from '../kern/zeichner.js';
@@ -10,7 +10,7 @@ import { W, ANLAGEN } from '../daten/modell.js';
 import { GRAFIK, ruhebild, ruhe, listenFelder, tafelFelder, umbruch } from '../blatt/grafik.js';
 
 export const leerV = () => ({ seite: 'flug', wahl: 'auto', blattNr: 0, def: { id: '', g: 'flug', tasten: [] }, blaetter: [], name: '', kopf: '', werte: [], balken: [], tasten: [], L: null, T: {}, zu: { ab: 0, art: '' },
-  neben: {}, marke: '', uhr: '--:--:--', datum: '', sperre: false, ton: false, flug: false, auftragKopf: '', sitz: '', notFrei: true, meldung: null });
+  neben: {}, marke: '', uhr: '--:--:--', datum: '', sperre: false, ton: false, flug: false, auftragKopf: '', sitz: '', notFrei: true, meldung: null, neu: '' });
 export const kurs3 = v => zahl(v) ? String(Math.round(v) % 360).padStart(3, '0') : '---';
 export const pzt = v => zahl(v) ? Math.round(v) + ' %' : '--';
 export const ganz = v => zahl(v) ? String(Math.round(v)) : '--';

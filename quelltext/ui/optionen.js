@@ -287,7 +287,8 @@ const OPT = (() => {
           text('Die Diagnose zeigt, was aus der Game.log erkannt wurde. Sie enthält keine Passphrase und keine Spielernamen.'),
           prog('messen', 'Messprotokoll', 'für die Suche nach Hängern'),
           text('Schreibt alle paar Sekunden mit, wie flüssig Spiel und Anzeigen laufen. Bleibt auf diesem PC, ohne Namen, Kontostand und Ort.'),
-          {a: 'knoepfe', von: [{t: 'Messprotokoll speichern', href: '/api/messung', laden: true}]},
+          {a: 'knoepfe', von: [{t: 'Messprotokoll speichern', href: '/api/messung', laden: true, aus: !info.messung}]},
+          {a: 'text', eid: 'optMess', roh: true, t: MESSTEXT(info)},
           titel('Zugangsdaten'),
           {a: 'text', eid: 'optSchutz', kl: info.schutz && info.schutz.stand === 'offen' ? 'warn' : 'ostat', t: SCHUTZTEXT(info.schutz), roh: true},
           titel('Einrichtung'),
@@ -304,7 +305,7 @@ const OPT = (() => {
           {a: 'text', eid: 'optUpd', kl: 'ostat', status: true, live: () => UPD.st ? UPD.text(UPD.st) : ''},
           {a: 'knoepfe', von: [st.neu ? {o: 'updinst', t: 'Jetzt aktualisieren', aus: !!st.phase, tu: () => { UPD.hole({tu: 'installieren'}); return false; }} : null,
             {o: 'updsuch', t: 'Nach Updates suchen', aus: !!st.phase, tu: () => { UPD.hole({tu: 'suchen'}); return false; }}, st.seite ? {t: 'Was ist neu?', href: st.seite, neu: true} : null]},
-          {a: 'schalter', o: 'updauto', id: 'auto', t: 'Beim Start und täglich nach Updates suchen', h: 'Gefragt wird bei GitHub, Daten über dich werden nicht gesendet', ist: () => !!(UPD.st && UPD.st.auto), setze: an => { UPD.hole({auto: an}); return false; }},
+          {a: 'schalter', o: 'updauto', id: 'auto', t: 'Beim Start und alle drei Stunden nach Updates suchen', h: 'Gefragt wird bei GitHub, Daten über dich werden nicht gesendet', ist: () => !!(UPD.st && UPD.st.auto), setze: an => { UPD.hole({auto: an}); return false; }},
           text('Vor dem Einbau prüft das Programm den Herkunftsnachweis des Pakets.'),
           text('Einstellungen, Profile und Kassenbuch bleiben bei einem Update erhalten.')];
       }
@@ -338,7 +339,7 @@ const OPT = (() => {
       case 'knoepfe':
         z.von = z.von.filter(Boolean);
         return '<div class="obtns">' + z.von.map((k, j) => {
-          if (k.href) return '<a class="btn always" href="' + esc(k.href) + '"' + (k.neu ? ' target="_blank" rel="noopener"' : '') + (k.laden ? ' download' : '') + '>' + esc(T(k.t)) + '</a>';
+          if (k.href && !k.aus) return '<a class="btn always" href="' + esc(k.href) + '"' + (k.neu ? ' target="_blank" rel="noopener"' : '') + (k.laden ? ' download' : '') + '>' + esc(T(k.t)) + '</a>';
           const kenn = (k.o || 'z' + i) + '/' + (k.id == null ? j : k.id);
           return '<button type="button" class="btn always" data-z="' + i + '" data-k="' + j + '"' + (k.o ? ' data-o="' + esc(k.o) + '"' : '') + (k.id != null ? ' data-id="' + esc(k.id) + '"' : '') + ' data-f="' + esc(kenn) + '"' + (k.aus ? ' disabled' : '') + '>'
             + esc(T(k.frage && frage === kenn ? k.frage : k.t)) + '</button>';

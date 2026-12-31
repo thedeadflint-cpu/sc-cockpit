@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.2
+# SC Cockpit 5.21.3
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -88,11 +88,12 @@ in the `quelltext` folder.
 
 ## Updates
 
-When a new version is out, a dot appears on “Options” and the tray menu offers to install it.
-Nothing is installed until you click, and only on the PC. Settings, profiles and the ledger are kept. If the new version
+When a new version is out, every view shows a button with its number at the top since 5.21.3, for example
+“Update 5.22.0”: next to “Flight recorder” and “Options” in Classic and Leitstand, next to the clock in Typ-79-C. It stays until you update and opens the options at “Updates”. The tray menu offers to install it, too.
+Nothing is installed until you click, and only on the PC: tablets and phones do not show the button. Settings, profiles and the ledger are kept. If the new version
 does not start, the previous one comes back by itself; it also stays next to the program as `SC-Cockpit.exe.alt`.
 
-The program asks `api.github.com` for the latest version at startup and once a day. It sends no data about you; like any
+The program asks `api.github.com` for the latest version at startup and then every three hours. It sends no data about you; like any
 website, GitHub sees your IP address. Switch it off under Updates. A new installation only asks once the setup is
 finished (since 5.15.0): that switch is offered there. When installing, it downloads the package from GitHub and, since
 5.16.0, also asks GitHub for the package's provenance attestation. If GitHub only names an address for it, the program
@@ -1182,7 +1183,8 @@ SC Cockpit shows instead. Ship, weapon and item values come from data version 5.
 - **The update reports something about the provenance attestation**: nothing was installed, the previous version keeps
   running. What the messages mean and how to update by hand is under “Updates”.
 - **Stutters or dropouts**: switch on “Measurement log” (Options, Program, on the PC), play, then “Save measurement
-  log”. A line is added every five seconds: data packets, gaps, computing time, frame sequence of the displays. Since
+  log”. The button is greyed out while there is no recording, and below it you see when the last one was made. Saving
+  still works after the measurement log has been switched off. A line is added every five seconds: data packets, gaps, computing time, frame sequence of the displays. Since
   5.14.0 it also says under which conditions it measured: per display, how long the page was visible and had the
   focus, the size of window and screen, its quality settings (in Typ-79-C for example quality, resolution, frame rate,
   flicker) and how many frames it computed. On the PC the program records whether the game, its own cockpit window
@@ -1233,6 +1235,17 @@ three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships),
 and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
+
+
+## New in 5.21.3
+
+- **A new version can no longer be missed.** All three views then show a button with its number at the top until
+  you have updated. It used to be a tiny dot, and in Typ-79-C it was missing altogether. The program checks at startup
+  and every three hours instead of once a day. It still installs nothing until you click.
+- **“Save measurement log” is greyed out while there is nothing to save.** Otherwise the line below says when the last
+  recording was made.
+- **No invented gap in the flight recorder.** If the game had been closed while the cockpit was covered, coming back
+  added “Gap in the recording” to the list. Real gaps are still listed.
 
 
 ## New in 5.21.2
@@ -2496,6 +2509,17 @@ jumps, sustained load and covered page (`stabil/stabil.py`, 65 points), silent g
 second per picture, and a hit just before the death reached the page only afterwards. With 5.21.1 it was the same. The
 check now waits for the hit. Also the tests of the program, among them a new one for the warning lights in the
 measurement log, and the Windows build.
+
+5.21.3, update notice, measurement log and gap in the flight recorder. The occasion: feedback from a player and a flight
+recorder report from the real game (31 December 2026) with a gap of 38 seconds although the game had been closed before.
+New is `stabil/update.py` (108 points, German and English) with a rebuilt GitHub: the button appears in all three views
+only with a new version and then stays, in eight window sizes from 800 × 1280 to 3840 × 2160; a click shows “Updates”
+and installs nothing; after reloading the page it is there again; an even newer version changes the number. Also “Save measurement log” without, during and after a
+recording. Flight recorder: the rules (`flugschreiber/flugschreiber.cjs`, now 408 points) and from the game to the
+picture (`flugschreiber/fenster.py`, now 288 points, two new ones per view: uncovering the window while the game is
+silent adds neither a gap nor a sample, and the real gap afterwards is listed). Jumps, sustained load and covered page
+(`stabil/stabil.py`, 65 points), setup (`einrichtung/einrichtung.cjs`). Also the tests of the program, among them new
+ones for the repeated check and the last recording, and the Windows build.
 
 Not tested: the radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
 found this independently of each other. It is not confirmed in our own game; that is why the measurement log now records

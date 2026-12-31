@@ -1,7 +1,7 @@
 package main
 
 // Updates: fragt GitHub nach der neuesten Version, lädt das Paket, prüft es und tauscht das Programm aus.
-// Gesucht wird beim Start und einmal am Tag (abschaltbar), eingebaut nur auf Knopfdruck am PC.
+// Gesucht wird beim Start und alle drei Stunden (abschaltbar), eingebaut nur auf Knopfdruck am PC.
 //
 // Geprüft wird zweierlei: Größe und Prüfsumme, wie GitHub sie zur Version nennt (ladePaket), und seit 5.16.0 der
 // Herkunftsnachweis des Pakets (herkunft.go, herkunft_laden.go). Erst danach wird ausgepackt und zur Probe gestartet.
@@ -38,13 +38,15 @@ import (
 var (
 	updateRepo = "thedeadflint-cpu/sc-cockpit" // „Besitzer/Name“ auf GitHub; leer: keine Updates, der Abschnitt im Menü fehlt
 	updateAPI  = "https://api.github.com"      // Prüfläufe setzen hier einen eigenen Server ein
+
+	updateTaktText = "3h" // Abstand der weiteren Suchen, Schreibweise von Go („3h“, „4s“)
 )
 
 const maxPaket = 64 << 20
 
 type updateInfo struct {
 	Aktiv    bool   `json:"aktiv"`             // es gibt eine Bezugsquelle für dieses System
-	Auto     bool   `json:"auto"`              // beim Start und täglich suchen
+	Auto     bool   `json:"auto"`              // beim Start und alle drei Stunden suchen
 	Neu      string `json:"neu,omitempty"`     // neuere Version, sonst leer
 	Seite    string `json:"seite,omitempty"`   // Seite der Version auf GitHub
 	Phase    string `json:"phase,omitempty"`   // suchen | laden | pruefen | neustart
@@ -161,7 +163,17 @@ func (u *updater) beginne(phase string, still bool) bool {
 // updateErst: so lange nach dem Start beginnt die erste Suche. Prüfläufe kürzen das ab.
 var updateErst = 15 * time.Second
 
-// schleife sucht kurz nach dem Start und dann einmal am Tag.
+// updateTakt: Abstand der weiteren Suchen. Bis 5.21.2 war es ein Tag: Wer das Cockpit abends startete, sah eine Version vom
+// selben Abend erst am nächsten.
+var updateTakt = func() time.Duration {
+	if d, err := time.ParseDuration(updateTaktText); err == nil && d > 0 {
+		return d
+	}
+	return 3 * time.Hour
+}()
+
+// schleife sucht kurz nach dem Start und dann alle drei Stunden. Auch wenn schon eine neue Version gemeldet ist: Inzwischen kann
+// eine noch neuere da sein und das gemerkte Paket fehlen.
 func (u *updater) schleife() {
 	if !u.stand().Aktiv {
 		return
@@ -177,8 +189,8 @@ func (u *updater) schleife() {
 			warte = updateErst
 			continue
 		}
-		warte = 24 * time.Hour
-		if u.app.conf().UpdateSuche && u.stand().Neu == "" {
+		warte = updateTakt
+		if u.app.conf().UpdateSuche {
 			u.suche(true)
 		}
 	}

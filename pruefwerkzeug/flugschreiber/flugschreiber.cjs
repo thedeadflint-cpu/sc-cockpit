@@ -365,17 +365,20 @@ frisch({ tempo: 99 }); F.setzeDauer(60); for (let i = 0; i < 30; i++) gib({ temp
 
 // 20 Verdeckte Seite: Der Datenstrom (STROM) gibt jedes Paket gleich an den Flugschreiber und zeichnet nichts. Nach einer Pause
 // wartet er einen Zeitgeber ab und nimmt nur das neueste Paket. Wird die Seite sichtbar, zeichnet er das letzte.
-{ const a = gemeinsam.indexOf('\nconst STROM = '), e = gemeinsam.indexOf('\n})();', a), hoerer = {}, docH = {}, faellig = [], neben = [], bild = [], dok = { hidden: false, addEventListener(k, f) { docH[k] = f; } };
+{ const a = gemeinsam.indexOf('\nconst STROM = '), e = gemeinsam.indexOf('\n})();', a), hoerer = {}, docH = {}, faellig = [], neben = [], bekannt = [], bild = [], dok = { hidden: false, addEventListener(k, f) { docH[k] = f; } };
   const still = new Proxy({}, { get: () => () => {} });
   class ES { constructor() { this.readyState = 1; } addEventListener(k, f) { hoerer[k] = f; } close() {} }
-  const STROM = new Function('document', 'EventSource', 'performance', 'setTimeout', 'setInterval', 'MESS', 'HD', 'INV', 'PROF', 'FLUG', gemeinsam.slice(a, e + 6) + '\nreturn STROM;')(dok, ES, performance, f => { faellig.push(f); }, () => {}, still, still, still, still, { verdeckt: f => neben.push(f.n) });
+  const STROM = new Function('document', 'EventSource', 'performance', 'setTimeout', 'setInterval', 'MESS', 'HD', 'INV', 'PROF', 'FLUG', gemeinsam.slice(a, e + 6) + '\nreturn STROM;')(dok, ES, performance, f => { faellig.push(f); }, () => {}, still, still, still, still, { verdeckt: f => neben.push(f.n), kennt: f => bekannt.push(f.n) });
   STROM.oeffne('/events', { f: f => bild.push(f.n) });
   let n = 0; const da = (ms = 100) => { uhr += ms; hoerer.f({ data: JSON.stringify({ n: ++n }) }); }, wecke = () => { for (const f of faellig.splice(0)) f(); };
   da(); wecke(); gleich([bild, neben], [[1], []], '20 sichtbar: zeichnen, der Flugschreiber läuft in der Ansicht mit');
   dok.hidden = true; da(); da(); gleich([bild, neben, faellig.length], [[1], [], 1], '20 gerade verdeckt: Das erste Paket wartet den Zeitgeber ab'); wecke(); gleich([bild, neben], [[1], [3]], '20 und dann zählt das neueste');
   da(); da(); da(); gleich([bild, neben, faellig.length], [[1], [3, 4, 5, 6], 0], '20 danach jedes Paket sofort, ohne Zeitgeber, ohne zu zeichnen');
   da(60000); da(1); da(1); gleich([neben.length, faellig.length], [4, 1], '20 nach einer Pause des Browsers: alte Pakete zählen nicht einzeln'); wecke(); gleich(neben.slice(-1), [9], '20 nur das neueste');
-  dok.hidden = false; docH.visibilitychange(); wecke(); gleich([bild, neben.length], [[1, 9], 5], '20 wieder sichtbar: Das letzte Paket wird gezeichnet'); }
+  dok.hidden = false; docH.visibilitychange(); wecke(); gleich([bild, neben.length], [[1, 9], 5], '20 wieder sichtbar: Das letzte Paket wird gezeichnet');
+  gleich(bekannt, [9], '20 und gilt dem Flugschreiber als schon aufgezeichnet (seit 5.21.3)'); da(); wecke(); gleich([bild.slice(-1), bekannt], [[10], [9]], '20 das nächste Paket ist wieder neu');
+  dok.hidden = true; da(); docH.visibilitychange && wecke(); dok.hidden = false; const vor = neben.length; docH.visibilitychange(); dok.hidden = true; wecke(); gleich(neben.length, vor, '20 kurz auf- und wieder zugedeckt: Dasselbe Paket zählt nicht zweimal');
+  dok.hidden = false; da(); docH.visibilitychange(); wecke(); gleich([bild.slice(-1), bekannt], [[12], [9]], '20 kommt vor dem Zeichnen ein neueres Paket, gilt dieses als neu'); }
 
 console.log(schlecht ? `${schlecht} Fehler, ${gut} bestanden` : `Flugschreiber: alle ${gut} Prüfpunkte bestanden`);
 process.exit(schlecht ? 1 : 0);
