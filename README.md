@@ -4,14 +4,14 @@ A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
 and English.
 
-![Classic view: flight instruments, shields, tanks, warning panel and contract in free windows](bilder/klassik-en.webp)
+![Typ-79-C view: a flat panel in the style of old shipboard computers with flight display, ship data and quick commands](bilder/typ79c-en.webp)
 
 <p>
   <img src="bilder/leitstand-en.webp" width="49%" alt="Leitstand view: a technical sheet with the system schematic of the ship, its top view and the flight values">
-  <img src="bilder/typ79c-en.webp" width="49%" alt="Typ-79-C view: a flat panel in the style of old shipboard computers with flight display, ship data and quick commands">
+  <img src="bilder/klassik-en.webp" width="49%" alt="Classic view: flight instruments, shields, tanks, warning panel and contract in free windows">
 </p>
 
-Above: the Classic view. Below it: Leitstand on the left, Typ-79-C on the right. The pictures show the sample values
+Above: the Typ-79-C view. Below it: Leitstand on the left, Classic on the right. The pictures show the sample values
 of the built-in demo. Click a picture to see it in full size.
 
 **Download:** the latest version for Windows and Linux is at
@@ -23,12 +23,12 @@ Windows; views, profiles, trading and tablets work the same on Linux.
 
 There are three views:
 
-- **Classic**: the look from version 4 with free windows. It is the default.
-- **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
-  the classic view.
 - **Typ-79-C** (since 5.9, redrawn in 5.10): a flat panel in the style of old shipboard computers with 3D graphics
   of its own, fine and dense, meant for a large second monitor in landscape or portrait, in eleven color schemes.
   See “Typ 79 view”.
+- **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
+  the classic view.
+- **Classic**: the look from version 4 with free windows. It is the default.
 
 All show the same data. Classic and Leitstand can do the same; what Typ-79-C lacks is listed in its section.
 When it opens, the dashboard asks which view you want (see “Choosing a view”). The MFD view and Typ-79-B were
