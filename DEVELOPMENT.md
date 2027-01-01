@@ -136,6 +136,10 @@ messages, the program's log, the names of files, fields and switches, and the wo
   not `annunciators` directly. Another rule of this kind belongs there as well. The real game switches on the yellow
   weapons advisory even with weapons ready. It still stays as the game reports it: Basti decided that on 24 December
   2026.
+- Since 5.22.0 `LEUCHTEN` knows the start-up (`anlauf()`): in the real game a light goes from “off” to red first and then
+  to unremarkable when a system is switched on, for 4.9 to 6.7 seconds on the shield (five start-ups in the measurement
+  log of 31 December 2026 and 1 January 2027). For that time `meld` and `bau` return “off”. Red counts after `ANLAUF` (15
+  seconds), after a hit or hull loss in the last ten seconds, and always if “off” was not seen before. Yellow is untouched.
 - Since 5.21.2 the light `radr` is called “Radar lock on us” and is not a state of the ship's own radar. The game's
   schema only says “Radar / sensors”. In favor of this reading are a session in which the light came on again and
   again while everything on the ship worked, and two other projects that arrived at it independently (ScMon, pull
@@ -287,7 +291,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
     fault waits in `z.rot` until it has stood for `STEHT` (five seconds) and then enters the list with the time it
     began; `melde()` therefore inserts sorted by time. If a hit or hull loss is at most `SCHLAG` (ten seconds) ago, it
     is listed at once. Hydrogen only counts while `laeuft()` holds and it stays low for `TIEF` (three seconds).
-    `cmVoll` rests until `z.cmBis` (`SETZT`, five seconds after boarding).
+    Weapons that are not ready do not count in NAV mode (since 5.22.0). `cmVoll` rests until `z.cmBis` (`SETZT`, five seconds after boarding).
   - No all-clear without data, as in the views themselves (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     says for how long the game has been silent (menu and loading screen do not count as data). Above `STILLE` (ten
     seconds, the same limit as `LEUCHTEN.STILL`) the window shows the band “No data” (`.f-m.f-alt`) instead of the

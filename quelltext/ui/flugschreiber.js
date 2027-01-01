@@ -21,7 +21,7 @@
    Sie heißt „Radar erfasst uns“ und steht als eigener Hinweis da, gelb wie rot. Schilde zählen nicht, solange der NAV-Modus oder ein
    abgeschalteter Generator sie ohnehin herunterfährt. Was nur das Ein- und Ausschalten des Schiffs mit sich bringt, zählt
    auch nicht (seit 5.21.1, nach den ersten Aufnahmen vom echten Spiel): Eine Störung muss fünf Sekunden stehen, außer nach
-   einem Treffer oder Rumpfschaden, der Wasserstoff gilt nur bei laufendem Schiff, und der Bestand an Gegenmaßnahmen darf sich
+   einem Treffer oder Rumpfschaden, und der Anlauf einer Anlage ist keine (LEUCHTEN, seit 5.22.0), der Wasserstoff gilt nur bei laufendem Schiff, und der Bestand an Gegenmaßnahmen darf sich
    nach dem Einsteigen fünf Sekunden lang setzen. Was flattern kann, hat eine Sperrzeit, und was in Salven kommt (Treffer,
    Rumpfschaden, Täuschkörper), wächst zu einer Zeile zusammen. */
 const FLUGSCHREIBER = {
@@ -151,7 +151,7 @@ const FLUGSCHREIBER = {
   // sobald der Wert bei laufendem Schiff wieder über 20 % stand). h2T: seit wann der Wert unten ist. cmBis: bis dahin setzt sich der Bestand.
   merke(L, jetzt) {
     return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, radar: L.radar, hit: L.hit, prox: L.prox, stoer: L.stoer, rot: {}, schlag: 0, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, land: L.land, kw: L.kw, tr: L.tr,
-      sf: L.fl.map(x => ({a: x !== null && x >= 50, b: x !== null && x >= 10})), hull: L.hull, minus: 0, minusT: 0, plus: 0, plusT: 0, wLog: L.wn === null ? null : L.wn - L.wr, wKand: L.wn === null ? null : L.wn - L.wr, wSeit: jetzt,
+      sf: L.fl.map(x => ({a: x !== null && x >= 50, b: x !== null && x >= 10})), hull: L.hull, minus: 0, minusT: 0, plus: 0, plusT: 0, wLog: L.wn === null ? null : L.mm === 'NAVIGATION' ? 0 : L.wn - L.wr, wKand: L.wn === null || L.mm === 'NAVIGATION' ? null : L.wn - L.wr, wSeit: jetzt,
       dec: L.dec, noi: L.noi, cmBis: 0, h2: !this.laeuft(L) ? 2 : L.h2 !== null && L.h2 <= 20 ? 1 : 0, h2T: 0, qf: L.qf !== null && L.qf <= 15, hp: L.hp, hpMinus: 0, hpT: 0, o2: L.o2 !== null && L.o2 <= 30, sfps: L.sfps !== null && L.sfps < 8, ping: L.ping !== null && L.ping > 250, sperre: {}};
   },
   // Sperrzeit: wahr höchstens einmal je ms
@@ -250,8 +250,10 @@ const FLUGSCHREIBER = {
         else if (Z.plus > 0 && jetzt - Z.plusT > 30000) Z.plus = 0;
       }
       if (L.hull !== null) Z.hull = L.hull;
-      // Waffen: Die Zahl der nicht bereiten muss anderthalb Sekunden stehen, und höchstens alle vier Sekunden gibt es eine Zeile
+      // Waffen: Die Zahl der nicht bereiten muss anderthalb Sekunden stehen, und höchstens alle vier Sekunden gibt es eine Zeile.
+      // Im NAV-Modus ruht die Regel (seit 5.22.0): Dort meldet das Spiel sie als nicht bereit, ohne dass etwas fehlt.
       if (L.wn === null) { Z.wLog = null; Z.wKand = null; }
+      else if (L.mm === 'NAVIGATION') { if (Z.wLog === null) Z.wLog = 0; Z.wKand = null; }
       else {
         const nb = L.wn - L.wr;
         if (Z.wLog === null) { Z.wLog = nb; Z.wKand = nb; Z.wSeit = jetzt; }

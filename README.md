@@ -595,7 +595,10 @@ one line, for example “Hit warning, 4 times”.
   when nothing is wrong, for example on the weapons. They are therefore not in the list.
 - “Radar lock on us” is not a fault: that is how SC Cockpit has read the light RADR since 5.21.2, see “Radar lock on
   us”. Several times with at most twenty seconds in between are one line (“Radar lock on us, 3 times”).
-- Systems briefly light up red while the ship powers up or power is switched. A fault is therefore only listed once it
+- In NAV mode weapons that are not ready do not count: the game reports them that way although nothing is wrong (since 5.22).
+- A system that is just being switched on first lights up red in the game, the shield for up to seven seconds. It counts as
+  “off” for that time, at most fifteen seconds and not after a hit (since 5.22, in all views).
+- Systems briefly light up red while power is switched. A fault is therefore only listed once it
   has stood for five seconds, with the time it began. After a hit or hull loss within the last ten seconds it is
   listed at once (since 5.21.1).
 - Hydrogen only counts while power plant and engines are running and the value stays low for three seconds: with the
@@ -1257,6 +1260,10 @@ hand, it applies, and the program stores it encrypted shortly after startup.
   values, lettering and frames, steel blue for labels and fine lines. You find it under Options, Appearance.
 - **“Fault cleared”.** All three views now also tell you when a red fault is over. You can switch this off under
   Options, Notices. See “Fault cleared”.
+- **No false alarm when switching on.** While starting, the shield lights up red for five to seven seconds, and thrusters
+  and weapons flash briefly as well. That used to count as a fault. Now such a system counts as “off” for that time. If
+  it stays red for fifteen seconds or there was a hit in the last ten seconds, the fault is reported as usual.
+- **No weapons line in NAV mode.** “Weapons: 6 of 6 not ready” is no longer listed there by the flight recorder.
 
 
 ## New in 5.21.3
@@ -2546,12 +2553,16 @@ ones for the repeated check and the last recording, and the Windows build.
 5.22.0, color scheme “Hornet” and the all-clear after a fault. Color schemes (`typ79/farben.cjs`, now 111 points): in
 every role “Hornet” is as bright as turquoise, keeps its distance from the warning yellow and the warning red and can
 be told apart from all others; turquoise is the closest. All-clear: the rule with a clock set by hand
-(`entwarnung/entwarnung.cjs`, 18 points: waiting time, flicker, system switched off, missing lights, NAV mode, pause in
+(`entwarnung/entwarnung.cjs`, 21 points: waiting time, flicker, start-up, system switched off, missing lights, NAV mode, pause in
 the data, leaving the ship, another ship) and the three views in the demo in German and English
-(`entwarnung/ansichten.cjs`, 52 points, including the switch with a real click). Also the invented system lines next to a
+(`entwarnung/ansichten.cjs`, 58 points, including the switch with a real click). False alarms: the shield starting up with
+timings from a real recording (4.9 to 6.7 seconds) and the weapons in NAV mode (`flugschreiber/flugschreiber.cjs`, now 429
+points; counter-check with 107 built-in faults, all detected); in the browser every view stays silent during 6.7 seconds of
+red. Also the invented system lines next to a
 fault and its all-clear (`typ79/kulisse.cjs`, only that part), the tests of the program and the Windows build.
 
-Not tested: the all-clear (5.22): whether three seconds suit every ship and how often the lights change in a real
+Not tested: the start-up (5.22): whether fifteen seconds are enough for large ships, too; only five start-ups have been
+measured so far. The all-clear (5.22): whether three seconds suit every ship and how often the lights change in a real
 fight. The radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
 found this independently of each other. It is not confirmed in our own game; that is why the measurement log now records
 every change of the lights. The covered window (5.21.2) in a real browser behind the real game: the check only tells the

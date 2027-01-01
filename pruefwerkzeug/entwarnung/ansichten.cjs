@@ -1,7 +1,7 @@
 /* Entwarnung nach einer Störung in allen drei Ansichten, deutsch und englisch, im Test-Browser (Node mit Playwright):
    node pruefwerkzeug/entwarnung/ansichten.cjs [--adresse=http://127.0.0.1:8942] [--bilder=ORDNER]
    Die Regel selbst prüft entwarnung.cjs. Hier geht es darum, was die Ansicht zeigt: Die Demo läuft, die Prüfung setzt darin die
-   Warnleuchten. Je Ansicht: Störung gemeldet, Entwarnung nach drei Sekunden, mit bleibendem Hinweis, mehrere zugleich, und mit dem
+   Warnleuchten. Je Ansicht: Störung gemeldet, Entwarnung nach drei Sekunden, mit bleibendem Hinweis, mehrere zugleich, kein Alarm beim Einschalten, und mit dem
    Schalter „Entwarnung, wenn eine Störung behoben ist“ (echter Klick in den Optionen) keine.
    Das Programm muss laufen: sc-cockpit -demo -kein-fenster -port 8942 -ordner /tmp/scc. Benutzt Profil 4 und stellt es zurück. */
 const { chromium } = require('playwright');
@@ -44,6 +44,9 @@ const pruefe = (gut, t) => { punkte++; if (!gut) schlecht++; console.log((gut ? 
     await lauf({ wpn: 'MAJOR_ON', cool: 'MAJOR_ON' }, 800); l = await lauf({ wpn: 'MINOR_ON' }, 4500);
     pruefe(ent(l).length === (c79 ? 2 : 1) && ent(l).every(x => x.includes(X.w) && x.includes(X.k) && x.includes(X.h)), name + ': zwei zusammen, ein Hinweis bleibt: ' + ent(l).join(' // '));
     if (!c79) pruefe(await p.evaluate(t => sess.dmg.some(d => T(d.text) === t), sprache === 'en' ? 'Cooling: fault cleared' : 'Kühlung: Störung behoben'), name + ': steht auch in der Schadensliste');
+    // Anlauf: Nach dem Einschalten ist das Schild rot, ohne dass etwas fehlt. Keine Störung, keine Entwarnung, weder als Meldung noch am Schiffsbild
+    await lauf({ shld: 'OFF' }, 800); l = await lauf({ shld: 'MAJOR_ON' }, 6700); const sb = await p.evaluate(() => SCHADEN.an ? SCHADEN.an.shld.st : -1); l.push(...await lauf({}, 4000));
+    pruefe(!l.some(x => x.includes(X.s)) && !sb, name + ': Schild läuft 6,7 Sekunden rot an: keine Meldung' + (l.length ? ', sonst: ' + l.join(' // ') : ''));
     // Schalter in den Optionen
     const zeile = '#optBody .orow[data-o="cfg"][data-id="behoben"]';
     const klick = async () => { await p.evaluate(() => OPT.auf('hinweise')); await p.waitForSelector(zeile); const vor = await p.evaluate(z => document.querySelector(z).classList.contains('on'), zeile); await bild('optionen'); await p.click(zeile); await p.waitForTimeout(300);

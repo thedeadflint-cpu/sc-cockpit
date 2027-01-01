@@ -131,6 +131,10 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   nimmt `LEUCHTEN.meld` und nicht `annunciators` direkt. Eine weitere Regel dieser Art gehört ebenfalls dorthin. Den
   gelben Hinweis der Waffen schaltet das echte Spiel auch bei bereiten Waffen. Er bleibt trotzdem stehen, wie das
   Spiel ihn meldet: So hat es Basti am 24.12.2026 entschieden.
+- Seit 5.22.0 kennt `LEUCHTEN` den Anlauf (`anlauf()`): Im echten Spiel geht eine Leuchte beim Einschalten von „aus“ erst
+  auf Rot und dann auf unauffällig, am Schild 4,9 bis 6,7 Sekunden lang (fünf Anläufe im Messprotokoll vom 31.12.2026
+  und 01.01.2027). Solange geben `meld` und `bau` „aus“ zurück. Rot zählt nach `ANLAUF` (15 Sekunden), nach einem Treffer
+  oder Rumpfverlust in den letzten zehn Sekunden und immer, wenn „aus“ vorher nicht zu sehen war. Gelb bleibt unberührt.
 - Die Leuchte `radr` heißt seit 5.21.2 „Radar erfasst uns“ und ist kein Zustand des eigenen Radars. Das Schema des
   Spiels sagt nur „Radar / sensors“. Für die Lesart sprechen eine Runde, in der die Leuchte immer wieder kam und am
   Schiff alles ging, und zwei fremde Projekte, die sie unabhängig davon so gedeutet haben (ScMon, Pull Request 18, und
@@ -282,7 +286,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
     Störung wartet in `z.rot`, bis sie `STEHT` (fünf Sekunden) steht, und kommt dann mit der Zeit ihres Beginns in die
     Liste; `melde()` fügt darum nach der Zeit sortiert ein. Liegt ein Treffer oder Rumpfverlust höchstens `SCHLAG`
     (zehn Sekunden) zurück, kommt sie sofort. Der Wasserstoff zählt nur, solange `laeuft()` gilt und er `TIEF` (drei
-    Sekunden) unten bleibt. `cmVoll` ruht bis `z.cmBis` (`SETZT`, fünf Sekunden nach dem Einsteigen).
+    Sekunden) unten bleibt. Nicht bereite Waffen zählen im NAV-Modus nicht (seit 5.22.0). `cmVoll` ruht bis `z.cmBis` (`SETZT`, fünf Sekunden nach dem Einsteigen).
   - Ohne Daten keine Entwarnung, wie in den Ansichten selbst (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     nennt, wie lange das Spiel schon schweigt (Menü und Ladebild zählen nicht als Daten). Über `STILLE` (zehn
     Sekunden, dieselbe Frist wie `LEUCHTEN.STILL`) zeigt das Fenster statt des Warnbands „Rakete im Anflug“ das Band

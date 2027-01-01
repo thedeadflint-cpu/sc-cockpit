@@ -15,7 +15,7 @@ Alle Zahlen und Namen in den Werkzeugen sind erfunden. Keines sendet etwas an ei
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Liest die Bausteine `LEUCHTEN`, `QWARN`, `ABWEHR` und `FLUGSCHREIBER` aus dem Quelltext und füttert sie mit einer
-eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 408 Prüfpunkte, am Ende
+eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 429 Prüfpunkte, am Ende
 steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 Was geprüft wird:
@@ -32,6 +32,8 @@ Was geprüft wird:
 - Ein- und Ausschalten des Schiffs (seit 5.21.1): Eine Störung zählt erst nach fünf Sekunden, nach einem Treffer sofort,
   der Wasserstoff nur bei laufendem Schiff und nach drei Sekunden, der Bestand an Gegenmaßnahmen erst fünf Sekunden
   nach dem Einsteigen. Dazu die Folge aus den Berichten vom echten Spiel (30.12.2026), nachgestellt.
+- Anlauf einer Anlage (seit 5.22.0): von „aus“ auf Rot ist keine Störung, mit Zeiten aus dem echten Spiel, Treffer, Pause
+  der Daten und Schiffswechsel. Waffen zählen im NAV-Modus nicht.
 - „Radar erfasst uns“ (seit 5.21.2): gelb wie rot ein Hinweis mit Zähler, nie eine Störung, auch nicht nach einem
   Treffer. Dazu `LEUCHTEN.erfasst`, `LEUCHTEN.bau` und `LEUCHTEN.meld`.
 - Verdeckte Seite (seit 5.21.2, Baustein `STROM` mit gestelltem Browser): Der Flugschreiber bekommt jedes Paket sofort,
@@ -55,7 +57,7 @@ Was geprüft wird:
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Prüft die Prüfung: baut der Reihe nach 100 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
+Prüft die Prüfung: baut der Reihe nach 107 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
 Sperrzeit entfernt, eine Prüfung des Sitzungsspeichers gelockert, Beispieldaten im Speicher …) und lässt
 `flugschreiber.cjs` jedes Mal darauf laufen. Jeder Fehler muss die Prüfung rot machen. Dauert rund zehn Sekunden,
 Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.

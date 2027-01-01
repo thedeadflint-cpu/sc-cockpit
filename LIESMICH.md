@@ -685,7 +685,10 @@ Salven kommt, wächst zu einer Zeile zusammen, etwa „Trefferwarnung, 4-mal“.
   Beobachtung auch, wenn nichts fehlt, etwa bei den Waffen. Sie stehen darum nicht in der Liste.
 - „Radar erfasst uns“ ist keine Störung: So liest SC Cockpit seit 5.21.2 die Leuchte RADR, siehe „Radar erfasst
   uns“. Mehrere Male mit höchstens zwanzig Sekunden dazwischen sind eine Zeile („Radar erfasst uns, 3-mal“).
-- Beim Hochfahren und beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung steht darum erst in der
+- Im NAV-Modus zählen nicht bereite Waffen nicht: Dort meldet das Spiel sie so, ohne dass etwas fehlt (seit 5.22).
+- Eine Anlage, die gerade einschaltet, leuchtet im Spiel erst rot, das Schild bis zu sieben Sekunden. Sie gilt so lange
+  als „aus“, höchstens fünfzehn Sekunden und nicht nach einem Treffer (seit 5.22, in allen Ansichten).
+- Beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung steht darum erst in der
   Liste, wenn sie fünf Sekunden anhält, dann mit der Uhrzeit ihres Beginns. Nach einem Treffer oder Rumpfverlust in
   den letzten zehn Sekunden steht sie sofort da (seit 5.21.1).
 - Der Wasserstoff zählt nur, wenn Kraftwerk und Triebwerke laufen und der Wert drei Sekunden unten bleibt: Mit
@@ -1528,6 +1531,11 @@ führst du in allen Ansichten über die Optionen vor.
   Werte, Schrift und Rahmen, Stahlblau für Beschriftung und feine Linien. Zu finden unter Optionen, Darstellung.
 - **„Störung behoben“.** Alle drei Ansichten sagen jetzt auch, wenn eine rote Störung vorbei ist. Abschalten lässt
   sich das unter Optionen, Hinweise. Siehe „Störung behoben“.
+- **Kein falscher Alarm beim Einschalten.** Das Schild leuchtet beim Hochfahren fünf bis sieben Sekunden rot, auch
+  Triebwerke und Waffen blitzen kurz auf. Das galt als Störung. Jetzt gilt eine Anlage so lange als „aus“. Bleibt sie
+  fünfzehn Sekunden rot oder gab es in den letzten zehn Sekunden einen Treffer, kommt die Störung wie gewohnt.
+- **Keine Waffenzeile im NAV-Modus.** „Waffen: 6 von 6 nicht bereit“ steht dort nicht mehr in der Liste des
+  Flugschreibers.
 
 
 ## Neu in 5.21.3
@@ -2977,14 +2985,18 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
 - 5.22.0, Farbschema „Hornet“ und Entwarnung nach einer Störung:
   - Farbschemata (`typ79/farben.cjs`, jetzt 111 Punkte): „Hornet“ ist je Rolle so hell wie Türkis, hält Abstand zu
     Warngelb und Warnrot und unterscheidet sich sichtbar von allen anderen, am nächsten liegt Türkis.
-  - Entwarnung: die Regel mit gestellter Uhr (`entwarnung/entwarnung.cjs`, 18 Punkte: Frist, Flackern, abgeschaltete
+  - Entwarnung: die Regel mit gestellter Uhr (`entwarnung/entwarnung.cjs`, 21 Punkte: Frist, Flackern, Anlauf, abgeschaltete
     Anlage, fehlende Leuchten, NAV-Modus, Datenpause, Aussteigen, anderes Schiff) und die drei Ansichten in der Demo
-    auf Deutsch und Englisch (`entwarnung/ansichten.cjs`, 52 Punkte, dazu der Schalter mit echtem Klick).
+    auf Deutsch und Englisch (`entwarnung/ansichten.cjs`, 58 Punkte, dazu der Schalter mit echtem Klick).
+  - Falsche Alarme: Anlauf des Schilds mit den Zeiten aus einer echten Aufzeichnung (4,9 bis 6,7 Sekunden) und die
+    Waffen im NAV-Modus (`flugschreiber/flugschreiber.cjs`, jetzt 429 Punkte; Gegenprobe mit 107 eingebauten Fehlern,
+    alle erkannt). Im Browser bleibt in jeder Ansicht bei 6,7 Sekunden Rot jede Meldung aus.
   - Die erfundenen Systemzeilen neben einer Störung und ihrer Entwarnung (`typ79/kulisse.cjs`, nur dieser Teil), die
     Tests des Programms und der Bau für Windows.
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- der Anlauf (5.22): ob fünfzehn Sekunden auch für große Schiffe reichen. Gemessen sind bisher fünf Anläufe,
 - die Entwarnung (5.22): ob drei Sekunden für jedes Schiff passen und wie oft die Leuchten im echten Kampf wechseln,
 - die Radarleuchte (5.21.2): Dass sie „ein fremdes Radar hat uns erfasst“ bedeutet, stützt sich auf zwei fremde
   Projekte, die das unabhängig voneinander so festgestellt haben. Am eigenen Spiel ist es nicht belegt. Das

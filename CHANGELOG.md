@@ -21,11 +21,19 @@ Ein Farbschema nach dem Cockpit der Hornet, und eine Meldung, wenn eine Störung
   gelber Hinweis stehen, sagt sie das dazu. Der Schalter steht unter Optionen, Hinweise: „Entwarnung, wenn eine
   Störung behoben ist“, ab Werk an.
 
+#### Behoben
+
+- „Störung: Schildgeneratoren“ kam oft beim Einschalten, obwohl nichts fehlte. Das Schild läuft fünf bis sieben Sekunden
+  lang rot an, auch Triebwerke und Waffen blitzen kurz rot auf. Eine Anlage, die gerade einschaltet, gilt jetzt als
+  „aus“, in allen drei Ansichten und im Flugschreiber. Bleibt sie fünfzehn Sekunden rot oder gab es gerade einen
+  Treffer, kommt die Störung wie gewohnt.
+- Der Flugschreiber meldet im NAV-Modus nicht mehr „Waffen: 6 von 6 nicht bereit“.
+
 #### Gut zu wissen
 
 - Abgeschaltet heißt nicht behoben: Dann wartet die Meldung, bis die Anlage wieder läuft. Flackert eine Leuchte, muss
   sie beim zweiten Mal zwanzig Sekunden ruhig bleiben.
-- Beides ist im Test-Browser mit Beispieldaten geprüft, noch nicht mit dem echten Spiel.
+- Geprüft ist das mit Beispieldaten und Zeiten aus einer echten Aufzeichnung, noch nicht mit dem echten Spiel.
 
 ### English
 
@@ -40,11 +48,19 @@ A color scheme modeled on the Hornet's cockpit, and a message when a fault is ov
   comes once the game has reported no fault for three seconds and the system is running. If a yellow notice remains,
   it says so. The switch is under Options, Notices: “All-clear when a fault is fixed”, on by default.
 
+#### Fixed
+
+- “Fault: Shield generators” often appeared when switching on although nothing was wrong. The shield lights up red for
+  five to seven seconds while starting, and thrusters and weapons flash red briefly as well. A system that is just
+  starting now counts as “off”, in all three views and in the flight recorder. If it stays red for fifteen seconds or
+  there was a hit just before, the fault is reported as usual.
+- The flight recorder no longer reports “Weapons: 6 of 6 not ready” in NAV mode.
+
 #### Good to know
 
 - Switched off does not mean fixed: the message then waits until the system is running again. If a light flickers, it
   has to stay quiet for twenty seconds the second time.
-- Both were tested in the test browser with sample data, not yet with the real game.
+- This was tested with sample data and timings from a real recording, not yet with the real game.
 
 ## 5.21.3 (31.12.2026), gegenüber 5.21.2 / compared with 5.21.2
 

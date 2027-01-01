@@ -38,6 +38,10 @@ gleich(gang([[2, schiff(S)], [9, schiff({}, { ohne: true })], [9, ok]]), [[14, '
 gleich(gang([[2, schiff({ shld: 'MAJOR_ON', cool: 'MAJOR_ON', pwr: 'MAJOR_ON' })], [1.5, schiff({ cool: 'MAJOR_ON', pwr: 'MAJOR_ON' })], [10, schiff({ pwr: 'MAJOR_ON' })]]), [[5, 'cool'], [5, 'shld']], 'fast zugleich behoben: zusammen, was noch rot ist, wartet');
 gleich(gang([[2, schiff(S)], [5, null], [10, ok]]), [], 'ausgestiegen: vergessen');
 gleich(gang([[2, schiff(S)], [10, schiff({}, { cls: 'RSI_Mantis' })]]), [], 'anderes Schiff: vergessen');
+// Anlauf: Nach dem Einschalten ist das Schild am echten Spiel bis zu 6,7 Sekunden rot. Das ist keine Störung, also folgt auch keine Entwarnung
+gleich(gang([[3, schiff({ shld: 'OFF' })], [6.7, schiff(S)], [10, ok]]), [], 'Schild läuft an: weder Störung noch Entwarnung');
+gleich(gang([[3, schiff({ shld: 'OFF' })], [16, schiff(S)], [10, ok]]), [[22, 'shld']], 'nach 15 Sekunden immer noch rot: Störung, danach Entwarnung');
+gleich(gang([[2, schiff(S)], [3, schiff({ shld: 'OFF' })], [6.7, schiff(S)], [10, ok]]), [[14.7, 'shld']], 'gestört, aus und wieder an: Der Anlauf zählt nicht als ruhig');
 // Triebwerke: Im NAV-Modus ruhen ihre Meldungen, auch noch drei Sekunden danach
 gleich(gang([[2, schiff({ thr: 'MAJOR_ON' })], [10, schiff({ thr: 'MAJOR_ON' }, { mm: 'NAVIGATION' })], [10, schiff({ thr: 'MAJOR_ON' })]]), [], 'Triebwerke: Ruhe im NAV-Modus ist keine Entwarnung');
 gleich(gang([[2, schiff({ thr: 'MAJOR_ON' })], [10, schiff({}, { mm: 'NAVIGATION' })], [10, ok]]).map(x => x[1]), ['thr'], 'Triebwerke: zurück im SCM-Modus und unauffällig: Entwarnung');

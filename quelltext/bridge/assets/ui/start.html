@@ -434,26 +434,47 @@ const PLATZ = {
 // alles ging, und zwei andere Projekte, die sie unabhängig davon so gedeutet haben. Belegt ist sie erst, wenn das Messprotokoll
 // einen Kampf mit den Leuchten zeigt (Zeile „leuchten“). Die Lampenreihen zeigen die Leuchte weiter, wie das Spiel sie meldet.
 // Wo es um den Zustand des Schiffs geht (Schiffsbild, Anlagen, Wartung, Vorflugcheck, Flugschreiber), zählt sie nicht als Defekt.
+// Seit 5.22.0 gilt der Anlauf: Schaltet das Schiff eine Anlage ein, geht ihre Leuchte im echten Spiel von „aus“ erst auf Rot und dann
+// auf unauffällig, am Schild 4,9 bis 6,7 Sekunden lang, sonst meist einen Augenblick. Das ist kein Defekt. Solange gilt die Anlage
+// weiter als „aus“. Rot zählt, wenn es ANLAUF lang steht oder wenn in den letzten SCHLAG ms ein Treffer oder Rumpfverlust lag. Wer
+// „aus“ nicht gesehen hat (erstes Paket, anderes Schiff, Pause der Daten), lässt Rot sofort gelten. Gelb bleibt, wie es kommt.
 const LEUCHTEN = {
   nach: 3000, bis: 0, schubRuht: false, t: 0, STILL: 10000,
+  ANLAGEN: ['pwr', 'cool', 'thr', 'wpn', 'shld', 'qdrv'], ANLAUF: 15000, SCHLAG: 10000, PAUSE: 2000,
+  aus: {}, an: {}, cls: '', hp: null, schlag: 0, // aus: Anlagen, deren Leuchte zuletzt „aus“ war. an: seit wann eine davon rot anläuft
   alt() { return this.t > 0 && performance.now() - this.t > this.STILL; }, // das letzte Datenpaket ist älter als zehn Sekunden
   neu(vs) { // einmal je Datenpaket
     const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
-    this.t = jetzt;
+    this.anlauf(vs, jetzt); this.t = jetzt;
     const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
     if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
     this.schubRuht = nav || jetzt < this.bis;
+  },
+  anlauf(vs, jetzt) {
+    const a = vs && vs.annunciators || {}, cls = vs ? String(vs.className || '') : '', hp = vs && Number.isFinite(vs.health) ? vs.health : null;
+    if (cls !== this.cls) { this.cls = cls; this.hp = null; this.schlag = 0; this.aus = {}; this.an = {}; }
+    else if (jetzt - this.t > this.PAUSE) { this.aus = {}; this.an = {}; }
+    if (/MINOR|MAJOR/.test(String(a.hit || '')) || (hp !== null && this.hp !== null && hp < this.hp)) this.schlag = jetzt;
+    this.hp = hp;
+    const getroffen = this.schlag > 0 && jetzt - this.schlag < this.SCHLAG;
+    for (const k of this.ANLAGEN) {
+      const s = String(a[k] || '');
+      if (/OFF$/.test(s)) { this.aus[k] = true; delete this.an[k]; }
+      else if (/MAJOR/.test(s) && this.aus[k] && !getroffen) { if (this.an[k] === undefined) this.an[k] = jetzt; if (jetzt - this.an[k] >= this.ANLAUF) { delete this.aus[k]; delete this.an[k]; } }
+      else if (s) { delete this.aus[k]; delete this.an[k]; }
+    }
   },
   // Erfasst uns gerade ein fremdes Radar?
   erfasst(vs) { const a = this.meld(vs); return !!a && /MINOR|MAJOR/.test(String(a.radr || '')); },
   // Die Leuchten als Zustand der Anlagen: wie meld, nur sagt „radr“ dann allein, ob das Radar aus ist
   bau(vs) { const a = this.meld(vs); return a && /MINOR|MAJOR/.test(String(a.radr || '')) ? Object.assign({}, a, {radr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a; },
   // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
-  // und „misl“, sobald das Spiel zehn Sekunden schweigt
+  // und „misl“, sobald das Spiel zehn Sekunden schweigt. Eine Anlage, die gerade rot anläuft, gilt noch als „aus“
   meld(vs) {
     const a = vs && vs.annunciators; if (!a) return null;
     const thr = this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')), msl = /MINOR|MAJOR/.test(String(a.misl || '')) && this.alt();
-    return thr || msl ? Object.assign({}, a, thr ? {thr: 'ANNUNCIATOR_STATE_NOMINAL'} : null, msl ? {misl: 'ANNUNCIATOR_STATE_NOMINAL'} : null) : a;
+    const an = {}; for (const k in this.an) if (/MAJOR/.test(String(a[k] || ''))) an[k] = 'ANNUNCIATOR_STATE_OFF';
+    return thr || msl || Object.keys(an).length ? Object.assign({}, a, an, thr ? {thr: 'ANNUNCIATOR_STATE_NOMINAL'} : null, msl ? {misl: 'ANNUNCIATOR_STATE_NOMINAL'} : null) : a;
   }
 };
 

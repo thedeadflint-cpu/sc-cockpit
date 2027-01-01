@@ -109,15 +109,23 @@ const F = [
   ['Wasserstoff zählt auch ohne Kraftwerk', "return L.kw !== false && L.tr !== false;", "return L.tr !== false;"],
   ['Wasserstoff zählt auch ohne Triebwerke', "return L.kw !== false && L.tr !== false;", "return L.kw !== false;"],
   ['nach dem Einschalten gilt der nachhängende Wert', "if (!Z.h2) Z.h2 = 2; }", "}"],
+  ['Waffen zählen auch im NAV-Modus', "else if (L.mm === 'NAVIGATION') { if (Z.wLog === null) Z.wLog = 0; Z.wKand = null; }", ""],
+  ['Waffen: Beginn im NAV-Modus merkt „nicht bereit“', "L.mm === 'NAVIGATION' ? 0 : L.wn - L.wr, wKand", "L.wn - L.wr, wKand"],
+  // der Anlauf steht in gemeinsam.js (LEUCHTEN)
+  ['Anlauf einer Anlage gilt als Störung', "if (this.an[k] === undefined) this.an[k] = jetzt;", "", 'gemeinsam.js'],
+  ['Anlauf endet nie', "jetzt - this.an[k] >= this.ANLAUF", "false", 'gemeinsam.js'],
+  ['Anlauf auch nach einem Treffer', "this.aus[k] && !getroffen", "this.aus[k]", 'gemeinsam.js'],
+  ['„aus“ gilt auch nach einer Pause der Daten', "else if (jetzt - this.t > this.PAUSE) { this.aus = {}; this.an = {}; }", "", 'gemeinsam.js'],
+  ['einmal „aus“, immer Anlauf', "else if (s) { delete this.aus[k]; delete this.an[k]; }", "else if (s) delete this.an[k];", 'gemeinsam.js'],
 ];
 let erkannt = 0, unklar = 0; const offen = [];
-for (const [was, alt, neu] of F) {
-  const n = quelle.split(alt).length - 1;
+for (const [was, alt, neu, datei = 'flugschreiber.js'] of F) {
+  const text = datei === 'flugschreiber.js' ? quelle : fs.readFileSync(path.join(UI, datei), 'utf8'), n = text.split(alt).length - 1;
   if (n !== 1) { unklar++; console.log('Stelle nicht eindeutig (' + n + '-mal): ' + was); continue; }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scc-gegen-'));
   try {
-    fs.writeFileSync(path.join(dir, 'flugschreiber.js'), quelle.replace(alt, neu));
-    fs.copyFileSync(path.join(UI, 'gemeinsam.js'), path.join(dir, 'gemeinsam.js'));
+    for (const d of ['flugschreiber.js', 'gemeinsam.js']) fs.copyFileSync(path.join(UI, d), path.join(dir, d));
+    fs.writeFileSync(path.join(dir, datei), text.replace(alt, neu));
     fs.cpSync(path.join(UI, 'i18n'), path.join(dir, 'i18n'), { recursive: true });
     const r = spawnSync(process.execPath, [WERK], { env: Object.assign({}, process.env, { FLUG_QUELLE: dir }), encoding: 'utf8', timeout: 60000 });
     const fehler = (String(r.stdout).match(/^FEHLER/gm) || []).length;

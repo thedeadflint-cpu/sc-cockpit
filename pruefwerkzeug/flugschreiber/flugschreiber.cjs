@@ -116,6 +116,17 @@ frisch(); lauf({ rumpf: .995 }, 11); lauf({ rumpf: .995, ann: { thr: MAJ } }, 4)
 frisch(); lauf({ ann: { shld: MAJ } }, 2); gib({ ann: { shld: MAJ, hit: MAJ } }); ok(stoer().length === 1 && sortiert(), '5 ein Treffer holt die wartende Störung sofort in die Liste');
 frisch({ modus: 'NAVIGATION' }); gib({ modus: 'NAVIGATION', ann: { thr: MAJ } }); gleich(arten(), ['start'], '5 Triebwerksstörung im NAV-Modus zählt nicht');
 
+// 5a Anlauf (seit 5.22.0): Geht eine Leuchte von „aus“ auf Rot, läuft die Anlage erst hoch. Zeiten am Schild aus dem echten Spiel
+const OFF = 'ANNUNCIATOR_STATE_OFF', SR = { ann: { shld: MAJ } }, SA = { ann: { shld: OFF } };
+for (const s of [4.9, 5.1, 6.7, 14.9]) { frisch(SA); lauf(SA, 3); lauf(SR, s); gleich(LEUCHTEN.bau(paket(SR).vehicle.state).shld, OFF, `5a Schild läuft ${s} s an: gilt als aus`); lauf({}, 5); gleich(arten(), ['start'], `5a Schild ${s} s rot nach dem Einschalten: keine Zeile`); }
+frisch(SA); lauf(SA, 3); lauf(SR, 15.2); gleich(LEUCHTEN.bau(paket(SR).vehicle.state).shld, MAJ, '5a nach 15 Sekunden gilt Rot'); lauf(SR, 5); gleich(stoer().map(x => x.p), [['shld']], '5a bleibt es rot, steht die Störung in der Liste');
+frisch(SA); lauf(SA, 3); lauf(SR, 6); lauf({}, 1); lauf(SR, 5.2); gleich(stoer().length, 1, '5a einmal hochgelaufen, zählt das nächste Rot wieder');
+frisch(SA); lauf(SA, 3); lauf(SR, 2); gib({ ann: { shld: MAJ, hit: MAJ } }); ok(stoer().length === 1, '5a ein Treffer beendet den Anlauf sofort');
+frisch(SA); gib({ ann: { shld: OFF }, rumpf: .98 }); lauf({ ...SR, rumpf: .98 }, .3); ok(stoer().length === 1, '5a Ausfall nach Rumpfverlust: sofort');
+frisch(SA); lauf(SA, 3); uhr += 3000; lauf(SR, 5.2); ok(stoer().length === 1, '5a nach einer Pause der Daten ist „aus“ vergessen');
+frisch(SA); lauf(SA, 3); gib({ ...SR, schiff: 'TEST_Anderes' }); gleich(LEUCHTEN.bau(paket(SR).vehicle.state).shld, MAJ, '5a anderes Schiff: „aus“ vergessen');
+frisch({ ann: { wpn: OFF, thr: OFF } }); gib({ ann: { wpn: MAJ, thr: MAJ } }); gleich([LEUCHTEN.meld(paket({ ann: { wpn: MAJ, thr: MAJ } }).vehicle.state)].map(a => [a.wpn, a.thr])[0], [OFF, OFF], '5a auch Waffen und Triebwerke'); gib({ ann: { wpn: MIN } }); gleich(LEUCHTEN.meld(paket({ ann: { wpn: MIN } }).vehicle.state).wpn, MIN, '5a der gelbe Hinweis bleibt, wie das Spiel ihn meldet');
+
 // 5b Die Radarleuchte heißt „Radar erfasst uns“ (seit 5.21.2): gelb wie rot ein Hinweis mit Zähler, nie eine Störung
 for (const st of [MIN, MAJ]) { frisch(); gib({ ann: { radr: st } }); gleich([letzt().k, letzt().a, F.text(letzt())], ['radar', 0, 'Radar erfasst uns'], '5b Radar, ' + st); lauf({ ann: { radr: st } }, 30); gleich(arten(), ['start', 'radar'], '5b steht sie, bleibt es eine Zeile und wird keine Störung, ' + st); }
 frisch(); gib({ ann: { hit: MAJ } }); gib({ ann: { radr: MAJ } }); ok(stoer().length === 0, '5b auch nach einem Treffer keine Störung');
@@ -195,6 +206,11 @@ lauf({ waffen: [1, 0, 1, 1] }, 1.6); gleich([letzt().k, letzt().p, F.text(letzt(
 lauf({}, 2); gleich(letzt().k, 'waffen', '10 Sperrzeit vier Sekunden'); lauf({}, 3); gleich(letzt().k, 'waffenOk', '10 alle Waffen bereit');
 frisch({ waffen: null }); gib({ waffen: [0, 0] }); lauf({ waffen: [0, 0] }, 3); gleich(arten(), ['start'], '10 Waffen erscheinen erst später: stiller Anfang');
 frisch(); lauf({ waffen: [1, 0, 1, 1] }, 1.2); lauf({}, 1); gleich(arten(), ['start'], '10 eine gute Sekunde nicht bereit: keine Zeile, anderthalb Sekunden müssen es sein');
+{ const nav = { modus: 'NAVIGATION', waffen: [0, 0, 0, 0] }, W = () => F.e.filter(x => /^waffen/.test(x.k)).map(x => x.k); // im NAV-Modus ruht die Regel (seit 5.22.0)
+  frisch(); lauf(nav, 12); lauf({ waffen: [0, 0, 0, 0] }, .5); lauf({}, 6); gleich(W(), [], '10 im NAV-Modus nicht bereit: keine Zeile');
+  frisch(nav); lauf(nav, 12); lauf({}, 6); gleich(W(), [], '10 Aufzeichnung beginnt im NAV-Modus: auch keine Entwarnung');
+  frisch(nav); lauf(nav, 3); lauf({ waffen: [1, 0, 1, 1] }, 2); gleich(F.text(letzt()), 'Waffen: 1 von 4 nicht bereit', '10 zurück im SCM-Modus zählt sie wieder');
+  lauf(nav, 5); lauf({}, 3); gleich(W(), ['waffen', 'waffenOk'], '10 im SCM-Modus gemeldet, nach dem NAV-Modus bereit'); }
 
 // 11 Gegenmaßnahmen
 frisch(); gib({ cm: [23, 8] }); gib({ cm: [22, 8] }, 600); gib({ cm: [20, 8] }, 2000); gleich([arten(), letzt().p, F.text(letzt())], [['start', 'decoy'], [4, 20], 'Decoys ausgeworfen: 4, noch 20 an Bord'], '11 Decoys in einer Zeile');
