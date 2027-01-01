@@ -1,4 +1,4 @@
-# SC Cockpit 5.22.0
+# SC Cockpit 5.22.1
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -1008,8 +1008,9 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
 - **Wer meldet**: Auf dem Schirm spricht das Gerät. Eine Störung meldet „das Bordsystem“, eine Aktion lehnt „das
   System“ ab. Gemeint ist in beiden Fällen, was das Spiel meldet. Wo das Spiel etwas nicht meldet, steht „nicht
   erfasst“ oder „unbekannt“.
-- **Quantensprung**: Auf dem Blatt „Bahn“ fahren beim Ausrichten Sternstreifen aus der Bildmitte an, im Sprung laufen
-  sie voll. Ohne Sprung stehen die Sterne als Punkte.
+- **Quantensprung**: Auf dem Blatt „Bahn“ fahren beim Ausrichten feine Sternstreifen aus der Bildmitte an, im Sprung
+  werden sie länger und schneller. Ohne Sprung stehen die Sterne als Punkte. In der Mitte steht die Zielmarke, darunter
+  Ziel und Reststrecke.
 - **Raketenwarner**: Das Schiff steht fest im Fenster links. Die Blätter Kampf und Turret zeigen es deshalb nicht noch
   einmal, sondern einen Raketenwarner mit Suchstrahl und der eigenen Position in der Mitte. Die Richtung einer Rakete
   meldet das Spiel nicht.
@@ -1523,6 +1524,13 @@ Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „De
 und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
+
+
+## Neu in 5.22.1
+
+- **Ruhigerer Quantensprung in Typ-79-C.** Feine, kurze Sternstreifen statt langer, heller Strahlen, etwa halb so
+  schnell wie bisher. In der Mitte stehen nur noch die Zielmarke, das Ziel und die Reststrecke, und die Streifen enden
+  über den vier Kästen mit den Werten des Antriebs.
 
 
 ## Neu in 5.22.0
@@ -2993,6 +3001,10 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
     alle erkannt). Im Browser bleibt in jeder Ansicht bei 6,7 Sekunden Rot jede Meldung aus.
   - Die erfundenen Systemzeilen neben einer Störung und ihrer Entwarnung (`typ79/kulisse.cjs`, nur dieser Teil), die
     Tests des Programms und der Bau für Windows.
+
+- 5.22.1, ruhigerer Quantensprung in Typ-79-C: Bilder vom Ausrichten, vom Sprung und ohne Sprung. Das teilweise neu
+  gemalte Bild gleicht dem ganz neu gemalten, quer, hochkant und fein (`typ79/teilbild.cjs`, nur die Szenen mit
+  Quantum), und kein übersprungenes Bild fehlt (`typ79/ruhe.cjs`, nur dieser Teil).
 
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 

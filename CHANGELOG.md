@@ -5,6 +5,48 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.22.1 (01.01.2027), gegenüber 5.22.0 / compared with 5.22.0
+
+### Deutsch
+
+Der Quantensprung in Typ-79-C ist ruhiger.
+
+#### Geändert
+
+- Auf dem Blatt „Quantum“ ziehen statt langer, heller Strahlen feine, kurze Sternstreifen vorbei. Zur Mitte hin werden
+  sie zu Punkten, nur einzelne leuchten hell auf, und alle laufen etwa halb so schnell wie bisher.
+- In der Mitte steht nur noch die Zielmarke, darunter Ziel und Reststrecke. Die drei Kreise und das Schild „Im Sprung“
+  sind weg, den Zustand des Antriebs nennt weiter das Feld darunter.
+
+#### Behoben
+
+- Die Streifen schauten zwischen und unter den vier Kästen mit Ankunft, Antrieb, Spule und Eichung hervor. Sie enden
+  jetzt darüber.
+
+#### Gut zu wissen
+
+- Klassik und Leitstand sind unverändert. Geprüft ist das mit Beispieldaten, noch nicht mit dem echten Spiel.
+
+### English
+
+Quantum travel in Typ-79-C is calmer.
+
+#### Changed
+
+- On the sheet “Quantum” fine, short star streaks now pass by instead of long, bright rays. Toward the center they
+  shrink to dots, only a few light up brightly, and all of them move at about half the previous speed.
+- The center shows only the target marker, with destination and remaining distance below it. The three circles and the
+  sign “In quantum” are gone; the field below still names the state of the drive.
+
+#### Fixed
+
+- The streaks showed between and below the four boxes with arrival, drive, spool and calibration. They now end above
+  them.
+
+#### Good to know
+
+- Classic and Leitstand are unchanged. This was tested with sample data, not yet with the real game.
+
 ## 5.22.0 (01.01.2027), gegenüber 5.21.3 / compared with 5.21.3
 
 ### Deutsch
