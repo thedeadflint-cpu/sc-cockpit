@@ -23,12 +23,12 @@ Windows; views, profiles, trading and tablets work the same on Linux.
 
 There are three views:
 
-- **Classic**: the look from version 4 with free windows. It is the default.
-- **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
-  the classic view.
 - **Typ-79-C** (since 5.9, redrawn in 5.10): a flat panel in the style of old shipboard computers with 3D graphics
   of its own, fine and dense, meant for a large second monitor in landscape or portrait, in eleven color schemes.
   See “Typ 79 view”.
+- **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
+  the classic view.
+- **Classic**: the look from version 4 with free windows. It is the default.
 
 All show the same data. Classic and Leitstand can do the same; what Typ-79-C lacks is listed in its section.
 When it opens, the dashboard asks which view you want (see “Choosing a view”). The MFD view and Typ-79-B were

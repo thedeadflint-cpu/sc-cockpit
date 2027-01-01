@@ -23,11 +23,11 @@ Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gle
 
 Zur Wahl stehen drei Ansichten:
 
-- **Klassik**: die Optik aus Version 4 mit freien Fenstern. Sie ist die Vorgabe.
-- **Leitstand**: ein technisches Blatt mit Anlagenschema, dazu dieselben Fenster wie in der klassischen Ansicht.
 - **Typ-79-C** (seit 5.9, in 5.10 neu gezeichnet): ein Flachschirm im Stil alter Bordrechner mit eigener 3D-Grafik,
   fein und dicht, gedacht für einen großen zweiten Monitor, quer oder hochkant, in elf Farbschemata. Siehe
   „Bedienung: Typ 79“.
+- **Leitstand**: ein technisches Blatt mit Anlagenschema, dazu dieselben Fenster wie in der klassischen Ansicht.
+- **Klassik**: die Optik aus Version 4 mit freien Fenstern. Sie ist die Vorgabe.
 
 Alle zeigen dieselben Daten. Klassik und Leitstand können dasselbe; was Typ-79-C noch fehlt, steht in seinem
 Abschnitt. Beim Öffnen fragt das Dashboard, welche Ansicht es sein soll (siehe „Ansicht wählen“). Die MFD-Ansicht
