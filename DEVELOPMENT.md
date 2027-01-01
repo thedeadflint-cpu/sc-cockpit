@@ -75,7 +75,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
   and what version 2 cannot do yet are described in `quelltext/v2/LIESMICH.md` (short English version: `README.md`
   there).
 - Both versions share the common part of the page (`ui/gemeinsam.js`, `ui/umrisse.js`, trading, inventory, Discord).
-  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`, `FLUGSCHREIBER`) therefore also apply to Typ 79. A new
+  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `ENTWARNUNG`, `RISS`, `FLUGSCHREIBER`) therefore also apply to Typ 79. A new
   rule of this kind belongs there as well and not in a single view.
 - A new value, a new button or a new tab has to be entered separately in version 2 (`v2/daten/modell.js`,
   `v2/blatt/blaetter.js`). Nothing from the classic source appears there by itself.
@@ -136,6 +136,10 @@ messages, the program's log, the names of files, fields and switches, and the wo
   not `annunciators` directly. Another rule of this kind belongs there as well. The real game switches on the yellow
   weapons advisory even with weapons ready. It still stays as the game reports it: Basti decided that on 24 December
   2026.
+- Since 5.22.0 `LEUCHTEN` knows the start-up (`anlauf()`): in the real game a light goes from “off” to red first and then
+  to unremarkable when a system is switched on, for 4.9 to 6.7 seconds on the shield (five start-ups in the measurement
+  log of 31 December 2026 and 1 January 2027). For that time `meld` and `bau` return “off”. Red counts after `ANLAUF` (15
+  seconds), after a hit or hull loss in the last ten seconds, and always if “off” was not seen before. Yellow is untouched.
 - Since 5.21.2 the light `radr` is called “Radar lock on us” and is not a state of the ship's own radar. The game's
   schema only says “Radar / sensors”. In favor of this reading are a session in which the light came on again and
   again while everything on the ship worked, and two other projects that arrived at it independently (ScMon, pull
@@ -287,7 +291,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
     fault waits in `z.rot` until it has stood for `STEHT` (five seconds) and then enters the list with the time it
     began; `melde()` therefore inserts sorted by time. If a hit or hull loss is at most `SCHLAG` (ten seconds) ago, it
     is listed at once. Hydrogen only counts while `laeuft()` holds and it stays low for `TIEF` (three seconds).
-    `cmVoll` rests until `z.cmBis` (`SETZT`, five seconds after boarding).
+    Weapons that are not ready do not count in NAV mode (since 5.22.0). `cmVoll` rests until `z.cmBis` (`SETZT`, five seconds after boarding).
   - No all-clear without data, as in the views themselves (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     says for how long the game has been silent (menu and loading screen do not count as data). Above `STILLE` (ten
     seconds, the same limit as `LEUCHTEN.STILL`) the window shows the band “No data” (`.f-m.f-alt`) instead of the
@@ -356,6 +360,11 @@ messages, the program's log, the names of files, fields and switches, and the wo
   your own buttons stays without a warning) and shows only what `QWARN` returns. Both warnings have a switch in the
   section “Notices” in all views and are on by default. The sound for the banner (`ALARMTON.sprung`) follows the
   switch for the warning sounds.
+- `ENTWARNUNG` (also `gemeinsam.js`, since 5.22.0) decides when a reported fault is over. Every view calls
+  `ENTWARNUNG.neu(vs)` once per data packet after `LEUCHTEN.neu`, and `ENTWARNUNG.melde(k)` when it has actually reported
+  a red fault. The answer names the systems that are clear now. Waiting times and exceptions are described at the module.
+  Typ-79-C then lifts its 20-second lock for that system, so that a relapse is reported at once and an outdated
+  all-clear never stays. Switch `behoben` in all views, on by default.
 - Where the display is. Classic: window `idev` in Combat. In the templates it has a `"g"` instead of the 0 (window
   only on device ships, initially on there) and the missiles have an `"ng"` (initially on, initially off only on
   device ships); `isVis` and `visWahl` evaluate that, and the player's own choice takes precedence. Leitstand: tab
@@ -722,7 +731,7 @@ reviewer and approval). The attestation step and its verification run on GitHub 
 
 **JavaScript tests.** Since 30.12.2026 the tests that need neither a browser nor the game run on every push
 (`pruefen.yml`) and before every version is built (`version.yml`): reduced combat view, damage on the ship picture,
-pre-flight check, flight recorder and its counter-check. Both workflows call `bash pruefwerkzeug/regeln.sh`; it needs only
+pre-flight check, all-clear, flight recorder and its counter-check. Both workflows call `bash pruefwerkzeug/regeln.sh`; it needs only
 Node and about 20 seconds. A new tool without a browser belongs in the list there, otherwise the run turns red. The tests
 with a browser and the rebuilt game are still run by hand.
 

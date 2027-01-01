@@ -73,7 +73,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Module ohne Bündler, eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Leistung, Prüfwerkzeuge und was
   Version 2 noch nicht kann, stehen in `quelltext/v2/LIESMICH.md`.
 - Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
-  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `RISS`, `FLUGSCHREIBER`), gelten damit auch für Typ 79.
+  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `ENTWARNUNG`, `RISS`, `FLUGSCHREIBER`), gelten damit auch für Typ 79.
   Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
 - Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
   (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
@@ -131,6 +131,10 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   nimmt `LEUCHTEN.meld` und nicht `annunciators` direkt. Eine weitere Regel dieser Art gehört ebenfalls dorthin. Den
   gelben Hinweis der Waffen schaltet das echte Spiel auch bei bereiten Waffen. Er bleibt trotzdem stehen, wie das
   Spiel ihn meldet: So hat es Basti am 24.12.2026 entschieden.
+- Seit 5.22.0 kennt `LEUCHTEN` den Anlauf (`anlauf()`): Im echten Spiel geht eine Leuchte beim Einschalten von „aus“ erst
+  auf Rot und dann auf unauffällig, am Schild 4,9 bis 6,7 Sekunden lang (fünf Anläufe im Messprotokoll vom 31.12.2026
+  und 01.01.2027). Solange geben `meld` und `bau` „aus“ zurück. Rot zählt nach `ANLAUF` (15 Sekunden), nach einem Treffer
+  oder Rumpfverlust in den letzten zehn Sekunden und immer, wenn „aus“ vorher nicht zu sehen war. Gelb bleibt unberührt.
 - Die Leuchte `radr` heißt seit 5.21.2 „Radar erfasst uns“ und ist kein Zustand des eigenen Radars. Das Schema des
   Spiels sagt nur „Radar / sensors“. Für die Lesart sprechen eine Runde, in der die Leuchte immer wieder kam und am
   Schiff alles ging, und zwei fremde Projekte, die sie unabhängig davon so gedeutet haben (ScMon, Pull Request 18, und
@@ -282,7 +286,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
     Störung wartet in `z.rot`, bis sie `STEHT` (fünf Sekunden) steht, und kommt dann mit der Zeit ihres Beginns in die
     Liste; `melde()` fügt darum nach der Zeit sortiert ein. Liegt ein Treffer oder Rumpfverlust höchstens `SCHLAG`
     (zehn Sekunden) zurück, kommt sie sofort. Der Wasserstoff zählt nur, solange `laeuft()` gilt und er `TIEF` (drei
-    Sekunden) unten bleibt. `cmVoll` ruht bis `z.cmBis` (`SETZT`, fünf Sekunden nach dem Einsteigen).
+    Sekunden) unten bleibt. Nicht bereite Waffen zählen im NAV-Modus nicht (seit 5.22.0). `cmVoll` ruht bis `z.cmBis` (`SETZT`, fünf Sekunden nach dem Einsteigen).
   - Ohne Daten keine Entwarnung, wie in den Ansichten selbst (`LEUCHTEN.alt`, `datenAlt()`): `FLUGSCHREIBER.still(jetzt)`
     nennt, wie lange das Spiel schon schweigt (Menü und Ladebild zählen nicht als Daten). Über `STILLE` (zehn
     Sekunden, dieselbe Frist wie `LEUCHTEN.STILL`) zeigt das Fenster statt des Warnbands „Rakete im Anflug“ das Band
@@ -350,6 +354,11 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   (ein Abbruch kurz nach einer eigenen Taste bleibt ohne Warnung) und zeigt nur, was `QWARN` zurückgibt. Beide Warnungen
   haben in allen Ansichten einen Schalter im Abschnitt „Hinweise“ und sind ab Werk an. Der Ton zum Banner
   (`ALARMTON.sprung`) folgt dem Schalter für die Warntöne.
+- `ENTWARNUNG` (ebenfalls `gemeinsam.js`, seit 5.22.0) sagt, wann eine gemeldete Störung vorbei ist. Jede Ansicht ruft
+  `ENTWARNUNG.neu(vs)` einmal je Datenpaket nach `LEUCHTEN.neu` und `ENTWARNUNG.melde(k)`, wenn sie eine rote Störung
+  wirklich gemeldet hat. Die Antwort nennt die Anlagen, für die jetzt Entwarnung gilt. Fristen und Ausnahmen stehen am
+  Baustein. Typ-79-C hebt danach die Sperre von 20 Sekunden für diese Anlage auf, damit ein Rückfall sofort wieder
+  gemeldet wird und nie eine überholte Entwarnung stehen bleibt. Schalter `behoben` in allen Ansichten, ab Werk an.
 - Wo die Anzeige steht. Klassik: Fenster `idev` in Kampf. In den Vorlagen steht dafür statt der 0 ein `"g"` (Fenster
   nur auf Geräteschiffen, dort anfangs an) und bei den Raketen ein `"ng"` (anfangs an, nur auf Geräteschiffen anfangs
   aus); `isVis` und `visWahl` werten das aus, eine eigene Wahl des Spielers geht vor. Leitstand: Reiter `inter` hinter
@@ -720,7 +729,7 @@ Prüfer und Freigabe). Der Schritt zur Bescheinigung und ihre Nachprüfung laufe
 
 **JavaScript-Prüfungen.** Seit dem 30.12.2026 laufen die Prüfungen, die weder Browser noch Spiel brauchen, bei jedem Push
 (`pruefen.yml`) und vor dem Bau jeder Version (`version.yml`) mit: reduzierte Kampfansicht, Schaden am Schiffsbild,
-Vorflugcheck, Flugschreiber und seine Gegenprobe. Beide Abläufe rufen `bash pruefwerkzeug/regeln.sh` auf, es braucht nur
+Vorflugcheck, Entwarnung, Flugschreiber und seine Gegenprobe. Beide Abläufe rufen `bash pruefwerkzeug/regeln.sh` auf, es braucht nur
 Node und rund 20 Sekunden. Ein neues Werkzeug ohne Browser gehört dort in die Liste, sonst wird der Lauf rot. Die
 Prüfungen mit Browser und nachgebautem Spiel laufen weiter von Hand.
 

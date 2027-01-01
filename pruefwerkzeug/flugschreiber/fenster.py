@@ -60,7 +60,7 @@ SUCHE = """() => { const c = document.getElementById('bild'), q = c.getBoundingC
 TRIFFT = """o => { const c = document.getElementById('bild'), E = TYP79.engine;
   c.dispatchEvent(new PointerEvent('pointermove', {clientX: o.x, clientY: o.y, pointerType: 'mouse', bubbles: true}));
   const s = E.schwebt; c.dispatchEvent(new PointerEvent('pointerleave', {}));
-  return !!s && s.id === 'knopf-flug'; }"""
+  return !!s && s.id === 'knopf-flug' && !TYP79.regie.totLauf; }"""
 # Typ-79-C schreibt seine Knöpfe auf den Schirm: Die Probe schreibt mit, welche Texte die Seite zeichnet.
 GEMALT = """(() => { const L = window.__gemalt = new Set();
   for (const K of [self.CanvasRenderingContext2D, self.OffscreenCanvasRenderingContext2D]) { if (!K) continue;
@@ -146,10 +146,12 @@ class Probe:
         l, ok = await self.bis(lambda l: any(re.search(muster, t) for t in l["e"]), sekunden)
         return ok, l
 
-    async def knopf(self, geduld=25):
+    async def knopf(self, geduld=45):
         """Öffnet den Flugschreiber mit dem Knopf der Ansicht, mit der echten Maus. Antwort: ob der Knopf zu treffen war.
         Typ-79-C zeichnet den Knopf auf den Schirm. Nach einem Tod bleibt der Schirm dunkel, bis das Spiel wieder Leben meldet, und
-        schaltet dann neu ein: So lange ist dort nichts zu treffen, auch dieser Knopf nicht. Darauf wartet die Probe."""
+        schaltet dann neu ein: So lange ist dort nichts zu treffen, auch dieser Knopf nicht. Darauf wartet die Probe.
+        Sie wartet das Ende der Todesszene ab (totLauf): Ohne Grafikkarte dauert die Szene doppelt so lang, und ein Klick, bei dem der
+        Schirm zwischen Drücken und Loslassen dunkel wird, löst zu Recht nichts aus."""
         if self.name in KNOPF:
             await self.pg.click(KNOPF[self.name])
             return True

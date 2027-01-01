@@ -21,7 +21,7 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Radar, Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, ruck: true, kulisse: true, farbe: 'tuerkis',
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, behoben: true, ruck: true, kulisse: true, farbe: 'tuerkis',
   krissel: 'voll', puls: true, bildrate: 30, abwehr: true, wartung: 'zone', schaden: 'voll' };
 // Krisseln des Bildschirms in drei Stufen: Stärke von Rauschen und Korn. Nur „voll“ flimmert auch in der Helligkeit (kern/roehre.js, leuchte).
 const KRISSEL = { voll: 1, halb: 0.4, aus: 0 };
@@ -129,7 +129,8 @@ export class Regie {
   }
   // Kurze Rückmeldung in der Meldezeile des Geräts (vier Sekunden)
   kurz(text, art) { this.meldung = { t: gross(text), art: art || '', bis: this.uhr() + 4000 }; }
-  banner(titel, text, art, ms) { this.zeitBanner = { titel, text, art, bis: this.uhr() + ms }; }
+  // art: 'rot', 'warn' oder 'gut' (Entwarnung, in der Farbe des Schemas). klein: schmale Zeile statt Banner über der Grafik
+  banner(titel, text, art, ms, klein) { this.zeitBanner = { titel, text, art, klein: !!klein, bis: this.uhr() + ms }; }
   stoere(staerke, sek) { if (!RUHIG.matches) for (const r of this.akt.roehren) r.stoerung(staerke, sek); }
 
   /* ---------------------------------------------------------------- Daten vom Programm */
@@ -196,7 +197,8 @@ export class Regie {
         TON.abbruch(); this.stoere(1, 0.5); this.melde([{ t: U(x[0]), u: true, k: 'rot', halt: 200 }, { t: x[1], k: 'rot' }]);
       }
       if (w.nav && fz) { const x = QWARN.navText(); if (x) { TON.hinweis(); this.melde([{ t: U(x[0]), u: true, k: 'warn', halt: 200 }, { t: x[1], k: 'warn' }]); } }
-      if (fz) {
+      if (!fz) ENTWARNUNG.leer();
+      else {
         if (M.fz && M.gelandet !== null && W.gelandet !== M.gelandet) this.melde(U(W.gelandet ? 'Gelandet' : 'Abgehoben') + '.');
         // Vorflugcheck offen: Banner und Laufschrift nennen die roten Zeilen, einmal beim Abheben
         if (vf) { const titel = U('Vorflugcheck offen'); TON.hinweis(); this.banner(titel, VORFLUG.kurz(vf.zeilen) + '.', 'warn', 7000); this.melde([{ t: titel, u: true, k: 'warn', halt: 200 }, ...vf.zeilen.map(x => ({ t: U(x.n) + ' ' + U(x.w), k: 'rot', halt: 120 }))]); }
@@ -212,12 +214,24 @@ export class Regie {
         }
         // Ein fremdes Radar erfasst uns: ein Hinweis, höchstens alle 20 Sekunden
         if (W.leuchten.radr && !M.radar && jetzt > (this.ruhe.radr || 0)) { this.ruhe.radr = jetzt + 20000; TON.hinweis(); this.melde(U('Radar erfasst uns') + '.', 'warn'); }
+        /* Eine gemeldete Störung ist vorbei (Regel: ENTWARNUNG im gemeinsamen Teil der Seite): eine schmale Zeile unter der Grafik und die
+           Laufschrift, beides in der Farbe des Schemas. Sie löst den Banner der behobenen Störung ab, aber keinen anderen. Danach darf
+           dieselbe Anlage sofort wieder warnen. */
+        const gut = ENTWARNUNG.neu(f.vehicle && f.vehicle.state);
+        if (gut.length && E.behoben !== false) {
+          for (const g of gut) this.ruhe[g.k] = 0;
+          const namen = x => x.map(g => BAUTEILE.find(b => b[0] === g.k)[1]()).join(', '), gelb = gut.filter(g => g.gelb), zb = this.zeitBanner;
+          const viele = gut.length > 3 ? namen(gut.slice(0, 2)) + ', +' + (gut.length - 2) : '';   // die schmale Zeile nennt höchstens drei Namen
+          const titel = UF('Störung behoben: {0}', namen(gut)), text = gelb.length ? UF('Ein Hinweis bleibt: {0}', namen(gelb)) + '.' : U('Das Bordsystem meldet hier keine Störung mehr.');
+          TON.druck(true); if (!zb || this.uhr() >= zb.bis || gut.some(g => g.k === zb.stoerung)) this.banner(viele ? UF('Störung behoben: {0}', viele) : titel, text, 'gut', 5200, true);
+          this.melde([{ t: titel, u: true, k: 'hell', halt: 200 }, { t: text }]);
+        }
         // Störung oder Hinweis an einem Bauteil: höchstens alle 20 Sekunden je Bauteil
         for (const [k, name] of BAUTEILE) {
           const st = W.leuchten[k], vor = M.leuchten[k] || 0; if (st === vor) continue;
           if (st > vor && jetzt > (this.ruhe[k] || 0)) {
             this.ruhe[k] = jetzt + 20000;
-            if (st === 2) { const titel = UF('Störung: {0}', name()), text = U('Das Bordsystem meldet eine Störung an diesem Bauteil.'); TON.alarm(); this.stoere(0.7, 0.35); this.banner(titel, text, 'rot', 5200); this.melde([{ t: titel, u: true, k: 'rot', halt: 200 }, { t: text, k: 'rot' }]); }
+            if (st === 2) { const titel = UF('Störung: {0}', name()), text = U('Das Bordsystem meldet eine Störung an diesem Bauteil.'); TON.alarm(); this.stoere(0.7, 0.35); this.banner(titel, text, 'rot', 5200); this.zeitBanner.stoerung = k; ENTWARNUNG.melde(k); this.melde([{ t: titel, u: true, k: 'rot', halt: 200 }, { t: text, k: 'rot' }]); }
             else { TON.hinweis(); this.melde(UF('Hinweis: {0}', name()) + '.', 'warn'); }
           }
         }

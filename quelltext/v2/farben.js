@@ -1,5 +1,5 @@
 /* Farbschemata des Flachschirms Typ-79-C, wählbar unter Optionen, Darstellung (seit 5.10.2). Türkis ist die Farbe ab Werk und
-   unverändert der Stand bis 5.10.1. Die zehn anderen sind daraus abgeleitet.
+   unverändert der Stand bis 5.10.1. Die elf anderen sind daraus abgeleitet.
 
    Ein Schema besteht aus zehn Rollen, von der hellsten zur dunkelsten: weiss (Glanzlichter, gedrückte Stellen), hell (Werte),
    klar (Namen, normale Schrift), satt (Rahmen und kräftige Linien), mittel (Beschriftung, die erfundenen Systemzeilen), matt
@@ -14,12 +14,16 @@
      Schema in Gelb, Bernstein, Orange oder Rot, und jedes Schema hält Abstand zu beiden Farben.
    - Klassik lehnt sich an die klassische Ansicht an: deren Cyan (#52d9ff) für Schrift und Rahmen, fast weiße Werte,
      graublaue Beschriftung.
+   - Hornet (seit 5.22.0) lehnt sich an das Cockpit der Anvil F7A Hornet Mk II an. Die Farbtöne sind an einem Bild aus dem Spiel gemessen:
+     helles Mint für Werte, Schrift und Rahmen (dort #b1fedd und #3bf2a6), gedämpftes Stahlblau für Beschriftung und feine Linien (dort
+     #39737a), blaugraues Restleuchten wie auf ihren Bildschirmen (dort #2c494f). Die Helligkeit je Rolle folgt der ersten Regel.
    Die Namen stehen deutsch hier und werden wie alle Texte der Optionen übersetzt (i18n/en.json, en_typ79.json). */
 export const ROLLEN = ['weiss', 'hell', 'klar', 'satt', 'mittel', 'matt', 'dunkel', 'fein', 'flaeche', 'tinte'];
 const S = (id, name, farben, grund, licht) => ({ id, name, f: Object.fromEntries(farben.split(' ').map((h, i) => [ROLLEN[i], '#' + h])), grund: '#' + grund, licht: '#' + licht });
 export const SCHEMATA = [
   S('tuerkis', 'Türkis', 'e9fffb a8ffee 56ecd2 2cc4ae 1e9486 176e64 0e453f 0a2f2b 1b8779 021412', '0b3530', '5ff2d6'),
   S('klassik', 'Klassik', 'f5fcff d9f3ff 8ce1fe 34bee5 5d8aa4 46667b 184159 122c3e 23839e 091219', '173143', 'a0e5fe'),
+  S('hornet', 'Hornet', 'ecfff4 c1fcdb 86e9ba 46c58b 598c92 40696f 2a4145 1b2c30 3a8668 081311', '183338', '86efc0'),
   S('gruen', 'Grün', 'ecfff0 bdfecc 72ee96 51c575 3d9558 2c6f41 1b4528 12301b 36884f 051509', '14351e', '79f39c'),
   S('limette', 'Limette', 'f3fdeb d5fbb4 aee678 8cbe58 698f41 4d6b30 30421d 202e13 5f823a 0c1305', '253316', 'b4ec7d'),
   S('blau', 'Blau', 'f8fbff d2e3fe 8fbafd 6ca4fc 4c84db 3862a3 223d68 162a47 4578c9 061122', '1a2f50', '97bffd'),

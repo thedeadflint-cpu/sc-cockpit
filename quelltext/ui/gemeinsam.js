@@ -348,26 +348,47 @@ const PLATZ = {
 // alles ging, und zwei andere Projekte, die sie unabhängig davon so gedeutet haben. Belegt ist sie erst, wenn das Messprotokoll
 // einen Kampf mit den Leuchten zeigt (Zeile „leuchten“). Die Lampenreihen zeigen die Leuchte weiter, wie das Spiel sie meldet.
 // Wo es um den Zustand des Schiffs geht (Schiffsbild, Anlagen, Wartung, Vorflugcheck, Flugschreiber), zählt sie nicht als Defekt.
+// Seit 5.22.0 gilt der Anlauf: Schaltet das Schiff eine Anlage ein, geht ihre Leuchte im echten Spiel von „aus“ erst auf Rot und dann
+// auf unauffällig, am Schild 4,9 bis 6,7 Sekunden lang, sonst meist einen Augenblick. Das ist kein Defekt. Solange gilt die Anlage
+// weiter als „aus“. Rot zählt, wenn es ANLAUF lang steht oder wenn in den letzten SCHLAG ms ein Treffer oder Rumpfverlust lag. Wer
+// „aus“ nicht gesehen hat (erstes Paket, anderes Schiff, Pause der Daten), lässt Rot sofort gelten. Gelb bleibt, wie es kommt.
 const LEUCHTEN = {
   nach: 3000, bis: 0, schubRuht: false, t: 0, STILL: 10000,
+  ANLAGEN: ['pwr', 'cool', 'thr', 'wpn', 'shld', 'qdrv'], ANLAUF: 15000, SCHLAG: 10000, PAUSE: 2000,
+  aus: {}, an: {}, cls: '', hp: null, schlag: 0, // aus: Anlagen, deren Leuchte zuletzt „aus“ war. an: seit wann eine davon rot anläuft
   alt() { return this.t > 0 && performance.now() - this.t > this.STILL; }, // das letzte Datenpaket ist älter als zehn Sekunden
   neu(vs) { // einmal je Datenpaket
     const m = vs && vs.masterMode ? String(vs.masterMode.mode || '') : '', q = vs && vs.quantumTravel ? String(vs.quantumTravel.state || '') : '', jetzt = performance.now();
-    this.t = jetzt;
+    this.anlauf(vs, jetzt); this.t = jetzt;
     const nav = /NAVIGATION$/.test(m) || /(ALIGNING|TRAVELING)$/.test(q);
     if (nav) this.bis = jetzt + this.nach; else if (!vs) this.bis = 0;
     this.schubRuht = nav || jetzt < this.bis;
+  },
+  anlauf(vs, jetzt) {
+    const a = vs && vs.annunciators || {}, cls = vs ? String(vs.className || '') : '', hp = vs && Number.isFinite(vs.health) ? vs.health : null;
+    if (cls !== this.cls) { this.cls = cls; this.hp = null; this.schlag = 0; this.aus = {}; this.an = {}; }
+    else if (jetzt - this.t > this.PAUSE) { this.aus = {}; this.an = {}; }
+    if (/MINOR|MAJOR/.test(String(a.hit || '')) || (hp !== null && this.hp !== null && hp < this.hp)) this.schlag = jetzt;
+    this.hp = hp;
+    const getroffen = this.schlag > 0 && jetzt - this.schlag < this.SCHLAG;
+    for (const k of this.ANLAGEN) {
+      const s = String(a[k] || '');
+      if (/OFF$/.test(s)) { this.aus[k] = true; delete this.an[k]; }
+      else if (/MAJOR/.test(s) && this.aus[k] && !getroffen) { if (this.an[k] === undefined) this.an[k] = jetzt; if (jetzt - this.an[k] >= this.ANLAUF) { delete this.aus[k]; delete this.an[k]; } }
+      else if (s) { delete this.aus[k]; delete this.an[k]; }
+    }
   },
   // Erfasst uns gerade ein fremdes Radar?
   erfasst(vs) { const a = this.meld(vs); return !!a && /MINOR|MAJOR/.test(String(a.radr || '')); },
   // Die Leuchten als Zustand der Anlagen: wie meld, nur sagt „radr“ dann allein, ob das Radar aus ist
   bau(vs) { const a = this.meld(vs); return a && /MINOR|MAJOR/.test(String(a.radr || '')) ? Object.assign({}, a, {radr: 'ANNUNCIATOR_STATE_NOMINAL'}) : a; },
   // Die Leuchten des Fahrzeugs für die Anzeige: wie gesendet, nur „thr“ ist unauffällig, solange die Triebwerksmeldungen ruhen
-  // und „misl“, sobald das Spiel zehn Sekunden schweigt
+  // und „misl“, sobald das Spiel zehn Sekunden schweigt. Eine Anlage, die gerade rot anläuft, gilt noch als „aus“
   meld(vs) {
     const a = vs && vs.annunciators; if (!a) return null;
     const thr = this.schubRuht && /MINOR|MAJOR/.test(String(a.thr || '')), msl = /MINOR|MAJOR/.test(String(a.misl || '')) && this.alt();
-    return thr || msl ? Object.assign({}, a, thr ? {thr: 'ANNUNCIATOR_STATE_NOMINAL'} : null, msl ? {misl: 'ANNUNCIATOR_STATE_NOMINAL'} : null) : a;
+    const an = {}; for (const k in this.an) if (/MAJOR/.test(String(a[k] || ''))) an[k] = 'ANNUNCIATOR_STATE_OFF';
+    return thr || msl || Object.keys(an).length ? Object.assign({}, a, an, thr ? {thr: 'ANNUNCIATOR_STATE_NOMINAL'} : null, msl ? {misl: 'ANNUNCIATOR_STATE_NOMINAL'} : null) : a;
   }
 };
 
@@ -743,6 +764,39 @@ const ABWEHR = {
     if (!hatD && !hatN) return bekannt ? 'Keine Gegenmaßnahmen mehr: ausweichen und Deckung suchen.' : stufe === 2 ? 'Täuschkörper auswerfen und Kurs hart ändern.' : 'Täuschkörper bereithalten.';
     if (stufe !== 2) return 'Täuschkörper bereithalten.';
     return hatN && hatD ? 'Noise setzen, Decoys auswerfen, quer zur Rakete boosten.' : hatN ? 'Noise setzen und quer zur Rakete boosten.' : 'Decoys auswerfen und quer zur Rakete boosten.';
+  }
+};
+/* Entwarnung nach einer Störung (seit 5.22.0): Hat eine Ansicht eine rote Störung an einer Anlage gemeldet und ist sie vorbei, sagt
+   sie auch das. Eine Regel für alle Ansichten, abschaltbar in den Optionen unter „Hinweise“.
+   - melde(k): Die Ansicht hat die Störung der Anlage k gerade gemeldet. Nur darauf folgt eine Entwarnung.
+   - neu(vs): einmal je Datenpaket, nach LEUCHTEN.neu(). Antwort: die Anlagen, für die jetzt Entwarnung gilt, je {k, gelb}. gelb: Die
+     Leuchte steht noch auf Hinweis. Die Waffen meldet das Spiel auch bei bereiten Waffen gelb, darum zählt das Ende der Störung.
+   Vorbei ist eine Störung, wenn die Leuchte HALT lang nicht mehr rot ist und die Anlage läuft. Abgeschaltet heißt nicht behoben: Dann
+   wartet die Entwarnung, bis sie wieder läuft. Dasselbe gilt für die Triebwerke, solange ihre Meldungen ruhen (LEUCHTEN.schubRuht), und
+   nach einer Pause der Daten zählt die Zeit von vorn. Kommt eine Störung binnen RUECKFALL nach der Entwarnung wieder, muss die Anlage
+   danach LANG ruhig bleiben: Eine flackernde Leuchte meldet so nicht im Wechsel. Anlagen, die fast zugleich wieder laufen, kommen
+   zusammen. Aussteigen und ein anderes Schiff löschen alles. */
+const ENTWARNUNG = {
+  HALT: 3000, LANG: 20000, RUECKFALL: 60000, PAUSE: 2000, ZUGLEICH: 1000,
+  offen: new Map(), ruhig: {}, cls: '', t: 0,
+  leer() { this.offen.clear(); this.ruhig = {}; this.cls = ''; this.t = 0; },
+  melde(k) { const jetzt = performance.now(), o = this.offen.get(k); if (o) o.seit = 0; else this.offen.set(k, {seit: 0, halt: jetzt - this.ruhig[k] < this.RUECKFALL ? this.LANG : this.HALT}); },
+  neu(vs) {
+    const jetzt = performance.now(), cls = vs ? String(vs.className || '') : '';
+    if (!vs || cls !== this.cls) { this.leer(); this.cls = cls; }
+    const pause = jetzt - this.t > this.PAUSE; this.t = jetzt;
+    if (!this.offen.size) return [];
+    const a = LEUCHTEN.bau(vs) || {}, p = vs.power || {}; let reif = false;
+    for (const [k, o] of this.offen) {
+      const s = String(a[k] || ''), laeuft = /NOMINAL|MINOR/.test(s) && p[SCHADEN.STROM[k]] !== false && !(k === 'thr' && LEUCHTEN.schubRuht);
+      o.gelb = /MINOR/.test(s);
+      if (!laeuft) o.seit = 0; else if (!o.seit || pause) o.seit = jetzt;
+      if (o.seit && jetzt - o.seit >= o.halt) reif = true;
+    }
+    if (!reif) return [];
+    const aus = [];
+    for (const [k, o] of this.offen) if (o.seit && jetzt - o.seit >= (o.halt > this.HALT ? o.halt : this.ZUGLEICH)) { aus.push({k, gelb: o.gelb}); this.offen.delete(k); this.ruhig[k] = jetzt; }
+    return aus;
   }
 };
 /* Nachfrage „Gelandet. Wartung?“: Nach der Landung zeigt die Ansicht, was dem Schiff fehlt. Eine Regel für alle Ansichten.

@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.3
+# SC Cockpit 5.22.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -24,7 +24,7 @@ Windows geschrieben; Bedienung, Profile, Trading und Tablet sind unter Linux gle
 Zur Wahl stehen drei Ansichten:
 
 - **Typ-79-C** (seit 5.9, in 5.10 neu gezeichnet): ein Flachschirm im Stil alter Bordrechner mit eigener 3D-Grafik,
-  fein und dicht, gedacht für einen großen zweiten Monitor, quer oder hochkant, in elf Farbschemata. Siehe
+  fein und dicht, gedacht für einen großen zweiten Monitor, quer oder hochkant, in zwölf Farbschemata. Siehe
   „Bedienung: Typ 79“.
 - **Leitstand**: ein technisches Blatt mit Anlagenschema, dazu dieselben Fenster wie in der klassischen Ansicht.
 - **Klassik**: die Optik aus Version 4 mit freien Fenstern. Sie ist die Vorgabe.
@@ -479,6 +479,19 @@ die Nachfrage nach der Landung dazu still, auch noch drei Sekunden nach dem Umsc
 erscheint also, sobald du in den SCM-Modus schaltest. „Triebwerke aus“ steht immer da. Fahrzeuge ohne Flugmodus
 zeigen die Meldungen wie bisher.
 
+**Störung behoben.** Hat eine Ansicht eine rote Störung an Energie, Kühlung, Triebwerken, Waffen, Schildgeneratoren
+oder Quantumantrieb gemeldet, sagt sie seit 5.22 auch, wenn sie vorbei ist: „Störung behoben: Schildgeneratoren“.
+Klassik und Leitstand zeigen dafür eine Meldung und schreiben eine Zeile in die Liste der Schäden. Typ-79-C zeigt eine
+schmale Zeile unter der Grafik, schreibt es in die Laufschrift und gibt bei eingeschalteten Tönen einen kurzen Ton.
+- Die Entwarnung kommt, wenn das Spiel drei Sekunden lang keine Störung mehr meldet und die Anlage läuft. Eine
+  abgeschaltete Anlage gilt nicht als behoben, die Meldung wartet dann. Triebwerke zählen nur im SCM-Modus.
+- Steht die Leuchte noch auf Gelb, heißt es dazu „Ein Hinweis bleibt: Waffen“. Die Waffen meldet das Spiel oft gelb,
+  obwohl sie bereit sind.
+- Kommt dieselbe Störung binnen einer Minute wieder, muss die Anlage danach zwanzig Sekunden ruhig bleiben. So meldet
+  eine flackernde Leuchte nicht im Wechsel. Aussteigen oder ein anderes Schiff löschen offene Entwarnungen.
+- Zu gelben Hinweisen gibt es keine Entwarnung. Abschalten: Optionen, Hinweise, „Entwarnung, wenn eine Störung
+  behoben ist“.
+
 **Radar erfasst uns.** Die Leuchte RADR beschreibt das Spiel nur mit „Radar / sensors“. Bis 5.21.1 galt sie hier als
 Zustand deines eigenen Radars, und es erschien „Störung: Radar“, obwohl am Schiff alles ging. Sehr wahrscheinlich heißt
 sie etwas anderes: Ein fremdes Radar hat dich erfasst. Seit 5.21.2 steht sie so in allen drei Ansichten: Die Lampe
@@ -672,7 +685,10 @@ Salven kommt, wächst zu einer Zeile zusammen, etwa „Trefferwarnung, 4-mal“.
   Beobachtung auch, wenn nichts fehlt, etwa bei den Waffen. Sie stehen darum nicht in der Liste.
 - „Radar erfasst uns“ ist keine Störung: So liest SC Cockpit seit 5.21.2 die Leuchte RADR, siehe „Radar erfasst
   uns“. Mehrere Male mit höchstens zwanzig Sekunden dazwischen sind eine Zeile („Radar erfasst uns, 3-mal“).
-- Beim Hochfahren und beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung steht darum erst in der
+- Im NAV-Modus zählen nicht bereite Waffen nicht: Dort meldet das Spiel sie so, ohne dass etwas fehlt (seit 5.22).
+- Eine Anlage, die gerade einschaltet, leuchtet im Spiel erst rot, das Schild bis zu sieben Sekunden. Sie gilt so lange
+  als „aus“, höchstens fünfzehn Sekunden und nicht nach einem Treffer (seit 5.22, in allen Ansichten).
+- Beim Umschalten der Energie leuchten Anlagen kurz rot. Eine Störung steht darum erst in der
   Liste, wenn sie fünf Sekunden anhält, dann mit der Uhrzeit ihres Beginns. Nach einem Treffer oder Rumpfverlust in
   den letzten zehn Sekunden steht sie sofort da (seit 5.21.1).
 - Der Wasserstoff zählt nur, wenn Kraftwerk und Triebwerke laufen und der Wert drei Sekunden unten bleibt: Mit
@@ -740,7 +756,7 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Darstellung | Farbe (Klassik) oder Farbschema, Güte der Grafik, Auflösung und Kantenglättung (Typ-79-C), dann Bildrate, „Sparsam einstellen“, „Schaden am Schiffsbild“ (Aus, Nur Anlagen, Anlagen und Trefferseite), Töne und „Vollbild umschalten“ |
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
-| Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
+| Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, „Entwarnung, wenn eine Störung behoben ist“ (siehe „Störung behoben“), Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
 | Vorflugcheck | „Vorflugcheck am Boden“ (ab Werk an), „Hinweis beim Abheben mit roter Zeile“, je Zeile ein Schalter, je Wert die Grenzen „gelb ab“ und „rot ab“ mit „Grenzen zurücksetzen“, dazu die Liste „Gemerktes Soll“ mit „Dieses Soll vergessen“. Siehe „Vorflugcheck“ |
 | Flugschreiber | „Flugschreiber öffnen“, Dauer der Aufzeichnung (1, 5 oder 10 Minuten), „Nach dem Tod einblenden“, „Aufzeichnung leeren“, siehe „Flugschreiber“ |
 | Testfunktionen | neu und am echten Spiel noch nicht erprobt: „Reduzierte Kampfansicht“ (seit 5.19 ab Werk an; ausgeschaltet zeigen Kampf und Turret die gewohnte Ansicht) und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
@@ -891,7 +907,7 @@ Zustände (gelandet, zu Fuß, Störung, ohne Spiel) habe ich daraus abgeleitet.
 ## Bedienung: Typ 79 (Version 2)
 
 Typ-79-C ist ein Flachschirm im Stil alter Bordrechner: schmaler Rahmen, türkise Schrift auf Schwarz, feine
-Technikgrafik. Statt Türkis stehen zehn weitere Farbschemata zur Wahl (Optionen, Darstellung). Er ist Version 2 der Oberfläche und steht neben Klassik und Leitstand. Gezeichnet ist er für einen
+Technikgrafik. Statt Türkis stehen elf weitere Farbschemata zur Wahl (Optionen, Darstellung). Er ist Version 2 der Oberfläche und steht neben Klassik und Leitstand. Gezeichnet ist er für einen
 großen Bildschirm, also einen zweiten Monitor ab Full HD, quer oder hochkant. Bedient wird auf dem Schirm. Die zwei
 anderen Geräte der Reihe, Typ-79-A mit grüner Bildröhre und Typ-79-B mit vier Bildröhren, gibt es nicht mehr.
 
@@ -999,7 +1015,8 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
   meldet das Spiel nicht.
 - **Banner**: „Rakete im Anflug“ (rot, das ganze Bild wird rot und pulsiert im Sekundentakt), „Rakete erfasst uns“
   (schmale gelbe Zeile), „Quantensprung abgebrochen“, eine Störung an Energie, Waffen, Triebwerken,
-  Schildgeneratoren, Kühlung oder Quantumantrieb und die Warnung bei Bergbau oder Bergung ohne Energie. Dazu
+  Schildgeneratoren, Kühlung oder Quantumantrieb und die Warnung bei Bergbau oder Bergung ohne Energie. Ist eine
+  Störung vorbei, folgt eine schmale Zeile in der Farbe des Schemas (seit 5.22, abschaltbar). Dazu
   leuchten die Warnleuchten im Fenster „Anlagen“. Hinweise, „Radar erfasst uns“ und „NAV-Modus nicht bereit“ laufen als Zeile über den
   Fernschreiber. Gelb heißt Hinweis, Rot heißt Störung. Geblinkt wird höchstens einmal je Sekunde. Ein großes Banner
   verdeckt nichts, was sich antippen lässt: Listen und Tabellen rücken darunter zusammen, in Flug, Quantum, Scan,
@@ -1022,19 +1039,20 @@ soweit das Spiel ihn meldet, und „N/V“, wenn der Befehl gerade nicht verfüg
   und Inventar funktionieren trotzdem.
 
 **Optionen** (Feld „Menü“ oder M): dieselbe Leiste mit denselben Abschnitten wie in den anderen Ansichten, siehe
-„Optionen“. Nur Typ-79-C hat unter „Darstellung“ das Farbschema (Türkis und zehn weitere), die Güte der Grafik
+„Optionen“. Nur Typ-79-C hat unter „Darstellung“ das Farbschema (Türkis und elf weitere), die Güte der Grafik
 (Automatisch, Hoch, Mittel, Sparsam), die Auflösung (Automatisch, Full HD, WQHD, 4K), die Kantenglättung und die
 Systemzeilen in der Laufschrift, unter „Animationen“ die Schalter „Bewegung reduzieren“ und „Krisseln des
 Bildschirms“. Fenster, Anordnung und Automatischer Wechsel gibt es hier nicht.
 
 Gut zu wissen:
 
-- **Farbschema** (ab Werk Türkis): Türkis, Klassik, Grün, Limette, Blau, Indigo, Violett, Magenta, Eis, Weiß oder
-  Sand. Das Schema färbt alles, was der Schirm zeichnet, dazu das Restleuchten des Schirms, seinen Schein auf dem
+- **Farbschema** (ab Werk Türkis): Türkis, Klassik, Hornet, Grün, Limette, Blau, Indigo, Violett, Magenta, Eis, Weiß
+  oder Sand. Das Schema färbt alles, was der Schirm zeichnet, dazu das Restleuchten des Schirms, seinen Schein auf dem
   Gehäuse und die Leitfarbe von Optionen und Hinweisen. Jedes Schema ist so abgestimmt, dass Schrift und Linien so
   hell und so gut lesbar sind wie in Türkis. In Blau, Indigo, Violett und Magenta ist die helle Schrift etwas
   dunkler, sonst wäre sie fast weiß. „Klassik“ ist zweifarbig wie die klassische Ansicht: helles Blau für Schrift
-  und Rahmen, fast weiße Werte, graublaue Beschriftung. Gelb und Rot gehören den Warnungen und sehen in jedem
+  und Rahmen, fast weiße Werte, graublaue Beschriftung. „Hornet“ (seit 5.22) folgt dem Cockpit der F7A Hornet Mk II:
+  helles Mint für Werte, Schrift und Rahmen, Stahlblau für Beschriftung und feine Linien. Gelb und Rot gehören den Warnungen und sehen in jedem
   Schema gleich aus, darum gibt es kein gelbes, oranges oder rotes Schema. Das Profil merkt sich die Wahl, sie gilt
   quer und hochkant.
 - **Güte der Grafik**: „Automatisch“ beginnt mit der höchsten Stufe und stellt sich sparsamer, wenn das Bild einige
@@ -1505,6 +1523,19 @@ Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „De
 und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
+
+
+## Neu in 5.22.0
+
+- **Farbschema „Hornet“ für Typ-79-C.** Die Farbtöne sind am Cockpit der F7A Hornet Mk II gemessen: helles Mint für
+  Werte, Schrift und Rahmen, Stahlblau für Beschriftung und feine Linien. Zu finden unter Optionen, Darstellung.
+- **„Störung behoben“.** Alle drei Ansichten sagen jetzt auch, wenn eine rote Störung vorbei ist. Abschalten lässt
+  sich das unter Optionen, Hinweise. Siehe „Störung behoben“.
+- **Kein falscher Alarm beim Einschalten.** Das Schild leuchtet beim Hochfahren fünf bis sieben Sekunden rot, auch
+  Triebwerke und Waffen blitzen kurz auf. Das galt als Störung. Jetzt gilt eine Anlage so lange als „aus“. Bleibt sie
+  fünfzehn Sekunden rot oder gab es in den letzten zehn Sekunden einen Treffer, kommt die Störung wie gewohnt.
+- **Keine Waffenzeile im NAV-Modus.** „Waffen: 6 von 6 nicht bereit“ steht dort nicht mehr in der Liste des
+  Flugschreibers.
 
 
 ## Neu in 5.21.3
@@ -2951,8 +2982,22 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   - Die Tests des Programms, darunter neue für die wiederholte Suche und die letzte Aufzeichnung, und der Bau für
     Windows.
 
+- 5.22.0, Farbschema „Hornet“ und Entwarnung nach einer Störung:
+  - Farbschemata (`typ79/farben.cjs`, jetzt 111 Punkte): „Hornet“ ist je Rolle so hell wie Türkis, hält Abstand zu
+    Warngelb und Warnrot und unterscheidet sich sichtbar von allen anderen, am nächsten liegt Türkis.
+  - Entwarnung: die Regel mit gestellter Uhr (`entwarnung/entwarnung.cjs`, 21 Punkte: Frist, Flackern, Anlauf, abgeschaltete
+    Anlage, fehlende Leuchten, NAV-Modus, Datenpause, Aussteigen, anderes Schiff) und die drei Ansichten in der Demo
+    auf Deutsch und Englisch (`entwarnung/ansichten.cjs`, 58 Punkte, dazu der Schalter mit echtem Klick).
+  - Falsche Alarme: Anlauf des Schilds mit den Zeiten aus einer echten Aufzeichnung (4,9 bis 6,7 Sekunden) und die
+    Waffen im NAV-Modus (`flugschreiber/flugschreiber.cjs`, jetzt 429 Punkte; Gegenprobe mit 107 eingebauten Fehlern,
+    alle erkannt). Im Browser bleibt in jeder Ansicht bei 6,7 Sekunden Rot jede Meldung aus.
+  - Die erfundenen Systemzeilen neben einer Störung und ihrer Entwarnung (`typ79/kulisse.cjs`, nur dieser Teil), die
+    Tests des Programms und der Bau für Windows.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- der Anlauf (5.22): ob fünfzehn Sekunden auch für große Schiffe reichen. Gemessen sind bisher fünf Anläufe,
+- die Entwarnung (5.22): ob drei Sekunden für jedes Schiff passen und wie oft die Leuchten im echten Kampf wechseln,
 - die Radarleuchte (5.21.2): Dass sie „ein fremdes Radar hat uns erfasst“ bedeutet, stützt sich auf zwei fremde
   Projekte, die das unabhängig voneinander so festgestellt haben. Am eigenen Spiel ist es nicht belegt. Das
   Messprotokoll schreibt darum jetzt jeden Wechsel der Leuchten mit,

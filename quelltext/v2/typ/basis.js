@@ -80,14 +80,14 @@ export class Typ extends Geraet {
     const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze.length > 1 && lang <= mw ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;
     zl.forEach((z, i) => Z.text(x + w / 2, my + (i - (zl.length - 1) / 2) * zh, z, { ...zeile, farbe, aus: 'm', max: mw }));
   }
-  // Schmale Warnzeile für eine Warnung, die lange stehen kann (Rakete erfasst uns): Sie verdeckt keine Grafik
+  // Schmale Zeile für eine Warnung, die lange stehen kann (Rakete erfasst uns), und für die Entwarnung nach einer Störung: Sie verdeckt keine Grafik
   maleStreifenIn(Z, c, x, y, w, h, P, zeile) {
     const I = this.bannerInfo; if (!I) return;
-    const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, ts = { f: 'film', px: Math.min(11, h * 0.6), sperr: 2 }, sw = Math.round(h * 1.5);
+    const farbe = I.art === 'rot' ? P.rot : I.art === 'gut' ? P.klar : P.warn, tinte = I.art === 'rot' ? P.rotTinte : I.art === 'gut' ? P.tinte : P.warnTinte, ts = { f: 'film', px: Math.min(11, h * 0.6), sperr: 2 }, sw = Math.round(h * 1.5);
     const tb = Math.min(w * 0.46, Z.breite(I.titel.toUpperCase(), ts) + 22);
     c.fillStyle = '#000'; c.fillRect(x, y, w, h);
     Z.beschneide(x, y, sw, h, () => { c.strokeStyle = farbe; c.lineWidth = Math.max(3, h * 0.28); c.setLineDash([]); for (let i = -h; i < sw + h; i += Math.max(8, h * 0.62)) { c.beginPath(); c.moveTo(x + i, y + h + 2); c.lineTo(x + i + h + 4, y - 2); c.stroke(); } });
-    Z.invers(x + sw + 4, y, tb, h, I.titel.toUpperCase(), { ...ts, flaeche: farbe, tinte, aus: 'm' });
+    Z.invers(x + sw + 4, y, tb, h, I.titel.toUpperCase(), { ...ts, flaeche: I.art === 'gut' ? P.flaeche : farbe, tinte, aus: 'm', fett: I.art === 'gut' ? 0.4 : 0.3 });
     Z.text(x + sw + tb + 14, y + h / 2 + (zeile.px || 10.5) * 0.36, I.text.toUpperCase(), { ...zeile, farbe, max: w - sw - tb - 20 });
   }
   // Todesbild: die Herzlinie wird flach und erlischt
