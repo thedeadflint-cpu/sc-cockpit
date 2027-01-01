@@ -1,4 +1,4 @@
-# SC Cockpit 5.22.0
+# SC Cockpit 5.22.1
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -883,8 +883,9 @@ far as the game reports it, and “N/A” when the command is not available righ
 - **Who reports**: on the screen the device speaks. A fault is reported by “the onboard system”, an action is
   rejected by “the system”. In both cases this means what the game reports. Where the game does not report
   something, the screen says “not tracked” or “unknown”.
-- **Quantum travel**: on the sheet “Path” star streaks start from the centre of the picture while aligning and run
-  at full strength during the jump. Without a jump the stars stand as dots.
+- **Quantum travel**: on the sheet “Path” fine star streaks start from the centre of the picture while aligning and
+  get longer and faster during the jump. Without a jump the stars stand as dots. The centre shows the target marker,
+  with destination and remaining distance below it.
 - **Missile warner**: the ship is fixed in the window on the left. The sheets Combat and Turret therefore do not show
   it a second time, but a missile warner with a sweeping beam and your own position in the middle. The game does not
   report the direction of a missile.
@@ -1252,6 +1253,13 @@ three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships),
 and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
+
+
+## New in 5.22.1
+
+- **Calmer quantum travel in Typ-79-C.** Fine, short star streaks instead of long, bright rays, at about half the
+  previous speed. The center shows only the target marker, the destination and the remaining distance, and the streaks
+  end above the four boxes with the values of the drive.
 
 
 ## New in 5.22.0
@@ -2560,6 +2568,10 @@ timings from a real recording (4.9 to 6.7 seconds) and the weapons in NAV mode (
 points; counter-check with 107 built-in faults, all detected); in the browser every view stays silent during 6.7 seconds of
 red. Also the invented system lines next to a
 fault and its all-clear (`typ79/kulisse.cjs`, only that part), the tests of the program and the Windows build.
+
+5.22.1, calmer quantum travel in Typ-79-C: pictures of aligning, of the jump and without a jump. The partly redrawn
+picture equals the fully redrawn one, in landscape, portrait and fine resolution (`typ79/teilbild.cjs`, only the quantum
+scenes), and no skipped frame is missing (`typ79/ruhe.cjs`, only that part).
 
 Not tested: the start-up (5.22): whether fifteen seconds are enough for large ships, too; only five start-ups have been
 measured so far. The all-clear (5.22): whether three seconds suit every ship and how often the lights change in a real

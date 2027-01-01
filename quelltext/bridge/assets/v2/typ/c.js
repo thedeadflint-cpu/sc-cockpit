@@ -57,7 +57,7 @@ export class TypC extends Typ {
     this.letztBild = -1; this.letztVoll = -1; this.neuVoll = true; this.datenNeu = false; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
     // Bewegung des Schiffs für die Grafik: geglättete Werte für Tempo, Kurs, Höhe und Steigrate, dazu der Lauf des Schmucks der Fluganzeige
     this.vG = 0; this.kursG = null; this.hoeheG = null; this.steigG = null; this.zier = 0; this.sprungSt = 0; this.sprungLauf = 0;
-    this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(260, 7);
+    this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(190, 7);
     // Aufzeichnung der Zeichenbefehle und je Stück des Schirms die letzte Aufzeichnung mit ihrer Kennung
     this.spur = new Spur(); this.stueck = {}; this.bildGanz = '';
     this.fs = new Fernschreiber({ miss: (s, z) => this.Z.breite(s, this.stil(z)) });
@@ -250,7 +250,7 @@ export class TypC extends Typ {
     // Quantensprung: Die Streifen fahren mit dem Ausrichten an und laufen im Sprung voll
     const zs = fliegt ? W.sprung.zs : '', ziel = zs === 'TRAVELING' ? 1 : zs === 'ALIGNING' ? 0.4 : 0, st = this.sprungSt + (ziel - this.sprungSt) * Math.min(1, dt * (ziel > this.sprungSt ? 1.4 : 3));
     this.sprungSt = still || window.SCHNELL || Math.abs(ziel - st) < 0.002 ? ziel : st;
-    if (!still) this.sprungLauf += dt * 0.85 * this.sprungSt;
+    if (!still) this.sprungLauf += dt * 0.4 * this.sprungSt;
   }
 
   // ---- je Bild
@@ -641,21 +641,17 @@ export class TypC extends Typ {
     });
   }
 
-  /* ---- Quantum: Sternstreifen, die aus der Bildmitte auf den Betrachter zulaufen. Sie fahren an, wenn der Antrieb ausrichtet,
-     laufen im Sprung voll und stehen sonst als Punkte. Das Ziel steht im Fadenkreuz, unten die Kennwerte des Antriebs. */
+  /* ---- Quantum: feine Sternstreifen, die aus der Bildmitte auf den Betrachter zulaufen. Sie fahren an, wenn der Antrieb ausrichtet,
+     und stehen ohne Sprung als Punkte. In der Mitte nur die Zielmarke, darunter Name und Reststrecke, unten die Kennwerte des
+     Antriebs. Die Streifen enden über den Kennwerten, damit sie nicht zwischen und unter den Kästen hervorschauen. */
   maleQuantum(k) {
-    const { c, Z, R } = k, Q = W.sprung, x = R.x, y = R.y, w = R.w, h = R.h, zx = x + w / 2, zy = Math.round(y + h * 0.44), lauf = Q.zs === 'TRAVELING', ziel = !!Q.ziel, st = this.sprungSt;
-    this.sprung.zeichne(c, { cx: zx, cy: zy, gross: Math.hypot(w / 2, Math.max(zy - y, y + h - zy)) + 8, lauf: this.sprungLauf, staerke: st, farben: st > 0.03 ? [C.dunkel, C.matt, C.mittel, C.klar, C.hell] : [C.dunkel, C.matt, C.mittel], dicke: 1, frei: 20 });
-    for (const [rr, strich] of [[40, null], [76, [3, 5]], [116, [2, 7]]]) Z.kreis(zx, zy, rr, ziel ? C.satt : C.dunkel, 1, 0, Math.PI * 2, strich);
+    const { c, Z, R } = k, Q = W.sprung, x = R.x, y = R.y, w = R.w, h = R.h, zx = x + w / 2, zy = Math.round(y + h * 0.44), ziel = !!Q.ziel, st = this.sprungSt;
+    Z.beschneide(x, y, w, h - 66, () => this.sprung.zeichne(c, { cx: zx, cy: zy, gross: Math.hypot(w / 2, Math.max(zy - y, y + h - zy)) + 8, lauf: this.sprungLauf, staerke: st, farben: st > 0.03 ? [C.dunkel, C.matt, C.mittel, C.satt, C.hell] : [C.dunkel, C.matt, C.mittel, C.satt], dicke: 1, frei: 34 }));
     Z.ecken(zx - 22, zy - 22, 44, 44, 9, ziel ? C.weiss : C.matt, 1.5); Z.kreuz(zx, zy, 5, ziel ? C.weiss : C.matt, 1);
     if (ziel) {
-      const lw = Math.min(250, x + w - 14 - (zx + 58));
-      Z.linie(zx + 22, zy - 22, zx + 56, zy - 56, C.weiss, 1);
-      Z.invers(zx + 56, zy - 78, Math.min(170, lw + 4), 21, G(lauf ? 'Im Sprung' : 'Ziel'), { flaeche: C.flaeche, tinte: C.tinte, f: 'fein', gewicht: 700, px: 11, sperr: 1.6, aus: 'm', fett: 0.4 });
-      c.fillStyle = '#000'; c.fillRect(zx + 54, zy - 56, lw + 8, 38);
-      Z.text(zx + 58, zy - 41, Q.ziel.toUpperCase(), { f: 'film', px: 12, farbe: C.weiss, sperr: 2, max: lw });
-      this.t(zx + 58, zy - 25, G('Reststrecke') + ' ' + strecke(Q.rest).toUpperCase(), 11, C.klar, { max: lw });
-    } else this.etikett(Z, c, zx, zy + 142, G('Kein Ziel gewählt'), 11, C.mittel, 'm', { sperr: 1.4 });
+      this.etikett(Z, c, zx, zy + 46, Q.ziel.toUpperCase(), 14, C.weiss, 'm', { sperr: 1.6, gewicht: 700, max: w - 60 });
+      this.etikett(Z, c, zx, zy + 64, G('Reststrecke') + ' ' + strecke(Q.rest).toUpperCase(), 11, C.klar, 'm', { max: w - 60 });
+    } else this.etikett(Z, c, zx, zy + 46, G('Kein Ziel gewählt'), 11, C.mittel, 'm', { sperr: 1.4 });
     const ky = y + h - 58, kw = (w - 24 - 3 * 8) / 4;
     [[G('Ankunft in'), dauer(Q.eta), zahl(Q.eta)], [G('Antrieb'), G(QT_WORT[Q.zs] || '--'), !!Q.zs], [G('Spule'), pzt(Q.spule), zahl(Q.spule)], [G('Eichung'), pzt(Q.eichung), zahl(Q.eichung)]].forEach(([n, v, da], i) => {
       const kx = x + 12 + i * (kw + 8); c.fillStyle = '#000'; c.fillRect(kx - 2, ky - 2, kw + 4, 52); Z.kasten(kx, ky, kw, 48, da ? C.satt : C.dunkel, 1);
