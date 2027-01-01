@@ -1022,6 +1022,14 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 #qab span{font-family:var(--disp);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#ffd0d4;font-size:clamp(12px,1.9vw,2.1rem)}
 #qab.show{animation:qabIn 3s ease both}
 @keyframes qabIn{0%{opacity:0}5%{opacity:1}17%{opacity:.55}33%{opacity:1}90%{opacity:1}100%{opacity:0}}
+/* ---------- Sternsystem gewechselt: Hinweis oben in der Mitte, fünf Sekunden ---------- */
+#sysw{position:fixed;left:50%;top:16%;transform:translateX(-50%);z-index:55;display:none;flex-direction:column;align-items:center;gap:.9rem;pointer-events:none;max-width:94vw;box-sizing:border-box;
+  padding:2.2rem 5rem 2rem;text-align:center;border:1px solid var(--violet);border-left-width:4px;border-right-width:4px;background:rgba(14,8,30,.93);box-shadow:0 0 5rem rgba(185,139,255,.35)}
+#sysw.show{display:flex;animation:syswIn 5s ease both}
+#sysw b{font-family:var(--disp);font-weight:900;font-size:clamp(20px,3.6vw,4.4rem);letter-spacing:.14em;text-transform:uppercase;color:#efe6ff;text-shadow:0 0 2.4rem rgba(185,139,255,.9);line-height:1.1}
+#sysw i{font-style:normal;font-family:system-ui,sans-serif;font-size:1.25em;line-height:0;letter-spacing:0;vertical-align:-.04em;color:var(--violet)}
+#sysw span{font-family:var(--disp);font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--violet);font-size:clamp(11px,1.3vw,1.5rem)}
+@keyframes syswIn{0%{opacity:0}6%{opacity:1}90%{opacity:1}100%{opacity:0}}
 /*LOOKCSS*/
 </style>
 </head>
@@ -1031,7 +1039,7 @@ body.stale #canvas .pnl:not(.trd){opacity:.38}body.stumm #canvas .pnl:not(.trd){
 <div id="toasts"></div>
 <div id="boot"><div class="bt">SC COCKPIT</div><div class="bs">Bordsysteme starten</div><div class="bb"><i></i></div></div>
 <div id="canvas"></div>
-<div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="qab" role="alert"><b></b><span></span></div><div id="ver"></div>
+<div id="gfx"></div><div id="modefx"></div><div id="dead"><b></b><span></span></div><div id="qab" role="alert"><b></b><span></span></div><div id="sysw" role="status"><b></b><span></span></div><div id="ver"></div>
 <div id="editbar"><span id="editInfo">Fenster ziehen zum Verschieben, an der Ecke unten rechts die Größe ändern</span><button class="btn sm always" id="editWin" type="button">Fenster wählen</button><button class="btn sm always" id="editAuto" type="button">Automatisch</button><button class="btn sm always on" id="editDone" type="button">Fertig</button></div>
 
 <div id="stash">
@@ -1596,10 +1604,10 @@ const TXT = {
   op:{INACTIVE:"Kein Modus",FLIGHT:"Flugmodus",COMBAT:"Kampfmodus",TURRET:"Geschützturm",MISSILE:"Raketenmodus",SCANNING:"Scanmodus",MINING:"Bergbaumodus",QUANTUM_NAVIGATION:"Quantennavigation",REFUEL:"Betankung",SALVAGE:"Bergungsmodus",UNSPECIFIED:""},
   vtype:{SPACESHIP:"Raumschiff",GROUND:"Bodenfahrzeug",GRAVLEV:"Gravlev",BOAT:"Boot",UNSPECIFIED:""},
   mm:{NAVIGATION:"NAV",SCM:"SCM",STEALTH:"Stealth",UNSPECIFIED:"—"},
-  qt:{OFF:"Aus",IDLE:"Bereit",ALIGNING:"Ausrichten",TRAVELING:"Im Sprung",COOLDOWN:"Abkühlen",UNSPECIFIED:"—"},
+  qt:{OFF:"Aus",IDLE:"Bereit",ALIGNING:"Ausrichten",TRAVELING:"Im Sprung",TUNNEL:"Im Tunnel",COOLDOWN:"Abkühlen",UNSPECIFIED:"—"},
   dep:{RETRACTED:"eingefahren",DEPLOYING:"fährt aus",DEPLOYED:"ausgefahren",RETRACTING:"fährt ein",UNSPECIFIED:"—"},
   game:{FRONT_END:"Hauptmenü",LOADING:"Lädt",IN_GAME:"Im Spiel",UNSPECIFIED:"—"},
-  ev:{ACTOR_SPAWN:"Charakter erschienen",ACTOR_DEAD:"Gestorben",ACTOR_ENTER_SEAT:"Platz genommen",ACTOR_LEAVE_SEAT:"Sitz verlassen",ACTOR_RESPAWN:"Neu erschienen",ACTOR_DOWNED:"Kampfunfähig",QT_ABBRUCH:"Quantensprung abgebrochen",UNSPECIFIED:"Ereignis"},
+  ev:{ACTOR_SPAWN:"Charakter erschienen",ACTOR_DEAD:"Gestorben",ACTOR_ENTER_SEAT:"Platz genommen",ACTOR_LEAVE_SEAT:"Sitz verlassen",ACTOR_RESPAWN:"Neu erschienen",ACTOR_DOWNED:"Kampfunfähig",QT_ABBRUCH:"Quantensprung abgebrochen",REISE_AN:"Sternsystem gewechselt",REISE_AB:"Durchflug gescheitert",UNSPECIFIED:"Ereignis"},
   intox:["nüchtern","leicht berauscht","berauscht","Überdosis"],
   part:{"Head":"Kopf","Torso":"Torso","Left arm":"Linker Arm","Right arm":"Rechter Arm","Left leg":"Linkes Bein","Right leg":"Rechtes Bein"},
   sev:{Minor:"leicht",Moderate:"mittel",Severe:"schwer"},
@@ -1699,12 +1707,14 @@ let F=null, lastFrameAt=0, conn={state:"starting",detail:""}, wsOpen=false, demo
 const hist = { hr:[], fps:[], h2:[], sh:[] };
 const sess = { start:Date.now(), dist:0, vmax:0, gmax:0, jumps:0, deaths:0, uec0:undefined, lastT:0, lastQt:"", events:[], lastPlace:"", jumpMax:0,
   prevFaces:[], prevAnn:{}, prevHull:undefined, dmg:[], fuelWarned:{}, svcShown:false, qtArrWarned:false, ctWarned:false };
-const anim = { hdg:0, hdgT:0, spd:0, spdT:0, vsi:0, inVeh:false, qt:"", spool:0, warp:0, dHdg:0 };
+const anim = { hdg:0, hdgT:0, spd:0, spdT:0, vsi:0, inVeh:false, qt:"", spool:0, warp:0, wirbel:0, dreh:0, dHdg:0 };
 let GL = { ok:false };   // Game.log-Daten
 let ACTS = { list:[], names:new Set(), enabled:false, known:false };
 
+// G-Last und Spitze ohne die Werte aus dem Sprungtunnel (REISE)
+const gLast=ins=>REISE.g(num(get(ins,"gMeter.current"))) ?? undefined, gSpitze=ins=>REISE.spitze(num(get(ins,"gMeter.max"))) ?? undefined;
 function onFrame(f){
-  F=f; const now=performance.now();
+  F=f; const now=performance.now(), reise=REISE.neu(f); // Sprungtunnel und Sternsystem (gemeinsam.js): zuerst, denn G-Last, QWARN und FLUG sehen dort nach
   const st=get(f,"vehicle.state"), ins=get(st,"flight.instruments");
   const dt = sess.lastT? Math.min(1,(now-sess.lastT)/1000) : 0; sess.lastT=now;
   if (ins){
@@ -1713,19 +1723,19 @@ function onFrame(f){
     if (qs!=="TRAVELING") sess.vmax=Math.max(sess.vmax,sp);
     if (qs==="TRAVELING" && sess.lastQt!=="TRAVELING"){ sess.jumps++; sess.jumpMax=0; sess.qtArrWarned=false; }
     sess.lastQt=qs;
-    const g=num(get(ins,"gMeter.current")); if(g!==undefined) sess.gmax=Math.max(sess.gmax,g);
+    const g=gLast(ins); if(g!==undefined) sess.gmax=Math.max(sess.gmax,g);
     const h2=num(ins.hydrogenFuel); if(h2!==undefined){ hist.h2.push([now,h2]); while(hist.h2.length && now-hist.h2[0][0]>30000) hist.h2.shift(); }
     const hdg=num(ins.heading); if(hdg!==undefined){ const d=((hdg-anim.hdgT+540)%360)-180; if(dt>0) anim.dHdg = anim.dHdg*0.7 + 0.3*(d/dt); anim.hdgT=hdg; }
     anim.spdT=sp; anim.vsi=num(ins.verticalSpeedIndicator)||0; { const al=num(ins.altitude); anim.space = al===undefined || Math.abs(al)>=1e6; }
   } else { anim.spdT=0; anim.dHdg=0; anim.vsi=0; }
   const shl=num(get(st,"shields.level")); if(shl!==undefined){ hist.sh.push([now,shl]); while(hist.sh.length && now-hist.sh[0][0]>6000) hist.sh.shift(); } else hist.sh.length=0;
-  anim.inVeh=!!ins; anim.qt=en(get(st,"quantumTravel.state"),"QUANTUM_TRAVEL_STATE_"); anim.spool=num(get(st,"quantumTravel.spoolRatio"))||0;
+  anim.inVeh=!!ins; anim.qt= ins&&REISE.tunnel? "TUNNEL" : en(get(st,"quantumTravel.state"),"QUANTUM_TRAVEL_STATE_"); anim.spool=num(get(st,"quantumTravel.spoolRatio"))||0;
   const bal=num(get(f,"actor.state.uecBalance")); if (bal && sess.uec0===undefined) sess.uec0=bal;
   lastFrameAt=now;
   LEUCHTEN.neu(st); // Triebwerksmeldungen zählen nur im SCM-Modus (gemeinsam.js)
   SCHADEN.neu(st, demo);  // Anlagen und geschätzte Trefferseite für das Schiffsbild
   GEFECHT.neu(st);        // Veränderung des Rumpfs für die reduzierte Kampfansicht (Testfunktion)
-  watchQuantum(f);
+  watchQuantum(f); watchReise(reise);
   FLUG.neu(f, demo); // Flugschreiber (flugschreiber.js): nach LEUCHTEN und QWARN, die er liest
   watchComfort(f);
   watchV4(f);
@@ -1934,7 +1944,7 @@ function renderFlight(ins, vs){
   setAttr(bar,"y", Math.min(235,y1).toFixed(1)); setAttr(bar,"height", Math.abs(y1-235).toFixed(1)); setAttr(bar,"fill", v<-15? "#ffb13b":"var(--holo)");
   setText("vsiTxt", (v>0?"+":"")+NF1.format(v));
   const rho=num(ins.atmosphericDensity); setText("rhoTxt", rho>=0.0005? NF3.format(rho):"Vakuum");
-  const g=num(get(ins,"gMeter.current")), gmax=num(get(ins,"gMeter.max"));
+  const g=gLast(ins), gmax=gSpitze(ins);
   if (g!==undefined){ const fr=Math.min(1,Math.abs(g)/10);
     setAttr("gArc","d", fr>0.002? arc(500,250,150,206,206+128*fr) : ""); setAttr("gArc","stroke", Math.abs(g)>=7?"#ff3d4d":Math.abs(g)>=4?"#ffb13b":"#eaf8ff"); setText("gTxt", NF1.format(g));
     if (gmax!==undefined){ const pa=206+128*Math.min(1,gmax/10); const [x0,yy0]=polar(500,250,140,pa),[x1,yy1]=polar(500,250,162,pa); const pk=$("gPeak");
@@ -1975,7 +1985,7 @@ function renderFlight(ins, vs){
   setAttr(bar,"y", Math.min(235,y1).toFixed(1)); setAttr(bar,"height", Math.abs(y1-235).toFixed(1)); setAttr(bar,"fill", v<-15? "#ffb13b":"var(--holo)");
   setText("vsiTxt", (v>0?"+":"")+NF1.format(v));
   const rho=num(ins.atmosphericDensity); setText("rhoTxt", rho>=0.0005? NF3.format(rho):"Vakuum");
-  const g=num(get(ins,"gMeter.current")), gmax=num(get(ins,"gMeter.max"));
+  const g=gLast(ins), gmax=gSpitze(ins);
   if (g!==undefined){ const fr=Math.min(1,Math.abs(g)/10);
     setAttr("gArc","d", fr>0.002? arc(500,250,150,206,206+128*fr) : ""); setAttr("gArc","stroke", Math.abs(g)>=7?"#ff3d4d":Math.abs(g)>=4?"#ffb13b":"#eaf8ff"); setText("gTxt", NF1.format(g));
     if (gmax!==undefined){ const pa=206+128*Math.min(1,gmax/10); const [x0,yy0]=polar(500,250,140,pa),[x1,yy1]=polar(500,250,162,pa); const pk=$("gPeak");
@@ -2089,23 +2099,25 @@ function renderAnn(vs){
   $("ann").classList.toggle("off", !vs);
 }
 function renderQt(vs, a){
-  const q=get(vs,"quantumTravel"), s= q? en(q.state,"QUANTUM_TRAVEL_STATE_") : null;
-  setText("qtState", q? (TXT.qt[s] ?? s.toLowerCase()) : vs? "kein Antrieb" : "—");
-  $("qt").classList.toggle("travel", s==="TRAVELING"); $("qt").classList.toggle("align", s==="ALIGNING");
+  const q=get(vs,"quantumTravel"), TU= vs? REISE.tunnel : null, s= TU? "TUNNEL" : q? en(q.state,"QUANTUM_TRAVEL_STATE_") : null;
+  setText("qtState", s? (TXT.qt[s] ?? s.toLowerCase()) : vs? "kein Antrieb" : "—");
+  $("qt").classList.toggle("travel", s==="TRAVELING"||!!TU); $("qt").classList.toggle("align", s==="ALIGNING");
   const dest=get(q,"destination");
-  setText("qtEta", q && q.etaSeconds!==undefined ? fmtDur(num(q.etaSeconds)) : "—");
+  setText("qtEta", TU ? reiseRest() : q && q.etaSeconds!==undefined ? fmtDur(num(q.etaSeconds)) : "—");
   const rem=q && q.remainingDistanceM!==undefined ? num(q.remainingDistanceM) : undefined; setText("qtDist", fmtDist(rem));
   setW("qtSpool", num(get(q,"spoolRatio"))); setW("qtCal", num(get(q,"calibrationRatio")));
-  const qf=num(get(vs,"flight.instruments.quantumFuel")); setText("qtNote", q? (s==="TRAVELING"? "unterwegs" : qf!==undefined? `Tank ${pct(qf)} %` : "") : "");
+  const qf=num(get(vs,"flight.instruments.quantumFuel")); setText("qtNote", TU? "Sprungtunnel, Zeit geschätzt" : q? (s==="TRAVELING"? "unterwegs" : qf!==undefined? `Tank ${pct(qf)} %` : "") : "");
   const hier=(get(a,"state.location.hierarchy")||[]).map(x=>x.displayName||x.id).filter(Boolean), here=hier[hier.length-1]||"";
-  if (s!=="TRAVELING" && s!=="ALIGNING" && here) sess.lastPlace=here;
-  let prog=0; if (s==="TRAVELING" && rem!==undefined){ sess.jumpMax=Math.max(sess.jumpMax, rem); prog= sess.jumpMax? 1-rem/sess.jumpMax : 0; }
+  if (!TU && s!=="TRAVELING" && s!=="ALIGNING" && here) sess.lastPlace=here;
+  let prog=0; if (s==="TRAVELING" && rem!==undefined){ sess.jumpMax=Math.max(sess.jumpMax, rem); prog= sess.jumpMax? 1-rem/sess.jumpMax : 0; } else if (TU) prog=REISE.anteil()||0;
   const pp=(clamp01(prog)*100).toFixed(1), rs=$("rtShip"); if (rs._p!==pp){ rs._p=pp; rs.style.transform=`translateX(${pp}%)`; $("rtDone").style.width=`calc((100% - 32px) * ${pp/100})`; }
-  const rd=(s==="TRAVELING"||s==="ALIGNING")? "":"none"; if (rs._d!==rd){ rs._d=rd; rs.style.display=rd; }
-  setText("rtFrom", (s==="TRAVELING"||s==="ALIGNING")? (sess.lastPlace||"Start") : (here||"—"));
-  setText("rtTo", dest? (dest.displayName||dest.id) : s==="TRAVELING"? "Ziel" : "kein Ziel"); $("rtTo").style.color = dest||s==="TRAVELING"? "": "var(--dim)";
-  $("qt").classList.toggle("off", !q);
+  const los=TU||s==="TRAVELING"||s==="ALIGNING", rd=los&&!(TU&&!TU.genau)? "":"none"; if (rs._d!==rd){ rs._d=rd; rs.style.display=rd; }
+  setText("rtFrom", TU? (TU.von||"Start") : los? (sess.lastPlace||"Start") : (here||"—"));
+  setText("rtTo", TU? (TU.nach||TU.ziel||"Ziel") : dest? (dest.displayName||dest.id) : s==="TRAVELING"? "Ziel" : "kein Ziel"); $("rtTo").style.color = dest||TU||s==="TRAVELING"? "": "var(--dim)";
+  $("qt").classList.toggle("off", !q&&!TU);
 }
+// Restzeit im Sprungtunnel, auf fünf Sekunden gerundet: Sie ist geschätzt (REISE.rest)
+function reiseRest(){ const r=REISE.rund(); return r===null? "—" : r>0? "≈ "+fmtDur(r) : LX("gleich","soon"); }
 function renderIfcs(fl, a){
   const st=get(fl,"settings");
   for(const [k] of IFCS){ const el=$("if_"+k), av=get(st,k); const c=(!av||!av.enabled? "na" : av.active? "act":"ina"); setStateClass(el, ["na","act","ina"], c); }
@@ -2241,7 +2253,7 @@ function renderSys(g){
 }
 function renderLog(){
   const ev=sess.events;
-  setHTML("evlog", ev.length? ev.slice(0,2).map(e=>`<div><b>${TF.format(new Date(e.t))}</b><span class="${e.k==="ACTOR_DEAD"||e.k==="ACTOR_DOWNED"||e.k==="QT_ABBRUCH"?"r":""}">${TXT.ev[e.k]||e.k}</span></div>`).join("") : '<div class="mut">Ereignisse dieser Sitzung erscheinen hier.</div>');
+  setHTML("evlog", ev.length? ev.slice(0,2).map(e=>`<div><b>${TF.format(new Date(e.t))}</b><span class="${e.k==="ACTOR_DEAD"||e.k==="ACTOR_DOWNED"||e.k==="QT_ABBRUCH"||e.k==="REISE_AB"?"r":""}">${TXT.ev[e.k]||e.k}</span></div>`).join("") : '<div class="mut">Ereignisse dieser Sitzung erscheinen hier.</div>');
   setHTML("sess", [["Sitzung",fmtDur((Date.now()-sess.start)/1000)],["Strecke",fmtDist(sess.dist)],["Spitze",NF0.format(sess.vmax)+" m/s"],["Max. G",NF1.format(sess.gmax)],["Sprünge",String(sess.jumps)],["Tode",String(sess.deaths)]]
     .map(([k,v])=>`<div>${k}<b>${v}</b></div>`).join(""));
 }
@@ -2383,8 +2395,8 @@ function snapAnim(){
   if (!MOUNTED.has("hero")) return;
   anim.hdg=anim.hdgT; anim.spd=anim.spdT; heroDraw();
   if (rafOn) return; // die Sterne zeichnet gerade die Schleife
-  const trav=anim.qt==="TRAVELING", sig=stBox.w+"x"+stBox.h+(trav?"q":"")+(anim.inVeh?"v":"");
-  if (sig!==stSig){ stSig=sig; anim.warp=trav?1:0; drawStars(trav?0.03:0, true); bakeStars(); }
+  const tun=anim.qt==="TUNNEL", trav=tun||anim.qt==="TRAVELING", sig=stBox.w+"x"+stBox.h+(tun?"t":trav?"q":"")+(anim.inVeh?"v":"");
+  if (sig!==stSig){ stSig=sig; anim.warp=trav?1:0; anim.wirbel=tun?1:0; drawStars(trav?0.03:0, true); bakeStars(); }
 }
 function setAnim(n){
   AN = CALM ? 0 : n; LOW = AN===0; stSig="";
@@ -2402,6 +2414,15 @@ function bakeStars(){ // Standbild samt weichem Rand, die Leinwand selbst bleibt
   const g=c.createRadialGradient(0,0,0,0,0,1); g.addColorStop(0,"#000"); g.addColorStop(.55,"#000"); g.addColorStop(1,"rgba(0,0,0,0)"); c.fillStyle=g; c.fillRect(-1,-1,2,2); c.restore();
   stCv.toBlob(b=>{ if(!b) return; const u=URL.createObjectURL(b); $("stage").style.backgroundImage=`url(${u})`; if (starUrl) URL.revokeObjectURL(starUrl); starUrl=u; });
 }
+/* Ein Stern im Sprungtunnel: ein Bogen auf einer Spirale um die Mitte. Drei Arme sind heller, an ihnen sieht man die Drehung. Mit dem Einflug
+   (wb von 0 auf 1) biegt sich der gerade Streifen, am Austritt streckt er sich wieder. */
+function sternWirbel(c,s,pz,cx,cy,fov,wb,dt){
+  const r0=Math.hypot(s.x,s.y)*fov, w0=Math.atan2(s.y,s.x), arm=0.5+0.5*Math.cos(3*w0+1), z2=Math.min(1.15,s.z*(1+0.16+0.5*wb)+0.01), b=Math.min(1,(1-s.z)*1.5)*(1-wb*0.72*(1-arm));
+  s.tw+=dt*3; if (r0/s.z<14) return;
+  c.strokeStyle=`rgba(${Math.round(120+70*arm)},${Math.round(150+20*arm)},255,${b.toFixed(2)})`; c.lineWidth=Math.max(0.7,(1-s.z)*(1.6+1.4*arm)); c.beginPath();
+  for (let i=0;i<=5;i++){ const z=z2+(s.z-z2)*i/5, r=r0/z, w=w0+anim.dreh+wb*2.6*z, x=cx+r*Math.cos(w), y=cy+r*Math.sin(w); if (i) c.lineTo(x,y); else c.moveTo(x,y); }
+  c.stroke();
+}
 function drawStars(dt, still){
   if (document.hidden) return;
   // Die laufenden Sterne zeichnen in einfacher Punktdichte: Auf einem Bildschirm mit doppelter Dichte wäre es sonst die vierfache Fläche je Bild.
@@ -2411,15 +2432,18 @@ function drawStars(dt, still){
   if (r.width!==sW||r.height!==sH||dpr!==sDpr){ sW=r.width; sH=r.height; sDpr=dpr; stCv.width=Math.round(sW*dpr); stCv.height=Math.round(sH*dpr); }
   const c=stCx; c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,sW,sH);
   const sc=Math.min(sW/1000, sH/490), cx=sW/2, cy=sH/2+5*sc, fov=Math.max(sW,sH)*0.42;
-  const qt=anim.qt, warp = qt==="TRAVELING"? 1 : 0; anim.warp += (warp-anim.warp)*Math.min(1,dt*1.5);
+  const qt=anim.qt, warp = qt==="TRAVELING"||qt==="TUNNEL"? 1 : 0; anim.warp += (warp-anim.warp)*Math.min(1,dt*1.5);
+  // Sprungtunnel: Das ganze Feld dreht sich, und wer weiter weg ist, dreht voraus. So werden aus den geraden Streifen Spiralen.
+  anim.wirbel += ((qt==="TUNNEL"?1:0)-anim.wirbel)*Math.min(1,dt*1.5); if (anim.wirbel<0.004) anim.wirbel=0; const wb=anim.wirbel; anim.dreh=(anim.dreh+dt*0.9*wb)%(Math.PI*2);
   const spool = qt==="ALIGNING"? anim.spool : 0;
-  let vel = !anim.inVeh? 0.015 : 0.03 + 0.55*Math.log10(1+anim.spd)/Math.log10(1+1500); vel = vel*(1-anim.warp) + 3.2*anim.warp + spool*0.25; if (!rafOn && !still) vel=0;
+  let vel = !anim.inVeh? 0.015 : 0.03 + 0.55*Math.log10(1+anim.spd)/Math.log10(1+1500); vel = vel*(1-anim.warp) + (3.2-2.3*wb)*anim.warp + spool*0.25; if (!rafOn && !still) vel=0;
   const streak = 1 + anim.warp*18 + Math.min(4, anim.spd/400);
   const lateral = Math.max(-1.5,Math.min(1.5, (anim.dHdg||0)/45)) * dt * 0.8, vertical = Math.max(-1,Math.min(1, (anim.vsi||0)/80)) * dt * 0.25;
   c.globalCompositeOperation="lighter"; c.lineCap="round";
   for (const s of stars){
     const pz=s.z; s.z -= vel*dt; s.x -= lateral*(1/s.z)*0.2; s.y += vertical*(1/s.z)*0.2;
     if (s.z<=0.03 || Math.abs(s.x/s.z)>2.6 || Math.abs(s.y/s.z)>2.6){ Object.assign(s,newStar(false)); continue; }
+    if (wb>0){ sternWirbel(c,s,pz,cx,cy,fov,wb,dt); continue; }
     const x=cx+s.x/s.z*fov, y=cy+s.y/s.z*fov, z2=Math.min(1,s.z+(pz-s.z)*streak);
     let x2=cx+s.x/z2*fov, y2=cy+s.y/z2*fov; const dx=x2-x, dy=y2-y, len=Math.hypot(dx,dy), cap= 1.5 + anim.warp*600 + Math.min(16, anim.spd/120);
     if (len>cap){ x2=x+dx/len*cap; y2=y+dy/len*cap; }
@@ -2566,6 +2590,7 @@ function startDemo(){
     if (lastCyc>=0 && lastCyc<150 && cyc>=150) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_LEAVE_SEAT"}],wall:Date.now()});
     if (lastCyc>cyc) onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_ENTER_SEAT"}],wall:Date.now()});
     lastCyc=cyc;
+    if (D.reise && !REISE.demo(f,(performance.now()-D.reise)/1000)){ D.reise=0; REISE.leer(); } // Vorführen „Sprungtunnel“ (gemeinsam.js)
     if (!document.hidden){ onFrame(f); neuDat=true; kick(1); }
   }, Math.round(1000/HZ));
   onEvents({events:[{type:"GAME_EVENT_TYPE_ACTOR_SPAWN"}],wall:Date.now()-640000,replay:true});
@@ -2576,7 +2601,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.22.1";
+const VERSION = "5.23.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -2836,7 +2861,7 @@ function gameView(){
   // Bergbau und Bergung gehen vor dem Turm: Im Turm einer MOLE sitzt man am Bergbaulaser, nicht an einem Geschütz (gemeinsam.js)
   const arbeit=PLATZ.arbeit(op, rolle, ship()); if (arbeit) return arbeit==="mine"? "mining":"salvage";
   if (rolle==="GUNNER") return "turret";
-  return OP2VIEW[op] || "flight";
+  const v=OP2VIEW[op] || "flight"; return v==="flight" && REISE.tunnel? "nav" : v; // im Sprungtunnel die Quantum-Ansicht
 }
 /* Schiff mit Quantum-Störgerät oder EMP, solange man darin sitzt (gemeinsam.js: GERAET). Danach richten sich das Fenster „Interdiction und EMP“
    in Kampf und im Leitstand der Reiter. modus(): Ist der Reiter gewählt und kein solches Schiff besetzt, gilt so lange „Auto“; die Wahl bleibt gespeichert. */
@@ -3067,6 +3092,8 @@ function demoZeige(was){
   D.schiff= was==="inter"&&SDB.rsi_mantis? "rsi_mantis" : (params.get("schiff")||"").toLowerCase();
   demoT0=performance.now()-(was==="rakete"? 38 : was==="treffer"? 42 : 9)*1000; demoSprung=true; // die Raketenwarnung der Demo beginnt in ihrer vierzigsten Sekunde, die Treffer kurz danach
   // Das Störgerät hat im Leitstand einen eigenen Reiter. In der Klassik ist es ein Fenster unter „Kampf“: Einen Reiter „inter“ gibt es dort nicht.
+  if (was==="reise"){ demoT0=performance.now()-74000; D.reise=performance.now(); REISE.leer(); QWARN.leer(); pickView("nav"); return; } // in der 74. Sekunde der Demo beginnen 40 ruhige
+  D.reise=0;
   pickView(was==="inter"&&SDB.rsi_mantis&&VIEWS.some(v=>v[0]==="inter")? "inter":"combat");
 }
 function initOpt(){
@@ -3082,7 +3109,7 @@ function initOpt(){
     puls:{h:"das Herz neben dem Puls schlägt im Takt, nur in der Stufe „Voll“", ist:()=>CFG.puls!==0, setze:an=>{ CFG.puls=an?1:0; saveCfg(); setzePuls(); }},
     treffer:{h:CALM? "aus, weil dein System reduzierte Bewegung verlangt":"", ist:()=>!!CFG.shake&&!CALM, setze:an=>{ CFG.shake=an?1:0; saveCfg(); }, fest:CALM},
     tab:cfgSchalter("tabAct"), sperre:{ist:()=>controlsLocked, setze:setLock},
-    abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true), behoben:cfgSchalter("behoben",true),
+    abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true), behoben:cfgSchalter("behoben",true), reise:cfgSchalter("reise",true),
     wartung:{ist:()=>CFG.svc, setze:v=>{ CFG.svc=v; saveCfg(); }},
     schaden:{ist:()=>SCHADEN.stufe(CFG.schaden), setze:v=>{ CFG.schaden=v; saveCfg(); kick(); }},
     // Testfunktion „Reduzierte Kampfansicht“: Schalter und Warnschwellen setzt die Leiste selbst (GEFECHT). Mit dem Schalter wechseln Kampf und Turret die Vorlage.
@@ -3121,7 +3148,7 @@ function watchV4(f){
   // Türen offen in Fahrt
   const open = en(get(vs,"doors.openState"),"DOOR_OPEN_STATE_")==="OPENED", sp=num(get(ins,"speed"))||0, landed=!!get(vs,"flight.state.isLanded");
   if (open && sp>40 && !landed){ if(!doorWarned){ doorWarned=true; toast("Türen offen", `bei ${NF0.format(sp)} m/s`, "warn"); tone(440,.2,"triangle",.06); } } else if (!open || sp<10) doorWarned=false;
-  anim.gun = num(get(f,"forceFeedback.gunfire"))||0; anim.g = Math.abs(num(get(ins,"gMeter.current"))||0);
+  anim.gun = num(get(f,"forceFeedback.gunfire"))||0; anim.g = Math.abs(gLast(ins)||0);
 }
 /* Schweigt das Spiel mitten in einer Raketenwarnung, weiß die Ansicht nicht mehr, ob die Rakete noch kommt (seit 5.15.2). Der Warnton
    endet nach drei Sekunden ohne Datenpaket (so lange gilt die Verbindung als „Live“), die Warnung selbst nach zehn (LEUCHTEN.alt im
@@ -3211,9 +3238,9 @@ function renderGef(c){
   // Die zwei unteren Kacheln: in Kampf die Gegenmaßnahmen, in Turret die Reise. Wer am Geschütz sitzt, sieht damit wie in der gewohnten
   // Turret-Ansicht, wohin der Sprung geht und wie lange er noch dauert. Meldet das Spiel nichts dazu, steht „—“. Schwellen hat die Reise keine.
   if (view==="turret"){
-    const q=get(vs,"quantumTravel"), s= q? en(q.state,"QUANTUM_TRAVEL_STATE_") : "", los= s==="ALIGNING"||s==="TRAVELING", ziel=get(q,"destination"); // ein Ziel ohne Namen meldet das Spiel nicht
-    kach("gk_d", q&&q.etaSeconds!==undefined? fmtDur(num(q.etaSeconds)) : "—", 0, ziel? ziel.displayName||ziel.id : q&&!los? "kein Ziel" : "", "Ankunft in");
-    kach("gk_n", q&&q.remainingDistanceM!==undefined? fmtDist(num(q.remainingDistanceM)) : "—", 0, los? TXT.qt[s] : "", "Reststrecke");
+    const q=get(vs,"quantumTravel"), s= q? en(q.state,"QUANTUM_TRAVEL_STATE_") : "", los= s==="ALIGNING"||s==="TRAVELING", ziel=get(q,"destination"), TU=vs&&REISE.tunnel; // ein Ziel ohne Namen meldet das Spiel nicht
+    kach("gk_d", TU? reiseRest() : q&&q.etaSeconds!==undefined? fmtDur(num(q.etaSeconds)) : "—", 0, TU? TU.nach||TU.ziel : ziel? ziel.displayName||ziel.id : q&&!los? "kein Ziel" : "", "Ankunft in");
+    kach("gk_n", q&&q.remainingDistanceM!==undefined? fmtDist(num(q.remainingDistanceM)) : "—", 0, TU? TXT.qt.TUNNEL : los? TXT.qt[s] : "", "Reststrecke");
   } else {
     const cm= vs? cmCounts(c.w) : {};
     kach("gk_d", cm.d===undefined? "—" : String(cm.d), GEFECHT.stufe("decoy",cm.d), "", "Decoys");
@@ -3297,6 +3324,18 @@ function watchQuantum(f){
     if (CFG.sound) ALARMTON.sprung();
     sess.events.unshift({k:"QT_ABBRUCH", t:Date.now()}); sess.events.length=Math.min(sess.events.length,8); }
   if (w.nav && !blattAn && !MOUNTED.has("hero")){ const t=QWARN.navText(); if (t) toast(t[0], t[1], "bad"); } // ohne das Fenster mit den Instrumenten als Meldung
+}
+/* Sternsystem gewechselt (gemeinsam.js: REISE): „Nyx → Pyro“ für fünf Sekunden oben in der Mitte. Einflug und gescheiterter Durchflug sind Meldungen. */
+let syswT=0;
+function watchReise(e){
+  if (!e) return;
+  if (e.art!=="ein"){ sess.events.unshift({k:e.art==="an"?"REISE_AN":"REISE_AB", t:Date.now()-e.alter}); sess.events.length=Math.min(sess.events.length,8); }
+  if (CFG.reise===0) return;
+  const [kopf,zeile]=REISE.text(e), el=$("sysw");
+  if (e.art!=="an"){ toast(kopf, zeile, e.art==="ab"?"warn":""); return; }
+  setHTML(el.firstElementChild, esc(kopf).replace("→","<i>→</i>")); setText(el.lastElementChild, zeile);
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show"); clearTimeout(syswT); syswT=setTimeout(()=>el.classList.remove("show"), 5000);
+  if (CFG.sound){ tone(520,.12,"sine",.05); tone(780,.18,"sine",.05,.14); }
 }
 function renderScan(c){
   const on=opMode(c)==="SCANNING"; $("scan").classList.toggle("active", on); callout("scanCall", !!c.vs && !on);

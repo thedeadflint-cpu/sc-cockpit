@@ -34,7 +34,7 @@ Typ-79-A and Typ-79-B, the two other devices of the series, were removed in 5.10
 | `kern/roehre.js`, `kern/shader.js` | the screen: the drawing (canvas) becomes a texture, only changed areas are uploaded |
 | `kern/spur.js` | a drawing surface that records instead of painting; the device uses it to detect which window changed |
 | `kern/zeichner.js` | drawing helpers: text, boxes, teletype, heart line, translation (`U`, `G`) |
-| `kern/bauteile.js`, `kern/draht.js` | the housing as 3D bodies; vector graphics for the screen (ship outline, star field, quantum streaks) |
+| `kern/bauteile.js`, `kern/draht.js` | the housing as 3D bodies; vector graphics for the screen (ship outline, star field, quantum streaks, in the jump tunnel spinning) |
 | `daten/modell.js`, `daten/demo.js` | turns a data packet of the game into the values `W` the device reads; demo packets without the game |
 | `blatt/blaetter.js`, `blatt/grafik.js` | content of every tab and the graphics of the sheets |
 | `regie.js` | keeps the display state `V` current and runs the sequences: switching on, teletype, warnings, death, sending |

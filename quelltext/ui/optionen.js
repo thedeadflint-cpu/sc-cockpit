@@ -9,10 +9,10 @@
 //   look                  'klassik', 'leitstand' oder 'typ79c'
 //   sage(text, schlecht)  kurze Rückmeldung in der Ansicht, wenn die Leiste schon zu ist (der Text ist fertig übersetzt)
 //   zustand()             Zustand der Verbindung zum Spiel, wie ihn das Programm meldet (connected, game_offline, …)
-//   demo                  {ist(), fest(), setze(an), zeige(was)}: Demo-Daten; zeige führt 'tod', 'rakete', 'treffer' oder 'inter' vor
+//   demo                  {ist(), fest(), setze(an), zeige(was)}: Demo-Daten; zeige führt 'tod', 'rakete', 'treffer', 'reise' oder 'inter' vor
 //   eigen(abschnitt)      Zeilen, die nur diese Ansicht hat, für: fenster, anordnung, auto, darstellung (oben), darstellung2 (unten),
 //                         animationen, verbindung
-//   ton, puls, treffer, tab, sperre, abwehr, energie, qab, navh, behoben    je {ist(), setze(an)}, dazu nach Bedarf h (Hinweis) und fest
+//   ton, puls, treffer, tab, sperre, abwehr, energie, qab, navh, behoben, reise    je {ist(), setze(an)}, dazu nach Bedarf h (Hinweis) und fest
 //   bildrate              {von: [[wert, name]], ist(), setze(wert), gerade(), h, titel}
 //   wartung               {ist(), setze(wert)} mit 'zone', 'immer' oder 'aus'
 //   schaden               {ist(), setze(wert)} mit 'aus', 'anlagen' oder 'voll': Schaden am Schiffsbild (SCHADEN in gemeinsam.js)
@@ -187,6 +187,7 @@ const OPT = (() => {
           schalter('cfg', 'qtAb', 'Warnung bei abgebrochenem Quantensprung', A.qab, 'großer roter Hinweis für drei Sekunden, mögliche Interdiction'),
           schalter('cfg', 'navH', 'Hinweis, wenn der NAV-Modus nicht bereit wird', A.navh, 'mögliche Quantum-Sperre'),
           schalter('cfg', 'behoben', 'Entwarnung, wenn eine Störung behoben ist', A.behoben, 'meldet, wenn eine rot gemeldete Anlage wieder läuft'),
+          schalter('cfg', 'reise', 'Hinweis beim Wechsel des Sternsystems', A.reise, 'meldet auch Einflug in den Sprungtunnel und gescheiterten Durchflug'),
           ...(A.wartung ? [titel('Nachfrage „Gelandet. Wartung?“'),
             {a: 'wahl', o: 'svc', t: 'Nachfrage „Gelandet. Wartung?“', von: [['zone', 'Nur in Waffenruhezonen'], ['immer', 'Überall nach der Landung'], ['aus', 'Aus']], ist: A.wartung.ist, setze: A.wartung.setze},
             text('Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.')] : []),
@@ -260,7 +261,7 @@ const OPT = (() => {
           z.push({a: 'schalter', o: 'demo', id: 'demo', t: 'Demo-Daten zeigen', h: prog ? 'an, weil SC Cockpit im Demo-Modus gestartet wurde' : 'Beispieldaten ohne Spiel', ist: d.ist, setze: d.setze, fest: prog || !!(d.fest && d.fest())});
           z.push(...eigen('verbindung'));
           if (d.ist() && d.zeige) z.push(titel('In der Demo vorführen'),
-            {a: 'knoepfe', von: [['tod', 'Tod'], ['rakete', 'Raketenwarnung'], ['treffer', 'Treffer von der Seite'], ['inter', 'Schiff mit Interdiction']].map(([w, t]) => ({o: 'vor', id: w, t, tu: () => { zu(); d.zeige(w); return false; }}))});
+            {a: 'knoepfe', von: [['tod', 'Tod'], ['rakete', 'Raketenwarnung'], ['treffer', 'Treffer von der Seite'], ['reise', 'Sprungtunnel'], ['inter', 'Schiff mit Interdiction']].map(([w, t]) => ({o: 'vor', id: w, t, tu: () => { zu(); d.zeige(w); return false; }}))});
         }
         return z;
       }

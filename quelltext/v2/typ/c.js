@@ -56,7 +56,7 @@ export class TypC extends Typ {
     super(engine, 'c', 'Typ-79-C');
     this.letztBild = -1; this.letztVoll = -1; this.neuVoll = true; this.datenNeu = false; this.aufBis = 0; this.tastenFl = []; this.notFl = null; this.todMass = { w: 540, h: 110 };
     // Bewegung des Schiffs für die Grafik: geglättete Werte für Tempo, Kurs, Höhe und Steigrate, dazu der Lauf des Schmucks der Fluganzeige
-    this.vG = 0; this.kursG = null; this.hoeheG = null; this.steigG = null; this.zier = 0; this.sprungSt = 0; this.sprungLauf = 0;
+    this.vG = 0; this.kursG = null; this.hoeheG = null; this.steigG = null; this.zier = 0; this.sprungSt = 0; this.sprungLauf = 0; this.wirbel = 0; this.wirbelLauf = 0;
     this.sterne = new Sternflug(300, 5); this.sprung = new Sprungsterne(190, 7);
     // Aufzeichnung der Zeichenbefehle und je Stück des Schirms die letzte Aufzeichnung mit ihrer Kennung
     this.spur = new Spur(); this.stueck = {}; this.bildGanz = '';
@@ -248,9 +248,13 @@ export class TypC extends Typ {
       this.zier += dt * klemme(this.vG / 30, 0, 1);   // der Schmuck der Fluganzeige läuft nur in Fahrt
     }
     // Quantensprung: Die Streifen fahren mit dem Ausrichten an und laufen im Sprung voll
-    const zs = fliegt ? W.sprung.zs : '', ziel = zs === 'TRAVELING' ? 1 : zs === 'ALIGNING' ? 0.4 : 0, st = this.sprungSt + (ziel - this.sprungSt) * Math.min(1, dt * (ziel > this.sprungSt ? 1.4 : 3));
+    const zs = fliegt ? W.sprung.zs : '', ziel = zs === 'TRAVELING' || zs === 'TUNNEL' ? 1 : zs === 'ALIGNING' ? 0.4 : 0, st = this.sprungSt + (ziel - this.sprungSt) * Math.min(1, dt * (ziel > this.sprungSt ? 1.4 : 3));
     this.sprungSt = still || window.SCHNELL || Math.abs(ziel - st) < 0.002 ? ziel : st;
     if (!still) this.sprungLauf += dt * 0.4 * this.sprungSt;
+    // Sprungtunnel: Dieselben Streifen biegen sich zu einer Spirale, und das Ganze dreht sich wie ein Wurmloch. Eine Umdrehung dauert gut sieben Sekunden.
+    const wz = zs === 'TUNNEL' ? 1 : 0, wn = this.wirbel + (wz - this.wirbel) * Math.min(1, dt * 1.6);
+    this.wirbel = still || window.SCHNELL || Math.abs(wz - wn) < 0.004 ? wz : wn;
+    if (!still) this.wirbelLauf = (this.wirbelLauf + dt * 0.85 * this.wirbel) % (Math.PI * 2);
   }
 
   // ---- je Bild
@@ -646,19 +650,33 @@ export class TypC extends Typ {
      Antriebs. Die Streifen enden über den Kennwerten, damit sie nicht zwischen und unter den Kästen hervorschauen. */
   maleQuantum(k) {
     const { c, Z, R } = k, Q = W.sprung, x = R.x, y = R.y, w = R.w, h = R.h, zx = x + w / 2, zy = Math.round(y + h * 0.44), ziel = !!Q.ziel, st = this.sprungSt;
-    Z.beschneide(x, y, w, h - 66, () => this.sprung.zeichne(c, { cx: zx, cy: zy, gross: Math.hypot(w / 2, Math.max(zy - y, y + h - zy)) + 8, lauf: this.sprungLauf, staerke: st, farben: st > 0.03 ? [C.dunkel, C.matt, C.mittel, C.satt, C.hell] : [C.dunkel, C.matt, C.mittel, C.satt], dicke: 1, frei: 34 }));
+    Z.beschneide(x, y, w, h - 66, () => this.sprung.zeichne(c, { cx: zx, cy: zy, gross: Math.hypot(w / 2, Math.max(zy - y, y + h - zy)) + 8, lauf: this.sprungLauf, staerke: st, farben: st > 0.03 ? [C.dunkel, C.matt, C.mittel, C.satt, C.hell] : [C.dunkel, C.matt, C.mittel, C.satt], dicke: 1, frei: 34, wirbel: this.wirbel, dreh: this.wirbelLauf }));
+    if (Q.tunnel) return this.maleTunnel(k, zx, zy);
     Z.ecken(zx - 22, zy - 22, 44, 44, 9, ziel ? C.weiss : C.matt, 1.5); Z.kreuz(zx, zy, 5, ziel ? C.weiss : C.matt, 1);
     if (ziel) {
       this.etikett(Z, c, zx, zy + 46, Q.ziel.toUpperCase(), 14, C.weiss, 'm', { sperr: 1.6, gewicht: 700, max: w - 60 });
       this.etikett(Z, c, zx, zy + 64, G('Reststrecke') + ' ' + strecke(Q.rest).toUpperCase(), 11, C.klar, 'm', { max: w - 60 });
     } else this.etikett(Z, c, zx, zy + 46, G('Kein Ziel gewählt'), 11, C.mittel, 'm', { sperr: 1.4 });
     const ky = y + h - 58, kw = (w - 24 - 3 * 8) / 4;
-    [[G('Ankunft in'), dauer(Q.eta), zahl(Q.eta)], [G('Antrieb'), G(QT_WORT[Q.zs] || '--'), !!Q.zs], [G('Spule'), pzt(Q.spule), zahl(Q.spule)], [G('Eichung'), pzt(Q.eichung), zahl(Q.eichung)]].forEach(([n, v, da], i) => {
-      const kx = x + 12 + i * (kw + 8); c.fillStyle = '#000'; c.fillRect(kx - 2, ky - 2, kw + 4, 52); Z.kasten(kx, ky, kw, 48, da ? C.satt : C.dunkel, 1);
-      this.t(kx + 8, ky + 16, n, 10, C.satt, { sperr: 1.6, max: kw - 16 }); this.t(kx + 8, ky + 39, v, 19, da ? C.weiss : C.matt, { gewicht: 700, max: kw - 16 });
-    });
+    [[G('Ankunft in'), dauer(Q.eta), zahl(Q.eta)], [G('Antrieb'), G(QT_WORT[Q.zs] || '--'), !!Q.zs], [G('Spule'), pzt(Q.spule), zahl(Q.spule)], [G('Eichung'), pzt(Q.eichung), zahl(Q.eichung)]].forEach(([n, v, da], i) => this.sprungKasten(Z, c, x + 12 + i * (kw + 8), ky, kw, n, v, da));
     this.etikett(Z, c, x + 12, y + 18, G('Sprungbahn') + ' · ' + (W.modus || '--'), 11, C.klar, 'l', { sperr: 1.4, gewicht: 700 });
     this.etikett(Z, c, x + w - 12, y + 18, G('Schema · nicht maßstäblich'), 9.5, C.mittel, 'r');
+  }
+
+  /* Im Sprungtunnel: keine Zielmarke, die Mitte bleibt der dunkle Schlund. Darunter Herkunft und Ziel, soweit bekannt. Die Zeit bis zum Austritt
+     meldet das Spiel nicht, sie ist nach der üblichen Dauer geschätzt und darum auf fünf Sekunden gerundet. */
+  maleTunnel(k, zx, zy) {
+    const { c, Z, R } = k, x = R.x, y = R.y, w = R.w, h = R.h, T = W.sprung.tunnel, r = W.sprung.eta;
+    this.etikett(Z, c, zx, zy + 46, G('Im Sprungtunnel'), 14, C.weiss, 'm', { sperr: 1.6, gewicht: 700, max: w - 60 });
+    this.etikett(Z, c, zx, zy + 64, W.sprung.restText.toUpperCase(), 11, C.klar, 'm', { max: w - 60 });
+    const ky = y + h - 58, kw = (w - 24 - 3 * 8) / 4;
+    [[G('Austritt in etwa'), r === null ? '--' : dauer(r), r !== null], [G(LX('Von', 'From')), T.von ? T.von.toUpperCase() : '--', !!T.von], [G(LX('Nach', 'To')), T.nach ? T.nach.toUpperCase() : '--', !!T.nach], [G('Quantum-Treibstoff'), pzt(W.qt), zahl(W.qt)]].forEach(([n, v, da], i) => this.sprungKasten(Z, c, x + 12 + i * (kw + 8), ky, kw, n, v, da));
+    this.etikett(Z, c, x + 12, y + 18, G('Sprungtunnel') + ' · ' + (W.modus || '--'), 11, C.klar, 'l', { sperr: 1.4, gewicht: 700 });
+    this.etikett(Z, c, x + w - 12, y + 18, G('Zeit geschätzt'), 9.5, C.mittel, 'r');
+  }
+  sprungKasten(Z, c, kx, ky, kw, n, v, da) {
+    c.fillStyle = '#000'; c.fillRect(kx - 2, ky - 2, kw + 4, 52); Z.kasten(kx, ky, kw, 48, da ? C.satt : C.dunkel, 1);
+    this.t(kx + 8, ky + 16, n, 10, C.satt, { sperr: 1.6, max: kw - 16 }); this.t(kx + 8, ky + 39, v, 19, da ? C.weiss : C.matt, { gewicht: 700, max: kw - 16 });
   }
 
   // ---- Auftrag: neben der Laufschrift (hochkant: darunter) Ziele, Restzeit und Auftraggeber, wie das Spiel sie meldet. Die Laufschrift ist ein eigenes Stück (maleSchrift)

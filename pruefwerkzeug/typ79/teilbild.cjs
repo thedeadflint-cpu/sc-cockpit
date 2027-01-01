@@ -3,7 +3,7 @@
 //   - T: Was auf der Grafikkarte liegt (Textur des Schirms), ist die Zeichnung,
 //   - V: nach jeder Prüfung aller Fenster (zehnmal je Sekunde) ist die Zeichnung dieselbe wie ein ganz neu gemaltes Bild,
 //   - S: zwischen zwei Prüfungen gilt das für die Felder, die mit jedem Bild weiterlaufen (Grafik des Blatts, Herzlinie, Laufschrift).
-// 25 Szenen mit Eingriffen: Tippen und Halten, Laufschrift, kurze Meldung, neuer Auftrag, Farbwechsel, Bewegung reduzieren an und aus,
+// 26 Szenen mit Eingriffen: Tippen und Halten, Laufschrift, kurze Meldung, neuer Auftrag, Farbwechsel, Bewegung reduzieren an und aus,
 // eine Warnschwelle der reduzierten Kampfansicht (Testfunktion) mitten im Lauf verstellt, der Vorflugcheck am Boden mit „Soll merken“
 // und einer verstellten Grenze.
 //
@@ -23,6 +23,8 @@ const SZENEN = {
   'flug-gelandet': `GLEICH.zeige('flug', 'lage'); GLEICH.D.D.raum = false; GLEICH.D.D.gelandet = true;`,
   'quantum-sprung': `GLEICH.zeige('quantum', 'bahn'); GLEICH.D.D.qt = 'TRAVELING';`,
   'quantum-ruhe': `GLEICH.zeige('quantum', 'bahn'); GLEICH.D.D.qt = 'IDLE';`,
+  // Sprungtunnel zwischen zwei Sternsystemen (seit 5.23.0), mitten in der Vorführung: Der Einflug braucht echte Sekunden und ist darum gesetzt
+  'quantum-tunnel': `GLEICH.zeige('quantum', 'bahn'); GLEICH.D.D.qt = 'IDLE'; GLEICH.D.reise = Date.now() - 6000; REISE.leer(); REISE.tunnel = { t: performance.now() - 20000, genau: true, v: 312.5, qf: 0.64, sinkt: performance.now(), frei: 0, leicht: 0, von: 'Nyx', nach: '', nachT: 0, ziel: 'Pyro' };`,
   'kampf-ruhig': `GLEICH.zeige('kampf', 'waffen'); GLEICH.D.rakFest = 0;`,
   'kampf-erfasst': `GLEICH.zeige('kampf', 'waffen'); GLEICH.D.rakFest = 1;`,
   'kampf-alarm': `GLEICH.zeige('kampf', 'waffen'); GLEICH.D.rakFest = 2;`,
@@ -65,7 +67,7 @@ const EINGRIFF = {
   console.log(JSON.stringify(await p.evaluate(() => GLEICH.info())));
   const namen = arg.szenen ? String(arg.szenen).split(',') : Object.keys(SZENEN); let befunde = 0, pr = 0, zw = 0, tex = 0;
   for (const name of namen) {
-    const VOR = 'GLEICH.D.rakFest = 0; GLEICH.D.trefferFest = null; GLEICH.D.lebe(); GLEICH.R.kul.an = false; GLEICH.g().fs.raeumeNeben(); if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); GLEICH.R.stand(); } '
+    const VOR = 'if (GLEICH.D.reise) { GLEICH.D.reise = 0; REISE.leer(); } GLEICH.D.rakFest = 0; GLEICH.D.trefferFest = null; GLEICH.D.lebe(); GLEICH.R.kul.an = false; GLEICH.g().fs.raeumeNeben(); if (GEFECHT.an() || !GEFECHT.istVorgabe()) { GEFECHT.zurueck(); GEFECHT.schalte(false); GLEICH.R.stand(); } '
       + 'GLEICH.D.D.gelandet = false; if (VORFLUG.liste().length || !VORFLUG.istVorgabe()) { VORFLUG.zurueck(); for (const e of VORFLUG.liste()) VORFLUG.vergiss(e.key); GLEICH.R.stand(); } ';
     await p.evaluate(js => { (0, eval)(js); }, VOR + SZENEN[name]).catch(async () => { await p.evaluate(new Function(VOR + SZENEN[name])); });
     await p.evaluate(n => GLEICH.lauf(n), name === 'tod' ? 150 : 45);

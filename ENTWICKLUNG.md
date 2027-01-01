@@ -73,7 +73,7 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   Module ohne Bündler, eigene Grafik-Engine auf three.js (WebGL 2). Aufbau, Regeln, Leistung, Prüfwerkzeuge und was
   Version 2 noch nicht kann, stehen in `quelltext/v2/LIESMICH.md`.
 - Beide Fassungen teilen sich den gemeinsamen Teil der Seite (`ui/gemeinsam.js`, `ui/umrisse.js`, Trading, Inventar,
-  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `ENTWARNUNG`, `RISS`, `FLUGSCHREIBER`), gelten damit auch für Typ 79.
+  Discord). Regeln, die dort stehen (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `ENTWARNUNG`, `REISE`, `RISS`, `FLUGSCHREIBER`), gelten damit auch für Typ 79.
   Eine neue Regel dieser Art gehört weiter dorthin und nicht in eine einzelne Ansicht.
 - Ein neuer Wert, eine neue Taste oder ein neuer Reiter muss in Version 2 eigens eingetragen werden
   (`v2/daten/modell.js`, `v2/blatt/blaetter.js`). Von selbst erscheint dort nichts aus der klassischen Quelle.
@@ -359,6 +359,17 @@ Protokoll des Programms, die Namen von Dateien, Feldern und Schaltern und die Ab
   wirklich gemeldet hat. Die Antwort nennt die Anlagen, für die jetzt Entwarnung gilt. Fristen und Ausnahmen stehen am
   Baustein. Typ-79-C hebt danach die Sperre von 20 Sekunden für diese Anlage auf, damit ein Rückfall sofort wieder
   gemeldet wird und nie eine überholte Entwarnung stehen bleibt. Schalter `behoben` in allen Ansichten, ab Werk an.
+- `REISE` (ebenfalls `gemeinsam.js`, seit 5.23.0) erkennt Reisen zwischen Sternsystemen. Den Wechsel sagt der erste
+  Eintrag von `actor.state.location.hierarchy`, er muss eine Sekunde stehen. Tod bis zu zwei Minuten davor, Hauptmenü und
+  Lücken über 30 Sekunden melden keinen. Für den Sprungtunnel hat das Spiel kein Signal (`quantumTravel` bleibt IDLE):
+  Erkannt wird er an über 150 G, stehendem Tempo und sinkendem `quantumFuel`, ohne gesehenen Stoß nur an den beiden
+  letzten. War auch der Beginn des Stillstands nicht zu sehen, gibt es keine Restzeit (`genau: false`). Die Zahlen (204 G, rund 92 s, 0,28 % Treibstoff je Sekunde, Auswurf nach
+  31 s) stammen aus Messungen fremder Projekte und sind am eigenen Spiel nicht geprüft.
+  Jede Ansicht ruft `REISE.neu(f)` einmal je Datenpaket, vor `QWARN.neu` und vor allem, was G-Last oder Antrieb liest.
+  Die Antwort ist `null` oder ein Ereignis (`ein`, `an`, `ab`), fertige Sätze gibt `REISE.text(e)`. Solange der Tunnel
+  dauert, steht er in `REISE.tunnel`. G-Werte laufen durch `REISE.g()` und `REISE.spitze()`. Schalter `reise` in allen
+  Ansichten, ab Werk an. Er betrifft nur den Hinweis. Die Drehung: in `v2/kern/draht.js` (`Sprungsterne`, `wirbel` und
+  `dreh`), in Klassik `sternWirbel`. Vorführen: `REISE.demo(f, s)` macht aus Demo-Paketen den Flug von Nyx nach Pyro.
 - Wo die Anzeige steht. Klassik: Fenster `idev` in Kampf. In den Vorlagen steht dafür statt der 0 ein `"g"` (Fenster
   nur auf Geräteschiffen, dort anfangs an) und bei den Raketen ein `"ng"` (anfangs an, nur auf Geräteschiffen anfangs
   aus); `isVis` und `visWahl` werten das aus, eine eigene Wahl des Spielers geht vor. Leitstand: Reiter `inter` hinter
@@ -729,7 +740,7 @@ Prüfer und Freigabe). Der Schritt zur Bescheinigung und ihre Nachprüfung laufe
 
 **JavaScript-Prüfungen.** Seit dem 30.12.2026 laufen die Prüfungen, die weder Browser noch Spiel brauchen, bei jedem Push
 (`pruefen.yml`) und vor dem Bau jeder Version (`version.yml`) mit: reduzierte Kampfansicht, Schaden am Schiffsbild,
-Vorflugcheck, Entwarnung, Flugschreiber und seine Gegenprobe. Beide Abläufe rufen `bash pruefwerkzeug/regeln.sh` auf, es braucht nur
+Vorflugcheck, Entwarnung, Reisen zwischen Sternsystemen, Flugschreiber und seine Gegenprobe. Beide Abläufe rufen `bash pruefwerkzeug/regeln.sh` auf, es braucht nur
 Node und rund 20 Sekunden. Ein neues Werkzeug ohne Browser gehört dort in die Liste, sonst wird der Lauf rot. Die
 Prüfungen mit Browser und nachgebautem Spiel laufen weiter von Hand.
 

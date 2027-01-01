@@ -1,0 +1,22 @@
+{
+"Im Sprungtunnel": "In the jump tunnel",
+"Im Tunnel": "In tunnel",
+"Sprungtunnel": "Jump tunnel",
+"Zeit geschätzt": "Time estimated",
+"Sprungtunnel, Zeit geschätzt": "Jump tunnel, time estimated",
+"Dauer unbekannt": "Duration unknown",
+"Austritt in etwa {0} s": "Exit in about {0} s",
+"Austritt in etwa": "Exit in about",
+"Austritt steht bevor": "Exit is imminent",
+"Durchflug gescheitert": "Transit failed",
+"Weiter im System {0}": "Still in the {0} system",
+"Sternsystem gewechselt": "Star system changed",
+"Sternsystem gewechselt, {0} im Sprungtunnel": "Star system changed, {0} in the jump tunnel",
+"Sternsystem gewechselt: {0}": "Star system changed: {0}",
+"Sternsystem gewechselt: {0}, {1} im Tunnel": "Star system changed: {0}, {1} in the tunnel",
+"Dauer im Sprungtunnel: {0}": "Time in the jump tunnel: {0}",
+"Einflug in den Sprungtunnel": "Entered the jump tunnel",
+"Durchflug gescheitert nach {0}": "Transit failed after {0}",
+"Hinweis beim Wechsel des Sternsystems": "Notice when the star system changes",
+"meldet auch Einflug in den Sprungtunnel und gescheiterten Durchflug": "also reports entering the jump tunnel and a failed transit"
+}

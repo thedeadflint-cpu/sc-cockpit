@@ -75,7 +75,7 @@ messages, the program's log, the names of files, fields and switches, and the wo
   and what version 2 cannot do yet are described in `quelltext/v2/LIESMICH.md` (short English version: `README.md`
   there).
 - Both versions share the common part of the page (`ui/gemeinsam.js`, `ui/umrisse.js`, trading, inventory, Discord).
-  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `ENTWARNUNG`, `RISS`, `FLUGSCHREIBER`) therefore also apply to Typ 79. A new
+  Rules that live there (`PLATZ`, `LEUCHTEN`, `GERAET`, `UHR`, `QWARN`, `ENTWARNUNG`, `REISE`, `RISS`, `FLUGSCHREIBER`) therefore also apply to Typ 79. A new
   rule of this kind belongs there as well and not in a single view.
 - A new value, a new button or a new tab has to be entered separately in version 2 (`v2/daten/modell.js`,
   `v2/blatt/blaetter.js`). Nothing from the classic source appears there by itself.
@@ -365,6 +365,18 @@ messages, the program's log, the names of files, fields and switches, and the wo
   a red fault. The answer names the systems that are clear now. Waiting times and exceptions are described at the module.
   Typ-79-C then lifts its 20-second lock for that system, so that a relapse is reported at once and an outdated
   all-clear never stays. Switch `behoben` in all views, on by default.
+- `REISE` (also `gemeinsam.js`, since 5.23.0) recognizes travel between star systems. The change is read from the first
+  entry of `actor.state.location.hierarchy`, which has to stand for one second. Death up to two minutes before, the main
+  menu and gaps of more than 30 seconds report none. The game has no signal for the jump tunnel (`quantumTravel` stays
+  IDLE): it is recognized by more than 150 g, a frozen speed and falling `quantumFuel`; if the jolt was not seen, only by
+  the latter two. If the beginning of the standstill was not seen either, there is no remaining time (`genau: false`). The numbers (204 g, about 92 s, 0.28 % fuel per
+  second, thrown out after 31 s) come from measurements by other projects and are not verified in our own game.
+  Every view calls `REISE.neu(f)` once per data packet, before `QWARN.neu` and before anything that reads g-load or the
+  drive. The answer is `null` or an event (`ein` entry, `an` arrival, `ab` failed); `REISE.text(e)` returns finished
+  sentences. While the tunnel lasts it is in `REISE.tunnel`. G values pass through `REISE.g()` and `REISE.spitze()`.
+  Switch `reise` in all views, on by default; it only concerns the notice. The spin: in `v2/kern/draht.js`
+  (`Sprungsterne`, `wirbel` and `dreh`), in Classic `sternWirbel`. Showcase: `REISE.demo(f, s)` turns demo packets into
+  the flight from Nyx to Pyro.
 - Where the display is. Classic: window `idev` in Combat. In the templates it has a `"g"` instead of the 0 (window
   only on device ships, initially on there) and the missiles have an `"ng"` (initially on, initially off only on
   device ships); `isVis` and `visWahl` evaluate that, and the player's own choice takes precedence. Leitstand: tab
@@ -731,7 +743,7 @@ reviewer and approval). The attestation step and its verification run on GitHub 
 
 **JavaScript tests.** Since 30.12.2026 the tests that need neither a browser nor the game run on every push
 (`pruefen.yml`) and before every version is built (`version.yml`): reduced combat view, damage on the ship picture,
-pre-flight check, all-clear, flight recorder and its counter-check. Both workflows call `bash pruefwerkzeug/regeln.sh`; it needs only
+pre-flight check, all-clear, travel between star systems, flight recorder and its counter-check. Both workflows call `bash pruefwerkzeug/regeln.sh`; it needs only
 Node and about 20 seconds. A new tool without a browser belongs in the list there, otherwise the run turns red. The tests
 with a browser and the rebuilt game are still run by hand.
 

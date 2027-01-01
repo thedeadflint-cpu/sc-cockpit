@@ -1,6 +1,6 @@
 /* Prüft die Regel des Flugschreibers (FLUGSCHREIBER in quelltext/ui/flugschreiber.js) ohne Browser und ohne Spiel:
    node pruefwerkzeug/flugschreiber/flugschreiber.cjs
-   Die Bausteine LEUCHTEN, QWARN, ABWEHR und FLUGSCHREIBER werden aus der Quelle gelesen und mit einer eigenen Uhr gefüttert.
+   Die Bausteine LEUCHTEN, REISE, QWARN, ABWEHR und FLUGSCHREIBER werden aus der Quelle gelesen und mit einer eigenen Uhr gefüttert.
    Alle Zahlen und Namen sind erfunden.
    Für eine Gegenprobe liest die Umgebungsvariable FLUG_QUELLE die Quelle aus einem anderen Ordner (eine Kopie von quelltext/ui
    mit gemeinsam.js, flugschreiber.js und i18n, in die ein Fehler eingebaut ist): Die Prüfung muss ihn dann melden. */
@@ -15,8 +15,8 @@ const speicher = () => ({ d: {}, n: 0, getItem(k) { return k in this.d ? this.d[
 const gefragt = new Set();
 const T = s => { gefragt.add(s); return s; }, Tf = (s, ...a) => T(s).replace(/\{(\d)\}/g, (m, i) => a[i] == null ? '' : a[i]), LX = de => de;
 const bau = sp => {
-  const o = new Function('performance', 'sessionStorage', 'T', 'Tf', 'LX', 'LOC', stueck(gemeinsam, 'LEUCHTEN') + stueck(gemeinsam, 'QWARN') + stueck(gemeinsam, 'ABWEHR') + stueck(eigen, 'FLUGSCHREIBER') + '\nreturn {LEUCHTEN, QWARN, ABWEHR, FLUGSCHREIBER};')(performance, sp, T, Tf, LX, 'de-DE');
-  o.FLUGSCHREIBER.uhr = () => uhr;
+  const o = new Function('performance', 'sessionStorage', 'T', 'Tf', 'LX', 'LOC', stueck(gemeinsam, 'LEUCHTEN') + stueck(gemeinsam, 'REISE') + stueck(gemeinsam, 'QWARN') + stueck(gemeinsam, 'ABWEHR') + stueck(eigen, 'FLUGSCHREIBER') + '\nreturn {LEUCHTEN, REISE, QWARN, ABWEHR, FLUGSCHREIBER};')(performance, sp, T, Tf, LX, 'de-DE');
+  o.FLUGSCHREIBER.uhr = () => uhr; o.FLUGSCHREIBER.reise = o.REISE;
   return o;
 };
 let sp = speicher(), { LEUCHTEN, QWARN, FLUGSCHREIBER: F } = bau(sp), opt = {};
@@ -30,7 +30,7 @@ const N = 'ANNUNCIATOR_STATE_NOMINAL', MIN = 'ANNUNCIATOR_STATE_MINOR_ON', MAJ =
 // Ein Datenpaket: Vorgabe ist ein unbeschädigtes Schiff im SCM-Flug. o ändert einzelne Werte, schiff: null heißt zu Fuß.
 const paket = (o = {}) => {
   const f = { game: { state: o.spiel || 'GAME_STATE_IN_GAME', debug: { server: { fps: o.sfps === undefined ? 30 : o.sfps }, network: { pingMs: o.ping === undefined ? 40 : o.ping } } },
-    actor: { state: { location: { hierarchy: [{ displayName: 'Testsystem' }, { displayName: 'Testmond' }, { displayName: 'Probehafen' }] } }, vitals: { health: { current: o.hp === undefined ? 100 : o.hp, max: 100 }, oxygen: { current: o.o2 === undefined ? 98 : o.o2, max: 100 } } },
+    actor: { state: { location: { hierarchy: o.ort ? o.ort.map(displayName => ({ displayName })) : [{ displayName: 'Testsystem' }, { displayName: 'Testmond' }, { displayName: 'Probehafen' }] } }, vitals: { health: { current: o.hp === undefined ? 100 : o.hp, max: 100 }, oxygen: { current: o.o2 === undefined ? 98 : o.o2, max: 100 } } },
     forceFeedback: { gunfire: o.feuer || 0 } };
   if (o.schiff === null) return f;
   const ann = Object.assign({ pwr: N, wpn: N, thr: N, shld: N, cool: N, qdrv: N, radr: N, prox: N, hit: N, misl: N }, o.ann);
@@ -45,8 +45,8 @@ const paket = (o = {}) => {
     countermeasures: o.cm === null ? [] : [{ type: 'COUNTERMEASURE_TYPE_DECOY', amount: o.cm ? o.cm[0] : 24 }, { type: 'COUNTERMEASURE_TYPE_NOISE', amount: o.cm ? o.cm[1] : 8 }] };
   return f;
 };
-// Ein Paket so einspielen, wie es die Ansichten tun: erst LEUCHTEN und QWARN, dann der Flugschreiber
-const gib = (o, ms = 100, fluechtig = false) => { uhr += ms; const f = o && o.game ? o : paket(o); const v = f.vehicle && f.vehicle.state || null; LEUCHTEN.neu(v); QWARN.neu(f, null, opt); F.neu(f, fluechtig); return f; };
+// Ein Paket so einspielen, wie es die Ansichten tun: erst LEUCHTEN, REISE und QWARN, dann der Flugschreiber
+const gib = (o, ms = 100, fluechtig = false) => { uhr += ms; const f = o && o.game ? o : paket(o); const v = f.vehicle && f.vehicle.state || null; LEUCHTEN.neu(v); F.reise.neu(f); QWARN.neu(f, null, opt); F.neu(f, fluechtig); return f; };
 const lauf = (o, sekunden, fluechtig) => { for (let i = 0; i < sekunden * 10; i++) gib(o, 100, fluechtig); };
 const arten = () => F.e.map(x => x.k), letzt = () => F.e[F.e.length - 1], texte = () => F.e.map(x => F.text(x));
 const frisch = o => { neuStart(); gib(o); };   // neue Seite, leerer Speicher, ein erstes Paket
@@ -364,6 +364,20 @@ frisch({ tempo: 99 }); F.setzeDauer(60); for (let i = 0; i < 30; i++) gib({ temp
 { const s = F.stand(); ok(s.art === 'live' && s.bis === uhr && s.von === uhr - 60000 && s.m === F.m && s.dauer === 60 && s.schiff === 'Testschiff Eins', '18 laufender Stand'); ok(F.stand('tod') === null, '18 ohne Tod keine Aufnahme');
   const r = F.reihe('spd', 60); ok(r.a.length === 60 && r.a[59] === 129 && r.a[58] === 128 && r.a[30] === 100 && r.a[29] === 99 && r.a[28] === undefined, '18 Fächer: neuester Wert rechts, links leer'); gleich([r.min, r.max, r.letzt], [99, 129, 129], '18 kleinster, größter, letzter Wert');
   uhr += 20000; const s2 = F.stand(); ok(s2.bis === uhr && s2.m.length === 31, '18 ohne neue Daten läuft das Fenster weiter'); uhr += 15000; ok(F.stand().m.length === 26, '18 und Altes fällt auch ohne neue Daten heraus (' + F.stand().m.length + ')'); }
+
+// 18b Sprungtunnel und Sternsystem (REISE, seit 5.23.0): Zeilen mit der Zeit des Geschehens, G-Last ohne die 204 G, kein NAV-Hinweis im Tunnel
+{ let hinweise = 0; const flug = (sekunden, ab, bis, nach) => { const t0 = uhr; for (let i = 1; i <= sekunden * 10; i++) { const t = i / 10, d = t >= ab && t < bis;
+    gib({ modus: 'NAVIGATION', tempo: d ? 211.5 : 150 + t % 7, g: !d ? 1 : t < ab + .3 ? 203.94 : 30, qf: .7 - .0028 * (Math.max(ab, Math.min(t, bis)) - ab), ort: t >= bis - 6 ? nach : ['Nyx System', 'Pyro Gateway'] }); if (F.reise.tunnel && QWARN.nav) hinweise++; } return t0; };
+  frisch({ modus: 'NAVIGATION', ort: ['Nyx System', 'Pyro Gateway'] }); let t0 = flug(120, 10, 102, ['Pyro System', 'Nyx Gateway']);
+  gleich(arten(), ['start', 'tunnel', 'system'], '18b Einflug und Ankunft'); gleich(texte().slice(1), ['Einflug in den Sprungtunnel', 'Sternsystem gewechselt: Nyx → Pyro, 1:32 min im Tunnel'], '18b Texte');
+  gleich(F.e.slice(1).map(x => Math.round((x.t - t0) / 1000)), [10, 102], '18b Zeiten des Geschehens');
+  const gs = F.m.map(p => p[F.FELDER.indexOf('g')]).filter(x => x !== null); ok(Math.max(...gs) <= 2 && gs.length < F.m.length - 85, '18b keine G-Last aus dem Tunnel: ' + Math.max(...gs)); ok(!hinweise, '18b kein NAV-Hinweis aus dem Tunnel');
+  // Die Zeilen überstehen das Neuladen der Seite (Form im Sitzungsspeicher)
+  F.sichere(uhr); neuStart(true); gib({ ort: ['Pyro System'] }); gleich(arten().slice(0, 3), ['start', 'tunnel', 'system'], '18b nach dem Neuladen noch da');
+  frisch({ modus: 'NAVIGATION', ort: ['Nyx System', 'Pyro Gateway'] }); flug(70, 10, 41, ['Nyx System']);
+  gleich(texte().slice(1), ['Einflug in den Sprungtunnel', 'Durchflug gescheitert nach 31 s'], '18b gescheitert'); gleich(letzt().a, 1, '18b als Warnung');
+  F.sichere(uhr); neuStart(true); gib({ ort: ['Nyx System'] }); ok(arten().includes('tunnelAb'), '18b auch das übersteht das Neuladen');
+  frisch({ schiff: null, ort: ['Stanton System'] }); lauf({ schiff: null, ort: ['Stanton System'] }, 3); lauf({ schiff: null, ort: ['Pyro System'] }, 3); gleich(texte().slice(1), ['Sternsystem gewechselt: Stanton → Pyro'], '18b ohne Schiffsdaten, ohne Dauer'); }
 
 // 19 Jede Kennung hat einen Text, und jeder Text steht im englischen Wörterbuch
 { const en = {}; for (const d of fs.readdirSync(path.join(wurzel, 'i18n'))) if (/^en.*\.json$/.test(d)) Object.assign(en, JSON.parse(fs.readFileSync(path.join(wurzel, 'i18n', d), 'utf8')));

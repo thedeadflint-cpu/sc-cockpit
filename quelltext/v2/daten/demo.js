@@ -22,12 +22,12 @@ const IFCS = { v_ifcs_vector_decoupling_toggle: 'ifcsCoupled', v_ifcs_toggle_esp
 const WS = { v_weapon_gimbals_state_toggle: 'gimbalsLocked', v_weapon_staggered_fire_toggle: 'staggeredFire', v_weapon_pip_toggle_lead_lag: 'useLagPips', v_weapon_pip_combination_type_toggle: 'useSinglePips', v_weapon_pip_fade_toggle: 'useFadingPips', v_weapon_pip_prec_line_toggle: 'precisionLines', v_weapon_ui_scale_toggle: 'magnifiedUi' };
 
 export const DEMO = {
-  D: {}, t0: 0, szene: '', treffer: 0,
+  D: {}, t0: 0, szene: '', treffer: 0, reise: 0,
   // Szene zu einem Reiter: Die Demo stellt Schiff, Modus und Lage passend ein
   stelle(reiter) {
     const id = SZENEN[reiter] ? reiter : 'flug'; if (id === this.szene && this.t0) return;
     const tot = this.D.tot; this.szene = id; this.D = Object.assign(JSON.parse(JSON.stringify(BASIS)), SZENEN[id]); this.D.tot = !!tot; this.t0 = this.t0 || Date.now(); this.sz = Date.now();
-    if (typeof QWARN === 'object') QWARN.leer(); // der Wechsel der Szene ist kein abgebrochener Sprung
+    this.reise = 0; if (typeof QWARN === 'object') { QWARN.leer(); REISE.leer(); } // der Wechsel der Szene ist kein abgebrochener Sprung
   },
   // Tasten in der Demo: schalten die Demo-Werte um
   aktion(a) {
@@ -105,6 +105,8 @@ export const DEMO = {
     const wn = D.klasse === 'DRAK_Cutlass_Black' ? ['KLWE_LaserRepeater_S3_834300373229', 'KLWE_LaserRepeater_S3_834300373230', 'BEHR_LaserCannon_S4_834300373301', 'BEHR_LaserCannon_S4_834300373302'] : [];
     f.weapons = { settings: D.ws, presetIndex: 0, presetName: wn.length ? 'Alle Waffen' : '', weapons: wn.map(n => ({ name: n, isPowered: D.strom && D.waffen, readyToFire: D.strom && D.waffen, containedInPreset: true })),
       countermeasures: [{ type: 'COUNTERMEASURE_TYPE_DECOY', amount: 20 }, { type: 'COUNTERMEASURE_TYPE_NOISE', amount: 4 }] };
+    // Vorführen „Sprungtunnel“ (REISE.demo im gemeinsamen Teil der Seite): von Nyx nach Pyro
+    if (this.reise && !REISE.demo(f, (jetzt - this.reise) / 1000)) { this.reise = 0; this.sz = jetzt; REISE.leer(); QWARN.leer(); }
     return f;
   }
 };

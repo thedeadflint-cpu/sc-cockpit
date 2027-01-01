@@ -442,9 +442,9 @@ LS = (() => {
     // Die zwei unteren Werte: in Kampf die Gegenmaßnahmen, in Turret die Reise, wie in der gewohnten Turret-Ansicht (ohne Meldung des Spiels „—“, ohne Schwellen)
     const turm = seite === "turret"; tx("Rkl4", turm ? "Ankunft in" : "Decoys"); tx("Rkl5", turm ? "Reststrecke" : "Noise");
     if (turm) {
-      const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : "", los = qs === "ALIGNING" || qs === "TRAVELING", ziel = get(q, "destination"), weg = q && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)).split(" ") : ["—"];
-      kachel(4, q && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : "—", "", 0, ziel ? String(ziel.displayName || ziel.id || "") : q && !los ? T("Kein Ziel") : "");
-      kachel(5, weg[0], weg[1] || "", 0, los ? T(QT[qs]) : "");
+      const q = get(vs, "quantumTravel"), qs = q ? en(q.state, "QUANTUM_TRAVEL_STATE_") : "", los = qs === "ALIGNING" || qs === "TRAVELING", ziel = get(q, "destination"), weg = q && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)).split(" ") : ["—"], TU = vs ? REISE.tunnel : null;
+      kachel(4, TU ? reiseRest() : q && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : "—", "", 0, TU ? TU.nach || TU.ziel : ziel ? String(ziel.displayName || ziel.id || "") : q && !los ? T("Kein Ziel") : "");
+      kachel(5, weg[0], weg[1] || "", 0, TU ? T("Im Tunnel") : los ? T(QT[qs]) : "");
     } else {
       const cm = vs ? cmCounts(c.w) : {};
       kachel(4, cm.d === undefined ? "—" : String(cm.d), "", GEFECHT.stufe("decoy", cm.d), ""); kachel(5, cm.n === undefined ? "—" : String(cm.n), "", GEFECHT.stufe("noise", cm.n), "");
@@ -505,7 +505,7 @@ LS = (() => {
   const HV = [], HG = []; let hZeit = 0, hNeu = true;
   function merke(c) {
     const t = performance.now(); if (t - hZeit < 500) return; hZeit = t;
-    const ins = c && c.vs ? c.ins : null; HV.push(ins ? num(ins.speed) : undefined); HG.push(ins ? num(get(ins, "gMeter.current")) : undefined);
+    const ins = c && c.vs ? c.ins : null; HV.push(ins ? num(ins.speed) : undefined); HG.push(gLast(ins));
     if (HV.length > 121) { HV.shift(); HG.shift(); } hNeu = true;
   }
   function verlauf() {
@@ -598,7 +598,7 @@ LS = (() => {
     if (sp === undefined || sp >= 9999.5) { nm("V", sp === undefined ? "—" : NF0.format(sp / 1000)); tx("Vu", grenz ? "Grenzbereich" : sp === undefined ? "m/s" : "km/s"); band("TpV", undefined, .5, 20, 10, 0, undefined, ""); }
     else { const r = String(Math.round(sp)); nm("V", r); tx("Vu", grenz ? "Grenzbereich" : "m/s"); band("TpV", sp, .5, 20, 10, 0, undefined, r); }
     kl("V", "g52" + (el("V")._t.length > 4 ? " eng" : ""));
-    const b = get(ins, "boost"), res = b ? clamp01(num(b.reserves)) : undefined, g = ins ? num(get(ins, "gMeter.current")) : undefined, gmax = ins ? num(get(ins, "gMeter.max")) : undefined;
+    const b = get(ins, "boost"), res = b ? clamp01(num(b.reserves)) : undefined, g = gLast(ins), gmax = gSpitze(ins);
     if (nah) {
       const km = Math.abs(alt) >= 10000, w = km ? alt / 1000 : alt, weit = Math.abs(alt) >= 100000;
       nm("Alt", km ? (weit ? NF0 : NF1).format(w) : String(Math.round(alt))); tx("Altu", km ? "km" : "m"); kl("Alt", "g52" + (el("Alt")._t.length > 4 ? " eng" : ""));
@@ -626,7 +626,7 @@ LS = (() => {
     qdrv: ["Quantum prüfen", "Quantum Störung"], radr: ["Radar erfasst uns", "Radar erfasst uns"], prox: ["Nähe Hinweis", "Nähe Warnung"], hit: ["Treffer Hinweis", "Treffer Warnung"], misl: ["Rakete Hinweis", "Rakete im Anflug"]};
   const MORT = {pwr: "pp", cool: "cool", thr: "thr", shld: "shg", wpn: "wpn", qdrv: "qd"}; // radr steht an keiner Anlage: Ein fremdes Radar erfasst uns (LEUCHTEN)
   const MODUS = {INACTIVE: "Kein Modus", FLIGHT: "Flug", COMBAT: "Kampf", TURRET: "Turret", MISSILE: "Raketen", SCANNING: "Scan", MINING: "Bergbau", SALVAGE: "Bergung", REFUEL: "Tanken", QUANTUM_NAVIGATION: "Quantum", UNSPECIFIED: "—"};
-  const QT = {OFF: "Aus", IDLE: "Bereit", ALIGNING: "Richtet aus", TRAVELING: "Im Sprung", COOLDOWN: "Kühlt ab", UNSPECIFIED: "—"};
+  const QT = {OFF: "Aus", IDLE: "Bereit", ALIGNING: "Richtet aus", TRAVELING: "Im Sprung", TUNNEL: "Im Tunnel", COOLDOWN: "Kühlt ab", UNSPECIFIED: "—"};
   const FNAME = [["Vorn", "Heck", "Links", "Rechts"], [LX("V", "F"), LX("H", "B"), "L", "R"]];
   const zwei = n => String(n).padStart(2, "0");
 
@@ -748,12 +748,12 @@ LS = (() => {
     if (da.has("check")) checkZeige(ger, vs, a);
     /* Quantum */
     if (da.has("quant")) {
-    const ziel = get(q, "destination"), unterwegs = qs === "TRAVELING" || qs === "ALIGNING";
-    tx("Qs", q ? (QT[qs] || "—") : vs ? "Kein Antrieb" : "—"); roh("Qz", ziel ? String(ziel.displayName || ziel.id || "") : q ? T("Kein Ziel") : "—"); kl("Qz", "mo u" + (ziel ? " da" : ""));
+    const ziel = get(q, "destination"), unterwegs = qs === "TRAVELING" || qs === "ALIGNING", TU = vs ? REISE.tunnel : null;
+    tx("Qs", TU ? QT.TUNNEL : q ? (QT[qs] || "—") : vs ? "Kein Antrieb" : "—"); roh("Qz", TU ? TU.nach || TU.ziel || "—" : ziel ? String(ziel.displayName || ziel.id || "") : q ? T("Kein Ziel") : "—"); kl("Qz", "mo u" + (ziel || TU ? " da" : ""));
     nm("Qsp", q ? proz(num(q.spoolRatio)) : "—"); balken("Qspb", q ? num(q.spoolRatio) : undefined, ""); nm("Qka", q ? proz(num(q.calibrationRatio)) : "—"); balken("Qkab", q ? num(q.calibrationRatio) : undefined, "");
     const qk = qf === undefined ? "" : qf <= .15 ? "x" : qf <= .4 ? "w" : ""; nm("Qtr", proz(qf)); balken("Qtrb", qf, qk); kl("Qtr", qk); kl("Qtrn", "u" + (qk ? " " + qk : ""));
-    tx("Qzeitn", unterwegs && q.etaSeconds !== undefined ? "Ankunft in" : "Spulzeit"); nm("Qweg", unterwegs && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)) : "");
-    nm("Qzeit", unterwegs && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : sd && sd.qspool ? NF1.format(sd.qspool) + " s" : "—");
+    tx("Qzeitn", TU ? "Austritt in etwa" : unterwegs && q.etaSeconds !== undefined ? "Ankunft in" : "Spulzeit"); nm("Qweg", unterwegs && q.remainingDistanceM !== undefined ? fmtDist(num(q.remainingDistanceM)) : "");
+    nm("Qzeit", TU ? reiseRest() : unterwegs && q.etaSeconds !== undefined ? fmtDur(num(q.etaSeconds)) : sd && sd.qspool ? NF1.format(sd.qspool) + " s" : "—");
     }
     /* Zustand: Rumpf, Schild und Tanks auf den Blättern ohne Riss */
     if (da.has("zust")) {

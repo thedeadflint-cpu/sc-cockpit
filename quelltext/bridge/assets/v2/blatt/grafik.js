@@ -455,7 +455,7 @@ function gefecht(k) {
   kachel(3, G('Flugmodus'), W.modus && W.modus !== '--' ? W.modus : '--', '', spult ? 1 : 0, nav ? G(W.bereit ? 'Bereit' : 'Spult') : '');
   // Die zwei unteren Felder: in Kampf die Gegenmaßnahmen, in Turret die Reise, damit am Geschütz jeder sieht, wohin der Sprung geht und wie lange er noch dauert
   if (k.def.id === 'gefechtTurm') {
-    const Q = W.sprung, los = Q.zs === 'ALIGNING' || Q.zs === 'TRAVELING', [weg, einheit = ''] = strecke(Q.rest).split(/ (.*)/);   // ein Ziel ohne Namen meldet das Spiel nicht
+    const Q = W.sprung, los = Q.zs === 'ALIGNING' || Q.zs === 'TRAVELING' || !!Q.tunnel, [weg, einheit = ''] = strecke(Q.rest).split(/ (.*)/);   // ein Ziel ohne Namen meldet das Spiel nicht
     kachel(4, G('Ankunft in'), zahl(Q.eta) ? dauer(Q.eta) : '--', '', 0, Q.ziel ? gross(Q.ziel) : Q.zs && !los ? G('Kein Ziel') : '');
     kachel(5, G('Reststrecke'), weg, gross(einheit), 0, los ? G(QT_WORT[Q.zs]) : '');
   } else {

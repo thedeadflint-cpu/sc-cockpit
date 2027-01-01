@@ -55,13 +55,18 @@ export class Sternflug {
    farben: von der Mitte (dunkel) nach außen, die letzte gehört den hellen Streifen. Eigene Zeichnung aus Zufallszahlen. */
 export class Sprungsterne {
   constructor(n = 190, saatwert = 7) { const z = zufall(saatwert + 5); this.s = []; for (let i = 0; i < n; i++) this.s.push([(i + z()) / n * Math.PI * 2, z(), 0.55 + z() * 0.9, z(), i % 12 === 5]); }
-  zeichne(c, { cx, cy, gross, lauf = 0, staerke = 0, farben, dicke = 1, frei = 0 }) {
-    const letzte = farben.length - 1, lang = 0.012 + 0.055 * staerke, R = v => frei + (gross - frei) * Math.pow(v, 2);
+  zeichne(c, { cx, cy, gross, lauf = 0, staerke = 0, farben, dicke = 1, frei = 0, wirbel = 0, dreh = 0 }) {
+    const letzte = farben.length - 1, lang = 0.012 + 0.055 * staerke + 0.1 * wirbel, R = v => frei + (gross - frei) * Math.pow(v, 2);
     c.setLineDash([]); c.lineCap = 'butt';
     for (let s = 0; s <= letzte; s++) {
       c.strokeStyle = c.fillStyle = farben[s]; c.lineWidth = dicke * (s === letzte ? 1.4 : 1);
       for (const [a, p, tempo, g, hell] of this.s) {
-        const v = (p + lauf * tempo) % 1, st = hell && v > 0.35 ? letzte : Math.min(letzte - 1, Math.floor((v * 0.8 + g * 0.3) * letzte)); if (st !== s) continue;
+        const v = (p + lauf * tempo) % 1, arm = wirbel > 0 ? 1 - wirbel * (0.5 - 0.5 * Math.cos(3 * a)) : 1, st = wirbel > 0.5 ? Math.max(0, Math.min(letzte, Math.floor((v * 0.7 + g * 0.45 + 0.1) * (0.25 + 0.75 * arm) * (letzte + 1)))) : hell && v > 0.35 ? letzte : Math.min(letzte - 1, Math.floor((v * 0.8 + g * 0.3) * letzte)); if (st !== s) continue;
+        if (wirbel > 0) {   // im Sprungtunnel: ein Bogen auf der Spirale, sechs Stücke je Streifen
+          const v0 = Math.max(0, v - lang * (0.6 + g * 0.8)); c.beginPath();
+          for (let i = 0; i <= 6; i++) { const u = v0 + (v - v0) * i / 6, r = R(u), w = a + dreh + wirbel * 2.8 * (1 - Math.sqrt(u)), x = cx + r * Math.cos(w), y = cy + r * Math.sin(w) * 0.86; if (i) c.lineTo(x, y); else c.moveTo(x, y); }
+          c.stroke(); continue;
+        }
         const r2 = R(v), ca = Math.cos(a), sa = Math.sin(a) * 0.86;
         if (staerke < 0.03) { const q = g > 0.9 ? 2 : 1; c.fillRect(Math.round(cx + r2 * ca), Math.round(cy + r2 * sa), q, q); continue; }
         const r1 = R(Math.max(0, v - lang * (0.6 + g * 0.8) * (hell ? 2 : 1))); c.beginPath(); c.moveTo(cx + r1 * ca, cy + r1 * sa); c.lineTo(cx + r2 * ca, cy + r2 * sa); c.stroke();   // jeder Streifen für sich, wie die Spuren im Sternflug

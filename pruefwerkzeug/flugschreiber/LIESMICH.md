@@ -15,7 +15,7 @@ Alle Zahlen und Namen in den Werkzeugen sind erfunden. Keines sendet etwas an ei
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Liest die Bausteine `LEUCHTEN`, `QWARN`, `ABWEHR` und `FLUGSCHREIBER` aus dem Quelltext und füttert sie mit einer
-eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 429 Prüfpunkte, am Ende
+eigenen Uhr, ohne Browser und ohne Spiel. Braucht nur Node und dauert unter einer Sekunde. 445 Prüfpunkte, am Ende
 steht `… bestanden, … fehlgeschlagen`, der Rückgabewert ist dann 0 oder 1.
 
 Was geprüft wird:
@@ -57,7 +57,7 @@ Was geprüft wird:
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Prüft die Prüfung: baut der Reihe nach 107 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
+Prüft die Prüfung: baut der Reihe nach 110 Fehler in eine Kopie der Regel ein (eine Schwelle verschoben, eine
 Sperrzeit entfernt, eine Prüfung des Sitzungsspeichers gelockert, Beispieldaten im Speicher …) und lässt
 `flugschreiber.cjs` jedes Mal darauf laufen. Jeder Fehler muss die Prüfung rot machen. Dauert rund zehn Sekunden,
 Ende mit 0, wenn alle erkannt wurden, mit 1, wenn einer durchging.

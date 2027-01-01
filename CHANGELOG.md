@@ -5,6 +5,63 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.23.0 (01.01.2027), gegenüber 5.22.1 / compared with 5.22.1
+
+### Deutsch
+
+SC Cockpit erkennt, wenn du von einem Sternsystem in ein anderes reist, und im Sprungtunnel dreht sich das Bild.
+
+#### Neu
+
+- Nach dem Flug durch einen Sprungpunkt melden alle drei Ansichten die Ankunft, zum Beispiel „Nyx → Pyro“, und wie
+  lange du im Sprungtunnel warst. Auch den Einflug und einen gescheiterten Durchflug melden sie.
+- Im Tunnel steht dort, wo sonst der Quantensprung steht, „Im Sprungtunnel“ und wann du etwa herauskommst.
+- Die Animation dreht sich im Tunnel wie ein Wurmloch: in Typ-79-C auf dem Blatt „Quantum“, in Klassik mit den
+  Sternstreifen der Stufe „Voll“. Der Leitstand hat keine Quantum-Animation und zeigt den Tunnel als Text.
+- Der Flugschreiber hält Einflug, Systemwechsel und gescheiterten Durchflug fest.
+- Der Schalter steht unter Optionen, Hinweise: „Hinweis beim Wechsel des Sternsystems“, ab Werk an. Ansehen kannst du
+  alles in der Demo, unter Vorführen mit „Sprungtunnel“.
+
+#### Behoben
+
+- Im Sprungtunnel meldet das Spiel rund 204 G, die niemand spürt. Sie verfälschen nicht mehr G-Anzeige, Spitzenwert
+  und G-Kurve des Flugschreibers.
+
+#### Gut zu wissen
+
+- Das Spiel meldet den Tunnel nicht. SC Cockpit erkennt ihn am Sprung der G-Last, am stehenden Tempo und am sinkenden
+  Quantentreibstoff. Die Restzeit ist geschätzt, nach rund 92 Sekunden je Durchflug.
+- Diese Werte stammen aus Messungen anderer Projekte. Geprüft ist das mit Beispieldaten, noch nicht mit dem echten
+  Spiel. Den Wechsel selbst liest SC Cockpit aus dem Ort, den das Spiel meldet.
+
+### English
+
+SC Cockpit notices when you travel from one star system to another, and in the jump tunnel the picture spins.
+
+#### New
+
+- After flying through a jump point all three views report your arrival, for example “Nyx → Pyro”, and how long you
+  were in the jump tunnel. They also report entering the tunnel and a failed transit.
+- While you are in the tunnel, the place that usually shows quantum travel says “In the jump tunnel” and when you will
+  come out, roughly.
+- The animation spins in the tunnel like a wormhole: in Typ-79-C on the sheet “Quantum”, in Classic with the star
+  streaks of the level “Full”. Leitstand has no quantum animation and shows the tunnel as text.
+- The flight recorder notes entering the tunnel, the change of system and a failed transit.
+- The switch is under Options, Notices: “Notice when the star system changes”, on by default. To see it all, use “Jump
+  tunnel” among the showcases of the demo.
+
+#### Fixed
+
+- In the jump tunnel the game reports about 204 g that nobody feels. This no longer distorts the g display, the peak
+  value and the g curve of the flight recorder.
+
+#### Good to know
+
+- The game does not report the tunnel. SC Cockpit recognizes it by the jump in g-load, the frozen speed and the falling
+  quantum fuel. The remaining time is estimated, based on about 92 seconds per transit.
+- These values come from measurements by other projects. This was tested with sample data, not yet with the real game.
+  The change of system itself is read from the location the game reports.
+
 ## 5.22.1 (01.01.2027), gegenüber 5.22.0 / compared with 5.22.0
 
 ### Deutsch

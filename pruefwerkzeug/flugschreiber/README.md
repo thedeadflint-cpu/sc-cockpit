@@ -15,7 +15,7 @@ All numbers and names in the tools are invented. None of them sends anything to 
     node pruefwerkzeug/flugschreiber/flugschreiber.cjs
 
 Reads the building blocks `LEUCHTEN`, `QWARN`, `ABWEHR` and `FLUGSCHREIBER` from the source code and feeds them with
-a clock of its own, without browser and without game. It only needs Node and takes less than a second. 429 check
+a clock of its own, without browser and without game. It only needs Node and takes less than a second. 445 check
 points; at the end it prints `… bestanden, … fehlgeschlagen` (passed, failed), the return value is 0 or 1.
 
 It covers: the first packet and the first after a gap only note the state; one reading per second and what stays empty
@@ -32,7 +32,7 @@ has an entry in the English dictionary.
 
     node pruefwerkzeug/flugschreiber/gegenprobe.cjs
 
-Tests the test: builds 107 faults, one after the other, into a copy of the rule (a threshold moved, a lock time
+Tests the test: builds 110 faults, one after the other, into a copy of the rule (a threshold moved, a lock time
 removed, a check of the session storage loosened, demo data in the storage …) and runs `flugschreiber.cjs` on each.
 Every fault has to turn the test red. Takes about ten seconds; ends with 0 if all were detected, with 1 if one got
 through. Every entry quotes its place in the source literally: whoever changes the rule changes the entry too,
