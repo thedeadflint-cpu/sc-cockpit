@@ -7,7 +7,7 @@ Typ-79-C ist die zweite Fassung der Oberfläche. Das Gerät läuft im selben Pro
 (WebGL 2). Gemeinsam haben beide Fassungen nur, was das Programm ausliefert, und den gemeinsamen Teil der Seite:
 Profil, Sprache, Datenstrom, Trading, Inventar, Discord, AFK-Erinnerung, Updates (`ui/gemeinsam.js` und die Module daneben).
 
-Typ-79-C (Adresse `/typ79c`) ist ein Flachschirm im schmalen Metallrahmen mit neun Fenstern, ab Werk in Türkis (elf Farbschemata). Bedient wird auf
+Typ-79-C (Adresse `/typ79c`) ist ein Flachschirm im schmalen Metallrahmen mit neun Fenstern, ab Werk in Türkis (zwölf Farbschemata). Bedient wird auf
 dem Schirm. Es gibt ihn in zwei Anordnungen: quer und hochkant für einen gedrehten Monitor (9:16). Gezeichnet ist er
 für einen großen Bildschirm ab Full HD, mit kleiner, feiner Schrift.
 

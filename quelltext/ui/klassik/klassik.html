@@ -1757,11 +1757,19 @@ function watchComfort(f){
   const rd=LEUCHTEN.erfasst(vs);
   if (rd && !sess.radar && !(now-sess.radarT<20000)){ sess.radarT=now; if (view!=="turret" && !(viewMode==="auto" && gameView()==="turret")) toast("Radar erfasst uns","","warn"); }
   sess.radar=rd;
+  const stumm=view==="turret" || (viewMode==="auto" && gameView()==="turret");
+  // Eine gemeldete Störung ist vorbei (Regel: ENTWARNUNG im gemeinsamen Teil)
+  const gut=ENTWARNUNG.neu(vs);
+  if (gut.length && CFG.behoben!==0){
+    const namen=x=>x.map(g=>T(COMP.find(c=>c[0]===g.k)[1])).join(", "), gelb=gut.filter(g=>g.gelb);
+    if (!stumm) toast(Tf("Störung behoben: {0}",namen(gut)), gelb.length? Tf("Ein Hinweis bleibt: {0}",namen(gelb)) : "Das Spiel meldet hier keine Störung mehr", "good");
+    for (const g of gut) logDmg(`${COMP.find(c=>c[0]===g.k)[1]}: Störung behoben`);
+  }
   if (an) for (const [k,l] of COMP){
     if (k==="thr" && LEUCHTEN.schubRuht) continue; // im NAV-Modus und im Sprung ohne Meldung; was vorher im SCM-Modus gemeldet war, gilt weiter als gemeldet
     const s=en(an[k],"ANNUNCIATOR_STATE_"), cls= s.startsWith("MAJOR")?"major": s.startsWith("MINOR")?"minor":"";
     const prev=sess.prevAnn["c_"+k]||"";
-    if (cls && cls!==prev && (cls==="major" || prev==="")){ if (view!=="turret" && !(viewMode==="auto" && gameView()==="turret")) toast(`${cls==="major"?"Störung":"Hinweis"}: ${l}`, cls==="major"?"Bauteil prüfen, ggf. landen und reparieren":"", cls==="major"?"bad":"warn"); logDmg(`${l}: ${cls==="major"?"Störung":"Hinweis"}`); }
+    if (cls && cls!==prev && (cls==="major" || prev==="")){ if (cls==="major") ENTWARNUNG.melde(k); if (!stumm) toast(`${cls==="major"?"Störung":"Hinweis"}: ${l}`, cls==="major"?"Bauteil prüfen, ggf. landen und reparieren":"", cls==="major"?"bad":"warn"); logDmg(`${l}: ${cls==="major"?"Störung":"Hinweis"}`); }
     sess.prevAnn["c_"+k]=cls;
   }
   // Rumpftreffer
@@ -2568,7 +2576,7 @@ function startDemo(){
 /* ======================================================================
    Version 4: Datentabellen, Ansichten je Modus, Raster-Layout, Optionen
    ====================================================================== */
-const VERSION = "5.21.3";
+const VERSION = "5.22.0";
 function jget(k, d){ try{ const v=JSON.parse(store.get(k)||"null"); return v ?? d; }catch{ return d; } }
 /* shake: Ruckeln bei Treffern (eigener Schalter), svc: Nachfrage nach der Landung ("zone" nur in Waffenruhezonen, "immer", "aus"),
    schaden: Schaden am Schiffsbild ("aus", "anlagen", "voll": dazu die geschätzte Trefferseite) */
@@ -3074,7 +3082,7 @@ function initOpt(){
     puls:{h:"das Herz neben dem Puls schlägt im Takt, nur in der Stufe „Voll“", ist:()=>CFG.puls!==0, setze:an=>{ CFG.puls=an?1:0; saveCfg(); setzePuls(); }},
     treffer:{h:CALM? "aus, weil dein System reduzierte Bewegung verlangt":"", ist:()=>!!CFG.shake&&!CALM, setze:an=>{ CFG.shake=an?1:0; saveCfg(); }, fest:CALM},
     tab:cfgSchalter("tabAct"), sperre:{ist:()=>controlsLocked, setze:setLock},
-    abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true),
+    abwehr:cfgSchalter("thrCard"), energie:cfgSchalter("pwWarn",true), qab:cfgSchalter("qtAb",true), navh:cfgSchalter("navH",true), behoben:cfgSchalter("behoben",true),
     wartung:{ist:()=>CFG.svc, setze:v=>{ CFG.svc=v; saveCfg(); }},
     schaden:{ist:()=>SCHADEN.stufe(CFG.schaden), setze:v=>{ CFG.schaden=v; saveCfg(); kick(); }},
     // Testfunktion „Reduzierte Kampfansicht“: Schalter und Warnschwellen setzt die Leiste selbst (GEFECHT). Mit dem Schalter wechseln Kampf und Turret die Vorlage.

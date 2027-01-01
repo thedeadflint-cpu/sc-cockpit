@@ -12,7 +12,7 @@
 //   demo                  {ist(), fest(), setze(an), zeige(was)}: Demo-Daten; zeige führt 'tod', 'rakete', 'treffer' oder 'inter' vor
 //   eigen(abschnitt)      Zeilen, die nur diese Ansicht hat, für: fenster, anordnung, auto, darstellung (oben), darstellung2 (unten),
 //                         animationen, verbindung
-//   ton, puls, treffer, tab, sperre, abwehr, energie, qab, navh    je {ist(), setze(an)}, dazu nach Bedarf h (Hinweis) und fest
+//   ton, puls, treffer, tab, sperre, abwehr, energie, qab, navh, behoben    je {ist(), setze(an)}, dazu nach Bedarf h (Hinweis) und fest
 //   bildrate              {von: [[wert, name]], ist(), setze(wert), gerade(), h, titel}
 //   wartung               {ist(), setze(wert)} mit 'zone', 'immer' oder 'aus'
 //   schaden               {ist(), setze(wert)} mit 'aus', 'anlagen' oder 'voll': Schaden am Schiffsbild (SCHADEN in gemeinsam.js)
@@ -186,6 +186,7 @@ const OPT = (() => {
           schalter('cfg', 'pwWarn', 'Warnung bei Bergbau und Bergung ohne Energie', A.energie, 'zeigt nur an, schaltet nichts'),
           schalter('cfg', 'qtAb', 'Warnung bei abgebrochenem Quantensprung', A.qab, 'großer roter Hinweis für drei Sekunden, mögliche Interdiction'),
           schalter('cfg', 'navH', 'Hinweis, wenn der NAV-Modus nicht bereit wird', A.navh, 'mögliche Quantum-Sperre'),
+          schalter('cfg', 'behoben', 'Entwarnung, wenn eine Störung behoben ist', A.behoben, 'meldet, wenn eine rot gemeldete Anlage wieder läuft'),
           ...(A.wartung ? [titel('Nachfrage „Gelandet. Wartung?“'),
             {a: 'wahl', o: 'svc', t: 'Nachfrage „Gelandet. Wartung?“', von: [['zone', 'Nur in Waffenruhezonen'], ['immer', 'Überall nach der Landung'], ['aus', 'Aus']], ist: A.wartung.ist, setze: A.wartung.setze},
             text('Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen sind Stationen, Raumhäfen und Landezonen, dort gibt es sie fast immer.')] : []),

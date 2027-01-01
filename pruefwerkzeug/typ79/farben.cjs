@@ -3,14 +3,14 @@
 //   node farben.cjs [--adresse=http://127.0.0.1:8942] [--profil=3] [--liste] [--kurz] [--nur=farben|seite]
 //
 // Teil 1, die Farben selbst (quelltext/v2/farben.js, gelesen aus dem laufenden Programm):
-//   - elf Schemata, Türkis zuerst und Farbe für Farbe so wie bis 5.10.1, jede Kennung und jeder Name nur einmal,
+//   - zwölf Schemata (seit 5.22.0 mit Hornet), Türkis zuerst und Farbe für Farbe so wie bis 5.10.1, jede Kennung und jeder Name nur einmal,
 //   - jede Rolle so hell wie in Türkis (Kontrast zu Schwarz, höchstens 4 % Abweichung). Nur hell, klar und satt dürfen dunkler
 //     sein, bleiben aber über 15, 10 und 8 zu 1. Die Rollen bleiben in jedem Schema in derselben Reihenfolge von hell nach dunkel,
 //   - Schrift auf gefüllten Feldern (tinte auf flaeche) bleibt lesbar,
 //   - Abstand zu den Warnfarben: Keine Schrift- oder Linienfarbe liegt nah an Gelb (#ffc933) oder Rot (#ff4332). Gemessen wird der
 //     Abstand im Farbraum OKLab, in dem gleiche Zahlen etwa gleich große sichtbare Unterschiede sind,
 //   - die erfundenen Systemzeilen (Rolle mittel) bleiben deutlich matter als echte Zeilen (Rolle klar).
-// Teil 2, das Verhalten in der Seite: Die Optionen zeigen unter „Darstellung“ elf Tasten. Ein Tipp stellt sofort um (Palette,
+// Teil 2, das Verhalten in der Seite: Die Optionen zeigen unter „Darstellung“ zwölf Tasten. Ein Tipp stellt sofort um (Palette,
 // Restleuchten und Schein des Schirms, Leitfarbe der Seite), das Profil merkt es sich, und nach dem Neuladen und nach dem Drehen
 // ins Hochformat gilt das Schema weiter. Mit einem anderen Schema als Türkis darf auf keinem Blatt mehr eine der zehn türkisen
 // Farben gemalt werden, und Gelb und Rot bleiben dieselben. Dazu hört die Prüfung mit, welche Farben der Schirm beim Malen setzt.
@@ -29,7 +29,7 @@ const arg = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.matc
 const ROLLEN = ['weiss', 'hell', 'klar', 'satt', 'mittel', 'matt', 'dunkel', 'fein', 'flaeche', 'tinte'];
 // Türkis, so wie es bis 5.10.1 fest im Gerät stand (typ/c.js)
 const TUERKIS = { weiss: '#e9fffb', hell: '#a8ffee', klar: '#56ecd2', satt: '#2cc4ae', mittel: '#1e9486', matt: '#176e64', dunkel: '#0e453f', fein: '#0a2f2b', flaeche: '#1b8779', tinte: '#021412', grund: '#0b3530', licht: '#5ff2d6' };
-const ERWARTET = ['tuerkis', 'klassik', 'gruen', 'limette', 'blau', 'indigo', 'violett', 'magenta', 'eis', 'weiss', 'sand'];
+const ERWARTET = ['tuerkis', 'klassik', 'hornet', 'gruen', 'limette', 'blau', 'indigo', 'violett', 'magenta', 'eis', 'weiss', 'sand'];
 const GELB = '#ffc933', ROT = '#ff4332';
 // Was der Schirm außer den zehn Rollen malen darf: Schwarz und Weiß, das Gelb und Rot der Warnungen mit ihren Abstufungen
 const FEST = new Set(['#000', '#000000', '#fff', '#ffffff', GELB, ROT, '#1c1200', '#1c0400', '#8f2415', '#8f1f12', '#c22a18', '#ff8a7a', '#5a140c', '#ff6a55', '#3a1410', '#2a1512']);
@@ -91,7 +91,7 @@ const HELFER = `window.FP = {
   /* ------------------------------------------------------------ Teil 1: die Farben */
   if (!arg.nur || arg.nur === 'farben') {
     console.log('--- Die Farben: ' + schemata.length + ' Schemata');
-    pruefe(JSON.stringify(schemata.map(s => s.id)) === JSON.stringify(ERWARTET), 'Elf Schemata in fester Reihenfolge, Türkis zuerst: ' + schemata.map(s => s.id).join(', '));
+    pruefe(JSON.stringify(schemata.map(s => s.id)) === JSON.stringify(ERWARTET), 'Zwölf Schemata in fester Reihenfolge, Türkis zuerst: ' + schemata.map(s => s.id).join(', '));
     pruefe(JSON.stringify(rollen) === JSON.stringify(ROLLEN), 'Zehn Rollen: ' + rollen.join(', '));
     pruefe(new Set(schemata.map(s => s.id)).size === schemata.length && schemata.every(s => /^[a-z]+$/.test(s.id)), 'Jede Kennung kommt einmal vor und besteht aus kleinen Buchstaben');
     pruefe(new Set(schemata.map(s => s.name)).size === schemata.length && schemata.every(s => s.name && s.name.length <= 12), 'Jeder Name kommt einmal vor und ist kurz: ' + schemata.map(s => s.name).join(', '));
@@ -134,13 +134,13 @@ const HELFER = `window.FP = {
     const gefechtVorher = await p.evaluate(async () => { const v = PROF.d.gefecht === undefined ? null : JSON.stringify(PROF.d.gefecht); if (!GEFECHT.an()) { GEFECHT.schalte(true); TYP79.regie.stand(); await PROF.flush(); } return v; });
     const stand = () => p.evaluate(() => FP.stand());
     const passt = (s, sch) => s.farbe === sch.id && s.profil === sch.id && s.ink === sch.f.klar && s.holo === sch.f.klar && s.green === sch.f.klar && s.grund === sch.grund && s.licht === sch.licht;
-    // Optionen: Abschnitt, Überschrift, elf Tasten
+    // Optionen: Abschnitt, Überschrift, zwölf Tasten
     await p.evaluate(() => { TYP79.regie.setze({ farbe: 'tuerkis' }); OPT.auf('darstellung'); }); await p.waitForSelector('#opt.show .ochip[data-o="farbe"]', { timeout: 5000 });
     let o = await p.evaluate(() => { const e = document.querySelector('#optBody .ochip[data-o="farbe"]').parentElement, ab = e.closest('section');
       return { ab: ab.querySelector('h4').textContent, kopf: e.previousElementSibling.textContent, hinweis: e.nextElementSibling.textContent, vor: [...ab.querySelectorAll('h5')].map(h => h.textContent),
         tasten: [...e.children].map(t => ({ id: t.dataset.id, text: t.textContent, an: t.classList.contains('on'), gedrueckt: t.getAttribute('aria-pressed'), probe: t.querySelector('i') ? t.querySelector('i').style.backgroundColor : '', b: Math.round(t.getBoundingClientRect().width), h: Math.round(t.getBoundingClientRect().height) })) }; });
     pruefe(o.ab === 'Darstellung' && o.kopf === 'Farbschema' && o.vor[0] === 'Farbschema' && /Gelb und Rot/.test(o.hinweis), 'Optionen, Abschnitt „' + o.ab + '“: Überschrift „' + o.kopf + '“ steht als erste, darunter der Hinweis zu Gelb und Rot');
-    pruefe(JSON.stringify(o.tasten.map(t => [t.id, t.text])) === JSON.stringify(schemata.map(s => [s.id, s.name])), 'Elf Tasten in der Reihenfolge der Schemata: ' + o.tasten.map(t => t.text).join(', '));
+    pruefe(JSON.stringify(o.tasten.map(t => [t.id, t.text])) === JSON.stringify(schemata.map(s => [s.id, s.name])), 'Zwölf Tasten in der Reihenfolge der Schemata: ' + o.tasten.map(t => t.text).join(', '));
     const rgbText = h => 'rgb(' + rgb(h).join(', ') + ')';
     pruefe(o.tasten.every((t, i) => t.probe === rgbText(schemata[i].f.klar)), 'Jede Taste zeigt ein Farbfeld in der Schriftfarbe ihres Schemas');
     pruefe(o.tasten.every(t => t.h >= 40 && t.b >= 60), 'Jede Taste ist groß genug für den Finger (kleinste ' + Math.min(...o.tasten.map(t => t.b)) + ' × ' + Math.min(...o.tasten.map(t => t.h)) + ' Punkte)');

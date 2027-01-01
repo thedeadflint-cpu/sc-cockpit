@@ -1,4 +1,4 @@
-# SC Cockpit 5.21.3
+# SC Cockpit 5.22.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -24,7 +24,7 @@ Windows; views, profiles, trading and tablets work the same on Linux.
 There are three views:
 
 - **Typ-79-C** (since 5.9, redrawn in 5.10): a flat panel in the style of old shipboard computers with 3D graphics
-  of its own, fine and dense, meant for a large second monitor in landscape or portrait, in eleven color schemes.
+  of its own, fine and dense, meant for a large second monitor in landscape or portrait, in twelve color schemes.
   See “Typ 79 view”.
 - **Leitstand** (German for control room): a technical sheet with a system schematic, plus the same windows as
   the classic view.
@@ -345,6 +345,18 @@ mode. In NAV mode and during a quantum jump the warning light, the notice, the l
 prompt stay quiet about them, and for three more seconds after switching. A fault that persists appears as soon as you
 switch to SCM mode. “Thrusters off” is always shown. Vehicles without a flight mode show the messages as before.
 
+**Fault cleared.** When a view has reported a red fault in power, cooling, thrusters, weapons, shield generators or
+quantum drive, since 5.22 it also tells you when the fault is over: “Fault cleared: Shield generators”. Classic and
+Leitstand show a message and add a line to the damage list. Typ-79-C shows a narrow line below the graphic, writes it
+on the teletype and, with sounds switched on, plays a short tone.
+- The all-clear comes when the game has reported no fault for three seconds and the system is running. A system that
+  is switched off does not count as fixed; the message then waits. Thrusters count only in SCM mode.
+- If the light is still yellow, it adds “A notice remains: Weapons”. The game often reports the weapons in yellow
+  although they are ready.
+- If the same fault returns within a minute, the system then has to stay quiet for twenty seconds, so that a flickering
+  light does not keep switching between the two messages. Leaving the ship or boarding another one clears everything.
+- There is no all-clear for yellow notices. To switch it off: Options, Notices, “All-clear when a fault is fixed”.
+
 **Radar lock on us.** The game describes the light RADR only as “Radar / sensors”. Up to 5.21.1 it counted here as the
 state of your own radar, and “Fault: Radar” appeared although everything on the ship worked. Very probably it means
 something else: another radar has locked on to you. Since 5.21.2 all three views show it that way: the lamp lights up
@@ -583,7 +595,10 @@ one line, for example “Hit warning, 4 times”.
   when nothing is wrong, for example on the weapons. They are therefore not in the list.
 - “Radar lock on us” is not a fault: that is how SC Cockpit has read the light RADR since 5.21.2, see “Radar lock on
   us”. Several times with at most twenty seconds in between are one line (“Radar lock on us, 3 times”).
-- Systems briefly light up red while the ship powers up or power is switched. A fault is therefore only listed once it
+- In NAV mode weapons that are not ready do not count: the game reports them that way although nothing is wrong (since 5.22).
+- A system that is just being switched on first lights up red in the game, the shield for up to seven seconds. It counts as
+  “off” for that time, at most fifteen seconds and not after a hit (since 5.22, in all views).
+- Systems briefly light up red while power is switched. A fault is therefore only listed once it
   has stood for five seconds, with the time it began. After a hit or hull loss within the last ten seconds it is
   listed at once (since 5.21.1).
 - Hydrogen only counts while power plant and engines are running and the value stays low for three seconds: with the
@@ -649,7 +664,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Appearance | color (Classic) or color scheme, graphics quality, resolution and anti-aliasing (Typ-79-C), then update rate or frame rate, “Set to economical”, “Damage on the ship outline” (Off, Systems only, Systems and hit side), sounds and “Toggle full screen” |
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
-| Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, “All-clear when a fault is fixed” (see “Fault cleared”), the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
 | Pre-flight check | “Pre-flight check on the ground” (on by default), “Notice on takeoff with a red line”, a switch per line, per value the limits “yellow at” and “red at” with “Reset limits”, plus the list “Saved references” with “Forget this reference”. See “Pre-flight check” |
 | Flight recorder | “Open flight recorder”, recording length (1, 5 or 10 minutes), “Show after death”, “Clear recording”, see “Flight recorder” |
 | Test features | new and not yet proven in the real game: “Reduced combat view” (on by default since 5.19; switched off, Combat and Turret show the familiar view) and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
@@ -765,7 +780,7 @@ sheets Flight to Inventory and all other states
 ## Typ 79 view (version 2)
 
 Typ-79-C is a flat panel in the style of old shipboard computers: a narrow frame, turquoise lettering on black, fine
-technical graphics. Instead of turquoise you can choose from ten more color schemes (Options, Appearance). It is version 2 of the interface and sits next to Classic and Leitstand. It is drawn for a
+technical graphics. Instead of turquoise you can choose from eleven more color schemes (Options, Appearance). It is version 2 of the interface and sits next to Classic and Leitstand. It is drawn for a
 large screen, that is a second monitor from Full HD up, in landscape or portrait. You operate it on the screen. The
 two other devices of the series, Typ-79-A with a green picture tube and Typ-79-B with four picture tubes, are gone.
 
@@ -875,7 +890,8 @@ far as the game reports it, and “N/A” when the command is not available righ
   report the direction of a missile.
 - **Banners**: “Missile incoming” (red, the whole picture turns red and pulses once a second), “Missile locked on
   us” (a narrow yellow line), “Quantum travel aborted”, a fault in power, weapons, thrusters, shield generators,
-  cooling or quantum drive, and the warning when mining or salvaging without power. The warning lights in the
+  cooling or quantum drive, and the warning when mining or salvaging without power. When a fault is over, a narrow line
+  in the color of the scheme follows (since 5.22, can be switched off). The warning lights in the
   window “Systems” light up as well. Notices, “Radar lock on us” and “NAV mode not ready” run as a line on the teletype. Yellow means
   notice, red means fault. Nothing blinks faster than once a second. A large banner never covers anything
   you can tap: lists and tables move down below it, and on Flight, Quantum, Scan, Mining, Salvage and Refuel it sits
@@ -898,19 +914,20 @@ far as the game reports it, and “N/A” when the command is not available righ
   commands. Trading and Inventory work all the same.
 
 **Options** (field “Menu” or M): the same panel with the same sections as in the other views, see “Options”. Only
-Typ-79-C has, under “Appearance”, the color scheme (turquoise and ten more), the graphics quality (Automatic, High,
+Typ-79-C has, under “Appearance”, the color scheme (turquoise and eleven more), the graphics quality (Automatic, High,
 Medium, Economical), the resolution (Automatic, Full HD, WQHD, 4K), anti-aliasing and the system lines in the
 teletype, and under “Animations” the switches “Reduce motion” and “Screen noise”. Windows, Arrangement and Automatic
 switching do not exist here.
 
 Good to know:
 
-- **Color scheme** (turquoise by default): Turquoise, Classic, Green, Lime, Blue, Indigo, Violet, Magenta, Ice, White
-  or Sand. The scheme colors everything the screen draws, along with the afterglow of the screen, its glow on the
+- **Color scheme** (turquoise by default): Turquoise, Classic, Hornet, Green, Lime, Blue, Indigo, Violet, Magenta, Ice,
+  White or Sand. The scheme colors everything the screen draws, along with the afterglow of the screen, its glow on the
   housing and the lead color of options and notices. Each scheme is tuned so that lettering and lines are as bright
   and as readable as in turquoise. In Blue, Indigo, Violet and Magenta the bright lettering is slightly darker,
   otherwise it would be almost white. “Classic” has two tones like the classic view: light blue for lettering and
-  frames, almost white values, gray-blue labels. Yellow and red belong to the warnings and look the same in every
+  frames, almost white values, gray-blue labels. “Hornet” (since 5.22) follows the cockpit of the F7A Hornet Mk II:
+  light mint for values, lettering and frames, steel blue for labels and fine lines. Yellow and red belong to the warnings and look the same in every
   scheme, which is why there is no yellow, orange or red scheme. The profile remembers the choice, and it applies in
   landscape and portrait.
 - **Graphics quality**: “Automatic” starts with the highest level and steps down when the picture runs too slowly
@@ -1235,6 +1252,18 @@ three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships),
 and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
+
+
+## New in 5.22.0
+
+- **Color scheme “Hornet” for Typ-79-C.** Its hues were measured in the cockpit of the F7A Hornet Mk II: light mint for
+  values, lettering and frames, steel blue for labels and fine lines. You find it under Options, Appearance.
+- **“Fault cleared”.** All three views now also tell you when a red fault is over. You can switch this off under
+  Options, Notices. See “Fault cleared”.
+- **No false alarm when switching on.** While starting, the shield lights up red for five to seven seconds, and thrusters
+  and weapons flash briefly as well. That used to count as a fault. Now such a system counts as “off” for that time. If
+  it stays red for fifteen seconds or there was a hit in the last ten seconds, the fault is reported as usual.
+- **No weapons line in NAV mode.** “Weapons: 6 of 6 not ready” is no longer listed there by the flight recorder.
 
 
 ## New in 5.21.3
@@ -2521,7 +2550,20 @@ silent adds neither a gap nor a sample, and the real gap afterwards is listed). 
 (`stabil/stabil.py`, 65 points), setup (`einrichtung/einrichtung.cjs`). Also the tests of the program, among them new
 ones for the repeated check and the last recording, and the Windows build.
 
-Not tested: the radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
+5.22.0, color scheme “Hornet” and the all-clear after a fault. Color schemes (`typ79/farben.cjs`, now 111 points): in
+every role “Hornet” is as bright as turquoise, keeps its distance from the warning yellow and the warning red and can
+be told apart from all others; turquoise is the closest. All-clear: the rule with a clock set by hand
+(`entwarnung/entwarnung.cjs`, 21 points: waiting time, flicker, start-up, system switched off, missing lights, NAV mode, pause in
+the data, leaving the ship, another ship) and the three views in the demo in German and English
+(`entwarnung/ansichten.cjs`, 58 points, including the switch with a real click). False alarms: the shield starting up with
+timings from a real recording (4.9 to 6.7 seconds) and the weapons in NAV mode (`flugschreiber/flugschreiber.cjs`, now 429
+points; counter-check with 107 built-in faults, all detected); in the browser every view stays silent during 6.7 seconds of
+red. Also the invented system lines next to a
+fault and its all-clear (`typ79/kulisse.cjs`, only that part), the tests of the program and the Windows build.
+
+Not tested: the start-up (5.22): whether fifteen seconds are enough for large ships, too; only five start-ups have been
+measured so far. The all-clear (5.22): whether three seconds suit every ship and how often the lights change in a real
+fight. The radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
 found this independently of each other. It is not confirmed in our own game; that is why the measurement log now records
 every change of the lights. The covered window (5.21.2) in a real browser behind the real game: the check only tells the
 page that it is covered. If a browser freezes the page completely, a gap remains, and the list calls it that. On the
