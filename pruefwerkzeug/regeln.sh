@@ -8,6 +8,7 @@ liste=(
   gefecht/gefecht.cjs
   schaden/schaden.cjs
   vorflug/vorflug.cjs
+  entwarnung/entwarnung.cjs
   flugschreiber/flugschreiber.cjs
   flugschreiber/gegenprobe.cjs
 )

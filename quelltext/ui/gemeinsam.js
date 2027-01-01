@@ -745,6 +745,39 @@ const ABWEHR = {
     return hatN && hatD ? 'Noise setzen, Decoys auswerfen, quer zur Rakete boosten.' : hatN ? 'Noise setzen und quer zur Rakete boosten.' : 'Decoys auswerfen und quer zur Rakete boosten.';
   }
 };
+/* Entwarnung nach einer Störung (seit 5.22.0): Hat eine Ansicht eine rote Störung an einer Anlage gemeldet und ist sie vorbei, sagt
+   sie auch das. Eine Regel für alle Ansichten, abschaltbar in den Optionen unter „Hinweise“.
+   - melde(k): Die Ansicht hat die Störung der Anlage k gerade gemeldet. Nur darauf folgt eine Entwarnung.
+   - neu(vs): einmal je Datenpaket, nach LEUCHTEN.neu(). Antwort: die Anlagen, für die jetzt Entwarnung gilt, je {k, gelb}. gelb: Die
+     Leuchte steht noch auf Hinweis. Die Waffen meldet das Spiel auch bei bereiten Waffen gelb, darum zählt das Ende der Störung.
+   Vorbei ist eine Störung, wenn die Leuchte HALT lang nicht mehr rot ist und die Anlage läuft. Abgeschaltet heißt nicht behoben: Dann
+   wartet die Entwarnung, bis sie wieder läuft. Dasselbe gilt für die Triebwerke, solange ihre Meldungen ruhen (LEUCHTEN.schubRuht), und
+   nach einer Pause der Daten zählt die Zeit von vorn. Kommt eine Störung binnen RUECKFALL nach der Entwarnung wieder, muss die Anlage
+   danach LANG ruhig bleiben: Eine flackernde Leuchte meldet so nicht im Wechsel. Anlagen, die fast zugleich wieder laufen, kommen
+   zusammen. Aussteigen und ein anderes Schiff löschen alles. */
+const ENTWARNUNG = {
+  HALT: 3000, LANG: 20000, RUECKFALL: 60000, PAUSE: 2000, ZUGLEICH: 1000,
+  offen: new Map(), ruhig: {}, cls: '', t: 0,
+  leer() { this.offen.clear(); this.ruhig = {}; this.cls = ''; this.t = 0; },
+  melde(k) { const jetzt = performance.now(), o = this.offen.get(k); if (o) o.seit = 0; else this.offen.set(k, {seit: 0, halt: jetzt - this.ruhig[k] < this.RUECKFALL ? this.LANG : this.HALT}); },
+  neu(vs) {
+    const jetzt = performance.now(), cls = vs ? String(vs.className || '') : '';
+    if (!vs || cls !== this.cls) { this.leer(); this.cls = cls; }
+    const pause = jetzt - this.t > this.PAUSE; this.t = jetzt;
+    if (!this.offen.size) return [];
+    const a = LEUCHTEN.bau(vs) || {}, p = vs.power || {}; let reif = false;
+    for (const [k, o] of this.offen) {
+      const s = String(a[k] || ''), laeuft = /NOMINAL|MINOR/.test(s) && p[SCHADEN.STROM[k]] !== false && !(k === 'thr' && LEUCHTEN.schubRuht);
+      o.gelb = /MINOR/.test(s);
+      if (!laeuft) o.seit = 0; else if (!o.seit || pause) o.seit = jetzt;
+      if (o.seit && jetzt - o.seit >= o.halt) reif = true;
+    }
+    if (!reif) return [];
+    const aus = [];
+    for (const [k, o] of this.offen) if (o.seit && jetzt - o.seit >= (o.halt > this.HALT ? o.halt : this.ZUGLEICH)) { aus.push({k, gelb: o.gelb}); this.offen.delete(k); this.ruhig[k] = jetzt; }
+    return aus;
+  }
+};
 /* Nachfrage „Gelandet. Wartung?“: Nach der Landung zeigt die Ansicht, was dem Schiff fehlt. Eine Regel für alle Ansichten.
    Ob ein Landeplatz Wartung anbietet, meldet das Spiel nicht. Waffenruhezonen (Stationen, Raumhäfen, Landezonen) sind die
    beste Näherung. wahl: 'zone' = nur dort, 'immer', 'aus'. Gefragt wird, wenn das Schiff seit zwei Sekunden steht, etwas

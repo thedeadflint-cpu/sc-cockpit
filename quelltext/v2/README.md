@@ -8,7 +8,7 @@ Typ-79-C is the second generation of the interface. The device runs in the same 
 The two generations only share what the program serves and the common part of the page: profile, language, data
 stream, trading, inventory, Discord, AFK reminder, updates (`ui/gemeinsam.js` and the modules next to it).
 
-Typ-79-C (address `/typ79c`) is a flat screen in a narrow metal frame with nine windows, turquoise by default (eleven
+Typ-79-C (address `/typ79c`) is a flat screen in a narrow metal frame with nine windows, turquoise by default (twelve
 colour schemes). It is operated on the screen and comes in two arrangements: landscape, and portrait for a rotated
 monitor (9:16). It is drawn for a large screen from Full HD upwards. Content: twelve tabs (Auto, Flight, Combat,
 Turret, Scan, Mining, Salvage, Refuel, Quantum, On foot, Trading, Inventory), together 15 sheets plus one on demand

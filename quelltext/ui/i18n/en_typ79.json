@@ -121,6 +121,8 @@
 "Die Daten passen nicht zur Spielversion. Ersetze die .proto-Dateien aus der aktuellen SDK.": "The data does not match the game version. Replace the .proto files with those from the current SDK.",
 "Das Programm SC Cockpit läuft nicht oder ist von diesem Gerät aus nicht erreichbar.": "The SC Cockpit program is not running or cannot be reached from this device.",
 "Grafik sparsamer gestellt": "Graphics set to a lower level",
+"Das Bordsystem meldet hier keine Störung mehr.": "The onboard system no longer reports a fault here.",
+"Hornet": "Hornet",
 "Das Bordsystem meldet eine Störung an diesem Bauteil.": "The onboard system reports a fault in this component.",
 "Das System bietet diese Aktion nicht an": "The system does not offer this action",
 "Das System hat die Aktion abgelehnt": "The system rejected the action",

@@ -5,6 +5,47 @@ Ab 5.14.3 steht jede Version auf Deutsch und auf Englisch da. Die älteren Absch
 From 5.14.3 on, every version is described in German and in English. Earlier sections are in German only; `README.md`
 summarises them in English under “New in …”.
 
+## 5.22.0 (01.01.2027), gegenüber 5.21.3 / compared with 5.21.3
+
+### Deutsch
+
+Ein Farbschema nach dem Cockpit der Hornet, und eine Meldung, wenn eine Störung vorbei ist.
+
+#### Neu
+
+- Typ-79-C hat ein zwölftes Farbschema: „Hornet“. Die Farbtöne sind am Cockpit der F7A Hornet Mk II gemessen: helles
+  Mint für Werte, Schrift und Rahmen, Stahlblau für Beschriftung und feine Linien, ein blaugraues Leuchten des
+  Schirms. Du findest es unter Optionen, Darstellung. Türkis bleibt die Farbe ab Werk.
+- Nach einer roten Störung sagen jetzt alle drei Ansichten, wenn sie vorbei ist: „Störung behoben: Schildgeneratoren“.
+  Die Meldung kommt, sobald das Spiel drei Sekunden lang keine Störung mehr meldet und die Anlage läuft. Bleibt ein
+  gelber Hinweis stehen, sagt sie das dazu. Der Schalter steht unter Optionen, Hinweise: „Entwarnung, wenn eine
+  Störung behoben ist“, ab Werk an.
+
+#### Gut zu wissen
+
+- Abgeschaltet heißt nicht behoben: Dann wartet die Meldung, bis die Anlage wieder läuft. Flackert eine Leuchte, muss
+  sie beim zweiten Mal zwanzig Sekunden ruhig bleiben.
+- Beides ist im Test-Browser mit Beispieldaten geprüft, noch nicht mit dem echten Spiel.
+
+### English
+
+A color scheme modeled on the Hornet's cockpit, and a message when a fault is over.
+
+#### New
+
+- Typ-79-C has a twelfth color scheme: “Hornet”. Its hues were measured in the cockpit of the F7A Hornet Mk II: light
+  mint for values, lettering and frames, steel blue for labels and fine lines, a blue-gray glow of the screen. You find
+  it under Options, Appearance. Turquoise stays the default.
+- After a red fault all three views now tell you when it is over: “Fault cleared: Shield generators”. The message
+  comes once the game has reported no fault for three seconds and the system is running. If a yellow notice remains,
+  it says so. The switch is under Options, Notices: “All-clear when a fault is fixed”, on by default.
+
+#### Good to know
+
+- Switched off does not mean fixed: the message then waits until the system is running again. If a light flickers, it
+  has to stay quiet for twenty seconds the second time.
+- Both were tested in the test browser with sample data, not yet with the real game.
+
 ## 5.21.3 (31.12.2026), gegenüber 5.21.2 / compared with 5.21.2
 
 ### Deutsch
