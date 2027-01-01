@@ -669,6 +669,140 @@ const UHR = {
 };
 UHR.lade();
 
+// ---------------------------------------------------------------- Reisen zwischen Sternsystemen
+/* Flug durch den Sprungtunnel und Wechsel des Sternsystems (seit 5.23.0). Eine Regel für alle Ansichten und den Flugschreiber.
+   Das System nennt das Spiel: Es ist der erste Eintrag der Ortsangabe (location.hierarchy). Für den Tunnel gibt es kein Feld, und
+   quantumTravel bleibt darin auf IDLE. Er ist nur an den Folgen zu erkennen, so beschrieben von anderen Werkzeugen, die es am
+   echten Spiel gemessen haben (hier noch ungeprüft): Beim Einflug springt die G-Last auf rund 204, danach steht das Tempo
+   unverändert, der Quantentreibstoff sinkt stetig, und nach rund 92 Sekunden ist man drüben. Das neue System steht schon ein paar
+   Sekunden vor dem Austritt da oder erst mit ihm. Scheitert der Durchflug, fällt man früher hinaus und bleibt im alten System.
+     Einflug: die G-Spitze und danach stehendes Tempo mit sinkendem Treibstoff. Fehlt die Spitze (die Ansicht bekommt nur jedes
+       zweite Paket, oder die Seite ging erst im Tunnel auf), zählt das stehende Tempo allein, wenn der Treibstoff deutlich sinkt.
+     Austritt: Das Tempo ändert sich wieder, und der Treibstoff sinkt nicht mehr. Steht das neue System dann fest, ist das die
+       Ankunft. Sonst wird WARTE lang darauf gewartet, danach gilt der Durchflug als gescheitert.
+     Ohne erkannten Tunnel zählt der Wechsel des Systems allein, dann ohne Dauer.
+   Kein Wechsel: eine leere Ortsangabe, ein Eintrag, der kein System nennt, ein Wechsel nach dem Tod, nach dem Hauptmenü oder nach
+   einer langen Pause der Daten. Dann gilt das neue System einfach.
+   neu(f): einmal je Datenpaket, vor QWARN und FLUG, die hier nachsehen. Antwort: null oder das Ereignis dieses Pakets als
+   {art, von, nach, dauer, alter} mit art 'ein' (Einflug), 'an' (Ankunft) oder 'ab' (gescheitert), dauer in s oder null, alter in
+   ms: so lange ist es her. zahl und letzt merken es für den Flugschreiber.
+   g(wert) und spitze(wert): G-Last ohne die Werte aus dem Tunnel, die keine Belastung des Piloten sind. */
+const REISE = {
+  STOSS: 150, DURCHFLUG: 92, WARTE: 15000, LANG: 180000, PAUSE: 30000, NACH_TOD: 120000, // STOSS in G: höchster echter Wert in Bastis Aufnahmen war 66
+  dauer: 92, t: 0, sys: null, sk: null, stumm: false, tot: 0, kand: null, starr: null, tunnel: null, offen: null, cls: '', gMax: null, zahl: 0, letzt: null,
+  leer() { this.dauer = this.DURCHFLUG; this.t = 0; this.sys = this.sk = this.kand = this.starr = this.tunnel = this.offen = null; this.stumm = false; this.tot = 0; this.cls = ''; this.gMax = null; },
+  // Der erste Eintrag der Ortsangabe als System {k: Vergleichswert, name} oder null. „Nyx System“, „Nyx-System“ und „Nyx“ sind dasselbe.
+  system(f) {
+    const h = f && f.actor && f.actor.state && f.actor.state.location && f.actor.state.location.hierarchy, x = Array.isArray(h) ? h[0] : null;
+    if (!x) return null;
+    const id = String(x.id || ''), n = String(x.displayName || x.id || '').trim();
+    if (!/system$/i.test(id) && !/system$/i.test(n) && !/^(stanton|pyro|nyx)$/i.test(n)) return null;
+    const name = n.replace(/[\s_-]*system$/i, '').trim().slice(0, 40); if (!name) return null;
+    return {k: name.toLowerCase(), name};
+  },
+  // Wohin das Sprungtor führt, an dem man gerade ist: „Pyro Gateway“ nennt das Ziel im Namen. Leer, wenn kein Tor im Ort steht.
+  tor(f) {
+    const h = f.actor && f.actor.state && f.actor.state.location && f.actor.state.location.hierarchy;
+    for (const x of Array.isArray(h) ? h.slice(1).reverse() : []) { const m = /^(.{2,40}?)[\s-]+Gateway\b/i.exec(String(x && x.displayName || '')); if (m) return m[1]; }
+    return '';
+  },
+  neu(f) {
+    const sp = String(f && f.game && f.game.state || '');
+    if (/LOADING$/.test(sp)) return null;
+    if (!f || /FRONT_END$/.test(sp) || /^EA_/.test(String(f.game && f.game.gameMode || ''))) { this.leer(); return null; }
+    const jetzt = performance.now(), zahl = v => typeof v === 'number' && isFinite(v) ? v : null, vs = f.vehicle && f.vehicle.state || null, ins = vs && vs.flight && vs.flight.instruments || null;
+    const cls = vs ? String(vs.className || vs.name || '?') : '', v = ins ? zahl(ins.speed) : null, g = ins && ins.gMeter ? zahl(ins.gMeter.current) : null, qf = ins ? zahl(ins.quantumFuel) : null;
+    const sprung = /(TRAVELING|ALIGNING)$/.test(String(vs && vs.quantumTravel && vs.quantumTravel.state || '')), ges = f.actor && f.actor.vitals && f.actor.vitals.health ? zahl(f.actor.vitals.health.current) : null;
+    const pause = this.t ? jetzt - this.t : 0; this.t = jetzt;
+    if (pause > this.PAUSE) { this.tunnel = this.kand = this.offen = this.starr = this.sk = null; this.stumm = true; }
+    if (ges !== null && ges <= 0) { this.tot = jetzt; this.tunnel = this.kand = this.offen = null; }
+    // Ein anderes Fahrzeug beginnt neu. Nur aufgestanden (keine Schiffsdaten) heißt: Der Tunnel geht weiter.
+    if (cls && cls !== this.cls) { if (this.cls) this.tunnel = this.kand = this.offen = null; this.starr = null; this.gMax = null; this.cls = cls; }
+    // Das System, erst wenn es eine Sekunde lang gemeldet wird
+    const s = this.system(f); let wechsel = null;
+    if (s) {
+      if (!this.sys || this.stumm) { this.sys = s; this.sk = null; this.stumm = false; }
+      else if (s.k === this.sys.k) this.sk = null;
+      else if (!this.sk || this.sk.s.k !== s.k) this.sk = {s, t: jetzt};
+      else if (jetzt - this.sk.t >= 1000) { if (!this.tot || jetzt - this.tot > this.NACH_TOD) wechsel = {von: this.sys.name, nach: s.name, t: this.sk.t}; this.sys = s; this.sk = null; }
+    }
+    // Seit wann das Tempo unverändert steht. sauber: Der Anfang davon war zu sehen.
+    if (v === null || sprung) this.starr = null;
+    else if (!this.starr || Math.abs(v - this.starr.v) > 0.01) this.starr = {v, t: jetzt, n: 1, qf, sauber: !!this.starr && pause < 1000};
+    else this.starr.n++;
+    const S = this.starr, steht = S ? jetzt - S.t : 0;
+    if (!this.tunnel) {
+      if (!this.kand && !sprung && g !== null && Math.abs(g) > this.STOSS) this.kand = {t: jetzt, qf};
+      const K = this.kand; let ab = null, genau = true;
+      if (K) {
+        const weg = K.qf !== null && qf !== null ? K.qf - qf : 0;
+        if (sprung || !cls || jetzt - K.t > 10000) this.kand = null;
+        else if ((steht >= 1200 && jetzt - K.t >= 1500 && weg >= 0.001) || (steht >= 3000 && v > 50 && Math.abs(g) >= 10)) ab = K.t;
+      }
+      else if (S && v > 5 && steht >= 3000 && S.qf !== null && qf !== null && S.qf - qf >= 0.005) { ab = S.t; genau = S.sauber; }
+      if (ab !== null) {
+        this.tunnel = {t: ab, genau, v, qf, sinkt: qf === null ? 0 : jetzt, frei: 0, leicht: 0, von: wechsel ? wechsel.von : this.sys ? this.sys.name : '', nach: '', nachT: 0, ziel: this.tor(f)};
+        if (this.tunnel.ziel.toLowerCase() === this.tunnel.von.toLowerCase()) this.tunnel.ziel = ''; // das Tor auf der anderen Seite
+        this.kand = this.offen = null; return this.melde('ein', this.tunnel.von, '', null, jetzt - ab);
+      }
+    }
+    const T = this.tunnel;
+    if (T) {
+      if (wechsel) { T.nach = wechsel.nach; T.nachT = jetzt; if (!T.von) T.von = wechsel.von; }
+      let ende = 0;
+      if (cls) {
+        if (qf !== null && qf < T.qf - 1e-6) { T.qf = qf; T.sinkt = jetzt; }
+        if (v !== null && Math.abs(v - T.v) > 1) { if (!T.frei) T.frei = jetzt; } else T.frei = 0;
+        if (g !== null && Math.abs(g) < 3) { if (!T.leicht) T.leicht = jetzt; } else T.leicht = 0;
+        if (sprung) ende = jetzt; else if (jetzt - T.sinkt >= 2000) { if (T.frei && jetzt - T.frei >= 1000) ende = T.frei; else if (T.leicht && jetzt - T.leicht >= 5000) ende = T.leicht; }
+      }
+      if (ende) {
+        const d = T.genau ? (ende - T.t) / 1000 : null; this.tunnel = null;
+        if (T.nach) return this.melde('an', T.von, T.nach, d, jetzt - ende);
+        this.offen = {t: ende, von: T.von, dauer: d};
+      }
+      // Der Austritt war nicht zu sehen (aufgestanden, keine Schiffsdaten): Dann zählt das neue System, ohne Dauer
+      else if (T.nach && (!cls || jetzt - T.nachT > 30000)) { this.tunnel = null; return this.melde('an', T.von, T.nach, null, jetzt - T.nachT); }
+      else if (!T.nach && jetzt - T.t > this.LANG) this.tunnel = null;
+      return null;
+    }
+    const O = this.offen;
+    if (wechsel) { this.offen = null; return this.melde('an', O && O.von || wechsel.von, wechsel.nach, O ? O.dauer : null, jetzt - (O ? O.t : wechsel.t)); }
+    if (O && jetzt - O.t > this.WARTE && !this.sk) { this.offen = null; if (s && O.von) return this.melde('ab', O.von, '', O.dauer, jetzt - O.t); }
+    const w = this.g(g); if (w !== null && (this.gMax === null || Math.abs(w) > this.gMax)) this.gMax = Math.abs(w);
+    return null;
+  },
+  melde(art, von, nach, dauer, alter) { this.zahl++; return this.letzt = {art, von, nach, dauer, alter}; },
+  g(w) { return w === null || w === undefined || this.tunnel || this.kand || Math.abs(w) > this.STOSS || (Math.abs(w) > 20 && this.starr && this.starr.n > 1) ? null : w; },
+  spitze(max) { return max === null || max === undefined || max <= this.STOSS ? max : this.gMax; }, // der Spitzenwert des Spiels behält die 204 G, dann gilt der eigene
+  // Restzeit in s, geschätzt nach der gemessenen Dauer eines Durchflugs. null: unbekannt, weil der Einflug nicht zu sehen war.
+  rest() { const T = this.tunnel; return T && T.genau ? Math.max(0, this.dauer - (performance.now() - T.t) / 1000) : null; },
+  rund() { const r = this.rest(); return r === null ? null : Math.ceil(r / 5) * 5; }, // auf fünf Sekunden, mehr gibt die Schätzung nicht her
+  anteil() { const r = this.rest(); return r === null ? null : 1 - r / this.dauer; },
+  restText() { const r = this.rund(); return r === null ? T('Dauer unbekannt') : r > 0 ? Tf('Austritt in etwa {0} s', r) : T('Austritt steht bevor'); },
+  zeit(s) { const n = Math.round(s); return n < 60 ? n + ' s' : Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') + ' min'; },
+  weg(e) { return e.von ? e.von + ' → ' + e.nach : e.nach; },
+  // Kopf und Zeile des Hinweises zu einem Ereignis, fertig übersetzt
+  text(e) {
+    if (e.art === 'ein') return [T('Im Sprungtunnel'), this.restText()];
+    if (e.art === 'ab') return [T('Durchflug gescheitert'), Tf('Weiter im System {0}', e.von)];
+    return [this.weg(e), e.dauer === null ? T('Sternsystem gewechselt') : Tf('Sternsystem gewechselt, {0} im Sprungtunnel', this.zeit(e.dauer))];
+  },
+  /* Vorführen in der Demo: macht aus einem Demo-Paket eines aus dem Flug von Nyx nach Pyro. s: Sekunden seit Beginn. Der Tunnel ist auf
+     DEMO Sekunden gekürzt. Falsch, sobald die Vorführung vorbei ist. */
+  DEMO: 24,
+  demo(f, s) {
+    const A = 3, B = A + this.DEMO; if (s < 0 || s > B + 14) return false;
+    const drin = s >= A && s < B, da = s >= B - 5, vs = f.vehicle && f.vehicle.state, ins = vs && vs.flight.instruments;
+    this.dauer = this.DEMO;
+    f.actor.state.location = {hierarchy: da ? [{id: 'PyroSystem', displayName: 'Pyro System'}, {id: 'NyxGateway', displayName: 'Nyx Gateway'}] : [{id: 'NyxSystem', displayName: 'Nyx System'}, {id: 'PyroGateway', displayName: 'Pyro Gateway'}], armisticeZone: false};
+    if (!ins) return true;
+    ins.speed = drin ? 312.5 : s < A ? 290 + 7 * s : 180 + 12 * Math.sin(s); ins.quantumFuel = 0.64 - 0.0028 * Math.max(0, Math.min(s, B) - A);
+    ins.gMeter = {current: !drin ? 1.1 + 0.3 * Math.sin(s) : s < A + 0.6 ? 203.9 : 24 + 19 * Math.exp((A - s) / 8), max: s < A ? 6.8 : 203.9}; delete ins.altitude; ins.radarAltitude = 0; ins.verticalSpeedIndicator = 0;
+    vs.masterMode = {mode: 'VEHICLE_MASTER_MODE_NAVIGATION', spooled: true}; vs.quantumTravel = {state: 'QUANTUM_TRAVEL_STATE_IDLE', spoolRatio: 1, calibrationRatio: 0};
+    return true;
+  }
+};
 // ---------------------------------------------------------------- Warnungen zum Quantumantrieb
 // Für beides hat das Spiel kein Signal: weder dafür, dass eine Snare den Sprung beendet, noch dafür, dass ein Dampener ihn sperrt.
 // Erkennbar ist nur die Folge am eigenen Antrieb.
@@ -709,7 +843,7 @@ const QWARN = {
     }
     if (this.ab && jetzt - this.ab.t > this.DAUER) this.ab = null;
     const mm = vs && vs.masterMode, nav = !!mm && /NAVIGATION$/.test(String(mm.mode || '')), an = !opt || opt.nav !== false, vor = this.nav ? this.nav.art : '';
-    if (nav && !mm.spooled && /IDLE$/.test(st)) { if (!this.navSeit) this.navSeit = jetzt; } else this.navSeit = 0; // ohne Antrieb (aus, nicht verbaut) spult nichts
+    if (nav && !mm.spooled && /IDLE$/.test(st) && !(typeof REISE === 'object' && REISE.tunnel)) { if (!this.navSeit) this.navSeit = jetzt; } else this.navSeit = 0; // ohne Antrieb (aus, nicht verbaut) spult nichts
     const grenze = Math.max(15, 2 * (sd && sd.qspool || 5) + 5) * 1000;
     if (this.wunsch && nav) this.wunsch = 0;
     if (!vs || !mm) { this.wunsch = 0; this.nav = null; }

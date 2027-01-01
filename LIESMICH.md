@@ -1,4 +1,4 @@
-# SC Cockpit 5.22.1
+# SC Cockpit 5.23.0
 
 Ein Cockpit-Dashboard für Star Citizen 5.0. Es liest die offizielle Telemetrie des Spiels auf
 deinem PC und zeigt sie auf einem zweiten Monitor, Tablet oder Handy. Es ist kostenlos, der vollständige Quelltext
@@ -492,6 +492,21 @@ schmale Zeile unter der Grafik, schreibt es in die Laufschrift und gibt bei eing
 - Zu gelben Hinweisen gibt es keine Entwarnung. Abschalten: Optionen, Hinweise, „Entwarnung, wenn eine Störung
   behoben ist“.
 
+**Reise in ein anderes Sternsystem.** Fliegst du durch einen Sprungpunkt, etwa von Nyx nach Pyro, melden das seit 5.23
+alle drei Ansichten: beim Einflug „Im Sprungtunnel“, nach der Ankunft „Nyx → Pyro“ und wie lange der Durchflug gedauert
+hat. Wirft dich der Tunnel wieder hinaus, steht da „Durchflug gescheitert“.
+- Im Tunnel zeigen Klassik, Leitstand und das Blatt „Quantum“ in Typ-79-C, wann du etwa herauskommst. In Typ-79-C und in
+  Klassik mit der Animationsstufe „Voll“ drehen sich dabei die Sternstreifen. Mit „Bewegung reduzieren“ steht das Bild.
+- Den Wechsel des Systems liest SC Cockpit aus dem Ort, den das Spiel meldet. Für den Tunnel gibt es kein Signal: Er
+  wird daran erkannt, dass die G-Last auf rund 204 springt, das Tempo stehen bleibt und der Quantentreibstoff sinkt.
+- Die Restzeit ist eine Schätzung nach rund 92 Sekunden je Durchflug, auf fünf Sekunden gerundet. Dauert es
+  länger, steht da „Austritt steht bevor“. War der Einflug nicht zu sehen, etwa weil du SC Cockpit erst im Tunnel
+  geöffnet hast, steht da „Dauer unbekannt“.
+- Wachst du nach dem Tod in einem anderen System auf, kommt keine Meldung.
+- Die G-Last aus dem Tunnel spürt niemand. Sie zählt nicht für G-Anzeige, Spitzenwert und die Kurve im Flugschreiber.
+- Abschalten: Optionen, Hinweise, „Hinweis beim Wechsel des Sternsystems“. Die Anzeige im Tunnel und die Zeilen im
+  Flugschreiber bleiben. Ansehen: Demo, Vorführen, „Sprungtunnel“ (dort auf 24 Sekunden gekürzt).
+
 **Radar erfasst uns.** Die Leuchte RADR beschreibt das Spiel nur mit „Radar / sensors“. Bis 5.21.1 galt sie hier als
 Zustand deines eigenen Radars, und es erschien „Störung: Radar“, obwohl am Schiff alles ging. Sehr wahrscheinlich heißt
 sie etwas anderes: Ein fremdes Radar hat dich erfasst. Seit 5.21.2 steht sie so in allen drei Ansichten: Die Lampe
@@ -676,7 +691,7 @@ eine rote Raute für Gefahr. Auf einem schmalen Bildschirm stehen Liste und Kurv
 **Was in der Liste steht.** Raketen (erfasst, im Anflug, Entwarnung), „Radar erfasst uns“, Trefferwarnung und Annäherungswarnung,
 Rumpftreffer mit Verlust und Rest, Reparatur, Schildflächen unter 30 % und zusammengebrochen, Störungen der Anlagen,
 Waffen nicht bereit und wieder bereit, ausgeworfene Decoys und Noise, Kraftwerk und Triebwerke aus und ein, Flugmodus,
-Quantensprung mit Ziel, Ende oder Abbruch, Landen und Abheben, Wasserstoff unter 20 %, Quantentreibstoff unter 15 %,
+Quantensprung mit Ziel, Ende oder Abbruch, Sprungtunnel und Wechsel des Sternsystems (seit 5.23), Landen und Abheben, Wasserstoff unter 20 %, Quantentreibstoff unter 15 %,
 Verletzungen, Blutsauerstoff, Server-FPS unter 8, Ping über 250 ms, Einsteigen und Aussteigen, „Kampfunfähig“,
 „Gestorben“ und das Erscheinen im Universum. Fehlen die Daten länger als zehn Sekunden, steht auch das da. Was in
 Salven kommt, wächst zu einer Zeile zusammen, etwa „Trefferwarnung, 4-mal“.
@@ -756,11 +771,11 @@ steht eine Sprungleiste mit allen Abschnitten: Ein Tipp springt hin. Jede Änder
 | Darstellung | Farbe (Klassik) oder Farbschema, Güte der Grafik, Auflösung und Kantenglättung (Typ-79-C), dann Bildrate, „Sparsam einstellen“, „Schaden am Schiffsbild“ (Aus, Nur Anlagen, Anlagen und Trefferseite), Töne und „Vollbild umschalten“ |
 | Animationen | Klassik und Leitstand: Stufe Aus, Dezent oder Voll. Typ-79-C: „Bewegung reduzieren“ und „Krisseln des Bildschirms“. Alle: „Puls-Animation“ und „Bildstörung bei Treffern“ |
 | Bedienung | „Reiter schalten auch das Schiff um“, „Bedienung sperren“ |
-| Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, „Entwarnung, wenn eine Störung behoben ist“ (siehe „Störung behoben“), Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
+| Hinweise | Abwehrhinweis bei Raketenwarnung, Warnung bei Bergbau und Bergung ohne Energie, Warnung bei abgebrochenem Quantensprung, Hinweis, wenn der NAV-Modus nicht bereit wird, „Entwarnung, wenn eine Störung behoben ist“ (siehe „Störung behoben“), „Hinweis beim Wechsel des Sternsystems“ (siehe „Reise in ein anderes Sternsystem“), Nachfrage „Gelandet. Wartung?“ (nur in Waffenruhezonen, überall oder aus), AFK-Erinnerung |
 | Vorflugcheck | „Vorflugcheck am Boden“ (ab Werk an), „Hinweis beim Abheben mit roter Zeile“, je Zeile ein Schalter, je Wert die Grenzen „gelb ab“ und „rot ab“ mit „Grenzen zurücksetzen“, dazu die Liste „Gemerktes Soll“ mit „Dieses Soll vergessen“. Siehe „Vorflugcheck“ |
 | Flugschreiber | „Flugschreiber öffnen“, Dauer der Aufzeichnung (1, 5 oder 10 Minuten), „Nach dem Tod einblenden“, „Aufzeichnung leeren“, siehe „Flugschreiber“ |
 | Testfunktionen | neu und am echten Spiel noch nicht erprobt: „Reduzierte Kampfansicht“ (seit 5.19 ab Werk an; ausgeschaltet zeigen Kampf und Turret die gewohnte Ansicht) und, solange sie an ist, ihre Warnschwellen (je Wert „gelb ab“ und „rot ab“, dazu „Grenzen zurücksetzen“). Siehe „Reduzierte Kampfansicht (Testfunktion)“ |
-| Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite und einem Schiff mit Interdiction |
+| Verbindung und Demo | Zustand der Verbindung in einem Satz, am PC die Passphrase von Hand, „Demo-Daten zeigen“ und in der Demo das Vorführen von Tod, Raketenwarnung, einem Treffer von der Seite, einem Flug durch den Sprungtunnel und einem Schiff mit Interdiction |
 | Programm, Discord, Updates | nur am PC: Netzmodus (mit Warnung, die du bestätigst), Vollbild, Dashboard beim Programmstart öffnen, Aktionen, „Game.log des Spiels auswerten“, Monitor, Tablet verbinden, Diagnose, Messprotokoll, wie die Zugangsdaten abgelegt sind, „Einrichtung öffnen“, dazu „Discord einrichten“ und die Updates |
 | Info | Version, Stand der Spieldaten, Schriften und Lizenzen |
 
@@ -1524,6 +1539,16 @@ Zum Ausprobieren ohne Spiel: Optionen, „Verbindung und Demo“, Schalter „De
 und im Leitstand spielt die Demo in drei Minuten einen Flug mit Raketenwarnung, Quantensprung, Landung und Ausstieg
 durch. In Typ-79-C zeigt die Demo zu jedem Reiter passende Werte. Tod, Raketenwarnung und ein Schiff mit Interdiction
 führst du in allen Ansichten über die Optionen vor.
+
+
+## Neu in 5.23.0
+
+- **Reisen zwischen Sternsystemen.** Nach dem Flug durch einen Sprungpunkt melden alle drei Ansichten die Ankunft, etwa
+  „Nyx → Pyro“, mit der Dauer im Sprungtunnel. Auch Einflug und gescheiterter Durchflug werden gemeldet und stehen im
+  Flugschreiber. Abschalten lässt sich der Hinweis unter Optionen, Hinweise. Siehe „Reise in ein anderes Sternsystem“.
+- **Die Animation dreht sich im Tunnel.** In Typ-79-C und in Klassik (Stufe „Voll“) drehen sich die Sternstreifen wie
+  in einem Wurmloch. Alle Ansichten zeigen dabei, wann du etwa herauskommst.
+- **Keine 204 G mehr.** Die G-Last, die das Spiel im Tunnel meldet, zählt nicht mehr für Anzeige, Spitzenwert und Kurve.
 
 
 ## Neu in 5.22.1
@@ -3006,8 +3031,21 @@ Geprüft gegen ein nachgebautes Spiel, mit echten Maus- und Berührungseingaben 
   gemalte Bild gleicht dem ganz neu gemalten, quer, hochkant und fein (`typ79/teilbild.cjs`, nur die Szenen mit
   Quantum), und kein übersprungenes Bild fehlt (`typ79/ruhe.cjs`, nur dieser Teil).
 
+- 5.23.0, Reisen zwischen Sternsystemen und das Bild im Sprungtunnel:
+  - Die Regel mit gestellter Uhr und Verläufen nach den Messungen anderer Projekte (`reise/reise.cjs`, 58 Punkte: Einflug,
+    Ankunft, gescheiterter Durchflug, Einflug nicht gesehen, Tod, Datenpause, Aufstehen, Aufprall, Quantensprung).
+  - Die drei Ansichten in der Demo auf Deutsch und Englisch (`reise/ansichten.cjs`, 73 Punkte: Einflug, Drehung, Restzeit,
+    Ankunft, Flugschreiber, G-Last, Schalter).
+  - Flugschreiber (`flugschreiber/flugschreiber.cjs`, jetzt 445 Punkte; Gegenprobe mit 110 eingebauten Fehlern, alle erkannt)
+    und sein Fenster am nachgebauten Spiel (`flugschreiber/fenster.py`, auf Deutsch).
+  - Typ-79-C: Das teilweise neu gemalte Bild gleicht im Tunnel dem ganz neu gemalten, quer, hochkant und fein
+    (`typ79/teilbild.cjs`), kein übersprungenes Bild fehlt (`typ79/ruhe.cjs`, nur dieser Teil), dazu die Bedienung quer und
+    hochkant (`typ79/bedienung.cjs`). Die Entwarnung in allen Ansichten, die Tests des Programms und der Bau für Windows.
+
 Was ich nicht prüfen konnte, ohne echtes Windows und echtes Spiel:
 
+- der Sprungtunnel (5.23): ob das Spiel bei dir dieselben Werte meldet wie in den fremden Messungen (rund 204 G, stehendes
+  Tempo, sinkender Quantentreibstoff, rund 92 Sekunden) und ob der Durchflug auf jeder Strecke gleich lang ist,
 - der Anlauf (5.22): ob fünfzehn Sekunden auch für große Schiffe reichen. Gemessen sind bisher fünf Anläufe,
 - die Entwarnung (5.22): ob drei Sekunden für jedes Schiff passen und wie oft die Leuchten im echten Kampf wechseln,
 - die Radarleuchte (5.21.2): Dass sie „ein fremdes Radar hat uns erfasst“ bedeutet, stützt sich auf zwei fremde

@@ -7,7 +7,7 @@
    ist als die gewählte Dauer (1, 5 oder 10 Minuten), fällt heraus. In der Demo merkt er sich nichts über das Neuladen hinaus.
    Stirbt die Figur, bleibt der Stand bis zum Tod (und drei Sekunden danach) als eigene Aufnahme liegen, bis zum nächsten Tod,
    höchstens eine Stunde.
-   Die Ansichten rufen je Datenpaket einmal FLUG.neu(f, demo), nach LEUCHTEN.neu() und QWARN.neu(), und je Ereignis des Spiels
+   Die Ansichten rufen je Datenpaket einmal FLUG.neu(f, demo), nach LEUCHTEN.neu(), REISE.neu() und QWARN.neu(), und je Ereignis des Spiels
    FLUG.ereignis(art, demo). Beides reicht FLUG hierher weiter. Ist die Seite verdeckt, zeichnen die Ansichten nichts, und der
    Datenstrom (STROM in gemeinsam.js) ruft FLUG.verdeckt(f): Die Aufzeichnung läuft weiter (seit 5.21.2). Nur wenn der Browser die
    Seite ganz anhält, bleibt eine Lücke, und so steht sie in der Liste.
@@ -50,6 +50,9 @@ const FLUGSCHREIBER = {
     sprung: p => p[0] ? Tf('Quantensprung nach {0}', p[0]) : T('Quantensprung begonnen'),
     sprungEnde: () => T('Quantensprung beendet'),
     sprungAb: () => T('Quantensprung abgebrochen'),
+    tunnel: () => T('Einflug in den Sprungtunnel'),
+    system: p => p[2] === undefined ? Tf('Sternsystem gewechselt: {0}', (p[0] ? p[0] + ' → ' : '') + p[1]) : Tf('Sternsystem gewechselt: {0}, {1} im Tunnel', (p[0] ? p[0] + ' → ' : '') + p[1], REISE.zeit(p[2])),
+    tunnelAb: p => p[1] === undefined ? T('Durchflug gescheitert') : Tf('Durchflug gescheitert nach {0}', REISE.zeit(p[1])),
     gelandet: () => T('Gelandet'),
     abgehoben: () => T('Abgehoben'),
     kwAus: () => T('Kraftwerk aus'),
@@ -122,7 +125,8 @@ const FLUGSCHREIBER = {
       const s = zahl(ins.speed), a = zahl(ins.altitude), ra = zahl(ins.radarAltitude);
       L.spd = s === null || L.qt === 'TRAVELING' || Math.abs(s) > 5000 ? null : s;
       L.alt = a !== null && Math.abs(a) < 1e6 ? a : ra !== null && ra > 0 && ra < 1e6 ? ra : null;
-      L.g = ins.gMeter ? zahl(ins.gMeter.current) : null; L.boost = ins.boost ? ant(ins.boost.reserves) : null;
+      L.g = ins.gMeter ? zahl(ins.gMeter.current) : null; if (typeof REISE === 'object') L.g = REISE.g(L.g); // im Sprungtunnel meldet das Spiel bis zu 204 G, die niemand spürt
+      L.boost = ins.boost ? ant(ins.boost.reserves) : null;
       L.h2 = ant(ins.hydrogenFuel); L.qf = ant(ins.quantumFuel);
     }
     L.land = flug && flug.state && typeof flug.state.isLanded === 'boolean' ? flug.state.isLanded : null;
@@ -150,7 +154,7 @@ const FLUGSCHREIBER = {
   // schlag: der letzte Treffer oder Rumpfverlust. h2: 0 scharf, 1 gemeldet (wieder scharf ab 25 %), 2 Schiff war aus (scharf,
   // sobald der Wert bei laufendem Schiff wieder über 20 % stand). h2T: seit wann der Wert unten ist. cmBis: bis dahin setzt sich der Bestand.
   merke(L, jetzt) {
-    return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, radar: L.radar, hit: L.hit, prox: L.prox, stoer: L.stoer, rot: {}, schlag: 0, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, land: L.land, kw: L.kw, tr: L.tr,
+    return {kl: L.kl, schiff: L.schiff, misl: L.misl, mislRuhe: 0, radar: L.radar, hit: L.hit, prox: L.prox, stoer: L.stoer, rot: {}, schlag: 0, mm: L.mm, qt: L.qt, ab: typeof QWARN === 'object' ? QWARN.abZahl || 0 : 0, reise: typeof REISE === 'object' ? REISE.zahl : 0, land: L.land, kw: L.kw, tr: L.tr,
       sf: L.fl.map(x => ({a: x !== null && x >= 50, b: x !== null && x >= 10})), hull: L.hull, minus: 0, minusT: 0, plus: 0, plusT: 0, wLog: L.wn === null ? null : L.mm === 'NAVIGATION' ? 0 : L.wn - L.wr, wKand: L.wn === null || L.mm === 'NAVIGATION' ? null : L.wn - L.wr, wSeit: jetzt,
       dec: L.dec, noi: L.noi, cmBis: 0, h2: !this.laeuft(L) ? 2 : L.h2 !== null && L.h2 <= 20 ? 1 : 0, h2T: 0, qf: L.qf !== null && L.qf <= 15, hp: L.hp, hpMinus: 0, hpT: 0, o2: L.o2 !== null && L.o2 <= 30, sfps: L.sfps !== null && L.sfps < 8, ping: L.ping !== null && L.ping > 250, sperre: {}};
   },
@@ -182,7 +186,7 @@ const FLUGSCHREIBER = {
       // Fahrzeug betreten, verlassen oder gewechselt: Alles am Fahrzeug beginnt neu, Figur und Server laufen weiter
       if (Z.kl) this.melde('ohne', 0, [Z.schiff], jetzt);
       if (L.kl) this.melde('schiff', 0, [L.schiff], jetzt);
-      Z = this.z = Object.assign(this.merke(L, jetzt), {hp: Z.hp, hpMinus: Z.hpMinus, hpT: Z.hpT, o2: Z.o2, sfps: Z.sfps, ping: Z.ping, sperre: Z.sperre, cmBis: jetzt + this.SETZT});
+      Z = this.z = Object.assign(this.merke(L, jetzt), {hp: Z.hp, hpMinus: Z.hpMinus, hpT: Z.hpT, o2: Z.o2, sfps: Z.sfps, ping: Z.ping, sperre: Z.sperre, reise: Z.reise, cmBis: jetzt + this.SETZT});
     }
     else if (L.kl) {
       // Raketenwarnung: Anstieg sofort, Entwarnung erst nach anderthalb Sekunden Ruhe
@@ -275,6 +279,11 @@ const FLUGSCHREIBER = {
         else if (!Z.h2) { if (!Z.h2T) Z.h2T = jetzt; else if (jetzt - Z.h2T >= this.TIEF) { Z.h2 = 1; this.melde('h2', 1, null, Z.h2T); } }
       }
       if (L.qf !== null) { if (L.qf <= 15) { if (!Z.qf) { Z.qf = true; this.melde('qf', 1, null, jetzt); } } else if (L.qf >= 20) Z.qf = false; }
+    }
+    // Sprungtunnel und Sternsystem: Was REISE in diesem Paket erkannt hat, mit der Zeit, zu der es war. Auch ohne Schiffsdaten.
+    if (typeof REISE === 'object' && REISE.zahl !== Z.reise) {
+      const x = REISE.letzt, t = jetzt - Math.min(60000, Math.round(x.alter)), d = x.dauer === null ? [] : [Math.round(x.dauer)]; Z.reise = REISE.zahl;
+      if (x.art === 'ein') this.melde('tunnel', 0, null, t); else if (x.art === 'an') this.melde('system', 0, [x.von, x.nach].concat(d), t); else this.melde('tunnelAb', 1, [x.von].concat(d), t);
     }
     // Figur: Verletzungen ab fünf Punkten Verlust. Fällt die Gesundheit auf null, gilt das wie das Todesereignis des Spiels.
     if (L.hp !== null && Z.hp !== null) {
@@ -827,11 +836,11 @@ font:clamp(13px,1.45vmin,22px)/1.35 system-ui,"Segoe UI",sans-serif;font-stretch
   let bekannt = null;
   F.kennt = f => { bekannt = f; };
   F.neu = (f, demo) => { if (!f || f !== bekannt) R.neu(f, demo); bekannt = null; nach(); };
-  // Ein Paket, während die Seite verdeckt ist: nur aufzeichnen. LEUCHTEN und QWARN laufen mit, weil der Flugschreiber sie liest. Den
+  // Ein Paket, während die Seite verdeckt ist: nur aufzeichnen. LEUCHTEN, REISE und QWARN laufen mit, weil der Flugschreiber sie liest. Den
   // Banner zum abgebrochenen Sprung löst das nicht aus. Die Aufnahme eines Todes blendet sich ein, sobald die Seite wieder zu sehen ist.
   F.verdeckt = f => {
     if (R.fl === true) return; // es läuft die Demo
-    LEUCHTEN.neu(f && f.vehicle && f.vehicle.state || null); QWARN.neu(f, null, {ab: false, nav: false}); R.neu(f, false);
+    LEUCHTEN.neu(f && f.vehicle && f.vehicle.state || null); REISE.neu(f); QWARN.neu(f, null, {ab: false, nav: false}); R.neu(f, false);
   };
   F.ereignis = (k, demo) => { R.ereignis(k, demo); nach(); };
   F.auf = a => auf(a || (R.wartet ? 'tod' : 'live'), false);

@@ -68,7 +68,7 @@ export const W = {
   pilot: { gesund: null, o2: null, puls: null, temp: null, hunger: null, durst: null, rausch: null, tot: false },
   umwelt: { temp: null, strahlung: null, luft: null, schwerkraft: null, druck: null },
   auftrag: { da: false, id: '', rev: 0, geber: '', titel: '', ziel: '', erledigt: 0, gesamt: 0, rest: null },
-  sprung: { zs: '', ziel: '', strecke: null, rest: null, eta: null, spule: null, eichung: null },
+  sprung: { zs: '', ziel: '', strecke: null, rest: null, eta: null, spule: null, eichung: null, tunnel: null },
   konto: null, server: { shard: '--', sfps: null, ping: null, fps: null, verlust: null }, glog: null
 };
 for (const [k] of LAMPEN) { W.leuchten[k] = 0; W.meld[k] = ''; }
@@ -86,7 +86,7 @@ export function leere() {
   W.pilot = { gesund: null, o2: null, puls: null, temp: null, hunger: null, durst: null, rausch: null, tot: p };
   W.umwelt = { temp: null, strahlung: null, luft: null, schwerkraft: null, druck: null };
   W.auftrag = { da: false, id: '', rev: 0, geber: '', titel: '', ziel: '', erledigt: 0, gesamt: 0, rest: null };
-  W.sprung = { zs: '', ziel: '', strecke: null, rest: null, eta: null, spule: null, eichung: null };
+  W.sprung = { zs: '', ziel: '', strecke: null, rest: null, eta: null, spule: null, eichung: null, tunnel: null };
   W.server = { shard: '--', sfps: null, ping: null, fps: null, verlust: null };
 }
 
@@ -126,7 +126,7 @@ export function leite(f) {
       licht: false, tuer: '', schloss: '', ifcs: null, waffen: [], satz: '', taeusch: null, stoer: null, wset: null, arbeit: '', energie: '', lage: 'Zu Fuß', auto: 'fuss' });
     for (const [k] of LAMPEN) { W.leuchten[k] = 0; W.meld[k] = ''; }
     for (const [k] of ANLAGEN) W.anlagen[k] = null;
-    W.sprung = { zs: '', ziel: '', strecke: null, rest: null, eta: null, spule: null, eichung: null };
+    W.sprung = { zs: '', ziel: '', strecke: null, rest: null, eta: null, spule: null, eichung: null, tunnel: null };
     return W;
   }
   W.klasse = v.className || ''; W.schiff = v.name || v.className || ''; W.art = ART[en(v.type)] || '';
@@ -142,7 +142,7 @@ export function leite(f) {
   { const ra = ins ? ins.radarAltitude : null; W.radar = zahl(ra) && ra > 0 && ra < 1e9 ? ra : null; }
   W.steigen = ins && zahl(ins.verticalSpeedIndicator) ? ins.verticalSpeedIndicator : null; W.kurs = W.nah && zahl(ins.heading) ? ((ins.heading % 360) + 360) % 360 : null;
   W.kursRoh = ins && zahl(ins.heading) ? ((ins.heading % 360) + 360) % 360 : null; // auch im freien Raum, falls das Spiel dort einen Kurs meldet: nur für die Drehung der Grafik
-  W.g = ins && ins.gMeter && zahl(ins.gMeter.current) ? ins.gMeter.current : null; W.gSpitze = ins && ins.gMeter && zahl(ins.gMeter.max) ? ins.gMeter.max : null;
+  W.g = ins && ins.gMeter && zahl(ins.gMeter.current) ? REISE.g(ins.gMeter.current) : null; W.gSpitze = ins && ins.gMeter && zahl(ins.gMeter.max) ? REISE.spitze(ins.gMeter.max) : null;   // ohne die 204 G des Sprungtunnels
   W.boost = ins && ins.boost ? anteil(ins.boost.reserves) : null; W.boostAn = !!(ins && ins.boost && ins.boost.engaged); W.dichte = ins && zahl(ins.atmosphericDensity) ? ins.atmosphericDensity : null;
   W.h2 = ins ? anteil(ins.hydrogenFuel) : null; W.qt = ins ? anteil(ins.quantumFuel) : null;
   // Schild: eine, zwei oder vier Seiten (vorn, hinten, links, rechts)
@@ -171,8 +171,11 @@ export function leite(f) {
   Q.zs = q ? en(q.state) : ''; Q.ziel = q && q.destination ? q.destination.displayName || q.destination.id || '' : ''; Q.eta = q && zahl(q.etaSeconds) ? q.etaSeconds : null;
   Q.rest = q && zahl(q.remainingDistanceM) && q.remainingDistanceM < 1e15 ? q.remainingDistanceM : null; Q.spule = q ? anteil(q.spoolRatio) : null; Q.eichung = q ? anteil(q.calibrationRatio) : null;
   if (Q.zs !== 'TRAVELING') Q.strecke = null; else if (Q.rest !== null && (Q.strecke === null || Q.rest > Q.strecke)) Q.strecke = Q.rest; // Strecke des Sprungs: die größte gemeldete Reststrecke
+  // Sprungtunnel zwischen zwei Sternsystemen: Der Antrieb meldet darin IDLE, erkannt hat ihn REISE (gemeinsamer Teil der Seite). eta ist geschätzt.
+  const TU = REISE.tunnel; Q.tunnel = TU ? { von: TU.von, nach: TU.nach || TU.ziel } : null;
+  if (TU) { Q.zs = 'TUNNEL'; Q.ziel = TU.nach || TU.ziel; Q.eta = REISE.rund(); Q.restText = REISE.restText(); Q.rest = null; }
   // Lage in einem Wort, Arbeitsplatz, Energie-Warnung, Reiter der Automatik
-  W.lage = Q.zs === 'TRAVELING' ? 'Im Sprung' : W.gelandet ? 'Gelandet' : W.nah ? 'Nahe Himmelskörper' : 'Im Raum';
+  W.lage = TU ? 'Im Sprungtunnel' : Q.zs === 'TRAVELING' ? 'Im Sprung' : W.gelandet ? 'Gelandet' : W.nah ? 'Nahe Himmelskörper' : 'Im Raum';
   W.arbeit = typeof PLATZ === 'object' ? PLATZ.arbeit(W.op, W.rolleRoh, sd) : '';
   W.energie = typeof ENERGIE === 'object' && ENERGIE.art(W.op) ? ENERGIE.luecke(v) : '';
   W.auto = autoReiter();
@@ -184,12 +187,12 @@ function autoReiter() {
   if (W.arbeit) return W.arbeit === 'mine' ? 'bergbau' : 'bergung';
   if (W.op === 'TURRET' || W.rolleRoh === 'GUNNER') return 'turret';
   switch (W.op) { case 'COMBAT': case 'MISSILE': return 'kampf'; case 'SCANNING': return 'scan'; case 'REFUEL': return 'tanken'; case 'QUANTUM_NAVIGATION': return 'quantum'; }
-  if (W.sprung.zs === 'ALIGNING' || W.sprung.zs === 'TRAVELING') return 'quantum';
+  if (W.sprung.zs === 'ALIGNING' || W.sprung.zs === 'TRAVELING' || W.sprung.tunnel) return 'quantum';
   return 'flug';
 }
 
 /* ---------------------------------------------------------------- Texte zu den Zuständen */
-export const QT_WORT = { OFF: 'Aus', IDLE: 'Bereit', ALIGNING: 'Richtet aus', TRAVELING: 'Im Sprung', COOLDOWN: 'Kühlt ab' };
+export const QT_WORT = { OFF: 'Aus', IDLE: 'Bereit', ALIGNING: 'Richtet aus', TRAVELING: 'Im Sprung', TUNNEL: 'Im Tunnel', COOLDOWN: 'Kühlt ab' };
 export const STATUS_KURZ = { connected: 'LIVE', demo: 'DEMO', starting: 'START', game_offline: 'WARTE', need_passphrase: 'PASSPHRASE', auth_failed: 'ABGELEHNT', no_passphrase_yet: 'WARTE', schema_mismatch: 'DATEN', bridge_offline: LX('GETRENNT', 'OFFLINE') };
 // Zustand der Verbindung in zwei Zeilen für die Laufschrift (dieselben Aussagen wie in den anderen Ansichten)
 export const STATUS_TEXT = {

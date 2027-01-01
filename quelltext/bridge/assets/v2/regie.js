@@ -21,7 +21,7 @@ const AKT_TEXT = { ok: 'Gesendet', disabled: 'Aktionen sind ausgeschaltet (Optio
 const EREIGNIS = { ACTOR_SPAWN: 'Im Universum erschienen', ACTOR_DEAD: 'Gestorben', ACTOR_ENTER_SEAT: 'Platz genommen', ACTOR_LEAVE_SEAT: 'Sitz verlassen', ACTOR_RESPAWN: 'Neu erschienen', ACTOR_DOWNED: 'Kampfunfähig' };
 // Bauteile, deren Störung einen Banner auslöst (Radar, Nähe, Treffer und Rakete haben eigene Regeln)
 const BAUTEILE = [['pwr', () => LX('Energie', 'Power')], ['wpn', () => U('Waffen')], ['thr', () => U('Triebwerke')], ['shld', () => U('Schildgeneratoren')], ['cool', () => U('Kühlung')], ['qdrv', () => U('Quantum-Antrieb')]];
-const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, behoben: true, ruck: true, kulisse: true, farbe: 'tuerkis',
+const VORGABE = { seite: 'auto', guete: 'auto', gueteMerk: '', aufl: 'auto', glatt: false, ton: false, ruhig: false, tabAkt: false, sperre: false, pw: true, qab: true, navh: true, behoben: true, reise: true, ruck: true, kulisse: true, farbe: 'tuerkis',
   krissel: 'voll', puls: true, bildrate: 30, abwehr: true, wartung: 'zone', schaden: 'voll' };
 // Krisseln des Bildschirms in drei Stufen: Stärke von Rauschen und Korn. Nur „voll“ flimmert auch in der Helligkeit (kern/roehre.js, leuchte).
 const KRISSEL = { voll: 1, halb: 0.4, aus: 0 };
@@ -167,6 +167,7 @@ export class Regie {
     this.paketNeu = true;   // das nächste Bild bildet den Stand der Anzeige neu (takt)
     const sp = en(f.game && f.game.state);
     if (!W.demo && (sp === 'FRONT_END' || sp === 'LOADING')) { this.ohneDaten(); W.spiel = sp; return; } // Hauptmenü, Ladebildschirm
+    this.reise = REISE.neu(f);   // Sprungtunnel und Sternsystem (Regel im gemeinsamen Teil der Seite): vor leite, das G-Last und Antrieb danach richtet
     leite(f);
     if (this.E.pw === false) W.energie = '';
     this.spur(f);
@@ -197,6 +198,14 @@ export class Regie {
         TON.abbruch(); this.stoere(1, 0.5); this.melde([{ t: U(x[0]), u: true, k: 'rot', halt: 200 }, { t: x[1], k: 'rot' }]);
       }
       if (w.nav && fz) { const x = QWARN.navText(); if (x) { TON.hinweis(); this.melde([{ t: U(x[0]), u: true, k: 'warn', halt: 200 }, { t: x[1], k: 'warn' }]); } }
+      // Reise zwischen zwei Sternsystemen: Die Ankunft ist ein Banner in der Farbe des Schemas, Einflug und Fehlschlag stehen schmal da
+      const re = this.reise; this.reise = null;
+      if (re && E.reise !== false) {
+        const [kopf, text] = REISE.text(re), titel = kopf.replace('→', '>'), an = re.art === 'an', ab = re.art === 'ab', zb = this.zeitBanner;
+        if (ab) TON.hinweis(); else TON.druck(true);
+        if (!zb || zb.art !== 'rot' || this.uhr() >= zb.bis) this.banner(titel, text + '.', ab ? 'warn' : 'gut', an ? 6500 : 4500, !an);
+        this.melde([{ t: an ? UF('Sternsystem gewechselt: {0}', titel) : titel, u: true, k: ab ? 'warn' : 'hell', halt: 200 }, { t: an && re.dauer === null ? '' : an ? UF('Dauer im Sprungtunnel: {0}', REISE.zeit(re.dauer)) + '.' : text + '.', k: ab ? 'warn' : '' }].filter(z => z.t));
+      }
       if (!fz) ENTWARNUNG.leer();
       else {
         if (M.fz && M.gelandet !== null && W.gelandet !== M.gelandet) this.melde(U(W.gelandet ? 'Gelandet' : 'Abgehoben') + '.');
@@ -294,6 +303,7 @@ export class Regie {
     if (was === 'tod') { DEMO.sterbe(); this.demoLebt = this.e.zeit + 9; return; } // nach neun Sekunden meldet die Demo wieder Leben
     this.demoFest = was === 'inter' ? 'inter' : ''; this.E.seite = 'kampf'; this.blattWahl.kampf = was === 'inter' ? 'geraet' : GEFECHT.an() ? 'gefecht' : 'waffen';
     DEMO.szene = ''; DEMO.stelle(this.demoFest || 'kampf'); if (was === 'rakete') DEMO.t0 = Date.now() - 9000; // die Warnung beginnt gleich
+    DEMO.reise = 0; if (was === 'reise') { this.demoFest = 'quantum'; this.E.seite = 'quantum'; DEMO.szene = ''; DEMO.stelle('quantum'); DEMO.reise = Date.now(); REISE.leer(); }
     DEMO.treffer = was === 'treffer' ? Date.now() : 0;
     this.merke(); this.paket(DEMO.paket()); this.stand();
   }

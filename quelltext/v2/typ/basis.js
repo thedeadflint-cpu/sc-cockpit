@@ -63,7 +63,7 @@ export class Typ extends Geraet {
   // Warnbanner mit Schraffur: P nennt die Farben, f die Schrift der zweiten Zeile
   maleBannerIn(Z, c, x, y, w, h, P, blink, zeile) {
     const I = this.bannerInfo; if (!I) return;
-    const farbe = I.art === 'rot' ? P.rot : P.warn, tinte = I.art === 'rot' ? P.rotTinte : P.warnTinte, th = Math.round(h * 0.34), titel = I.titel.toUpperCase(), ts = { f: 'film', px: Math.min(14, th * 0.6), sperr: 3 };
+    const farbe = I.art === 'rot' ? P.rot : I.art === 'gut' ? P.klar : P.warn, tinte = I.art === 'rot' ? P.rotTinte : I.art === 'gut' ? P.tinte : P.warnTinte, th = Math.round(h * 0.34), titel = I.titel.toUpperCase(), ts = { f: 'film', px: Math.min(14, th * 0.6), sperr: 3 };
     // Die Schraffur an den Seiten weicht einem langen Titel: Dunkle Schrift auf leuchtendem Feld braucht Luft zwischen den Buchstaben, sonst überstrahlt sie.
     // Als breites Band behält das Banner sein Textfeld von höchstens 520 Punkten, die Schraffur füllt den Rest.
     // In einem schmalen Banner weicht sie auch dem Hinweis, wenn seine Sätze dann je in eine Zeile passen.
@@ -74,7 +74,7 @@ export class Typ extends Geraet {
     Z.beschneide(x, y, w, h, () => { c.strokeStyle = farbe; c.lineWidth = 8; c.setLineDash([]); c.globalAlpha = I.art === 'rot' && !blink ? 0.45 : 1; for (let i = -h; i < w + h; i += 22) { c.beginPath(); c.moveTo(x + i, y + h + 4); c.lineTo(x + i + h + 8, y - 4); c.stroke(); } c.globalAlpha = 1; });
     c.fillStyle = '#000'; c.fillRect(x + rand, y + 6, w - 2 * rand, h - 12);
     Z.kasten(x, y, w, h, farbe, 2);
-    Z.invers(x + rand + 6, y + 11, w - 2 * rand - 12, th, titel, { ...ts, flaeche: farbe, tinte, aus: 'm', fett: 0.7 });
+    Z.invers(x + rand + 6, y + 11, w - 2 * rand - 12, th, titel, { ...ts, flaeche: I.art === 'gut' ? P.flaeche : farbe, tinte, aus: 'm', fett: 0.7 });
     // Der Hinweis darunter bricht in zwei Zeilen um, statt unlesbar klein zu werden
     const mw = w - 2 * rand - 16;
     const zl = Z.breite(text, zeile) <= mw * 1.08 ? [text] : saetze.length > 1 && lang <= mw ? saetze : umbruch(Z, text, mw, zeile, 2), zh = (zeile.px || 10.5) + 2, my = y + 11 + th + (h - 22 - th) / 2 + 4.5;

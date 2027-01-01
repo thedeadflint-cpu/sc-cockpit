@@ -9,6 +9,7 @@ liste=(
   schaden/schaden.cjs
   vorflug/vorflug.cjs
   entwarnung/entwarnung.cjs
+  reise/reise.cjs
   flugschreiber/flugschreiber.cjs
   flugschreiber/gegenprobe.cjs
 )

@@ -279,7 +279,7 @@ export const BLAETTER = {
     tasten: [{ n: 'Andockanfrage', a: 'v_toggle_docking_request' }, K.atc, K.licht, K.tueren, K.fahrwerk, K.schloss, K.bereit, K.entkoppelt] }],
   // Quantum auf einem Schirm: die Sprungbahn als Bild, daneben die Angaben zum Antrieb
   quantum: [
-    { id: 'bahn', n: 'Bahn', g: 'quantum', kopf: () => W.sprung.ziel ? U('Ziel') + ' ' + W.sprung.ziel : U('Kein Ziel gewählt'),
+    { id: 'bahn', n: 'Bahn', g: 'quantum', kopf: () => W.sprung.tunnel ? U('Im Sprungtunnel') : W.sprung.ziel ? U('Ziel') + ' ' + W.sprung.ziel : U('Kein Ziel gewählt'),
       werte: () => { const Q = W.sprung; return [['Ankunft in', dauer(Q.eta), ''], ['Reststrecke', strecke(Q.rest), ''], ['Antrieb', QT_WORT[Q.zs] || '--', ''], ['Ziel', Q.ziel || '--', '', 'roh'], ['Strecke', strecke(Q.strecke), ''], wTempo(), wModus(), ['Quantum', pz(W.qt), '%', knapp(W.qt)]]; },
       balken: () => { const Q = W.sprung; return [['Spule', Q.spule, ''], ['Eichung', Q.eichung, ''], ['QT', W.qt, knapp(W.qt)], ['H2', W.h2, knapp(W.h2)], ...bStand()]; },
       tafeln: [{ id: 'antrieb', th: 19, reihen: 12, liste: listeAntrieb }, { id: 'reise', th: 19, liste: listeReise }],

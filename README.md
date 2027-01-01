@@ -1,4 +1,4 @@
-# SC Cockpit 5.22.1
+# SC Cockpit 5.23.0
 
 A cockpit dashboard for Star Citizen 5.0. It reads the game's official telemetry on your PC and
 shows it on a second monitor, tablet or phone. It is free, comes with its complete source code and speaks German
@@ -357,6 +357,23 @@ on the teletype and, with sounds switched on, plays a short tone.
   light does not keep switching between the two messages. Leaving the ship or boarding another one clears everything.
 - There is no all-clear for yellow notices. To switch it off: Options, Notices, “All-clear when a fault is fixed”.
 
+**Travel to another star system.** When you fly through a jump point, for example from Nyx to Pyro, since 5.23 all three
+views tell you: “In the jump tunnel” when you enter, “Nyx → Pyro” after you arrive and how long the transit took. If the
+tunnel throws you out again, it says “Transit failed”.
+- In the tunnel Classic, Leitstand and the sheet “Quantum” in Typ-79-C show when you will come out, roughly. In Typ-79-C
+  and in Classic with the animation level “Full” the star streaks spin meanwhile. With “Reduce motion” the picture stands
+  still.
+- SC Cockpit reads the change of system from the location the game reports. There is no signal for the tunnel: it is
+  recognized by the g-load jumping to about 204, the speed standing still and the quantum fuel falling.
+- The remaining time is an estimate based on about 92 seconds per transit, rounded to five seconds. If it takes longer,
+  it says “Exit is imminent”. If the entry was not seen, for example because you opened SC Cockpit inside the tunnel, it
+  says “Duration unknown”.
+- If you wake up in another system after dying, there is no message.
+- Nobody feels the g-load of the tunnel. It does not count for the g display, the peak value and the curve in the flight
+  recorder.
+- To switch it off: Options, Notices, “Notice when the star system changes”. The display in the tunnel and the lines in
+  the flight recorder stay. To see it: demo, showcases, “Jump tunnel” (shortened to 24 seconds there).
+
 **Radar lock on us.** The game describes the light RADR only as “Radar / sensors”. Up to 5.21.1 it counted here as the
 state of your own radar, and “Fault: Radar” appeared although everything on the ship worked. Very probably it means
 something else: another radar has locked on to you. Since 5.21.2 all three views show it that way: the lamp lights up
@@ -586,7 +603,7 @@ screen the list and the curves are stacked.
 **What the list contains.** Missiles (locked on, incoming, all clear), “Radar lock on us”, hit warning and proximity warning, hull hits
 with loss and remainder, repairs, shield faces below 30 % and collapsed, faults of the systems, weapons not ready and
 ready again, decoys and noise released, power plant and engines off and on, flight mode, quantum travel with
-destination, end or abort, landing and lift-off, hydrogen below 20 %, quantum fuel below 15 %, injuries, blood
+destination, end or abort, jump tunnel and change of star system (since 5.23), landing and lift-off, hydrogen below 20 %, quantum fuel below 15 %, injuries, blood
 oxygen, server FPS below 8, ping above 250 ms, entering and leaving a vehicle, “Incapacitated”, “Died” and appearing
 in the universe. If no data arrives for more than ten seconds, that is listed too. What comes in bursts grows into
 one line, for example “Hit warning, 4 times”.
@@ -664,7 +681,7 @@ top is a jump bar with all sections: a tap jumps there. Every change applies at 
 | Appearance | color (Classic) or color scheme, graphics quality, resolution and anti-aliasing (Typ-79-C), then update rate or frame rate, “Set to economical”, “Damage on the ship outline” (Off, Systems only, Systems and hit side), sounds and “Toggle full screen” |
 | Animations | Classic and Leitstand: level Off, Subtle or Full. Typ-79-C: “Reduce motion” and “Screen noise”. All: “Pulse animation” and “Picture glitch on hits” |
 | Controls | “Tabs also switch the ship”, “Lock controls” |
-| Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, “All-clear when a fault is fixed” (see “Fault cleared”), the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
+| Notices | defense hint on missile warning, warning when mining or salvaging without power, warning when quantum travel is aborted, notice when NAV mode does not become ready, “All-clear when a fault is fixed” (see “Fault cleared”), “Notice when the star system changes” (see “Travel to another star system”), the prompt “Landed. Service?” (only in armistice zones, anywhere or off), AFK reminder |
 | Pre-flight check | “Pre-flight check on the ground” (on by default), “Notice on takeoff with a red line”, a switch per line, per value the limits “yellow at” and “red at” with “Reset limits”, plus the list “Saved references” with “Forget this reference”. See “Pre-flight check” |
 | Flight recorder | “Open flight recorder”, recording length (1, 5 or 10 minutes), “Show after death”, “Clear recording”, see “Flight recorder” |
 | Test features | new and not yet proven in the real game: “Reduced combat view” (on by default since 5.19; switched off, Combat and Turret show the familiar view) and, while it is on, its warning thresholds (per value “yellow at” and “red at”, plus “Reset limits”). See “Reduced combat view (test feature)” |
@@ -1253,6 +1270,17 @@ three profiles), `handel.json` (ledger), `inventar.json` (blueprints and ships),
 and `browser-profil` (a browser profile used only for the dashboard). Since 5.15.0, passphrase, network key and
 Discord access are stored encrypted in `sc-cockpit.json` under `geschuetzt`. If you enter a `passphrase` there by
 hand, it applies, and the program stores it encrypted shortly after startup.
+
+
+## New in 5.23.0
+
+- **Travel between star systems.** After flying through a jump point all three views report your arrival, for example
+  “Nyx → Pyro”, with the time spent in the jump tunnel. Entering the tunnel and a failed transit are reported, too, and
+  are listed in the flight recorder. You can switch the notice off under Options, Notices. See “Travel to another star
+  system”.
+- **The animation spins in the tunnel.** In Typ-79-C and in Classic (level “Full”) the star streaks spin like a
+  wormhole. All views show when you will come out, roughly.
+- **No more 204 g.** The g-load the game reports in the tunnel no longer counts for display, peak value and curve.
 
 
 ## New in 5.22.1
@@ -2573,7 +2601,19 @@ fault and its all-clear (`typ79/kulisse.cjs`, only that part), the tests of the 
 picture equals the fully redrawn one, in landscape, portrait and fine resolution (`typ79/teilbild.cjs`, only the quantum
 scenes), and no skipped frame is missing (`typ79/ruhe.cjs`, only that part).
 
-Not tested: the start-up (5.22): whether fifteen seconds are enough for large ships, too; only five start-ups have been
+5.23.0, travel between star systems and the picture in the jump tunnel. The rule with a clock set by hand and sequences
+modeled on the measurements of other projects (`reise/reise.cjs`, 58 points: entry, arrival, failed transit, entry not
+seen, death, pause in the data, standing up, impact, quantum travel) and the three views in the demo in German and
+English (`reise/ansichten.cjs`, 73 points: entry, spin, remaining time, arrival, flight recorder, g-load, switch). The
+flight recorder (`flugschreiber/flugschreiber.cjs`, now 445 points; counter-check with 110 built-in faults, all detected)
+and its window against the rebuilt game (`flugschreiber/fenster.py`, in German). Typ-79-C: in the tunnel the partly
+redrawn picture equals the fully redrawn one, in landscape, portrait and fine resolution (`typ79/teilbild.cjs`), no
+skipped frame is missing (`typ79/ruhe.cjs`, only that part), and the operation in landscape and portrait
+(`typ79/bedienung.cjs`). Also the all-clear in all views, the tests of the program and the Windows build.
+
+Not tested: the jump tunnel (5.23): whether the game reports the same values to you as in the measurements of others
+(about 204 g, frozen speed, falling quantum fuel, about 92 seconds) and whether a transit takes equally long on every
+route. The start-up (5.22): whether fifteen seconds are enough for large ships, too; only five start-ups have been
 measured so far. The all-clear (5.22): whether three seconds suit every ship and how often the lights change in a real
 fight. The radar light (5.21.2): that it means “another radar has locked on to us” rests on two other projects that
 found this independently of each other. It is not confirmed in our own game; that is why the measurement log now records

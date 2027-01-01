@@ -40,7 +40,7 @@ beiden Ansichten nennt, fragt neu.
 | `kern/spur.js` | die Spur: eine Zeichenfläche, die mitschreibt statt zu malen. Daran erkennt das Gerät, welches Fenster sich geändert hat, siehe „Leistung“ |
 | `kern/zeichner.js` | Zeichenhilfen für die Schirme: Text mit Sperrung, Kästen, Laufschrift (Fernschreiber), Herzlinie, Übersetzung (`U`, `G`) |
 | `kern/bauteile.js` | Gehäuse als 3D-Körper: Blende um den Schirm, Platten, bedruckte Schilder, Leuchtflächen |
-| `kern/draht.js` | Vektorgrafik für den Schirm: Schiff als Riss, Sternflug hinter der Fluganzeige, Sternstreifen des Quantensprungs |
+| `kern/draht.js` | Vektorgrafik für den Schirm: Schiff als Riss, Sternflug hinter der Fluganzeige, Sternstreifen des Quantensprungs, im Sprungtunnel als Wirbel |
 | `daten/modell.js` | macht aus einem Datenpaket des Spiels die Werte `W`, die das Gerät liest, dazu die Tabellen der Schiffe und Waffen ab Werk |
 | `daten/demo.js` | Demo: Datenpakete in der Form des Spiels, ohne Spiel |
 | `blatt/blaetter.js` | Inhalt jedes Reiters: Blätter, Messwerte, Balken, Schnellbefehle, Listen, Tafeln neben der Grafik |

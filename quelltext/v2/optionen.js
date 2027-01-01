@@ -79,7 +79,7 @@ export function starteOptionen(regie, engine, look) {
       ist: () => E.ruck !== false && !RUHIG.matches, setze: an => r.setze({ ruck: an }), fest: () => RUHIG.matches },
     tab: { ist: () => !!E.tabAkt, setze: an => r.setze({ tabAkt: an }) },
     sperre: { ist: () => !!E.sperre, setze: an => r.setze({ sperre: an }) },
-    abwehr: feld('abwehr'), energie: feld('pw'), qab: feld('qab'), navh: feld('navh'), behoben: feld('behoben'),
+    abwehr: feld('abwehr'), energie: feld('pw'), qab: feld('qab'), navh: feld('navh'), behoben: feld('behoben'), reise: feld('reise'),
     wartung: { ist: () => r.wartung(), setze: v => r.setze({ wartung: v }) },
     schaden: { ist: () => SCHADEN.stufe(E.schaden), setze: v => r.setze({ schaden: v }) },
     // Testfunktion „Reduzierte Kampfansicht“ (GEFECHT): Schalter und Warnschwellen setzt die Leiste selbst. Eingeschaltet steht ihr Blatt vorn.
